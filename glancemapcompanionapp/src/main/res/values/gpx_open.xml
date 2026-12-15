@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_open_loading">Reading GPX…</string>
+    <string name="gpx_open_unreadable_title">This GPX can\'t be opened</string>
+    <string name="gpx_open_unreadable_message">The file has no readable track, route or waypoint. Nothing was saved.</string>
+    <plurals name="gpx_open_files_title">
+        <item quantity="one">%1$d GPX file</item>
+        <item quantity="other">%1$d GPX files</item>
+    </plurals>
+    <plurals name="gpx_open_skipped">
+        <item quantity="one">%1$d file can\'t be read</item>
+        <item quantity="other">%1$d files can\'t be read</item>
+    </plurals>
+    <string name="gpx_open_distance">Distance</string>
+    <string name="gpx_open_time">Time</string>
+    <string name="gpx_open_ascent">Ascent</string>
+    <string name="gpx_open_descent">Descent</string>
+    <string name="gpx_open_waypoints">Waypoints</string>
+    <string name="gpx_open_points">Points</string>
+    <string name="gpx_open_track_shape">Track shape</string>
+    <string name="gpx_open_profile">Elevation profile</string>
+    <string name="gpx_open_save">Save to Library</string>
+    <string name="gpx_open_save_shown">Routes tab, shown on the map</string>
+    <string name="gpx_open_save_hidden">Routes tab, hidden on the map</string>
+    <string name="gpx_open_save_off">Routes tab</string>
+    <plurals name="gpx_open_save_places">
+        <item quantity="one">Save %1$d place as POI</item>
+        <item quantity="other">Save %1$d places as POIs</item>
+    </plurals>
+    <string name="gpx_open_places_detail">They appear in the POIs tab</string>
+    <string name="gpx_open_in_library">Already in Library</string>
+    <string name="gpx_open_in_library_detail">%1$s · saved %2$s</string>
+    <string name="gpx_open_show_on_map">Show on map</string>
+    <string name="gpx_open_folder">Folder</string>
+    <string name="gpx_open_copy">Save a second copy</string>
+    <plurals name="gpx_open_waypoints_as_pois">
+        <item quantity="one">Save %1$d waypoint as POI</item>
+        <item quantity="other">Save %1$d waypoints as POIs</item>
+    </plurals>
+    <string name="gpx_open_watch_ready">%1$s · connected</string>
+    <string name="gpx_open_watch_missing">Your watch isn\'t connected. Save now and send later from the Library.</string>
+    <string name="gpx_open_watch_busy">A transfer is already running.</string>
+    <string name="gpx_open_watch_label">Watch</string>
+    <string name="gpx_open_look">Just look</string>
+    <string name="gpx_open_action_save">Save</string>
+    <string name="gpx_open_action_send">Send</string>
+    <string name="gpx_open_action_save_and_send">Save and send</string>
+    <string name="gpx_open_action_save_copy">Save copy</string>
+    <string name="gpx_open_action_copy_and_send">Copy and send</string>
+    <string name="gpx_open_action_done">Done</string>
+    <string name="gpx_open_preview_unsaved">Not saved</string>
+    <string name="gpx_open_preview_saved">In Library</string>
+    <plurals name="gpx_open_places">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <string name="gpx_open_saved_shown">Saved and shown on map</string>
+    <string name="gpx_open_saved_hidden">Saved, hidden on map</string>
+    <string name="gpx_open_shown">Shown on map</string>
+    <string name="gpx_open_hidden">Hidden on map</string>
+    <string name="gpx_open_snackbar_open">Open</string>
+    <string name="gpx_open_save_failed">Couldn\'t save this GPX. Try again.</string>
+    <plurals name="gpx_open_partly_failed">
+        <item quantity="one">%1$d file couldn\'t be saved</item>
+        <item quantity="other">%1$d files couldn\'t be saved</item>
+    </plurals>
+</resources>

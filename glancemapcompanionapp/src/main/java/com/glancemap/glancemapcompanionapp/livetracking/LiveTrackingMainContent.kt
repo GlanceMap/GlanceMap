@@ -1,6 +1,5 @@
 @file:Suppress(
     "CyclomaticComplexMethod",
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
 )
@@ -46,12 +45,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.CompanionAdaptiveSpec
 import kotlinx.coroutines.delay
 
 @Composable
@@ -98,6 +98,7 @@ internal fun ColumnScope.MainTrackingContent(
     isCompactScreen: Boolean,
     adaptive: CompanionAdaptiveSpec,
 ) {
+    val textResources = LocalResources.current
     val context = LocalContext.current
     val isArkluzNotificationPending = sessionState.status.contains("Arkluz notification pending")
     var showArkluzPendingWarning by remember { mutableStateOf(false) }
@@ -132,7 +133,7 @@ internal fun ColumnScope.MainTrackingContent(
         FilledTonalIconButton(
             onClick = onBack,
             modifier = Modifier.size(adaptive.helpIconButtonSize),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -164,7 +165,7 @@ internal fun ColumnScope.MainTrackingContent(
         FilledTonalIconButton(
             onClick = onOpenGuide,
             modifier = Modifier.size(adaptive.helpIconButtonSize),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.MenuBook,
@@ -237,7 +238,7 @@ internal fun ColumnScope.MainTrackingContent(
                 }
             }
             Text(
-                text = sessionStatusText(sessionState),
+                text = sessionStatusText(textResources::getString, sessionState),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -257,7 +258,7 @@ internal fun ColumnScope.MainTrackingContent(
             }
             sessionState.lastError?.let { error ->
                 Text(
-                    text = error,
+                    text = localizedLiveTrackingMessage(error, textResources::getString),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -470,8 +471,6 @@ internal fun ColumnScope.MainTrackingContent(
                 )
             }
         }
-
-        LiveTrackingDiagnosticsPanel()
     }
 
     Button(
@@ -539,7 +538,7 @@ private fun TrackLinkRow(
             onClick = onView,
             enabled = url.isNotBlank(),
             modifier = Modifier.size(48.dp),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.Filled.TravelExplore,
@@ -551,7 +550,7 @@ private fun TrackLinkRow(
             onClick = onShare,
             enabled = url.isNotBlank(),
             modifier = Modifier.size(48.dp),
-            colors = companionTonalIconButtonColors(),
+            colors = CompanionTonalIconButtonColors(),
         ) {
             Icon(
                 imageVector = Icons.Filled.Share,
@@ -563,7 +562,7 @@ private fun TrackLinkRow(
 }
 
 @Composable
-private fun companionTonalIconButtonColors() =
+private fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

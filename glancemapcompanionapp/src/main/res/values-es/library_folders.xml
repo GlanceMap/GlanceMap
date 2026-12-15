@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Actividad Senderismo</string>
+    <string name="library_preset_activity_bike">Actividad Bici</string>
+    <string name="library_preset_my_creation">Mi creación</string>
+    <string name="library_preset_folder_fixed">Las carpetas integradas no se pueden renombrar ni eliminar.</string>
+</resources>

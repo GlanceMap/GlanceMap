@@ -7,10 +7,10 @@ import org.junit.Test
 
 class ArkluzUploadResponseTest {
     @Test
-    fun acceptsPlainOkResponse() {
+    fun plainOkResponseLeavesTheConfirmationTextToTheScreen() {
         val result = "OK\n".toArkluzUploadResult()
 
-        assertEquals("Comment sent", result.message)
+        assertEquals("", result.message)
     }
 
     @Test

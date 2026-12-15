@@ -479,9 +479,6 @@ internal fun deriveTelemetryInsights(
     var externalHeartRateServiceFailureCount = 0
     var externalHeartRateMeasurementMissingCount = 0
     var externalHeartRateSampleCount = 0
-    var externalHeartRateLastBpm: Int? = null
-    var externalHeartRateMinBpm: Int? = null
-    var externalHeartRateMaxBpm: Int? = null
     var externalHeartRateLastSampleAtMs: Long? = null
     var externalRunPodBridgeStartCount = 0
     var externalRunPodBridgeStopCount = 0
@@ -1129,11 +1126,6 @@ internal fun deriveTelemetryInsights(
                         parseIntToken(line, "count=")
                             ?.let { maxOf(externalHeartRateSampleCount, it) }
                             ?: (externalHeartRateSampleCount + 1)
-                    parseIntToken(line, "bpm=")?.takeIf { it > 0 }?.let { bpm ->
-                        externalHeartRateLastBpm = bpm
-                        externalHeartRateMinBpm = minOf(externalHeartRateMinBpm ?: bpm, bpm)
-                        externalHeartRateMaxBpm = maxOf(externalHeartRateMaxBpm ?: bpm, bpm)
-                    }
                     lineEpochMs?.let { externalHeartRateLastSampleAtMs = it }
                 }
             }
@@ -1506,9 +1498,6 @@ internal fun deriveTelemetryInsights(
         externalHeartRateServiceFailureCount = externalHeartRateServiceFailureCount,
         externalHeartRateMeasurementMissingCount = externalHeartRateMeasurementMissingCount,
         externalHeartRateSampleCount = externalHeartRateSampleCount,
-        externalHeartRateLastBpm = externalHeartRateLastBpm,
-        externalHeartRateMinBpm = externalHeartRateMinBpm,
-        externalHeartRateMaxBpm = externalHeartRateMaxBpm,
         externalHeartRateLastSampleAgeMs =
             externalHeartRateLastSampleAtMs?.let { sampleAt ->
                 val end = captureWindowEndEpochMs ?: sampleAt

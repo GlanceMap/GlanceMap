@@ -47,7 +47,12 @@ This file helps internal review of transitive dependencies beyond the main famil
 - For MapLibre Native (BSD 2-Clause), keep the copyright/license notice available with binary distribution documentation.
 - Re-check upstream license changes when upgrading dependency versions.
 
-## WorldWind Kotlin
+## WorldWind Kotlin (3D terrain view)
+
+- Version: 2.1.1, with worldwind-assets 1.0.0.
+- Upstream: https://github.com/WorldWindEarth/WorldWindKotlin
+- License: Apache-2.0.
+- Its transitive runtime dependencies are listed in `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
 
 Copyright 2022 WorldWind Community Edition contributors.
 

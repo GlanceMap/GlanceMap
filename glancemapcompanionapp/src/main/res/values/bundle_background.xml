@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_bundle_action_hide">Hide</string>
+    <string name="map_bundle_background_running">Bundle download in progress. Open download</string>
+    <string name="map_bundle_background_waiting">Bundle download needs you. Open download</string>
+</resources>

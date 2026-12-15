@@ -5,6 +5,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.util.Log
+import com.glancemap.glancemapwearos.GlanceMapWearApp
 import com.glancemap.glancemapwearos.core.service.DataLayerListenerService
 import com.glancemap.glancemapwearos.core.service.diagnostics.TransferDiagnostics
 import com.glancemap.glancemapwearos.core.service.transfer.contract.TransferConstants
@@ -68,7 +69,15 @@ internal class DataLayerMessageRequestHandler(
             sendAck = sendAck,
         )
 
+    private val watchActivityRequests =
+        DataLayerWatchActivityRequestHandler(
+            scope = { appScope },
+            sync = { (service.application as GlanceMapWearApp).container.watchActivityPhoneSync },
+            sendMessage = sendMessage,
+        )
+
     fun handleMessage(messageEvent: MessageEvent) {
+        if (watchActivityRequests.handle(messageEvent)) return
         when (messageEvent.path) {
             TransferConstants.PATH_CANCEL_TRANSFER -> {
                 handleCancelRequest(messageEvent)

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_watch_navigation">"Navigation"</string>
+    <string name="live_watch_page">"Page %1$d"</string>
+    <string name="live_watch_show_all_pages">"Show all pages"</string>
+    <string name="live_watch_show_fewer_pages">"Show fewer pages"</string>
+    <string name="live_watch_updated_now">"Updated just now"</string>
+    <string name="live_watch_updated_seconds">"Updated %1$d s ago"</string>
+    <string name="live_watch_updated_minutes">"Updated %1$d min ago"</string>
+    <string name="live_watch_status_with_profile">"%1$s · %2$s"</string>
+    <string name="live_watch_pace">"Pace"</string>
+    <string name="live_watch_heart_rate">"Heart rate"</string>
+    <string name="live_watch_cadence">"Cadence"</string>
+    <string name="live_watch_power">"Power"</string>
+    <string name="live_watch_pressure">"Pressure"</string>
+    <string name="live_watch_progress">"Progress"</string>
+    <string name="live_watch_unit_rpm">"%1$d rpm"</string>
+    <string name="live_watch_unit_hpa">"%1$.1f hPa"</string>
+    <string name="live_watch_unit_percent">"%1$d%%"</string>
+    <string name="live_watch_bluetooth">"From a Bluetooth sensor"</string>
+    <string name="live_watch_recording_ended_at">"Recording ended at %1$s"</string>
+    <string name="live_watch_clear">"Clear"</string>
+    <string name="live_watch_waiting_last_sync">"Waiting for the watch · last sync %1$s"</string>
+</resources>

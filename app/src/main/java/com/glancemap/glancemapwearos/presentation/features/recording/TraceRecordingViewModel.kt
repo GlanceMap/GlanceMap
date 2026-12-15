@@ -30,6 +30,11 @@ import com.glancemap.glancemapwearos.presentation.features.recording.sensors.Rec
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingStepCountHandoff
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.freshForRecording
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.recordingStepCountForHandoff
+import com.glancemap.trailcore.recording.RecordingAutoResumeRestartBurstBudget
+import com.glancemap.trailcore.recording.RecordingSessionAppendContext
+import com.glancemap.trailcore.recording.RecordingSessionLifecycle
+import com.glancemap.trailcore.recording.appendRecordingSessionPoint
+import com.glancemap.trailcore.recording.withSegmentTransitionDistance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -59,6 +64,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.glancemap.trailcore.recording.RecordingSettings as Rec
 
 private data class RecordingGapTelemetryContext(
     val rawCallbackGapMillis: Long,
@@ -105,6 +111,8 @@ class TraceRecordingViewModel(
     private val draftStore: TraceRecordingDraftStore,
     private val runtimeDependencies: RecordingRuntimeDependencies = RecordingRuntimeDependencies(),
 ) : ViewModel() {
+    private val sharedSessionLifecycle = RecordingSessionLifecycle()
+    private var lastAppendedFixElapsedRealtimeMillis: Long? = null
     private val _uiState = MutableStateFlow(TraceRecordingUiState())
     val uiState: StateFlow<TraceRecordingUiState> = _uiState.asStateFlow()
     val recordingPresentationState: StateFlow<TraceRecordingUiState> =
@@ -652,6 +660,8 @@ class TraceRecordingViewModel(
 
     private fun startRecordingNow() {
         val now = System.currentTimeMillis()
+        sharedSessionLifecycle.start(now)
+        lastAppendedFixElapsedRealtimeMillis = null
         val powerManager = runtimeDependencies.applicationContext?.getSystemService(PowerManager::class.java)
         lastAcceptedElapsedMs = Long.MIN_VALUE
         resetSessionTelemetry()
@@ -1306,11 +1316,16 @@ class TraceRecordingViewModel(
                         previous = currentState.points.lastOrNull(),
                         activityProfile = currentState.activityProfile,
                     )
-                if (pendingSegmentStartReason == pendingSegmentStartReasonForPoint) {
-                    pendingSegmentStartReason = null
+                // Re-check just before appending: a pause, stop or recovery may have landed meanwhile.
+                if (!_uiState.value.canCommitRecordingPoint(pointGeneration, autoResumeRecoveryGeneration.get())) {
+                    RecordingScreenOffDiagnostics.stop(
+                        activity = RecordingScreenOffActivity.RECORDING_POINT,
+                        startedAtElapsedMs = recordingPointStartedAtElapsedMs,
+                    )
+                    return@withLock
                 }
-                val canonicalAppend =
-                    appendCanonicalRecordingPoint(
+                val sessionAppend =
+                    appendRecordingSessionPoint(
                         existingPoints = currentState.points,
                         point = point,
                         options =
@@ -1324,7 +1339,25 @@ class TraceRecordingViewModel(
                                         fallbackSeconds = effectiveSampleIntervalSeconds(),
                                     ),
                             ),
+                        context =
+                            RecordingSessionAppendContext(
+                                elapsedRealtimeMillis = sampleElapsedMs,
+                                previousElapsedRealtimeMillis = lastAppendedFixElapsedRealtimeMillis,
+                                pendingSegmentStartReason = pendingSegmentStartReasonForPoint,
+                            ),
                     )
+                if (sessionAppend == null) {
+                    RecordingScreenOffDiagnostics.stop(
+                        activity = RecordingScreenOffActivity.RECORDING_POINT,
+                        startedAtElapsedMs = recordingPointStartedAtElapsedMs,
+                    )
+                    return@withLock
+                }
+                lastAppendedFixElapsedRealtimeMillis = sessionAppend.nextLastElapsedRealtimeMillis
+                if (pendingSegmentStartReason == pendingSegmentStartReasonForPoint) {
+                    pendingSegmentStartReason = sessionAppend.nextPendingSegmentStartReason
+                }
+                val canonicalAppend = sessionAppend.canonical
                 trajectoryGapResetCount += canonicalAppend.trajectoryDiagnostics.gapResetCount
                 trajectoryBarrierCount += canonicalAppend.trajectoryDiagnostics.barrierCount
                 if (canonicalAppend.adjustedPointCount > 0) {
@@ -1885,6 +1918,8 @@ class TraceRecordingViewModel(
     }
 
     private fun pauseRecordingNow(state: TraceRecordingUiState) {
+        val pauseWallTime = System.currentTimeMillis()
+        sharedSessionLifecycle.pause(pauseWallTime)
         autoResumeRestartBurst.onPauseStarted()
         recordingPointCaptureExpectation.pause(SystemClock.elapsedRealtime())
         val stateWithDistance = flushWatchGpsDistanceGeometry(state)
@@ -1917,15 +1952,16 @@ class TraceRecordingViewModel(
         val state = _uiState.value
         if (!state.active || !state.paused || state.saving) return
         val now = System.currentTimeMillis()
+        val sharedResumeState = sharedSessionLifecycle.resume(now)
         val addedPausedMillis = state.pausedAtMillis?.let { now - it }?.coerceAtLeast(0L) ?: 0L
         lastAcceptedElapsedMs = Long.MIN_VALUE
+        lastAppendedFixElapsedRealtimeMillis = null
         watchGpsDistanceGeometry.reset()
         lastAcceptedPointTimeMillis = null
         recordingCallbackGapTracker.reset()
         recentLiveCallbackIntervalsMs.clear()
         pendingGpsDeliveryGapMillis = 0L
-        pendingSegmentStartReason =
-            RecordingSegmentStartReason.MANUAL_PAUSE.takeIf { state.points.isNotEmpty() }
+        pendingSegmentStartReason = sharedResumeState.pendingSegmentStartReason.takeIf { state.points.isNotEmpty() }
         recordingMovementConfidenceGate.reset()
         recordingFixQualityGate.reset()
         recordingPointCaptureExpectation.resume(
@@ -2039,6 +2075,7 @@ class TraceRecordingViewModel(
         pendingDraftPersistJob = null
         lastUiAction = "save"
         if (state.points.size < 2) {
+            sharedSessionLifecycle.discard()
             _uiState.value = TraceRecordingUiState(message = resources.getString(R.string.recording_too_few_points))
             syncRecordingProgressVibrationTimer()
             DebugTelemetry.log(
@@ -2050,6 +2087,8 @@ class TraceRecordingViewModel(
         }
 
         val now = System.currentTimeMillis()
+        val saveGeneration = sharedSessionLifecycle.state.generation
+        sharedSessionLifecycle.beginSave()
         val finalPausedMillis =
             if (state.paused) {
                 state.pausedAtMillis?.let { now - it }?.coerceAtLeast(0L) ?: 0L
@@ -2182,8 +2221,11 @@ class TraceRecordingViewModel(
                     }
                 }
             if (saveResult.isSuccess) {
+                if (!sharedSessionLifecycle.isCurrent(saveGeneration)) return@launch
+                sharedSessionLifecycle.saveSucceeded(saveGeneration)
                 val saveInfo = saveResult.getOrNull()
                 syncManager.requestGpxSync()
+                saveInfo?.let { runtimeDependencies.onRecordingSaved(it.fileName) }
                 _uiState.value = TraceRecordingUiState(message = resources.getString(R.string.recording_rec_saved))
                 syncRecordingProgressVibrationTimer()
                 draftPersistMutex.withLock { draftStore.clear() }
@@ -2202,6 +2244,8 @@ class TraceRecordingViewModel(
                         "endReason=user_save",
                 )
             } else {
+                if (!sharedSessionLifecycle.isCurrent(saveGeneration)) return@launch
+                sharedSessionLifecycle.saveFailed(saveGeneration)
                 val errorMessage =
                     saveResult
                         .exceptionOrNull()
@@ -2229,6 +2273,8 @@ class TraceRecordingViewModel(
     fun discardRecording() {
         val state = _uiState.value
         if (!state.active && !state.saving) return
+        sharedSessionLifecycle.discard()
+        lastAppendedFixElapsedRealtimeMillis = null
         terminalLocationRefresh.clear()
         pendingTerminalLocationRefreshTimeout?.cancel()
         pendingTerminalLocationRefreshTimeout = null
@@ -2258,6 +2304,14 @@ class TraceRecordingViewModel(
                 return@launch
             }
             resetSessionTelemetry()
+            sharedSessionLifecycle.recover(
+                startedAtMillis = draft.startedAtMillis ?: System.currentTimeMillis(),
+                pausedAtMillis = draft.pausedAtMillis,
+                accumulatedPausedMillis = draft.accumulatedPausedMillis,
+                paused = draft.paused,
+                autoPaused = draft.autoPaused,
+            )
+            lastAppendedFixElapsedRealtimeMillis = null
             recordingRecoveredFromDraft = true
             lastAcceptedElapsedMs = Long.MIN_VALUE
             lastUiAction = draft.lastUiAction ?: "restore"
@@ -2549,6 +2603,7 @@ class TraceRecordingViewModel(
                 confirmationMillis = nowMillis,
                 stationaryDurationMillis = stationaryDurationMs,
             )
+        sharedSessionLifecycle.pause(effectivePauseMillis, automatic = true)
         lastUiAction = "auto_pause"
         _uiState.value =
             finalizeSavedRecordingGeometry(stateWithDistance).copy(
@@ -2783,17 +2838,19 @@ class TraceRecordingViewModel(
                 confirmationMillis = confirmationMillis,
                 movingDurationMillis = movingDurationMs,
             )
+        val sharedResumeState =
+            sharedSessionLifecycle.resume(
+                (state.pausedAtMillis ?: confirmationMillis) + addedPausedMillis,
+                automatic = true,
+            )
         lastAcceptedElapsedMs = Long.MIN_VALUE
+        lastAppendedFixElapsedRealtimeMillis = null
         watchGpsDistanceGeometry.reset()
         lastAcceptedPointTimeMillis = null
         recordingCallbackGapTracker.reset()
         recentLiveCallbackIntervalsMs.clear()
         pendingGpsDeliveryGapMillis = 0L
-        pendingSegmentStartReason =
-            autoResumeSegmentStartReason(
-                autoPaused = state.autoPaused,
-                hasRecordedPoints = state.points.isNotEmpty(),
-            )
+        pendingSegmentStartReason = sharedResumeState.pendingSegmentStartReason.takeIf { state.points.isNotEmpty() }
         recordingMovementConfidenceGate.reset()
         recordingFixQualityGate.reset()
         recordingPointCaptureExpectation.resume(
@@ -3419,25 +3476,9 @@ class TraceRecordingViewModel(
 
     private fun recordingActivityProfile(): String = _uiState.value.activityProfile
 
-    private fun effectiveSampleIntervalSeconds(): Int = sampleIntervalSeconds.takeIf { it > 0 } ?: SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS
-}
-
-/**
- * Distance across a segment start: a GPS gap counts its capped straight line, and a pause that
- * resumes close enough to be drawn as one continuous line counts the straight line walked, as
- * the saved track does. A pause shown with a grey connector still counts nothing.
- */
-internal fun RecordedTracePoint.withSegmentTransitionDistance(
-    previous: RecordedTracePoint?,
-    activityProfile: String,
-): RecordedTracePoint {
-    if (previous == null || !startsNewSegment) return this
-    return when {
-        segmentStartReason == RecordingSegmentStartReason.GPS_GAP ->
-            copy(gapDistanceMeters = recordingGpsGapDistanceMeters(previous, this, activityProfile))
-        shouldVisuallyBridgeRecordedPause(previous, this) ->
-            copy(gapDistanceMeters = haversineMeters(previous.latLong, latLong))
-        else -> this
+    private fun effectiveSampleIntervalSeconds(): Int {
+        val configured = sampleIntervalSeconds
+        return configured.takeIf { it > 0 } ?: SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS
     }
 }
 
@@ -3461,16 +3502,9 @@ internal fun isRecordingKnownWatchGpsAccuracyFloor(
 internal fun recordingTrajectoryContinuityIntervalSeconds(
     effectiveIntervalMs: Long,
     fallbackSeconds: Int = SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
-): Int {
-    val fallback = fallbackSeconds.takeIf { it > 0 } ?: SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS
-    return if (effectiveIntervalMs > 0L) {
-        (((effectiveIntervalMs - 1L) / 1_000L) + 1L)
-            .coerceAtMost(Int.MAX_VALUE.toLong())
-            .toInt()
-    } else {
-        fallback
-    }
-}
+): Int =
+    com.glancemap.trailcore.recording
+        .recordingTrajectoryContinuityIntervalSeconds(effectiveIntervalMs, fallbackSeconds)
 
 private fun RecordingDashboardSnapshot.toRecordedTraceSummary(
     activityProfile: String,
@@ -3489,7 +3523,7 @@ private fun RecordingDashboardSnapshot.toRecordedTraceSummary(
         currentSpeedMps = currentSpeedMps,
         averageSpeedMps = averageSpeedMps,
         fastestSpeedMps = fastestSpeedMps,
-        fastestSpeedMethod = FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V1,
+        fastestSpeedMethod = FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V2,
         gpsAccuracyMeters = gpsAccuracyMeters,
         pointCount = pointCount,
         gpsActiveDurationSeconds = gpsActiveDurationSeconds,
@@ -3551,24 +3585,24 @@ private const val RECORDING_SMOOTHING_TELEMETRY_INTERVAL = 25
 private const val RECORDING_DRAFT_PERSIST_INTERVAL_MS = 60_000L
 private const val EXTERNAL_SPEED_INTEGRATION_MAX_GAP_MS = 5_000L
 private const val MAX_RECORDING_TITLE_LENGTH = 64
-private const val AUTO_PAUSE_MIN_POINTS = 2
-private const val AUTO_PAUSE_START_GRACE_MS = 60_000L
-private const val AUTO_PAUSE_BIKE_STOP_DURATION_MS = 20_000L
-private const val AUTO_PAUSE_HIKE_STOP_DURATION_MS = 45_000L
-private const val AUTO_PAUSE_BIKE_RESUME_DURATION_MS = 5_000L
-private const val AUTO_PAUSE_HIKE_RESUME_DURATION_MS = 8_000L
-private const val AUTO_PAUSE_BIKE_STOP_SPEED_MPS = 0.8f
-private const val AUTO_PAUSE_HIKE_STOP_SPEED_MPS = 0.3f
-private const val AUTO_PAUSE_BIKE_RESUME_SPEED_MPS = 1.8f
-private const val AUTO_PAUSE_HIKE_RESUME_SPEED_MPS = 0.8f
-private const val AUTO_PAUSE_BIKE_MAX_ACCURACY_M = 30f
-private const val AUTO_PAUSE_HIKE_MAX_ACCURACY_M = 25f
-private const val AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M = 15f
-private const val AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M = 8f
-private const val AUTO_PAUSE_BIKE_RESUME_DISTANCE_M = 30f
-private const val AUTO_PAUSE_HIKE_RESUME_DISTANCE_M = 15f
-private const val AUTO_PAUSE_ACCURACY_RADIUS_FACTOR = 1.2f
-private const val AUTO_PAUSE_ACCURACY_RESUME_FACTOR = 1.5f
+private const val AUTO_PAUSE_MIN_POINTS = Rec.AUTO_PAUSE_MIN_POINTS
+private const val AUTO_PAUSE_START_GRACE_MS = Rec.AUTO_PAUSE_START_GRACE_MS
+private const val AUTO_PAUSE_BIKE_STOP_DURATION_MS = Rec.AUTO_PAUSE_BIKE_STOP_DURATION_MS
+private const val AUTO_PAUSE_HIKE_STOP_DURATION_MS = Rec.AUTO_PAUSE_HIKE_STOP_DURATION_MS
+private const val AUTO_PAUSE_BIKE_RESUME_DURATION_MS = Rec.AUTO_PAUSE_BIKE_RESUME_DURATION_MS
+private const val AUTO_PAUSE_HIKE_RESUME_DURATION_MS = Rec.AUTO_PAUSE_HIKE_RESUME_DURATION_MS
+private const val AUTO_PAUSE_BIKE_STOP_SPEED_MPS = Rec.AUTO_PAUSE_BIKE_STOP_SPEED_MPS
+private const val AUTO_PAUSE_HIKE_STOP_SPEED_MPS = Rec.AUTO_PAUSE_HIKE_STOP_SPEED_MPS
+private const val AUTO_PAUSE_BIKE_RESUME_SPEED_MPS = Rec.AUTO_PAUSE_BIKE_RESUME_SPEED_MPS
+private const val AUTO_PAUSE_HIKE_RESUME_SPEED_MPS = Rec.AUTO_PAUSE_HIKE_RESUME_SPEED_MPS
+private const val AUTO_PAUSE_BIKE_MAX_ACCURACY_M = Rec.AUTO_PAUSE_BIKE_MAX_ACCURACY_M
+private const val AUTO_PAUSE_HIKE_MAX_ACCURACY_M = Rec.AUTO_PAUSE_HIKE_MAX_ACCURACY_M
+private const val AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M = Rec.AUTO_PAUSE_BIKE_STATIONARY_RADIUS_M
+private const val AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M = Rec.AUTO_PAUSE_HIKE_STATIONARY_RADIUS_M
+private const val AUTO_PAUSE_BIKE_RESUME_DISTANCE_M = Rec.AUTO_PAUSE_BIKE_RESUME_DISTANCE_M
+private const val AUTO_PAUSE_HIKE_RESUME_DISTANCE_M = Rec.AUTO_PAUSE_HIKE_RESUME_DISTANCE_M
+private const val AUTO_PAUSE_ACCURACY_RADIUS_FACTOR = Rec.AUTO_PAUSE_ACCURACY_RADIUS_FACTOR
+private const val AUTO_PAUSE_ACCURACY_RESUME_FACTOR = Rec.AUTO_PAUSE_ACCURACY_RESUME_FACTOR
 
 private data class RecordingSaveInfo(
     val fileName: String,

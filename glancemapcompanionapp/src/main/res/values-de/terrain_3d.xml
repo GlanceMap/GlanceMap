@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_elevation_colors">Höhenfarben</string>
+
+
+
+    <string name="map_tools_maps_3d_elevation_colors_summary">Färbt das 3D-Gelände von Blau für den niedrigsten sichtbaren Bereich bis Rot für den höchsten.</string>
+
+
+
+    <string name="map_tools_maps_3d_hiking_theme">3D-Wanderdesign</string>
+
+
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Verwendet das Wanderdesign für Offline-3D-Karten. Schalte es aus, um dein ausgewähltes Kartendesign zu verwenden.</string>
+
+
+
+    <string name="map_tools_maps_3d_relief_strength">Reliefstärke: %1$d%%</string>
+
+
+
+    <string name="map_tools_maps_3d_relief_strength_off">Reliefstärke: aus</string>
+
+
+
+    <string name="map_tools_maps_3d_relief_strength_summary">Schattiert Hänge von Nordwesten, damit die Geländeform besser erkennbar ist.</string>
+
+
+
+    <string name="map_tools_maps_settings_3d_summary">Höhenfarben und Reliefschattierung</string>
+
+
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+
+
+    <string name="phone_worldwind_loaded">3D-Gelände geladen</string>
+
+
+
+    <string name="phone_worldwind_loading_percent">3D-Gelände wird geladen, %1$d%%</string>
+
+
+
+    <string name="phone_worldwind_online_dem_retrying">Online-Höhendaten laden langsam. Neuer Versuch läuft…</string>
+    <string name="phone_worldwind_viewing_angle">3D-Blickwinkel</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="gpx_open_loading">Lettura del GPX…</string>
+    <string name="gpx_open_unreadable_title">Impossibile aprire questo GPX</string>
+    <string name="gpx_open_unreadable_message">Il file non contiene tracce, percorsi o waypoint leggibili. Non è stato salvato nulla.</string>
+    <string name="gpx_open_distance">Distanza</string>
+    <string name="gpx_open_time">Tempo</string>
+    <string name="gpx_open_ascent">Dislivello positivo</string>
+    <string name="gpx_open_descent">Dislivello negativo</string>
+    <string name="gpx_open_waypoints">Waypoint</string>
+    <string name="gpx_open_points">Punti</string>
+    <string name="gpx_open_track_shape">Forma della traccia</string>
+    <string name="gpx_open_profile">Profilo altimetrico</string>
+    <string name="gpx_open_save">Salva nella Biblioteca</string>
+    <string name="gpx_open_save_shown">Scheda Percorsi, visibile sulla mappa</string>
+    <string name="gpx_open_save_hidden">Scheda Percorsi, nascosta sulla mappa</string>
+    <string name="gpx_open_save_off">Scheda Percorsi</string>
+    <string name="gpx_open_places_detail">Compaiono nella scheda POI</string>
+    <string name="gpx_open_in_library">Già nella Biblioteca</string>
+    <string name="gpx_open_in_library_detail">%1$s · salvato %2$s</string>
+    <string name="gpx_open_show_on_map">Mostra sulla mappa</string>
+    <string name="gpx_open_folder">Cartella</string>
+    <string name="gpx_open_copy">Salva una seconda copia</string>
+    <string name="gpx_open_watch_ready">%1$s · connesso</string>
+    <string name="gpx_open_watch_missing">L’orologio non è connesso. Salva ora e invia più tardi dalla Biblioteca.</string>
+    <string name="gpx_open_watch_busy">C’è già un trasferimento in corso.</string>
+    <string name="gpx_open_watch_label">Orologio</string>
+    <string name="gpx_open_look">Solo guardare</string>
+    <string name="gpx_open_action_save">Salva</string>
+    <string name="gpx_open_action_send">Invia</string>
+    <string name="gpx_open_action_save_and_send">Salva e invia</string>
+    <string name="gpx_open_action_save_copy">Salva copia</string>
+    <string name="gpx_open_action_copy_and_send">Copia e invia</string>
+    <string name="gpx_open_action_done">Fine</string>
+    <string name="gpx_open_preview_unsaved">Non salvato</string>
+    <string name="gpx_open_preview_saved">Nella Biblioteca</string>
+    <string name="gpx_open_saved_shown">Salvato e mostrato sulla mappa</string>
+    <string name="gpx_open_saved_hidden">Salvato, nascosto sulla mappa</string>
+    <string name="gpx_open_shown">Mostrato sulla mappa</string>
+    <string name="gpx_open_hidden">Nascosto sulla mappa</string>
+    <string name="gpx_open_snackbar_open">Apri</string>
+    <string name="gpx_open_save_failed">Impossibile salvare questo GPX. Riprova.</string>
+    <plurals name="gpx_open_files_title"><item quantity="one">%1$d file GPX</item><item quantity="many">%1$d file GPX</item><item quantity="other">%1$d file GPX</item></plurals>
+    <plurals name="gpx_open_skipped"><item quantity="one">%1$d file non leggibile</item><item quantity="many">%1$d file non leggibili</item><item quantity="other">%1$d file non leggibili</item></plurals>
+    <plurals name="gpx_open_save_places"><item quantity="one">Salva %1$d luogo come POI</item><item quantity="many">Salva %1$d luoghi come POI</item><item quantity="other">Salva %1$d luoghi come POI</item></plurals>
+    <plurals name="gpx_open_waypoints_as_pois"><item quantity="one">Salva %1$d waypoint come POI</item><item quantity="many">Salva %1$d waypoint come POI</item><item quantity="other">Salva %1$d waypoint come POI</item></plurals>
+    <plurals name="gpx_open_places"><item quantity="one">%1$d luogo</item><item quantity="many">%1$d luoghi</item><item quantity="other">%1$d luoghi</item></plurals>
+    <plurals name="gpx_open_partly_failed"><item quantity="one">Impossibile salvare %1$d file</item><item quantity="many">Impossibile salvare %1$d file</item><item quantity="other">Impossibile salvare %1$d file</item></plurals>
+</resources>

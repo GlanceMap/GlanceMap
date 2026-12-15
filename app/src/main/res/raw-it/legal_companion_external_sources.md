@@ -2,7 +2,7 @@
 
 Ultima revisione: 2026-03-20
 
-Questo file elenca siti web e API di terzi usati dall'app companion per download e importazioni richiesti dall'utente.
+Questo file elenca siti web e API di terzi usati dall'app companion per download, importazioni, ricerca e mappe online.
 
 ## 1) Siti per scaricare mappe (aperti nel browser)
 
@@ -53,7 +53,29 @@ Questo file elenca siti web e API di terzi usati dall'app companion per download
 2. Mapzen Terrain Tiles / AWS skadi
    - https://s3.amazonaws.com/elevation-tiles-prod/skadi
 
-## 6) Nota di trasparenza
+## 6) Ricerca di luoghi e indirizzi (verificato il 2026-10-17)
+
+1. Ricerca mondiale di luoghi con Photon / OpenStreetMap
+   - https://photon.komoot.io/api/
+   - https://www.openstreetmap.org/copyright
+
+2. Indirizzi postali francesi IGN Géoplateforme / Base Adresse Nationale
+   - https://data.geopf.fr/geocodage/search
+   - https://adresse.data.gouv.fr/outils/api-doc/adresse
+   - Dati BAN: Licence Ouverte 2.0; l'attribuzione IGN/BAN compare nei risultati.
+   - Gli indirizzi francesi idonei usano prima IGN; senza risultati si usa Photon.
+   - L'interruttore della ricerca online nell'app companion disattiva entrambi i servizi.
+
+## 7) Vista terreno 3D opzionale (verificato il 2026-11-01)
+
+- Il rendering avviene sul dispositivo tramite WorldWind Kotlin 2.1.1 (Apache-2.0); vedi le note di terzi. I servizi predefiniti di immagini e altimetria di WorldWind non vengono usati.
+- Mappe offline: le immagini provengono dalla mappa e dal tema locali selezionati e l'altimetria da file locali. Le mappe offline non usano mai altimetria online.
+- Mappe raster online: le tessere sono richieste direttamente al fornitore selezionato, la cui attribuzione rimane visibile. I fornitori con stili vettoriali non sono supportati in 3D.
+- Se attivata con una mappa online, l'altimetria online usa tessere Terrarium da `s3.amazonaws.com/elevation-tiles-prod`.
+  Attribuzione: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Le tracce visibili e l'ultima posizione sono rappresentate localmente e non sono inviate a servizi di rendering o tracciamento. Come per le altre mappe online, le richieste delle tessere rivelano l'area visualizzata.
+
+## 8) Nota di trasparenza
 
 - Queste fonti sono esterne a GlanceMap.
 - Ogni fornitore controlla disponibilità e qualità dei file, disponibilità del servizio e condizioni legali.

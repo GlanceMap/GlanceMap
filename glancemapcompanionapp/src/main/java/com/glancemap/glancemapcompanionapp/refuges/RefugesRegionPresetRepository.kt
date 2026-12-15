@@ -100,7 +100,7 @@ class RefugesRegionPresetRepository(
             if (!parsed.isNullOrEmpty()) return parsed
         }
 
-        throw IllegalStateException("No Refuges presets available from API.")
+        error("No Refuges presets available from API.")
     }
 
     private fun fetchAndParse(endpoint: String): List<RefugesRegionPreset> {

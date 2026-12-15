@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-05-31
+Zuletzt aktualisiert: 2026-10-19
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 
@@ -54,11 +54,21 @@ Wenn du Online-POI, Routen-, Höhen-, Kartenvorschaudaten oder Ähnliches anford
 
 Wie bei üblichen Internetanfragen können Anbieter auch Standardmetadaten wie IP-Adresse, Anfragezeit, User-Agent und ähnliche Verbindungsdaten erhalten.
 
+Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
+
+Bei aktivierter Online-Orts- und Adresssuche werden Ortsanfragen an Photon gesendet. Französische Postadressen werden zuerst bei IGN Géoplateforme (Base Adresse Nationale) gesucht, mit Photon als Rückfall. Photon erhält den Suchtext und die Koordinaten der Kartenmitte zur Gewichtung; IGN erhält Adresse und Postleitzahl. Bei ausgeschalteter Onlinesuche werden nur heruntergeladene POI-Dateien durchsucht. Suchtexte und Adressen stehen nicht in den Suchdiagnoseprotokollen von GlanceMap.
+
+Die experimentelle 3D-Geländeansicht stellt lokale Höhendaten, sichtbare Tracks und den letzten Standort auf dem Gerät dar. Offlinekarten werden lokal dargestellt; bei einer Online-Rasterkarte erhält deren Anbieter Anfragen für Kacheln des angezeigten Bereichs. Sind Online-Höhendaten aktiviert und fehlen lokale Höhendaten, gehen Kachelanfragen auch an den vorhandenen Mapzen-Geländedienst auf AWS. Tracks und Standort werden nicht an einen 3D-Darstellungsdienst hochgeladen.
+
 Von der aktuellen App-Konfiguration genutzte Anbieter:
 
+- `api.open-meteo.com` (bei Wetteranfragen)
+- `photon.komoot.io` (Online-Ortssuche)
+- `data.geopf.fr` (französische Postadresssuche)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (Online-Geländeschattierung)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

@@ -23,13 +23,13 @@ object MapsforgeMapBoundsParser {
         withContext(Dispatchers.IO) {
             val stream =
                 context.contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("Cannot open map file stream.")
+                    ?: error("Cannot open map file stream.")
 
             stream.use { input ->
                 val magicAndHeaderSize = readExactly(input, MAGIC_BYTES.size + 4)
                 val magic = String(magicAndHeaderSize, 0, MAGIC_BYTES.size, Charsets.UTF_8)
-                if (magic != MAGIC) {
-                    throw IllegalArgumentException("Selected file is not a mapsforge .map file.")
+                require(magic == MAGIC) {
+                    "Selected file is not a mapsforge .map file."
                 }
 
                 val remainingHeaderSize =
@@ -37,16 +37,16 @@ object MapsforgeMapBoundsParser {
                         .wrap(magicAndHeaderSize, MAGIC_BYTES.size, 4)
                         .order(ByteOrder.BIG_ENDIAN)
                         .int
-                if (remainingHeaderSize < HEADER_MIN_BYTES || remainingHeaderSize > HEADER_MAX_BYTES) {
-                    throw IllegalArgumentException("Invalid map header size.")
+                require(remainingHeaderSize in HEADER_MIN_BYTES..HEADER_MAX_BYTES) {
+                    "Invalid map header size."
                 }
 
                 val header = readExactly(input, remainingHeaderSize)
                 val bb = ByteBuffer.wrap(header).order(ByteOrder.BIG_ENDIAN)
 
                 val fileVersion = bb.int
-                if (fileVersion < 3 || fileVersion > 5) {
-                    throw IllegalArgumentException("Unsupported mapsforge file version: $fileVersion")
+                require(fileVersion in 3..5) {
+                    "Unsupported mapsforge file version: $fileVersion"
                 }
 
                 // file size and map date exist in header; skip them here.
@@ -83,14 +83,14 @@ object MapsforgeMapBoundsParser {
         maxLat: Double,
         maxLon: Double,
     ) {
-        if (!minLat.isFinite() || !minLon.isFinite() || !maxLat.isFinite() || !maxLon.isFinite()) {
-            throw IllegalArgumentException("Map bounding box is invalid.")
+        require(minLat.isFinite() && minLon.isFinite() && maxLat.isFinite() && maxLon.isFinite()) {
+            "Map bounding box is invalid."
         }
-        if (minLat >= maxLat || minLon >= maxLon) {
-            throw IllegalArgumentException("Map bounding box min values must be < max values.")
+        require(!(minLat >= maxLat || minLon >= maxLon)) {
+            "Map bounding box min values must be < max values."
         }
-        if (minLat < -90.0 || maxLat > 90.0 || minLon < -180.0 || maxLon > 180.0) {
-            throw IllegalArgumentException("Map bounding box is outside valid lat/lon range.")
+        require(!(minLat < -90.0 || maxLat > 90.0 || minLon < -180.0 || maxLon > 180.0)) {
+            "Map bounding box is outside valid lat/lon range."
         }
     }
 

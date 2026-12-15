@@ -1,11 +1,11 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
 import android.content.Context
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import com.glancemap.glancemapcompanionapp.transfer.strategy.ChannelClientStrategy
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.MessageClientStrategy
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
 
 enum class TransferStrategyKind {
     MESSAGE,
@@ -33,7 +33,7 @@ object TransferStrategyFactory {
         context: Context,
         totalSizesBytes: List<Long>,
     ): TransferSelectionContext {
-        val wifiAvailable = !TransferUtils.getWifiIpAddress(context).isNullOrBlank()
+        val wifiAvailable = !TransferFiles.getWifiIpAddress(context).isNullOrBlank()
         val sharedHttpBatchCandidateCount = totalSizesBytes.count { isSharedHttpBatchEligible(it) }
         return TransferSelectionContext(
             wifiAvailable = wifiAvailable,

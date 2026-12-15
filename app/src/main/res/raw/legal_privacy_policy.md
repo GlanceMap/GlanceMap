@@ -1,6 +1,6 @@
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-05-31
+Last updated: 2026-10-19
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and its Android companion app, distributed under the GlanceMap name and package `com.glancemap.glancemapwearos`.
 
@@ -52,13 +52,24 @@ Data may leave your device in the following situations:
 
 When you request online POI, routing, elevation, map-picker previews, or similar data, the app sends the information needed to fulfill that request to the selected provider, such as a user-selected geographic area (bounding box), requested routing tile names, map display tile coordinates, or requested files.
 
+When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can choose a GPX route point, a location on the map or through place search, or your current phone location. Current location uses a single recent fix after foreground permission; it does not enable background tracking or recording. Current location acquisition stops when you leave the weather page or the app goes into the background. Forecast snapshots are kept in bounded app-private storage for offline use.
+
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
+
+With online place/address search enabled, submitted place searches use Photon. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the submitted text and map-centre coordinates to bias results; IGN receives the submitted address and postcode. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
+
+The experimental 3D terrain view renders local elevation data, visible tracks and the last location fix on the device. Offline maps are rendered locally; when an online raster map is selected, the map provider receives requests for imagery tiles covering the viewed area. If online elevation is enabled and local elevation is missing, requests for terrain tiles also go to the existing Mapzen terrain service on AWS. Tracks and the location fix are not uploaded to a 3D rendering service.
 
 Providers used by the current app configuration include:
 
+- `api.open-meteo.com` (when you request weather)
+
+- `photon.komoot.io` (online place search)
+- `data.geopf.fr` (French postal-address search)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (online hillshade)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="map_bundle_action_hide">Nascondi</string>
+    <string name="map_bundle_background_running">Download del pacchetto in corso. Apri download</string>
+    <string name="map_bundle_background_waiting">Il download del pacchetto richiede la tua attenzione. Apri download</string>
+</resources>

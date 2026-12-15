@@ -49,6 +49,11 @@ Este archivo facilita la revisión interna de dependencias transitivas, además 
 
 ## WorldWind Kotlin
 
+- Versión: 2.1.1, con worldwind-assets 1.0.0.
+- Fuente: https://github.com/WorldWindEarth/WorldWindKotlin
+- Licencia: Apache-2.0.
+- Las dependencias transitivas en tiempo de ejecución figuran en `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
+
 Copyright 2022 WorldWind Community Edition contributors.
 
 ### Apache License 2.0

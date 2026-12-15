@@ -2,7 +2,7 @@
 
 Última revisión: 2026-03-20
 
-Este archivo enumera los sitios web y API de terceros que la app del teléfono utiliza para descargas e importaciones solicitadas por el usuario.
+Este archivo enumera los sitios web y API de terceros que la app del teléfono utiliza para descargas, importaciones, búsquedas y mapas en línea.
 
 ## 1) Sitios de descarga de mapas (se abren en el navegador)
 
@@ -53,7 +53,29 @@ Este archivo enumera los sitios web y API de terceros que la app del teléfono u
 2. Mapzen Terrain Tiles / AWS skadi
    - https://s3.amazonaws.com/elevation-tiles-prod/skadi
 
-## 6) Nota de transparencia
+## 6) Búsqueda de lugares y direcciones (revisado el 2026-10-17)
+
+1. Búsqueda mundial de lugares con Photon / OpenStreetMap
+   - https://photon.komoot.io/api/
+   - https://www.openstreetmap.org/copyright
+
+2. Direcciones postales francesas de IGN Géoplateforme / Base Adresse Nationale
+   - https://data.geopf.fr/geocodage/search
+   - https://adresse.data.gouv.fr/outils/api-doc/adresse
+   - Datos BAN: Licence Ouverte 2.0; la atribución IGN/BAN aparece en los resultados.
+   - Las direcciones francesas aptas se buscan primero en IGN; si no hay resultado se usa Photon.
+   - El interruptor de búsqueda en línea de la app del teléfono desactiva ambos servicios.
+
+## 7) Vista opcional del terreno en 3D (revisado el 2026-11-01)
+
+- WorldWind Kotlin 2.1.1 (Apache-2.0) realiza el renderizado en el dispositivo; consulta los avisos de terceros. No se usan los servicios de imágenes y elevación predeterminados de WorldWind.
+- Mapas sin conexión: las imágenes proceden del mapa y tema locales seleccionados y la elevación, de archivos locales. Estos mapas nunca usan elevación en línea.
+- Mapas ráster en línea: las teselas se solicitan directamente al proveedor elegido, cuya atribución permanece visible. Los proveedores de estilos vectoriales no son compatibles con 3D.
+- Si se activa con un mapa en línea, la elevación en línea usa teselas Terrarium de `s3.amazonaws.com/elevation-tiles-prod`.
+  Atribución: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Las rutas visibles y la última ubicación se representan localmente y no se envían a un servicio de renderizado o seguimiento. Como en los demás mapas en línea, las solicitudes de teselas revelan el área visualizada.
+
+## 8) Nota de transparencia
 
 - Estas fuentes son externas a GlanceMap.
 - Cada proveedor controla la disponibilidad y calidad de los archivos, la disponibilidad del servicio y sus condiciones legales.

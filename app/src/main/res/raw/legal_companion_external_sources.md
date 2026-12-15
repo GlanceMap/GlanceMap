@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-03-20
 
-This file lists third-party websites and APIs referenced by the companion app for user-driven downloads/imports.
+This file lists third-party websites and APIs used by the companion app for downloads, imports, search and online maps.
 
 ## 1) Map download websites (opened in browser)
 
@@ -53,7 +53,35 @@ This file lists third-party websites and APIs referenced by the companion app fo
 2. Mapzen Terrain Tiles / AWS skadi
    - https://s3.amazonaws.com/elevation-tiles-prod/skadi
 
-## 6) Transparency note
+## 6) Place and address search (reviewed 2026-10-17)
+
+1. Photon / OpenStreetMap worldwide place search
+   - https://photon.komoot.io/api/
+   - https://www.openstreetmap.org/copyright
+
+2. IGN Géoplateforme / Base Adresse Nationale French postal addresses
+   - https://data.geopf.fr/geocodage/search
+   - https://adresse.data.gouv.fr/outils/api-doc/adresse
+   - BAN data: Licence Ouverte 2.0; IGN/BAN attribution is shown with results.
+   - Eligible French addresses use IGN first; unmatched requests fall back to Photon.
+   - Both services are disabled by the companion's Online search switch.
+
+## 7) Optional 3D terrain view (reviewed 2026-11-01)
+
+- Rendered on the device by WorldWind Kotlin 2.1.1 (Apache-2.0); see the third-party notices.
+  WorldWind's default imagery and elevation services are not used.
+- Offline maps: imagery comes from the selected local map and theme, and elevation from
+  local elevation files. Offline maps never use network elevation.
+- Online raster maps: tiles are requested directly from the selected provider, whose
+  attribution stays visible. Vector-style providers are not supported in 3D.
+- Online elevation, when enabled with an online map, uses Terrarium tiles from
+  `s3.amazonaws.com/elevation-tiles-prod`.
+  Attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Visible tracks and the last location fix are rendered locally. They are not submitted
+  to a route-rendering or tracking service. Map tile requests disclose the viewed area,
+  like the app's other online maps.
+
+## 8) Transparency note
 
 - These sources are external to GlanceMap.
 - File availability, file quality, service uptime, and legal terms are controlled by each provider.

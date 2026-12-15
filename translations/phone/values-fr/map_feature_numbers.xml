@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_feature_type_house">Numéro de rue</string>
+    <string name="map_popup_stat_road_number">Numéro de route</string>
+    <string name="map_popup_stat_house_number">Numéro de rue</string>
+</resources>

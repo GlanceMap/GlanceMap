@@ -1,0 +1,105 @@
+# Companion online map providers
+
+The companion's provider selector is defined in `PhoneMapRendererCatalog.kt`.
+New providers use the existing MapLibre renderer for both the base map and the
+comparison layer. Existing source preference names and the OpenTopoMap default
+remain unchanged. Utility pickers continue to use standard OpenStreetMap.
+
+## Providers requiring no API key
+
+| Source | Coverage | Connection |
+| --- | --- | --- |
+| OpenFreeMap | Global | `https://tiles.openfreemap.org/styles/liberty` |
+| IGN aerial | France and supported overseas areas | Géoplateforme WMTS, `ORTHOIMAGERY.ORTHOPHOTOS`, `PM_0_19` |
+| swisstopo | Switzerland | `ch.swisstopo.pixelkarte-farbe`, Web Mercator XYZ |
+| SWISSIMAGE | Switzerland | `ch.swisstopo.swissimage`, Web Mercator XYZ |
+| USGS Topo | US detailed mapping | National Map `USGSTopo` ArcGIS tiles |
+| USGS imagery | US orthoimagery | National Map `USGSImageryOnly` ArcGIS tiles |
+| Esri World Imagery | Global, variable imagery detail | Public World Imagery ArcGIS tiles |
+| BKG TopPlusOpen | Germany detailed; Europe and world coarser | `wmts_topplus_open`, `web_scale`, `WEBMERCATOR` (`{z}/{y}/{x}`) |
+
+Plan IGN V2, CyclOSM, OpenTopoMap and standard OSM were already configured.
+
+The enum declaration order is the default picker order: OpenTopoMap,
+OpenStreetMap, OpenFreeMap, CyclOSM, Esri World Imagery, TopPlusOpen, then the
+regional and key-configured providers. Saved orders store source names and
+keep the user's arrangement; providers missing from a saved order are appended.
+
+TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns
+blank tiles above its native detail outside Germany.
+MapTiler satellite and Tracestrack remain optional, key-configured providers.
+No credentials or paid subscriptions are introduced by these additions.
+
+The Swiss sources include geographic bounds to avoid requesting tiles outside
+their published coverage. ArcGIS endpoints use `{z}/{y}/{x}`; Swiss XYZ sources
+use `{z}/{x}/{y}`. IGN's current capabilities advertise the `PM_0_19` matrix set.
+
+## Vector styles and comparison
+
+`OnlineMapProvider` describes exactly one of a raster URL template or a complete
+style URL. OpenFreeMap loads its vector style directly; raster providers retain
+the generated raster style. Credits for both displayed providers remain
+available when maps are compared. The active online provider credits also appear
+above the map search control; the renderer retains its own attribution control
+for any additional credits supplied by a style or terrain source.
+
+The renderer captures the original basemap paint opacity before adding GPX,
+POIs, location and other app overlays. Comparison opacity multiplies those
+original paint values or expressions, rather than accumulating opacity changes
+or fading app overlays. This supports the vector basemap as a comparison layer
+without replacing the existing overlay ownership logic.
+
+## Mapterhorn hillshade
+
+The existing online hillshade control now uses Mapterhorn's 512-pixel,
+Terrarium-encoded WebP DEM tiles. It uses the global pyramid through zoom 12 and
+overzooms above that; finer zooms have regional coverage. Hillshade is inserted
+above raster imagery or below the first vector label layer. This does not add a
+new 3D terrain control or change the separate live-elevation sampling provider.
+
+## Library previews
+
+The Library's Maps tab shows each available online map as a square preview in a
+horizontal list. The preview is one raster tile at zoom 12 (capped to the
+provider's zoom range) under the current map centre, or under a regional
+provider's area centre when the map is elsewhere. Tiles come through a separate
+8 MB OkHttp disk cache (`online-map-previews`), cache first, with a
+`GlanceMapCompanion/1` User-Agent. Tile URLs can contain API keys and are never
+logged. Vector-style providers such as OpenFreeMap have no single tile; their
+preview is an offscreen MapLibre snapshot of the same tile area (centre of that
+tile, matching coverage), without logo or attribution overlay, stored as PNG in
+`online-map-vector-previews` (newest 32 kept) and skipped after 15 s. A lettered
+placeholder shows until a preview loads or when it fails. A small caption under the
+list (10 sp) credits OpenStreetMap contributors and the map providers; the previews carry
+no credit of their own, so it must stay. The header
+shows the number of online maps, and the right edge of the list fades while
+more maps lie off screen.
+
+## Access terms
+
+Provider access and licensing remain distinct. Preserve visible attribution,
+the identifying GlanceMap User-Agent, service caching and provider usage limits.
+These sources are for interactive online display; this change adds no download
+or prefetch feature.
+
+- [OpenFreeMap](https://openfreemap.org/) allows commercial online use without a
+  key or stated request quota, on a best-effort service.
+- [Mapterhorn](https://mapterhorn.com/data-access/) publishes terrain tiles from
+  open datasets; retain its linked source attribution.
+- [IGN WMTS](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/diffusion/wmts/)
+  documents the public imagery service. Restricted SCAN layers are not added.
+- [swisstopo](https://www.swisstopo.admin.ch/en/faq-free-geodata) permits commercial
+  use of its open data, subject to attribution and service fair use.
+- [USGS](https://apps.nationalmap.gov/services/) lists the National Map services.
+- [BKG TopPlusOpen](https://gdz.bkg.bund.de/) is free under
+  [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) with no access
+  restrictions. Attribution must name BKG with the year of last retrieval, the
+  licence and the linked data-source list.
+- Esri's public URL responds without a key, but its
+  [linked licensing summary](https://goto.arcgis.com/termsofuse/viewsummary)
+  conditions use on Esri software/subscriptions. Adding the requested source is
+  not confirmation of a free production license for a MapLibre application.
+
+OpenHikingMap/OpenTopoMap-R are not added: their public host limits free use to
+non-commercial projects. Maptoolkit Community is also excluded because its
+published terms restrict navigation and routing.

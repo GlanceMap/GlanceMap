@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_picker_change">Cambia mappa</string>
+
+    <string name="map_layer_picker_map">Mappa</string>
+
+    <string name="map_layer_picker_no_match">Nessuna mappa corrisponde alla tua ricerca.</string>
+
+    <string name="map_layer_picker_no_offline">Non ci sono ancora mappe offline. Aggiungile dalla Biblioteca.</string>
+
+    <string name="map_layer_picker_none">Nessuna mappa</string>
+
+    <string name="map_layer_picker_search">Cerca in tutte le mappe</string>
+
+    <string name="map_layer_picker_tab_offline">Offline (%1$d)</string>
+
+    <string name="map_layer_picker_tab_online">Online (%1$d)</string>
+
+    <string name="map_layer_picker_search_compare">Cerca mappe da confrontare</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
+</resources>

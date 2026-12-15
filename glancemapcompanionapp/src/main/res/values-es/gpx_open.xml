@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="gpx_open_loading">Leyendo GPX…</string>
+    <string name="gpx_open_unreadable_title">No se puede abrir este GPX</string>
+    <string name="gpx_open_unreadable_message">El archivo no contiene ninguna traza, ruta ni punto de paso legible. No se ha guardado nada.</string>
+    <string name="gpx_open_distance">Distancia</string>
+    <string name="gpx_open_time">Tiempo</string>
+    <string name="gpx_open_ascent">Ascenso</string>
+    <string name="gpx_open_descent">Descenso</string>
+    <string name="gpx_open_waypoints">Puntos de paso</string>
+    <string name="gpx_open_points">Puntos</string>
+    <string name="gpx_open_track_shape">Forma de la traza</string>
+    <string name="gpx_open_profile">Perfil de altitud</string>
+    <string name="gpx_open_save">Guardar en la Biblioteca</string>
+    <string name="gpx_open_save_shown">Pestaña Rutas, visible en el mapa</string>
+    <string name="gpx_open_save_hidden">Pestaña Rutas, oculta en el mapa</string>
+    <string name="gpx_open_save_off">Pestaña Rutas</string>
+    <string name="gpx_open_places_detail">Aparecen en la pestaña POIs</string>
+    <string name="gpx_open_in_library">Ya está en la Biblioteca</string>
+    <string name="gpx_open_in_library_detail">%1$s · guardado %2$s</string>
+    <string name="gpx_open_show_on_map">Mostrar en el mapa</string>
+    <string name="gpx_open_folder">Carpeta</string>
+    <string name="gpx_open_copy">Guardar una segunda copia</string>
+    <string name="gpx_open_watch_ready">%1$s · conectado</string>
+    <string name="gpx_open_watch_missing">Tu reloj no está conectado. Guarda ahora y envíalo más tarde desde la Biblioteca.</string>
+    <string name="gpx_open_watch_busy">Ya hay una transferencia en curso.</string>
+    <string name="gpx_open_watch_label">Reloj</string>
+    <string name="gpx_open_look">Solo ver</string>
+    <string name="gpx_open_action_save">Guardar</string>
+    <string name="gpx_open_action_send">Enviar</string>
+    <string name="gpx_open_action_save_and_send">Guardar y enviar</string>
+    <string name="gpx_open_action_save_copy">Guardar copia</string>
+    <string name="gpx_open_action_copy_and_send">Copiar y enviar</string>
+    <string name="gpx_open_action_done">Listo</string>
+    <string name="gpx_open_preview_unsaved">Sin guardar</string>
+    <string name="gpx_open_preview_saved">En la Biblioteca</string>
+    <string name="gpx_open_saved_shown">Guardado y visible en el mapa</string>
+    <string name="gpx_open_saved_hidden">Guardado, oculto en el mapa</string>
+    <string name="gpx_open_shown">Visible en el mapa</string>
+    <string name="gpx_open_hidden">Oculto en el mapa</string>
+    <string name="gpx_open_snackbar_open">Abrir</string>
+    <string name="gpx_open_save_failed">No se ha podido guardar este GPX. Inténtalo de nuevo.</string>
+    <plurals name="gpx_open_files_title"><item quantity="one">%1$d archivo GPX</item><item quantity="many">%1$d archivos GPX</item><item quantity="other">%1$d archivos GPX</item></plurals>
+    <plurals name="gpx_open_skipped"><item quantity="one">%1$d archivo no se puede leer</item><item quantity="many">%1$d archivos no se pueden leer</item><item quantity="other">%1$d archivos no se pueden leer</item></plurals>
+    <plurals name="gpx_open_save_places"><item quantity="one">Guardar %1$d lugar como POI</item><item quantity="many">Guardar %1$d lugares como POIs</item><item quantity="other">Guardar %1$d lugares como POIs</item></plurals>
+    <plurals name="gpx_open_waypoints_as_pois"><item quantity="one">Guardar %1$d punto de paso como POI</item><item quantity="many">Guardar %1$d puntos de paso como POI</item><item quantity="other">Guardar %1$d puntos de paso como POI</item></plurals>
+    <plurals name="gpx_open_places"><item quantity="one">%1$d lugar</item><item quantity="many">%1$d lugares</item><item quantity="other">%1$d lugares</item></plurals>
+    <plurals name="gpx_open_partly_failed"><item quantity="one">No se ha podido guardar %1$d archivo</item><item quantity="many">No se han podido guardar %1$d archivos</item><item quantity="other">No se han podido guardar %1$d archivos</item></plurals>
+</resources>

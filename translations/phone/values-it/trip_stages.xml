@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Sposta questa notte sulla mappa</string>
+
+    <string name="stage_day_date">Giorno %1$d · %2$s</string>
+
+
+    <string name="stage_plan_across_days">Pianifica su più giorni</string>
+
+    <string name="stage_review_stay">Arrivo cambiato · controlla il luogo e la prenotazione per questa notte.</string>
+
+    <string name="stage_reviewed_stay">Ho controllato questo luogo e la prenotazione</string>
+
+    <string name="trip_day_off_added_title">Il viaggio dura un giorno in più</string>
+    <string name="trip_day_off_added_message">Questo giorno ora è un giorno di riposo. Le tappe successive sono state spostate di un giorno, quindi controlla le date delle notti che hai prenotato.</string>
+    <string name="trip_remove_day_title">Rimuovere il giorno %1$d?</string>
+    <string name="trip_remove_day_shorter">Il viaggio durerà un giorno in meno.</string>
+    <string name="trip_remove_day_give">Aggiungi i suoi %1$s al giorno %2$d</string>
+    <string name="trip_remove_day_split">Dividilo tra il giorno %1$d e il giorno %2$d</string>
+    <string name="trip_remove_day_shorten">Rimuovilo e accorcia il viaggio</string>
+    <string name="trip_night_pick_hint">Notte %1$d selezionata · tocca la traccia dove deve andare.</string>
+    <string name="trip_night_pick_off_track">Tocca la traccia di questa notte per spostarla lì.</string>
+</resources>

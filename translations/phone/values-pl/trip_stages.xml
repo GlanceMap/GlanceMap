@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_change_arrival">Przesuń ten nocleg na mapie</string>
+
+    <string name="stage_day_date">Dzień %1$d · %2$s</string>
+
+
+    <string name="stage_plan_across_days">Zaplanuj na kilka dni</string>
+
+    <string name="stage_review_stay">Zmieniono miejsce przybycia · sprawdź miejsce i rezerwację na tę noc.</string>
+
+    <string name="stage_reviewed_stay">Miejsce i rezerwacja sprawdzone</string>
+
+    <string name="trip_day_off_added_title">Wyprawa jest o jeden dzień dłuższa</string>
+    <string name="trip_day_off_added_message">Ten dzień jest teraz dniem wolnym. Kolejne etapy przesunęły się o jeden dzień, więc sprawdź daty zarezerwowanych noclegów.</string>
+    <string name="trip_remove_day_title">Usunąć dzień %1$d?</string>
+    <string name="trip_remove_day_shorter">Wyprawa będzie o jeden dzień krótsza.</string>
+    <string name="trip_remove_day_give">Dodaj jego %1$s do dnia %2$d</string>
+    <string name="trip_remove_day_split">Podziel go między dzień %1$d i dzień %2$d</string>
+    <string name="trip_remove_day_shorten">Usuń go i skróć wyprawę</string>
+    <string name="trip_night_pick_hint">Wybrano noc %1$d · dotknij śladu w miejscu, gdzie ma się znaleźć.</string>
+    <string name="trip_night_pick_off_track">Dotknij śladu tej nocy, aby ją tam przenieść.</string>
+</resources>

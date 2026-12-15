@@ -1,0 +1,28 @@
+<resources>
+    <string name="route_builder_mode_multi_point">"Wiele punktów"</string>
+    <string name="route_builder_mode_point_a_to_b">"Z A do B"</string>
+    <string name="route_builder_mode_destination">"Do celu"</string>
+    <string name="route_builder_mode_extend">"Przedłuż GPX"</string>
+    <string name="route_builder_mode_with_points">"%1$s · %2$d"</string>
+    <string name="route_builder_change_mode">"Zmień typ trasy"</string>
+    <string name="route_builder_place_start">"Umieść punkt startowy"</string>
+    <string name="route_builder_place_next">"Umieść następny punkt"</string>
+    <string name="route_builder_place_end">"Umieść punkt końcowy"</string>
+    <string name="route_builder_place_destination">"Umieść cel"</string>
+    <string name="route_builder_waiting_for_location">"Oczekiwanie na lokalizację"</string>
+    <string name="route_builder_point_limit">"Trasa może mieć maksymalnie %1$d punktów."</string>
+    <string name="route_builder_retry">"Ponów"</string>
+    <string name="route_builder_add_point">"Dodaj punkt tutaj"</string>
+    <string name="route_builder_save">"Zapisz"</string>
+    <string name="route_builder_saving">"Zapisywanie…"</string>
+    <string name="route_builder_options">"Opcje trasy"</string>
+    <string name="route_builder_return_to_start">"Powrót do startu"</string>
+    <string name="route_builder_reverse">"Odwróć kierunek"</string>
+    <string name="route_builder_discard_title">"Odrzucić tę trasę?"</string>
+    <string name="route_builder_discard_message">"Umieszczone punkty zostaną usunięte."</string>
+    <string name="route_builder_discard">"Odrzuć"</string>
+    <string name="route_builder_new_route_name">"Trasa %1$s"</string>
+    <string name="route_builder_saved">"Trasa zapisana"</string>
+    <string name="route_builder_rename">"Zmień nazwę"</string>
+    <string name="route_builder_open_hike">"Otwórz w: Pieszo"</string>
+</resources>

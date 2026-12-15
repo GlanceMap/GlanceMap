@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Aktywność Pieszo</string>
+    <string name="library_preset_activity_bike">Aktywność Rower</string>
+    <string name="library_preset_my_creation">Moje stworzenie</string>
+    <string name="library_preset_folder_fixed">Wbudowanych folderów nie można zmieniać nazwy ani usuwać.</string>
+</resources>

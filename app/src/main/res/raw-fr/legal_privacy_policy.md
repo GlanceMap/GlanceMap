@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-05-31
+Dernière mise à jour : 2026-10-19
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 
@@ -52,13 +52,23 @@ Les données peuvent quitter votre appareil dans les cas suivants :
 
 Lorsque vous demandez des POI en ligne, des données d’itinéraire ou d’altitude, des aperçus du sélecteur de carte ou des données similaires, l’appli transmet au fournisseur choisi les informations nécessaires : zone géographique sélectionnée (rectangle englobant), noms des tuiles de calcul demandées, coordonnées des tuiles affichées ou fichiers demandés.
 
+Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. Son acquisition cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
+
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
+
+Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
+
+La vue expérimentale de terrain 3D affiche localement les données d’altitude, les traces visibles et la dernière position. Les cartes hors ligne sont affichées localement ; avec une carte matricielle en ligne, son fournisseur reçoit les demandes de tuiles correspondant à la zone affichée. Si l’altitude en ligne est activée et que les données locales manquent, les tuiles de terrain sont demandées au service Mapzen existant sur AWS. Les traces et la position ne sont pas transmises à un service de rendu 3D.
 
 La configuration actuelle utilise notamment :
 
+- `api.open-meteo.com` (météo à votre demande)
+- `photon.komoot.io` (recherche de lieux en ligne)
+- `data.geopf.fr` (recherche d’adresses postales françaises)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (ombrage en ligne)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

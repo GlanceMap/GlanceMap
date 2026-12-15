@@ -79,7 +79,7 @@ internal class CellularSignalMonitor(
         telephonyManager != null &&
             appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
 
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION") // Pre-S fallback; TelephonyCallback needs API 31.
     private fun registerLegacyListener(manager: TelephonyManager) {
         val listener =
             legacyListener

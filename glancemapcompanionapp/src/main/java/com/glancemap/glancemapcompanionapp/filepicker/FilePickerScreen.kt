@@ -1,365 +1,303 @@
 @file:Suppress(
     "CyclomaticComplexMethod",
     "FunctionName",
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
+    "MaxLineLength",
 )
 
 package com.glancemap.glancemapcompanionapp.filepicker
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.SendToMobile
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SpatialTracking
-import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.glancemap.glancemapcompanionapp.CompanionAdaptiveSpec
-import com.glancemap.glancemapcompanionapp.FileTransferViewModel
-import com.glancemap.glancemapcompanionapp.GeneratedPhoneFile
 import com.glancemap.glancemapcompanionapp.PrivacyPolicyActivity
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.RefugesImportDialog
-import com.glancemap.glancemapcompanionapp.RoutingDownloadDialog
-import com.glancemap.glancemapcompanionapp.companionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHost
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
+import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
+import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxPickerHost
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeHeaderAction
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapToggle
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayInputs
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayTab
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWatchTarget
+import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
+import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeGpxPickState
+import com.glancemap.glancemapcompanionapp.hike.uri
+import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanel
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelActions
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelInputs
+import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryGpxItems
+import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryPanelState
+import com.glancemap.glancemapcompanionapp.library.rememberPhoneLibraryWatchSync
+import com.glancemap.glancemapcompanionapp.library.routeSortFacts
+import com.glancemap.glancemapcompanionapp.livehike.LiveHikeDestination
+import com.glancemap.glancemapcompanionapp.livehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
+import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
+import com.glancemap.glancemapcompanionapp.map.MapNavigationActions
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSource
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
+import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
+import com.glancemap.glancemapcompanionapp.map.guidance.rememberPhoneGuidanceStart
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneSettingsCloseRequest
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
+import com.glancemap.glancemapcompanionapp.routes.Trip
+import com.glancemap.glancemapcompanionapp.routes.TripArrivalPickHost
+import com.glancemap.glancemapcompanionapp.routes.TripGpxLibrary
+import com.glancemap.glancemapcompanionapp.routes.TripMapPickEffects
+import com.glancemap.glancemapcompanionapp.routes.TripNewRoute
+import com.glancemap.glancemapcompanionapp.routes.TripPlanScreen
+import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
+import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
+import com.glancemap.glancemapcompanionapp.routes.TripShareExporter
+import com.glancemap.glancemapcompanionapp.routes.TripTab
+import com.glancemap.glancemapcompanionapp.routes.completedAt
+import com.glancemap.glancemapcompanionapp.routes.movableNightAt
+import com.glancemap.glancemapcompanionapp.routes.rememberTripMapLayer
+import com.glancemap.glancemapcompanionapp.routes.rememberTripMapState
+import com.glancemap.glancemapcompanionapp.routes.toUpdate
+import com.glancemap.glancemapcompanionapp.routes.tripGpxChoices
+import com.glancemap.glancemapcompanionapp.routes.tripStages
+import com.glancemap.glancemapcompanionapp.routes.tripUpdateForRoute
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
+import com.glancemap.glancemapcompanionapp.transfer.GeneratedPhoneFile
+import com.glancemap.glancemapcompanionapp.transfer.PhoneWatchUsage
+import com.glancemap.glancemapcompanionapp.transfer.SendToWatchActions
+import com.glancemap.glancemapcompanionapp.transfer.SendToWatchDestination
+import com.glancemap.glancemapcompanionapp.transfer.SendToWatchInputs
+import com.glancemap.glancemapcompanionapp.transfer.rememberPhoneWatchKnown
+import com.glancemap.glancemapcompanionapp.transfer.rememberSendToWatchState
+import com.glancemap.glancemapcompanionapp.weather.LocationWeatherViewModel
+import com.glancemap.glancemapcompanionapp.weather.WeatherDestination
+import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private enum class CompanionHomeArea {
-    HOME,
-    SEND_TO_WATCH,
-    LIVE_TRACKING,
-    MAP_LEGEND,
-}
+import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
 
 @Composable
-fun FilePickerScreen(
+internal fun FilePickerScreen(
     viewModel: FileTransferViewModel,
+    routeLibraryViewModel: RouteLibraryViewModel,
+    tripPlanViewModel: TripPlanViewModel,
+    phoneMapPoiViewModel: PhoneMapPoiViewModel,
     openSendToWatchToken: Long = 0L,
     openLiveTrackingToken: Long = 0L,
     watchGpxSaveToken: Long = 0L,
     watchGpxSaveFiles: List<GeneratedPhoneFile> = emptyList(),
 ) {
     val context = LocalContext.current
+    val fileSaveTextResources = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val hikeController: PhoneHikeViewModel = composeViewModel(factory = PhoneHikeViewModel.Factory)
+    val hikeSeed by remember(hikeController) {
+        hikeController.state.map { it.ready to it.data.todayId }.distinctUntilChanged()
+    }.collectAsState(initial = false to null)
 
     val uiState by viewModel.uiState.collectAsState()
+    val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsState()
+    val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
+    val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsState()
+    val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
+    val locationWeatherViewModel: LocationWeatherViewModel =
+        composeViewModel(factory = LocationWeatherViewModel.Factory)
+    val tripPlanUiState by tripPlanViewModel.uiState.collectAsState()
+    // The trip open as the Hike panel's Trip tab, while that tab is selected.
+    val tripTabId by remember(hikeController) {
+        hikeController.state
+            .map { hike -> hike.data.tripId.takeIf { hike.data.tripSelected } }
+            .distinctUntilChanged()
+    }.collectAsState(initial = null)
+    val tripMap = rememberTripMapState()
+    val tripLayer = rememberTripMapLayer(tripMap, tripTabId, tripPlanUiState)
+    val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
+    LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, tripPlanUiState.selectedDay?.day?.id) {
+        routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
+            hikeController.seedToday(id, tripPlanUiState.selectedDay?.takeIf { it.route.id == id })
+        }
+    }
     val lastTransferGpx =
         remember(uiState.selectedFileUris, uiState.selectedFileDisplayNames) {
             uiState.selectedFileUris
                 .zip(uiState.selectedFileDisplayNames)
                 .lastOrNull { (_, name) -> name.endsWith(".gpx", ignoreCase = true) }
         }
-    val isImportingRefuges by viewModel.isImportingRefuges.collectAsState()
-    val poiImportProgress by viewModel.poiImportProgress.collectAsState()
-    val isDownloadingRouting by viewModel.isDownloadingRouting.collectAsState()
-    val routingDownloadProgress by viewModel.routingDownloadProgress.collectAsState()
-    val lastRefugesRequest by viewModel.lastRefugesRequest.collectAsState()
-    val lastRoutingRequest by viewModel.lastRoutingRequest.collectAsState()
-    val refugesRegionPresets by viewModel.refugesRegionPresets.collectAsState()
-    val useDetailedRefugesRegionPresets by viewModel.useDetailedRefugesRegionPresets.collectAsState()
-    val watchInstalledMaps by viewModel.watchInstalledMaps.collectAsState()
-    val watchInstalledCoverageAreas by viewModel.watchInstalledCoverageAreas.collectAsState()
-    val isLoadingWatchInstalledMaps by viewModel.isLoadingWatchInstalledMaps.collectAsState()
-    val watchInstalledMapsStatusMessage by viewModel.watchInstalledMapsStatusMessage.collectAsState()
     val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsState()
-    val lastRoutingDownloadedFiles by viewModel.lastRoutingDownloadedFiles.collectAsState()
     val debugCaptureState by viewModel.debugCaptureState.collectAsState()
-    val canRefreshLastRefuges = lastRefugesRequest?.bbox?.isNotBlank() == true
-    val canRefreshLastRouting = lastRoutingRequest?.bbox?.isNotBlank() == true
 
-    val autoOpenHelpOnFirstLaunch =
-        remember(context) {
-            shouldAutoOpenHelpOnFirstLaunch(context)
-        }
-    val autoOpenWhatsNew =
-        remember(context) {
-            shouldAutoOpenWhatsNew(context)
-        }
-    var showCancelDialog by remember { mutableStateOf(false) }
-    var quickGuideMode by remember { mutableStateOf(QuickGuideMode.GENERAL) }
-    var showHowToDialog by remember(autoOpenHelpOnFirstLaunch) { mutableStateOf(autoOpenHelpOnFirstLaunch) }
-    var showWhatsNewDialog by remember(autoOpenWhatsNew) { mutableStateOf(autoOpenWhatsNew) }
-    var showDebugDialog by remember { mutableStateOf(false) }
-    var activeHomeArea by remember {
+    LaunchedEffect(lastImportedPoiFile?.uri) {
+        if (lastImportedPoiFile != null) phoneMapPoiViewModel.refresh()
+    }
+
+    val launchDialog = remember(context) { companionLaunchDialog(context) }
+    val dialogs = rememberCompanionDialogsState(launchDialog)
+    var mapGpsOff by rememberSaveable { mutableStateOf(false) }
+    var watchEnabled by remember { mutableStateOf(PhoneWatchUsage.isEnabled(context)) }
+    var activeHomeArea by rememberSaveable {
         mutableStateOf(
-            when {
-                openLiveTrackingToken != 0L -> CompanionHomeArea.LIVE_TRACKING
-                openSendToWatchToken != 0L -> CompanionHomeArea.SEND_TO_WATCH
-                else -> CompanionHomeArea.HOME
-            },
+            initialCompanionHomeArea(openLiveTrackingToken, openSendToWatchToken),
         )
     }
-    var showRefugesDialog by remember { mutableStateOf(false) }
-    var showRoutingMenu by remember { mutableStateOf(false) }
-    var showThemeLegendMenu by remember { mutableStateOf(false) }
-    var showRoutingDialog by remember { mutableStateOf(false) }
-    var showManagePhoneFilesDialog by remember { mutableStateOf(false) }
-    var showMapSourcesMenu by remember { mutableStateOf(false) }
-    var showRefugesMenu by remember { mutableStateOf(false) }
-    var pendingSinglePhoneSave by remember { mutableStateOf<GeneratedPhoneFile?>(null) }
-    var pendingFolderPhoneSave by remember { mutableStateOf<List<GeneratedPhoneFile>>(emptyList()) }
-    val coroutineScope = rememberCoroutineScope()
-    var phoneStoredFilesSummary by remember { mutableStateOf(emptyPhoneStoredFilesSummary()) }
-    var isLoadingPhoneStoredFiles by remember { mutableStateOf(false) }
-    var isClearingPhoneStoredFiles by remember { mutableStateOf(false) }
-    var phoneStoredFilesRefreshToken by remember { mutableIntStateOf(0) }
-
-    BackHandler(enabled = activeHomeArea != CompanionHomeArea.HOME) {
-        activeHomeArea = CompanionHomeArea.HOME
+    LaunchedEffect(watchEnabled, activeHomeArea) {
+        if (!watchEnabled && activeHomeArea.requiresWatch) activeHomeArea = CompanionHomeArea.MAP
     }
+    LaunchedEffect(Unit) {
+        // Keeps the watch receivers in step with the saved choice, e.g. after a backup restore.
+        withContext(Dispatchers.IO) { PhoneWatchUsage.applyWatchListeners(context, PhoneWatchUsage.isEnabled(context)) }
+    }
+    var discoveryMenuRequest by rememberSaveable { mutableStateOf(0L) }
+    var pendingTripRouteDayId by rememberSaveable { mutableStateOf<String?>(null) }
+    var tripPendingRouteId by rememberSaveable { mutableStateOf<String?>(null) }
+    // "Create GPX" on a new trip: the route drawn on the map is then used for its hiking days.
+    var pendingTripRoute by rememberSaveable { mutableStateOf(false) }
+    // Trip Plan reopens on the trip list or the trip the user last left it on.
+    var tripPlanShowList by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val coroutineScope = rememberCoroutineScope()
+    val guidanceStart = rememberPhoneGuidanceStart(phoneGuidanceState)
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    WatchRecRequestEffect(
+        isActive = {
+            watchEnabled &&
+                liveHikeSyncEnabled &&
+                (activeHomeArea == CompanionHomeArea.LIVE_HIKE || drawerState.isOpen)
+        },
+        screenOpen = activeHomeArea == CompanionHomeArea.LIVE_HIKE,
+        update = activeHikeSnapshot,
+        onRequest = viewModel::requestActiveHikeSnapshot,
+    )
+    var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
+    val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel(factory = PhoneGpxOpenViewModel.Factory)
+    val gpxOpenState by gpxOpenModel.uiState.collectAsState()
+    val mapPois =
+        remember(phoneMapPoiUiState.pois, gpxOpenState.preview) {
+            phoneMapPoiUiState.pois + phoneGpxOpenPois(gpxOpenState.preview)
+        }
+    val openTripOnMap: (Trip, String?) -> Unit = { trip, dayId ->
+        hikeController.openTrip(trip.id, trip.name)
+        tripMap.open(trip.id, dayId)
+        libraryMapTool = MapTool.HIKE
+        activeHomeArea = CompanionHomeArea.MAP
+    }
+    val sendHikeRouteToWatch: (PhoneHikeWatchTarget) -> Unit = { target ->
+        val send = { uri: Uri? ->
+            if (uri == null) {
+                Toast.makeText(context, R.string.library_gpx_unavailable, Toast.LENGTH_SHORT).show()
+            } else {
+                viewModel.selectFilesForTransfer(context, listOf(uri))
+                activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
+            }
+        }
+        if (target.day != null) {
+            tripPlanViewModel.prepareDayForTransfer(target.day, send)
+        } else {
+            coroutineScope.launch {
+                send(
+                    withContext(Dispatchers.IO) {
+                        runCatching { routeLibraryViewModel.contentUriFor(target.routeId) }.getOrNull()
+                    },
+                )
+            }
+        }
+    }
+    // Picking the real stop needs the Trip tab's map; leaving it returns to the "day done" dialog.
+    LaunchedEffect(tripTabId, activeHomeArea) {
+        if (tripTabId == null || activeHomeArea != CompanionHomeArea.MAP) tripMap.cancelMapPicks()
+    }
+    TripMapPickEffects(tripMap, hikeController, tripPlanViewModel)
+    val library = rememberPhoneLibraryPanelState()
+    val libraryWatchSync = rememberPhoneLibraryWatchSync(watchEnabled, routeLibraryUiState)
+    val mapSaveableState = rememberSaveableStateHolder()
+    var contentSettingsTool by rememberSaveable { mutableStateOf(MapTool.SETTINGS) }
+    var settingsReturnToGeneral by rememberSaveable { mutableStateOf(false) }
+    val gpxPicker = rememberPhoneHikeGpxPickState()
+    var weatherPointSelection by rememberSaveable { mutableStateOf(false) }
+    val returnToMapMenu: () -> Unit = {
+        libraryMapTool = null
+        activeHomeArea = CompanionHomeArea.MAP
+        // Back from a menu page lands on the menu as it was left, without sliding it in again.
+        coroutineScope.launch { drawerState.snapTo(DrawerValue.Open) }
+    }
+    val sendToWatchState = rememberSendToWatchState(viewModel)
 
-    LaunchedEffect(autoOpenWhatsNew) {
-        if (autoOpenWhatsNew) {
-            markWhatsNewShown(context)
+    val returnFromSettings: () -> Unit = {
+        if (settingsReturnToGeneral) {
+            contentSettingsTool = MapTool.SETTINGS
+            settingsReturnToGeneral = false
+        } else {
+            returnToMapMenu()
+        }
+    }
+    BackHandler(enabled = activeHomeArea != CompanionHomeArea.MAP) {
+        when (activeHomeArea) {
+            CompanionHomeArea.SETTINGS -> returnFromSettings()
+            else -> returnToMapMenu()
+        }
+    }
+    PhoneHikeGpxPickerHost(gpxPicker, hikeController, routeLibraryViewModel, routeLibraryUiState)
+
+    // The initial destination is already applied above; recreation must not replay launch intents.
+    var handledSendToWatchToken by remember { mutableStateOf(openSendToWatchToken) }
+    var handledLiveTrackingToken by remember { mutableStateOf(openLiveTrackingToken) }
+    LaunchedEffect(launchDialog) {
+        if (launchDialog != null) {
+            markCompanionLaunchVersionHandled(context)
         }
     }
 
     LaunchedEffect(openSendToWatchToken) {
-        if (openSendToWatchToken != 0L) {
+        if (openSendToWatchToken != handledSendToWatchToken && openSendToWatchToken != 0L) {
             activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
         }
+        handledSendToWatchToken = openSendToWatchToken
+    }
+
+    val bundlePopupRequested by PhoneOfflineBundlePopupRequests.isRequested.collectAsState()
+    LaunchedEffect(bundlePopupRequested) {
+        // The bundle popup belongs to the map, so a request from the notification brings the map forward.
+        if (bundlePopupRequested && !activeHomeArea.usesMapDestination()) activeHomeArea = CompanionHomeArea.MAP
     }
 
     LaunchedEffect(openLiveTrackingToken) {
-        if (openLiveTrackingToken != 0L) {
+        if (openLiveTrackingToken != handledLiveTrackingToken && openLiveTrackingToken != 0L) {
             activeHomeArea = CompanionHomeArea.LIVE_TRACKING
         }
+        handledLiveTrackingToken = openLiveTrackingToken
     }
 
-    val topographicMapsCategory = stringResource(R.string.map_sources_category_topographic)
-    val nonTopographicMapsCategory = stringResource(R.string.map_sources_category_non_topographic)
-    val openAndroMapsLabel = stringResource(R.string.map_source_open_andro_maps)
-    val openAndroMapsGuidance = stringResource(R.string.map_source_open_andro_maps_guidance)
-    val openHikingLabel = stringResource(R.string.map_source_open_hiking)
-    val bbbikeLabel = stringResource(R.string.map_source_bbbike)
-    val bbbikeGuidance = stringResource(R.string.map_source_bbbike_guidance)
-    val vectorCityLabel = stringResource(R.string.map_source_vector_city)
-    val alternativasLibresLabel = stringResource(R.string.map_source_alternativas_libres)
-    val openLegendPdfLabel = stringResource(R.string.map_legend_action_open_pdf)
-    val openThemeWebsiteLabel = stringResource(R.string.map_legend_action_open_website)
-    val openDayLegendPdfLabel = stringResource(R.string.map_legend_action_open_day_pdf)
-    val openNightLegendPdfLabel = stringResource(R.string.map_legend_action_open_night_pdf)
-    val openThemeDiscussionLabel = stringResource(R.string.map_legend_action_open_discussion)
-    val mapDownloadSources =
-        remember(
-            topographicMapsCategory,
-            nonTopographicMapsCategory,
-            openAndroMapsLabel,
-            openAndroMapsGuidance,
-            openHikingLabel,
-            bbbikeLabel,
-            bbbikeGuidance,
-            vectorCityLabel,
-            alternativasLibresLabel,
-        ) {
-            listOf(
-                ExternalDownloadSource(
-                    category = topographicMapsCategory,
-                    label = openAndroMapsLabel,
-                    url = "https://www.openandromaps.org/en/downloads",
-                    guidance = openAndroMapsGuidance,
-                ),
-                ExternalDownloadSource(
-                    category = topographicMapsCategory,
-                    label = openHikingLabel,
-                    url = "https://www.openhiking.eu/en/downloads/mapsforge-maps",
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = bbbikeLabel,
-                    url = "https://extract.bbbike.org/?format=mapsforge-osm.zip",
-                    guidance = bbbikeGuidance,
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = vectorCityLabel,
-                    url = "https://vector.city/",
-                ),
-                ExternalDownloadSource(
-                    category = nonTopographicMapsCategory,
-                    label = alternativasLibresLabel,
-                    url = "https://alternativaslibres.org/en/downloads-mf.php",
-                ),
-            )
-        }
-    val themeLegendSources =
-        remember(
-            openLegendPdfLabel,
-            openThemeWebsiteLabel,
-            openDayLegendPdfLabel,
-            openNightLegendPdfLabel,
-            openThemeDiscussionLabel,
-        ) {
-            listOf(
-                ThemeLegendSource(
-                    label = "Elevate",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openLegendPdfLabel,
-                                url = "https://www.openandromaps.org/wp-content/users/tobias/Elevate.pdf",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://www.openandromaps.org/en/legend/elevate-mountain-hike-theme",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "Elevate Winter",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openLegendPdfLabel,
-                                url = "https://www.openandromaps.org/wp-content/users/tobias/Elevate.pdf",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://www.senotto.de/Tipps_Tricks/GPS/OAM_Winter/OAM_Elevate_Winter.htm",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "Hike, Ride & Sight",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openLegendPdfLabel,
-                                url = "http://j.seydoux.free.fr/locus/Hike,%20Ride%20&%20Sight!.pdf",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "http://j.seydoux.free.fr/locus/hrs.html",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "Voluntary",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openLegendPdfLabel,
-                                url =
-                                    "https://ftp.gwdg.de/pub/misc/openstreetmap/openandromaps/" +
-                                        "themes/voluntary/downloads/Voluntary%20Key.pdf",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://voluntary.nichesite.org/",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "OS Map",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openDayLegendPdfLabel,
-                                url =
-                                    "https://drive.google.com/uc?export=download&" +
-                                        "id=1PE0eBzJnGMbDs9a_V_uhQQa0db5RK-Zs",
-                            ),
-                            ThemeLegendLink(
-                                label = openNightLegendPdfLabel,
-                                url =
-                                    "https://drive.google.com/uc?export=download&" +
-                                        "id=1OwAeuBtYN-XxjGkpOs3SrdYAUwYXDets",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeDiscussionLabel,
-                                url = "https://forum.locusmap.eu/index.php?topic=7000.msg59948#msg59948",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "OpenHiking",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://www.openhiking.eu/en/downloads/mapsforge-maps",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "French Kiss",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://xctrack.org/AboutMaps.html",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "Tiramisu",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openLegendPdfLabel,
-                                url =
-                                    "https://raw.githubusercontent.com/IgorMagellan/Tiramisu/main/" +
-                                        "Tiramisu_3_Legend.pdf",
-                            ),
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url = "https://github.com/IgorMagellan/Tiramisu",
-                            ),
-                        ),
-                ),
-                ThemeLegendSource(
-                    label = "Mapsforge",
-                    links =
-                        listOf(
-                            ThemeLegendLink(
-                                label = openThemeWebsiteLabel,
-                                url =
-                                    "https://github.com/mapsforge/mapsforge/tree/master/" +
-                                        "mapsforge-themes/src/main/resources/assets",
-                            ),
-                        ),
-                ),
-            )
-        }
-    var selectedThemeLegend by remember { mutableStateOf(themeLegendSources.first()) }
     // --- Permission Handling ---
     var hasNotificationPermission by remember {
         mutableStateOf(
@@ -377,73 +315,7 @@ fun FilePickerScreen(
                 permissions[Manifest.permission.POST_NOTIFICATIONS] ?: hasNotificationPermission
         }
 
-    val saveSingleFileLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.CreateDocument("*/*"),
-        ) { destinationUri ->
-            val pendingFile = pendingSinglePhoneSave
-            pendingSinglePhoneSave = null
-            if (destinationUri == null || pendingFile == null) return@rememberLauncherForActivityResult
-            coroutineScope.launch {
-                val message =
-                    withContext(Dispatchers.IO) {
-                        saveGeneratedFileToUri(
-                            context = context,
-                            source = pendingFile,
-                            destinationUri = destinationUri,
-                        )
-                    }
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            }
-        }
-
-    val saveFolderLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.OpenDocumentTree(),
-        ) { treeUri ->
-            val pendingFiles = pendingFolderPhoneSave
-            pendingFolderPhoneSave = emptyList()
-            if (treeUri == null || pendingFiles.isEmpty()) return@rememberLauncherForActivityResult
-            coroutineScope.launch {
-                val message =
-                    withContext(Dispatchers.IO) {
-                        saveGeneratedFilesToTree(
-                            context = context,
-                            files = pendingFiles,
-                            treeUri = treeUri,
-                        )
-                    }
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            }
-        }
-
-    val saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit =
-        remember(
-            context,
-            saveSingleFileLauncher,
-            saveFolderLauncher,
-        ) {
-            { files ->
-                when {
-                    files.isEmpty() -> {
-                        Toast.makeText(context, "No file available to save.", Toast.LENGTH_SHORT).show()
-                    }
-
-                    files.size == 1 -> {
-                        val file = files.first()
-                        pendingFolderPhoneSave = emptyList()
-                        pendingSinglePhoneSave = file
-                        saveSingleFileLauncher.launch(file.fileName)
-                    }
-
-                    else -> {
-                        pendingSinglePhoneSave = null
-                        pendingFolderPhoneSave = files
-                        saveFolderLauncher.launch(null)
-                    }
-                }
-            }
-        }
+    val saveGeneratedFilesOnPhone = rememberGeneratedFilesSaver()
 
     LaunchedEffect(watchGpxSaveToken) {
         if (watchGpxSaveToken != 0L && watchGpxSaveFiles.isNotEmpty()) {
@@ -459,7 +331,7 @@ fun FilePickerScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadRefugesDefaults(context)
-        if (!autoOpenHelpOnFirstLaunch) {
+        if (launchDialog != CompanionLaunchDialog.WELCOME) {
             requestMissingPermissions()
         }
     }
@@ -469,54 +341,28 @@ fun FilePickerScreen(
             CompanionHomeArea.SEND_TO_WATCH -> {
                 if (shouldAutoOpenSendToWatchGuide(context)) {
                     markSendToWatchGuideShown(context)
-                    quickGuideMode = QuickGuideMode.TRANSFER
-                    showHowToDialog = true
+                    dialogs.openGuide(QuickGuideMode.TRANSFER)
                 }
             }
 
             CompanionHomeArea.LIVE_TRACKING -> {
                 if (shouldAutoOpenLiveTrackingGuide(context)) {
                     markLiveTrackingGuideShown(context)
-                    quickGuideMode = QuickGuideMode.LIVE_TRACKING
-                    showHowToDialog = true
+                    dialogs.openGuide(QuickGuideMode.LIVE_TRACKING)
                 }
             }
 
+            CompanionHomeArea.LIBRARY,
+            CompanionHomeArea.DISCOVER_ROUTES,
             CompanionHomeArea.HOME,
-            CompanionHomeArea.MAP_LEGEND,
+            CompanionHomeArea.LIVE_HIKE,
+            CompanionHomeArea.MAP,
+            CompanionHomeArea.TRIP_PLAN,
+            CompanionHomeArea.ROUTES,
+            CompanionHomeArea.ROUTE_WEATHER,
+            CompanionHomeArea.SETTINGS,
             -> Unit
         }
-    }
-
-    LaunchedEffect(showRefugesDialog, showRoutingDialog) {
-        if (!showRefugesDialog && !showRoutingDialog) return@LaunchedEffect
-        if (showRefugesDialog) {
-            viewModel.resetPoiImportProgress()
-        }
-        if (showRoutingDialog) {
-            viewModel.resetRoutingDownloadProgress()
-        }
-        viewModel.findWatchNodes()
-    }
-
-    LaunchedEffect(showRefugesDialog, showRoutingDialog, uiState.selectedWatch?.id) {
-        if (!showRefugesDialog && !showRoutingDialog) return@LaunchedEffect
-        if (uiState.selectedWatch != null) {
-            viewModel.refreshWatchInstalledMaps(
-                context = context,
-                showToastIfUnavailable = false,
-            )
-        }
-    }
-
-    LaunchedEffect(showManagePhoneFilesDialog, phoneStoredFilesRefreshToken) {
-        if (!showManagePhoneFilesDialog) return@LaunchedEffect
-        isLoadingPhoneStoredFiles = true
-        phoneStoredFilesSummary =
-            withContext(Dispatchers.IO) {
-                loadPhoneStoredFilesSummary(context)
-            }
-        isLoadingPhoneStoredFiles = false
     }
 
     // --- Service Binding with Lifecycle ---
@@ -525,8 +371,11 @@ fun FilePickerScreen(
             LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_START -> {
-                        viewModel.bindService(context)
-                        viewModel.findWatchNodes()
+                        // Without a watch there is nothing to search for or transfer to.
+                        if (PhoneWatchUsage.isEnabled(context)) {
+                            viewModel.bindService(context)
+                            viewModel.findWatchNodes()
+                        }
                     }
 
                     Lifecycle.Event.ON_RESUME -> {
@@ -565,17 +414,7 @@ fun FilePickerScreen(
             viewModel.loadFilesFromUris(context, uris)
         }
 
-    // --- File type validation (light UI-side check) ---
-    val isAllowedSelection = uiState.selectedFileUris.isNotEmpty()
-
     val transferSessionActive = uiState.isTransferring || uiState.isPaused
-    val uiLocked = transferSessionActive || isImportingRefuges || isDownloadingRouting
-    val cancellingTransfer =
-        uiState.statusMessage.contains("Cancelling", ignoreCase = true) ||
-            uiState.progressText.contains("Stopping current transfer", ignoreCase = true)
-    val waitingForReconnect =
-        !uiState.isPaused &&
-            uiState.progressText.contains("Waiting for watch reconnect", ignoreCase = true)
     val fontScale = LocalDensity.current.fontScale
 
     BoxWithConstraints(
@@ -595,901 +434,554 @@ fun FilePickerScreen(
                     fontScale = fontScale,
                 )
             }
-        val isCompactScreen = adaptive.isCompactScreen
-        val enablePageScroll = adaptive.enablePageScroll
-        val useCompactPageLayout = adaptive.useCompactPageLayout
 
-        val pageScrollState = rememberScrollState()
-        val historyListState = rememberLazyListState()
-
-        LaunchedEffect(uiState.history.firstOrNull()?.id) {
-            if (uiState.history.isNotEmpty()) {
-                historyListState.scrollToItem(0)
-            }
-        }
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(adaptive.pagePadding),
+        CompanionNavigationDrawer(
+            drawerState = drawerState,
+            state =
+                CompanionMenuState(
+                    activeArea = activeHomeArea,
+                    debugCaptureActive = debugCaptureState.active,
+                    watchSnapshot = activeHikeSnapshot?.snapshot,
+                    mapGpsOff = mapGpsOff,
+                    watchEnabled = watchEnabled,
+                ),
+            actions =
+                CompanionMenuActions(
+                    onNavigate = { area ->
+                        libraryMapTool = null
+                        if (area == CompanionHomeArea.DISCOVER_ROUTES) discoveryMenuRequest += 1L
+                        if (area == CompanionHomeArea.SETTINGS) {
+                            contentSettingsTool = MapTool.SETTINGS
+                            settingsReturnToGeneral = false
+                        }
+                        if (area == CompanionHomeArea.LIVE_HIKE) {
+                            CompanionJourneyDiagnostics.liveHikeDashboardOpened(activeHikeSnapshot?.snapshot)
+                        }
+                        activeHomeArea = area
+                        coroutineScope.launch { drawerState.close() }
+                    },
+                    onDebug = {
+                        dialogs.showDebug = true
+                    },
+                    onQuickGuide = {
+                        dialogs.showWelcome = true
+                    },
+                    onCreditsLegal = {
+                        context.startActivity(PrivacyPolicyActivity.creditsAndLegalIntent(context))
+                    },
+                    onWhatsNew = {
+                        dialogs.showWhatsNew = true
+                        coroutineScope.launch { drawerState.close() }
+                    },
+                    onMapGpsOffChanged = { enabled -> mapGpsOff = enabled },
+                    onWatchEnabledChanged = { enabled ->
+                        watchEnabled = enabled
+                        PhoneWatchUsage.setEnabled(context, enabled)
+                        if (enabled) {
+                            viewModel.bindService(context)
+                            viewModel.findWatchNodes()
+                        } else {
+                            viewModel.unbindService(context)
+                        }
+                    },
+                ),
         ) {
-            when (activeHomeArea) {
-                CompanionHomeArea.HOME -> {
-                    CompanionHomeScreen(
-                        adaptive = adaptive,
-                        debugCaptureActive = debugCaptureState.active,
-                        onOpenDebugCapture = { showDebugDialog = true },
-                        onOpenSendToWatch = { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH },
-                        onOpenLiveTracking = { activeHomeArea = CompanionHomeArea.LIVE_TRACKING },
-                        onOpenMapLegend = { activeHomeArea = CompanionHomeArea.MAP_LEGEND },
-                        onOpenWhatsNew = { showWhatsNewDialog = true },
-                        onOpenQuickGuide = {
-                            quickGuideMode = QuickGuideMode.GENERAL
-                            showHowToDialog = true
-                        },
-                        onOpenCreditsLegal = {
-                            context.startActivity(PrivacyPolicyActivity.creditsAndLegalIntent(context))
-                        },
-                    )
-                }
-
-                CompanionHomeArea.LIVE_TRACKING -> {
-                    LiveTrackingScreen(
-                        onBack = { activeHomeArea = CompanionHomeArea.HOME },
-                        onOpenQuickGuide = {
-                            quickGuideMode = QuickGuideMode.LIVE_TRACKING
-                            showHowToDialog = true
-                        },
-                        lastTransferGpxUri = lastTransferGpx?.first,
-                        lastTransferGpxName = lastTransferGpx?.second.orEmpty(),
-                    )
-                }
-
-                CompanionHomeArea.MAP_LEGEND -> {
-                    CompanionMapLegendScreen(
-                        adaptive = adaptive,
-                        selectedThemeLegend = selectedThemeLegend,
-                        themeLegendSources = themeLegendSources,
-                        showThemeLegendMenu = showThemeLegendMenu,
-                        onShowThemeLegendMenuChange = { showThemeLegendMenu = it },
-                        onThemeLegendSelected = { selectedThemeLegend = it },
-                        onOpenLink = { openCompanionUrl(context, it) },
-                        onOpenHelp = {
-                            quickGuideMode = QuickGuideMode.MAP_LEGEND
-                            showHowToDialog = true
-                        },
-                        onBack = { activeHomeArea = CompanionHomeArea.HOME },
-                    )
-                }
-
-                CompanionHomeArea.SEND_TO_WATCH -> {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = adaptive.helpIconButtonSize),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        FilledTonalIconButton(
-                            onClick = { activeHomeArea = CompanionHomeArea.HOME },
-                            modifier = Modifier.size(adaptive.helpIconButtonSize),
-                            colors = companionTonalIconButtonColors(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription =
-                                    stringResource(R.string.common_back_to_home_content_description),
-                                modifier = Modifier.size(adaptive.helpIconSize),
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.transfer_title_send_to_watch),
-                            style =
-                                if (isCompactScreen) {
-                                    MaterialTheme.typography.titleSmall
-                                } else {
-                                    MaterialTheme.typography.headlineSmall
-                                },
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilledTonalIconButton(
-                            onClick = {
-                                quickGuideMode = QuickGuideMode.TRANSFER
-                                showHowToDialog = true
-                            },
-                            modifier = Modifier.size(adaptive.helpIconButtonSize),
-                            colors = companionTonalIconButtonColors(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                contentDescription =
-                                    stringResource(R.string.common_quick_guide_content_description),
-                                modifier = Modifier.size(adaptive.helpIconSize),
-                            )
-                        }
-                    }
-
-                    if (showManagePhoneFilesDialog) {
-                        ManagePhoneFilesDialog(
-                            context = context,
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            uiLocked = uiLocked,
-                            isLoadingPhoneStoredFiles = isLoadingPhoneStoredFiles,
-                            isClearingPhoneStoredFiles = isClearingPhoneStoredFiles,
-                            onIsClearingPhoneStoredFilesChange = { isClearingPhoneStoredFiles = it },
-                            phoneStoredFilesSummary = phoneStoredFilesSummary,
-                            onRefreshRequested = { phoneStoredFilesRefreshToken += 1 },
-                            onDismiss = { showManagePhoneFilesDialog = false },
-                            coroutineScope = coroutineScope,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(adaptive.titleGap))
-
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier =
-                                if (enablePageScroll) {
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .verticalScroll(pageScrollState)
-                                        .padding(end = 10.dp)
-                                } else {
-                                    Modifier.fillMaxWidth()
-                                },
-                        ) {
-                            FilePickerDownloadSection(
-                                context = context,
-                                adaptive = adaptive,
-                                uiLocked = uiLocked,
-                                hasNotificationPermission = hasNotificationPermission,
-                                hasBluetoothConnectPermission = hasBluetoothConnectPermission,
-                                canRefreshLastRefuges = canRefreshLastRefuges,
-                                canRefreshLastRouting = canRefreshLastRouting,
-                                mapDownloadSources = mapDownloadSources,
-                                showMapSourcesMenu = showMapSourcesMenu,
-                                onShowMapSourcesMenuChange = { showMapSourcesMenu = it },
-                                showRefugesMenu = showRefugesMenu,
-                                onShowRefugesMenuChange = { showRefugesMenu = it },
-                                showRoutingMenu = showRoutingMenu,
-                                onShowRoutingMenuChange = { showRoutingMenu = it },
-                                onRequestMissingPermissions = requestMissingPermissions,
-                                onShowManagePhoneFiles = { showManagePhoneFilesDialog = true },
-                                onShowRefugesDialog = { showRefugesDialog = true },
-                                onShowRoutingDialog = { showRoutingDialog = true },
-                                onRefreshLastRefuges = {
-                                    viewModel.refreshLastRefuges(
-                                        context = context,
-                                        appendToSelection = true,
-                                    )
-                                },
-                                onRefreshLastRouting = {
-                                    viewModel.refreshLastRouting(
-                                        context = context,
-                                        appendToSelection = true,
-                                    )
-                                },
-                            )
-
-                            Spacer(modifier = Modifier.height(adaptive.sectionGap))
-
-                            SectionCard(
-                                title = stringResource(R.string.transfer_section_select_files_title),
-                                headerAction = {
-                                    TextButton(
-                                        onClick = { viewModel.clearSelectedFiles() },
-                                        enabled = uiState.selectedFileUris.isNotEmpty() && !uiLocked,
-                                    ) {
-                                        Text(stringResource(R.string.common_action_clear))
-                                    }
-                                },
-                                modifier =
-                                    if (useCompactPageLayout) {
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 120.dp)
-                                    } else {
-                                        Modifier.fillMaxWidth()
-                                    },
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                                ) {
-                                    Button(
-                                        onClick = { multiPickerLauncher.launch(arrayOf("*/*")) },
-                                        enabled = !uiLocked,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Text(stringResource(R.string.transfer_action_select_files))
-                                    }
-                                    SelectedFilesCompactSummary(
-                                        fileNames = uiState.selectedFileDisplayNames,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
+            TripArrivalPickHost(
+                state = tripMap.arrivalPick,
+                uiState = tripPlanUiState,
+                locate = tripPlanViewModel::arrivalNear,
+                onComplete = { dayId, arrivalMeters ->
+                    tripPlanViewModel.changeDay(dayId) { it.completedAt(arrivalMeters) }
+                },
+            )
+            RetainedMapDestination(
+                area = activeHomeArea,
+                mapContent = { mapVisible ->
+                    mapSaveableState.SaveableStateProvider("phone-map") {
+                        CompanionMapScreen(
+                            tripLayer = tripLayer,
+                            onTripLongPress = { point, reachMeters ->
+                                val stages = tripPlanUiState.tripStages()
+                                val dayId = tripLayer?.movableNightAt(stages, point, reachMeters)
+                                if (dayId != null && !tripMap.arrivalPick.pickingOnMap) {
+                                    tripMap.nightPick.select(dayId, reachMeters)
                                 }
-                            }
-
-                            Spacer(modifier = Modifier.height(adaptive.sectionGap))
-
-                            SectionCard(
-                                title = stringResource(R.string.transfer_section_select_watch_title),
-                                headerAction = {
-                                    IconButton(
-                                        onClick = { viewModel.findWatchNodes() },
-                                        enabled = !uiLocked,
-                                        modifier = Modifier.size(48.dp),
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Refresh,
-                                            contentDescription =
-                                                stringResource(
-                                                    R.string.common_refresh_watch_list_content_description,
-                                                ),
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    }
+                                dayId != null
+                            },
+                            mapGpsOff = mapGpsOff,
+                            isVisible = mapVisible,
+                            weatherPointSelection = weatherPointSelection && mapVisible,
+                            onWeatherPointSelected = { point, label ->
+                                if (weatherPointSelection) {
+                                    weatherPointSelection = false
+                                    locationWeatherViewModel.controller.load(
+                                        WeatherForecastLocation(
+                                            point.latitude,
+                                            point.longitude,
+                                            null,
+                                            label?.takeIf(String::isNotBlank)?.take(200)
+                                                ?: fileSaveTextResources.getString(R.string.weather_selected_location),
+                                        ),
+                                    )
+                                    activeHomeArea = CompanionHomeArea.ROUTE_WEATHER
+                                }
+                            },
+                            onCancelWeatherPoint = {
+                                weatherPointSelection = false
+                                activeHomeArea = CompanionHomeArea.ROUTE_WEATHER
+                            },
+                            gpxSources =
+                                routeLibraryUiState.routes.map { route ->
+                                    PhoneMapGpxSource(
+                                        id = route.id,
+                                        displayName = route.displayName,
+                                        isRecording = route.isRecording,
+                                        libraryKey =
+                                            route.sourceExportId?.let {
+                                                "export/$it"
+                                            } ?: "gpx/${route.id}",
+                                        sortFacts = route.routeSortFacts(),
+                                        revision = route.importedAtMillis,
+                                    )
                                 },
-                                modifier =
-                                    if (useCompactPageLayout) {
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 110.dp)
-                                    } else {
-                                        Modifier.fillMaxWidth()
-                                    },
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    if (uiState.availableWatches.isEmpty()) {
-                                        Text(
-                                            stringResource(R.string.transfer_no_watches_found),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    } else {
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            uiState.availableWatches.forEach { watch ->
-                                                val isSelected = uiState.selectedWatch?.id == watch.id
-                                                Button(
-                                                    onClick = { viewModel.onWatchSelected(context, watch) },
-                                                    enabled = !uiLocked,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    colors =
-                                                        ButtonDefaults.buttonColors(
-                                                            containerColor =
-                                                                if (isSelected) {
-                                                                    Color(0xFF4CAF50)
-                                                                } else {
-                                                                    MaterialTheme.colorScheme.primary
-                                                                },
-                                                        ),
-                                                ) {
-                                                    Text(
-                                                        text = watch.displayName,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                            }
+                            initiallyEnabledGpxId = routeLibraryUiState.selectedRouteId,
+                            gpxSourcesLoading = routeLibraryUiState.isLoading,
+                            pois = mapPois,
+                            openedGpxFiles = gpxOpenState.preview,
+                            poiSources = phoneMapPoiUiState.sources,
+                            onPoiViewportChanged = phoneMapPoiViewModel::onViewportChanged,
+                            onPoiVisibilityChanged = phoneMapPoiViewModel::setPoiVisible,
+                            onPoiSourceVisibilityChanged = phoneMapPoiViewModel::setSourceVisible,
+                            onRenamePoiSource = phoneMapPoiViewModel::renameSource,
+                            onDeletePoiSource = phoneMapPoiViewModel::deleteSource,
+                            onPoiDataChanged = phoneMapPoiViewModel::refresh,
+                            onRenameRoute = routeLibraryViewModel::renameRoute,
+                            onDeleteRoute = routeLibraryViewModel::deleteRoute,
+                            onRouteSaved = routeLibraryViewModel::refresh,
+                            onPlanAcrossDays = { routeId ->
+                                pendingTripRouteDayId = null
+                                pendingTripRoute = false
+                                tripPendingRouteId = routeId ?: routeLibraryUiState.selectedRouteId
+                                libraryMapTool = null
+                                activeHomeArea = CompanionHomeArea.TRIP_PLAN
+                            },
+                            onPlannedRouteFinished =
+                                when {
+                                    pendingTripRouteDayId != null -> { routeId ->
+                                        val dayId = pendingTripRouteDayId
+                                        if (routeId != null && dayId != null) {
+                                            tripPlanViewModel.assignRoute(dayId, routeId)
                                         }
+                                        pendingTripRouteDayId = null
+                                        libraryMapTool = null
+                                        activeHomeArea = CompanionHomeArea.TRIP_PLAN
                                     }
+                                    pendingTripRoute -> { routeId ->
+                                        if (routeId != null) tripPlanViewModel.planTripRoute(routeId) {}
+                                        pendingTripRoute = false
+                                        tripPlanShowList = false
+                                        libraryMapTool = null
+                                        activeHomeArea = CompanionHomeArea.TRIP_PLAN
+                                    }
+                                    else -> null
+                                },
+                            onOpenMenu = {
+                                weatherPointSelection = false
+                                pendingTripRouteDayId = null
+                                pendingTripRoute = false
+                                if (activeHomeArea == CompanionHomeArea.SETTINGS && PhoneSettingsCloseRequest.consume()) {
+                                    settingsReturnToGeneral = false
+                                    libraryMapTool = null
+                                    activeHomeArea = CompanionHomeArea.MAP
+                                    coroutineScope.launch { drawerState.close() }
+                                } else if (activeHomeArea == CompanionHomeArea.SETTINGS) {
+                                    returnFromSettings()
+                                } else {
+                                    coroutineScope.launch { drawerState.open() }
                                 }
-                            }
-
-                            Spacer(modifier = Modifier.height(adaptive.sectionGap))
-
-                            FilePickerTransferSection(
-                                adaptive = adaptive,
-                                uiState = uiState,
-                                uiLocked = uiLocked,
-                                isAllowedSelection = isAllowedSelection,
-                                transferSessionActive = transferSessionActive,
-                                cancellingTransfer = cancellingTransfer,
-                                waitingForReconnect = waitingForReconnect,
-                                debugCaptureState = debugCaptureState,
-                                onSend = { viewModel.sendFiles(context) },
-                                onResume = { viewModel.resumeTransfer() },
-                                onPause = { viewModel.pauseTransfer() },
-                                onCancelRequested = { showCancelDialog = true },
-                            )
-
-                            Spacer(modifier = Modifier.height(adaptive.sectionGap))
-
-                            FilePickerHistorySection(
-                                adaptive = adaptive,
-                                uiState = uiState,
-                                historyListState = historyListState,
-                                onClearHistory = { viewModel.clearHistory() },
-                            )
-                        }
-                        if (enablePageScroll) {
-                            PageScrollbar(
-                                scrollState = pageScrollState,
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.CenterEnd)
-                                        .fillMaxHeight(),
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showDebugDialog) {
-                DebugCaptureDialog(
-                    context = context,
-                    viewModel = viewModel,
-                    debugCaptureState = debugCaptureState,
-                    onDismiss = { showDebugDialog = false },
-                )
-            }
-
-            if (showHowToDialog) {
-                FilePickerQuickGuideDialog(
-                    adaptive = adaptive,
-                    mode = quickGuideMode,
-                    onDismiss = {
-                        if (autoOpenHelpOnFirstLaunch && quickGuideMode == QuickGuideMode.GENERAL) {
-                            markHelpShown(context)
-                        }
-                        showHowToDialog = false
-                    },
-                )
-            }
-
-            if (showWhatsNewDialog) {
-                WhatsNewDialog(onDismiss = { showWhatsNewDialog = false })
-            }
-
-            if (showCancelDialog) {
-                CancelTransferDialog(
-                    onConfirm = {
-                        viewModel.cancelTransfer()
-                        showCancelDialog = false
-                    },
-                    onDismiss = { showCancelDialog = false },
-                )
-            }
-
-            if (showRefugesDialog) {
-                RefugesImportDialog(
-                    context = context,
-                    adaptive = adaptive,
-                    viewModel = viewModel,
-                    uiState = uiState,
-                    isImportingRefuges = isImportingRefuges,
-                    poiImportProgress = poiImportProgress,
-                    lastRefugesRequest = lastRefugesRequest,
-                    refugesRegionPresets = refugesRegionPresets,
-                    useDetailedRefugesRegionPresets = useDetailedRefugesRegionPresets,
-                    onUseDetailedRefugesRegionPresetsChange = { enabled ->
-                        viewModel.setUseDetailedRefugesRegionPresets(context, enabled)
-                    },
-                    watchInstalledMaps = watchInstalledMaps,
-                    watchInstalledCoverageAreas = watchInstalledCoverageAreas,
-                    isLoadingWatchInstalledMaps = isLoadingWatchInstalledMaps,
-                    watchInstalledMapsStatusMessage = watchInstalledMapsStatusMessage,
-                    lastImportedPoiFile = lastImportedPoiFile,
-                    saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
-                    onDismiss = { showRefugesDialog = false },
-                )
-            }
-
-            if (showRoutingDialog) {
-                RoutingDownloadDialog(
-                    context = context,
-                    adaptive = adaptive,
-                    viewModel = viewModel,
-                    uiState = uiState,
-                    isDownloadingRouting = isDownloadingRouting,
-                    routingDownloadProgress = routingDownloadProgress,
-                    watchInstalledMaps = watchInstalledMaps,
-                    watchInstalledCoverageAreas = watchInstalledCoverageAreas,
-                    isLoadingWatchInstalledMaps = isLoadingWatchInstalledMaps,
-                    watchInstalledMapsStatusMessage = watchInstalledMapsStatusMessage,
-                    lastRoutingDownloadedFiles = lastRoutingDownloadedFiles,
-                    saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
-                    onDismiss = { showRoutingDialog = false },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SelectedFilesCompactSummary(
-    fileNames: List<String>,
-    modifier: Modifier = Modifier,
-) {
-    var showAllFiles by remember { mutableStateOf(false) }
-
-    if (fileNames.isEmpty()) {
-        Text(
-            text = stringResource(R.string.transfer_no_file_selected),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier,
-        )
-        return
-    }
-
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = themeTransferDisplayLabel(fileNames.first()),
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (fileNames.size > 1) {
-            TextButton(
-                onClick = { showAllFiles = true },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    pluralStringResource(
-                        R.plurals.transfer_additional_files,
-                        fileNames.size - 1,
-                        fileNames.size - 1,
-                    ),
-                )
-            }
-        }
-    }
-
-    if (showAllFiles) {
-        val scrollState = rememberScrollState()
-        AlertDialog(
-            onDismissRequest = { showAllFiles = false },
-            title = {
-                Text(
-                    pluralStringResource(
-                        R.plurals.transfer_selected_files_title,
-                        fileNames.size,
-                        fileNames.size,
-                    ),
-                )
-            },
-            text = {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 320.dp),
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(scrollState)
-                                .padding(end = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        fileNames.forEachIndexed { index, fileName ->
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.transfer_selected_file_row,
-                                        index + 1,
-                                        themeTransferDisplayLabel(fileName),
-                                    ),
-                                style = MaterialTheme.typography.bodySmall,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    if (scrollState.maxValue > 0) {
-                        PageScrollbar(
-                            scrollState = scrollState,
-                            modifier =
-                                Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .fillMaxHeight(),
+                            },
+                            initialTool =
+                                when (activeHomeArea) {
+                                    CompanionHomeArea.SETTINGS -> contentSettingsTool
+                                    CompanionHomeArea.LIBRARY -> MapTool.LIBRARY
+                                    CompanionHomeArea.DISCOVER_ROUTES -> MapTool.GPX
+                                    CompanionHomeArea.HOME, CompanionHomeArea.ROUTES -> MapTool.HIKE
+                                    else -> libraryMapTool
+                                },
+                            hikeController = hikeController,
+                            initialDiscoveryRequest =
+                                discoveryMenuRequest.takeIf { activeHomeArea == CompanionHomeArea.DISCOVER_ROUTES },
+                            initialToolSettings =
+                                activeHomeArea == CompanionHomeArea.SETTINGS &&
+                                    contentSettingsTool != MapTool.SETTINGS,
+                            libraryHeaderContent = { PhoneLibraryPanelHeader(library) },
+                            libraryContent = { mapState, mapActions ->
+                                PhoneLibraryPanel(
+                                    mapState = mapState,
+                                    mapActions = mapActions,
+                                    library = library,
+                                    inputs =
+                                        PhoneLibraryPanelInputs(
+                                            viewModel = viewModel,
+                                            routeLibraryViewModel = routeLibraryViewModel,
+                                            tripPlanViewModel = tripPlanViewModel,
+                                            phoneMapPoiViewModel = phoneMapPoiViewModel,
+                                            hikeController = hikeController,
+                                            watchSync = libraryWatchSync,
+                                            watchEnabled = watchEnabled,
+                                            guidanceStart = guidanceStart,
+                                            guidanceActive =
+                                                phoneGuidanceState.session != null ||
+                                                    phoneGuidanceState.message == PhoneGuidanceMessage.LOADING,
+                                            coroutineScope = coroutineScope,
+                                        ),
+                                    actions =
+                                        PhoneLibraryPanelActions(
+                                            onSendToWatch = { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH },
+                                        ),
+                                )
+                            },
+                            hikeHeaderAction = {
+                                PhoneHikeHeaderAction(
+                                    hikeController = hikeController,
+                                    picker = gpxPicker,
+                                    onImport = routeLibraryViewModel::importRoute,
+                                    importing = routeLibraryUiState.isImporting,
+                                    tripOnMap =
+                                        tripTabId?.let {
+                                            PhoneHikeMapToggle(tripMap.shownOnMap) {
+                                                tripMap.shownOnMap = !tripMap.shownOnMap
+                                            }
+                                        },
+                                )
+                            },
+                            hikeContent = hikeContent@{
+                                tripTabId?.let { tripId ->
+                                    TripTab(
+                                        tripId = tripId,
+                                        state = tripMap,
+                                        tripPlanViewModel = tripPlanViewModel,
+                                        hikeController = hikeController,
+                                    ) {
+                                        tripPlanShowList = false
+                                        activeHomeArea = CompanionHomeArea.TRIP_PLAN
+                                    }
+                                    return@hikeContent
+                                }
+                                PhoneHikeTodayTab(
+                                    hikeController = hikeController,
+                                    start =
+                                        PhoneHikeStartAction(guidanceStart.startingKey) { route ->
+                                            guidanceStart.launch(route.trackId, { phoneHikeGuidanceDraft(route) }) {}
+                                        },
+                                    inputs =
+                                        PhoneHikeTodayInputs(
+                                            libraryState = routeLibraryUiState,
+                                            tripPlanUiState = tripPlanUiState,
+                                            watchEnabled = watchEnabled,
+                                        ),
+                                    callbacks =
+                                        PhoneHikeTabCallbacks(
+                                            onSendRoute = sendHikeRouteToWatch,
+                                            onSendFile = { file ->
+                                                viewModel.selectFilesForTransfer(context, listOf(file.uri()))
+                                                activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
+                                            },
+                                            onPlanTrip = { source, request, startTime ->
+                                                tripPlanViewModel.createTripFromRoute(
+                                                    listOf(TripNewRoute(source)),
+                                                    tripUpdateForRoute(
+                                                        request.name,
+                                                        request.startDate,
+                                                        request.days,
+                                                        startTime,
+                                                        request.stageSplit,
+                                                    ),
+                                                ) { trip ->
+                                                    if (source is TripRouteSource.File) routeLibraryViewModel.refresh()
+                                                    openTripOnMap(trip, null)
+                                                }
+                                            },
+                                            onTripOverview = { tripId ->
+                                                tripPlanUiState.trips
+                                                    .firstOrNull { it.id == tripId }
+                                                    ?.let { openTripOnMap(it, null) }
+                                            },
+                                            // Done opens the Trip tab on that day, where the "day done" dialog
+                                            // can also pick the real stop on the map.
+                                            onTripDayDone = { tripId, dayId ->
+                                                tripPlanUiState.trips
+                                                    .firstOrNull { it.id == tripId }
+                                                    ?.let { trip ->
+                                                        openTripOnMap(trip, dayId)
+                                                        tripMap.arrivalPick.begin(dayId)
+                                                    }
+                                            },
+                                            onReopenTripDay = { dayId ->
+                                                tripPlanViewModel.changeDay(dayId) { day ->
+                                                    day.toUpdate().copy(completed = false)
+                                                }
+                                            },
+                                        ),
+                                    onPlanMultiDayHike = {
+                                        tripPlanShowList = true
+                                        activeHomeArea = CompanionHomeArea.TRIP_PLAN
+                                    },
+                                )
+                            },
+                            navigation =
+                                MapNavigationActions(
+                                    onOpenSettings = { tool ->
+                                        contentSettingsTool = tool
+                                        settingsReturnToGeneral = true
+                                    },
+                                    onOpenLegendGuide = { dialogs.openGuide(QuickGuideMode.MAP_LEGEND) },
+                                ),
                         )
                     }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAllFiles = false }) {
-                    Text(stringResource(R.string.common_action_close))
-                }
-            },
-        )
-    }
-}
-
-@Composable
-private fun CompanionHomeScreen(
-    adaptive: CompanionAdaptiveSpec,
-    debugCaptureActive: Boolean,
-    onOpenDebugCapture: () -> Unit,
-    onOpenSendToWatch: () -> Unit,
-    onOpenLiveTracking: () -> Unit,
-    onOpenMapLegend: () -> Unit,
-    onOpenWhatsNew: () -> Unit,
-    onOpenQuickGuide: () -> Unit,
-    onOpenCreditsLegal: () -> Unit,
-) {
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize(),
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = adaptive.helpIconButtonSize),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilledTonalIconButton(
-                onClick = onOpenDebugCapture,
-                modifier = Modifier.size(adaptive.helpIconButtonSize),
-                colors =
-                    IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor =
-                            if (debugCaptureActive) {
-                                MaterialTheme.colorScheme.errorContainer
+                },
+                pageModifier =
+                    Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (
+                                activeHomeArea in
+                                setOf(
+                                    CompanionHomeArea.MAP,
+                                    CompanionHomeArea.LIBRARY,
+                                    CompanionHomeArea.SETTINGS,
+                                    CompanionHomeArea.HOME,
+                                    CompanionHomeArea.ROUTES,
+                                    CompanionHomeArea.DISCOVER_ROUTES,
+                                )
+                            ) {
+                                Modifier
                             } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
-                        contentColor =
-                            if (debugCaptureActive) {
-                                MaterialTheme.colorScheme.onErrorContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
-                    ),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.BugReport,
-                    contentDescription =
-                        stringResource(
-                            if (debugCaptureActive) {
-                                R.string.home_debug_capture_stop_content_description
-                            } else {
-                                R.string.home_debug_capture_start_content_description
+                                Modifier.padding(adaptive.pagePadding)
                             },
                         ),
-                    modifier = Modifier.size(adaptive.helpIconSize),
-                )
-            }
-            Text(
-                text = stringResource(R.string.home_title),
-                style =
-                    if (adaptive.isCompactScreen) {
-                        MaterialTheme.typography.titleLarge
-                    } else {
-                        MaterialTheme.typography.headlineMedium
-                    },
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            FilledTonalIconButton(
-                onClick = onOpenQuickGuide,
-                modifier = Modifier.size(adaptive.helpIconButtonSize),
-                colors = companionTonalIconButtonColors(),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription =
-                        stringResource(R.string.common_quick_guide_content_description),
-                    modifier = Modifier.size(adaptive.helpIconSize),
-                )
-            }
-        }
-
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(adaptive.sectionGap),
-            ) {
-                Button(
-                    onClick = onOpenSendToWatch,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 72.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.SendToMobile,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.transfer_title_send_to_watch),
-                            style = MaterialTheme.typography.titleMedium,
+                when (activeHomeArea) {
+                    CompanionHomeArea.ROUTE_WEATHER -> {
+                        WeatherDestination(
+                            weatherViewModel = locationWeatherViewModel,
+                            coroutineScope = coroutineScope,
+                            onBack = returnToMapMenu,
+                            onPickOnMap = {
+                                weatherPointSelection = true
+                                libraryMapTool = null
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
                         )
-                        Text(
-                            text = stringResource(R.string.transfer_send_to_watch_description),
-                            style = MaterialTheme.typography.bodySmall,
+                    }
+
+                    CompanionHomeArea.TRIP_PLAN -> {
+                        val libraryGpx = rememberPhoneLibraryGpxItems(routeLibraryUiState.routes)
+                        val tripGpx =
+                            remember(routeLibraryUiState.routes, libraryGpx) {
+                                TripGpxLibrary(routeLibraryUiState.routes, tripGpxChoices(libraryGpx))
+                            }
+                        TripPlanScreen(
+                            uiState = tripPlanUiState,
+                            gpxLibrary = tripGpx,
+                            onBack = returnToMapMenu,
+                            onSaveTrip = tripPlanViewModel::saveTrip,
+                            onSelectTrip = tripPlanViewModel::selectTrip,
+                            onAddBlankDay = tripPlanViewModel::addBlankDay,
+                            onAssignRoute = { dayId, source ->
+                                tripPlanViewModel.assignDayRoute(dayId, source) {
+                                    if (source is TripRouteSource.File) routeLibraryViewModel.refresh()
+                                }
+                            },
+                            onImportRoute = { dayId, uri ->
+                                tripPlanViewModel.importDayRoute(dayId, uri, routeLibraryViewModel::refresh)
+                            },
+                            onCreateRoute = { dayId ->
+                                pendingTripRoute = false
+                                pendingTripRouteDayId = dayId
+                                libraryMapTool = MapTool.GPX_TOOLS
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            onSetToday = { dayUi ->
+                                hikeController.setTripDay(dayUi)
+                                libraryMapTool = MapTool.HIKE
+                                tripPlanViewModel.selectDay(dayUi.day.id)
+                                routeLibraryViewModel.selectRoute(dayUi.route.id)
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            onChangeDay = tripPlanViewModel::changeDay,
+                            onMoveDay = tripPlanViewModel::moveDay,
+                            onRemoveDay = tripPlanViewModel::removeDay,
+                            onLoadDayWeather = tripPlanViewModel::loadDayWeather,
+                            onRetry = tripPlanViewModel::refresh,
+                            // The trip stays on screen; "Plan on map" opens it on the map when wanted.
+                            onPlanTripRoute = { source ->
+                                tripPlanViewModel.planTripRoute(source) {
+                                    if (source is TripRouteSource.File) routeLibraryViewModel.refresh()
+                                }
+                            },
+                            onImportTripRoute = { uri ->
+                                tripPlanViewModel.importTripRoute(uri, routeLibraryViewModel::refresh)
+                            },
+                            onCreateTripRoute = {
+                                pendingTripRouteDayId = null
+                                pendingTripRoute = true
+                                libraryMapTool = MapTool.GPX_TOOLS
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            showTripList = tripPlanShowList,
+                            onShowTripListChange = { tripPlanShowList = it },
+                            pendingRouteId = tripPendingRouteId,
+                            onPendingRouteConsumed = { tripPendingRouteId = null },
+                            onLoadAllWeather = tripPlanViewModel::loadAllWeather,
+                            onDuplicateTrip = tripPlanViewModel::duplicateTrip,
+                            onDeleteTrip = tripPlanViewModel::deleteTrip,
+                            onDeleteTrips = tripPlanViewModel::deleteTrips,
+                            onShareTrips = { ids, onReady ->
+                                coroutineScope.launch {
+                                    val share =
+                                        runCatching {
+                                            withContext(Dispatchers.IO) {
+                                                TripShareExporter(context.applicationContext).export(ids)
+                                            }
+                                        }.onFailure { if (it is CancellationException) throw it }
+                                            .getOrNull()
+                                    onReady(share)
+                                }
+                            },
+                            onOpenOnMap = openTripOnMap,
+                            onOpenDayHike = { dayUi ->
+                                hikeController.openTripDay(dayUi.day, dayUi.route)
+                                libraryMapTool = MapTool.HIKE
+                                activeHomeArea = CompanionHomeArea.MAP
+                            },
+                            // Same as the Activity's Send to Watch on that day: the day is cut from its GPX first.
+                            onSendDayToWatch =
+                                if (watchEnabled) {
+                                    { day -> day.routeId?.let { sendHikeRouteToWatch(PhoneHikeWatchTarget(it, day)) } }
+                                } else {
+                                    null
+                                },
+                            onMarkDayDone = { dayId ->
+                                tripPlanUiState.selectedTrip?.let { openTripOnMap(it, dayId) }
+                                tripMap.arrivalPick.begin(dayId)
+                            },
+                            onInsertDayOff = tripPlanViewModel::insertDayOff,
+                            onRebalance = tripPlanViewModel::rebalanceRemainingDays,
+                            onCreateTripWithRoute = { update, routes ->
+                                tripPlanViewModel.createTripFromRoute(routes, update) {}
+                            },
+                            onImportGpx = { source, done ->
+                                tripPlanViewModel.importLibraryRoute(source) { route ->
+                                    routeLibraryViewModel.refresh()
+                                    done(route)
+                                }
+                            },
+                            onClose = {
+                                libraryMapTool = null
+                                activeHomeArea = CompanionHomeArea.MAP
+                                coroutineScope.launch { drawerState.snapTo(DrawerValue.Closed) }
+                            },
+                        )
+                    }
+
+                    CompanionHomeArea.LIVE_HIKE -> {
+                        LiveHikeDestination(
+                            viewModel = viewModel,
+                            tripPlanViewModel = tripPlanViewModel,
+                            onBack = returnToMapMenu,
+                        )
+                    }
+
+                    CompanionHomeArea.LIVE_TRACKING -> {
+                        LiveTrackingScreen(
+                            onBack = returnToMapMenu,
+                            onOpenQuickGuide = {
+                                dialogs.openGuide(QuickGuideMode.LIVE_TRACKING)
+                            },
+                            lastTransferGpxUri = lastTransferGpx?.first,
+                            lastTransferGpxName = lastTransferGpx?.second.orEmpty(),
+                        )
+                    }
+
+                    CompanionHomeArea.MAP,
+                    CompanionHomeArea.LIBRARY,
+                    CompanionHomeArea.SETTINGS,
+                    CompanionHomeArea.HOME,
+                    CompanionHomeArea.ROUTES,
+                    CompanionHomeArea.DISCOVER_ROUTES,
+                    -> Unit
+
+                    CompanionHomeArea.SEND_TO_WATCH -> {
+                        SendToWatchDestination(
+                            viewModel = viewModel,
+                            state = sendToWatchState,
+                            inputs =
+                                SendToWatchInputs(
+                                    adaptive = adaptive,
+                                    hasNotificationPermission = hasNotificationPermission,
+                                    hasBluetoothConnectPermission = hasBluetoothConnectPermission,
+                                ),
+                            actions =
+                                SendToWatchActions(
+                                    onBack = returnToMapMenu,
+                                    onOpenGuide = { dialogs.openGuide(QuickGuideMode.TRANSFER) },
+                                    onPickFiles = { multiPickerLauncher.launch(arrayOf("*/*")) },
+                                    onRequestMissingPermissions = requestMissingPermissions,
+                                    onCancelTransfer = { dialogs.showCancel = true },
+                                    onShowRefuges = { dialogs.showRefuges = true },
+                                    onShowRouting = { dialogs.showRouting = true },
+                                ),
                         )
                     }
                 }
 
-                HomeActionButton(
-                    icon = Icons.Filled.SpatialTracking,
-                    title = stringResource(R.string.live_tracking_title),
-                    description = stringResource(R.string.live_tracking_home_description),
-                    onClick = onOpenLiveTracking,
-                )
-                HomeActionButton(
-                    icon = Icons.Filled.Map,
-                    title = stringResource(R.string.map_legend_title),
-                    description = stringResource(R.string.map_legend_home_description),
-                    onClick = onOpenMapLegend,
-                )
-                HomeActionButton(
-                    icon = Icons.Filled.Gavel,
-                    title = stringResource(R.string.settings_credits_legal_title),
-                    description = stringResource(R.string.settings_credits_legal_home_description),
-                    onClick = onOpenCreditsLegal,
+                CompanionDialogsHost(
+                    dialogs = dialogs,
+                    viewModel = viewModel,
+                    adaptive = adaptive,
+                    saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
                 )
             }
-            FilledTonalIconButton(
-                onClick = onOpenWhatsNew,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                        .size(adaptive.helpIconButtonSize),
-                colors = companionTonalIconButtonColors(),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.AutoAwesome,
-                    contentDescription = stringResource(R.string.whats_new_open_content_description),
-                    modifier = Modifier.size(adaptive.helpIconSize),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeActionButton(
-    icon: ImageVector,
-    title: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 62.dp),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+            // Above every page, not inside the page column: its full-screen snackbar box would take the
+            // height a page gives its own content with weight(1f).
+            PhoneGpxOpenHost(
+                poiModel = phoneMapPoiViewModel,
+                watch =
+                    PhoneGpxOpenWatch(
+                        isKnown =
+                            rememberPhoneWatchKnown(
+                                reachableNow = uiState.availableWatches.isNotEmpty(),
+                                watchEnabled = watchEnabled,
+                            ),
+                        available = uiState.availableWatches,
+                        selected = uiState.selectedWatch,
+                        isBusy = transferSessionActive,
+                    ),
+                actions =
+                    PhoneGpxOpenHostActions(
+                        onShowMap = {
+                            libraryMapTool = null
+                            activeHomeArea = CompanionHomeArea.MAP
+                        },
+                        onOpenLibrary = { filter ->
+                            library.filter = filter
+                            activeHomeArea = CompanionHomeArea.LIBRARY
+                        },
+                        onSelectWatch = { watch -> viewModel.onWatchSelected(context, watch) },
+                        onSend = { files, watch, extractWaypoints ->
+                            viewModel.sendOpenedGpx(context, files.map { it.uri }, watch, extractWaypoints)
+                            activeHomeArea = CompanionHomeArea.SEND_TO_WATCH
+                        },
+                    ),
             )
         }
     }
 }
 
 @Composable
-private fun companionTonalIconButtonColors() =
+internal fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     )
-
-@Composable
-private fun CompanionMapLegendScreen(
-    adaptive: CompanionAdaptiveSpec,
-    selectedThemeLegend: ThemeLegendSource,
-    themeLegendSources: List<ThemeLegendSource>,
-    showThemeLegendMenu: Boolean,
-    onShowThemeLegendMenuChange: (Boolean) -> Unit,
-    onThemeLegendSelected: (ThemeLegendSource) -> Unit,
-    onOpenLink: (String) -> Unit,
-    onOpenHelp: () -> Unit,
-    onBack: () -> Unit,
-) {
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(adaptive.sectionGap),
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = adaptive.helpIconButtonSize),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilledTonalIconButton(
-                onClick = onBack,
-                modifier = Modifier.size(adaptive.helpIconButtonSize),
-                colors = companionTonalIconButtonColors(),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.common_back_to_home_content_description),
-                    modifier = Modifier.size(adaptive.helpIconSize),
-                )
-            }
-            Text(
-                text = stringResource(R.string.map_legend_title),
-                style =
-                    if (adaptive.isCompactScreen) {
-                        MaterialTheme.typography.titleSmall
-                    } else {
-                        MaterialTheme.typography.headlineSmall
-                    },
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            FilledTonalIconButton(
-                onClick = onOpenHelp,
-                modifier = Modifier.size(adaptive.helpIconButtonSize),
-                colors = companionTonalIconButtonColors(),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription = stringResource(R.string.common_quick_guide_content_description),
-                    modifier = Modifier.size(adaptive.helpIconSize),
-                )
-            }
-        }
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(adaptive.sectionGap),
-        ) {
-            SectionCard(
-                title = stringResource(R.string.map_legend_theme_label),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.map_legend_intro),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
-                            onClick = { onShowThemeLegendMenuChange(true) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                text = selectedThemeLegend.label,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Icon(
-                                imageVector = Icons.Default.UnfoldMore,
-                                contentDescription =
-                                    stringResource(
-                                        R.string.map_legend_select_theme_content_description,
-                                    ),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showThemeLegendMenu,
-                            onDismissRequest = { onShowThemeLegendMenuChange(false) },
-                        ) {
-                            themeLegendSources.forEach { source ->
-                                DropdownMenuItem(
-                                    text = { Text(source.label) },
-                                    onClick = {
-                                        onThemeLegendSelected(source)
-                                        onShowThemeLegendMenuChange(false)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (selectedThemeLegend.links.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.map_legend_no_public_link),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        selectedThemeLegend.links.forEach { link ->
-                            OutlinedButton(
-                                onClick = { onOpenLink(link.url) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(link.label)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun openCompanionUrl(
-    context: Context,
-    url: String,
-) {
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    }.onFailure { error ->
-        Log.w("FilePickerScreen", "Unable to open URL: $url", error)
-        Toast.makeText(context, "Unable to open link.", Toast.LENGTH_SHORT).show()
-    }
-}
-
-private fun themeTransferDisplayLabel(name: String): String =
-    if (com.glancemap.shared.transfer.MapsforgeThemePackage
-            .isTransferName(name)
-    ) {
-        "Mapsforge theme · ${name.dropLast(
-            com.glancemap.shared.transfer.MapsforgeThemePackage.TRANSFER_SUFFIX.length,
-        )}.zip"
-    } else {
-        name
-    }

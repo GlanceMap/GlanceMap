@@ -1,0 +1,25 @@
+# Dependabot opens update PRs; CI runs on each and nothing merges on its own.
+# Scope is intentionally narrow: the Gradle wrapper and the GitHub Actions used
+# by CI. Library versions in gradle/libs.versions.toml stay manual, because
+# updates there can change validated app behavior.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    allow:
+      - dependency-name: "gradle-wrapper"
+    commit-message:
+      prefix: "build"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"

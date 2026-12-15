@@ -2052,6 +2052,8 @@
     <string name="navigation_missing_map_not_now">"Pas maintenant"</string>
     <string name="navigation_missing_map_never_again">"Ne plus afficher"</string>
     <string name="settings_fullscreen_mode">"Plein écran"</string>
+    <string name="settings_fullscreen_auto_mode">Mode automatique</string>
+    <string name="settings_fullscreen_auto_delay">Délai : %1$ss</string>
     <string name="settings_choose_visible_controls">"Choisir les commandes visibles"</string>
     <string name="settings_fullscreen_controls_help">"Choisissez les commandes à garder visibles. Les réglages habituels de la carte s’appliquent. La sortie reste toujours accessible."</string>
     <string name="settings_fullscreen_show_menu">"Afficher le bouton de menu"</string>

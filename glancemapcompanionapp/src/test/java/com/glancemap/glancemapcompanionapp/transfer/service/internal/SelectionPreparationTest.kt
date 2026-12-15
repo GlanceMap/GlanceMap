@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
-import com.glancemap.glancemapcompanionapp.transfer.util.TransferUtils
+import com.glancemap.glancemapcompanionapp.transfer.files.TransferFiles
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +23,7 @@ class SelectionPreparationTest {
                     when (uri) {
                         "converted.poi" -> "refuges.poi" to 412L
                         "shared-route" ->
-                            TransferUtils.resolveTransferDisplayName("Shared route", "application/gpx+xml") to -1L
+                            TransferFiles.resolveTransferDisplayName("Shared route", "application/gpx+xml") to -1L
                         "map.map" -> "regional.map" to 0L
                         "ignored.txt" -> "notes.txt" to 83L
                         else -> null

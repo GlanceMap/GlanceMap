@@ -1,6 +1,6 @@
 # Política de privacidad de GlanceMap
 
-Última actualización: 2026-05-31
+Última actualización: 2026-10-19
 
 Esta política se aplica a GlanceMap, incluida la app Wear OS del reloj y su app complementaria Android, distribuidas con el nombre GlanceMap y el paquete `com.glancemap.glancemapwearos`.
 
@@ -54,11 +54,21 @@ Al solicitar POI, rutas, altitud, vistas previas de mapas o datos similares en l
 
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
+Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coordenada elegida para la previsión y, si procede, la elevación de la ruta. Puedes elegir un punto GPX, un lugar del mapa o de la búsqueda, o la ubicación actual del teléfono. Esta última usa una única ubicación reciente tras conceder permiso en primer plano; no activa el seguimiento en segundo plano ni la grabación. La obtención se detiene al salir de la página del tiempo o al pasar la app a segundo plano. Las previsiones se guardan de forma limitada en el almacenamiento privado de la app para su uso sin conexión.
+
+Con la búsqueda de lugares y direcciones en línea activada, las búsquedas de lugares se envían a Photon. Las direcciones postales francesas se consultan primero en IGN Géoplateforme (Base Adresse Nationale), con Photon como alternativa. Photon recibe el texto y las coordenadas del centro del mapa para orientar los resultados; IGN recibe la dirección y el código postal. Al desactivar la búsqueda en línea solo se consultan archivos POI descargados. Los textos y direcciones se excluyen de los registros de diagnóstico de búsqueda de GlanceMap.
+
+La vista experimental del terreno en 3D representa en el dispositivo los datos de elevación locales, las rutas visibles y la última ubicación. Los mapas sin conexión se representan localmente; al elegir un mapa ráster en línea, el proveedor recibe solicitudes de teselas de la zona visualizada. Si la elevación en línea está activada y faltan datos locales, también se solicitan teselas al servicio de terreno Mapzen existente en AWS. Las rutas y la ubicación no se envían a un servicio de renderizado 3D.
+
 Proveedores usados por la configuración actual de la app:
 
+- `api.open-meteo.com` (al solicitar el tiempo)
+- `photon.komoot.io` (búsqueda de lugares en línea)
+- `data.geopf.fr` (búsqueda de direcciones postales francesas)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (sombreado en línea)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

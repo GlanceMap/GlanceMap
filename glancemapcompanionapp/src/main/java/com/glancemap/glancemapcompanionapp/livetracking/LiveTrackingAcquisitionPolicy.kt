@@ -5,6 +5,11 @@ package com.glancemap.glancemapcompanionapp.livetracking
 internal const val ACCURACY_BURST_MIN_INTERVAL_MS = 60_000L
 internal const val ACCURACY_BURST_TRIGGER_METERS = 50f
 internal const val ACCURACY_BURST_TARGET_METERS = 25f
+
+// At or beyond this the fix is a cell/Wi-Fi estimate with no usable GNSS; a short burst cannot reach the target.
+internal const val HOPELESS_ACCURACY_METERS = 300f
+internal const val POOR_SIGNAL_BACKOFF_STREAK = 3
+internal const val POOR_SIGNAL_BACKOFF_INTERVAL_MS = 5 * 60_000L
 internal const val ACQUISITION_WINDOW_MS = 8_000L
 internal const val BURST_UPDATE_INTERVAL_MS = 3_000L
 internal const val BURST_MAX_UPDATE_AGE_MS = 0L
@@ -237,9 +242,43 @@ internal fun shouldRefineLiveTrackingAccuracy(context: LiveTrackingAccuracyRefin
         context.intervalMillis >= ACCURACY_BURST_MIN_INTERVAL_MS &&
         context.accuracyMeters != null &&
         context.accuracyMeters >= ACCURACY_BURST_TRIGGER_METERS &&
+        context.accuracyMeters < HOPELESS_ACCURACY_METERS &&
         context.hasFineLocationPermission &&
         context.sessionActive &&
         !context.acquisitionRunning
+
+/**
+ * Tracks consecutive hopeless fallback deliveries (no GNSS, e.g. a cave). While backed off the
+ * live-tracking fallback request uses a slower interval; the first usable fix restores it.
+ * It never backs off while recording or guidance covers GPS: that would only delay recovery.
+ */
+internal class LiveTrackingPoorSignalBackoff {
+    private var hopelessStreak = 0
+
+    var active: Boolean = false
+        private set
+
+    /** Records the best accuracy of one delivery and returns true when [active] changed. */
+    fun record(
+        bestAccuracyMeters: Float?,
+        coveredBySharedSource: Boolean = false,
+    ): Boolean {
+        val hopeless =
+            !coveredBySharedSource &&
+                bestAccuracyMeters != null &&
+                bestAccuracyMeters >= HOPELESS_ACCURACY_METERS
+        hopelessStreak = if (hopeless) hopelessStreak + 1 else 0
+        val next = if (hopeless) active || hopelessStreak >= POOR_SIGNAL_BACKOFF_STREAK else false
+        val changed = next != active
+        active = next
+        return changed
+    }
+}
+
+internal fun liveTrackingFallbackIntervalMillis(
+    intervalMillis: Long,
+    backoffActive: Boolean,
+): Long = if (backoffActive) maxOf(intervalMillis, POOR_SIGNAL_BACKOFF_INTERVAL_MS) else intervalMillis
 
 internal fun compareLiveTrackingFixTime(
     first: LiveTrackingLocationFix,

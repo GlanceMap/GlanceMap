@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_route_offline_description">Utilizza i file di routing memorizzati su questo telefono e funziona senza internet.</string>
+
+    <string name="phone_route_offline_title">Routing offline</string>
+
+    <string name="phone_route_online_description">Usa prima i file di routing di questo telefono e invia i punti del percorso a brouter.de solo dove mancano.</string>
+
+    <string name="phone_route_online_title">Routing online</string>
+
+    <string name="phone_route_routing_mode">Modalità di calcolo del percorso</string>
+
+    <string name="route_builder_online_offer">Qui mancano i file di routing. Scaricali o vai online: il routing online invia i punti del percorso a BRouter dove mancano i file, e puoi disattivarlo nelle impostazioni di creazione GPX.</string>
+    <string name="route_builder_go_online">Vai online</string>
+    <string name="route_builder_download_files">Scarica file</string>
+</resources>

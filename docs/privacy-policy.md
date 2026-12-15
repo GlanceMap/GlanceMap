@@ -6,7 +6,7 @@ permalink: /privacy-policy/
 
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-05-31
+Last updated: 2026-10-19
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and
 its Android companion app, distributed under the GlanceMap name and package
@@ -61,6 +61,11 @@ personal data. We do not use your location or files for advertising.
   details, log lines, crash stack traces, transfer information, timestamps,
   selected file names, and, if diagnostic capture is enabled, location or
   GNSS-related telemetry.
+- The optional companion journey diagnostic capture also records coarse feature
+  outcomes and capability flags for GPX import, Trip Plan, weather,
+  and Live Hike. Those entries deliberately exclude GPX text, route titles and
+  identifiers, coordinates, trip notes, planned dates/times, forecast
+  values, and live distance, pace, altitude, and ETA values.
 - Diagnostics are intended for troubleshooting and are only shared off-device
   when you explicitly choose to send or export them.
 
@@ -85,18 +90,35 @@ data, the app sends the information needed to fulfill that request to the
 selected provider, such as a user-selected geographic area (bounding box),
 requested routing tile names, map display tile coordinates, or requested files.
 
+When you request weather in the companion app, it sends the chosen forecast
+coordinate and optional route elevation to Open-Meteo. You can use a point on a
+GPX route, a location selected on the map or through place search, or explicitly
+choose your current phone location. Current location requests ask for foreground
+location permission and use a single recent fix; they do not enable background
+tracking or recording. Weather is requested only after you choose to load,
+select, or refresh it. Current location acquisition stops when you leave the
+weather page or the app goes into the background.
+
 As with normal internet requests, those providers may also receive standard
 request metadata such as your IP address, request time, and user-agent or
 similar connection information.
 
+With online place/address search enabled, place searches use Photon, including searches that start by themselves when you pause while typing at least three characters. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the typed or submitted text and map-centre coordinates to bias results; IGN receives the submitted address and postcode. When online search is on, the companion also sends the forecast point, rounded to about 100 m, to Photon once to name the town or area shown beside the coordinates; the name is saved with the forecast on the phone. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
+
+The experimental 3D terrain view renders local elevation data, visible tracks and the last location fix on the device. Offline maps are rendered locally; when an online raster map is selected, the map provider receives requests for imagery tiles covering the viewed area. If online elevation is enabled and local elevation is missing, requests for terrain tiles also go to the existing Mapzen terrain service on AWS. Tracks and the location fix are not uploaded to a 3D rendering service. The first time the Layers map picker shows an online map, the app downloads one preview tile of a fixed place (never your location) from that map's provider and keeps it on the device, so each listed online provider receives one request even if you never select it.
+
 Providers used by the current app configuration include:
 
+- `photon.komoot.io` (online place search)
+- `data.geopf.fr` (French postal-address search)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `tiles.mapterhorn.com` (online hillshade)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`
+- `api.open-meteo.com` (when you request weather)
 
 If you open third-party map or GPX download websites from the companion app,
 those websites operate under their own privacy policies.
@@ -149,7 +171,7 @@ We may share data only as needed to provide app features you choose to use:
 - With Wear OS / Google Play services communication components used to connect
   the phone and watch and move data between them.
 - With third-party providers you directly use for map, POI, routing, or terrain
-  downloads.
+  downloads, and with Open-Meteo when you request weather.
 - With Arkluz when you use the optional Live Tracking feature.
 - With your chosen email or sharing app and downstream provider when you
   manually send diagnostics or exported files.
@@ -165,6 +187,12 @@ We do not sell your personal data.
   them, clear app data, or uninstall the app.
 - Temporary caches may be removed automatically or when you use built-in cleanup
   actions.
+- Route weather forecasts, including the selected forecast coordinate,
+  optional route elevation, forecast values, and fetch time, are kept in
+  app-private companion storage so they remain available offline. The app keeps
+  a bounded history (up to 12 snapshots for a route area and 96 snapshots in
+  total), replaces older entries automatically, and removes it when you clear
+  companion app data or uninstall the app.
 - Transfer history, last-used download or import parameters, and help state may
   remain locally until cleared, overwritten, or removed with app data.
 - Live Tracking group settings, passwords, email settings, draft comments,

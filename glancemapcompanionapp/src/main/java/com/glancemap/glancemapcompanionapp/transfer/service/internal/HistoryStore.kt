@@ -1,8 +1,8 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.FileTransferHistoryItem
-import com.glancemap.glancemapcompanionapp.FileTransferUiState
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow

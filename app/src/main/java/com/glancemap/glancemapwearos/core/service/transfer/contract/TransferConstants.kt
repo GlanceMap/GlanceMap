@@ -23,6 +23,11 @@ internal object TransferConstants {
 
     const val PATH_TRANSFER_STATUS = TransferDataLayerContract.PATH_TRANSFER_STATUS
     const val PATH_CANCEL_TRANSFER = TransferDataLayerContract.PATH_CANCEL_TRANSFER
+    const val PATH_ACTIVE_HIKE_SNAPSHOT = TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT
+    const val PATH_LIVE_HIKE_SYNC_SETTINGS = TransferDataLayerContract.PATH_LIVE_HIKE_SYNC_SETTINGS
+    const val PATH_LIST_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES
+    const val PATH_LIST_WATCH_ACTIVITIES_RESULT = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT
+    const val PATH_SEND_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_SEND_WATCH_ACTIVITIES
 
     const val SMALL_FILE_MAX_BYTES = 80 * 1024
 

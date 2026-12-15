@@ -28,6 +28,13 @@ import com.glancemap.glancemapwearos.core.service.transfer.runtime.TransferLockM
 import com.glancemap.glancemapwearos.core.service.transfer.runtime.TransferTerminalOutcome
 import com.glancemap.glancemapwearos.core.service.transfer.storage.WatchFileOps
 import com.glancemap.glancemapwearos.data.repository.WatchDataLayerRepository
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchLiveHikeSyncPreferences
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.currentActiveHikeSnapshot
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.watchDashboardSettings
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.withRequestDashboard
+import com.glancemap.shared.transfer.ActiveHikeSnapshotCodec
+import com.glancemap.shared.transfer.LiveHikeSyncSettingsCodec
+import com.glancemap.shared.transfer.TransferDataLayerContract
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Node
@@ -90,7 +97,38 @@ class DataLayerListenerService : WearableListenerService() {
             recordFullDataLayerEvent(type = "Message", path = messageEvent.path)
         }
         ScreenOffActivityDiagnostics.dataLayer.recordMessage()
-        handlers.handleMessage(messageEvent)
+        when (messageEvent.path) {
+            TransferDataLayerContract.PATH_LIVE_HIKE_SYNC_SETTINGS -> updateLiveHikeSync(messageEvent.data)
+            TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT_REQUEST ->
+                replyWithActiveHikeSnapshot(messageEvent.sourceNodeId)
+            else -> handlers.handleMessage(messageEvent)
+        }
+    }
+
+    private fun updateLiveHikeSync(payload: ByteArray) {
+        val enabled = LiveHikeSyncSettingsCodec.decode(payload)
+        if (enabled == null) {
+            Log.w(TAG, "Ignoring malformed Live Hike sync setting")
+        } else {
+            WatchLiveHikeSyncPreferences.setEnabled(applicationContext, enabled)
+        }
+    }
+
+    /** Single attempt: the phone asks again while it shows the state, so a lost reply needs no retry. */
+    private fun replyWithActiveHikeSnapshot(nodeId: String) {
+        if (!WatchLiveHikeSyncPreferences.isEnabled(applicationContext)) return
+        val container = app.container
+        val snapshot = container.currentActiveHikeSnapshot() ?: return
+        val messageClient = Wearable.getMessageClient(applicationContext)
+        app.applicationScope.launch(Dispatchers.Default) {
+            val settings = container.settingsRepository.watchDashboardSettings()
+            val payload = ActiveHikeSnapshotCodec.encode(container.withRequestDashboard(snapshot, settings))
+            messageClient
+                .sendMessage(nodeId, TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT, payload)
+                .addOnFailureListener { error ->
+                    Log.d(TAG, "Active-hike snapshot reply failed: ${error.message}")
+                }
+        }
     }
 
     override fun onStartCommand(

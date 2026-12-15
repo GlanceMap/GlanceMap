@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_route_routing_mode">Route calculation mode</string>
+    <string name="phone_route_online_title">Online routing</string>
+    <string name="phone_route_online_description">Uses the routing files on this phone first and sends the route points to brouter.de only where they are missing.</string>
+    <string name="phone_route_offline_title">Offline routing</string>
+    <string name="phone_route_offline_description">Uses routing files stored on this phone and works without internet.</string>
+    <string name="route_builder_online_offer">Routing files are missing here. Download them, or go online: Online routing sends your route points to BRouter where files are missing, and you can turn it off in GPX creation settings.</string>
+    <string name="route_builder_go_online">Go online</string>
+    <string name="route_builder_download_files">Download files</string>
+</resources>

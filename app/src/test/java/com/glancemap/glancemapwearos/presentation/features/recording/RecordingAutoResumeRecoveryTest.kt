@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 
 import com.glancemap.glancemapwearos.core.service.location.service.sortBatchByTimestamp
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.trailcore.recording.withSegmentTransitionDistance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

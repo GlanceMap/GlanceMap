@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_picker_change">Karte wechseln</string>
+
+
+
+    <string name="map_layer_picker_map">Karte</string>
+
+
+
+    <string name="map_layer_picker_no_match">Keine Karten passen zu deiner Suche.</string>
+
+
+
+    <string name="map_layer_picker_no_offline">Noch keine Offline-Karten. Füge sie über die Bibliothek hinzu.</string>
+
+
+
+    <string name="map_layer_picker_none">Keine Karte</string>
+
+
+
+    <string name="map_layer_picker_search">Alle Karten durchsuchen</string>
+
+
+
+    <string name="map_layer_picker_tab_offline">Offline (%1$d)</string>
+
+
+
+    <string name="map_layer_picker_tab_online">Online (%1$d)</string>
+
+
+
+    <string name="map_layer_picker_search_compare">Vergleichskarten suchen</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
+</resources>

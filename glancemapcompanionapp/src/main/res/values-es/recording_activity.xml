@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="activity_details_title">"Detalles de actividad"</string>
+    <string name="activity_short_recording">"Grabación corta"</string>
+    <string name="activity_distance">"Distancia"</string>
+    <string name="activity_steps">"Pasos"</string>
+    <string name="activity_max_speed">"Velocidad máxima"</string>
+    <string name="activity_active_calories">Calorías activas</string>
+    <string name="activity_active_time">Tiempo activo</string>
+    <string name="activity_ascent">Ascenso</string>
+    <string name="activity_average_cadence">Cadencia media</string>
+    <string name="activity_average_hr">Frecuencia cardíaca media</string>
+    <string name="activity_average_pace">Ritmo medio</string>
+    <string name="activity_average_power">Potencia media</string>
+    <string name="activity_average_speed">Velocidad media</string>
+    <string name="activity_best_pace">Mejor ritmo</string>
+    <string name="activity_descent">Descenso</string>
+    <string name="activity_details_failed">No se pudieron leer las estadísticas de la actividad registrada. Comprueba que el archivo GPX siga disponible.</string>
+    <string name="activity_details_loading">Cargando los detalles de la actividad…</string>
+    <string name="activity_max_cadence">Cadencia máxima</string>
+    <string name="activity_max_hr">Frecuencia cardíaca máxima</string>
+    <string name="activity_max_power">Potencia máxima</string>
+    <string name="activity_preview_map">Vista previa en el mapa</string>
+    <string name="activity_resting_calories">Calorías en reposo</string>
+    <string name="activity_total_calories">Calorías totales</string>
+    <string name="activity_total_time">Tiempo total</string>
+    <string name="activity_unit_bpm">%1$d bpm</string>
+    <string name="activity_unit_kcal">%1$.0f kcal</string>
+    <string name="activity_unit_kmh">%1$.1f km/h</string>
+    <string name="activity_unit_mph">%1$.1f mph</string>
+    <string name="activity_unit_pace_km">%1$s min/km</string>
+    <string name="activity_unit_pace_mile">%1$s min/mi</string>
+    <string name="activity_unit_spm">%1$d pasos/min</string>
+    <string name="activity_unit_watts">%1$d W</string>
+    <string name="library_open_in_activity">Abrir en la pantalla de actividad</string>
+</resources>
