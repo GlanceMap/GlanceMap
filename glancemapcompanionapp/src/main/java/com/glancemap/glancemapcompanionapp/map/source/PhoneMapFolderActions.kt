@@ -36,7 +36,12 @@ internal fun phoneMapFolderActions(
     PhoneMapFolderActions(
         gpx =
             PhoneMapGpxFolderActions(
-                scan = { withContext(Dispatchers.IO) { services.gpxFolder.scanSelectedFolder(forceRescan = true) } },
+                scan = { showHidden ->
+                    withContext(Dispatchers.IO) {
+                        if (showHidden) services.gpxFolder.hiddenFiles.showAll()
+                        services.gpxFolder.scanSelectedFolder(forceRescan = true)
+                    }
+                },
                 hasSelected = services.gpxFolder::hasSelectedFolder,
                 setScan = { state.gpxScan.value = it },
                 setHasSelected = { state.gpxSelected.value = it },
@@ -169,7 +174,7 @@ internal class PhoneMapRoutingFolderActions(
 }
 
 internal class PhoneMapGpxFolderActions(
-    private val scan: suspend () -> PhoneGpxFolderScanResult,
+    private val scan: suspend (showHidden: Boolean) -> PhoneGpxFolderScanResult,
     private val hasSelected: () -> Boolean,
     private val setScan: (PhoneGpxFolderScanResult) -> Unit,
     private val setHasSelected: (Boolean) -> Unit,
@@ -184,8 +189,9 @@ internal class PhoneMapGpxFolderActions(
         rescan()
     }
 
-    suspend fun rescan() {
-        setScan(scan())
+    /** [showHidden] also brings back the files the user removed from the Library. */
+    suspend fun rescan(showHidden: Boolean = false) {
+        setScan(scan(showHidden))
         setHasSelected(hasSelected())
     }
 

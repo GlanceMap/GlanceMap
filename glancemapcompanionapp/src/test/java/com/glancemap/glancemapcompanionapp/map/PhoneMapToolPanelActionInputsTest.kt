@@ -44,6 +44,15 @@ class PhoneMapToolPanelActionInputsTest {
         }
 
     @Test
+    fun rescanKeepsFilesHiddenAndShowHiddenBringsThemBack() =
+        runBlocking {
+            val f = Fixture(this)
+            f.actions.onRescanGpxFolder()
+            f.actions.onShowHiddenGpxFiles()
+            assertEquals(listOf("rescan-gpx:false", "rescan-gpx:true"), f.events)
+        }
+
+    @Test
     fun settingsPageUsesExternalNavigationAndDoesNotMutatePanel() =
         runBlocking {
             val f = Fixture(this, settingsPage = true)
@@ -176,7 +185,7 @@ class PhoneMapToolPanelActionInputsTest {
                     onAddPoi = {},
                     saveGpxCustomization = {},
                     selectGpxFolder = {},
-                    rescanGpxFolder = {},
+                    rescanGpxFolder = { showHidden -> events.add("rescan-gpx:$showHidden") },
                     clearGpxFolder = {},
                     onPoiSourceVisibilityChanged = { _, _ -> },
                     changeBaseTheme = {},

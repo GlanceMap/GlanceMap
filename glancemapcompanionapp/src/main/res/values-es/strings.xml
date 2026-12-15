@@ -1325,6 +1325,17 @@
 
 
     <string name="map_content_delete_message">¿Eliminar %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Quitar GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">«Quitar de la biblioteca» lo oculta en la aplicación y conserva el archivo en tu carpeta GPX. Puedes volver a mostrarlo en los ajustes de «Fuentes GPX».</string>
+    <string name="map_gpx_folder_file_delete_hint">«Eliminar archivo» elimina el original de tu teléfono. Esta acción no se puede deshacer.</string>
+    <string name="map_gpx_folder_file_remove">Quitar de la biblioteca</string>
+    <string name="map_gpx_folder_file_delete">Eliminar archivo</string>
+    <string name="map_gpx_folder_show_hidden">Mostrar archivos ocultos</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d archivo oculto en la biblioteca</item>
+        <item quantity="many">%1$d archivos ocultos en la biblioteca</item>
+        <item quantity="other">%1$d archivos ocultos en la biblioteca</item>
+    </plurals>
 
     <string name="map_content_rename_failed">No se ha podido cambiar el nombre de este elemento.</string>
 
