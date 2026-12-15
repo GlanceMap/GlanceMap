@@ -3604,6 +3604,21 @@
     <string name="hike_stops_column_arrive">Arrivo</string>
     <string name="hike_stops_column_distance">Distanza</string>
     <string name="hike_stops_column_climb">Dislivello</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 trasforma l’app complementare in un’app completa per l’escursionismo.</item>
+        <item>Mappa con mappe offline, temi, POI e rilievo 3D.</item>
+        <item>Pianifica percorsi offline, con profilo altimetrico e meteo lungo il tragitto.</item>
+        <item>Biblioteca per percorsi, POI, mappe e viaggi di più giorni.</item>
+        <item>Registra le escursioni sul telefono, con dashboard personalizzate.</item>
+        <item>Segui l’orologio in diretta durante un’escursione.</item>
+        <item>Invia percorsi all’orologio e ricevi le sue attività.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Le attività registrate si sincronizzano con la Biblioteca del telefono.</item>
+        <item>Vista della registrazione in diretta sul telefono, con tutte le tue metriche.</item>
+        <item>Regole di registrazione e di guida condivise con l’app del telefono.</item>
+        <item>Correzioni delle traduzioni e miglioramenti della stabilità.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nuova schermata Novità con la cronologia delle versioni e i suggerimenti di funzionalità.</item>
         <item>Ora è possibile inviare temi Mapsforge personalizzati all’orologio.</item>

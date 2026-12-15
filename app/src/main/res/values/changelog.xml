@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Changelog</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Recorded activities sync to the phone’s Library.</item>
+        <item>Live recording view on the phone, with all your metrics.</item>
+        <item>Recording and guidance rules shared with the phone app.</item>
+        <item>Translation fixes and stability improvements.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Added French, German, Spanish, Italian and Polish, with language selection.</item>
         <item>Added fullscreen map controls and an auto-recenter shortcut.</item>

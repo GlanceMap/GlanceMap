@@ -3677,6 +3677,21 @@
     <string name="hike_stops_column_arrive">Przybycie</string>
     <string name="hike_stops_column_distance">Dystans</string>
     <string name="hike_stops_column_climb">Przewyższenie</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 zmienia aplikację towarzyszącą w pełną aplikację turystyczną.</item>
+        <item>Mapa z mapami offline, motywami, POI i terenem 3D.</item>
+        <item>Planowanie tras offline, z profilem wysokości i pogodą na trasie.</item>
+        <item>Biblioteka tras, POI, map i wielodniowych wypraw.</item>
+        <item>Nagrywanie wędrówek na telefonie, z własnymi panelami.</item>
+        <item>Śledzenie zegarka na żywo podczas wędrówki.</item>
+        <item>Wysyłanie tras do zegarka i odbieranie jego aktywności.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Nagrane aktywności synchronizują się z Biblioteką telefonu.</item>
+        <item>Podgląd nagrywania na żywo w telefonie, ze wszystkimi wskaźnikami.</item>
+        <item>Zasady nagrywania i prowadzenia wspólne z aplikacją telefonu.</item>
+        <item>Poprawki tłumaczeń i większa stabilność.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Dodano ekran Co nowego z historią wersji i propozycjami funkcji.</item>
         <item>Dodano wysyłanie własnych motywów Mapsforge na zegarek.</item>

@@ -3678,6 +3678,21 @@
     <string name="hike_stops_column_arrive">Llegada</string>
     <string name="hike_stops_column_distance">Distancia</string>
     <string name="hike_stops_column_climb">Desnivel</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 convierte la app complementaria en una app de senderismo completa.</item>
+        <item>Mapa con mapas sin conexión, temas, POI y relieve 3D.</item>
+        <item>Planifica rutas sin conexión, con perfil de altitud y el tiempo a lo largo del recorrido.</item>
+        <item>Biblioteca para rutas, POI, mapas y viajes de varios días.</item>
+        <item>Graba rutas en el teléfono, con paneles personalizados.</item>
+        <item>Sigue el reloj en directo durante una ruta.</item>
+        <item>Envía rutas al reloj y recibe sus actividades.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
+        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
+        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
+        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nueva pantalla Lo nuevo con el historial de versiones y sugerencias de funciones.</item>
         <item>Ahora se pueden enviar temas de Mapsforge personalizados al reloj.</item>

@@ -32,6 +32,7 @@ internal data class WhatsNewReleaseNotes(
 // Add each release here with its Phone and Watch string arrays.
 internal val whatsNewReleaseHistory =
     listOf(
+        WhatsNewReleaseNotes("2.0.0", R.array.whats_new_2_0_0_phone, R.array.whats_new_2_0_0_watch),
         WhatsNewReleaseNotes("1.3.0", R.array.whats_new_1_3_0_phone, R.array.whats_new_1_3_0_watch),
         WhatsNewReleaseNotes("1.2.3", R.array.whats_new_1_2_3_phone, R.array.whats_new_1_2_3_watch),
         WhatsNewReleaseNotes("1.2.2", R.array.whats_new_1_2_2_phone, R.array.whats_new_1_2_2_watch),

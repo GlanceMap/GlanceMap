@@ -6911,6 +6911,21 @@
     <string name="hike_stops_column_arrive">Ankunft</string>
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 macht die Begleit-App zu einer vollwertigen Wander-App.</item>
+        <item>Karte mit Offline-Karten, Themes, POIs und 3D-Gelände.</item>
+        <item>Routen offline planen, mit Höhenprofil und Wetter entlang der Strecke.</item>
+        <item>Bibliothek für Routen, POIs, Karten und mehrtägige Touren.</item>
+        <item>Wanderungen auf dem Handy aufzeichnen, mit eigenen Dashboards.</item>
+        <item>Die Uhr während einer Wanderung live verfolgen.</item>
+        <item>Routen an die Uhr senden und ihre Aktivitäten zurückerhalten.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Aufgezeichnete Aktivitäten werden mit der Bibliothek des Handys synchronisiert.</item>
+        <item>Live-Ansicht der Aufzeichnung auf dem Handy, mit allen Messwerten.</item>
+        <item>Aufzeichnungs- und Navigationsregeln werden mit der Handy-App geteilt.</item>
+        <item>Übersetzungskorrekturen und Stabilitätsverbesserungen.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Neuer Bildschirm „Was ist neu“ mit Versionsverlauf und Funktionsvorschlägen.</item>
         <item>Eigene Mapsforge-Themes können jetzt an die Uhr gesendet werden.</item>

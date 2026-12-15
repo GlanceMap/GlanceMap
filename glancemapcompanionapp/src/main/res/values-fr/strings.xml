@@ -2027,6 +2027,21 @@ Pourquoi cela serait utile :
     <string name="hike_stops_column_arrive">Arrivée</string>
     <string name="hike_stops_column_distance">Distance</string>
     <string name="hike_stops_column_climb">Dénivelé</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 fait de l’application compagnon une véritable application de randonnée.</item>
+        <item>Carte avec cartes hors ligne, thèmes, POI et relief 3D.</item>
+        <item>Planification d’itinéraires hors ligne, avec profil d’altitude et météo le long du parcours.</item>
+        <item>Bibliothèque pour les itinéraires, POI, cartes et séjours de plusieurs jours.</item>
+        <item>Enregistrement des randonnées sur le téléphone, avec tableaux de bord personnalisés.</item>
+        <item>Suivi de la montre en direct pendant une randonnée.</item>
+        <item>Envoi d’itinéraires vers la montre et récupération de ses activités.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Les activités enregistrées se synchronisent avec la Bibliothèque du téléphone.</item>
+        <item>Vue d’enregistrement en direct sur le téléphone, avec toutes vos mesures.</item>
+        <item>Règles d’enregistrement et de guidage partagées avec l’application du téléphone.</item>
+        <item>Corrections de traduction et améliorations de la stabilité.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Ajout d’un écran Nouveautés avec l’historique des versions et des suggestions de fonctionnalités.</item>
         <item>Ajout de l’envoi de thèmes Mapsforge personnalisés vers la montre.</item>

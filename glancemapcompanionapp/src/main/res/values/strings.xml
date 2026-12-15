@@ -207,6 +207,21 @@
     <string name="whats_new_feature_request_subject">GlanceMap feature request</string>
     <string name="whats_new_feature_request_body">Hi GlanceMap team,\n\nI’d like to suggest:\n\n\nWhy it would help:\n</string>
 
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 turns the companion into a full hiking app.</item>
+        <item>Map with offline maps, themes, POIs and 3D terrain.</item>
+        <item>Plan routes offline, with an elevation profile and weather along the way.</item>
+        <item>Library for routes, POIs, maps and multi-day trips.</item>
+        <item>Record hikes on the phone, with custom dashboards.</item>
+        <item>Follow the watch live during a hike.</item>
+        <item>Send routes to the watch, and get its activities back.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Recorded activities sync to the phone’s Library.</item>
+        <item>Live recording view on the phone, with all your metrics.</item>
+        <item>Recording and guidance rules shared with the phone app.</item>
+        <item>Translation fixes and stability improvements.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Added a What’s New screen with release history and feature suggestions.</item>
         <item>Added support for sending custom Mapsforge themes to the watch.</item>
