@@ -10,9 +10,10 @@ internal class ActivityPlayback private constructor(
     private val samples: List<Sample>,
 ) {
     private data class Sample(
-        val index: Int,
-        val point: TrailPoint,
+        val location: GeoPoint,
         val time: Long,
+        /** The recording is not continuous from the previous sample to this one. */
+        val afterGap: Boolean,
     )
 
     val startMillis: Long get() = samples.first().time
@@ -21,7 +22,7 @@ internal class ActivityPlayback private constructor(
 
     fun positionAt(time: Long): GeoPoint? {
         val index = samples.binarySearchBy(time) { it.time }
-        if (index >= 0) return samples[index].point.location
+        if (index >= 0) return samples[index].location
         val nextIndex = -index - 1
         return if (nextIndex == 0 || nextIndex == samples.size) null else interpolate(nextIndex, time)
     }
@@ -33,16 +34,10 @@ internal class ActivityPlayback private constructor(
         val before = samples[nextIndex - 1]
         val after = samples[nextIndex]
         val interval = after.time - before.time
-        val boundary = after.point.startsNewSegment || after.point.hasPlaybackDiscontinuity
-        if (after.index != before.index + 1 ||
-            boundary ||
-            interval > MAX_INTERPOLATION_GAP_MILLIS
-        ) {
-            return null
-        }
+        if (after.afterGap || interval > MAX_INTERPOLATION_GAP_MILLIS) return null
         val fraction = (time - before.time).toDouble() / interval
-        val a = before.point.location
-        val b = after.point.location
+        val a = before.location
+        val b = after.location
         val longitudeDelta = (b.longitude - a.longitude + 540.0) % 360.0 - 180.0
         return GeoPoint(
             a.latitude + (b.latitude - a.latitude) * fraction,
@@ -52,17 +47,57 @@ internal class ActivityPlayback private constructor(
 
     companion object {
         fun create(points: List<TrailPoint>): ActivityPlayback? {
-            val samples =
-                points.mapIndexedNotNull { index, point ->
-                    point.timestampMillis?.let { Sample(index, point, it) }
-                }
-            if (samples.size < 2 ||
-                samples.zipWithNext().any { (a, b) -> b.time <= a.time } ||
-                samples.last().time - samples.first().time <= 0L
-            ) {
-                return null
+            val timed = points.indices.filter { points[it].timestampMillis != null }
+            val kept = longestIncreasing(timed) { points[it].timestampMillis ?: 0L }
+            // A few repeated or backwards times are skipped. When most disagree, there is no order to play.
+            if (kept.size < 2 || kept.size * 2 < timed.size) return null
+            return ActivityPlayback(
+                kept.mapIndexed { position, index ->
+                    val previous = if (position == 0) index else kept[position - 1]
+                    Sample(
+                        location = points[index].location,
+                        time = points[index].timestampMillis ?: 0L,
+                        afterGap = points.hasGapBetween(previous, index),
+                    )
+                },
+            )
+        }
+
+        private fun List<TrailPoint>.hasGapBetween(
+            previous: Int,
+            next: Int,
+        ): Boolean =
+            (previous + 1..next).any { index ->
+                val point = this[index]
+                point.startsNewSegment || point.hasPlaybackDiscontinuity || point.timestampMillis == null
             }
-            return ActivityPlayback(samples)
+
+        /** The longest run of [indices], in order, whose times strictly increase, so one bad time costs one point. */
+        private fun longestIncreasing(
+            indices: List<Int>,
+            time: (Int) -> Long,
+        ): List<Int> {
+            val previous = IntArray(indices.size)
+            // For each run length, the position whose time ends such a run the earliest.
+            val ends = mutableListOf<Int>()
+            indices.forEachIndexed { position, index ->
+                val found = ends.binarySearchBy(time(index)) { time(indices[it]) }
+                val length = if (found >= 0) found else -found - 1
+                previous[position] = if (length == 0) -1 else ends[length - 1]
+                // The first of several equal times is kept.
+                if (length == ends.size) {
+                    ends += position
+                } else if (found < 0) {
+                    ends[length] = position
+                }
+            }
+            val run = ArrayList<Int>(ends.size)
+            var position = ends.lastOrNull() ?: -1
+            while (position >= 0) {
+                run += indices[position]
+                position = previous[position]
+            }
+            return run.asReversed()
         }
     }
 }

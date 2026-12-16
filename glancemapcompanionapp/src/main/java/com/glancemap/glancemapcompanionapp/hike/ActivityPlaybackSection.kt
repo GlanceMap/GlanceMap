@@ -12,10 +12,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,58 +25,37 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
-import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
+import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 
-private data class PlaybackMarker(
-    val routeId: String,
-    val location: GeoPoint?,
-)
+private val PLAYBACK_SPEEDS = listOf(1, 10, 60, 600)
+private const val PLAYBACK_TICK_MILLIS = 100L
 
-private object PlaybackMapState {
-    var marker by mutableStateOf<PlaybackMarker?>(null)
-}
-
+/** Offered only for a GPX with recorded times; a planned route has nothing to play. */
 @Composable
-internal fun activityPlaybackMapMarkers(
-    ui: PhoneHikeUiState,
-    visible: Boolean,
-): List<PhoneMapPointSelectionMarker> {
-    val marker = PlaybackMapState.marker?.takeIf { it.routeId == ui.model?.route?.id }
-    return remember(ui.model, ui.plan, visible, marker) {
-        if (!visible) return@remember emptyList()
-        val existing =
-            phoneHikeMapMarkers(ui).filter {
-                marker == null || it.kind != PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION
+internal fun ActivityPlaybackSection(
+    model: PhoneHikeRouteModel?,
+    zone: ZoneId,
+    mapState: ActivityPlaybackMapState,
+) {
+    val points = model?.route?.points ?: return
+    // A tab saved before point times were kept still knows it had them, so it can say how to get them back.
+    if (!remember(points) { points.any(TrailPoint::hasTimestamp) }) return
+    // The key also scopes the saved position, which survives rotation, to this route.
+    key(model.route.id) {
+        var expanded by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.activity_playback_title)) }
+        if (expanded) {
+            val playback = remember(points) { ActivityPlayback.create(points) }
+            if (playback == null) {
+                Text(stringResource(R.string.activity_playback_unavailable), style = MaterialTheme.typography.bodySmall)
+            } else {
+                ActivityPlaybackControls(model.route.id, playback, zone, mapState)
             }
-        val playbackMarker =
-            marker?.location?.let { location ->
-                PhoneMapPointSelectionMarker(
-                    PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
-                    PhoneMapCoordinate(location.latitude, location.longitude),
-                )
-            }
-        existing + listOfNotNull(playbackMarker)
-    }
-}
-
-@Composable
-internal fun ActivityPlaybackSection(model: PhoneHikeRouteModel?) {
-    if (model == null) return
-    val playback = remember(model.route.points) { ActivityPlayback.create(model.route.points) }
-    var expanded by remember(model.route.id) { mutableStateOf(false) }
-    TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.activity_playback_title)) }
-    if (expanded) {
-        if (playback == null) {
-            Text(stringResource(R.string.activity_playback_unavailable), style = MaterialTheme.typography.bodySmall)
-        } else {
-            ActivityPlaybackControls(model.route.id, playback)
         }
     }
 }
@@ -83,49 +64,53 @@ internal fun ActivityPlaybackSection(model: PhoneHikeRouteModel?) {
 private fun ActivityPlaybackControls(
     routeId: String,
     playback: ActivityPlayback,
+    zone: ZoneId,
+    mapState: ActivityPlaybackMapState,
 ) {
-    var elapsed by remember(playback) { mutableLongStateOf(0L) }
-    var playing by remember(playback) { mutableStateOf(false) }
-    var speedIndex by remember(playback) { mutableIntStateOf(0) }
-    val speeds = remember { listOf(1, 10, 60, 600) }
+    var savedElapsed by rememberSaveable { mutableLongStateOf(0L) }
+    var playing by rememberSaveable { mutableStateOf(false) }
+    var speedIndex by rememberSaveable { mutableIntStateOf(0) }
+    val elapsed = savedElapsed.coerceIn(0L, playback.durationMillis)
     val lifecycle = LocalLifecycleOwner.current
     LaunchedEffect(playing, speedIndex, lifecycle, playback) {
         if (playing) {
             lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 var last = SystemClock.elapsedRealtime()
                 while (playing) {
-                    delay(100L)
+                    delay(PLAYBACK_TICK_MILLIS)
                     val now = SystemClock.elapsedRealtime()
-                    elapsed = (elapsed + (now - last) * speeds[speedIndex]).coerceAtMost(playback.durationMillis)
+                    val next = savedElapsed + (now - last) * PLAYBACK_SPEEDS[speedIndex]
+                    savedElapsed = next.coerceAtMost(playback.durationMillis)
                     last = now
-                    if (elapsed == playback.durationMillis) playing = false
+                    if (savedElapsed == playback.durationMillis) playing = false
                 }
             }
         }
     }
     val position = playback.positionAt(playback.startMillis + elapsed)
-    SideEffect { PlaybackMapState.marker = PlaybackMarker(routeId, position) }
-    DisposableEffect(routeId) {
-        onDispose { if (PlaybackMapState.marker?.routeId == routeId) PlaybackMapState.marker = null }
+    SideEffect { mapState.show(routeId, position) }
+    DisposableEffect(routeId, mapState) {
+        onDispose { mapState.close(routeId) }
     }
     Text(stringResource(R.string.activity_playback_explanation), style = MaterialTheme.typography.bodySmall)
-    Text(DateFormat.getDateTimeInstance().format(Date(playback.startMillis + elapsed)))
+    val clock = Instant.ofEpochMilli(playback.startMillis + elapsed).atZone(zone)
+    Text(PhoneClockFormat.shortDateTime(clock))
     if (position == null) {
         Text(stringResource(R.string.activity_playback_gap), style = MaterialTheme.typography.bodySmall)
     }
     Slider(
         value = (elapsed.toDouble() / playback.durationMillis).toFloat().coerceIn(0f, 1f),
-        onValueChange = { elapsed = (it * playback.durationMillis).toLong().coerceIn(0L, playback.durationMillis) },
+        onValueChange = { savedElapsed = (it * playback.durationMillis).toLong() },
         modifier = Modifier.fillMaxWidth(),
     )
     Text(playbackDuration(elapsed) + " / " + playbackDuration(playback.durationMillis))
     Row {
         TextButton(onClick = {
-            if (!playing && elapsed == playback.durationMillis) elapsed = 0L
+            if (!playing && elapsed == playback.durationMillis) savedElapsed = 0L
             playing = !playing
         }) { Text(stringResource(if (playing) R.string.activity_playback_pause else R.string.activity_playback_play)) }
-        TextButton(onClick = { speedIndex = (speedIndex + 1) % speeds.size }) {
-            Text(stringResource(R.string.activity_playback_speed, speeds[speedIndex]))
+        TextButton(onClick = { speedIndex = (speedIndex + 1) % PLAYBACK_SPEEDS.size }) {
+            Text(stringResource(R.string.activity_playback_speed, PLAYBACK_SPEEDS[speedIndex]))
         }
     }
 }

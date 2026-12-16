@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -166,11 +167,17 @@ internal fun SynchronizeRouteAnalysisOverlay(
 internal fun SynchronizePointSelectionOverlay(
     runtime: MapRuntime,
     markers: List<PhoneMapPointSelectionMarker>,
+    liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
 ) {
     val currentRuntime by rememberUpdatedState(runtime)
-    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, markers) {
+    // Read here, not by a caller, so a moving marker recomposes this overlay alone.
+    val live = liveMarker?.value
+    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, markers, live) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
-            style.renderPointSelectionMarkers(markers, view.resources.phoneMapMeasurementPalette())
+            style.renderPointSelectionMarkers(
+                markers = markers + listOfNotNull(live),
+                measurementPalette = view.resources.phoneMapMeasurementPalette(),
+            )
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.SELECTION)
         }
     }

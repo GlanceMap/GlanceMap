@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
+import androidx.compose.runtime.State
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
@@ -42,6 +43,8 @@ internal data class PhoneMapOfflineSurfaceInputs(
     val comparisonOpacity: Float,
     val terrainDataVersion: Long,
     val hasElevationData: Boolean,
+    /** A marker that moves several times a second; only the surface that draws it reads the value. */
+    val liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
 )
 
 internal fun phoneMapOfflineBaseSurfaceState(
@@ -69,6 +72,7 @@ internal fun phoneMapOfflineBaseSurfaceState(
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
         pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        liveMarker = inputs.liveMarker.takeIf { showOverlays },
         distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
         pois =
             if (showOverlays) {
@@ -121,6 +125,7 @@ internal fun phoneMapOfflineComparisonSurfaceState(
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
         pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        liveMarker = inputs.liveMarker.takeIf { showOverlays },
         distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
         pois =
             if (showOverlays) {

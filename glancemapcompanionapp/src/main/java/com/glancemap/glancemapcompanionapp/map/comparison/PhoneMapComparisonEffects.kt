@@ -117,6 +117,7 @@ internal fun phoneMapComparisonEffectsState(
                 poiSettings = inputs.currentPoiSettings(),
                 selectionMarkers = inputs.common.pointSelectionMarkers,
                 measurement = inputs.currentMeasurement(),
+                liveMarker = inputs.common.liveMarker,
             ),
         fitRequest =
             GpxFitRequest(

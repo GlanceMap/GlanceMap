@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +97,15 @@ internal data class PhoneOfflineMapSurfaceState(
     val locationMarkerFresh: Boolean = false,
     val compassConeTrustworthy: Boolean = false,
     val hasLocationPermission: Boolean = false,
-)
+    /** Read through [withLiveMarker] only in the AndroidView update, so a move never recomposes the surface. */
+    val liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
+) {
+    /** The state to draw now: the live marker's current place joins the other markers. */
+    fun withLiveMarker(): PhoneOfflineMapSurfaceState {
+        val marker = liveMarker?.value ?: return this
+        return copy(pointSelectionMarkers = pointSelectionMarkers + marker)
+    }
+}
 
 internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
     previous != null &&
@@ -198,13 +207,13 @@ internal fun OfflineMapSurface(
                     holder = created
                     created.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                     created.setRenderActive(renderActive)
-                    created.render(state)
+                    created.render(state.withLiveMarker())
                 }
             },
             update = { activeHolder ->
                 activeHolder.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                 activeHolder.setRenderActive(renderActive)
-                activeHolder.render(state)
+                activeHolder.render(state.withLiveMarker())
             },
             modifier =
                 modifier

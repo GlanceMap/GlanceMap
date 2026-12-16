@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_title">Lecture de l\'activité</string>
+    <string name="activity_playback_unavailable">La lecture nécessite au moins deux horodatages GPX croissants. Pour un ancien onglet ouvert, rouvrez le GPX depuis la bibliothèque.</string>
+    <string name="activity_playback_explanation">La lecture couvre la période du premier au dernier point horodaté, pauses comprises. Les positions entre les points sont estimées ; le marqueur disparaît en cas de données manquantes ou de longues interruptions.</string>
+    <string name="activity_playback_gap">Aucune position enregistrée à cet instant</string>
+    <string name="activity_playback_play">Lire</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_speed">Vitesse %1$d×</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_title">Aktivität abspielen</string>
+    <string name="activity_playback_unavailable">Für die Wiedergabe sind mindestens zwei aufsteigende GPX-Zeitstempel nötig. Öffne bei einem älteren Tab die GPX-Datei erneut aus der Bibliothek.</string>
+    <string name="activity_playback_explanation">Die Wiedergabe reicht vom ersten bis zum letzten Punkt mit Zeitstempel und enthält Pausen. Positionen zwischen Punkten sind geschätzt; bei fehlenden Daten und langen Lücken verschwindet die Markierung.</string>
+    <string name="activity_playback_gap">Für diesen Zeitpunkt wurde keine Position aufgezeichnet</string>
+    <string name="activity_playback_play">Abspielen</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_speed">%1$d× Geschwindigkeit</string>
+</resources>

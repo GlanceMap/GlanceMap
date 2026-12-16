@@ -64,7 +64,7 @@ internal fun PhoneHikeTodayTab(
             callbacks.onPlanTrip(source, request, hike.plan?.startTime)
         },
     ) {
-        ActivityPlaybackSection(hike.model)
+        ActivityPlaybackSection(hike.model, hike.routeZone(), hikeController.playbackMap)
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())
         libraryState.message?.takeIf(String::isNotBlank)?.let {
             Text(it, color = MaterialTheme.colorScheme.error)

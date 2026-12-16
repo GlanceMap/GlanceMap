@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonBaseGpxSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
@@ -22,6 +23,7 @@ internal data class PhoneMapLibreOverlayState(
     val poiSettings: PhoneMapPoiSettings,
     val selectionMarkers: List<PhoneMapPointSelectionMarker>,
     val measurement: PhoneMapDistanceMeasurement?,
+    val liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
 )
 
 @Composable
@@ -66,6 +68,7 @@ internal fun PhoneMapLibrePrimaryOverlays(
     SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
+        liveMarker = state.liveMarker.takeIf { state.overlaysVisible },
     )
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
@@ -101,6 +104,7 @@ internal fun PhoneMapLibreComparisonOverlays(
     SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
+        liveMarker = state.liveMarker.takeIf { state.overlaysVisible },
     )
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,

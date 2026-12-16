@@ -474,6 +474,7 @@ internal fun CompanionMapScreen(
     val routeAnalysisSelectingPointB by routeAnalysisState.slots.selectingPointB
     val clearRouteAnalysis = routeAnalysisState::clear
     val measureInput = rememberPhoneMapMeasureInput(mapSettingsSlot, distanceMeasurementSlot)
+    val playbackMarker = hikeController?.playbackMap?.markerFor(hikeUi.model?.route?.id).takeIf { hikeRouteOnMap }
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
             phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
@@ -489,7 +490,9 @@ internal fun CompanionMapScreen(
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SELECTED_PLACE, pin)
                 },
             ) +
-            activityPlaybackMapMarkers(hikeUi, hikeRouteOnMap) +
+            remember(hikeUi.model, hikeUi.plan, hikeRouteOnMap, playbackMarker) {
+                if (hikeRouteOnMap) phoneHikeMapMarkers(hikeUi, playbackMarker == null) else emptyList()
+            } +
             tripLayer
                 ?.markers
                 .orEmpty()
@@ -1960,6 +1963,7 @@ internal fun CompanionMapScreen(
                     gpx = gpxOverlayState,
                     routeAnalysis = routeAnalysis,
                     pointSelectionMarkers = gpxOverlayState.endpointMarkers + pointSelectionMarkers,
+                    liveMarker = playbackMarker,
                     distanceMeasurement = distanceMeasurement,
                     pois = pois,
                     poiSettings = poiSettings,

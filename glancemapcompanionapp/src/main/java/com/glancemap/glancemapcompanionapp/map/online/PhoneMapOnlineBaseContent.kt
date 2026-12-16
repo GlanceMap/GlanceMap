@@ -106,6 +106,7 @@ internal fun phoneMapOnlineBaseOverlayState(
         poiSettings = live.poiSettings,
         selectionMarkers = common.pointSelectionMarkers,
         measurement = live.measurement,
+        liveMarker = common.liveMarker,
     )
 
 @Composable

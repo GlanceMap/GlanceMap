@@ -12,7 +12,11 @@ import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.delay
 
 @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
-internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelectionMarker> {
+internal fun phoneHikeMapMarkers(
+    ui: PhoneHikeUiState,
+    /** Off while Activity playback shows its own marker of the same kind. */
+    showInspection: Boolean = true,
+): List<PhoneMapPointSelectionMarker> {
     val model = ui.model ?: return emptyList()
     val plan = ui.plan ?: return emptyList()
     val checkpoints =
@@ -24,7 +28,7 @@ internal fun phoneHikeMapMarkers(ui: PhoneHikeUiState): List<PhoneMapPointSelect
             )
         }
     val inspection =
-        ui.cursor?.takeIf { plan.inspecting }?.let { point ->
+        ui.cursor?.takeIf { plan.inspecting && showInspection }?.let { point ->
             PhoneMapPointSelectionMarker(
                 PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
                 PhoneMapCoordinate(point.coordinate.latitude, point.coordinate.longitude),
