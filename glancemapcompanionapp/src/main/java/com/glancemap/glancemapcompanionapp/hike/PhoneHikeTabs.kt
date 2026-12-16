@@ -137,4 +137,12 @@ internal class PhoneHikeTabActions(
     val onOpenNewTab: () -> Unit,
     val onImport: (Uri) -> Unit,
     val importing: Boolean,
+    /** Set while the Trip tab is shown: whether its GPX and checkpoints are drawn on the map. */
+    val tripOnMap: PhoneHikeMapToggle? = null,
+)
+
+/** A checked menu row that shows or hides something on the map. */
+internal class PhoneHikeMapToggle(
+    val shown: Boolean,
+    val onToggle: () -> Unit,
 )

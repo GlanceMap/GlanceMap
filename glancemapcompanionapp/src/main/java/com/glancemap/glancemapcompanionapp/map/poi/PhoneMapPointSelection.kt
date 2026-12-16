@@ -41,7 +41,7 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     HIKE_INSPECTION(label = "◆", colorArgb = 0xFF7C3AED.toInt()),
     CHECKPOINT(label = "⚑", colorArgb = 0xFF15803D.toInt()),
 
-    /** A trip night stop: a crescent moon in a ring, as on the trip profile. */
+    /** A trip night stop: a crescent moon, as on the trip profile, and the number of the day it ends. */
     NIGHT(label = "", colorArgb = 0xFF15803D.toInt()),
     POINT_A(label = "A", colorArgb = TrailGreen40.toArgb()),
     POINT_B(label = "B", colorArgb = TrailGreen40.toArgb()),
@@ -438,7 +438,7 @@ internal fun createPhoneMapPointSelectionMarkerBitmap(
         PhoneMapPointSelectionMarkerKind.SELECTED_PLACE -> createPhoneMapPinBitmap(colorArgb)
         PhoneMapPointSelectionMarkerKind.CHECKPOINT ->
             createPhoneMapCheckpointBadgeBitmap(label.orEmpty(), colorArgb)
-        PhoneMapPointSelectionMarkerKind.NIGHT -> createPhoneMapNightMoonBitmap(colorArgb)
+        PhoneMapPointSelectionMarkerKind.NIGHT -> createPhoneMapNightMoonBitmap(colorArgb, label.orEmpty())
         PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION -> createPhoneMapProfileCursorBitmap(colorArgb)
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_FIRST,
         PhoneMapPointSelectionMarkerKind.MEASUREMENT_SECOND,

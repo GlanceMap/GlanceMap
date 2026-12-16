@@ -15,6 +15,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapwearos.presentation.features.recording.external.ExternalSensorScanList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +44,14 @@ internal data class PhoneExternalSensorDevice(
 ) {
     /** As on the watch, a device that advertises no known service may still be a heart-rate strap. */
     val canLinkHeartRate: Boolean get() = kinds.isEmpty() || PhoneExternalSensorKind.HEART_RATE in kinds
+
+    /** Keeps the name and services already seen, because a single advertisement may leave them out. */
+    fun after(previous: PhoneExternalSensorDevice?): PhoneExternalSensorDevice =
+        if (previous == null) {
+            this
+        } else {
+            copy(name = name.ifBlank { previous.name }, kinds = previous.kinds + kinds)
+        }
 }
 
 internal enum class PhoneExternalSensorScanStatus(
@@ -56,18 +65,11 @@ internal enum class PhoneExternalSensorScanStatus(
     SCAN_FAILED(R.string.phone_ext_status_failed),
 }
 
-/** Known sensors first, then the strongest signal. */
-internal fun sortPhoneExternalSensors(devices: Collection<PhoneExternalSensorDevice>): List<PhoneExternalSensorDevice> =
-    devices.sortedWith(
-        compareByDescending<PhoneExternalSensorDevice> { it.kinds.isNotEmpty() }
-            .thenByDescending { it.rssi ?: Int.MIN_VALUE },
-    )
-
 /** A ten-second Bluetooth LE scan for the External sensors section, owned by the Source page. */
 internal class PhoneExternalSensorScanner(
     private val context: Context,
 ) {
-    private val devicesByAddress = linkedMapOf<String, PhoneExternalSensorDevice>()
+    private val found = ExternalSensorScanList<PhoneExternalSensorDevice> { it.kinds.isNotEmpty() }
     private val mutableDevices = MutableStateFlow<List<PhoneExternalSensorDevice>>(emptyList())
     private val mutableStatus = MutableStateFlow(PhoneExternalSensorScanStatus.IDLE)
     private val handler = Handler(Looper.getMainLooper())
@@ -132,7 +134,7 @@ internal class PhoneExternalSensorScanner(
         if (mutableStatus.value == PhoneExternalSensorScanStatus.SCANNING) {
             mutableStatus.value = PhoneExternalSensorScanStatus.IDLE
         }
-        PhoneDebugCapture.log(TAG, "event=scan_stopped devices=${devicesByAddress.size}")
+        PhoneDebugCapture.log(TAG, "event=scan_stopped devices=${found.devices.size}")
     }
 
     private fun availableScanner(): android.bluetooth.le.BluetoothLeScanner? {
@@ -161,14 +163,15 @@ internal class PhoneExternalSensorScanner(
                 .orEmpty()
                 .map { it.uuid }
                 .toSet()
-        devicesByAddress[address] =
+        val seen =
             PhoneExternalSensorDevice(
                 name = advertisedName(result),
                 address = address,
                 rssi = result.rssi,
                 kinds = PhoneExternalSensorKind.entries.filter { it.serviceUuid in services }.toSet(),
             )
-        mutableDevices.value = sortPhoneExternalSensors(devicesByAddress.values)
+        found.update(address) { previous -> seen.after(previous) }
+        mutableDevices.value = found.devices
     }
 
     @SuppressLint("MissingPermission")

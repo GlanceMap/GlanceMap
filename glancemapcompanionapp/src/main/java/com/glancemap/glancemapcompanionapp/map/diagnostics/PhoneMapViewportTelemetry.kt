@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 
 internal const val PHONE_MAP_VIEWPORT_DIAGNOSTICS_TAG = "PhoneMapViewport"
@@ -71,6 +72,9 @@ internal class PhoneMapViewportTelemetry(
 
     /** Records a camera position change (a location fix, a gesture or a command). */
     fun onCameraMoved() {
+        if (PhonePerformanceTelemetry.isCollecting()) {
+            PhonePerformanceTelemetry.noteMapMoving(if (renderer().startsWith("mapsforge")) "offline" else "online")
+        }
         if (ownCameraMove || !PhoneDebugCapture.isActive()) return
         val now = SystemClock.uptimeMillis()
         change?.let { it.cameraMoves += 1 }

@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindCallbacks
@@ -23,6 +26,8 @@ internal data class PhoneMapTerrainSurfaceState(
     val preview: PhoneWorldWindPreview,
     val onlineElevation: PhoneOnlineElevationRepository,
     val tiltControl: PhoneWorldWindTiltControl,
+    /** A start picked on the map: live distance, its chips and its 3D line start there instead of GPS. */
+    val pickedStart: PhoneMapPickedStartState?,
     val live: PhoneWorldWindLiveState,
     val callbacks: PhoneWorldWindCallbacks,
     val camera: PhoneMapCameraSnapshot,
@@ -38,6 +43,17 @@ internal data class PhoneMapTerrainSurfaceActions(
 
 @Composable
 internal fun PhoneMapTerrainSurface(
+    state: PhoneMapTerrainSurfaceState,
+    actions: PhoneMapTerrainSurfaceActions,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    CompositionLocalProvider(LocalPhoneMapPickedStart provides state.pickedStart) {
+        PhoneMapTerrainSurfaceContent(state, actions, content)
+    }
+}
+
+@Composable
+private fun PhoneMapTerrainSurfaceContent(
     state: PhoneMapTerrainSurfaceState,
     actions: PhoneMapTerrainSurfaceActions,
     content: @Composable BoxScope.() -> Unit,

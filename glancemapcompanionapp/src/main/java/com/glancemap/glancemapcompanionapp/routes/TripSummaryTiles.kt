@@ -70,7 +70,7 @@ internal fun TripSummaryTiles(
     totals: TripTotals,
     targets: TripSummaryTargets,
     onOpenDay: (String) -> Unit,
-    onToggleMeals: () -> Unit,
+    onToggle: (TripSummaryRecap) -> Unit,
     onFoodInfo: () -> Unit,
 ) {
     Row(
@@ -83,10 +83,12 @@ internal fun TripSummaryTiles(
             if (totals.mealsStatus() == TripTileStatus.TO_PLAN && day != null) {
                 onOpenDay(day)
             } else {
-                onToggleMeals()
+                onToggle(TripSummaryRecap.MEALS)
             }
         }
-        TripNightsTile(totals, tile, targets.nightDayId?.let { day -> { onOpenDay(day) } })
+        // Like Meals: a night left to plan or book opens its day; otherwise the tile shows the nights by kind.
+        val openNight = targets.nightDayId?.let { day -> { onOpenDay(day) } }
+        TripNightsTile(totals, tile, openNight ?: { onToggle(TripSummaryRecap.NIGHTS) })
         TripSummaryTile(
             TripTile(
                 label = stringResource(R.string.trip_tile_food),
@@ -166,6 +168,9 @@ private fun TripNightsTile(
         onClick,
     )
 }
+
+/** The line under the tiles that the Meals or the Nights tile opens. */
+internal enum class TripSummaryRecap { MEALS, NIGHTS }
 
 private enum class TripTileTone { WARNING, SUCCESS, NEUTRAL }
 

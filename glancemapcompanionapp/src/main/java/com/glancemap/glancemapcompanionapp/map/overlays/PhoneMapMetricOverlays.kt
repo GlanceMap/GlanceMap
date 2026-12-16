@@ -38,7 +38,6 @@ internal data class PhoneMapMetricOverlayState(
 internal data class PhoneMapMetricOverlayActions(
     val saveScope: CoroutineScope,
     val onClearMeasurement: () -> Unit,
-    val onTurnOffMeasurement: () -> Unit,
     val onCloseLiveRoute: () -> Unit,
 )
 
@@ -51,9 +50,6 @@ internal fun phoneMapMetricOverlayActions(
     PhoneMapMetricOverlayActions(
         saveScope = scope,
         onClearMeasurement = { measurement.value = null },
-        onTurnOffMeasurement = {
-            settings.value = saveSettings(settings.value.copy(distanceMeasurementEnabled = false))
-        },
         onCloseLiveRoute = { settings.value = saveSettings(settings.value.copy(liveRoutingEnabled = false)) },
     )
 
@@ -76,7 +72,6 @@ internal fun BoxScope.PhoneMapMetricOverlays(
     PhoneMapMeasureHint(
         enabled = state.mapSettings.distanceMeasurementEnabled,
         hasMeasurement = state.measurement != null,
-        onTurnOff = actions.onTurnOffMeasurement,
     )
     PhoneLiveRouteCard(
         state = state.liveRoute,

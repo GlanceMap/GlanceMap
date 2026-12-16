@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.view.View
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapViewportTelemetry
@@ -147,6 +148,7 @@ internal class PhoneMapLibreViewSession(
         if (disposed || mapView.isDestroyed || !callbacks.isRendererCurrent(renderer)) return
         map = activeMap
         activeMap.phoneMapVisibleBottomInsetPx = visibleBottomInsetPx
+        activeMap.phoneMapVisibleSideInsets = visibleSideInsets
         activeMap.removeOnCameraMoveListener(viewportCameraListener)
         activeMap.addOnCameraMoveListener(viewportCameraListener)
         mapView.removeOnLayoutChangeListener(viewportLayoutListener)
@@ -156,6 +158,7 @@ internal class PhoneMapLibreViewSession(
     }
 
     private var visibleBottomInsetPx = 0
+    private var visibleSideInsets = PhoneMapSideInsets.NONE
     private val viewportTelemetry = PhoneMapViewportTelemetry { "maplibre_${renderer.identity.rendererId}" }
     private var lastViewportCamera: List<Any?>? = null
 
@@ -174,17 +177,26 @@ internal class PhoneMapLibreViewSession(
             viewportTelemetry.onRendererSize(view.width, view.height, visibleBottomInsetPx)
         }
 
-    /** The docked panel covers this much of the full-height map (see [PhoneMapVisibleArea]). */
-    fun updateVisibleBottomInset(insetPx: Int) {
-        if (visibleBottomInsetPx == insetPx) return
+    /**
+     * The docked panel covers [insetPx] of the full-height map, or a half-screen panel [sideInsets] of the
+     * window-wide map (see [PhoneMapVisibleArea]).
+     */
+    fun updateVisibleArea(
+        insetPx: Int,
+        sideInsets: PhoneMapSideInsets,
+    ) {
+        val bottomChanged = visibleBottomInsetPx != insetPx
+        if (!bottomChanged && visibleSideInsets == sideInsets) return
         visibleBottomInsetPx = insetPx
+        visibleSideInsets = sideInsets
         val activeMap = map?.takeUnless { disposed || mapView.isDestroyed } ?: return
         activeMap.phoneMapVisibleBottomInsetPx = insetPx
+        activeMap.phoneMapVisibleSideInsets = sideInsets
         var paddingChanged = false
         viewportTelemetry.ownCameraMove {
             paddingChanged = activeMap.phoneMapLastMarkerAnchor?.let(activeMap::applyPhoneMapMarkerAnchor) == true
         }
-        viewportTelemetry.onInsetApplied(insetPx, paddingChanged)
+        if (bottomChanged) viewportTelemetry.onInsetApplied(insetPx, paddingChanged)
     }
 
     fun disposeListeners() {

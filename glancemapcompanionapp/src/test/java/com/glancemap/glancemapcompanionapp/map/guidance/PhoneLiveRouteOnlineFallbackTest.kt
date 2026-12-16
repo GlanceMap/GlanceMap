@@ -29,9 +29,9 @@ class PhoneLiveRouteOnlineFallbackTest {
     }
 
     @Test
-    fun `turning it off in settings offers it again`() {
-        preferences().setLiveRouteOnlineFallbackEnabled(true)
-        preferences().setLiveRouteOnlineFallbackEnabled(false)
+    fun `turning online routing off in settings offers it again`() {
+        preferences().setOnlineRoutingEnabled(true)
+        preferences().setOnlineRoutingEnabled(false)
 
         val fallback = PhoneLiveRouteOnlineFallback(preferences())
         assertFalse(fallback.active)
@@ -39,12 +39,30 @@ class PhoneLiveRouteOnlineFallbackTest {
     }
 
     @Test
-    fun `without online routing it neither goes online nor asks`() {
-        preferences().setOnlineRoutingEnabled(false)
-        preferences().setLiveRouteOnlineFallbackEnabled(true)
+    fun `turning it on from live routing turns it on for GPX creation too`() {
+        PhoneLiveRouteOnlineFallback(preferences()).enable()
 
-        val fallback = PhoneLiveRouteOnlineFallback(preferences())
-        assertFalse(fallback.active)
-        assertFalse(fallback.canOffer)
+        assertTrue(preferences().isOnlineRoutingEnabled())
+    }
+
+    @Test
+    fun `a phone that never chose stays off, a hand-picked online or live fallback stays on`() {
+        assertFalse(preferences().isOnlineRoutingEnabled())
+
+        val handPicked = InMemorySharedPreferences()
+        handPicked.edit().putBoolean("online_routing_enabled", true).apply()
+        assertTrue(PhoneGeneralSettingsPreferences(handPicked) { true }.isOnlineRoutingEnabled())
+
+        val liveFallback = InMemorySharedPreferences()
+        liveFallback.edit().putBoolean("live_route_online_fallback_enabled", true).apply()
+        assertTrue(PhoneGeneralSettingsPreferences(liveFallback) { true }.isOnlineRoutingEnabled())
+
+        val liveWithoutOnline = InMemorySharedPreferences()
+        liveWithoutOnline
+            .edit()
+            .putBoolean("online_routing_enabled", false)
+            .putBoolean("live_route_online_fallback_enabled", true)
+            .apply()
+        assertFalse(PhoneGeneralSettingsPreferences(liveWithoutOnline) { true }.isOnlineRoutingEnabled())
     }
 }

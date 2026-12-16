@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import com.glancemap.glancemapcompanionapp.weather.weatherDetailStepHours
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -18,6 +20,8 @@ internal data class PhoneHikeWeatherStep(
     val meters: Double,
     val sample: PhoneHikeWeatherSample?,
     val outlook: WeatherHourlyOutlook?,
+    /** The trail's height at this moment, when the GPX has heights. */
+    val elevationMeters: Double? = null,
 )
 
 /**
@@ -36,7 +40,7 @@ internal fun phoneHikeWeatherSteps(
         val seconds = timeline.totalSeconds * index / count
         val position = timeline.atSeconds(seconds)
         val match = lookup.at(position, departure.plusSeconds(seconds.toLong()), zone)
-        PhoneHikeWeatherStep(seconds, position.distanceMeters, match?.sample, match?.outlook)
+        PhoneHikeWeatherStep(seconds, position.distanceMeters, match?.sample, match?.outlook, position.elevationMeters)
     }
 }
 
@@ -71,7 +75,7 @@ internal fun phoneHikeWeatherChart(
         }
     val darkness = mutableListOf<ClosedFloatingPointRange<Double>>()
     steps.forEachIndexed { index, step ->
-        if (!isDark(step.sample, departure.plusSeconds(step.seconds.toLong()), zone)) return@forEachIndexed
+        if (!phoneHikeIsDark(step.sample, departure.plusSeconds(step.seconds.toLong()), zone)) return@forEachIndexed
         val end = steps.getOrNull(index + 1)?.seconds ?: step.seconds
         val last = darkness.lastOrNull()
         if (last != null && last.endInclusive >= step.seconds) {
@@ -84,7 +88,7 @@ internal fun phoneHikeWeatherChart(
 }
 
 /** False when the forecast has no sunrise/sunset for that local day. */
-private fun isDark(
+internal fun phoneHikeIsDark(
     sample: PhoneHikeWeatherSample?,
     instant: Instant,
     fallbackZone: ZoneId,
@@ -169,11 +173,14 @@ internal data class PhoneHikeHourMark(
     val symbol: PhoneHikeSymbol?,
     val temperatureCelsius: Double?,
     val night: Boolean,
+    /** Zoomed out over days, one mark a day: the time axis names the day rather than the hour. */
+    val dayLabel: Boolean = false,
 )
 
 /**
- * Whole local hours inside the planned hike, thinned to at most [maxMarks] so icons never crowd.
- * A hike shorter than an hour gets one mark at its midpoint.
+ * Whole local hours inside the planned hike, thinned to at most [maxMarks] so icons never crowd. Further ahead
+ * than two days only every third hour shows, and beyond five days every sixth ([weatherDetailStepHours]).
+ * A hike shorter than an hour, or than that step, gets one mark at its midpoint.
  */
 internal fun phoneHikeHourMarks(
     timeline: PhoneHikeTimeline,
@@ -185,10 +192,12 @@ internal fun phoneHikeHourMarks(
     if (timeline.totalSeconds <= 0.0) return emptyList()
     val finish = departure.plusSeconds(timeline.totalSeconds.toLong())
     val startHour = departure.atZone(zone).truncatedTo(ChronoUnit.HOURS).toInstant()
+    val every = weatherDetailStepHours(Duration.between(Instant.now(), departure).toDays())
     val hours =
         generateSequence(if (startHour < departure) startHour.plus(1, ChronoUnit.HOURS) else startHour) {
             it.plus(1, ChronoUnit.HOURS)
         }.takeWhile { it <= finish }
+            .filter { it.atZone(zone).hour % every == 0 }
             .toList()
             .ifEmpty { listOf(departure.plusSeconds((timeline.totalSeconds / 2).toLong())) }
     val stride = ceil(hours.size / maxMarks.toDouble()).toInt().coerceAtLeast(1)
@@ -200,7 +209,7 @@ internal fun phoneHikeHourMarks(
             instant,
             phoneHikeSymbol(match?.outlook?.weatherCode),
             match?.outlook?.temperatureCelsius,
-            isDark(match?.sample, instant, zone),
+            phoneHikeIsDark(match?.sample, instant, zone),
         )
     }
 }

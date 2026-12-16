@@ -120,21 +120,27 @@ phone UI calls them rows. Default rows lead with active time, distance and ascen
 heart rate and cadence, which the phone cannot measure. A row lays out by its metric count: one
 metric large, two or three across, four as two by two. "Show" chooses all rows stacked or one row
 at a time with a pager. Rows and their metrics are reordered by dragging in General › REC
-settings, which also resets them to the defaults. Unsupported readings display a dash; dashboard
+settings, which also resets them to the defaults. An open row shows layout tiles (1, 2, 3, 2 × 2)
+that set its metric count: fewer keeps its first metrics, more adds metrics not yet on the dashboard
+(`resizePhoneDashboardRow`). Add row asks for the new row's layout first, shows the metrics it
+starts with, and opens it; closed rows show only their small layout sketch. Unsupported readings display a dash; dashboard
 selection does not change recording, sensor-source or GPX calculations.
 The REC panel shows only the dashboard: its header holds the status chip, the hike/bike chip
 (locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
-panel's current height. When the REC panel is closed during a recording or pause, a pale chip
+panel's current height; Back from there returns to the REC panel, and the header's General settings shortcut opens General settings. When the REC panel is closed during a recording or pause, a pale chip
 (`PhoneRecordingMapChip.kt`) sits at the bottom right of the map: a green button that pauses or
-resumes at once, a dot (red recording, yellow paused) and the elapsed time. Tapping the time opens
-the panel; stop stays there. While the full-screen button is on the map the chip moves above
+resumes at once, a red stop button beside it that opens the same save recap as the panel's stop, and the
+elapsed time, dimmed while paused. Tapping the time opens the panel. Its buttons are 32 dp circles in 36 dp touch
+targets and it has no status dot, so up to 9:59:59 it fits beside the centre button on a 360 dp wide phone (it
+was about 170 dp wide and rose above that row). While the full-screen button is on the map the chip moves above
 it, and above the comparison slider when it shows, since both do not fit beside the centre button.
 During a recording, only auto-pause and progress vibration can be changed in REC settings; the
 service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)
-and saves them in the draft. GPS timing, smoothing and the elevation source stay as the recording
+and saves them in the draft at once, so a recovered recording keeps them. GPS timing, smoothing and the elevation source stay as the recording
 started, because the track and elevation depend on them. Turning auto-pause off while auto-paused
 resumes at once, since GPS no longer watches for movement then; turning it on starts a new stop
-window. Phone diagnostics log the settings a recording runs with (`recording_settings` lines at
+window. During a manual pause the recording stays paused: turning auto-pause on starts GPS to watch for
+movement, and turning it off stops GPS unless guidance needs it. Phone diagnostics log the settings a recording runs with (`recording_settings` lines at
 start, recovery and each change, and a "Recording settings" section). With auto-pause on, the stop
 check logs bounded `auto_pause_evidence` lines (reason counts, window restarts, stop-window length,
 distance to the last saved point and to the stop anchor, radius, accuracy and speed), at most every
@@ -154,6 +160,11 @@ the longer delivery interval. It is off by default and needs real-device validat
 Hiding the guidance popup applies only while following the route normally; paused, off-route, pending
 decisions, start, finish, missing-location and permission states always show it, and the notification
 keeps its pause and end actions. Elevation progress bars replace the watch's elevation ring.
+The popup keeps its narrow width beside the centre button. Collapsed, it shows a turn icon, the distance
+to the turn and the turn alone (path names and the route name are left out), or "Off route" in the error
+colour. Tapping it grows it upward at the same width: a "Then" line when the following turn comes within
+150 m of the next, the first guidance dashboard page of the activity profile, elevation progress when
+enabled, and pause and end.
 The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
 still use the route profile, and recording totals keep their fixed filter.
 GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.

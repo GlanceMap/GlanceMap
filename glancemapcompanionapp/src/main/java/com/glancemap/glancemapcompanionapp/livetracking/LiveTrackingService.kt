@@ -471,7 +471,10 @@ class LiveTrackingService : Service() {
                         recordLiveTrackingEvent(cycleContext, "startup_admission_released")
                     }
                 }
-                prepared.acquisition?.let { awaitAcquisition(it) }
+                prepared.acquisition?.let {
+                    awaitAcquisition(it)
+                    if (it.hasRetried()) updatePoorSignalBackoff(generation, it.bestAccuracyMeters(), afterRetry = true)
+                }
 
                 var selection: LiveTrackingCandidateSelection<Location>? = null
                 var selectedTransmission = LiveTrackingTransmissionResult("no_candidate", null)
@@ -705,12 +708,13 @@ class LiveTrackingService : Service() {
         val scheduledFallbacks = candidatePool.scheduledFallbacks()
         var acquisition: LiveTrackingActiveAcquisition? = null
         when (decision.result) {
-            LiveTrackingLocationQualityResult.ACCEPT -> {
+            LiveTrackingLocationQualityResult.ACCEPT, LiveTrackingLocationQualityResult.REJECT -> {
                 val eligible =
                     shouldRefineLiveTrackingAccuracy(
                         LiveTrackingAccuracyRefinementContext(
                             source = source,
                             result = decision.result,
+                            qualityReason = decision.reason,
                             intervalMillis = intervalMillis,
                             accuracyMeters = decision.accuracyMeters,
                             hasFineLocationPermission = hasFineLocationPermission(),
@@ -787,7 +791,6 @@ class LiveTrackingService : Service() {
                     )
                 }
             }
-            LiveTrackingLocationQualityResult.REJECT -> Unit
         }
 
         acquisition?.let {
@@ -1546,14 +1549,13 @@ class LiveTrackingService : Service() {
                             handlePeriodicLocations(
                                 generation,
                                 deliveryWatch,
-                                intervalMillis,
                                 listOf(location),
                                 fromSharedSource = true,
                             )
                         }
                     } else {
                         if (shared.preventsBackoff(intervalMillis, SystemClock.elapsedRealtime())) {
-                            updatePoorSignalBackoff(generation, deliveryWatch, intervalMillis, emptyList())
+                            updatePoorSignalBackoff(generation, null)
                         }
                         enablePeriodicFallback(generation, deliveryWatch, intervalMillis)
                     }
@@ -1564,7 +1566,6 @@ class LiveTrackingService : Service() {
     private fun handlePeriodicLocations(
         generation: LiveTrackingGeneration,
         deliveryWatch: LiveTrackingDeliveryWatch,
-        intervalMillis: Long,
         locations: List<Location>,
         fromSharedSource: Boolean,
     ) {
@@ -1588,32 +1589,27 @@ class LiveTrackingService : Service() {
                 )
                 generation.admission.observe(SystemClock.elapsedRealtime())
             } ?: return
-        updatePoorSignalBackoff(generation, deliveryWatch, intervalMillis, locations)
+        updatePoorSignalBackoff(generation, locations.bestAccuracyMeters())
         serviceScope.launch {
             sendLocations(locations, LiveTrackingFixSource.CALLBACK, generation, ticket, fromSharedSource)
         }
     }
 
-    /** Slows the own fallback request while only no-GNSS fixes arrive; the first usable fix restores it. */
+    /** Slows the own fallback request while retries find no signal; the first usable fix restores it. */
     private fun updatePoorSignalBackoff(
         generation: LiveTrackingGeneration,
-        deliveryWatch: LiveTrackingDeliveryWatch,
-        intervalMillis: Long,
-        locations: List<Location>,
+        bestAccuracyMeters: Float?,
+        afterRetry: Boolean = false,
     ) {
-        val covers = PhoneSharedLocationStore.state.value.preventsBackoff(intervalMillis, SystemClock.elapsedRealtime())
-        val reregister =
-            orchestration.withGeneration(generation) {
-                if (!poorSignalBackoff.record(locations.bestAccuracyMeters(), covers)) return@withGeneration false
-                recordLiveTrackingEvent(
-                    trackingContext(generation),
-                    if (poorSignalBackoff.active) "poor_signal_backoff_started" else "poor_signal_backoff_ended",
-                )
-                locationCallback != null
-            } ?: false
-        if (reregister) {
+        val shared = PhoneSharedLocationStore.state.value
+        val covers = shared.preventsBackoff(updateIntervalMs(), SystemClock.elapsedRealtime())
+        orchestration.withGeneration(generation) {
+            if (!poorSignalBackoff.record(bestAccuracyMeters, covers, afterRetry)) return@withGeneration
+            val event = if (poorSignalBackoff.active) "poor_signal_backoff_started" else "poor_signal_backoff_ended"
+            recordLiveTrackingEvent(trackingContext(generation), event)
+            // Wakes the source collector, which registers the fallback again at the new interval.
             disablePeriodicFallback(generation)
-            enablePeriodicFallback(generation, deliveryWatch, intervalMillis)
+            sharedRejectionSignal.tryEmit(Unit)
         }
     }
 
@@ -1645,7 +1641,6 @@ class LiveTrackingService : Service() {
                             handlePeriodicLocations(
                                 generation,
                                 deliveryWatch,
-                                intervalMillis,
                                 result.locations.toList(),
                                 fromSharedSource = false,
                             )

@@ -88,6 +88,8 @@
     <string name="day_weather_add_date">Añade una fecha para la previsión</string>
     <string name="day_weather_wet_from">%1$s desde las %2$s</string>
     <string name="day_sheet_meal_to_plan">Por planificar</string>
+    <string name="day_sheet_weather_hours_show">Mostrar previsión por horas</string>
+    <string name="day_sheet_weather_hours_hide">Ocultar previsión por horas</string>
     <string name="day_sheet_night">Noche</string>
     <string name="day_sheet_night_other">Otra</string>
     <string name="day_sheet_night_none">Ninguna</string>
@@ -192,6 +194,7 @@
     <string name="trip_rebalance_confirm">Reequilibrar</string>
 
     <string name="trip_rebalance_message">Vuelve a repartir por igual los días que aún no están hechos. Los días hechos y las noches reservadas se quedan donde están. Las demás noches pueden moverse y se marcarán para revisarlas.</string>
+    <string name="trip_rebalance_left_out">Días sin ruta que no se pueden incluir: %1$s. Las noches o los días hechos contiguos son fijos.</string>
 
     <string name="trip_tab_zoom_in">Ampliar el perfil</string>
     <string name="trip_tab_zoom_out">Reducir el perfil</string>
@@ -227,4 +230,5 @@
         <item quantity="many">%1$d por reservar</item>
         <item quantity="other">%1$d por reservar</item>
     </plurals>
+    <string name="profile_zoom_fit">Mostrar toda la ruta</string>
 </resources>

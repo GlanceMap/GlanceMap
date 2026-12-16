@@ -37,17 +37,36 @@ internal fun Context.displayTilesPerScreen(tileSizePx: Int): Int {
     return phoneMapsforgeTilesPerScreen(metrics.widthPixels, metrics.heightPixels, tileSizePx)
 }
 
+/** What a zoom change left in the tile queue: tiles of other zoom levels dropped, tiles of the new one kept. */
+internal data class PhoneMapTileQueueTrim(
+    val droppedJobs: Int,
+    val keptJobs: Int,
+)
+
 /**
- * Port of the watch's zoom queue refresh. Re-adding a job that is already queued does not make
- * Mapsforge reschedule, so after a zoom, tiles of the previous level can keep their priority over
- * the tiles now on screen. Requeueing one waiting job under the queue monitor forces a reschedule;
- * MAX_VALUE avoids waiting behind jobs already assigned to workers.
+ * After a zoom, drops the waiting tiles of every other zoom level and keeps those of [zoomLevel]. Mapsforge
+ * only lowers their priority, so its workers still rendered them once the screen was done; far-out tiles
+ * left after zooming back in took seconds each and kept the workers from the tiles now on screen. Tiles
+ * already being rendered cannot be stopped. The visible tiles are queued again by the next draw.
+ *
+ * Mapsforge's `remove` only clears assigned jobs, so every waiting job is taken with `get`, released, and the
+ * kept ones are added back, which also makes Mapsforge reschedule them for the new position. The queue
+ * monitor is held throughout, so no worker takes a job in between; `get` cannot wait on a non-empty queue
+ * with no assignment limit.
  */
-internal fun <T : Job> refreshPhoneMapTileJobPriorities(queue: JobQueue<T>): Boolean =
+internal fun <T : Job> dropPhoneMapTileJobsOutsideZoom(
+    queue: JobQueue<T>,
+    zoomLevel: Byte,
+): PhoneMapTileQueueTrim? =
     synchronized(queue) {
-        if (queue.size() == 0) return@synchronized false
-        val waitingJob = queue.get(Int.MAX_VALUE) ?: return@synchronized false
-        queue.remove(waitingJob)
-        queue.add(waitingJob)
-        true
+        if (queue.size() == 0) return@synchronized null
+        val kept = mutableListOf<T>()
+        var dropped = 0
+        while (queue.size() > 0) {
+            val job = queue.get(Int.MAX_VALUE) ?: break
+            queue.remove(job)
+            if (job.tile.zoomLevel == zoomLevel) kept += job else dropped += 1
+        }
+        kept.forEach(queue::add)
+        PhoneMapTileQueueTrim(droppedJobs = dropped, keptJobs = kept.size)
     }

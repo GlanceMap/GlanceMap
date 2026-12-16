@@ -68,13 +68,60 @@ class PhoneTileFillTrackerTest {
     }
 
     @Test
+    fun aPauseDropsTheUnfinishedFillAndMarksTheOneTimedOnReturn() {
+        val tracker = PhoneTileFillTracker()
+        tracker.onFirstDraw(nowMs = 0L, coverage = coverage(drawable = 0), renderedCount = 0)
+        assertNull(tracker.onCoverage(coverage(drawable = 4, pending = 21), nowMs = 1_000L, renderedCount = 4))
+
+        tracker.onRenderPaused()
+        assertFalse(tracker.isFilling)
+        // Back 17 s later with tiles still missing: only the time after the return is measured.
+        assertNull(tracker.onCoverage(coverage(drawable = 10, pending = 15), nowMs = 18_000L, renderedCount = 10))
+        val fill = tracker.onCoverage(coverage(drawable = 25), nowMs = 19_500L, renderedCount = 25)!!
+
+        assertTrue(fill.firstViewport)
+        assertTrue(fill.afterPause)
+        assertEquals(1_500L, fill.fillMs)
+        assertEquals(10, fill.drawableAtStart)
+        assertEquals(15, fill.renderedDuringFill)
+    }
+
+    @Test
+    fun aViewportCompletedDuringThePauseReportsNothingAndLaterFillsAreUnmarked() {
+        val tracker = PhoneTileFillTracker()
+        tracker.onFirstDraw(nowMs = 0L, coverage = coverage(drawable = 0))
+        tracker.onRenderPaused()
+
+        assertNull(tracker.onCoverage(coverage(drawable = 25), nowMs = 20_000L))
+        assertNull(tracker.onCoverage(coverage(drawable = 20, pending = 5), nowMs = 21_000L))
+        val fill = tracker.onCoverage(coverage(drawable = 25), nowMs = 21_400L)!!
+
+        assertFalse(fill.afterPause)
+        assertEquals(400L, fill.fillMs)
+    }
+
+    @Test
+    fun aPauseWithoutAFillInProgressChangesNothing() {
+        val tracker = PhoneTileFillTracker()
+        tracker.onFirstDraw(nowMs = 0L, coverage = coverage(drawable = 25))
+        tracker.onCoverage(coverage(drawable = 25), nowMs = 10L)
+
+        tracker.onRenderPaused()
+        assertNull(tracker.onCoverage(coverage(drawable = 18, pending = 7), nowMs = 5_000L))
+        val fill = tracker.onCoverage(coverage(drawable = 25), nowMs = 5_600L)!!
+
+        assertFalse(fill.afterPause)
+        assertEquals(600L, fill.fillMs)
+    }
+
+    @Test
     fun detailLineCarriesTheCountersNeededForDeviceComparison() {
         val fill = PhoneTileFillEvent(true, 812L, 25, coverage(drawable = 25), renderedDuringFill = 0)
         val stats = PhoneMapsforgeTileCacheStats(true, 0, 25, 0, true)
 
         assertEquals(
             "renderer=3 layer=7 first=true zoom=8 fillMs=812 visible=25 drawableAtStart=25 " +
-                "renderedDuringFill=0 tilesPerSec=na renderedTiles=0 diskReads=25 diskReadFailures=0",
+                "renderedDuringFill=0 tilesPerSec=na renderedTiles=0 diskReads=25 diskReadFailures=0 afterPause=false",
             phoneViewportFillDetail(3L, 7, 8, fill, stats),
         )
     }

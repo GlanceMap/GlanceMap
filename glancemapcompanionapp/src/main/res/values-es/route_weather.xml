@@ -137,4 +137,5 @@
     <string name="weather_settings_title">Ajustes del tiempo</string>
     <string name="weather_settings_summary">Modelo de previsión</string>
     <string name="weather_settings_intro">Las previsiones vienen de Open-Meteo. Elige el modelo que mejor se adapte a tu zona; Automático completa las horas o valores que falten. Las unidades siguen tu perfil.</string>
+    <string name="weather_settings_freezing_level">Isoterma cero en los gráficos</string>
 </resources>

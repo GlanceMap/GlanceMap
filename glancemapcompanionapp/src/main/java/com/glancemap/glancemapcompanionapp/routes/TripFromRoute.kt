@@ -24,6 +24,7 @@ internal fun tripUpdateForRoute(
         people = 1,
         notes = null,
         defaultStartTime = startTime,
+        defaultBreakMinutes = TRIP_DEFAULT_BREAK_MINUTES,
         stageSplit = stageSplit,
     )
 
@@ -71,12 +72,15 @@ internal fun PhoneLibraryItem.tripRouteSource(): TripRouteSource? =
         else -> phoneHikeGpxFile(key)?.tripSource()
     }
 
-/** The Library route for [source], saving a GPX file into the Library first, as Save does in the Library. */
+/**
+ * The Library route for [source], saving a GPX file into the Library first. The saved file is not selected: a GPX
+ * picked for a trip stays off the map and does not become the Activity's Today's hike; the trip shows it.
+ */
 internal suspend fun RouteLibraryRepository.routeIdFor(source: TripRouteSource): String =
     when (source) {
         is TripRouteSource.Library -> source.routeId
         is TripRouteSource.File ->
-            requireNotNull(importRoute(source.uri, sourceExportId = source.sourceExportId).selectedRouteId)
+            importOpenedRoute(source.uri, select = false, sourceExportId = source.sourceExportId).id
     }
 
 /**
@@ -96,6 +100,68 @@ internal suspend fun RouteLibraryRepository.tripInputRouteId(
     val copyId = UUID.randomUUID().toString()
     saveGpxRoute(copyName(route), bytes, replace = RouteLibraryReplacement(copyId))
     return copyId
+}
+
+/** A new trip's GPX, saved in the Library, with the hiking days it covers and its profile. */
+internal class TripPlannedRoute(
+    val routeId: String,
+    val days: Int,
+    val details: RouteLibraryRouteDetails,
+)
+
+/**
+ * The selected new trip's GPX: one is split across all its hiking days; several follow each other, each over
+ * its next [TripPlannedRoute.days] hiking days and split there by the saved preference.
+ */
+internal suspend fun TripPlanRepository.planNewTripRoutes(
+    routes: List<TripPlannedRoute>,
+): TripPlanRepository.TripPlanIndex {
+    routes.singleOrNull()?.let { return planSelectedTripRoute(it.routeId, it.details) }
+    val current = load()
+    val trip = requireNotNull(current.selectedTrip) { "Choose a trip before loading its GPX." }
+    val hikes =
+        current.days
+            .filter { it.tripId == trip.id && !it.isRestDay }
+            .sortedBy { it.dayNumber }
+    require(routes.isNotEmpty() && routes.sumOf { it.days } == hikes.size) { "Give each hiking day one GPX." }
+    var index = current
+    var first = 0
+    routes.forEach { route ->
+        val dayIds = hikes.subList(first, first + route.days).map { it.id }
+        val profile = route.details.profile
+        index =
+            if (dayIds.size == 1) {
+                assignRoute(dayIds.single(), route.routeId)
+            } else {
+                planStages(
+                    trip.id,
+                    route.routeId,
+                    dayIds,
+                    profile.suggestStageStops(dayIds.size, trip.stageSplit),
+                    profile.totalDistanceMeters,
+                )
+            }
+        first += route.days
+    }
+    return index
+}
+
+/**
+ * Fails when [routes] cannot fill a new trip of [update], before anything is saved: several GPX must cover its
+ * hiking days exactly, and each GPX needs a GPX point for every stop between the days it covers. These are the
+ * checks [planNewTripRoutes] makes after the trip is saved, so a failure there no longer leaves a trip behind.
+ */
+internal fun checkNewTripRoutes(
+    routes: List<TripPlannedRoute>,
+    update: TripUpdate,
+) {
+    if (routes.isEmpty()) return
+    val hikes = emptyList<TripPlanDay>().scheduleTrip(tripId = "", update).count { !it.isRestDay }
+    val split = routes.singleOrNull()?.let { listOf(it to hikes) } ?: routes.map { it to it.days }
+    require(hikes > 0 && split.sumOf { it.second } == hikes) { "Give each hiking day one GPX." }
+    split
+        .filter { (_, days) -> days > 1 }
+        .forEach { (route, days) -> route.details.profile.suggestStageStops(days, update.stageSplit) }
 }
 
 /** One GPX for the whole selected trip, split across its hiking days by the saved preference. */

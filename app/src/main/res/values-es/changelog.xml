@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Registro de cambios</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
+        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
+        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
+        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Añadidos francés, alemán, español, italiano y polaco, con selección de idioma.</item>
         <item>Añadidos controles de mapa a pantalla completa y un acceso directo al recentrado automático.</item>

@@ -43,8 +43,15 @@ internal class TripMapState(
     tabDayIdState: MutableState<String?>,
     val arrivalPick: TripArrivalPickState,
     val nightPick: TripNightMapPickState,
+    shownOnMapState: MutableState<Boolean>,
 ) {
     var tabDayId by tabDayIdState
+
+    /**
+     * Whether the Trip tab draws its GPX and checkpoints. They are the tab's own layer, so the Library's Hide all
+     * does not reach them; the Activity's three-dot menu does.
+     */
+    var shownOnMap by shownOnMapState
 
     /** The newest Plan on map of a whole trip: its GPX and nights go on and the camera fits it. */
     var wholeTrip by mutableStateOf<TripWholeTripRequest?>(null)
@@ -76,8 +83,9 @@ internal fun rememberTripMapState(): TripMapState {
     val tabDayId = rememberSaveable { mutableStateOf<String?>(null) }
     val arrivalPick = rememberTripArrivalPickState()
     val nightPick = rememberTripNightMapPickState()
-    return remember(tabDayId, arrivalPick, nightPick) {
-        TripMapState(tabDayId, arrivalPick, nightPick)
+    val shownOnMap = rememberSaveable { mutableStateOf(true) }
+    return remember(tabDayId, arrivalPick, nightPick, shownOnMap) {
+        TripMapState(tabDayId, arrivalPick, nightPick, shownOnMap)
     }
 }
 
@@ -105,11 +113,12 @@ internal fun rememberTripMapLayer(
     }
     // Plan on map fits the whole trip until the user picks a day.
     val wholeTrip = state.wholeTrip?.takeIf { it.tripId == tripTabId && state.tabDayId == null }
-    return remember(baseLayer, state.nightPreview, state.nightPick.dayId, wholeTrip) {
+    return remember(baseLayer, state.nightPreview, state.nightPick.dayId, wholeTrip, state.shownOnMap) {
         baseLayer
             ?.withNightAt(state.nightPreview)
             ?.withSelectedNight(state.nightPick.dayId)
             ?.withWholeTripFit(wholeTrip)
+            ?.let { if (state.shownOnMap) it else it.withoutDrawing() }
     }
 }
 

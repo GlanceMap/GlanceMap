@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Cronologia delle modifiche</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Le attività registrate si sincronizzano con la Biblioteca del telefono.</item>
+        <item>Vista della registrazione in diretta sul telefono, con tutte le tue metriche.</item>
+        <item>Regole di registrazione e di guida condivise con l’app del telefono.</item>
+        <item>Correzioni delle traduzioni e miglioramenti della stabilità.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Aggiunti francese, tedesco, spagnolo, italiano e polacco, con selezione della lingua.</item>
         <item>Aggiunti i controlli della mappa a schermo intero e un collegamento al ricentramento automatico.</item>

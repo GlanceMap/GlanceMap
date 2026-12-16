@@ -66,10 +66,7 @@ class ExternalHeartRateClient(
         if (ExternalSensorLogger.isEnabled()) {
             telemetrySampleCount += 1
             if (shouldLogExternalSensorSample(telemetrySampleCount)) {
-                ExternalSensorLogger.log(
-                    "ExternalHeartRate",
-                    "event=sample count=$telemetrySampleCount bpm=$bpm",
-                )
+                ExternalSensorLogger.log("ExternalHeartRate", externalHeartRateSampleLine(telemetrySampleCount))
             }
         }
     }
@@ -113,3 +110,6 @@ class ExternalHeartRateClient(
                 ?.takeIf { it in 0..100 }
     }
 }
+
+/** Diagnostics are meant to be shared, so a sample line counts readings and never carries the heart rate. */
+internal fun externalHeartRateSampleLine(sampleCount: Int): String = "event=sample count=$sampleCount"

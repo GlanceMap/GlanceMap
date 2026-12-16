@@ -84,10 +84,24 @@ internal class PhoneGeneralSettingsPreferences(
         preferences.edit().putBoolean(KEY_ONLINE_SEARCH_ENABLED, enabled).apply()
     }
 
-    fun isOnlineRoutingEnabled(): Boolean = preferences.getBoolean(KEY_ONLINE_ROUTING_ENABLED, true)
+    /**
+     * The one online routing switch, for GPX creation and live routing: both route with the routing files on this
+     * phone first and only ask BRouter online where they are missing, while this is on. Off until the user turns it
+     * on, or offered from a card when files are missing. It replaces Online routing (once on by default) and the
+     * live routing online fallback: a phone keeps it on if Online routing was switched on by hand, or the live
+     * fallback was on with Online routing allowed.
+     */
+    fun isOnlineRoutingEnabled(): Boolean =
+        if (preferences.contains(KEY_ONLINE_FALLBACK)) {
+            preferences.getBoolean(KEY_ONLINE_FALLBACK, false)
+        } else {
+            val legacyOnline = preferences.getBoolean(KEY_ONLINE_ROUTING_ENABLED, true)
+            val switchedOn = preferences.contains(KEY_ONLINE_ROUTING_ENABLED) && legacyOnline
+            switchedOn || (legacyOnline && preferences.getBoolean(KEY_LIVE_ROUTE_ONLINE_FALLBACK, false))
+        }
 
     fun setOnlineRoutingEnabled(enabled: Boolean) {
-        preferences.edit().putBoolean(KEY_ONLINE_ROUTING_ENABLED, enabled).apply()
+        preferences.edit().putBoolean(KEY_ONLINE_FALLBACK, enabled).apply()
     }
 
     /** Calls [onChange] when the online routing choice changes, as from GPX creation; returns the stop. */
@@ -95,17 +109,10 @@ internal class PhoneGeneralSettingsPreferences(
         // Held here: SharedPreferences keeps only a weak reference to its listeners. A reset reports no key.
         val listener =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == null || key == KEY_ONLINE_ROUTING_ENABLED) onChange()
+                if (key == null || key == KEY_ONLINE_FALLBACK) onChange()
             }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-
-    /** Live routing may ask BRouter online where routing packs are missing; off until the user turns it on. */
-    fun isLiveRouteOnlineFallbackEnabled(): Boolean = preferences.getBoolean(KEY_LIVE_ROUTE_ONLINE_FALLBACK, false)
-
-    fun setLiveRouteOnlineFallbackEnabled(enabled: Boolean) {
-        preferences.edit().putBoolean(KEY_LIVE_ROUTE_ONLINE_FALLBACK, enabled).apply()
     }
 
     fun save(settings: PhoneGeneralSettings): PhoneGeneralSettings {
@@ -138,6 +145,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_ONLINE_SEARCH_ENABLED = "online_search_enabled"
         const val KEY_ONLINE_ROUTING_ENABLED = "online_routing_enabled"
         const val KEY_LIVE_ROUTE_ONLINE_FALLBACK = "live_route_online_fallback_enabled"
+        const val KEY_ONLINE_FALLBACK = "routing_online_fallback_enabled"
     }
 }
 

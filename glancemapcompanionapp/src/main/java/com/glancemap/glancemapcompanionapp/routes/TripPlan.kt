@@ -98,6 +98,8 @@ data class TripPlanDay(
             endDistanceMeters,
             isRestDay,
             weatherLocation,
+            // Breaks move the planned times of the samples.
+            breakMinutes,
         ).joinToString("|")
 }
 
@@ -249,6 +251,18 @@ internal fun TripPlanUiState.weatherFor(day: TripPlanDay): TripDayWeatherUiState
             weather.planKey == planned.weatherKey()
     }
 
+/** The forecasts in [weather] whose day still has the same date, start and weather key. */
+internal fun TripPlanUiState.matchingWeather(
+    weather: Map<String, TripDayWeatherUiState>,
+): Map<String, TripDayWeatherUiState> =
+    weather.filter { (id, dayWeather) ->
+        weatherPlanDay(id)?.let { day ->
+            day.plannedDate == dayWeather.plannedDate &&
+                day.plannedStartTime == dayWeather.plannedStartTime &&
+                day.weatherKey() == dayWeather.planKey
+        } == true
+    }
+
 /** The GPX is shared; only the day boundaries are saved with the trip. */
 data class TripRouteStageSource(
     val route: RouteLibraryRouteDetails,
@@ -269,9 +283,9 @@ internal fun List<TripPlanDay>.insertTripRestDayBefore(
     return inserted.mapIndexed { position, day -> day.copy(dayNumber = position + 1) }.unlinkReorderedStageGroups()
 }
 
-/** Reordering a day off keeps links; only a disrupted hiking sequence is unlinked. */
+/** Days off and hiking days without a GPX keep links; only a disrupted sequence of stages is unlinked. */
 internal fun List<TripPlanDay>.unlinkReorderedStageGroups(): List<TripPlanDay> {
-    val hikes = filterNot { it.isRestDay }.sortedBy { it.dayNumber }
+    val hikes = filter { !it.isRestDay && it.routeId != null }.sortedBy { it.dayNumber }
     val broken =
         filter { it.stageGroupId != null }
             .groupBy { it.stageGroupId }

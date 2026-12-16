@@ -5,6 +5,9 @@ internal sealed interface PhoneLibraryGpxChip {
     /** The shown/total counter: only routes on the map. */
     data object OnMap : PhoneLibraryGpxChip
 
+    /** The count of routes a paired watch holds: only those. */
+    data object OnWatch : PhoneLibraryGpxChip
+
     data class Kind(
         val kind: PhoneLibraryGpxKind,
     ) : PhoneLibraryGpxChip
@@ -13,9 +16,6 @@ internal sealed interface PhoneLibraryGpxChip {
         val activity: PhoneLibraryActivity,
     ) : PhoneLibraryGpxChip
 
-    /** The count of routes a paired watch holds: only those. */
-    data object OnWatch : PhoneLibraryGpxChip
-
     /** Lists the trips' route folders instead of files; drawn last, and only where trips exist. */
     data object Trips : PhoneLibraryGpxChip
 }
@@ -23,9 +23,9 @@ internal sealed interface PhoneLibraryGpxChip {
 internal fun phoneLibraryGpxChips(tripsAvailable: Boolean): List<PhoneLibraryGpxChip> =
     buildList {
         add(PhoneLibraryGpxChip.OnMap)
+        add(PhoneLibraryGpxChip.OnWatch)
         PhoneLibraryGpxKind.entries.mapTo(this, PhoneLibraryGpxChip::Kind)
         PhoneLibraryActivity.entries.mapTo(this, PhoneLibraryGpxChip::Activity)
-        add(PhoneLibraryGpxChip.OnWatch)
         if (tripsAvailable) add(PhoneLibraryGpxChip.Trips)
     }
 
@@ -40,15 +40,22 @@ internal fun PhoneLibraryBrowseState.isSelected(chip: PhoneLibraryGpxChip): Bool
 
 /**
  * Every chip toggles on a tap. The file chips filter files, which the trip list does not show, so
- * tapping one leaves the trip list; from the trip list it turns that filter on.
+ * tapping one leaves the trip list; from the trip list it turns that filter on. On map stands alone: turning it on
+ * clears the other file chips, and turning another on clears it.
  */
 internal fun PhoneLibraryBrowseState.toggled(chip: PhoneLibraryGpxChip): PhoneLibraryBrowseState =
     when (chip) {
         PhoneLibraryGpxChip.Trips -> copy(trips = !trips)
-        PhoneLibraryGpxChip.OnMap -> copy(onMapOnly = !isSelected(chip), trips = false)
-        PhoneLibraryGpxChip.OnWatch -> copy(onWatchOnly = !isSelected(chip), trips = false)
+        // On map outranks the others: it always lists every route on the map, so it clears them, and they clear it.
+        PhoneLibraryGpxChip.OnMap ->
+            if (isSelected(chip)) {
+                copy(onMapOnly = false, trips = false)
+            } else {
+                copy(onMapOnly = true, onWatchOnly = false, kind = null, activity = null, trips = false)
+            }
+        PhoneLibraryGpxChip.OnWatch -> copy(onWatchOnly = !isSelected(chip), onMapOnly = false, trips = false)
         is PhoneLibraryGpxChip.Kind ->
-            copy(kind = chip.kind.takeUnless { isSelected(chip) }, trips = false)
+            copy(kind = chip.kind.takeUnless { isSelected(chip) }, onMapOnly = false, trips = false)
         is PhoneLibraryGpxChip.Activity ->
-            copy(activity = chip.activity.takeUnless { isSelected(chip) }, trips = false)
+            copy(activity = chip.activity.takeUnless { isSelected(chip) }, onMapOnly = false, trips = false)
     }

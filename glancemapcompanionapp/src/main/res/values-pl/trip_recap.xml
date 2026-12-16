@@ -88,6 +88,8 @@
     <string name="day_weather_add_date">Dodaj datę, aby zobaczyć prognozę</string>
     <string name="day_weather_wet_from">%1$s od %2$s</string>
     <string name="day_sheet_meal_to_plan">Do zaplanowania</string>
+    <string name="day_sheet_weather_hours_show">Pokaż prognozę godzinową</string>
+    <string name="day_sheet_weather_hours_hide">Ukryj prognozę godzinową</string>
     <string name="day_sheet_night">Nocleg</string>
     <string name="day_sheet_night_other">Inny</string>
     <string name="day_sheet_night_none">Brak</string>
@@ -193,9 +195,11 @@
     <string name="trip_rebalance_confirm">Rozłóż ponownie</string>
 
     <string name="trip_rebalance_message">Ponownie równomiernie rozkłada dni, które nie są jeszcze ukończone. Ukończone dni i zarezerwowane noclegi pozostają na miejscu. Inne noclegi mogą się przesunąć i zostaną oznaczone do sprawdzenia.</string>
+    <string name="trip_rebalance_left_out">Dni bez trasy, których nie można uwzględnić: %1$s. Sąsiednie noclegi lub ukończone dni są stałe.</string>
 
     <string name="trip_tab_zoom_in">Powiększ profil</string>
     <string name="trip_tab_zoom_out">Pomniejsz profil</string>
+    <string name="profile_zoom_fit">Pokaż całą trasę</string>
     <string name="trip_tab_undo">Cofnij</string>
     <string name="trip_day_finish">Zakończ dzień</string>
     <string name="trip_day_finish_description">Zakończ dzień %1$d</string>
