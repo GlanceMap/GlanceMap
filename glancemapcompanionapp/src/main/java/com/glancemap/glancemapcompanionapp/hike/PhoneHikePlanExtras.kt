@@ -18,7 +18,7 @@ internal class PhoneHikeSharePlan(
     val heading: List<String>,
     val departure: Instant?,
     val finish: Instant?,
-    val sunset: Instant?,
+    val sun: PhoneHikeSunTimes?,
     val stops: List<PhoneHikeRouteWeatherStop>,
     val zone: ZoneId,
 )
@@ -53,7 +53,7 @@ internal fun phoneHikeShareText(
         } else {
             null
         }
-    val sunset = plan.sunset?.let { resources.getString(R.string.hike_share_sunset, time(it)) }
+    val sunset = plan.sun?.let { sun -> sun.sunset?.let { resources.getString(sun.shareTextRes, time(it)) } }
     return (plan.heading + listOfNotNull(times) + stops + listOfNotNull(sunset)).joinToString("\n")
 }
 

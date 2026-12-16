@@ -64,24 +64,6 @@ class PhoneHikeWeatherAlertsTest {
         assertNull(phoneHikeWeatherSummary(PhoneHikeTimeline(model, plan), lookup, null, zone))
     }
 
-    @Test
-    fun summaryEstimatesSunsetWithoutWeather() {
-        val model = PhoneHikeRouteModel(hikeRoute())
-        val plan = PhoneHikePlan(model.route.id)
-        val summary =
-            requireNotNull(
-                phoneHikeWeatherSummary(
-                    PhoneHikeTimeline(model, plan),
-                    PhoneHikeForecastLookup(model, plan, emptyList()),
-                    departure,
-                    zone,
-                ),
-            )
-        assertTrue(summary.estimatedSunTimes)
-        assertTrue(summary.sunset != null)
-        assertTrue(summary.alerts.none { it is PhoneHikeWeatherAlert.Wet })
-    }
-
     private fun utc(time: String): Instant = Instant.parse("2026-10-15T$time:00Z")
 
     private fun summary(

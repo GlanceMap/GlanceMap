@@ -32,6 +32,7 @@
     <string name="hike_alert_gusts">Gusts up to %1$s, unsteady on exposed ground · %2$s · %3$s</string>
     <string name="hike_alert_cold">Feels as cold as %1$s in the wind · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Finishes after sunset (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Finishes after the estimated sunset (%1$s)</string>
     <string name="hike_feels_like">feels %1$s</string>
     <string name="hike_weather_gust_only">Gusts %1$s</string>
     <string name="hike_weather_visibility">%1$s</string>
@@ -67,13 +68,16 @@
     <string name="hike_close_all_message">Phone guidance follows Today’s activity and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
     <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Only %1$d min of daylight left at the finish (sunset %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Only about %1$d min of daylight left at the finish (estimated sunset %2$s)</string>
     <string name="hike_start_handle">Start %1$s</string>
     <string name="hike_start_handle_description">Slide to move the start earlier or later</string>
     <string name="hike_start_earlier">Start 15 minutes earlier</string>
     <string name="hike_start_later">Start 15 minutes later</string>
     <string name="hike_climb">+%1$s</string>
-    <string name="hike_sunset_estimate">Estimated sunset %1$s · flat horizon; terrain can bring darkness earlier</string>
     <string name="hike_daylight_left">%1$s daylight left</string>
+    <string name="hike_daylight_left_estimated">About %1$s daylight left, estimated</string>
+    <string name="hike_estimated_short">est. %1$s</string>
+    <string name="hike_sunset_estimate">Estimated sunset %1$s, for a flat horizon; terrain can bring darkness earlier</string>
     <string name="hike_descent">−%1$s</string>
     <string name="hike_stat_distance">Distance %1$s</string>
     <string name="hike_stat_climb">Climb %1$s</string>
@@ -95,6 +99,7 @@
     <string name="hike_share_times">Start %1$s · Arrive %2$s</string>
     <string name="hike_share_stop">%1$s  %2$s</string>
     <string name="hike_share_sunset">Sunset %1$s</string>
+    <string name="hike_share_sunset_estimated">Estimated sunset %1$s</string>
     <string name="hike_best_start">Find best start</string>
     <string name="hike_best_start_title">Best start times</string>
     <string name="hike_best_start_intro">Best start of each day from the loaded forecast, ranked by your preferences. Tap one to use it.</string>

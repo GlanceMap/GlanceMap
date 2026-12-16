@@ -73,12 +73,15 @@ internal sealed interface PhoneHikeWeatherAlert {
 
     data class AfterSunset(
         val sunset: Instant,
+        /** Calculated on the phone rather than given by the forecast. */
+        val isEstimated: Boolean = false,
     ) : PhoneHikeWeatherAlert
 
     /** The finish is before sunset, but with less than [PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES] to spare. */
     data class LowDaylight(
         val sunset: Instant,
         val minutesLeft: Long,
+        val isEstimated: Boolean = false,
     ) : PhoneHikeWeatherAlert
 }
 
@@ -88,14 +91,14 @@ internal data class PhoneHikeWeatherSummary(
     val sunrise: Instant?,
     /** Sunset on the finish day at the route end, when the forecast provides it. */
     val sunset: Instant?,
-    val estimatedSunTimes: Boolean = false,
     /** Whole days from now to the departure: further ahead, the forecast shows less detail and says so. */
     val leadDays: Long = 0L,
 )
 
 /**
  * Scans the planned timeline with the same nearest-sample/nearest-hour lookup as the profile bands and
- * summarises what a hiker should know before leaving. Returns null without a departure time.
+ * summarises what a hiker should know before leaving. Returns null without a departure time. It uses only the
+ * forecast's own sun times, as Best start does; [phoneHikeSunTimes] adds the calculated ones for the panel.
  */
 internal fun phoneHikeWeatherSummary(
     timeline: PhoneHikeTimeline,
@@ -108,7 +111,7 @@ internal fun phoneHikeWeatherSummary(
     if (departure == null || steps.isEmpty()) return null
     val at = { step: PhoneHikeWeatherStep -> departure.plusSeconds(step.seconds.toLong()) }
     val finish = departure.plusSeconds(timeline.totalSeconds.toLong())
-    val (sunrise, sunset, estimatedSunset) = phoneHikeFinishSunTimes(timeline, lookup, finish, zone)
+    val (sunrise, sunset) = phoneHikeForecastSunTimes(timeline, lookup, finish, zone)
     val alerts =
         listOfNotNull(
             stormAlert(steps, at, zone),
@@ -124,36 +127,9 @@ internal fun phoneHikeWeatherSummary(
                 .minByOrNull { it.second }
                 ?.takeIf { it.second <= PHONE_HIKE_COLD_ALERT_CELSIUS }
                 ?.let { (step, feels) -> PhoneHikeWeatherAlert.Cold(feels, at(step), step.meters) },
-            sunset?.takeIf { finish.isAfter(it) }?.let(PhoneHikeWeatherAlert::AfterSunset),
-            sunset
-                ?.let { Duration.between(finish, it).toMinutes() }
-                ?.takeIf { it in 0 until PHONE_HIKE_DAYLIGHT_MARGIN_MINUTES }
-                ?.let { PhoneHikeWeatherAlert.LowDaylight(sunset, it) },
+            phoneHikeDaylightAlert(finish, sunset),
         )
-    val leadDays = Duration.between(now, departure).toDays()
-    return PhoneHikeWeatherSummary(alerts, sunrise, sunset, estimatedSunset, leadDays)
-}
-
-private fun phoneHikeFinishSunTimes(
-    timeline: PhoneHikeTimeline,
-    lookup: PhoneHikeForecastLookup,
-    finish: Instant,
-    zone: ZoneId,
-): Triple<Instant?, Instant?, Boolean> {
-    val (forecastSunrise, forecastSunset) = routeEndSunTimes(timeline, lookup, finish, zone)
-    val estimated =
-        if (forecastSunrise == null || forecastSunset == null) {
-            phoneHikeSolarTimes(
-                timeline.atSeconds(timeline.totalSeconds).coordinate,
-                finish.atZone(zone).toLocalDate(),
-                zone,
-            )
-        } else {
-            null
-        }
-    val sunrise = forecastSunrise ?: estimated?.first
-    val sunset = forecastSunset ?: estimated?.second
-    return Triple(sunrise, sunset, forecastSunset == null && sunset != null)
+    return PhoneHikeWeatherSummary(alerts, sunrise, sunset, Duration.between(now, departure).toDays())
 }
 
 private fun wetAlert(
@@ -218,8 +194,8 @@ private fun PhoneHikeWeatherStep.ridgeWindKilometersPerHour(): Double? {
     return upper?.windSpeedKilometersPerHour?.takeIf { near && it.isFinite() }
 }
 
-/** Sunrise and sunset on the finish day at the route end. */
-private fun routeEndSunTimes(
+/** The forecast's sunrise and sunset on the finish day at the route end. */
+internal fun phoneHikeForecastSunTimes(
     timeline: PhoneHikeTimeline,
     lookup: PhoneHikeForecastLookup,
     finish: Instant,

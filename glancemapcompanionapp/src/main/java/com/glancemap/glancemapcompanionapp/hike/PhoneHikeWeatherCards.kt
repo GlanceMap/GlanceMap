@@ -53,13 +53,13 @@ private val hikeClock: DateTimeFormatter get() = PhoneClockFormat.time
  */
 @Composable
 internal fun PhoneHikeWeatherAlertsCard(
-    summary: PhoneHikeWeatherSummary,
+    alerts: List<PhoneHikeWeatherAlert>,
     zone: ZoneId,
     distance: @Composable (Double) -> String,
 ) {
-    if (summary.alerts.isEmpty()) return
+    if (alerts.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val more = summary.alerts.size - 1
+    val more = alerts.size - 1
     Surface(
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -75,7 +75,7 @@ internal fun PhoneHikeWeatherAlertsCard(
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { AlertLine(summary.alerts.first(), zone, distance) }
+                Box(Modifier.weight(1f)) { AlertLine(alerts.first(), zone, distance) }
                 if (more > 0) {
                     Text(
                         if (expanded) "–" else "+$more",
@@ -84,30 +84,32 @@ internal fun PhoneHikeWeatherAlertsCard(
                     )
                 }
             }
-            if (expanded) summary.alerts.drop(1).forEach { alert -> AlertLine(alert, zone, distance) }
+            if (expanded) alerts.drop(1).forEach { alert -> AlertLine(alert, zone, distance) }
         }
     }
 }
 
 /**
  * The weather warnings under the start slider, whose row also holds Find best start, after a line saying how much
- * to trust a forecast two or more days ahead.
+ * to trust a forecast two or more days ahead. Without a forecast, a calculated sunset still shows and warns.
  */
 @Composable
 internal fun PhoneHikeWeatherAlertsRow(
     summary: PhoneHikeWeatherSummary?,
+    sun: PhoneHikeSunTimes?,
     zone: ZoneId,
     distance: @Composable (Double) -> String,
 ) {
-    if (summary == null) return
-    PhoneHikeForecastLeadNote(summary.leadDays)
-    if (summary.estimatedSunTimes && summary.sunset != null) {
+    summary?.let { PhoneHikeForecastLeadNote(it.leadDays) }
+    sun?.sunset?.takeIf { sun.isSunsetEstimated }?.let { sunset ->
         Text(
-            stringResource(R.string.hike_sunset_estimate, summary.sunset.atZone(zone).format(hikeClock)),
-            style = MaterialTheme.typography.bodySmall,
+            stringResource(R.string.hike_sunset_estimate, sunset.atZone(zone).format(hikeClock)),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().testTag("hike-sunset-estimate"),
         )
     }
-    if (summary.alerts.isNotEmpty()) PhoneHikeWeatherAlertsCard(summary, zone, distance)
+    PhoneHikeWeatherAlertsCard(summary?.alerts.orEmpty() + listOfNotNull(sun?.estimatedAlert), zone, distance)
 }
 
 /** Nothing for the next two days; then that the forecast shows 3-hour steps, and from day five only a trend. */
@@ -179,10 +181,10 @@ private fun AlertLine(
                         distance(alert.meters),
                     )
             is PhoneHikeWeatherAlert.AfterSunset ->
-                Icons.Default.WbTwilight to stringResource(R.string.hike_alert_after_sunset, time(alert.sunset))
+                Icons.Default.WbTwilight to stringResource(alert.textRes, time(alert.sunset))
             is PhoneHikeWeatherAlert.LowDaylight ->
                 Icons.Default.WbTwilight to
-                    stringResource(R.string.hike_alert_low_daylight, alert.minutesLeft.toInt(), time(alert.sunset))
+                    stringResource(alert.textRes, alert.minutesLeft.toInt(), time(alert.sunset))
         }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(16.dp))
