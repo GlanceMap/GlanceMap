@@ -43,7 +43,8 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 
 /**
  * Record from the New menu: a card under the top controls with the activity (Hike or Bike), Settings, which opens
- * General settings > REC settings like the REC header's gear, and Start. Start and Settings close it, as does ×.
+ * General settings > REC settings like the REC header's gear, and Start. Start and × close it; it stays open above
+ * REC settings, so a recording can start from it, and Back from there returns to it.
  */
 @Composable
 internal fun BoxScope.PhoneRecordingStartCard(
@@ -75,10 +76,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
         RecordingProfileSwitch(profile, switchProfile)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
-                onClick = {
-                    inputs.onDismiss()
-                    onOpenSettings()
-                },
+                onClick = onOpenSettings,
                 modifier = Modifier.height(44.dp).testTag("recording-start-settings"),
             ) {
                 Icon(Icons.Filled.Settings, null, Modifier.size(18.dp))

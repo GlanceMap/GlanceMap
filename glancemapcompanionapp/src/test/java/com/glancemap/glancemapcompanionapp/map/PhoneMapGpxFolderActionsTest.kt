@@ -47,6 +47,16 @@ class PhoneMapGpxFolderActionsTest {
         }
 
     @Test
+    fun onlyAskingForHiddenFilesBringsThemBack() =
+        runTest {
+            val fixture = Fixture()
+            fixture.actions.rescan()
+            fixture.actions.rescan(showHidden = true)
+
+            assertEquals(listOf("scan", "scan+hidden"), fixture.events.filter { it.startsWith("scan") })
+        }
+
+    @Test
     fun clearResetsTheFlagAndScanAfterReleasingTheFolder() {
         val fixture = Fixture()
         fixture.actions.clear()
@@ -58,8 +68,8 @@ class PhoneMapGpxFolderActionsTest {
         val events = mutableListOf<String>()
         val actions =
             PhoneMapGpxFolderActions(
-                scan = {
-                    events += "scan"
+                scan = { showHidden ->
+                    events += if (showHidden) "scan+hidden" else "scan"
                     PhoneGpxFolderScanResult()
                 },
                 hasSelected = {

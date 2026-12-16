@@ -144,7 +144,8 @@ The user's answers to the proposal's open questions:
   Those already carry class-level complexity suppressions. Only the newest plan is synced after a running sync,
   and each day file carries a content key (source route, stretch, day number), so only changed days are
   rewritten. `TripLibraryHost`, at the activity level, applies the resulting map changes through
-  `PhoneMapGpxViewModel.setVisible` and rereads POI files through `PhoneMapPoiViewModel.refresh`.
+  `PhoneMapGpxViewModel.setVisible` and rereads only the trip POI files it wrote or deleted
+  (`TripLibraryMapChanges.poiFileNames`) through `PhoneMapPoiViewModel.refreshFiles`, not every POI file.
 - **Rewriting in place.** `RouteLibraryRepository.saveGpxRoute` takes a `RouteLibraryReplacement`. It saves under
   a fixed id without selecting the route, and it parses the new GPX before writing, so a broken export never
   replaces a good file.

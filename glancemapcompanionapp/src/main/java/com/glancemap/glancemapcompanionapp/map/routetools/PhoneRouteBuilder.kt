@@ -96,7 +96,7 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             }
             RouteBuilderIcon(Icons.Filled.Close, R.string.common_action_close, actions.onClose, !state.isRouting)
         }
-        RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions.onRetry)
+        RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions)
     }
 }
 
@@ -117,17 +117,20 @@ private fun RouteBuilderStatus(
     state: PhoneRouteToolsUiState,
     isMetric: Boolean,
     currentLocationAvailable: Boolean,
-    onRetry: () -> Unit,
+    actions: PhoneRouteBuilderActions,
 ) {
     val draft = state.draft
     val problem = state.message ?: draft?.error
     val summary = draft?.summary
+    // Routing files are missing and Online routing is off: offer it once, like live routing.
+    val offerOnline = state.message == null && draft?.missingRoutingData == true && !state.onlineRouting
     when {
+        offerOnline -> RouteBuilderMissingFilesOffer(actions)
         problem != null ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RouteBuilderText(problem, Modifier.weight(1f), isProblem = true)
                 if (draft?.error != null) {
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.route_builder_retry)) }
+                    TextButton(onClick = actions.onRetry) { Text(stringResource(R.string.route_builder_retry)) }
                 }
             }
         summary != null ->
@@ -146,7 +149,7 @@ private fun RouteBuilderStatus(
 }
 
 @Composable
-private fun RouteBuilderText(
+internal fun RouteBuilderText(
     text: String,
     modifier: Modifier = Modifier,
     isProblem: Boolean = false,
@@ -339,6 +342,10 @@ internal data class PhoneRouteBuilderActions(
     val onUndo: () -> Unit,
     val onSave: () -> Unit,
     val onRetry: () -> Unit,
+    /** Turns Online routing on from the offer shown when routing files are missing, and routes again. */
+    val onGoOnline: () -> Unit,
+    /** Opens the offline download dialog with routing ticked; null once opened, so Retry shows instead. */
+    val onDownloadFiles: (() -> Unit)?,
     val onDelete: () -> Unit,
     val onClose: () -> Unit,
     val onChooseMode: (PhoneRouteCreationMode) -> Unit,

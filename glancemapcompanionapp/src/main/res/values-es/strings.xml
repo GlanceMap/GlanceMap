@@ -598,7 +598,7 @@
 
     <string name="library_filter_pois">"POI"</string>
 
-    <string name="library_filter_recorded">Grabaciones</string>
+    <string name="library_filter_recorded">Grabadas</string>
 
     <string name="library_folder_count">%1$d/%2$d</string>
 
@@ -1325,6 +1325,17 @@
 
 
     <string name="map_content_delete_message">¿Eliminar %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Quitar GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">«Quitar de la biblioteca» lo oculta en la aplicación y conserva el archivo en tu carpeta GPX. Puedes volver a mostrarlo en los ajustes de «Fuentes GPX».</string>
+    <string name="map_gpx_folder_file_delete_hint">«Eliminar archivo» elimina el original de tu teléfono. Esta acción no se puede deshacer.</string>
+    <string name="map_gpx_folder_file_remove">Quitar de la biblioteca</string>
+    <string name="map_gpx_folder_file_delete">Eliminar archivo</string>
+    <string name="map_gpx_folder_show_hidden">Mostrar archivos ocultos</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d archivo oculto en la biblioteca</item>
+        <item quantity="many">%1$d archivos ocultos en la biblioteca</item>
+        <item quantity="other">%1$d archivos ocultos en la biblioteca</item>
+    </plurals>
 
     <string name="map_content_rename_failed">No se ha podido cambiar el nombre de este elemento.</string>
 
@@ -1884,8 +1895,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">completo o volver a tu tamaño</string>
     <string name="map_tool_grip_hint_tap_right">Toca a la derecha</string>
     <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
-    <string name="map_tool_grip_hint_drag">Mantenga y arrastre</string>
-    <string name="map_tool_grip_hint_drag_detail">cambiar tamaño</string>
+    <string name="map_tool_grip_hint_drag">Mantén un asa y arrastra</string>
+    <string name="map_tool_grip_hint_drag_detail">arriba o abajo para cambiar el tamaño</string>
 
     <string name="map_tool_grip_hint_dismiss">Entendido</string>
 
@@ -2416,7 +2427,7 @@
     <string name="trip_timeline_climb">Ascenso</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
-    <string name="trip_weather_midpoint">Punto medio</string>
+    <string name="trip_weather_along">En el camino</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Se necesita un mapa para un paquete del teléfono.</string>
 
@@ -2641,6 +2652,7 @@
 
 
     <string name="phone_guidance_in_distance">En %1$s</string>
+    <string name="phone_guidance_then">Luego</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
@@ -3644,10 +3656,15 @@
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
+    <string name="home_debug_capture_battery_only_label">Solo batería</string>
+    <string name="home_debug_capture_battery_only_off">Desactivado. Actívalo para medir el consumo de batería, por ejemplo para comparar ajustes de grabación.</string>
+    <string name="home_debug_capture_battery_only_armed">Activado. Empieza con la próxima captura: una muestra de batería por minuto, trazas detalladas desactivadas.</string>
+    <string name="home_debug_capture_battery_only_active">Activado. Se añade una muestra de batería cada minuto y al iniciar o detener una grabación. Deja el teléfono desenchufado.</string>
     <string name="home_debug_capture_compass_trace_label">Traza de la brújula</string>
     <string name="home_debug_capture_compass_trace_off">Desactivado. Actívalo para añadir muestras detalladas de la brújula mientras el mapa está abierto.</string>
     <string name="home_debug_capture_compass_trace_armed">Activado. Empieza con la próxima captura.</string>
     <string name="home_debug_capture_compass_trace_active">Activado. Se añaden muestras de la brújula cada 5 segundos mientras el mapa está abierto.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Desactivado mientras Solo batería está activado.</string>
     <string name="phone_welcome_title">Te damos la bienvenida a GlanceMap</string>
     <string name="phone_welcome_intro">Planifica, navega y graba desde tu teléfono.</string>
     <string name="phone_welcome_library">Importa GPX o descarga mapas sin conexión.</string>
@@ -3672,6 +3689,21 @@
     <string name="hike_stops_column_arrive">Llegada</string>
     <string name="hike_stops_column_distance">Distancia</string>
     <string name="hike_stops_column_climb">Desnivel</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 convierte la app complementaria en una app de senderismo completa.</item>
+        <item>Mapa con mapas sin conexión, temas, POI y relieve 3D.</item>
+        <item>Planifica rutas sin conexión, con perfil de altitud y el tiempo a lo largo del recorrido.</item>
+        <item>Biblioteca para rutas, POI, mapas y viajes de varios días.</item>
+        <item>Graba rutas en el teléfono, con paneles personalizados.</item>
+        <item>Sigue el reloj en directo durante una ruta.</item>
+        <item>Envía rutas al reloj y recibe sus actividades.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
+        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
+        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
+        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nueva pantalla Lo nuevo con el historial de versiones y sugerencias de funciones.</item>
         <item>Ahora se pueden enviar temas de Mapsforge personalizados al reloj.</item>

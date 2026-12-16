@@ -24,8 +24,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneBatteryTelemetry
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneMemoryPressureDiagnostics
+import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.layout.CompanionLayoutProvider
@@ -67,6 +69,8 @@ class MainActivityMobile : ComponentActivity() {
         AndroidGraphicFactory.createInstance(application)
         PhoneDebugCapture.initialize(applicationContext)
         PhoneMemoryPressureDiagnostics.install(applicationContext)
+        PhoneBatteryTelemetry.install(applicationContext)
+        PhonePerformanceTelemetry.attach(this)
         keepPhoneClockFormatCurrent()
         keepPortraitLockApplied()
         runCatching { LiveTrackingStopReconciliationWork.enqueuePending(applicationContext) }

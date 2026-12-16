@@ -351,6 +351,42 @@ class LiveTrackingLocationQualityGateTest {
         )
     }
 
+    @Test
+    fun dropsACoarseFixThatOnlyRepeatsThePreviousPosition() {
+        val gate = gate()
+        evaluate(gate, fix(0.0, 0L))
+
+        val repeated = evaluate(gate, fix(0.0, 60L, accuracy = 2_178f))
+        assertEquals(LiveTrackingLocationQualityResult.REJECT, repeated.result)
+        assertEquals(REPEATED_COARSE_POSITION_REASON, repeated.reason)
+
+        // The retry still compares with the real previous fix, so normal movement is accepted.
+        val refined = evaluate(gate, fix(80.0, 63L, accuracy = 8f, speed = 1.3f))
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, refined.result)
+        assertEquals(63_000L, refined.timeDeltaFromPreviousAcceptedFixMillis)
+    }
+
+    @Test
+    fun repeatedCoarsePositionIsSentAgainAfterTheHold() {
+        val gate = gate()
+        evaluate(gate, fix(0.0, 0L))
+
+        fun resultAt(seconds: Long) = evaluate(gate, fix(0.0, seconds, accuracy = 360f)).result
+        assertEquals(LiveTrackingLocationQualityResult.REJECT, resultAt(60L))
+        assertEquals(LiveTrackingLocationQualityResult.REJECT, resultAt(120L))
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, resultAt(180L))
+        assertEquals(LiveTrackingLocationQualityResult.REJECT, resultAt(240L))
+    }
+
+    @Test
+    fun repeatedOrCoarseAloneIsNotDropped() {
+        val gate = gate()
+        evaluate(gate, fix(0.0, 0L))
+
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, evaluate(gate, fix(0.0, 60L, accuracy = 10f)).result)
+        assertEquals(LiveTrackingLocationQualityResult.ACCEPT, evaluate(gate, fix(50.0, 120L, accuracy = 360f)).result)
+    }
+
     private fun evaluate(
         gate: LiveTrackingLocationQualityGate,
         fix: LiveTrackingLocationFix,

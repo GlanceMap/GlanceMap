@@ -19,6 +19,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /** One paired watch, the recordings it listed and the checksums of its other GPX files. */
 internal data class WatchActivityWatch(
@@ -60,12 +61,18 @@ internal class WatchActivitySyncClient(
         PhoneTransferDiagnostics.log(LOG, "list asked watches=${nodes.size} auto=$autoImport")
         if (nodes.isEmpty()) return ListResult.NoWatch
         val replies = nodes.associate { UUID.randomUUID().toString() to CompletableDeferred<WatchActivityListResult>() }
+        // Why a watch's reply was not used, by watch, so a timeout can say what did arrive.
+        val ignored = ConcurrentHashMap<String, String>()
         val listener =
             MessageClient.OnMessageReceivedListener { event ->
                 if (event.path != DataLayerPaths.PATH_LIST_WATCH_ACTIVITIES_RESULT) return@OnMessageReceivedListener
-                WatchActivitySyncCodec
-                    .decodeListResult(event.data)
-                    ?.let { result -> replies[result.requestId]?.complete(result) }
+                val result = WatchActivitySyncCodec.decodeListResult(event.data)
+                val reply = result?.let { replies[it.requestId] }
+                if (reply != null) {
+                    reply.complete(result)
+                } else {
+                    ignored[event.sourceNodeId] = ignoredListReplyReason(result, event.data.size)
+                }
             }
         val watches =
             try {
@@ -73,8 +80,9 @@ internal class WatchActivitySyncClient(
                 coroutineScope {
                     nodes
                         .zip(replies.entries)
-                        .map { (node, reply) -> async { listOne(node, reply.key, reply.value, autoImport) } }
-                        .awaitAll()
+                        .map { (node, reply) ->
+                            async { listOne(node, reply.key, reply.value, autoImport) { ignored[node.id] } }
+                        }.awaitAll()
                         .filterNotNull()
                 }
             } finally {
@@ -89,6 +97,7 @@ internal class WatchActivitySyncClient(
         requestId: String,
         reply: CompletableDeferred<WatchActivityListResult>,
         autoImport: Boolean,
+        ignoredReply: () -> String?,
     ): WatchActivityWatch? =
         try {
             messageClient
@@ -98,8 +107,13 @@ internal class WatchActivitySyncClient(
                     WatchActivitySyncCodec.encodeListRequest(WatchActivityListRequest(requestId, autoImport)),
                 ).await()
             val result = withTimeoutOrNull(LIST_TIMEOUT_MS) { reply.await() }
-            val counts = result?.let { "activities=${it.activities.size} routes=${it.routeSha256s.size}" }
-            PhoneTransferDiagnostics.log(LOG, "list reply watch=${node.id.take(ID_CHARS)} ${counts ?: "timeout"}")
+            val watch = node.id.take(ID_CHARS)
+            if (result != null) {
+                val counts = "activities=${result.activities.size} routes=${result.routeSha256s.size}"
+                PhoneTransferDiagnostics.log(LOG, "list reply watch=$watch $counts")
+            } else {
+                PhoneTransferDiagnostics.warn(LOG, listTimeoutMessage(watch, ignoredReply()))
+            }
             result?.let { WatchActivityWatch(node.id, node.displayName, it.activities, it.routeSha256s.toSet()) }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -151,8 +165,24 @@ internal class WatchActivitySyncClient(
     private companion object {
         const val LOG = "WatchActivitySync"
         const val ID_CHARS = 8
-
-        // The first list reads and checksums every recording on the watch.
-        const val LIST_TIMEOUT_MS = 20_000L
     }
 }
+
+/** Why a reply on the list result path was not used: an older or newer format, or a reply to another request. */
+internal fun ignoredListReplyReason(
+    decoded: WatchActivityListResult?,
+    bytes: Int,
+): String = if (decoded == null) "undecodable_reply bytes=$bytes" else "other_request"
+
+/**
+ * The timeout line. `no_reply` means nothing came back on the result path at all: the watch build does not
+ * answer this request, its reply failed to send (over the Data Layer message limit before the 96 KiB cap), or
+ * it took longer than the wait.
+ */
+internal fun listTimeoutMessage(
+    watch: String,
+    ignoredReply: String?,
+): String = "list reply watch=$watch timeout reason=${ignoredReply ?: "no_reply"} waitedMs=$LIST_TIMEOUT_MS"
+
+// The first list reads and checksums every recording on the watch.
+private const val LIST_TIMEOUT_MS = 20_000L

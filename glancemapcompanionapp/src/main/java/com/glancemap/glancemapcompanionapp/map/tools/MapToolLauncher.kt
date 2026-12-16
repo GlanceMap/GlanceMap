@@ -176,7 +176,11 @@ private fun MapToolBar(
     ) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.width(mapToolBarGripWidth).fillMaxHeight().testTag("map-tool-grip-start"),
+                Modifier
+                    .width(mapToolBarGripWidth)
+                    .fillMaxHeight()
+                    .mapToolGripHintOutline()
+                    .testTag("map-tool-grip-start"),
                 contentAlignment = Alignment.Center,
             ) {
                 ends.start?.invoke() ?: MapToolBarGripMark()
@@ -190,6 +194,7 @@ private fun MapToolBar(
                 Modifier
                     .width(mapToolBarGripWidth)
                     .fillMaxHeight()
+                    .mapToolGripHintOutline()
                     .testTag("map-tool-grip-end"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -200,7 +205,7 @@ private fun MapToolBar(
 }
 
 // Wide enough for a comfortable touch target on the close button.
-private val mapToolBarGripWidth = 40.dp
+internal val mapToolBarGripWidth = 40.dp
 private const val MAP_TOOL_BAR_ITEMS = 4
 
 /**

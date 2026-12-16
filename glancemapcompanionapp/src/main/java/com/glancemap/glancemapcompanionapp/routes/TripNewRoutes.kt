@@ -20,7 +20,8 @@ internal data class TripNewRoute(
 
 /**
  * The GPX the New trip popup loaded: none, one split across the whole trip, or several in a row, each
- * covering its own days. One GPX keeps the popup as it was; several add how many days each one covers.
+ * covering its own days. One GPX keeps the popup as it was; several start in name order, and the user
+ * can reorder them and choose how many days each one covers.
  */
 @Stable
 internal class TripEditorGpx {
@@ -62,6 +63,21 @@ internal class TripEditorGpx {
         next[index] = days.coerceAtLeast(1)
         shares = next
         return next.sum()
+    }
+
+    /** Moves the GPX at [from] to [to] in trip order; it keeps the days it covers, and the days renumber. */
+    fun move(
+        from: Int,
+        to: Int,
+        total: Int,
+    ) {
+        if (from !in routes.indices || to !in routes.indices || from == to) return
+        val counts = days(total).toMutableList()
+        val order = routes.toMutableList()
+        order.add(to, order.removeAt(from))
+        counts.add(to, counts.removeAt(from))
+        routes = order
+        shares = counts
     }
 
     /** [picked] as the trip's end, moved later when it would leave one of several GPX without a day. */

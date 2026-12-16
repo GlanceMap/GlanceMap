@@ -61,11 +61,18 @@ On the phone, `WatchActivitySyncClient` finds every reachable watch by its
 `glancemap_wear_app` capability, asks them all at once with one request id per
 watch, and listens for the replies only while a request is open, outside
 `FileTransferService`. Watches that do not answer within 20 seconds are left out
-of that list. Only watches paired with this phone are reachable, so other
+of that list, and the diagnostics line says why: `reason=no_reply` when nothing
+came back on the result path (a watch build without this request, a reply that
+failed to send, or a catalog read longer than the wait), `undecodable_reply` when
+the reply was in a format the phone cannot read, `other_request` when it answered
+an older request. A watch built before the 96 KiB reply cap (12 Dec 2026) could
+build replies over the 100 KiB message limit; their send failed on the watch and
+the phone saw `no_reply`. Only watches paired with this phone are reachable, so other
 people's watches nearby never appear. A recording counts as on the phone when
 a route has the export id `watch:<sha256>`. `PhoneWatchActivitySyncViewModel`
 lists the watch each time the Library opens, except that after a list found no reachable watch,
-opening the Library again does not ask for two minutes (`refreshOnOpen`, `NO_WATCH_RETRY_MS`); Refresh,
+opening the Library again does not ask for two minutes (`refreshOnOpen`, `NO_WATCH_RETRY_MS`), and after
+no reachable watch answered, for ten minutes (`NO_REPLY_RETRY_MS`); Refresh,
 opening the sheet and the automatic import switch still list at once. The Routes tab then shows a banner
 while recordings are missing, and **Sync with watch** in its ⋮ menu opens a
 sheet to tick which ones to import. The list takes the height the sheet has left, so the

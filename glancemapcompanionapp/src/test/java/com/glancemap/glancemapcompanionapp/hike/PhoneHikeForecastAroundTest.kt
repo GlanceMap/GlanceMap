@@ -14,18 +14,21 @@ class PhoneHikeForecastAroundTest {
 
     @Test
     fun zoomingOutReachesTheForecastAroundTheWalkAndKeepsTheCursorOnIt() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         var cursor = 0.0
         zoom.onInspect = { cursor = it }
         zoom.setAxis(-8 * 3_600.0..total + 24 * 3_600.0)
 
         assertEquals(0.0, zoom.window.startMeters, 0.001)
         assertEquals(total, zoom.window.lengthMeters, 0.001)
-        assertTrue(zoom.isZoomed)
+        // The whole walk is the default view, even with the forecast around it loaded.
+        assertFalse(zoom.isZoomed)
+        assertTrue(zoom.canZoomOut)
         zoom.zoomBy(1.0 / 8.0, cursorSeconds = total / 2)
         assertTrue(zoom.window.startMeters < 0.0)
         assertTrue(zoom.window.endMeters > total)
-        assertFalse(zoom.isZoomed)
+        assertTrue(zoom.isZoomed)
+        assertFalse(zoom.canZoomOut)
 
         zoom.scrubStart(0.99f)
         assertEquals(total, cursor, 0.001)
@@ -34,7 +37,7 @@ class PhoneHikeForecastAroundTest {
 
     @Test
     fun aShorterAxisKeepsTheViewInsideIt() {
-        val zoom = PhoneHikeGraphZoom(total)
+        val zoom = PhoneHikeGraphZoom(axis(total))
         zoom.setAxis(-8 * 3_600.0..total + 24 * 3_600.0)
         zoom.zoomBy(1.0 / 100.0, cursorSeconds = 0.0)
 
@@ -63,4 +66,7 @@ class PhoneHikeForecastAroundTest {
             PhoneHikeHourMark((instant.epochSecond - departure.epochSecond).toDouble(), instant, null, null, false)
         }
     }
+
+    /** One metre a second, so distances on the axis read as the planned seconds. */
+    private fun axis(seconds: Double) = PhoneHikeGraphAxis.linear(seconds, seconds)
 }

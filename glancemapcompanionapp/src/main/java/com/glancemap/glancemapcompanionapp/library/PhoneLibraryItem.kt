@@ -125,7 +125,6 @@ internal data class PhoneLibraryRowState(
     val routeUri: suspend (String) -> Uri? = { null },
     val onStartGuidance: (PhoneLibraryItem) -> Unit = {},
     val onSendGpx: (PhoneLibraryItem) -> Unit = {},
-    val onPreviewGpx: ((PhoneLibraryItem) -> Unit)? = null,
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     val onGpxAppearance: ((PhoneLibraryItem) -> Unit)? = null,
     val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },

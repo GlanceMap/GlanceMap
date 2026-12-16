@@ -75,8 +75,8 @@ folders and offline maps) uses `libraryRowContent`: at least 52 dp tall with
 
 ## Filter chips
 
-The chips read, left to right: the on-map counter, Planned, Recorded, Hike, Bike, the
-on-watch count and, where trips exist, Trips. Each one toggles. While any file chip is
+The chips read, left to right: the on-map counter, the on-watch count, Planned, Recorded, Hike,
+Bike and, where trips exist, Trips. Each one toggles. While any file chip is
 on (on map, planned/recorded, hike/bike or on watch), the list shows every matching route from every
 folder, whichever folder is open, and folder rows step aside. A search keeps its own
 rule: the open folder and its subfolders. The on-map chip stands alone: turning it on
@@ -112,9 +112,17 @@ Share and Export GPX; then Delete alone at the bottom in the error colour. A row
 left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
 
-Open in activity screen opens the route on the activity (hike) screen as Today's hike, the same as the
-details' Preview on map, and does not start turn-by-turn; the activity screen's own button starts
-guidance later.
+The other Library ⋯ menus follow the same groups with the same dividers, ending with Delete in the error colour
+(`LibraryMenuDeleteItem`): an offline map has Details and Download data, then Rename, then Delete
+(`LibraryOfflineMapMenu`); a POI file has Rename (not for My places), then Move to folder, then Delete
+(`LibraryPoiFileMenu`); a single user POI has Rename, then Delete (`LibraryUserPoiMenu`); and a user folder of any
+tab has Rename, then Delete.
+
+Open in activity screen opens the route on the activity (hike) screen in its own plain tab, like a long press
+on the row (`PhoneHikeViewModel.openNewTab`): Today's activity is left as it is, and a route that is already open
+switches to its tab. It does not start turn-by-turn; the activity screen's own button starts guidance later.
+The details' Preview on map still opens the route as Today's hike (`openFromLibrary`), and Navigate still starts
+guidance as Today's activity.
 
 Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
 it first among its smaller actions. It is offered for every GPX that has a file to

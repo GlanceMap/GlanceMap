@@ -108,6 +108,7 @@ internal fun DebugCaptureDialog(
                         stringResource(R.string.home_debug_capture_start_message)
                     },
                 )
+                PhoneBatteryOnlyToggle(captureActive = debugCaptureState.active)
                 PhoneCompassTraceToggle(captureActive = debugCaptureState.active)
             }
         },

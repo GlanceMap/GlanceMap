@@ -118,6 +118,9 @@ private fun MapToolsGpxSourceSettings(
             state.folderError?.let { error ->
                 Text(stringResource(error.messageResource()))
             }
+            if (state.hiddenFolderFileCount > 0) {
+                HiddenGpxFolderFiles(state.hiddenFolderFileCount, actions.onShowHiddenGpxFiles)
+            }
             OutlinedButton(onClick = actions.onRescanGpxFolder, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.map_tools_gpx_settings_rescan_folder))
             }
@@ -132,6 +135,18 @@ private fun MapToolsGpxSourceSettings(
                 Text(stringResource(R.string.map_tools_gpx_settings_select_folder))
             }
         }
+    }
+}
+
+/** The way back for files the user removed from the Library while keeping them in the folder. */
+@Composable
+private fun HiddenGpxFolderFiles(
+    count: Int,
+    onShow: () -> Unit,
+) {
+    Text(pluralStringResource(R.plurals.map_gpx_folder_hidden_count, count, count))
+    OutlinedButton(onClick = onShow, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.map_gpx_folder_show_hidden))
     }
 }
 

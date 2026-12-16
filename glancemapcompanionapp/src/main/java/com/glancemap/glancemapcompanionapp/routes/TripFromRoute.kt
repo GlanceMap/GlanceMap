@@ -72,12 +72,15 @@ internal fun PhoneLibraryItem.tripRouteSource(): TripRouteSource? =
         else -> phoneHikeGpxFile(key)?.tripSource()
     }
 
-/** The Library route for [source], saving a GPX file into the Library first, as Save does in the Library. */
+/**
+ * The Library route for [source], saving a GPX file into the Library first. The saved file is not selected: a GPX
+ * picked for a trip stays off the map and does not become the Activity's Today's hike; the trip shows it.
+ */
 internal suspend fun RouteLibraryRepository.routeIdFor(source: TripRouteSource): String =
     when (source) {
         is TripRouteSource.Library -> source.routeId
         is TripRouteSource.File ->
-            requireNotNull(importRoute(source.uri, sourceExportId = source.sourceExportId).selectedRouteId)
+            importOpenedRoute(source.uri, select = false, sourceExportId = source.sourceExportId).id
     }
 
 /**

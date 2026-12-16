@@ -128,12 +128,13 @@ class PhoneHikeWeatherTest {
         val model = PhoneHikeRouteModel(hikeRoute())
         val plan = PhoneHikePlan(model.route.id, checkpoints = listOf(checkpoint(0, 0.0, 180)))
         val timeline = PhoneHikeTimeline(model, plan)
-        val base = weatherSample("UTC", "2026-10-15T08:00")
+        // The weather code describes the hour before its stamp: 09:00 is the 08:00–09:00 hour, 10:00 the next.
+        val base = weatherSample("UTC", "2026-10-15T09:00")
         val firstHour =
             base.forecast.hourly
                 .single()
                 .copy(weatherCode = 0)
-        val rainyHour = firstHour.copy(timeIso8601 = "2026-10-15T09:00", weatherCode = 61)
+        val rainyHour = firstHour.copy(timeIso8601 = "2026-10-15T10:00", weatherCode = 61)
         val samples =
             phoneHikeWeatherPositions(model, plan).map {
                 base.copy(

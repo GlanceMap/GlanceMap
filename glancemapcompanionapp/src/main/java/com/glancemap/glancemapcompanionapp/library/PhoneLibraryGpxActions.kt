@@ -167,13 +167,16 @@ internal fun PhoneLibraryItem.watchGpxFile(): PhoneHikeGpxFile? {
 
 internal fun PhoneLibraryItem.canSendToWatch(): Boolean = this is PhoneLibraryItem.Gpx || watchGpxFile() != null
 
-/** Shows the route on the activity screen only; turn-by-turn starts from that screen's own button. */
+/**
+ * Opens the route in its own activity tab (or switches to it when it is already open) without changing Today's
+ * activity; turn-by-turn starts from that screen's own button.
+ */
 @Composable
 private fun LibraryOpenInActivityItem(
     row: PhoneLibraryRowState,
     onClose: () -> Unit,
 ) {
-    val open = row.onPreviewGpx ?: return
+    val open = row.onOpenGpxInNewHikeTab ?: return
     DropdownMenuItem(
         text = { Text(stringResource(R.string.library_open_in_activity)) },
         leadingIcon = { Icon(MapTool.HIKE.icon(), contentDescription = null) },

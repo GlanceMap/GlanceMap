@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.map.camera.forMapMode
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonCameraNeedsSync
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
+import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentationNeedsRedraw
 import com.glancemap.glancemapcompanionapp.map.compass.withMapBearing
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
@@ -571,7 +572,8 @@ internal class PhoneOfflineMapsforgeView(
                 requested
             }
         val bearingNeedsSync = phoneMapBearingNeedsSync(currentMapBearing(), presentation.mapBearingDegrees)
-        if (presentation == appliedCompassPresentation && !bearingNeedsSync) return
+        val visibleChange = phoneMapCompassPresentationNeedsRedraw(appliedCompassPresentation, presentation)
+        if (!bearingNeedsSync && !visibleChange) return
         if (bearingNeedsSync) {
             applyMapBearing(presentation.mapBearingDegrees)
         }

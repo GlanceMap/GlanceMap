@@ -163,6 +163,7 @@ internal class PhoneWorldWindWindow(
         )
     val positionLayer = RenderableLayer("Position")
     val measureLayer = PhoneWorldWindMeasureLayer(context)
+    val liveDistanceLayer = PhoneWorldWindLiveDistanceLayer(context)
     var measure: PhoneWorldWindMeasure? = null
     var pointer: PhoneWorldWindPointer? = null
 
@@ -568,7 +569,7 @@ internal fun PhoneWorldWindSurface(
     }
     PhoneWorldWindOverlayEffects(window, live)
     PhoneWorldWindMeasureEffects(window, live.measure)
-    PhoneWorldWindPointerEffect(window, callbacks.onPointerGround)
+    PhoneWorldWindPointerEffect(window, callbacks.onPointerGround, live)
     LaunchedEffect(window, live.pois, live.poiSettings, live.selectedPoint) {
         val view = window ?: return@LaunchedEffect
         view.poiLayer.update(live.pois, live.poiSettings, live.selectedPoint)

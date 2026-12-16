@@ -41,6 +41,27 @@ class PhoneMapContentOperationsTest {
         }
 
     @Test
+    fun removingAFolderGpxFromTheLibraryNeverDeletesTheFile() =
+        runBlocking {
+            val f = Fixture()
+            val item = PhoneMapGpxItem("route", "route.gpx", PhoneMapGpxTrack("route", emptyList()), true)
+            val folder =
+                PhoneGpxFolderScanResult(files = listOf(PhoneGpxFolderFile("route", "route.gpx", "uri")))
+            f.scan.value = folder
+            f.operations.delete(PhoneMapManagedContent.Gpx(item, keepsFile = true))
+            assertEquals(listOf("hide-folder", "scan"), f.events)
+
+            // Already gone from the scan: there is nothing to hide, and nothing may be deleted instead.
+            f.events.clear()
+            f.operations.delete(PhoneMapManagedContent.Gpx(item, keepsFile = true))
+            assertEquals(emptyList<String>(), f.events)
+
+            f.scan.value = folder
+            f.operations.delete(PhoneMapManagedContent.Gpx(item))
+            assertEquals(listOf("delete-folder", "scan"), f.events)
+        }
+
+    @Test
     fun renamingSelectedMapUpdatesComparisonAndReselectsTheRenamedMap() =
         runBlocking {
             val f = Fixture()
@@ -109,6 +130,7 @@ class PhoneMapContentOperationsTest {
                     refreshBundles = { events.add("refresh") },
                     renameGpxFile = { _, _ -> events.add("rename-folder") },
                     deleteGpxFile = { events.add("delete-folder") },
+                    hideGpxFile = { events.add("hide-folder") },
                     scanGpxFolder = {
                         events.add("scan")
                         PhoneGpxFolderScanResult()

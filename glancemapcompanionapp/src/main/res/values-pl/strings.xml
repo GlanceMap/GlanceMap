@@ -597,7 +597,7 @@
 
     <string name="library_filter_pois">POI</string>
 
-    <string name="library_filter_recorded">Nagrania</string>
+    <string name="library_filter_recorded">Nagrane</string>
 
     <string name="library_folder_count">%1$d / %2$d</string>
 
@@ -1324,6 +1324,18 @@
 
 
     <string name="map_content_delete_message">Usunąć %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Usuń GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">„Usuń z biblioteki” ukrywa go w aplikacji i zachowuje plik w folderze GPX. Możesz go ponownie pokazać w ustawieniach „Źródła GPX”.</string>
+    <string name="map_gpx_folder_file_delete_hint">„Usuń plik” usuwa oryginał z telefonu. Tego nie można cofnąć.</string>
+    <string name="map_gpx_folder_file_remove">Usuń z biblioteki</string>
+    <string name="map_gpx_folder_file_delete">Usuń plik</string>
+    <string name="map_gpx_folder_show_hidden">Pokaż ukryte pliki</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d plik ukryty w bibliotece</item>
+        <item quantity="few">%1$d pliki ukryte w bibliotece</item>
+        <item quantity="many">%1$d plików ukrytych w bibliotece</item>
+        <item quantity="other">%1$d pliku ukrytego w bibliotece</item>
+    </plurals>
 
     <string name="map_content_rename_failed">Nie można zmienić nazwy tego elementu.</string>
 
@@ -1883,8 +1895,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">pełny lub powrót do twojego rozmiaru</string>
     <string name="map_tool_grip_hint_tap_right">Stuknij po prawej</string>
     <string name="map_tool_grip_hint_tap_right_detail">zamknij</string>
-    <string name="map_tool_grip_hint_drag">Przytrzymaj i przeciągnij</string>
-    <string name="map_tool_grip_hint_drag_detail">zmień rozmiar</string>
+    <string name="map_tool_grip_hint_drag">Przytrzymaj uchwyt i przeciągnij</string>
+    <string name="map_tool_grip_hint_drag_detail">w górę lub w dół, aby zmienić rozmiar</string>
 
     <string name="map_tool_grip_hint_dismiss">Rozumiem</string>
 
@@ -2415,7 +2427,7 @@
     <string name="trip_timeline_climb">Podejście</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d zapisany dzień jest niedostępny, ponieważ nie można odczytać jego trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item><item quantity="few">%1$d zapisane dni są niedostępne, ponieważ nie można odczytać ich trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="many">%1$d zapisanych dni jest niedostępnych, ponieważ nie można odczytać ich trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="other">%1$d zapisanego dnia jest niedostępne, ponieważ nie można odczytać trasy GPX. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item></plurals>
-    <string name="trip_weather_midpoint">Środek trasy</string>
+    <string name="trip_weather_along">Po drodze</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Pakiet w telefonie wymaga mapy.</string>
 
@@ -2640,6 +2652,7 @@
 
 
     <string name="phone_guidance_in_distance">Za %1$s</string>
+    <string name="phone_guidance_then">Potem</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
@@ -3643,10 +3656,15 @@
     <string name="library_sort_offline_maps_by">Sortuj mapy offline według</string>
     <string name="map_tools_settings_storage_checking_detail">Pliki, które są już w miejscu docelowym, są odczytywane raz, aby potwierdzić, że się zgadzają, więc nie trzeba ich kopiować ponownie. W przypadku dużych map może to potrwać minutę.</string>
     <string name="map_tools_settings_storage_bytes_checked">Sprawdzono %1$s / %2$s</string>
+    <string name="home_debug_capture_battery_only_label">Tylko bateria</string>
+    <string name="home_debug_capture_battery_only_off">Wyłączone. Włącz, aby mierzyć zużycie baterii, na przykład do porównania ustawień nagrywania.</string>
+    <string name="home_debug_capture_battery_only_armed">Włączone. Zaczyna się od następnego przechwytywania: próbka baterii co minutę, szczegółowe ślady wyłączone.</string>
+    <string name="home_debug_capture_battery_only_active">Włączone. Próbka baterii jest dodawana co minutę oraz przy rozpoczęciu lub zakończeniu nagrywania. Nie podłączaj telefonu do ładowania.</string>
     <string name="home_debug_capture_compass_trace_label">Ślad kompasu</string>
     <string name="home_debug_capture_compass_trace_off">Wyłączone. Włącz, aby dodawać szczegółowe próbki kompasu, gdy mapa jest otwarta.</string>
     <string name="home_debug_capture_compass_trace_armed">Włączone. Zacznie się przy następnym zapisie.</string>
     <string name="home_debug_capture_compass_trace_active">Włączone. Próbki kompasu są dodawane co 5 sekund, gdy mapa jest otwarta.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Wyłączone, gdy włączona jest opcja Tylko bateria.</string>
     <string name="phone_welcome_title">Witamy w GlanceMap</string>
     <string name="phone_welcome_intro">Planuj, nawiguj i nagrywaj na telefonie.</string>
     <string name="phone_welcome_library">Importuj GPX lub pobieraj mapy offline.</string>
@@ -3671,6 +3689,21 @@
     <string name="hike_stops_column_arrive">Przybycie</string>
     <string name="hike_stops_column_distance">Dystans</string>
     <string name="hike_stops_column_climb">Przewyższenie</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 zmienia aplikację towarzyszącą w pełną aplikację turystyczną.</item>
+        <item>Mapa z mapami offline, motywami, POI i terenem 3D.</item>
+        <item>Planowanie tras offline, z profilem wysokości i pogodą na trasie.</item>
+        <item>Biblioteka tras, POI, map i wielodniowych wypraw.</item>
+        <item>Nagrywanie wędrówek na telefonie, z własnymi panelami.</item>
+        <item>Śledzenie zegarka na żywo podczas wędrówki.</item>
+        <item>Wysyłanie tras do zegarka i odbieranie jego aktywności.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Nagrane aktywności synchronizują się z Biblioteką telefonu.</item>
+        <item>Podgląd nagrywania na żywo w telefonie, ze wszystkimi wskaźnikami.</item>
+        <item>Zasady nagrywania i prowadzenia wspólne z aplikacją telefonu.</item>
+        <item>Poprawki tłumaczeń i większa stabilność.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Dodano ekran Co nowego z historią wersji i propozycjami funkcji.</item>
         <item>Dodano wysyłanie własnych motywów Mapsforge na zegarek.</item>

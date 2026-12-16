@@ -14,7 +14,7 @@ internal class TripProfileInteraction(
     private val totalMeters: Double,
 ) {
     var window by mutableStateOf(TripProfileWindow.whole(totalMeters))
-        private set
+        internal set
     var drag by mutableStateOf<TripNightDrag?>(null)
         private set
     private var panning = false

@@ -107,7 +107,8 @@ internal class TripLibrarySync(
         links.save(remaining)
         if (removals.any { it.routeIds.isNotEmpty() }) RouteLibraryUpdates.notifyChanged()
         val show = tripSourcesToShow(released.values.flatMap(TripLibraryLink::sourceRouteIds), remaining.values)
-        return TripLibraryMapChanges(show = show, routesChanged = true, poiChanged = true)
+        val poiFileNames = removals.mapNotNullTo(HashSet(), TripLibraryRemoval::poiFileName)
+        return TripLibraryMapChanges(show = show, routesChanged = true, poiFileNames = poiFileNames)
     }
 
     /** The folders each linked trip still has, for its delete popup. */
@@ -244,7 +245,7 @@ internal class TripLibrarySync(
                 existing?.let { poiFiles.delete(it) }
                 progress.record(
                     link.copy(poiFileName = null, poiContentKey = null),
-                    TripLibraryMapChanges(poiChanged = existing != null),
+                    TripLibraryMapChanges(poiFileNames = setOfNotNull(existing)),
                 )
             }
             else -> {
@@ -255,7 +256,7 @@ internal class TripLibrarySync(
                 organizations.update { it.withTripEntries(listOf(tripPoiKey(fileName)), folderId) }
                 progress.record(
                     link.copy(poiFileName = fileName, poiContentKey = key),
-                    TripLibraryMapChanges(poiChanged = true),
+                    TripLibraryMapChanges(poiFileNames = setOf(fileName)),
                 )
             }
         }

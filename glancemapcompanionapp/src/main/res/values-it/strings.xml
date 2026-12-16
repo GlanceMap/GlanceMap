@@ -354,7 +354,7 @@
     <string name="library_map_coverage_unknown">"copertura sconosciuta"</string>
     <string name="library_map_coverage_not_required">"non richiesto"</string>
     <string name="library_unavailable_on_map">"Attualmente non disponibile sulla mappa"</string>
-    <string name="library_filter_recorded">"Registrazioni"</string>
+    <string name="library_filter_recorded">Registrati</string>
     <string name="common_back_to_home_content_description">"Torna alla mappa"</string>
     <string name="common_quick_guide_content_description">"Guida rapida"</string>
     <string name="menu_open_content_description">"Apri menu"</string>
@@ -1267,6 +1267,17 @@
 
 
     <string name="map_content_delete_message">Eliminare %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Rimuovi GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">«Rimuovi dalla biblioteca» lo nasconde nell’app e mantiene il file nella tua cartella GPX. Puoi mostrarlo di nuovo nelle impostazioni «Fonti GPX».</string>
+    <string name="map_gpx_folder_file_delete_hint">«Elimina file» elimina l’originale dal telefono. Questa operazione non può essere annullata.</string>
+    <string name="map_gpx_folder_file_remove">Rimuovi dalla biblioteca</string>
+    <string name="map_gpx_folder_file_delete">Elimina file</string>
+    <string name="map_gpx_folder_show_hidden">Mostra file nascosti</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d file nascosto nella biblioteca</item>
+        <item quantity="many">%1$d file nascosti nella biblioteca</item>
+        <item quantity="other">%1$d file nascosti nella biblioteca</item>
+    </plurals>
 
     <string name="map_content_rename_failed">Impossibile rinominare questo elemento.</string>
 
@@ -1824,8 +1835,8 @@
     <string name="map_tool_grip_hint_tap_left_detail">intero o torna alla tua misura</string>
     <string name="map_tool_grip_hint_tap_right">Tocca a destra</string>
     <string name="map_tool_grip_hint_tap_right_detail">chiudi</string>
-    <string name="map_tool_grip_hint_drag">Tieni premuto e trascina</string>
-    <string name="map_tool_grip_hint_drag_detail">ridimensiona</string>
+    <string name="map_tool_grip_hint_drag">Tieni premuta una maniglia e trascina</string>
+    <string name="map_tool_grip_hint_drag_detail">su o giù per ridimensionare</string>
 
     <string name="map_tool_grip_hint_dismiss">Capito</string>
 
@@ -2342,7 +2353,7 @@
     <string name="trip_timeline_climb">Salita</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d giorno salvato non è disponibile perché il suo percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quel giorno all\'orologio.</item><item quantity="other">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item><item quantity="many">%1$d giorni salvati non sono disponibili perché il loro percorso GPX non può essere letto. Importa di nuovo il percorso corrispondente prima di inviare quei giorni all\'orologio.</item></plurals>
-    <string name="trip_weather_midpoint">Metà percorso</string>
+    <string name="trip_weather_along">Lungo il percorso</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Per un pacchetto sul telefono serve una mappa.</string>
 
@@ -2567,6 +2578,7 @@
 
 
     <string name="phone_guidance_in_distance">In %1$s</string>
+    <string name="phone_guidance_then">Poi</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
@@ -3570,10 +3582,15 @@
     <string name="library_sort_offline_maps_by">Ordina mappe offline per</string>
     <string name="map_tools_settings_storage_checking_detail">I file già presenti nella destinazione vengono letti una volta per verificare che corrispondano, così non serve copiarli di nuovo. Con mappe grandi può richiedere un minuto.</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s verificati</string>
+    <string name="home_debug_capture_battery_only_label">Solo batteria</string>
+    <string name="home_debug_capture_battery_only_off">Disattivato. Attiva per misurare il consumo della batteria, ad esempio per confrontare le impostazioni di registrazione.</string>
+    <string name="home_debug_capture_battery_only_armed">Attivato. Inizia con la prossima acquisizione: un campione della batteria al minuto, tracce dettagliate disattivate.</string>
+    <string name="home_debug_capture_battery_only_active">Attivato. Un campione della batteria viene aggiunto ogni minuto e all’avvio o all’arresto di una registrazione. Lascia il telefono scollegato.</string>
     <string name="home_debug_capture_compass_trace_label">Traccia della bussola</string>
     <string name="home_debug_capture_compass_trace_off">Disattivato. Attivalo per aggiungere campioni dettagliati della bussola mentre la mappa è aperta.</string>
     <string name="home_debug_capture_compass_trace_armed">Attivato. Inizia con la prossima acquisizione.</string>
     <string name="home_debug_capture_compass_trace_active">Attivato. I campioni della bussola vengono aggiunti ogni 5 secondi mentre la mappa è aperta.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Disattivato finché Solo batteria è attivo.</string>
     <string name="phone_welcome_title">Benvenuto in GlanceMap</string>
     <string name="phone_welcome_intro">Pianifica, naviga e registra dal tuo telefono.</string>
     <string name="phone_welcome_library">Importa GPX o scarica mappe offline.</string>
@@ -3598,6 +3615,21 @@
     <string name="hike_stops_column_arrive">Arrivo</string>
     <string name="hike_stops_column_distance">Distanza</string>
     <string name="hike_stops_column_climb">Dislivello</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 trasforma l’app complementare in un’app completa per l’escursionismo.</item>
+        <item>Mappa con mappe offline, temi, POI e rilievo 3D.</item>
+        <item>Pianifica percorsi offline, con profilo altimetrico e meteo lungo il tragitto.</item>
+        <item>Biblioteca per percorsi, POI, mappe e viaggi di più giorni.</item>
+        <item>Registra le escursioni sul telefono, con dashboard personalizzate.</item>
+        <item>Segui l’orologio in diretta durante un’escursione.</item>
+        <item>Invia percorsi all’orologio e ricevi le sue attività.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Le attività registrate si sincronizzano con la Biblioteca del telefono.</item>
+        <item>Vista della registrazione in diretta sul telefono, con tutte le tue metriche.</item>
+        <item>Regole di registrazione e di guida condivise con l’app del telefono.</item>
+        <item>Correzioni delle traduzioni e miglioramenti della stabilità.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nuova schermata Novità con la cronologia delle versioni e i suggerimenti di funzionalità.</item>
         <item>Ora è possibile inviare temi Mapsforge personalizzati all’orologio.</item>

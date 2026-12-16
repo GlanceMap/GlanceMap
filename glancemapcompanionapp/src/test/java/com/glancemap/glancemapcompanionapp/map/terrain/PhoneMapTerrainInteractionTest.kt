@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 import androidx.compose.runtime.mutableStateOf
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -33,7 +34,12 @@ class PhoneMapTerrainInteractionTest {
         assertNull(fixture.position.value)
         fixture.interaction.callbacks().onPointerGround(PhoneMapCoordinate(46.9, 7.9))
         assertEquals(
-            PhoneMapLiveMetricsPosition(PhoneMapCoordinate(46.9, 7.9), null, PhoneMapCoordinate(46.0, 7.0)),
+            PhoneMapLiveMetricsPosition(
+                PhoneMapCoordinate(46.9, 7.9),
+                null,
+                PhoneMapCoordinate(46.0, 7.0),
+                drawnOnTerrain = true,
+            ),
             fixture.position.value,
         )
         fixture.interaction.onHidden()
@@ -84,6 +90,19 @@ class PhoneMapTerrainInteractionTest {
         assertEquals(point, fixture.selectedPoint)
     }
 
+    @Test
+    fun aTerrainTapWhilePickingBecomesTheStartInsteadOfAPoiPoint() {
+        val fixture = Fixture()
+        fixture.poiCreation = true
+        fixture.pickedStart.startPicking()
+        val point = PhoneMapCoordinate(47.0, 8.0)
+
+        fixture.interaction.callbacks().onTerrainTap(point)
+
+        assertEquals(point, fixture.pickedStart.point)
+        assertFalse(fixture.events.contains("point"))
+    }
+
     private class Fixture {
         val capturedCamera = defaultPhoneMapCamera.copy(latitude = 46.0, longitude = 7.0, bearingDegrees = 31f)
         val camera = mutableStateOf(PhoneMapCameraState(capturedCamera))
@@ -106,6 +125,7 @@ class PhoneMapTerrainInteractionTest {
         val events = mutableListOf<String>()
         var poiCreation = false
         var selectedPoint: PhoneMapCoordinate? = null
+        val pickedStart = PhoneMapPickedStartState()
         val interaction =
             PhoneMapTerrainInteraction(
                 terrain = PhoneMapTerrainPanelSlots(preview, mutableStateOf(true), center, tilt),
@@ -122,6 +142,7 @@ class PhoneMapTerrainInteractionTest {
                             selectedPoint = it
                             events += "point"
                         },
+                        pickedStart = pickedStart,
                     ),
             )
     }

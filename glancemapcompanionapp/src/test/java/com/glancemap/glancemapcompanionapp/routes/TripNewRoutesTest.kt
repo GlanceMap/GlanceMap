@@ -64,6 +64,37 @@ class TripNewRoutesTest {
     }
 
     @Test
+    fun `moving a GPX keeps its days and renumbers the trip order`() {
+        val gpx = TripEditorGpx()
+        gpx.use(listOf(route("a", "Stage 1"), route("b", "Stage 2"), route("c", "Stage 3")))
+        gpx.setDays(index = 1, days = 2, total = 3)
+
+        gpx.move(from = 2, to = 0, total = 4)
+
+        assertEquals(listOf("c", "a", "b"), gpx.routes.map { it.id })
+        assertEquals(listOf(1, 1, 2), gpx.days(4))
+        assertEquals(
+            listOf(
+                TripNewRoute(TripRouteSource.Library("c"), 1),
+                TripNewRoute(TripRouteSource.Library("a"), 1),
+                TripNewRoute(TripRouteSource.Library("b"), 2),
+            ),
+            gpx.newRoutes(4),
+        )
+    }
+
+    @Test
+    fun `a move outside the list or onto itself changes nothing`() {
+        val gpx = TripEditorGpx()
+        gpx.use(listOf(route("a", "Stage 1"), route("b", "Stage 2")))
+
+        gpx.move(from = 0, to = 5, total = 2)
+        gpx.move(from = 1, to = 1, total = 2)
+
+        assertEquals(listOf("a", "b"), gpx.routes.map { it.id })
+    }
+
+    @Test
     fun `one GPX keeps covering the whole trip`() {
         val gpx = TripEditorGpx()
         gpx.use(listOf(route("a", "Tour")))

@@ -34,6 +34,20 @@ The map screen registers its file and folder pickers through `PhoneMapFilePicker
 and GPX folder operations; the sources retain ownership of persisted folder permissions.
 `PhoneMapContentOperations.kt` coordinates map, GPX and POI rename and delete operations from
 the map panel, including refreshing selections and bundle metadata after storage changes.
+A GPX folder file is read in place, so renaming or deleting it changes the user's own file. Its delete popup
+therefore offers two choices: Remove from Library, which keeps the file and records it in `PhoneGpxHiddenFiles`
+so every folder scan leaves it out, and Delete file. A read-only folder offers only the first. GPX sources
+settings show how many files are hidden and bring them all back; changing or clearing the folder also forgets
+them. Deleting a Library folder still deletes the GPX folder files inside it, with a warning. Map and POI
+folders are import sources: deleting in the app removes only the app's copy, which a later folder scan imports
+again.
+
+`PhoneGpxFolderSource` keeps the last GPX folder scan for the app process
+(`PhoneGpxFolderScanCache`). Opening the map or Library again reuses it while a single query of the
+folder's direct children (id, name, type, modified time, size, flags) gives the same fingerprint, and
+logs `scan_reused` instead of `scan_started`/`scan_completed`. Selecting a folder and the manual GPX
+folder refresh always rescan; selecting, clearing, renaming and deleting forget the kept scan. A failed
+scan, or a provider that cannot answer the children query, is never reused.
 
 Selections store only the managed map filename. On restore, the file must be a
 local `.map` name and a local-operation identity must have the expected format; the
@@ -129,6 +143,12 @@ finishes after a zoom. The layer logs
 `tile_queue_reprioritized fromZoom toZoom pendingJobs droppedJobs keptJobs`.
 `viewport_tiles_complete` also reports `renderedDuringFill` and `tilesPerSec` for
 device comparisons. The watch renderer keeps the one-job requeue.
+
+Mapsforge renders a layer's tiles on one thread by default (`Parameters.NUMBER_OF_THREADS`).
+The same capture filled the screen at 2–8 tiles per second on an 8-core phone, so phones with
+four cores or more now render with two threads per layer (`phoneMapsforgeRenderThreads`); a
+compared offline map has its own two. Each worker holds its own tile bitmap while drawing, so
+this costs a little memory; compare `tilesPerSec` before and after on the device.
 
 ### Comparison rendering
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -65,13 +64,35 @@ class PhoneRecordingQuickControlLayoutTest {
         assertTrue(pause.left >= chip.left && pause.right < chip.center.x + chip.width / 4)
         compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)).assertIsDisplayed()
         compose.onNodeWithTag("recenter").performClick()
-        compose
-            .onNodeWithTag("phone-recording-quick-control")
-            .performTouchInput { click(centerRight - Offset(20f, 0f)) }
+        val stop = bounds("phone-recording-stop")
+        assertTrue(stop.left >= pause.right && stop.right < bounds("phone-recording-time").left)
+        compose.onNodeWithTag("phone-recording-time").performClick()
         compose.runOnIdle {
             assertEquals(1, recenterTaps)
             assertEquals(1, panelTaps)
         }
+    }
+
+    @Test
+    fun chipWithHoursStaysOnTheRecenterRowOfA360DpPhone() {
+        val now = System.currentTimeMillis()
+        val hours = 9L * 3_600_000L + 59L * 60_000L + 59_000L
+        PhoneGuidanceSessionStore.publish(PhoneGuidanceUiState())
+        PhoneRecordingSessionStore.publish(
+            PhoneRecordingUiState(
+                session =
+                    RecordingSessionLifecycleState(
+                        phase = RecordingSessionPhase.PAUSED,
+                        startedAtMillis = now - hours,
+                        pausedAtMillis = now,
+                    ),
+            ),
+        )
+        showMap(onRecenter = {}, mapWidth = 360.dp)
+        compose.onNodeWithText("9:59:59").assertExists()
+        assertClearOfRecenter()
+        val chip = bounds("phone-recording-quick-control")
+        assertEquals(bounds("recenter").center.y, chip.center.y, 2f)
     }
 
     @Test
@@ -90,6 +111,24 @@ class PhoneRecordingQuickControlLayoutTest {
         compose.onNodeWithTag("phone-recording-pause-resume").performClick()
         compose.runOnIdle {
             assertEquals(listOf(false, true), requests)
+            assertEquals(0, panelTaps)
+        }
+    }
+
+    @Test
+    fun stopActsWithoutOpeningThePanel() {
+        publishRecording(RecordingSessionPhase.PAUSED)
+        var stops = 0
+        var panelTaps = 0
+        compose.setContent {
+            MaterialTheme {
+                PhoneRecordingQuickControl({ panelTaps++ }, onStop = { stops++ })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)).assertIsDisplayed()
+        compose.onNodeWithTag("phone-recording-stop").performClick()
+        compose.runOnIdle {
+            assertEquals(1, stops)
             assertEquals(0, panelTaps)
         }
     }

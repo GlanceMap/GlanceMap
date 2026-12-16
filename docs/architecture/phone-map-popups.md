@@ -21,9 +21,8 @@ of the bottom edge (plus the navigation bar) so they never cover the toolbar or 
 Prompts pick one of three places (`PhoneMapPromptPosition`): above the toolbar; small below the top controls
 (weather point); or full width below them like result cards (Add POI), with the close button in the
 header, the hint on its own line so it is never cut, and one wide primary button.
-Fullscreen mode hides the toolbar on a map tap. Controls left out of its visible list hide with the
-toolbar. While they are hidden, a map tap that opens a popup shows only that popup and the controls stay
-hidden; a tap on an empty spot restores them once no popup came from it (`PhoneMapFullscreenTapRestore`, see
+Fullscreen mode hides the toolbar and the controls left out of its visible list. Map taps never show or hide
+them: in full screen a tap opens its popup as usual, and only the map's full-screen button leaves full screen (see
 "Full screen" in `phone-layer-panel.md`).
 `CompanionMapScreen` is at the JVM method-size limit, so new map-screen behaviour must go in helpers
 or separate composables rather than its body.
@@ -100,11 +99,13 @@ the file-import action. The remaining form slots are temporary and reset on recr
 ## Panel grip hint
 
 The first time a panel is docked to the toolbar, a card in the same shell (20 dp corners,
-surface colour, soft shadow) sits just above the bar (`mapToolGripHintCard`). It has no title
-row; "Panel grips" is only its spoken name. The first row holds both taps, each on its grip's side
-and drawn as on the bar: tap left switches between full and back to custom (your size), tap right
-closes. Hold and drag (resize) is centred under them, then **Got it**. **Got it** hides it for good
-(`tool_panel_grip_hint_seen`).
+surface colour, soft shadow) sits just above the bar (`MapToolGripHintCard`). It has no title
+row; "Panel grips" is only its spoken name. The first row says to hold a grip and drag it up or
+down to resize, drawn as a grip with an up and down arrow, with **Got it** at its end, top right
+like the other map popups. The second row holds both taps, each on its grip's side and drawn as
+on the bar: tap left switches between full and back to custom (your size), tap right closes. Two
+arrows under the card point down at the bar's grips, which are outlined while it shows. **Got it**
+hides it for good (`tool_panel_grip_hint_seen`).
 
 ## Anchored callouts
 
@@ -190,10 +191,10 @@ current follow mode. Active recording or guidance supplies fixes at its own cade
 the existing interval-based freshness window. GPS movements under 15 m reuse the current
 origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
-tries installed routing packs for every target. Online fallback is a saved setting, off by default,
-in GPX creation settings (`PhoneGeneralSettingsPreferences.isLiveRouteOnlineFallbackEnabled`). When
-packs are missing, Online routing is enabled in Route Tools and the setting is off, the card explains
-what fallback sends and offers to enable it; the button turns the setting on and keeps it on. While it
+tries installed routing packs for every target. Going online uses the one Online routing switch in GPX
+creation settings, shared with GPX creation and off by default (`PhoneGeneralSettingsPreferences.isOnlineRoutingEnabled`;
+it replaced a separate live routing fallback switch). When packs are missing and the switch is off, the card
+explains what going online sends and offers to enable it; the button turns the switch on and keeps it on. While it
 is on, a missing pack extends the settle time to 2 seconds before the app sends the current GPS fix
 and pointer coordinates to BRouter, without asking again. Turning the setting off brings the offer
 back. Other local routing errors stay local.

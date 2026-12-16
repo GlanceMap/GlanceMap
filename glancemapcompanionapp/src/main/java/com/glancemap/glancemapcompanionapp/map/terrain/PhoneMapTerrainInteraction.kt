@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
+import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
@@ -15,7 +17,15 @@ internal data class PhoneMapTerrainInteractionDependencies(
     val onUserMapPan: () -> Unit,
     val poiCreationActive: () -> Boolean,
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
+    /** While Pick point is on, a tap on the relief becomes the live-distance start, as on the 2D map. */
+    val pickedStart: PhoneMapPickedStartState? = null,
 )
+
+/** The GPS position the 3D view draws and follows: none without permission. */
+internal fun MapLocationState.terrainLocation(): GeoPoint? {
+    val shown = location?.takeIf { hasPermission } ?: return null
+    return GeoPoint(shown.latitude, shown.longitude)
+}
 
 internal class PhoneMapTerrainInteraction(
     private val terrain: PhoneMapTerrainPanelSlots,
@@ -32,9 +42,14 @@ internal class PhoneMapTerrainInteraction(
                 ui.value = ui.value.copy(mapMode = ui.value.mapMode.detachAfterManualRotation(bearing))
             },
             onCommandHandled = { commandId -> ui.value = ui.value.consumeCommand(commandId) },
-            onTerrainTap = { point -> if (dependencies.poiCreationActive()) dependencies.selectPoiPoint(point) },
+            onTerrainTap = ::onTerrainTap,
             onPointerGround = ::onPointerGround,
         )
+
+    private fun onTerrainTap(point: PhoneMapCoordinate) {
+        if (dependencies.pickedStart?.pickAt(point) == true) return
+        if (dependencies.poiCreationActive()) dependencies.selectPoiPoint(point)
+    }
 
     fun onHidden() {
         terrain.preview.value = terrain.preview.value?.copy(camera = camera.value.camera, tiltDegrees = terrain.tilt[0])
@@ -56,6 +71,7 @@ internal class PhoneMapTerrainInteraction(
                 target = ground,
                 userScreenPoint = null,
                 origin = dependencies.location?.let { PhoneMapCoordinate(it.latitude, it.longitude) },
+                drawnOnTerrain = true,
             )
     }
 

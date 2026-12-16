@@ -11,6 +11,7 @@ class WeatherForecastSavedNearTest {
     private val tripStart = WeatherForecastLocation(45.9000, 6.9000, 1_200.0, "Day 1 start")
     private var now = 100_000L
     private var requests = 0
+    private var historyReads = 0
     private val saved = mutableListOf<WeatherForecast>()
 
     private val store =
@@ -19,7 +20,7 @@ class WeatherForecastSavedNearTest {
 
             override suspend fun history(location: WeatherForecastLocation) = emptyList<WeatherForecast>()
 
-            override suspend fun history(): List<WeatherForecast> = saved
+            override suspend fun history(): List<WeatherForecast> = saved.also { historyReads++ }
 
             override suspend fun record(forecast: WeatherForecast) {
                 saved += forecast
@@ -82,6 +83,28 @@ class WeatherForecastSavedNearTest {
 
             assertNull(repository.savedNear(tripStart))
             assertEquals(0, requests)
+        }
+
+    @Test
+    fun `one preview reads the saved history once for all its points, with the same results`() =
+        runBlocking {
+            saved += forecastAt(tripStart, fetchedAt = now - 60_000L)
+            saved += forecastAt(tripStart.copy(latitude = 45.9100), fetchedAt = now - 30_000L)
+            val points =
+                listOf(
+                    tripStart.copy(label = "Route forecast"),
+                    tripStart.copy(latitude = 45.9101, label = "Route forecast"),
+                    tripStart.copy(latitude = 46.5, label = "Route forecast"),
+                )
+            val oneByOne = points.map { repository.savedNear(it) }
+            historyReads = 0
+
+            val reader = repository.savedNearReader()
+            val shared = points.map { reader(it) }
+
+            assertEquals(oneByOne, shared)
+            assertEquals(1, historyReads)
+            assertNull(shared[2])
         }
 
     @Test

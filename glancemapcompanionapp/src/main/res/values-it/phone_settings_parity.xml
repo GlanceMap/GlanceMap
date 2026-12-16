@@ -10,8 +10,17 @@
     <string name="phone_rec_dashboard_page">Riga %1$d di %2$d</string>
     <string name="phone_rec_dashboard_all">Tutte le righe</string>
     <string name="phone_rec_dashboard_add">Aggiungi riga</string>
-    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_rec_dashboard_add_metric">Aggiungi metrica</string>
+    <string name="phone_rec_dashboard_layout">Layout</string>
+    <string name="phone_rec_dashboard_new_row">Nuova riga</string>
+    <string name="phone_rec_dashboard_new_row_hint">Scegli quante metriche mostra la riga.</string>
+    <string name="phone_rec_dashboard_starts_with">Inizia con: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%1$d metrica</item>
+        <item quantity="many">%1$d metriche</item>
+        <item quantity="other">%1$d metriche</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_guidance_dashboard_summary">Pagine e metriche</string>
     <string name="phone_guidance_dashboard_page">Pagina %1$d di %2$d</string>
     <string name="phone_guidance_dashboard_add">Aggiungi pagina al cruscotto</string>
@@ -19,7 +28,6 @@
     <string name="phone_guidance_dashboard_slot">Metrica %1$d</string>
     <string name="phone_rec_dashboard_move_down">Sposta giù</string>
     <string name="phone_rec_dashboard_move_up">Sposta su</string>
-    <string name="phone_rec_dashboard_remove_metric">Rimuovi metrica</string>
     <string name="phone_rec_dashboard_limits">Fino a 5 righe da 1 a 4 metriche. Meno metriche mostrano numeri più grandi.</string>
     <string name="phone_rec_dashboard_reset">Ripristina predefinito</string>
     <string name="phone_rec_dashboard_show">Mostra</string>
@@ -114,7 +122,7 @@
     <string name="phone_map_label_default">Predefinita (100%)</string>
     <string name="phone_map_label_large">Grande (150%)</string>
     <string name="phone_map_label_extra_large">Molto grande (175%)</string>
-    <string name="phone_fullscreen_controls_help">Scegli quali controlli restano visibili. Le normali impostazioni della mappa continuano ad applicarsi. Tocca la mappa per mostrare di nuovo tutto.</string>
+    <string name="phone_fullscreen_controls_help">Scegli quali controlli restano visibili. Le normali impostazioni della mappa continuano ad applicarsi. Tocca il pulsante schermo intero per mostrare di nuovo tutto.</string>
     <string name="phone_fullscreen_menu">Mostra il pulsante menu</string>
     <string name="phone_fullscreen_zoom">Mostra i pulsanti zoom</string>
     <string name="phone_fullscreen_north">Mostra l’indicatore del nord</string>

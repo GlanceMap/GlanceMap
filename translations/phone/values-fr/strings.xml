@@ -518,7 +518,7 @@ Pourquoi cela serait utile :
     <string name="library_open_gpx_library">"Ouvrir la bibliothèque GPX"</string>
     <string name="library_filter_bundles">"Données hors ligne"</string>
     <string name="library_more_options">"Options de la bibliothèque"</string>
-    <string name="library_filter_planned">"Planifié"</string>
+    <string name="library_filter_planned">Planifiés</string>
     <string name="library_route_details_title">"Détails de l’itinéraire"</string>
     <string name="library_estimated_time">"Durée estimée"</string>
     <string name="library_share_route">"Partager"</string>
@@ -579,7 +579,7 @@ Pourquoi cela serait utile :
     <string name="library_map_coverage_unknown">"couverture inconnue"</string>
     <string name="library_map_coverage_not_required">"non requis"</string>
     <string name="library_unavailable_on_map">"Actuellement indisponible sur la carte"</string>
-    <string name="library_filter_recorded">"Enregistrements"</string>
+    <string name="library_filter_recorded">Enregistrés</string>
     <string name="common_back_to_home_content_description">"Retour à la carte"</string>
     <string name="common_quick_guide_content_description">"Guide rapide"</string>
     <string name="menu_open_content_description">"Ouvrir le menu"</string>
@@ -598,6 +598,7 @@ Pourquoi cela serait utile :
     <string name="phone_guidance_waiting_location">En attente d’une position GPS</string>
     <string name="phone_guidance_haptics">Alertes par vibration</string>
     <string name="phone_guidance_in_distance">Dans %1$s</string>
+    <string name="phone_guidance_then">Puis</string>
     <string name="phone_guidance_remaining">Restant : %1$s</string>
     <string name="phone_guidance_time">Durée : %1$s</string>
     <string name="phone_guidance_unavailable">—</string>
@@ -883,7 +884,7 @@ Pourquoi cela serait utile :
     <string name="trip_plan_could_not_update_the_trip_plan">Impossible de mettre à jour le plan de séjour.</string>
     <string name="trip_plan_could_not_load_the_trip_plan">Impossible de charger le plan de séjour.</string>
     <string name="trip_plan_could_not_load_routes_for_this_trip">Impossible de charger les itinéraires de ce plan de séjour.</string>
-    <string name="trip_weather_midpoint">Point médian</string>
+    <string name="trip_weather_along">En chemin</string>
     <string name="trip_timeline_climb">Montée</string>
     <string name="trip_plan_route_range">Portion de l’itinéraire • %1$s – %2$s</string>
     <plurals name="trip_unavailable_days">
@@ -1199,8 +1200,8 @@ Pourquoi cela serait utile :
     <string name="map_tool_grip_hint_tap_left_detail">plein écran ou retour à votre taille</string>
     <string name="map_tool_grip_hint_tap_right">Touchez à droite</string>
     <string name="map_tool_grip_hint_tap_right_detail">fermer</string>
-    <string name="map_tool_grip_hint_drag">Maintenez et glissez</string>
-    <string name="map_tool_grip_hint_drag_detail">redimensionner</string>
+    <string name="map_tool_grip_hint_drag">Maintenez une poignée et glissez</string>
+    <string name="map_tool_grip_hint_drag_detail">vers le haut ou le bas pour redimensionner</string>
     <string name="map_tool_grip_hint_dismiss">Compris</string>
     <string name="map_tool_resize_hint">Maintenez appuyé, puis faites glisser pour redimensionner</string>
     <string name="map_tool_resize_increase">Agrandir le panneau</string>
@@ -1413,6 +1414,17 @@ Pourquoi cela serait utile :
     <string name="map_feature_type_road">Route</string>
     <string name="map_feature_type_other">Élément cartographique</string>
     <string name="map_content_delete_message">Supprimer %1$s ?</string>
+    <string name="map_gpx_folder_file_remove_title">Retirer le GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">« Retirer de la bibliothèque » le masque dans l’application et garde le fichier dans votre dossier GPX. Vous pouvez l’afficher à nouveau dans les réglages « Sources GPX ».</string>
+    <string name="map_gpx_folder_file_delete_hint">« Supprimer le fichier » supprime l’original de votre téléphone. Cette action est irréversible.</string>
+    <string name="map_gpx_folder_file_remove">Retirer de la bibliothèque</string>
+    <string name="map_gpx_folder_file_delete">Supprimer le fichier</string>
+    <string name="map_gpx_folder_show_hidden">Afficher les fichiers masqués</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d fichier masqué dans la bibliothèque</item>
+        <item quantity="many">%1$d fichiers masqués dans la bibliothèque</item>
+        <item quantity="other">%1$d fichiers masqués dans la bibliothèque</item>
+    </plurals>
     <string name="map_content_rename_failed">Impossible de renommer cet élément.</string>
     <string name="map_content_delete_failed">Impossible de supprimer cet élément.</string>
     <string name="map_custom_themes_title">Thèmes personnalisés</string>
@@ -1991,10 +2003,15 @@ Pourquoi cela serait utile :
     <string name="live_tracking_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="library_sort_offline_maps_by">Trier les cartes hors ligne par</string>
     <string name="map_tools_settings_storage_checking_detail">Les fichiers déjà présents dans la destination sont lus une fois pour vérifier qu’ils correspondent, afin de ne pas les recopier. Cela peut prendre une minute pour les grandes cartes.</string>
+    <string name="home_debug_capture_battery_only_label">Batterie uniquement</string>
+    <string name="home_debug_capture_battery_only_off">Désactivé. Activez pour mesurer la consommation de la batterie, par exemple pour comparer des réglages d’enregistrement.</string>
+    <string name="home_debug_capture_battery_only_armed">Activé. Commence à la prochaine capture : une mesure de la batterie par minute, traces détaillées désactivées.</string>
+    <string name="home_debug_capture_battery_only_active">Activé. Une mesure de la batterie est ajoutée chaque minute et au début ou à la fin d’un enregistrement. Laissez le téléphone débranché.</string>
     <string name="home_debug_capture_compass_trace_label">Trace de la boussole</string>
     <string name="home_debug_capture_compass_trace_off">Désactivé. Activez pour ajouter des mesures détaillées de la boussole pendant que la carte est ouverte.</string>
     <string name="home_debug_capture_compass_trace_armed">Activé. Commence à la prochaine capture.</string>
     <string name="home_debug_capture_compass_trace_active">Activé. Des mesures de la boussole sont ajoutées toutes les 5 secondes pendant que la carte est ouverte.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Désactivé tant que Batterie uniquement est activé.</string>
     <string name="phone_welcome_title">Bienvenue dans GlanceMap</string>
     <string name="phone_welcome_intro">Planifiez, naviguez et enregistrez depuis votre téléphone.</string>
     <string name="phone_welcome_library">Importez des GPX ou téléchargez des cartes hors ligne.</string>
