@@ -1,6 +1,6 @@
 # Polityka prywatności GlanceMap
 
-Ostatnia aktualizacja: 2026-10-19
+Ostatnia aktualizacja: 2026-12-17
 
 Ta polityka prywatności dotyczy GlanceMap, w tym aplikacji na zegarek Wear OS i towarzyszącej aplikacji na Androida, rozpowszechnianych pod nazwą GlanceMap i pakietem `com.glancemap.glancemapwearos`.
 
@@ -26,6 +26,10 @@ Nie wymagamy konta do korzystania z aplikacji. Nie sprzedajemy Twoich danych oso
 - Pliki, które wybierasz do importu, otwarcia, wygenerowania, przechowania, transferu lub eksportu, w tym `.gpx`, `.map`, `.poi`, `.rd5` i pliki diagnostyczne.
 - Używane do wyświetlania map, tras, POI, danych tras, transferów telefon/zegarek i opcjonalnego eksportu diagnostyki.
 - Zależnie od zawartości pliki te mogą zawierać dane osobowe lub poufne.
+
+### Udostępnianie aktywności w Health Connect
+
+Jeśli zezwolisz na to w Health Connect i zdecydujesz się wysłać zapisaną aktywność, aplikacja towarzysząca zapisuje w Health Connect na telefonie następujące dane tej aktywności, o ile nagranie je zawiera: tytuł, rodzaj aktywności, czas i pauzy, trasę GPS z wysokością, dystans, sumę podejść, kalorie aktywne i całkowite, tętno, prędkość, kadencję oraz moc. Możesz zezwolić tylko na niektóre z nich. GlanceMap wysyła aktywność tylko na Twoje żądanie i nie odczytuje danych z Health Connect. Inne aplikacje mogą odczytać te dane tylko wtedy, gdy zezwolisz na to w Health Connect; obowiązują ich własne polityki prywatności. W Health Connect możesz zmienić dostęp lub usunąć te dane.
 
 ### 3. Informacje o urządzeniu, aplikacji i połączeniu
 

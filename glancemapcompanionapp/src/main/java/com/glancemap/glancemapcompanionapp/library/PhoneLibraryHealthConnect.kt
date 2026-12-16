@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.health.HealthDataType
 import com.glancemap.glancemapcompanionapp.health.HealthShareResult
 import com.glancemap.glancemapcompanionapp.health.shareActivityWithHealthConnect
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
@@ -30,6 +31,7 @@ internal fun LibraryHealthConnectButton(item: PhoneLibraryItem) {
     val scope = rememberCoroutineScope()
     var sending by remember(item.key) { mutableStateOf(false) }
     var confirming by remember(item.key) { mutableStateOf(false) }
+    var notSent by remember(item.key) { mutableStateOf(emptyList<HealthDataType>()) }
     OutlinedButton(
         onClick = { confirming = true },
         enabled = !sending,
@@ -37,6 +39,7 @@ internal fun LibraryHealthConnectButton(item: PhoneLibraryItem) {
     ) {
         Text(stringResource(if (sending) R.string.health_connect_sending else R.string.health_connect_send))
     }
+    if (notSent.isNotEmpty()) HealthConnectNotSentDialog(notSent, onDismiss = { notSent = emptyList() })
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
@@ -52,8 +55,12 @@ internal fun LibraryHealthConnectButton(item: PhoneLibraryItem) {
                         sending = true
                         try {
                             val result = shareLibraryActivityWithHealthConnect(context, item)
-                            val message = healthConnectResultMessage(result)
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            notSent = (result as? HealthShareResult.Sent)?.notSent.orEmpty()
+                            if (notSent.isEmpty()) {
+                                val failure = result as? HealthShareResult.Failure
+                                val message = failure?.messageRes ?: R.string.health_connect_sent
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
@@ -82,15 +89,22 @@ private suspend fun shareLibraryActivityWithHealthConnect(
                     ?.let(Uri::parse)
             is PhoneLibraryItem.ReceivedGpx -> Uri.fromFile(item.file)
             else -> null
-        } ?: return HealthShareResult.INVALID_ACTIVITY
+        } ?: return HealthShareResult.Failure.INVALID_ACTIVITY
     return shareActivityWithHealthConnect(context, uri, item.title)
 }
 
-private fun healthConnectResultMessage(result: HealthShareResult): Int =
-    when (result) {
-        HealthShareResult.SUCCESS -> R.string.health_connect_sent
-        HealthShareResult.UNAVAILABLE -> R.string.health_connect_unavailable
-        HealthShareResult.PERMISSION_REQUIRED -> R.string.health_connect_permission_required
-        HealthShareResult.INVALID_ACTIVITY -> R.string.health_connect_invalid_activity
-        HealthShareResult.FAILED -> R.string.health_connect_failed
-    }
+/** The activity was sent, but without data that Health Connect does not let GlanceMap write. */
+@Composable
+private fun HealthConnectNotSentDialog(
+    notSent: List<HealthDataType>,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val names = notSent.joinToString { context.getString(it.labelRes) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.health_connect_sent)) },
+        text = { Text(stringResource(R.string.health_connect_not_sent, names)) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_close)) } },
+    )
+}

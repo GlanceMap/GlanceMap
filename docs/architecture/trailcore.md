@@ -76,7 +76,41 @@ updates the library without writing POIs. Reusing a night starts a checkpoint dr
 
 ## Health Connect activity sharing
 
-The phone companion offers Health Connect permissions in General settings and a manual send action on recorded activity details, including watch recordings received by the phone. It writes an exercise session and the recorded, timestamped GPS route; it does not read Health Connect data or automatically upload activities. The integration uses a stable identifier derived from route coordinates and timestamps to avoid duplicate sessions. GPX files are not changed. Health Connect permission declarations, privacy information and real-device validation are required before release. Session start is the first recorded track-point time; the end is one millisecond after the last point so the complete route lies inside the Health Connect session. Active-time and pause details are not reconstructed. Health Connect has no track-break marker, so the confirmation explains that consuming apps may draw lines across recorded gaps. The identifier follows the GPS points: a changed track can create a separate session.
+The phone companion offers Health Connect permissions in General settings and a send action in the details of a
+recorded activity, also one received from the watch. It only writes, and only when the user sends an activity. GPX
+files are not changed. The code is in the companion's `health` package.
+
+`parseHealthConnectActivity` reads the fields `TraceGpxEncoder` writes, and the totals are those of
+`RecordedActivityStatistics`, as the activity's details show them. Each is sent only when the recording has it:
+
+| Data | Record | Permission |
+|---|---|---|
+| Workout, title, pauses | `ExerciseSessionRecord` with `PAUSE` segments | Exercise, the only required one |
+| GPS route with altitude | `ExerciseRoute` in the session | Exercise route |
+| Distance, elevation gain | `DistanceRecord`, `ElevationGainedRecord` | Their own |
+| Active and total calories | `ActiveCaloriesBurnedRecord`, `TotalCaloriesBurnedRecord` | Their own |
+| Heart rate, speed, power | `HeartRateRecord`, `SpeedRecord`, `PowerRecord` series | Their own |
+| Cadence, walking | `StepsCadenceRecord` series | Steps |
+| Cadence, `BIKE` profile | `CyclingPedalingCadenceRecord` series | Exercise |
+
+`cadenceSpm` holds steps a minute, except on a bike: there the watch takes cadence only from a paired sensor, whose
+value is crank turns a minute. Step count, descent, pressure and GPS diagnostics are not sent. A total of zero counts
+as not recorded.
+
+- **Time.** The session runs from the first usable point to one millisecond after the last, so that the route lies
+  inside it. Points without a valid place or time are skipped, and so are repeated and backwards times, as in GPX
+  playback: the longest run of increasing times is kept. A file where those are more than half is refused.
+- **Pauses.** `MANUAL_PAUSE` and `AUTO_PAUSE` mark the time since the previous point as a pause. `GPS_GAP` and the
+  other reasons do not. Health Connect has no mark for a break in the track, so other apps may draw a line across it.
+- **Permissions.** Data the user does not allow is left out, and the app lists it after sending.
+- **Sending again.** Each record has an identifier made from the recorded times and places plus its kind, so it is
+  updated rather than added. Allowing more data and sending again adds the missing records. A changed track is a new
+  activity.
+- **Limits.** Health Connect refuses large records and requests. Series are split into records of 10,000 samples, and
+  a route over 15,000 points is thinned evenly; nothing else is.
+
+`docs/GOOGLE_PLAY_RELEASE_PRIVACY_CHECKLIST.md` lists the permissions to declare. Real-device validation is required
+before release.
 
 ## Ownership Rules
 

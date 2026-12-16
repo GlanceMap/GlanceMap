@@ -16,4 +16,5 @@ A stable activity identifier and Health Connect client record ID prevent repeate
 Cover recording-to-session mapping, route timestamps and coordinates, missing data, duplicate sends, denied permissions and availability. Run focused tests and the repository quality gate. Verify the permission and sharing flow on a real Android device with Health Connect; check a compatible consuming app separately. Play Console health-data declarations and privacy information must match the final permissions before release.
 
 ## Later work
-Strava authorization requires a separately agreed backend. Automatic sharing, historical bulk import and other health metrics are outside this first version.
+Strava authorization requires a separately agreed backend. Automatic sharing, and historical bulk import are outside this first version. The other recorded measurements were added later: see
+`docs/architecture/trailcore.md`.

@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-10-19
+Zuletzt aktualisiert: 2026-12-17
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 
@@ -26,6 +26,10 @@ Du brauchst kein Konto, um die App zu nutzen. Wir verkaufen deine personenbezoge
 - Dateien, die du importierst, öffnest, erzeugst, speicherst, überträgst oder exportierst, darunter `.gpx`, `.map`, `.poi`, `.rd5` und Diagnosedateien.
 - Für Karten, Routen, POI, Routendaten, Übertragungen zwischen Telefon und Uhr und optionale Diagnoseexporte.
 - Diese Dateien können je nach Inhalt personenbezogene oder sensible Informationen enthalten.
+
+### Aktivitäten mit Health Connect teilen
+
+Wenn du es in Health Connect erlaubst und eine aufgezeichnete Aktivität senden möchtest, schreibt die Begleit-App folgende Angaben dieser Aktivität in Health Connect auf deinem Telefon, sofern die Aufzeichnung sie enthält: Titel, Aktivitätstyp, Zeit und Pausen, GPS-Route mit Höhe, Distanz, Höhengewinn, aktive Kalorien und Gesamtkalorien, Herzfrequenz, Geschwindigkeit, Schritt- oder Trittfrequenz und Leistung. Du kannst auch nur einige davon erlauben. GlanceMap sendet eine Aktivität nur, wenn du es verlangst, und liest keine Daten aus Health Connect. Andere Apps können die Daten nur lesen, wenn du es in Health Connect erlaubst; es gelten deren eigene Datenschutzerklärungen. In Health Connect kannst du den Zugriff ändern oder diese Daten löschen.
 
 ### 3. Geräte-, App- und Verbindungsdaten
 

@@ -2,24 +2,33 @@ package com.glancemap.glancemapcompanionapp.health
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.ExerciseRoute
-import androidx.health.connect.client.records.ExerciseSessionRecord
-import androidx.health.connect.client.records.metadata.Device
-import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.units.Length
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
+import com.glancemap.glancemapcompanionapp.routes.recordedActivityGeometry
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal val healthConnectPermissions =
-    setOf(
-        HealthPermission.getWritePermission(ExerciseSessionRecord::class),
-        HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE,
-    )
+/** With [HEALTH_SAMPLES_PER_RECORD], a request stays well under Health Connect's limit of about 5 MB. */
+private const val RECORDS_PER_REQUEST = 8
 
-internal enum class HealthShareResult { SUCCESS, UNAVAILABLE, PERMISSION_REQUIRED, INVALID_ACTIVITY, FAILED }
+internal sealed interface HealthShareResult {
+    /** [notSent] is what the recording has but the user does not allow. */
+    data class Sent(
+        val notSent: List<HealthDataType>,
+    ) : HealthShareResult
+
+    enum class Failure(
+        @param:StringRes val messageRes: Int,
+    ) : HealthShareResult {
+        UNAVAILABLE(R.string.health_connect_unavailable),
+        PERMISSION_REQUIRED(R.string.health_connect_permission_required),
+        INVALID_ACTIVITY(R.string.health_connect_invalid_activity),
+        FAILED(R.string.health_connect_failed),
+    }
+}
 
 internal suspend fun shareActivityWithHealthConnect(
     context: Context,
@@ -27,59 +36,39 @@ internal suspend fun shareActivityWithHealthConnect(
     title: String,
 ): HealthShareResult =
     withContext(Dispatchers.IO) {
-        if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
-            return@withContext HealthShareResult.UNAVAILABLE
-        }
         try {
-            val client = HealthConnectClient.getOrCreate(context)
-            if (!client.permissionController.getGrantedPermissions().containsAll(healthConnectPermissions)) {
-                return@withContext HealthShareResult.PERMISSION_REQUIRED
+            if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE) {
+                HealthConnectClient.getOrCreate(context).share(context, uri, title)
+            } else {
+                HealthShareResult.Failure.UNAVAILABLE
             }
-            val input =
-                context.contentResolver.openInputStream(uri)
-                    ?: return@withContext HealthShareResult.INVALID_ACTIVITY
-            val bytes = input.use(CompanionGpxRouteParser::readBoundedGpx)
-            val activity = parseHealthConnectActivity(bytes) ?: return@withContext HealthShareResult.INVALID_ACTIVITY
-            val route =
-                ExerciseRoute(
-                    activity.points.map { point ->
-                        ExerciseRoute.Location(
-                            time = point.time,
-                            latitude = point.latitude,
-                            longitude = point.longitude,
-                            altitude = point.altitudeMeters?.let(Length::meters),
-                        )
-                    },
-                )
-            val type =
-                when (activity.profile?.uppercase()) {
-                    "BIKE" -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING
-                    "HIKE" -> ExerciseSessionRecord.EXERCISE_TYPE_HIKING
-                    else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
-                }
-            val session =
-                ExerciseSessionRecord(
-                    startTime = activity.points.first().time,
-                    endTime = healthSessionEnd(activity),
-                    startZoneOffset = null,
-                    endZoneOffset = null,
-                    exerciseType = type,
-                    title = title,
-                    exerciseRoute = route,
-                    metadata =
-                        Metadata.activelyRecorded(
-                            device = Device(type = Device.TYPE_UNKNOWN),
-                            clientRecordId = healthActivityId(activity),
-                            clientRecordVersion = System.currentTimeMillis(),
-                        ),
-                )
-            client.insertRecords(listOf(session))
-            HealthShareResult.SUCCESS
         } catch (_: SecurityException) {
-            HealthShareResult.PERMISSION_REQUIRED
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            HealthShareResult.Failure.PERMISSION_REQUIRED
+        } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            HealthShareResult.FAILED
+            HealthShareResult.Failure.FAILED
         }
     }
+
+private suspend fun HealthConnectClient.share(
+    context: Context,
+    uri: Uri,
+    title: String,
+): HealthShareResult {
+    val granted = permissionController.getGrantedPermissions()
+    val bytes = context.contentResolver.openInputStream(uri)?.use(CompanionGpxRouteParser::readBoundedGpx)
+    val activity = bytes?.let(::parseHealthConnectActivity)
+    return when {
+        HEALTH_WORKOUT_PERMISSION !in granted -> HealthShareResult.Failure.PERMISSION_REQUIRED
+        activity == null -> HealthShareResult.Failure.INVALID_ACTIVITY
+        else -> {
+            // The same totals as the activity's details show.
+            val route = CompanionGpxRouteParser.parse(bytes.inputStream())
+            val statistics = route.activityStatistics ?: recordedActivityGeometry(route.points)
+            val upload = healthConnectUpload(activity, statistics, title, granted)
+            upload.records.chunked(RECORDS_PER_REQUEST).forEach { insertRecords(it) }
+            HealthShareResult.Sent(upload.notSent)
+        }
+    }
+}

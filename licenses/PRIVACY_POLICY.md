@@ -1,6 +1,6 @@
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-12-11
+Last updated: 2026-12-17
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and its Android companion app, distributed under the GlanceMap name and package `com.glancemap.glancemapwearos`.
 
@@ -29,7 +29,7 @@ We do not require you to create an account to use the app. We do not sell your p
 
 ### Health Connect activity sharing
 
-If you grant the requested Health Connect permissions and choose to share a recorded activity, the companion writes its title, exercise type, time, and GPS route (including available altitude) to Health Connect on your phone. GlanceMap does not read other apps’ Health Connect data. Other apps can access the shared data only according to your Health Connect permissions; their own privacy policies apply. You can manage or revoke access in Health Connect settings and delete shared activity data there. Sharing is initiated by you for each activity.
+If you allow it in Health Connect and choose to send a recorded activity, the companion app writes these details of that activity to Health Connect on your phone, when the recording has them: title, activity type, time and pauses, GPS route with altitude, distance, elevation gain, active and total calories, heart rate, speed, cadence, and power. You can allow only some of them. GlanceMap sends an activity only when you ask, and does not read Health Connect data. Other apps can read what was written only if you allow them in Health Connect; their own privacy policies apply. You can change access or delete this data in Health Connect.
 
 ### 3. Device, app, and connection information
 

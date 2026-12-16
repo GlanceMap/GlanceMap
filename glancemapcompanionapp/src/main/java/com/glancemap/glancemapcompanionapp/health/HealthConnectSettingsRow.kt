@@ -27,29 +27,31 @@ internal fun HealthConnectSettingsRow() {
     val scope = rememberCoroutineScope()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val available = HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
-    var connected by remember { mutableStateOf(false) }
+    var granted by remember { mutableStateOf(emptySet<String>()) }
     val launcher =
-        rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-            connected = granted.containsAll(healthConnectPermissions)
+        rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { nowGranted ->
+            granted = nowGranted
         }
     LaunchedEffect(available, lifecycleState) {
-        connected = available &&
+        granted =
             try {
-                HealthConnectClient
-                    .getOrCreate(context)
-                    .permissionController
-                    .getGrantedPermissions()
-                    .containsAll(healthConnectPermissions)
+                if (available) {
+                    HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions()
+                } else {
+                    emptySet()
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                false
+                emptySet()
             }
     }
+    val connected = HEALTH_WORKOUT_PERMISSION in granted
     val summary =
         when {
             !available -> R.string.health_connect_unavailable
-            connected -> R.string.health_connect_connected
+            granted.containsAll(healthConnectPermissions) -> R.string.health_connect_connected
+            connected -> R.string.health_connect_partly_connected
             else -> R.string.health_connect_disconnected
         }
     MapToolsSettingsSection(
