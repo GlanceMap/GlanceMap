@@ -528,7 +528,7 @@ internal class PhoneHikeViewModel(
         weatherJob =
             viewModelScope.launch {
                 val positions = phoneHikeWeatherPositions(model, plan)
-                val samples = savedPhoneHikeWeatherSamples(positions, weatherRepository::savedNear)
+                val samples = savedPhoneHikeWeatherSamples(positions, weatherRepository.savedNearReader())
                 PhoneDebugCapture.log("PhoneHike", "event=weather_saved samples=${samples.size}/${positions.size}")
                 val current = token == weatherGeneration && state.value.data.selectedId == id
                 if (samples.isEmpty() || !current) return@launch

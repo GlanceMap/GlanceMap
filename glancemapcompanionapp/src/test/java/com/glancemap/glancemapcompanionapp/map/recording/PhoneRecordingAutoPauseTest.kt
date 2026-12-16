@@ -145,6 +145,31 @@ class PhoneRecordingAutoPauseTest {
     }
 
     @Test
+    fun turningAutoPauseOnDuringAManualPauseStartsWatchingForMovement() {
+        val current = recording()
+        lifecycle.pause(System.currentTimeMillis())
+        (0L..5_000L step INTERVAL).forEach { autoPause.movingWindow.observe(it, true, INTERVAL) }
+
+        autoPause.onModeChanged(current.copy(session = lifecycle.state))
+
+        assertFalse(lifecycle.state.acceptsFixes)
+        assertEquals(listOf("clear_cadence", "location_updates", "cadence"), events)
+        assertEquals(0L, autoPause.movingWindow.observe(10_000L, true, INTERVAL))
+    }
+
+    @Test
+    fun turningAutoPauseOffDuringAManualPauseReconfiguresGpsAndStaysPaused() {
+        val current = recording()
+        lifecycle.pause(System.currentTimeMillis())
+        settings = settings.copy(hikeAutoPauseMode = RecordingSettings.RECORDING_AUTO_PAUSE_OFF)
+
+        autoPause.onModeChanged(current.copy(session = lifecycle.state))
+
+        assertFalse(lifecycle.state.acceptsFixes)
+        assertEquals(listOf("clear_cadence", "location_updates"), events)
+    }
+
+    @Test
     fun turningAutoPauseOnStartsANewStopWindow() =
         runBlocking {
             val current = recording()

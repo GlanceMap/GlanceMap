@@ -9,6 +9,13 @@ ending. This note explains how to read a capture whose process ended while it ra
 - While the map is composed and a capture runs, `PhoneMapDiagnosticsEffects` checkpoints every five seconds,
   in the background too. That rewrites the capture file even when no new line is logged, so the file's last
   write time is within a few seconds of when the process ended.
+- `[PhoneMapOrientation] event=map_orientation` lines (`PhoneMapOrientationDiagnostics`) are written per mounted
+  renderer when the orientation state changes (`reason=state`: camera control, follow, orientation, manual
+  bearing, compass pipeline, accuracy, renderable, calibration, interference, north reference, display rotation,
+  marker observation, or a map or marker error crossing 10°), when the smoothed heading (`reason=heading`) or the
+  map bearing (`reason=map`) moved 15° or more since the last line, at most two a second, and otherwise as a
+  `reason=summary` every 10 seconds. Every line carries all angles, errors and sample ages. Before, any 1°
+  change logged a line every 0.5 s and these lines filled about 40% of a capture.
 - On the next launch within an hour, the capture resumes and logs
   `[PhoneDebugCapture] event=resumed_after_process_end gap_ms=…`. `gap_ms` is measured from the file's last
   write, not from the last line, so the process ended about `gap_ms` before the resume line. The export then
@@ -49,6 +56,11 @@ bounding box, BRouter or DEM tile names, or exception messages (they can contain
 - `captureErrorClass(error)`: only the exception's class. `PhoneTransferDiagnostics.error` and
   `PhoneDownloadDiagnostics.error` add it as `exception=…`.
 
+Release builds rename classes, so the shrinker keeps the names of exception classes
+(`-keepnames class * extends java.lang.Throwable`) for these lines to stay readable. Lines that report a
+result type log a plain label instead of a class name, such as `[WatchGpxExport] export imported
+result=added|already_in_library`.
+
 BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
 kept because it describes the server, not the user.
 
@@ -86,3 +98,50 @@ its save time (`importedAtMillis`) or Library entry changes, a folder file when 
 does (a provider that reports no time means the file is read on every load). Unreadable sources are retried on
 the next load; a readable file without a track stays skipped until it changes. `reused_sources=N` on the
 completed line counts the sources taken over unread.
+
+## Smoothness and action timing
+
+Smoothness telemetry lets a tester run a capture, use the app as usual (pan online and offline maps, open
+panels, show and hide POIs, rename and delete), and send the capture so the slow places show on that phone.
+`diagnostics/PhonePerformanceTelemetry.kt` owns it, and only collects while a capture runs and battery-only
+mode is off:
+
+- `[PhoneFrames] event=device`: total RAM, low-RAM flag, app heap class, cores, screen size in dp, density and
+  refresh rate, logged once per capture so captures from different phones can be compared.
+- `[PhoneFrames] event=frames screen=… map=still|moving_online|moving_offline frames=… slow=… frozen=…
+  worst_ms=… p90_ms=… budget_ms=…`: one line per screen and map state every 5 s (the map's capture checkpoint
+  also writes them), from the activity window's
+  frame metrics (API 24+, on a background thread). A frame is slow past 1.5 refresh budgets, frozen at 700 ms
+  or more (Android vitals). `screen` names the open panel (`map`, `library_split`,
+  `maps_expanded:settings_map_online`); the map counts as moving for 0.5 s after a camera move. Dialogs draw
+  in their own windows and are not counted. With the map still and nothing changing, the window should draw
+  almost no frames: the offline map is not redrawn for a compass turn under 0.5° (see `docs/compass/`).
+- `[PhoneFrames] event=screen_open screen=… first_frame_ms=…` and `event=toggle name=poi_show|poi_hide|
+  gpx_show|gpx_hide first_frame_ms=…`: time from the change to the next frame drawn. A POI show also has the
+  existing `poi_query … duration_ms` line for when the markers arrive.
+- `[PhoneOnlineMap] event=requests count=… failed=… cancelled=… avg_ms=… max_ms=… kb=…`: MapLibre's network
+  requests in the same 5 s window, timed by an OkHttp interceptor. Tiles MapLibre cancels because the map moved on
+  are counted as `cancelled`, not failed, and left out of the timings. MapLibre answers from its cache before OkHttp, so cache
+  hits are not counted, and URLs are never logged (tile URLs can carry provider keys).
+- `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
+  GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
+  from start to saved and refreshed. Names are fixed tokens, never the item's name.
+- `[PhoneMapPoi] event=source_delete lock_wait_ms=… delete_ms=…`, `event=source_delete_done delete_ms=…
+  visibility_ms=… refresh_ms=…` and `event=sources_read files=… duration_ms=… validate_ms=… count_ms=…
+  categories_ms=… filed_ms=… slowest_file_ms=…`: where a POI file delete spends its time, from waiting for the
+  POI file-name lock to taking the file out of the list (`refresh_ms`); `sources_read` times a full re-read of
+  every POI file, which a rename still does and a delete no longer does. Counts and durations only, never a file name.
+
+## Battery-only capture
+
+The capture dialog's Battery only switch, above Compass trace, matches the watch's battery benchmark. It is
+chosen before a capture starts and kept across restarts. While such a capture runs,
+`diagnostics/PhoneBatteryTelemetry.kt` logs `[PhoneBattery] event=battery_sample` every minute, and when
+recording starts, pauses, saves or stops: level, charging, temperature, voltage, current, charge counter,
+process CPU since the previous sample, screen, battery saver, thermal status, and the recording state, GPS
+profile and GPS interval, so recording settings can be compared. Frame timing, online request timing, action
+timing and the compass trace stay off; the other capture lines, which are written only on events, are kept.
+A `Battery` report section keeps the drain from the first to the latest sample (duration, level, %/h, mAh
+used and average mA from the charge counter) and is marked invalid if any sample was taken while charging.
+Samples need the CPU awake, so they space out while the phone sleeps; the summary stays correct because it
+uses the first and latest sample.

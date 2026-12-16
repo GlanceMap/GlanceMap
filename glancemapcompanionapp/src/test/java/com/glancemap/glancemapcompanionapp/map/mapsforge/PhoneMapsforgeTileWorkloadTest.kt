@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,25 +21,60 @@ class PhoneMapsforgeTileWorkloadTest {
 
     @Test
     fun anEmptyQueueIsLeftAlone() {
-        assertFalse(refreshPhoneMapTileJobPriorities(queue))
+        assertNull(dropPhoneMapTileJobsOutsideZoom(queue, 12.toByte()))
         assertEquals(0, queue.size())
     }
 
     @Test
-    fun withoutARefreshAZoomBackKeepsServingTilesOfThePreviousLevel() {
+    fun withoutATrimAZoomBackKeepsServingTilesOfThePreviousLevel() {
         val (staleZoomJob, _) = queueTilesAtZoom14ThenReturnToZoom12()
 
         assertSame(staleZoomJob, queue.get())
     }
 
     @Test
-    fun aRefreshAfterTheZoomChangeServesTheTileOnScreenFirst() {
+    fun aTrimAfterTheZoomChangeDropsTilesOfTheLevelLeftBehind() {
         val (_, onScreenJob) = queueTilesAtZoom14ThenReturnToZoom12()
 
-        assertTrue(refreshPhoneMapTileJobPriorities(queue))
+        val trim = dropPhoneMapTileJobsOutsideZoom(queue, 12.toByte())
 
-        assertEquals(2, queue.size())
+        assertEquals(PhoneMapTileQueueTrim(droppedJobs = 1, keptJobs = 1), trim)
+        assertEquals(1, queue.size())
         assertSame(onScreenJob, queue.get())
+    }
+
+    @Test
+    fun tilesOfTheCurrentLevelOffScreenStayQueuedAndEveryOtherLevelGoes() {
+        position.setMapPosition(MapPosition(CENTER, 8.toByte()), false)
+        val farOut = (5..7).map { zoom -> job(zoom) }
+        val current = listOf(job(8), job(8, offset = 3))
+        (farOut + current).forEach(queue::add)
+
+        val trim = dropPhoneMapTileJobsOutsideZoom(queue, 8.toByte())
+
+        assertEquals(PhoneMapTileQueueTrim(droppedJobs = 3, keptJobs = 2), trim)
+        val served = listOf(queue.get(), queue.get())
+        assertEquals(current.toSet(), served.toSet())
+        assertEquals(0, queue.size())
+    }
+
+    @Test
+    fun aTileBeingRenderedIsNotTouchedAndCanStillComplete() {
+        position.setMapPosition(MapPosition(CENTER, 5.toByte()), false)
+        val rendering = job(5)
+        val waiting = job(5, offset = 1)
+        listOf(rendering, waiting).forEach(queue::add)
+        assertSame(rendering, queue.get())
+        position.setMapPosition(MapPosition(CENTER, 12.toByte()), false)
+
+        val trim = dropPhoneMapTileJobsOutsideZoom(queue, 12.toByte())
+
+        assertEquals(PhoneMapTileQueueTrim(droppedJobs = 1, keptJobs = 0), trim)
+        assertEquals(0, queue.size())
+        // The worker still owns its job and releases it as usual.
+        queue.remove(rendering)
+        queue.add(job(12))
+        assertEquals(1, queue.size())
     }
 
     @Test
@@ -61,13 +96,16 @@ class PhoneMapsforgeTileWorkloadTest {
         return staleZoom to onScreen
     }
 
-    private fun job(zoom: Int): Job {
+    private fun job(
+        zoom: Int,
+        offset: Int? = null,
+    ): Job {
         val size = displayModel.tileSize
         val x = MercatorProjection.longitudeToTileX(CENTER.longitude, zoom.toByte())
         val y = MercatorProjection.latitudeToTileY(CENTER.latitude, zoom.toByte())
         // Distinct keys at zoom 14 so both zoom-14 jobs stay queued.
-        val offset = if (zoom == 14) jobsAt14++ else 0
-        return Job(Tile(x + offset, y, zoom.toByte(), size), false)
+        val column = offset ?: if (zoom == 14) jobsAt14++ else 0
+        return Job(Tile(x + column, y, zoom.toByte(), size), false)
     }
 
     private var jobsAt14 = 0

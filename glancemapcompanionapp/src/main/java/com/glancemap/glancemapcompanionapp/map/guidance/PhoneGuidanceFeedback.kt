@@ -24,8 +24,8 @@ internal data class PhoneGuidanceFeedbackHost(
 
 /**
  * Decides when phone guidance gives off-route, back-on-route and arrival feedback, repeats the off-route alert while
- * the fix stays fresh, and logs each delivery. The voice and vibration themselves come from
- * [PhoneGuidanceFeedbackOutput].
+ * the fix stays fresh, holds it while the next fix is late, and logs each delivery. The voice and vibration
+ * themselves come from [PhoneGuidanceFeedbackOutput].
  */
 internal class PhoneGuidanceFeedback(
     private val host: PhoneGuidanceFeedbackHost,
@@ -79,6 +79,7 @@ internal class PhoneGuidanceFeedback(
         guidanceOffRouteFeedbackJob =
             serviceScope.launch {
                 while (true) {
+                    var freshness = PhoneGuidanceLocationFreshness.LOST
                     locationLock.withLock {
                         val current = PhoneGuidanceSessionStore.state.value
                         if (current.session == null || current.paused) return@launch
@@ -87,12 +88,14 @@ internal class PhoneGuidanceFeedback(
                         ) {
                             return@launch
                         }
-                        if (!isPhoneGuidanceFixFresh(
+                        freshness =
+                            phoneGuidanceLocationFreshness(
                                 guidanceLastFixElapsedRealtimeMillis,
                                 SystemClock.elapsedRealtime(),
                                 locationDeliveryIntervalMillis,
                             )
-                        ) {
+                        if (freshness == PhoneGuidanceLocationFreshness.LATE) return@withLock
+                        if (freshness == PhoneGuidanceLocationFreshness.LOST) {
                             publishGuidanceLocationUnavailable(PhoneGuidanceMessage.GPS_UNAVAILABLE)
                             return@launch
                         }
@@ -104,10 +107,14 @@ internal class PhoneGuidanceFeedback(
                         }
                         logGuidanceFeedbackDelivery("off_route_repeat", settings)
                     }
-                    delay(guidanceFeedbackPreferences.load().offRouteRepeatSeconds * 1_000L)
+                    // A due alert waits for the next fresh fix instead of repeating from an old position.
+                    val waitsForFix = freshness == PhoneGuidanceLocationFreshness.LATE
+                    delay(if (waitsForFix) LATE_FIX_CHECK_MILLIS else offRouteRepeatMillis())
                 }
             }
     }
+
+    private fun offRouteRepeatMillis(): Long = guidanceFeedbackPreferences.load().offRouteRepeatSeconds * 1_000L
 
     private fun logGuidanceFeedbackTransition(
         transition: String,
@@ -154,4 +161,8 @@ internal class PhoneGuidanceFeedback(
     }
 
     private fun logEvent(message: String) = host.log(message)
+
+    private companion object {
+        const val LATE_FIX_CHECK_MILLIS = 1_000L
+    }
 }

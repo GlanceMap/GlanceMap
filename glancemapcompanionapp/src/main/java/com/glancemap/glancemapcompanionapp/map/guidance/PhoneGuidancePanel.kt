@@ -341,16 +341,13 @@ internal fun PhoneGuidanceQuickControl(
                     R.string.phone_guidance_waiting_location,
                 )
             guidance.mode == TrailGuidanceMode.FINISHED -> stringResource(R.string.phone_guidance_arrived)
-            else -> {
-                val hintedMessage = instruction?.message?.takeIf { it != command?.message }
-                hintedMessage ?: stringResource(command.resource())
-            }
+            // The turn alone: path names would make the popup taller without helping at a glance.
+            else -> stringResource(command.resource())
         }
     val instructionDistance =
         guidance?.let {
             if (it.mode == TrailGuidanceMode.TO_START) it.distanceToStartMeters else it.distanceToInstructionMeters
         }
-    val arrow = guidance?.let(::guidanceArrow) ?: "↑"
 
     val distanceLabel =
         instructionDistance
@@ -361,6 +358,7 @@ internal fun PhoneGuidanceQuickControl(
     val detail =
         when {
             paused -> stringResource(R.string.phone_guidance_paused_short)
+            guidance?.offRoute == true -> stringResource(R.string.phone_guidance_off_route)
             distanceLabel != null -> instructionLabel
             else -> null
         }
@@ -389,7 +387,7 @@ internal fun PhoneGuidanceQuickControl(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(arrow, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Icon(guidanceTurnIcon(guidance), contentDescription = null, modifier = Modifier.size(28.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         headline,
@@ -401,6 +399,7 @@ internal fun PhoneGuidanceQuickControl(
                     detail?.let {
                         Text(
                             it,
+                            color = phoneGuidanceDetailColor(offRoute = guidance?.offRoute == true && !paused),
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = if (expanded) 3 else 1,
                             overflow = TextOverflow.Ellipsis,
@@ -506,7 +505,7 @@ private fun guidanceArrow(guidance: TrailGuidanceState): String =
             }
     }
 
-private fun TrailGuidanceCommand?.resource(): Int =
+internal fun TrailGuidanceCommand?.resource(): Int =
     when (this) {
         TrailGuidanceCommand.SLIGHT_LEFT -> R.string.phone_guidance_slight_left
         TrailGuidanceCommand.LEFT -> R.string.phone_guidance_left

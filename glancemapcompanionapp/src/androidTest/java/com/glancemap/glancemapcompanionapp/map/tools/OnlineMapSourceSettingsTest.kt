@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import org.junit.After
@@ -162,13 +163,25 @@ class OnlineMapSourceSettingsTest {
     }
 
     @Test
-    fun tapToToggleToolbarIsOptInAndPersistsAcrossPreferenceReloads() {
-        val preferences = PhoneMapSettingsPreferences(context)
-        assertTrue(!preferences.load().tapToToggleToolbarEnabled)
-        preferences.save(preferences.load().copy(tapToToggleToolbarEnabled = true))
-        assertTrue(PhoneMapSettingsPreferences(context).load().tapToToggleToolbarEnabled)
-        preferences.save(preferences.load().copy(tapToToggleToolbarEnabled = false))
-        assertTrue(!PhoneMapSettingsPreferences(context).load().tapToToggleToolbarEnabled)
+    fun fullscreenKeepsTheCentreButtonByDefaultAndDropsRemovedFullscreenKeys() {
+        val stored = context.getSharedPreferences("phone_map_settings", Context.MODE_PRIVATE)
+        stored
+            .edit()
+            .remove("fullscreen_visible_controls_v3")
+            .putStringSet("fullscreen_visible_controls_v2", setOf(PhoneFullscreenControl.ZOOM.name))
+            .putBoolean("tap_to_toggle_toolbar_enabled", true)
+            .putBoolean("fullscreen_button_enabled", true)
+            .commit()
+
+        val loaded = PhoneMapSettingsPreferences(context).load()
+
+        assertEquals(setOf(PhoneFullscreenControl.ZOOM, PhoneFullscreenControl.MODE), loaded.fullscreenVisibleControls)
+        assertTrue(!stored.contains("tap_to_toggle_toolbar_enabled"))
+        assertTrue(!stored.contains("fullscreen_button_enabled"))
+        assertTrue(!stored.contains("fullscreen_visible_controls_v2"))
+
+        PhoneMapSettingsPreferences(context).save(loaded.copy(fullscreenVisibleControls = emptySet()))
+        assertTrue(PhoneMapSettingsPreferences(context).load().fullscreenVisibleControls.isEmpty())
     }
 
     @Test

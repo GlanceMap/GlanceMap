@@ -124,6 +124,68 @@ class TripStageSplitTest {
         }
 
     @Test
+    fun `a day switched to day off and back to hiking joins the rebalance, whichever day it was`() =
+        runBlocking {
+            for (position in 0..2) {
+                val repository = TripPlanRepository(temporaryFolder.newFolder(), "Legacy")
+                val created = repository.saveTrip(null, trip.copy(defaultBreakMinutes = 60))
+                val id = requireNotNull(created.selectedTripId)
+                val ids = created.days.map { it.id }
+                val planned = repository.planStages(id, "route", ids, listOf(2_000.0, 4_000.0), 6_000.0)
+                val inserted = repository.insertRestDayBefore(ids[position])
+                val switched = inserted.days.single { day -> planned.days.none { it.id == day.id } }
+                val hiking = repository.editDay(switched.id) { it.toUpdate().copy(isRestDay = false) }
+                assertEquals(null, hiking.days.single { it.id == switched.id }.routeId)
+
+                val days =
+                    repository
+                        .rebalanceRemaining(id, mapOf("route" to profile), TripStageSplit.DISTANCE)
+                        .days
+                        .sortedBy { it.dayNumber }
+
+                assertEquals(listOf(1_500.0, 3_000.0, 4_500.0, 6_000.0), days.map { it.endDistanceMeters })
+                assertEquals(listOf(0.0, 1_500.0, 3_000.0, 4_500.0), days.map { it.startDistanceMeters })
+                assertEquals(List(4) { "route" }, days.map { it.routeId })
+                assertEquals(1, days.map { it.stageGroupId }.distinct().size)
+                assertEquals(60, days.single { it.id == switched.id }.breakMinutes)
+            }
+        }
+
+    @Test
+    fun `the only day with a GPX shares it with an empty hiking day`() =
+        runBlocking {
+            val repository = TripPlanRepository(temporaryFolder.root, "Legacy")
+            val created = repository.saveTrip(null, trip.copy(endDate = "2026-11-02"))
+            val id = requireNotNull(created.selectedTripId)
+            repository.assignRoute(created.days[1].id, "route")
+            assertEquals(listOf("route"), repository.load().days.rebalanceRouteIds())
+
+            val days =
+                repository.rebalanceRemaining(id, mapOf("route" to profile), TripStageSplit.DISTANCE).days
+
+            assertEquals(listOf(3_000.0, 6_000.0), days.map { it.endDistanceMeters })
+            assertEquals(1, days.mapNotNull { it.stageGroupId }.distinct().size)
+        }
+
+    @Test
+    fun `an empty hiking day between fixed stops is reported and left alone`() {
+        val done =
+            listOf(
+                TripPlanDay("a", 1, "route", tripId = "t", endDistanceMeters = 3_000.0, stageGroupId = "g")
+                    .copy(completed = true),
+                TripPlanDay("empty", 2, tripId = "t"),
+                TripPlanDay("b", 3, "route", tripId = "t", endDistanceMeters = 6_000.0, stageGroupId = "g")
+                    .copy(startDistanceMeters = 3_000.0, completed = true),
+            )
+
+        val plan = done.rebalanceRuns()
+
+        assertEquals(emptyList<List<TripPlanDay>>(), plan.runs)
+        assertEquals(listOf("empty"), plan.leftOut.map { it.id })
+        assertEquals(done, done.rebalancedRemainingStages("t") { profile })
+    }
+
+    @Test
     fun `elevation rebalance keeps a valid stop if snapping would empty the first stage`() {
         val shortClimb =
             TrailRouteProfile(

@@ -141,4 +141,4 @@ private fun TripPlanDay.isLinkedAfter(previous: TripPlanDay): Boolean =
 
 private const val ARRIVAL_SNAP_METERS = 50.0
 private const val MIN_DAY_METERS = 500.0
-private const val GAP_WARNING_METERS = 300.0
+internal const val GAP_WARNING_METERS = 300.0

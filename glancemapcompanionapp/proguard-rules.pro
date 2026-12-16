@@ -6,6 +6,9 @@
 -keep class com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService { *; }
 -keep class com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService$LocalBinder { *; }
 
+# Diagnostics captures log an error's class name; keep those names readable in release builds.
+-keepnames class * extends java.lang.Throwable
+
 # ==========================================================
 # 🚀 KTOR (CIO) SAFETY (Release Builds)
 # ==========================================================

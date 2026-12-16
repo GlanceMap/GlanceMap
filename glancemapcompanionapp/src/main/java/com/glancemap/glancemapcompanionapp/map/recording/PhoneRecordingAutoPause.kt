@@ -183,18 +183,25 @@ internal class PhoneRecordingAutoPause(
     }
 
     /**
-     * Applies an auto-pause setting changed during the recording: stop evidence starts over, and turning it off
-     * while auto-paused resumes at once, since GPS no longer watches for movement then.
+     * Applies an auto-pause setting changed during the recording: stop and movement evidence start over. Turning it
+     * off while auto-paused resumes at once, since GPS no longer watches for movement then. A manual pause stays
+     * paused: GPS starts watching for movement when auto-pause turns on and stops, unless guidance needs it, when it
+     * turns off.
      */
     fun onModeChanged(current: PhoneRecordingUiState) {
         stationaryWindow.reset()
         stationaryAnchor = null
         stopEvidence.reset()
         clearStillnessEvidence()
-        if (settings.autoPauseMode(profile) == RecordingSettings.RECORDING_AUTO_PAUSE_OFF &&
-            current.session.autoPaused
-        ) {
-            autoResumeRecording(current, movingDurationMillis = 0L)
+        movingWindow.reset()
+        autoResumeRecovery.clear()
+        val enabled = settings.autoPauseMode(profile) != RecordingSettings.RECORDING_AUTO_PAUSE_OFF
+        if (current.session.autoPaused) {
+            if (!enabled) autoResumeRecording(current, movingDurationMillis = 0L)
+        } else if (current.session.phase == RecordingSessionPhase.PAUSED) {
+            clearAutoPauseCadence()
+            startLocationUpdates()
+            if (enabled) scheduleAutoPauseCadenceChange()
         }
     }
 

@@ -1,19 +1,25 @@
 package com.glancemap.glancemapcompanionapp.map.measure
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +32,7 @@ class PhoneMapMeasureHintTest {
     private val enabled = mutableStateOf(false)
     private val hasMeasurement = mutableStateOf(false)
     private val hintSeen = mutableStateOf(false)
+    private var mapTaps = 0
 
     @Test
     fun hintShowsWhenMeasureTurnsOnAndHidesOnceAPointIsPlaced() {
@@ -34,7 +41,7 @@ class PhoneMapMeasureHintTest {
 
         composeRule.runOnIdle { enabled.value = true }
         prompt().assertExists()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_measure_hint)).assertExists()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_measure_hint_hold), substring = true).assertExists()
 
         composeRule.runOnIdle { hasMeasurement.value = true }
         prompt().assertDoesNotExist()
@@ -64,29 +71,12 @@ class PhoneMapMeasureHintTest {
     }
 
     @Test
-    fun cancelTurnsMeasureOffAndMarksTheHintSeen() {
+    fun theMapAroundTheHintStaysUsable() {
         enabled.value = true
         setContent()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.common_action_cancel)).performClick()
-        composeRule.runOnIdle {
-            assertFalse(enabled.value)
-            assertTrue(hintSeen.value)
-        }
-        prompt().assertDoesNotExist()
-    }
-
-    @Test
-    fun closeTurnsMeasureOffAndMarksTheHintSeen() {
-        enabled.value = true
-        setContent()
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.common_action_close))
-            .performClick()
-        composeRule.runOnIdle {
-            assertFalse(enabled.value)
-            assertTrue(hintSeen.value)
-        }
-        prompt().assertDoesNotExist()
+        composeRule.onNodeWithTag("map").performTouchInput { click(Offset(centerX, height * 0.9f)) }
+        composeRule.runOnIdle { assertEquals(1, mapTaps) }
+        prompt().assertExists()
     }
 
     private fun prompt() = composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_measure_hint_title))
@@ -95,12 +85,12 @@ class PhoneMapMeasureHintTest {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 640.dp)) {
+                    Box(Modifier.fillMaxSize().testTag("map").clickable { mapTaps++ })
                     PhoneMapMeasureHint(
                         enabled = enabled.value,
                         hasMeasurement = hasMeasurement.value,
                         hintSeen = hintSeen.value,
                         onHintSeen = { hintSeen.value = true },
-                        onTurnOff = { enabled.value = false },
                     )
                 }
             }

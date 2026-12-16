@@ -35,6 +35,18 @@ class PhoneMapVisibleAreaTest {
     }
 
     @Test
+    fun visibleCentreMovesIntoTheHalfAHalfScreenPanelLeaves() {
+        assertEquals(1_000f, phoneMapVisibleCenterXPx(2_000, PhoneMapSideInsets.NONE))
+        // Panel on the right half (left-to-right layout): the centre of the left half.
+        assertEquals(500f, phoneMapVisibleCenterXPx(2_000, PhoneMapSideInsets(rightPx = 1_000)))
+        // Panel on the left half (right-to-left layout): the centre of the right half.
+        assertEquals(1_500f, phoneMapVisibleCenterXPx(2_000, PhoneMapSideInsets(leftPx = 1_000)))
+        assertEquals(1_000f, phoneMapVisibleCenterXPx(2_000, PhoneMapSideInsets(leftPx = -40, rightPx = -40)))
+        // A panel wider than the renderer still leaves a centre on screen.
+        assertEquals(0.5f, phoneMapVisibleCenterXPx(2_000, PhoneMapSideInsets(rightPx = 5_000)))
+    }
+
+    @Test
     fun rendererCentreFractionKeepsTheVisiblePosition() {
         val renderer = 2_000
         val inset = 600

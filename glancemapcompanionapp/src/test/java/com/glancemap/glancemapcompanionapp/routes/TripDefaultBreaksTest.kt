@@ -60,4 +60,13 @@ class TripDefaultBreaksTest {
             assertEquals(45, added.days.maxBy { it.dayNumber }.breakMinutes)
             assertEquals(null, rest.days.maxBy { it.dayNumber }.breakMinutes)
         }
+
+    @Test
+    fun onlyANewTripStartsWithAnHourOfBreaks() {
+        val unsaved: Trip? = null
+        assertEquals(60, unsaved.editorBreakMinutes())
+        assertEquals(0, Trip("old", "Old").editorBreakMinutes())
+        assertEquals(30, Trip("own", "Own", defaultBreakMinutes = 30).editorBreakMinutes())
+        assertEquals("09:00", TRIP_DEFAULT_START_TIME)
+    }
 }

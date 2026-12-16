@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.glancemapcompanionapp.routes.TripPlanUiState
@@ -7,6 +8,8 @@ import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /** Send to Watch, Plan as a trip and the trip-day actions, set by the screen that knows the Library. */
 internal class PhoneHikeRouteActions(
@@ -53,13 +56,25 @@ internal data class PhoneHikeTodayInputs(
     val watchEnabled: Boolean,
 )
 
-/** When the oldest loaded forecast was fetched, as a clock time with the weekday when it is not today. */
+/**
+ * When the oldest forecast was fetched, short enough to sit under the weather icon: the time today, the weekday within
+ * a week, else the day and month.
+ */
 internal fun phoneHikeWeatherUpdatedLabel(
     samples: List<PhoneHikeWeatherSample>,
     zone: ZoneId,
+    today: LocalDate = LocalDate.now(zone),
 ): String? =
     samples.minOfOrNull { it.forecast.fetchedAtEpochMillis }?.let {
-        hikeClockLabel(Instant.ofEpochMilli(it), zone, LocalDate.now(zone))
+        val fetched = Instant.ofEpochMilli(it).atZone(zone)
+        val days = ChronoUnit.DAYS.between(fetched.toLocalDate(), today)
+        val pattern =
+            when {
+                days == 0L -> PhoneClockFormat.timePattern
+                days in 1L..6L -> "EEE"
+                else -> "d MMM"
+            }
+        fetched.format(DateTimeFormatter.ofPattern(pattern))
     }
 
 internal fun phoneHikeTripRoute(

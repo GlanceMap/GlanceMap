@@ -20,11 +20,17 @@ class MapToolSettingsHelpTest {
     )
 
     @Test
-    fun everySettingsPageHasHelpExceptTheLegend() {
-        MapToolFeatureSettingsSection.entries
-            .filterNot { it == MapToolFeatureSettingsSection.ROOT || it == MapToolFeatureSettingsSection.MAP_LEGEND }
+    fun everySettingsPageHasHelpExceptTheLegendAndTheSearch() {
+        val withoutHelp =
+            setOf(
+                MapToolFeatureSettingsSection.ROOT,
+                MapToolFeatureSettingsSection.MAP_LEGEND,
+                MapToolFeatureSettingsSection.GENERAL_SEARCH,
+            )
+        (MapToolFeatureSettingsSection.entries - withoutHelp)
             .forEach { section -> assertNotNull(section.name, settings(section).settingsHelpResource()) }
         assertNull(settings(MapToolFeatureSettingsSection.MAP_LEGEND, MapTool.LAYER).settingsHelpResource())
+        assertNull(settings(MapToolFeatureSettingsSection.GENERAL_SEARCH).settingsHelpResource())
     }
 
     @Test
@@ -67,7 +73,7 @@ class MapToolSettingsHelpTest {
     @Test
     fun everyLanguageListsTheSameSettings() {
         val english = helpLists("values")
-        assertEquals(9, english.size)
+        assertEquals(27, english.size)
         listOf("values", "values-de", "values-es", "values-fr", "values-it", "values-pl").forEach { folder ->
             val lists = helpLists(folder)
             assertEquals(folder, english.mapValues { it.value.size }, lists.mapValues { it.value.size })

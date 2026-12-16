@@ -107,6 +107,7 @@ internal data class MapToolsGpxState(
     val folderError: PhoneGpxFolderError?,
     val customization: PhoneGpxCustomizationState = PhoneGpxCustomizationState(),
     val sourcesReady: Boolean = true,
+    val hiddenFolderFileCount: Int = 0,
 )
 
 internal data class MapToolsPoiState(
@@ -216,8 +217,10 @@ internal data class MapToolsPanelActions(
     val onAddPoi: () -> Unit = {},
     val onOpenTool: (MapTool) -> Unit = {},
     val onOpenLegendGuide: () -> Unit = {},
+    val onSettingsSearchResult: (MapToolSettingsPage) -> Unit = {},
     val onGpxCustomizationChanged: (PhoneGpxCustomizationState) -> Unit = {},
     val onGpxAppearanceAppliedToAll: (PhoneMapGpxSettings) -> Unit = {},
+    val onShowHiddenGpxFiles: () -> Unit = {},
     val onDeleteGpxItemNow: suspend (PhoneMapGpxItem) -> Unit = {},
     val onDeletePoiSourceNow: suspend (PhoneMapPoiSource) -> Unit = {},
     val onShowPoi: (PhoneMapPoi) -> Unit = {},

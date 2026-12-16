@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -50,7 +52,8 @@ import kotlin.math.roundToInt
  * The day's forecast on one line of fixed height, so loading, refreshing or editing the day never moves the sheet:
  * condition, temperature range, then rain and gusts or the one warning, then when it was fetched and refresh.
  * A refresh keeps the values with a spinner; while the day reloads after an edit, the last values stay, greyed.
- * Tapping the line opens the day in the Activity ([onOpen]) or, with nothing to show yet, loads it.
+ * Tapping the line opens or closes the hourly row under it ([onToggleHours], with a chevron) or, with nothing to
+ * show yet, loads it.
  */
 @Composable
 internal fun TripDayWeatherLine(
@@ -58,7 +61,9 @@ internal fun TripDayWeatherLine(
     weather: TripDayWeatherUiState?,
     /** Loads the forecast, true asking the network; null when the day has no date or is beyond the forecast. */
     onLoad: ((Boolean) -> Unit)?,
-    onOpen: (() -> Unit)?,
+    /** Whether the hourly row is open; null when the day has no hourly row. */
+    hoursExpanded: Boolean?,
+    onToggleHours: () -> Unit,
 ) {
     val summary = remember(weather) { tripDayWeatherSummary(weather) }
     var last by remember(day.id) { mutableStateOf<TripDayWeatherSummary?>(null) }
@@ -67,7 +72,11 @@ internal fun TripDayWeatherLine(
     val shown = summary ?: last?.takeIf { weather == null || loading }
     // Greyed while the day reloads after an edit; muted too when there is nothing to show.
     val faded = summary == null
-    val onLine = if (shown != null) onOpen else onLoad?.let { load -> { load(false) } }
+    val onLine =
+        when {
+            shown != null -> onToggleHours.takeIf { hoursExpanded != null }
+            else -> onLoad?.let { load -> { load(false) } }
+        }
     Row(
         Modifier
             .fillMaxWidth()
@@ -90,6 +99,7 @@ internal fun TripDayWeatherLine(
             modifier = Modifier.weight(1f),
         )
         shown?.let { FetchedLabel(it) }
+        hoursExpanded?.let { HoursChevron(it) }
         onLoad?.let { load -> RefreshSlot(loading) { load(true) } } ?: Spacer(Modifier.width(10.dp))
     }
 }
@@ -121,6 +131,19 @@ private fun FetchedLabel(summary: TripDayWeatherSummary) {
         color = if (summary.stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         modifier = Modifier.padding(start = 8.dp),
+    )
+}
+
+/** Down while the hourly row is closed, up while it is open. */
+@Composable
+private fun HoursChevron(expanded: Boolean) {
+    Icon(
+        if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+        stringResource(
+            if (expanded) R.string.day_sheet_weather_hours_hide else R.string.day_sheet_weather_hours_show,
+        ),
+        Modifier.padding(start = 4.dp).size(18.dp).testTag("day-sheet-weather-hours-toggle"),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Änderungsprotokoll</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Aufgezeichnete Aktivitäten werden mit der Bibliothek des Handys synchronisiert.</item>
+        <item>Live-Ansicht der Aufzeichnung auf dem Handy, mit allen Messwerten.</item>
+        <item>Aufzeichnungs- und Navigationsregeln werden mit der Handy-App geteilt.</item>
+        <item>Übersetzungskorrekturen und Stabilitätsverbesserungen.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Französisch, Deutsch, Spanisch, Italienisch und Polnisch mit Sprachauswahl hinzugefügt.</item>
         <item>Vollbild-Kartensteuerung und eine Verknüpfung zur automatischen Neuzentrierung hinzugefügt.</item>

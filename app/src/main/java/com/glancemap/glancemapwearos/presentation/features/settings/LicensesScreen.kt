@@ -138,6 +138,7 @@ private fun LegalDocumentChip(
 private fun ChangelogDialog(onDismiss: () -> Unit) {
     val releases =
         listOf(
+            "2.0.0" to stringArrayResource(R.array.changelog_2_0_0_notes),
             "1.3.0" to stringArrayResource(R.array.changelog_1_3_0_notes),
             "1.2.3" to stringArrayResource(R.array.changelog_1_2_3_notes),
             "1.2.2" to stringArrayResource(R.array.changelog_1_2_2_notes),

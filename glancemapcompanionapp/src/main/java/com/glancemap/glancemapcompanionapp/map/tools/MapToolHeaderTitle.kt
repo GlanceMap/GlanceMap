@@ -97,7 +97,7 @@ internal fun MapToolHeaderHelp(state: MapToolPanelState) {
     MapToolSettingsHelpButton(state.headerTitleResource(tool), help)
 }
 
-/** A tool's own settings gear, or the General settings shortcut on its settings pages. */
+/** General settings' search, a tool's own settings gear, or the General settings shortcut on its settings pages. */
 @Composable
 private fun MapToolHeaderSettingsButtons(
     state: MapToolPanelState,
@@ -105,6 +105,9 @@ private fun MapToolHeaderSettingsButtons(
     actions: MapToolScaffoldActions,
     generalShortcut: Boolean,
 ) {
+    if (tool == MapTool.SETTINGS && !state.hasFeatureSettingsBack) {
+        MapToolSettingsSearchButton(actions.onSearchSettings)
+    }
     if (!state.hasFeatureSettingsBack &&
         tool in setOf(MapTool.POI, MapTool.GPX, MapTool.MAPS, MapTool.LAYER, MapTool.HIKE)
     ) {

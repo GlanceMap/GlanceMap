@@ -38,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxPickerHost
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeHeaderAction
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapToggle
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayInputs
@@ -74,6 +75,7 @@ import com.glancemap.glancemapcompanionapp.routes.Trip
 import com.glancemap.glancemapcompanionapp.routes.TripArrivalPickHost
 import com.glancemap.glancemapcompanionapp.routes.TripGpxLibrary
 import com.glancemap.glancemapcompanionapp.routes.TripMapPickEffects
+import com.glancemap.glancemapcompanionapp.routes.TripNewRoute
 import com.glancemap.glancemapcompanionapp.routes.TripPlanScreen
 import com.glancemap.glancemapcompanionapp.routes.TripPlanViewModel
 import com.glancemap.glancemapcompanionapp.routes.TripRouteSource
@@ -645,6 +647,12 @@ internal fun FilePickerScreen(
                                     picker = gpxPicker,
                                     onImport = routeLibraryViewModel::importRoute,
                                     importing = routeLibraryUiState.isImporting,
+                                    tripOnMap =
+                                        tripTabId?.let {
+                                            PhoneHikeMapToggle(tripMap.shownOnMap) {
+                                                tripMap.shownOnMap = !tripMap.shownOnMap
+                                            }
+                                        },
                                 )
                             },
                             hikeContent = hikeContent@{
@@ -681,7 +689,7 @@ internal fun FilePickerScreen(
                                             },
                                             onPlanTrip = { source, request, startTime ->
                                                 tripPlanViewModel.createTripFromRoute(
-                                                    source,
+                                                    listOf(TripNewRoute(source)),
                                                     tripUpdateForRoute(
                                                         request.name,
                                                         request.startDate,
@@ -860,11 +868,8 @@ internal fun FilePickerScreen(
                             },
                             onInsertDayOff = tripPlanViewModel::insertDayOff,
                             onRebalance = tripPlanViewModel::rebalanceRemainingDays,
-                            onCreateTripWithRoute = { update, routeId ->
-                                tripPlanViewModel.createTripFromRoute(
-                                    TripRouteSource.Library(routeId),
-                                    update,
-                                ) {}
+                            onCreateTripWithRoute = { update, routes ->
+                                tripPlanViewModel.createTripFromRoute(routes, update) {}
                             },
                             onImportGpx = { source, done ->
                                 tripPlanViewModel.importLibraryRoute(source) { route ->

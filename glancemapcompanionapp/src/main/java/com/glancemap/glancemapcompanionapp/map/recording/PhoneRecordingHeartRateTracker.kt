@@ -20,12 +20,14 @@ internal data class PhoneRecordingLiveHeartRate(
 /**
  * Heart rate from the linked Bluetooth strap for the phone recording, kept apart from every other
  * recording source. Samples count only while the session is RECORDING: a pause or save closes the
- * strap's window at the session's own pause time, and a new generation starts from nothing. The
+ * strap's window at the session's own pause time, and a new recording starts from nothing. Generations
+ * restart with each recording service, so a recording is told apart by its start time too. The
  * average is the shared time-weighted model ([RecordingHeartRateStatistics]): each sample holds until
  * the next one or at most 15 seconds, so gaps without readings are left out rather than filled.
  */
 internal class PhoneRecordingHeartRateTracker {
     private var generation = Long.MIN_VALUE
+    private var startedAtMillis: Long? = null
     private var statistics = RecordingHeartRateStatistics()
     private var collecting = false
     private var everCollected = false
@@ -36,8 +38,9 @@ internal class PhoneRecordingHeartRateTracker {
         session: RecordingSessionLifecycleState,
         nowMillis: Long,
     ) {
-        if (session.generation != generation) {
+        if (session.generation != generation || session.startedAtMillis != startedAtMillis) {
             generation = session.generation
+            startedAtMillis = session.startedAtMillis
             statistics = RecordingHeartRateStatistics()
             collecting = false
             everCollected = false

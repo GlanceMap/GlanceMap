@@ -42,6 +42,10 @@
         android:required="false"
         android:version="0x400003"
         tools:replace="android:required" />
+    <!-- The legacy Bluetooth permissions above would otherwise make Google Play require Bluetooth. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
