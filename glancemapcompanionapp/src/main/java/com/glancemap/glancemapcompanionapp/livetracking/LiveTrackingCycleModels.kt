@@ -73,4 +73,8 @@ internal data class LiveTrackingActiveAcquisition(
     var durationMillis: Long = 0L,
     val confirmationBudget: LiveTrackingCycleConfirmationBudget,
     var rescueCooldownPending: Boolean = false,
-) : GenerationOwnedLiveTrackingAcquisition
+) : GenerationOwnedLiveTrackingAcquisition {
+    fun hasRetried(): Boolean = cycle.hasRetried(timedOut)
+
+    fun bestAccuracyMeters(): Float? = cycle.bestAccuracyMeters(initialDecision.accuracyMeters)
+}
