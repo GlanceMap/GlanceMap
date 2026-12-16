@@ -1,6 +1,6 @@
 # Polityka prywatności GlanceMap
 
-Ostatnia aktualizacja: 2026-10-19
+Ostatnia aktualizacja: 2026-12-16
 
 Ta polityka prywatności dotyczy GlanceMap, w tym aplikacji na zegarek Wear OS i towarzyszącej aplikacji na Androida, rozpowszechnianych pod nazwą GlanceMap i pakietem `com.glancemap.glancemapwearos`.
 
@@ -19,7 +19,8 @@ Nie wymagamy konta do korzystania z aplikacji. Nie sprzedajemy Twoich danych oso
 - Dokładna lub przybliżona lokalizacja, gdy udzielisz dostępu.
 - Używana do bieżącej nawigacji, centrowania mapy, prowadzenia po trasie, ETA, funkcji kompasu/lokalizacji i powiązanych funkcji GPS na pierwszym planie.
 - Jeśli użyjesz śledzenia na żywo w aplikacji towarzyszącej, lokalizacja telefonu jest wysyłana do Arkluz, by publikować Twój bieżący ślad dla skonfigurowanej grupy.
-- W obecnej sprawdzonej konfiguracji GlanceMap nie żąda `ACCESS_BACKGROUND_LOCATION`. Dostęp do lokalizacji jest wymagany do użycia na pierwszym planie.
+- Uruchomione przez Ciebie nagrywanie, prowadzenie po trasie i sesje śledzenia na żywo mogą nadal używać lokalizacji, gdy ekran jest wyłączony lub aplikacja nie jest widoczna. W tym czasie działa usługa na pierwszym planie z powiadomieniem, a używanie lokalizacji na potrzeby sesji kończy się, gdy ją zakończysz.
+- Aplikacja towarzysząca może też poprosić o lokalizację w tle (`ACCESS_BACKGROUND_LOCATION`, w Androidzie „Zawsze zezwalaj”). Prosi o nią tylko przy uruchamianiu śledzenia na żywo, aby udostępniana pozycja była aktualizowana także wtedy, gdy aplikacja jest zamknięta lub nieużywana. To uprawnienie jest opcjonalne: możesz odmówić i mimo to uruchomić śledzenie na żywo, a także cofnąć je w dowolnej chwili w ustawieniach Androida. Aplikacja na zegarek o nie nie prosi.
 
 ### 2. Pliki i treści użytkownika
 
@@ -36,6 +37,7 @@ Nie wymagamy konta do korzystania z aplikacji. Nie sprzedajemy Twoich danych oso
 
 - Aplikacja może przechowywać na urządzeniu lokalne informacje o awariach i logi diagnostyczne.
 - Przy ręcznym eksporcie diagnostyki raport może zawierać szczegóły urządzenia i aplikacji, wiersze logów, stosy wywołań awarii, informacje o transferach, znaczniki czasu, nazwy wybranych plików oraz — jeśli włączono zbieranie diagnostyki — telemetrię lokalizacji lub GNSS.
+- Opcjonalne zbieranie diagnostyki w aplikacji towarzyszącej zapisuje też ogólne wyniki i wskaźniki funkcji dla importu GPX, funkcji Plan wyprawy, pogody i Zegarek na żywo. Te wpisy celowo pomijają tekst GPX, tytuły i identyfikatory tras, współrzędne, notatki, planowane daty i godziny, wartości prognozy oraz bieżące wartości dystansu, tempa, wysokości i ETA.
 - Diagnostyka służy rozwiązywaniu problemów i opuszcza urządzenie tylko wtedy, gdy wyraźnie wybierzesz jej wysłanie lub eksport.
 
 ### 5. Ustawienia i preferencje lokalne
@@ -54,11 +56,13 @@ Gdy żądasz danych POI online, tras, wysokości, podglądu mapy lub podobnych d
 
 Jak przy zwykłych żądaniach internetowych, dostawcy mogą też otrzymać standardowe metadane, takie jak adres IP, czas żądania, identyfikator user-agent lub podobne informacje o połączeniu.
 
-Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
+Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Prognoza jest pobierana tylko wtedy, gdy zdecydujesz się ją wczytać, wybrać lub odświeżyć. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
 
-Po włączeniu wyszukiwania miejsc i adresów online zapytania o miejsca trafiają do Photon. Francuskie adresy pocztowe są najpierw wyszukiwane przez IGN Géoplateforme (Base Adresse Nationale), a w razie braku wyniku przez Photon. Photon otrzymuje tekst i współrzędne środka mapy do dopasowania wyników; IGN otrzymuje adres i kod pocztowy. Po wyłączeniu wyszukiwania online przeszukiwane są tylko pobrane pliki POI. Teksty wyszukiwania i adresy są wyłączone z dzienników diagnostycznych wyszukiwania GlanceMap.
+Po włączeniu wyszukiwania miejsc i adresów online zapytania o miejsca trafiają do Photon, także te, które uruchamiają się same, gdy zrobisz przerwę po wpisaniu co najmniej trzech znaków. Francuskie adresy pocztowe są najpierw wyszukiwane przez IGN Géoplateforme (Base Adresse Nationale), a w razie braku wyniku przez Photon. Photon otrzymuje wpisany lub wysłany tekst i współrzędne środka mapy do dopasowania wyników; IGN otrzymuje wpisany lub wysłany adres i kod pocztowy. Gdy wyszukiwanie online jest włączone, aplikacja towarzysząca wysyła też jednorazowo do Photon punkt prognozy zaokrąglony do około 100 m, aby nazwać miejscowość lub obszar wyświetlany obok współrzędnych; nazwa jest zapisywana z prognozą w telefonie. Po wyłączeniu wyszukiwania online przeszukiwane są tylko pobrane pliki POI. Teksty wyszukiwania i adresy są wyłączone z dzienników diagnostycznych wyszukiwania GlanceMap.
 
 Eksperymentalny widok terenu 3D wyświetla lokalne dane wysokości, widoczne ślady i ostatnią lokalizację na urządzeniu. Mapy offline są renderowane lokalnie; po wybraniu mapy rastrowej online dostawca otrzymuje żądania kafelków obejmujących oglądany obszar. Gdy wysokość online jest włączona i brakuje danych lokalnych, żądania kafelków terenu trafiają także do istniejącej usługi Mapzen w AWS. Ślady i lokalizacja nie są przesyłane do usługi renderowania 3D.
+
+Biblioteka aplikacji towarzyszącej pokazuje mały podgląd każdej mapy online dla obszaru aktualnie widocznego na Twojej mapie, który może obejmować Twoją lokalizację. Gdy podgląd pojawia się na ekranie i nie jest jeszcze zapisany na urządzeniu, aplikacja pobiera ten obszar od dostawcy mapy, nawet jeśli nigdy jej nie wybierzesz. Jeśli mapa regionalna nie obejmuje tego obszaru, podgląd pokazuje środek jej własnego zasięgu. Podglądy są przechowywane w ograniczonej pamięci podręcznej na urządzeniu.
 
 Obecna konfiguracja aplikacji korzysta m.in. z:
 
@@ -104,7 +108,7 @@ Jeśli Firebase zostanie włączone w przyszłym wydaniu, Google lub Firebase mo
 Możemy udostępniać dane wyłącznie w zakresie potrzebnym do funkcji, które wybierasz:
 
 - Składnikom komunikacji Wear OS / usług Google Play łączącym telefon z zegarkiem i przesyłającym między nimi dane.
-- Zewnętrznym dostawcom, z których bezpośrednio korzystasz do pobierania map, POI, tras lub terenu.
+- Zewnętrznym dostawcom, z których bezpośrednio korzystasz do pobierania map, POI, tras lub terenu, oraz Open-Meteo, gdy żądasz prognozy pogody.
 - Arkluz, gdy używasz opcjonalnego śledzenia na żywo.
 - Wybranej aplikacji poczty lub udostępniania i dalszemu dostawcy, gdy ręcznie wysyłasz diagnostykę lub eksportowane pliki.
 - Firebase lub Google tylko wtedy, gdy Firebase jest włączone w zainstalowanym wydaniu.
@@ -115,6 +119,7 @@ Nie sprzedajemy Twoich danych osobowych.
 
 - Importowane mapy, pliki GPX, bazy POI, pakiety tras, ustawienia i podobne dane robocze są zwykle przechowywane lokalnie do ich usunięcia, wyczyszczenia danych aplikacji lub odinstalowania.
 - Tymczasowa pamięć podręczna może być usuwana automatycznie lub przez wbudowane działania czyszczenia.
+- Prognozy pogody, w tym wybrane współrzędne, opcjonalna wysokość trasy, wartości prognozy i czas pobrania, są przechowywane w prywatnej pamięci aplikacji towarzyszącej, aby były dostępne offline. Aplikacja zachowuje ograniczoną historię (do 12 prognoz na obszar trasy i 96 łącznie), automatycznie zastępuje starsze wpisy i usuwa ją po wyczyszczeniu danych aplikacji towarzyszącej lub jej odinstalowaniu.
 - Historia transferów, ostatnie parametry pobierania/importu i stan pomocy mogą pozostać lokalnie do wyczyszczenia, nadpisania lub usunięcia z danymi aplikacji.
 - Ustawienia grupy śledzenia na żywo, hasła, ustawienia e-mail, szkice komentarzy, wybrany GPX odniesienia i pozycje oczekujące na ponowną wysyłkę mogą pozostać lokalnie do wyczyszczenia, nadpisania, wysłania, wylogowania, usunięcia w ramach czyszczenia lub wraz z danymi aplikacji.
 - Lokalne pliki awarii i diagnostyki mogą pozostać na urządzeniu do nadpisania, wyczyszczenia lub odinstalowania aplikacji.

@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-10-19
+Zuletzt aktualisiert: 2026-12-16
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 
@@ -19,7 +19,8 @@ Du brauchst kein Konto, um die App zu nutzen. Wir verkaufen deine personenbezoge
 - Genauer oder ungefährer Standort, wenn du die Berechtigung erteilst.
 - Für Live-Navigation, Kartenzentrierung, Zielführung, Ankunftszeit, Kompass-/Standortfunktionen und zugehörige GPS-Funktionen im Vordergrund.
 - Bei Nutzung von Live-Tracking in der Begleit-App wird der Telefonstandort an Arkluz gesendet, um deinen Live-Track für die eingerichtete Gruppe zu veröffentlichen.
-- In der aktuell geprüften Konfiguration fordert GlanceMap `ACCESS_BACKGROUND_LOCATION` nicht an. Die Standortberechtigung wird für die Nutzung im Vordergrund angefragt.
+- Von dir gestartete Aufzeichnungen, Zielführungen und Live-Tracking-Sitzungen können den Standort weiter nutzen, wenn der Bildschirm aus oder die App nicht sichtbar ist. Währenddessen läuft ein Vordergrunddienst mit Benachrichtigung; die Standortnutzung für die Sitzung endet, wenn du sie beendest.
+- Die Begleit-App kann zusätzlich den Standort im Hintergrund anfragen (`ACCESS_BACKGROUND_LOCATION`, in Android „Immer zulassen“). Sie fragt nur beim Start von Live-Tracking danach, damit deine geteilte Position auch bei geschlossener oder nicht genutzter App aktualisiert wird. Diese Berechtigung ist optional: Du kannst sie ablehnen und Live-Tracking trotzdem starten, und du kannst sie jederzeit in den Android-Einstellungen widerrufen. Die Uhren-App fordert sie nicht an.
 
 ### 2. Dateien und Nutzerinhalte
 
@@ -36,6 +37,7 @@ Du brauchst kein Konto, um die App zu nutzen. Wir verkaufen deine personenbezoge
 
 - Die App kann Absturznotizen und Diagnoseprotokolle lokal auf dem Gerät speichern.
 - Bei manuellem Diagnoseexport kann der Bericht Geräte- und App-Details, Protokollzeilen, Absturz-Stacktraces, Übertragungsdaten, Zeitstempel, ausgewählte Dateinamen und bei aktiver Diagnoseerfassung Standort- oder GNSS-Telemetrie enthalten.
+- Die optionale Diagnoseerfassung der Begleit-App zeichnet außerdem grobe Funktionsergebnisse und Funktionsmerkmale für GPX-Import, Tourenplan, Wetter und Uhr live auf. Diese Einträge enthalten bewusst keine GPX-Texte, Routentitel und -kennungen, Koordinaten, Tournotizen, geplanten Daten/Uhrzeiten, Vorhersagewerte sowie keine aktuellen Werte für Distanz, Tempo, Höhe und Ankunftszeit.
 - Diagnosen dienen der Fehlerbehebung und verlassen das Gerät nur, wenn du sie ausdrücklich sendest oder exportierst.
 
 ### 5. Einstellungen und lokale Präferenzen
@@ -54,11 +56,13 @@ Wenn du Online-POI, Routen-, Höhen-, Kartenvorschaudaten oder Ähnliches anford
 
 Wie bei üblichen Internetanfragen können Anbieter auch Standardmetadaten wie IP-Adresse, Anfragezeit, User-Agent und ähnliche Verbindungsdaten erhalten.
 
-Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
+Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Wetter wird nur angefragt, wenn du es lädst, auswählst oder aktualisierst. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
 
-Bei aktivierter Online-Orts- und Adresssuche werden Ortsanfragen an Photon gesendet. Französische Postadressen werden zuerst bei IGN Géoplateforme (Base Adresse Nationale) gesucht, mit Photon als Rückfall. Photon erhält den Suchtext und die Koordinaten der Kartenmitte zur Gewichtung; IGN erhält Adresse und Postleitzahl. Bei ausgeschalteter Onlinesuche werden nur heruntergeladene POI-Dateien durchsucht. Suchtexte und Adressen stehen nicht in den Suchdiagnoseprotokollen von GlanceMap.
+Bei aktivierter Online-Orts- und Adresssuche werden Ortsanfragen an Photon gesendet, auch Suchen, die von selbst starten, wenn du beim Tippen von mindestens drei Zeichen innehältst. Französische Postadressen werden zuerst bei IGN Géoplateforme (Base Adresse Nationale) gesucht, mit Photon als Rückfall. Photon erhält den eingetippten oder abgeschickten Suchtext und die Koordinaten der Kartenmitte zur Gewichtung; IGN erhält die eingetippte oder abgeschickte Adresse und Postleitzahl. Bei aktivierter Onlinesuche sendet die Begleit-App außerdem den auf etwa 100 m gerundeten Vorhersagepunkt einmal an Photon, um den neben den Koordinaten angezeigten Ort oder das Gebiet zu benennen; der Name wird mit der Vorhersage auf dem Telefon gespeichert. Bei ausgeschalteter Onlinesuche werden nur heruntergeladene POI-Dateien durchsucht. Suchtexte und Adressen stehen nicht in den Suchdiagnoseprotokollen von GlanceMap.
 
 Die experimentelle 3D-Geländeansicht stellt lokale Höhendaten, sichtbare Tracks und den letzten Standort auf dem Gerät dar. Offlinekarten werden lokal dargestellt; bei einer Online-Rasterkarte erhält deren Anbieter Anfragen für Kacheln des angezeigten Bereichs. Sind Online-Höhendaten aktiviert und fehlen lokale Höhendaten, gehen Kachelanfragen auch an den vorhandenen Mapzen-Geländedienst auf AWS. Tracks und Standort werden nicht an einen 3D-Darstellungsdienst hochgeladen.
+
+Die Bibliothek der Begleit-App zeigt für jede Online-Karte eine kleine Vorschau des Bereichs, den deine Karte gerade anzeigt; das kann auch dein eigener Standort sein. Wird eine Vorschau sichtbar und ist sie noch nicht auf dem Gerät gespeichert, fordert die App diesen Bereich beim Anbieter der Karte an, auch wenn du die Karte nie auswählst. Deckt eine regionale Karte den Bereich nicht ab, zeigt die Vorschau stattdessen die Mitte ihres eigenen Gebiets. Vorschauen werden in einem begrenzten Cache auf dem Gerät aufbewahrt.
 
 Von der aktuellen App-Konfiguration genutzte Anbieter:
 
@@ -104,7 +108,7 @@ Falls Firebase künftig aktiviert wird, können Google oder Firebase Analyseerei
 Wir dürfen Daten nur weitergeben, soweit dies für die von dir gewählten Funktionen nötig ist:
 
 - Mit Wear-OS-/Google-Play-services-Komponenten zur Verbindung und Datenübertragung zwischen Telefon und Uhr.
-- Mit direkt genutzten Drittanbietern für Karten-, POI-, Routen- oder Gelände-Downloads.
+- Mit direkt genutzten Drittanbietern für Karten-, POI-, Routen- oder Gelände-Downloads und mit Open-Meteo, wenn du Wetter anforderst.
 - Mit Arkluz bei optionalem Live-Tracking.
 - Mit der gewählten E-Mail-/Teilen-App und deren Anbieter beim manuellen Senden von Diagnosen oder exportierten Dateien.
 - Mit Firebase oder Google nur, falls Firebase in deiner installierten Version aktiviert ist.
@@ -115,6 +119,7 @@ Wir verkaufen deine personenbezogenen Daten nicht.
 
 - Importierte Karten, GPX-Dateien, POI-Datenbanken, Routenpakete, Einstellungen und ähnliche Daten bleiben in der Regel lokal auf deinen Geräten, bis du sie oder die App-Daten löschst oder die App deinstallierst.
 - Temporäre Caches können automatisch oder über die integrierten Bereinigungsaktionen entfernt werden.
+- Wettervorhersagen, einschließlich der gewählten Vorhersagekoordinate, der optionalen Routenhöhe, der Vorhersagewerte und der Abrufzeit, werden im privaten Speicher der Begleit-App aufbewahrt, damit sie offline verfügbar bleiben. Die App behält einen begrenzten Verlauf (bis zu 12 Vorhersagen pro Routengebiet und insgesamt 96), ersetzt ältere Einträge automatisch und entfernt ihn, wenn du die Daten der Begleit-App löschst oder die App deinstallierst.
 - Übertragungsverlauf, letzte Download-/Importparameter und Hilfestatus können lokal bleiben, bis sie gelöscht, überschrieben oder mit den App-Daten entfernt werden.
 - Live-Tracking-Gruppeneinstellungen, Passwörter, E-Mail-Einstellungen, Kommentarentwürfe, GPX-Referenz und gepufferte Positionen können lokal bleiben, bis sie gelöscht, überschrieben, gesendet, durch Abmelden, Bereinigung oder mit den App-Daten entfernt werden.
 - Lokale Absturz- und Diagnosedateien können bis zum Überschreiben, Löschen oder Deinstallieren auf dem Gerät bleiben.

@@ -1,6 +1,6 @@
 # Política de privacidad de GlanceMap
 
-Última actualización: 2026-10-19
+Última actualización: 2026-12-16
 
 Esta política se aplica a GlanceMap, incluida la app Wear OS del reloj y su app complementaria Android, distribuidas con el nombre GlanceMap y el paquete `com.glancemap.glancemapwearos`.
 
@@ -19,7 +19,8 @@ No exigimos crear una cuenta para usar la app. No vendemos tus datos personales.
 - Ubicación precisa o aproximada, si das permiso.
 - Se usa para navegación en directo, centrado del mapa, guiado de rutas, hora estimada de llegada, brújula y ubicación, y funciones GPS relacionadas en primer plano.
 - Si eliges Seguimiento en directo en la app del teléfono, la ubicación del teléfono se envía a Arkluz para publicar tu recorrido en el grupo configurado.
-- En la configuración actual revisada, GlanceMap no solicita `ACCESS_BACKGROUND_LOCATION`. El permiso de ubicación se solicita para uso en primer plano.
+- Las grabaciones, el guiado de rutas y las sesiones de Seguimiento en directo que inicies pueden seguir usando la ubicación con la pantalla apagada o la app no visible. Durante ese tiempo funciona un servicio en primer plano con una notificación, y el uso de la ubicación para la sesión termina cuando la finalizas.
+- La app del teléfono también puede pedir la ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`, que Android muestra como «Permitir todo el tiempo»). Solo la pide al iniciar Seguimiento en directo, para que tu posición compartida se siga actualizando aunque la app esté cerrada o no se esté usando. Este permiso es opcional: puedes rechazarlo e iniciar igualmente Seguimiento en directo, y puedes revocarlo en cualquier momento en los ajustes de Android. La app del reloj no lo solicita.
 
 ### 2. Archivos y contenido del usuario
 
@@ -36,6 +37,7 @@ No exigimos crear una cuenta para usar la app. No vendemos tus datos personales.
 
 - La app puede guardar notas de cierres inesperados y registros de diagnóstico localmente en el dispositivo.
 - Si exportas diagnósticos manualmente, el informe puede incluir detalles de app y dispositivo, líneas de registro, trazas de errores, transferencias, fechas y horas, nombres de archivos seleccionados y, si la captura está activada, telemetría de ubicación o GNSS.
+- La captura de diagnóstico opcional de la app del teléfono también registra resultados generales e indicadores de funciones de la importación GPX, Plan de viaje, el tiempo y Reloj en directo. Esas entradas excluyen deliberadamente el texto GPX, los títulos e identificadores de rutas, las coordenadas, las notas de viaje, las fechas y horas previstas, los valores de la previsión y los valores en directo de distancia, ritmo, altitud y hora estimada de llegada.
 - Los diagnósticos sirven para resolver problemas y solo salen del dispositivo cuando decides expresamente enviarlos o exportarlos.
 
 ### 5. Ajustes y preferencias locales
@@ -54,11 +56,13 @@ Al solicitar POI, rutas, altitud, vistas previas de mapas o datos similares en l
 
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
-Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coordenada elegida para la previsión y, si procede, la elevación de la ruta. Puedes elegir un punto GPX, un lugar del mapa o de la búsqueda, o la ubicación actual del teléfono. Esta última usa una única ubicación reciente tras conceder permiso en primer plano; no activa el seguimiento en segundo plano ni la grabación. La obtención se detiene al salir de la página del tiempo o al pasar la app a segundo plano. Las previsiones se guardan de forma limitada en el almacenamiento privado de la app para su uso sin conexión.
+Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coordenada elegida para la previsión y, si procede, la elevación de la ruta. Puedes elegir un punto GPX, un lugar del mapa o de la búsqueda, o la ubicación actual del teléfono. Esta última usa una única ubicación reciente tras conceder permiso en primer plano; no activa el seguimiento en segundo plano ni la grabación. El tiempo solo se solicita cuando decides cargarlo, seleccionarlo o actualizarlo. La obtención de la ubicación se detiene al salir de la página del tiempo o al pasar la app a segundo plano. Las previsiones se guardan de forma limitada en el almacenamiento privado de la app para su uso sin conexión.
 
-Con la búsqueda de lugares y direcciones en línea activada, las búsquedas de lugares se envían a Photon. Las direcciones postales francesas se consultan primero en IGN Géoplateforme (Base Adresse Nationale), con Photon como alternativa. Photon recibe el texto y las coordenadas del centro del mapa para orientar los resultados; IGN recibe la dirección y el código postal. Al desactivar la búsqueda en línea solo se consultan archivos POI descargados. Los textos y direcciones se excluyen de los registros de diagnóstico de búsqueda de GlanceMap.
+Con la búsqueda de lugares y direcciones en línea activada, las búsquedas de lugares se envían a Photon, incluidas las que se inician solas cuando haces una pausa al escribir al menos tres caracteres. Las direcciones postales francesas se consultan primero en IGN Géoplateforme (Base Adresse Nationale), con Photon como alternativa. Photon recibe el texto escrito o enviado y las coordenadas del centro del mapa para orientar los resultados; IGN recibe la dirección y el código postal escritos o enviados. Con la búsqueda en línea activada, la app del teléfono también envía una vez a Photon el punto de la previsión, redondeado a unos 100 m, para nombrar la localidad o zona que se muestra junto a las coordenadas; el nombre se guarda con la previsión en el teléfono. Al desactivar la búsqueda en línea solo se consultan archivos POI descargados. Los textos y direcciones se excluyen de los registros de diagnóstico de búsqueda de GlanceMap.
 
 La vista experimental del terreno en 3D representa en el dispositivo los datos de elevación locales, las rutas visibles y la última ubicación. Los mapas sin conexión se representan localmente; al elegir un mapa ráster en línea, el proveedor recibe solicitudes de teselas de la zona visualizada. Si la elevación en línea está activada y faltan datos locales, también se solicitan teselas al servicio de terreno Mapzen existente en AWS. Las rutas y la ubicación no se envían a un servicio de renderizado 3D.
+
+La Biblioteca de la app del teléfono muestra una pequeña vista previa de cada mapa en línea con la zona que muestra tu mapa en ese momento, que puede incluir tu propia ubicación. Cuando una vista previa aparece en pantalla y aún no está guardada en el dispositivo, la app solicita esa zona al proveedor del mapa, aunque nunca lo selecciones. Si un mapa regional no cubre la zona, la vista previa muestra el centro de su propia cobertura. Las vistas previas se guardan en una caché limitada en el dispositivo.
 
 Proveedores usados por la configuración actual de la app:
 
@@ -104,7 +108,7 @@ Si se activa Firebase en una versión futura, Google o Firebase pueden tratar ev
 Solo podemos compartir datos cuando sea necesario para las funciones que eliges usar:
 
 - Con componentes de comunicación Wear OS y Google Play services que conectan el teléfono y el reloj y transfieren datos.
-- Con los proveedores externos que usas directamente para descargar mapas, POI, rutas o relieve.
+- Con los proveedores externos que usas directamente para descargar mapas, POI, rutas o relieve, y con Open-Meteo cuando solicitas el tiempo.
 - Con Arkluz al usar Seguimiento en directo opcional.
 - Con tu app elegida de correo o compartir y su proveedor cuando envías manualmente diagnósticos o archivos exportados.
 - Con Firebase o Google solo si Firebase está activado en la versión instalada.
@@ -115,6 +119,7 @@ No vendemos tus datos personales.
 
 - Los mapas importados, GPX, bases POI, paquetes de rutas, ajustes y datos similares se guardan normalmente en tus dispositivos hasta que los borras, vacías los datos de la app o la desinstalas.
 - Las cachés temporales pueden borrarse automáticamente o con las funciones de limpieza.
+- Las previsiones del tiempo, incluidas la coordenada elegida, la elevación opcional de la ruta, los valores previstos y la hora de obtención, se guardan en el almacenamiento privado de la app del teléfono para que sigan disponibles sin conexión. La app conserva un historial limitado (hasta 12 previsiones por zona de ruta y 96 en total), sustituye automáticamente las más antiguas y lo elimina cuando borras los datos de la app del teléfono o la desinstalas.
 - El historial de transferencias, los últimos parámetros de descarga o importación y el estado de ayuda pueden permanecer localmente hasta borrarse, sobrescribirse o eliminarse con los datos de la app.
 - Los ajustes de grupo, contraseñas, correos, borradores, referencia GPX y posiciones pendientes de Seguimiento en directo pueden permanecer localmente hasta borrarse, sobrescribirse, enviarse, cerrar sesión, realizar una limpieza o borrar los datos de la app.
 - Los archivos locales de cierres y diagnóstico pueden permanecer en el dispositivo hasta sobrescribirse, borrarse o desinstalar la app.
