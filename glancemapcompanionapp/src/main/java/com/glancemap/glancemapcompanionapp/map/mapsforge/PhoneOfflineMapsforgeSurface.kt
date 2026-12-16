@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -97,15 +97,8 @@ internal data class PhoneOfflineMapSurfaceState(
     val locationMarkerFresh: Boolean = false,
     val compassConeTrustworthy: Boolean = false,
     val hasLocationPermission: Boolean = false,
-    /** Read through [withLiveMarker] only in the AndroidView update, so a move never recomposes the surface. */
-    val liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
-) {
-    /** The state to draw now: the live marker's current place joins the other markers. */
-    fun withLiveMarker(): PhoneOfflineMapSurfaceState {
-        val marker = liveMarker?.value ?: return this
-        return copy(pointSelectionMarkers = pointSelectionMarkers + marker)
-    }
-}
+    val playback: PhoneMapPlaybackInput? = null,
+)
 
 internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
     previous != null &&
@@ -175,6 +168,7 @@ internal fun OfflineMapSurface(
         PhoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
         DriveOfflineZoomHold(holder, zoomHold)
+        DriveOfflinePlayback(holder, state.playback, renderActive)
 
         AndroidView(
             factory = { context ->
@@ -207,13 +201,13 @@ internal fun OfflineMapSurface(
                     holder = created
                     created.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                     created.setRenderActive(renderActive)
-                    created.render(state.withLiveMarker())
+                    created.render(state)
                 }
             },
             update = { activeHolder ->
                 activeHolder.setPhoneMapSurfaceVisible(isVisible) { offlineSurfaceDetail(rendererRole, renderActive) }
                 activeHolder.setRenderActive(renderActive)
-                activeHolder.render(state.withLiveMarker())
+                activeHolder.render(state)
             },
             modifier =
                 modifier

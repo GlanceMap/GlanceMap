@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
-import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
@@ -13,7 +13,6 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
-import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackOwnership
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineRendererInputs
@@ -25,9 +24,9 @@ import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseRender
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseSurfaceState
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonRendererPresentation
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonSurfaceState
+import com.glancemap.glancemapcompanionapp.map.playback.basePlayback
+import com.glancemap.glancemapcompanionapp.map.playback.comparisonPlayback
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import org.junit.Assert.assertEquals
@@ -137,30 +136,21 @@ class PhoneMapOfflineSurfaceStateTest {
     }
 
     @Test
-    fun liveMarkerFollowsTheOverlaysAndMovesWithoutChangingTheSurfaceState() {
-        val marker = mutableStateOf<PhoneMapPointSelectionMarker?>(liveMarker(6.0))
-        val inputs = inputs().copy(liveMarker = marker)
-        val base = phoneMapOfflineBaseSurfaceState(map, PhoneOfflineThemeCatalog.defaultConfig, inputs)
-        val comparison = phoneMapOfflineComparisonSurfaceState(map, PhoneOfflineThemeCatalog.defaultConfig, inputs)
-        assertNull(base.liveMarker)
-        assertEquals(listOf(liveMarker(6.0)), comparison.withLiveMarker().pointSelectionMarkers)
-
-        marker.value = liveMarker(7.0)
+    fun playbackFollowsTheOverlaysAndTheMapThatOwnsTheCamera() {
+        val playback = ActivityPlaybackController()
+        val inputs = inputs().copy(playback = playback)
+        val base = requireNotNull(inputs.basePlayback())
+        val comparison = requireNotNull(inputs.comparisonPlayback())
+        assertFalse(base.showsMarker)
+        assertTrue(comparison.showsMarker)
+        assertEquals(inputs.comparisonOwnsFollowAndCommands, comparison.movesCamera)
+        assertEquals(!inputs.comparisonOwnsFollowAndCommands, base.movesCamera)
+        assertFalse(comparison.hidesCamera)
         assertEquals(
-            comparison,
-            phoneMapOfflineComparisonSurfaceState(map, PhoneOfflineThemeCatalog.defaultConfig, inputs),
+            base,
+            phoneMapOfflineBaseSurfaceState(map, PhoneOfflineThemeCatalog.defaultConfig, inputs).playback,
         )
-        assertEquals(listOf(liveMarker(7.0)), comparison.withLiveMarker().pointSelectionMarkers)
-
-        marker.value = null
-        assertTrue(comparison.withLiveMarker().pointSelectionMarkers.isEmpty())
     }
-
-    private fun liveMarker(longitude: Double) =
-        PhoneMapPointSelectionMarker(
-            PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION,
-            PhoneMapCoordinate(46.0, longitude),
-        )
 
     private fun inputs(): PhoneMapOfflineSurfaceInputs =
         PhoneMapOfflineSurfaceInputs(

@@ -28,6 +28,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasureme
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
+import com.glancemap.glancemapcompanionapp.map.playback.comparisonPlayback
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
@@ -117,7 +118,7 @@ internal fun phoneMapComparisonEffectsState(
                 poiSettings = inputs.currentPoiSettings(),
                 selectionMarkers = inputs.common.pointSelectionMarkers,
                 measurement = inputs.currentMeasurement(),
-                liveMarker = inputs.common.liveMarker,
+                playback = inputs.common.comparisonPlayback(),
             ),
         fitRequest =
             GpxFitRequest(

@@ -5,11 +5,21 @@ import com.glancemap.trailcore.profile.TrailPoint
 
 private const val MAX_INTERPOLATION_GAP_MILLIS = 300_000L
 
+/** A recorded place: [fraction] of the way from GPX point [fromIndex] to point [toIndex]. */
+internal data class ActivityPlaybackPlace(
+    val location: GeoPoint,
+    val fromIndex: Int,
+    val toIndex: Int,
+    val fraction: Double,
+)
+
 /** Recorded wall-clock timeline; unavailable intervals never acquire an invented position. */
 internal class ActivityPlayback private constructor(
     private val samples: List<Sample>,
 ) {
     private data class Sample(
+        /** The point's place in the GPX, which tells how far along the track it is. */
+        val index: Int,
         val location: GeoPoint,
         val time: Long,
         /** The recording is not continuous from the previous sample to this one. */
@@ -20,9 +30,15 @@ internal class ActivityPlayback private constructor(
     val endMillis: Long get() = samples.last().time
     val durationMillis: Long get() = endMillis - startMillis
 
-    fun positionAt(time: Long): GeoPoint? {
+    /** Whether enough of a track's [pointCount] points have a place in this timeline to play it by its times. */
+    fun covers(pointCount: Int): Boolean = samples.size * 2 >= pointCount
+
+    fun positionAt(time: Long): GeoPoint? = placeAt(time)?.location
+
+    /** Null where nothing was recorded. */
+    fun placeAt(time: Long): ActivityPlaybackPlace? {
         val index = samples.binarySearchBy(time) { it.time }
-        if (index >= 0) return samples[index].location
+        if (index >= 0) return samples[index].let { ActivityPlaybackPlace(it.location, it.index, it.index, 0.0) }
         val nextIndex = -index - 1
         return if (nextIndex == 0 || nextIndex == samples.size) null else interpolate(nextIndex, time)
     }
@@ -30,7 +46,7 @@ internal class ActivityPlayback private constructor(
     private fun interpolate(
         nextIndex: Int,
         time: Long,
-    ): GeoPoint? {
+    ): ActivityPlaybackPlace? {
         val before = samples[nextIndex - 1]
         val after = samples[nextIndex]
         val interval = after.time - before.time
@@ -39,10 +55,12 @@ internal class ActivityPlayback private constructor(
         val a = before.location
         val b = after.location
         val longitudeDelta = (b.longitude - a.longitude + 540.0) % 360.0 - 180.0
-        return GeoPoint(
-            a.latitude + (b.latitude - a.latitude) * fraction,
-            (a.longitude + longitudeDelta * fraction + 540.0) % 360.0 - 180.0,
-        )
+        val location =
+            GeoPoint(
+                a.latitude + (b.latitude - a.latitude) * fraction,
+                (a.longitude + longitudeDelta * fraction + 540.0) % 360.0 - 180.0,
+            )
+        return ActivityPlaybackPlace(location, before.index, after.index, fraction)
     }
 
     companion object {
@@ -55,6 +73,7 @@ internal class ActivityPlayback private constructor(
                 kept.mapIndexed { position, index ->
                     val previous = if (position == 0) index else kept[position - 1]
                     Sample(
+                        index = index,
                         location = points[index].location,
                         time = points[index].timestampMillis ?: 0L,
                         afterGap = points.hasGapBetween(previous, index),

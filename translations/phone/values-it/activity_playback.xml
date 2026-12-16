@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_playback_title">Riproduzione attività</string>
-    <string name="activity_playback_unavailable">La riproduzione richiede almeno due orari GPX crescenti. Per una scheda aperta in precedenza, riapri il GPX dalla libreria.</string>
-    <string name="activity_playback_explanation">La riproduzione va dal primo all\'ultimo punto con orario, pause incluse. Le posizioni tra i punti sono stimate; il marcatore scompare in caso di dati mancanti o lunghe interruzioni.</string>
-    <string name="activity_playback_gap">Nessuna posizione registrata per questo momento</string>
+    <string name="activity_playback_open">Avvia sorvolo</string>
     <string name="activity_playback_play">Riproduci</string>
     <string name="activity_playback_pause">Pausa</string>
-    <string name="activity_playback_speed">Velocità %1$d×</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_length_minutes">%1$d min</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_follow">Segui il marcatore</string>
+    <string name="activity_playback_estimated">Stimato</string>
+    <string name="activity_playback_estimate_explanation">Questo GPX non ha orari registrati utilizzabili. Il sorvolo usa tempi stimati in base ad attività, andatura, terreno e soste previste.</string>
+    <string name="activity_playback_explanation">Il sorvolo va dal primo all\'ultimo punto con orario, pause comprese. Le posizioni tra i punti sono stime; il marcatore scompare se mancano dati o in caso di lunghi intervalli.</string>
+    <string name="activity_playback_reopen">Questa scheda non ha più gli orari registrati, quindi sono stimati. Riapri il GPX dalla libreria per riprodurre quelli registrati.</string>
+    <string name="activity_playback_gap">Nessuna posizione registrata per questo momento</string>
+    <string name="activity_playback_loading_3d">Caricamento 3D…</string>
+    <string name="activity_playback_no_3d">Questa mappa non può essere mostrata in 3D, quindi il sorvolo resta in 2D.</string>
 </resources>

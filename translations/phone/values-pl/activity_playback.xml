@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_playback_title">Odtwarzanie aktywności</string>
-    <string name="activity_playback_unavailable">Odtwarzanie wymaga co najmniej dwóch rosnących znaczników czasu GPX. W przypadku wcześniej otwartej karty otwórz plik GPX ponownie z biblioteki.</string>
-    <string name="activity_playback_explanation">Odtwarzanie obejmuje czas od pierwszego do ostatniego punktu ze znacznikiem czasu, wraz z przerwami. Pozycje między punktami są szacowane; znacznik znika przy brakujących danych i długich przerwach.</string>
-    <string name="activity_playback_gap">Brak zapisanej pozycji dla tego momentu</string>
+    <string name="activity_playback_open">Odtwórz przelot</string>
     <string name="activity_playback_play">Odtwórz</string>
     <string name="activity_playback_pause">Pauza</string>
-    <string name="activity_playback_speed">Prędkość %1$d×</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_length_minutes">%1$d min</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_follow">Śledź znacznik</string>
+    <string name="activity_playback_estimated">Szacunkowo</string>
+    <string name="activity_playback_estimate_explanation">Ten plik GPX nie ma przydatnych zapisanych czasów. Przelot używa czasów oszacowanych na podstawie aktywności, tempa, terenu i planowanych postojów.</string>
+    <string name="activity_playback_explanation">Przelot obejmuje czas od pierwszego do ostatniego punktu z godziną, łącznie z pauzami. Pozycje między punktami są szacowane; znacznik znika przy brakujących danych i długich przerwach.</string>
+    <string name="activity_playback_reopen">Ta karta nie ma już zapisanych czasów, dlatego są szacowane. Otwórz ponownie plik GPX z biblioteki, aby odtworzyć zapisane.</string>
+    <string name="activity_playback_gap">Brak zapisanej pozycji dla tego momentu</string>
+    <string name="activity_playback_loading_3d">Ładowanie 3D…</string>
+    <string name="activity_playback_no_3d">Tej mapy nie można wyświetlić w 3D, dlatego przelot pozostaje w 2D.</string>
 </resources>

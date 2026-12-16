@@ -142,7 +142,8 @@ internal class PhoneMapsforgeRotationGestureTracker {
 internal fun phoneMapsforgeShouldReportPan(
     follow: PhoneMapFollowMode?,
     isTwoFingerActive: Boolean,
-): Boolean = follow != PhoneMapFollowMode.FOLLOW_LOCATION || !isTwoFingerActive
+    isFollowingPlayback: Boolean = false,
+): Boolean = !isTwoFingerActive || (follow != PhoneMapFollowMode.FOLLOW_LOCATION && !isFollowingPlayback)
 
 internal enum class PhoneMapsforgeBaseLayerChange {
     NONE,

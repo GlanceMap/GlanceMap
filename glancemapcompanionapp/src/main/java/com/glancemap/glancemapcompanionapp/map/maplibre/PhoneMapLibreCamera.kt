@@ -20,16 +20,26 @@ import kotlin.math.pow
  * Camera target for [command]: [target] itself, or for a visible-centre command the target that puts it mid-way
  * up the visible map, above the command's bar inset, while the marker-anchor padding keeps the camera centre lower.
  */
-@Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
 internal fun MapLibreMap.commandTarget(
     command: PhoneMapCameraCommand,
     target: LatLng,
     zoom: Double,
     mapView: MapView?,
 ): LatLng {
-    val extraBottomInsetPx = command.visibleCenterBottomInsetPx
+    val extraBottomInsetPx = command.visibleCenterBottomInsetPx ?: return target
+    return visibleCenterTarget(target, zoom, extraBottomInsetPx, mapView)
+}
+
+/** The camera target that shows [target] mid-way up the visible map, above [extraBottomInsetPx] more pixels. */
+@Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
+internal fun MapLibreMap.visibleCenterTarget(
+    target: LatLng,
+    zoom: Double,
+    extraBottomInsetPx: Int,
+    mapView: MapView?,
+): LatLng {
     val rendererHeightPx = height.toInt()
-    if (extraBottomInsetPx == null || rendererHeightPx <= 0) return target
+    if (rendererHeightPx <= 0) return target
     val cameraPadding = padding
     val centerYPx = (cameraPadding[1] + rendererHeightPx - cameraPadding[3]) / 2.0
     // Ground scale at the current zoom, per screen pixel, then at the zoom the command applies.

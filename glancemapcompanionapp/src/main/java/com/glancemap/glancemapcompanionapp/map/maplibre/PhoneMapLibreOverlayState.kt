@@ -1,10 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonBaseGpxSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -23,7 +23,7 @@ internal data class PhoneMapLibreOverlayState(
     val poiSettings: PhoneMapPoiSettings,
     val selectionMarkers: List<PhoneMapPointSelectionMarker>,
     val measurement: PhoneMapDistanceMeasurement?,
-    val liveMarker: State<PhoneMapPointSelectionMarker?>? = null,
+    val playback: PhoneMapPlaybackInput? = null,
 )
 
 @Composable
@@ -68,8 +68,8 @@ internal fun PhoneMapLibrePrimaryOverlays(
     SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
-        liveMarker = state.liveMarker.takeIf { state.overlaysVisible },
     )
+    DriveOnlinePlayback(state.runtime, state.playback, fitCallbacks.onCameraInput)
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },
@@ -104,8 +104,8 @@ internal fun PhoneMapLibreComparisonOverlays(
     SynchronizePointSelectionOverlay(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
-        liveMarker = state.liveMarker.takeIf { state.overlaysVisible },
     )
+    DriveOnlinePlayback(state.runtime, state.playback, fitCallbacks.onCameraInput)
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },
