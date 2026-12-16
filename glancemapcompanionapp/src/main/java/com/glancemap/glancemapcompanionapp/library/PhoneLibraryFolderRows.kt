@@ -197,9 +197,10 @@ private fun LibraryUserFolderMenuItems(
             onRename()
         },
     )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.map_content_action_delete)) },
+    HorizontalDivider()
+    LibraryMenuDeleteItem(
         enabled = actions.organization.enabled && row.deleteEnabled,
+        withIcon = false,
         modifier = Modifier.testTag("library-folder-delete"),
         onClick = {
             onClose()

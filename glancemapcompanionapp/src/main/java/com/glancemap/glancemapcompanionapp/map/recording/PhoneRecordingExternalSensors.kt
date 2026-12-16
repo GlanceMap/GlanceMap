@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -130,7 +131,10 @@ private fun PhoneExternalSensorDeviceList(
             ),
         )
     }
-    nearby.forEach { device -> PhoneExternalSensorDeviceRow(device) { state.link(device) } }
+    nearby.forEach { device ->
+        // Keyed, so a press stays with its own device if a row is added above it.
+        key(device.address) { PhoneExternalSensorDeviceRow(device) { state.link(device) } }
+    }
 }
 
 @Composable

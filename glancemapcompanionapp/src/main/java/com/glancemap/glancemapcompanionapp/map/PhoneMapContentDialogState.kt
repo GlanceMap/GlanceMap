@@ -1,7 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -9,10 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.isPhoneGpxFolderSourceId
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupDialog
@@ -30,6 +36,8 @@ internal sealed interface PhoneMapManagedContent {
 
     data class Gpx(
         val item: PhoneMapGpxItem,
+        /** Deleting only removes a GPX folder file from the Library; the user's file stays. */
+        val keepsFile: Boolean = false,
     ) : PhoneMapManagedContent {
         override val displayName: String = item.displayName
     }
@@ -39,6 +47,16 @@ internal sealed interface PhoneMapManagedContent {
     ) : PhoneMapManagedContent {
         override val displayName: String = source.fileName
     }
+}
+
+/**
+ * This GPX when it is the user's own file: the GPX folder is read in place, so there is no copy to delete and the
+ * user chooses between removing it from the Library and deleting the file. Null for maps, POIs and Library routes,
+ * which are the app's copies.
+ */
+internal fun PhoneMapManagedContent.gpxFolderFileOrNull(): PhoneMapManagedContent.Gpx? {
+    val gpx = this as? PhoneMapManagedContent.Gpx
+    return gpx?.takeIf { isPhoneGpxFolderSourceId(it.item.id) }
 }
 
 private fun PhoneMapManagedContent.renameValue(): String =
@@ -109,18 +127,18 @@ internal fun PhoneMapContentDialogs(
 
     state.deleteTarget?.takeIf { visible }?.let { target ->
         PhoneMapContentDeleteDialog(
-            name = target.displayName,
+            target = target,
             error = state.error,
             busy = state.busy,
             onDismiss = {
                 state.deleteTarget = null
                 state.error = null
             },
-            onConfirm = {
+            onConfirm = { choice ->
                 scope.launch {
                     state.busy = true
                     state.error = null
-                    runCatching { deleteContent(target) }
+                    runCatching { deleteContent(choice) }
                         .onSuccess {
                             state.deleteTarget = null
                             state.error = null
@@ -173,33 +191,89 @@ internal fun PhoneMapContentRenameDialog(
     )
 }
 
+/** [onConfirm] gets the target, or for a GPX folder file the choice the user made about the file. */
 @Composable
 internal fun PhoneMapContentDeleteDialog(
-    name: String,
+    target: PhoneMapManagedContent,
     error: String?,
     busy: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (PhoneMapManagedContent) -> Unit,
 ) {
+    val folderFile = target.gpxFolderFileOrNull()
+    val title =
+        if (folderFile == null) R.string.map_content_delete_title else R.string.map_gpx_folder_file_remove_title
     PhoneMapPopupDialog(
-        title = stringResource(R.string.map_content_delete_title),
+        title = stringResource(title),
         onDismiss = { if (!busy) onDismiss() },
         dismissEnabled = !busy,
         text = {
-            Column {
-                Text(stringResource(R.string.map_content_delete_message, name))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (folderFile == null) {
+                    Text(stringResource(R.string.map_content_delete_message, target.displayName))
+                } else {
+                    PhoneGpxFolderFileRemoveText(folderFile)
+                }
                 error?.let { message -> Text(message) }
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !busy) {
-                Text(stringResource(R.string.map_content_action_delete))
+            if (folderFile == null) {
+                TextButton(onClick = { onConfirm(target) }, enabled = !busy) {
+                    Text(stringResource(R.string.map_content_action_delete))
+                }
+            } else {
+                PhoneGpxFolderFileRemoveButtons(folderFile, busy, onDismiss, onConfirm)
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) {
-                Text(stringResource(R.string.map_poi_cancel))
-            }
-        },
+        dismissButton =
+            if (folderFile == null) {
+                {
+                    TextButton(onClick = onDismiss, enabled = !busy) {
+                        Text(stringResource(R.string.map_poi_cancel))
+                    }
+                }
+            } else {
+                null
+            },
     )
+}
+
+@Composable
+private fun PhoneGpxFolderFileRemoveText(file: PhoneMapManagedContent.Gpx) {
+    Text(file.displayName)
+    Text(stringResource(R.string.map_gpx_folder_file_remove_hint))
+    if (file.item.isEditable) {
+        Text(
+            stringResource(R.string.map_gpx_folder_file_delete_hint),
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+/** Stacked, because the labels are too long for one row. A read-only folder offers no file delete. */
+@Composable
+private fun PhoneGpxFolderFileRemoveButtons(
+    file: PhoneMapManagedContent.Gpx,
+    busy: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (PhoneMapManagedContent) -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.End) {
+        TextButton(onClick = { onConfirm(file.copy(keepsFile = true)) }, enabled = !busy) {
+            Text(stringResource(R.string.map_gpx_folder_file_remove))
+        }
+        if (file.item.isEditable) {
+            TextButton(
+                onClick = { onConfirm(file) },
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text(stringResource(R.string.map_gpx_folder_file_delete))
+            }
+        }
+        TextButton(onClick = onDismiss, enabled = !busy) {
+            Text(stringResource(R.string.map_poi_cancel))
+        }
+    }
 }

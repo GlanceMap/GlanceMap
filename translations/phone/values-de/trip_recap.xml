@@ -160,6 +160,8 @@
     <string name="day_weather_add_date">Datum für die Vorhersage hinzufügen</string>
     <string name="day_weather_wet_from">%1$s ab %2$s</string>
     <string name="day_sheet_meal_to_plan">Zu planen</string>
+    <string name="day_sheet_weather_hours_show">Stündliche Vorhersage anzeigen</string>
+    <string name="day_sheet_weather_hours_hide">Stündliche Vorhersage ausblenden</string>
     <string name="day_sheet_night">Nacht</string>
     <string name="day_sheet_night_other">Andere</string>
     <string name="day_sheet_night_none">Keine</string>
@@ -379,6 +381,7 @@
 
 
     <string name="trip_rebalance_message">Verteilt die noch nicht erledigten Tage wieder gleichmäßig. Erledigte Tage und gebuchte Nächte bleiben, wo sie sind. Andere Nächte können sich verschieben und werden zur Überprüfung markiert.</string>
+    <string name="trip_rebalance_left_out">Tage ohne Route, die nicht einbezogen werden können: %1$s. Die Nächte oder erledigten Tage daneben sind fest.</string>
 
 
 
@@ -413,4 +416,5 @@
         <item quantity="one">%1$d zu buchen</item>
         <item quantity="other">%1$d zu buchen</item>
     </plurals>
+    <string name="profile_zoom_fit">Ganze Route anzeigen</string>
 </resources>

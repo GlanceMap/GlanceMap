@@ -40,6 +40,7 @@
     <string name="map_tool_shortcut_rec">"Grabar"</string>
     <string name="map_tool_shortcut_route">"Ruta"</string>
     <string name="phone_rec_start">"Iniciar"</string>
+    <string name="phone_rec_start_card_title">Grabar una actividad</string>
     <string name="phone_rec_pause">"Pausa"</string>
     <string name="phone_rec_resume">"Reanudar"</string>
     <string name="phone_rec_discard">"Descartar"</string>
@@ -597,7 +598,7 @@
 
     <string name="library_filter_pois">"POI"</string>
 
-    <string name="library_filter_recorded">Grabaciones</string>
+    <string name="library_filter_recorded">Grabadas</string>
 
     <string name="library_folder_count">%1$d/%2$d</string>
 
@@ -730,7 +731,7 @@
     <plurals name="library_online_maps_count"><item quantity="one">%1$d mapa</item><item quantity="other">%1$d mapas</item><item quantity="many">%1$d mapas</item></plurals>
     <string name="library_online_maps_hint">Necesita una conexión</string>
 
-    <string name="library_online_previews_attribution">Vistas previas © colaboradores de OpenStreetMap y el proveedor de cada mapa</string>
+    <string name="library_online_previews_attribution">© colaboradores de OpenStreetMap · proveedores de mapas</string>
 
     <string name="library_open_gpx_library">Abrir la biblioteca GPX</string>
 
@@ -1323,6 +1324,17 @@
 
 
     <string name="map_content_delete_message">¿Eliminar %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Quitar GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">«Quitar de la biblioteca» lo oculta en la aplicación y conserva el archivo en tu carpeta GPX. Puedes volver a mostrarlo en los ajustes de «Fuentes GPX».</string>
+    <string name="map_gpx_folder_file_delete_hint">«Eliminar archivo» elimina el original de tu teléfono. Esta acción no se puede deshacer.</string>
+    <string name="map_gpx_folder_file_remove">Quitar de la biblioteca</string>
+    <string name="map_gpx_folder_file_delete">Eliminar archivo</string>
+    <string name="map_gpx_folder_show_hidden">Mostrar archivos ocultos</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d archivo oculto en la biblioteca</item>
+        <item quantity="many">%1$d archivos ocultos en la biblioteca</item>
+        <item quantity="other">%1$d archivos ocultos en la biblioteca</item>
+    </plurals>
 
     <string name="map_content_rename_failed">No se ha podido cambiar el nombre de este elemento.</string>
 
@@ -1514,7 +1526,10 @@
 
     <string name="map_location_waiting">Esperando la ubicación</string>
 
-    <string name="map_measure_hint">Mantén dos dedos sobre el mapa. Arrastra cualquiera de los puntos para ajustar.</string>
+    <string name="map_measure_hint_hold">Mantén dos dedos</string>
+    <string name="map_measure_hint_hold_detail">coloca ambos puntos</string>
+    <string name="map_measure_hint_drag">Arrastra un punto</string>
+    <string name="map_measure_hint_drag_detail">ajusta la distancia</string>
 
     <string name="map_measure_hint_got_it">Entendido</string>
 
@@ -1876,11 +1891,11 @@
 
     <string name="map_tool_grip_hint_title">Agarres del panel</string>
     <string name="map_tool_grip_hint_tap_left">Toca a la izquierda</string>
-    <string name="map_tool_grip_hint_tap_left_detail">completo o tu tamaño</string>
+    <string name="map_tool_grip_hint_tap_left_detail">completo o volver a tu tamaño</string>
     <string name="map_tool_grip_hint_tap_right">Toca a la derecha</string>
     <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
-    <string name="map_tool_grip_hint_drag">Mantenga y arrastre</string>
-    <string name="map_tool_grip_hint_drag_detail">cambiar tamaño</string>
+    <string name="map_tool_grip_hint_drag">Mantén un asa y arrastra</string>
+    <string name="map_tool_grip_hint_drag_detail">arriba o abajo para cambiar el tamaño</string>
 
     <string name="map_tool_grip_hint_dismiss">Entendido</string>
 
@@ -2411,7 +2426,7 @@
     <string name="trip_timeline_climb">Ascenso</string>
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
-    <string name="trip_weather_midpoint">Punto medio</string>
+    <string name="trip_weather_along">En el camino</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Se necesita un mapa para un paquete del teléfono.</string>
 
@@ -2636,6 +2651,7 @@
 
 
     <string name="phone_guidance_in_distance">En %1$s</string>
+    <string name="phone_guidance_then">Luego</string>
 
     <string name="phone_guidance_kilometers">%1$.1f km</string>
 
@@ -3638,10 +3654,15 @@
 
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Los archivos que ya están en el destino se leen una vez para confirmar que coinciden, así no hay que volver a copiarlos. Con mapas grandes puede tardar un minuto.</string>
+    <string name="home_debug_capture_battery_only_label">Solo batería</string>
+    <string name="home_debug_capture_battery_only_off">Desactivado. Actívalo para medir el consumo de batería, por ejemplo para comparar ajustes de grabación.</string>
+    <string name="home_debug_capture_battery_only_armed">Activado. Empieza con la próxima captura: una muestra de batería por minuto, trazas detalladas desactivadas.</string>
+    <string name="home_debug_capture_battery_only_active">Activado. Se añade una muestra de batería cada minuto y al iniciar o detener una grabación. Deja el teléfono desenchufado.</string>
     <string name="home_debug_capture_compass_trace_label">Traza de la brújula</string>
     <string name="home_debug_capture_compass_trace_off">Desactivado. Actívalo para añadir muestras detalladas de la brújula mientras el mapa está abierto.</string>
     <string name="home_debug_capture_compass_trace_armed">Activado. Empieza con la próxima captura.</string>
     <string name="home_debug_capture_compass_trace_active">Activado. Se añaden muestras de la brújula cada 5 segundos mientras el mapa está abierto.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Desactivado mientras Solo batería está activado.</string>
     <string name="phone_welcome_title">Te damos la bienvenida a GlanceMap</string>
     <string name="phone_welcome_intro">Planifica, navega y graba desde tu teléfono.</string>
     <string name="phone_welcome_library">Importa GPX o descarga mapas sin conexión.</string>
@@ -3650,7 +3671,7 @@
     <string name="phone_welcome_new">Graba, dibuja una ruta o guarda un lugar.</string>
     <string name="phone_welcome_side_menu">Menú lateral</string>
     <string name="phone_welcome_menu">Toca el menú de arriba a la izquierda para ver las herramientas del reloj, la planificación, el Seguimiento en vivo y los ajustes.</string>
-    <string name="phone_welcome_open_map">Abrir mapa</string>
+    <string name="phone_welcome_start">Empezar a explorar</string>
     <string name="trip_plan_gusts_value">ráfagas %1$s</string>
     <string name="hike_time_zone_short">Zona horaria</string>
     <string name="hike_next_stop">Próxima parada</string>

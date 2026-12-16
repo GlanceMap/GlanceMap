@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
@@ -13,6 +14,8 @@ import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -53,6 +56,8 @@ internal class PhoneMapPoiRepository(
             var failedSources = 0
             val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, limit / sources.size)
             for (source in sources) {
+                // A superseded query stops here instead of reading every remaining file before it is discarded.
+                ensureActive()
                 val remaining = limit - pois.size
                 if (remaining <= 0) break
                 queriedSources += 1
@@ -92,7 +97,12 @@ internal class PhoneMapPoiRepository(
         oneByOne: PhoneMapPoiOneByOne,
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
-            poiSourceFiles().map { file -> readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
+            val timing = PhoneMapPoiSourceReadTiming()
+            val files = poiSourceFiles()
+            files
+                .map { file ->
+                    timing.file { readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing) }
+                }.also { timing.log(files.size) }
         }
 
     override suspend fun source(
@@ -129,21 +139,36 @@ internal class PhoneMapPoiRepository(
         fileName: String,
         newName: String,
     ): String =
-        withContext(Dispatchers.IO) {
-            val source = managedPoiFile(fileName)
-            require(source.isFile) { "The POI source could not be found." }
-            val target = File(poiDirectoryProvider(), phoneMapPoiFileName(newName))
-            if (source == target) return@withContext source.name
-            require(!target.exists()) { "A POI source with that name already exists." }
-            require(source.renameTo(target)) { "The POI source could not be renamed." }
-            target.name
+        phoneMapPoiFileNameLock.withLock {
+            withContext(Dispatchers.IO) {
+                val source = managedPoiFile(fileName)
+                require(source.isFile) { "The POI source could not be found." }
+                val target = File(poiDirectoryProvider(), phoneMapPoiFileName(newName))
+                if (source != target) {
+                    require(!target.exists()) { "A POI source with that name already exists." }
+                    require(source.renameTo(target)) { "The POI source could not be renamed." }
+                }
+                target.name
+            }
         }
 
     override suspend fun deleteSource(fileName: String) {
-        withContext(Dispatchers.IO) {
-            val source = managedPoiFile(fileName)
-            require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
+        val requestedAtNanos = System.nanoTime()
+        phoneMapPoiFileNameLock.withLock {
+            val lockedAtNanos = System.nanoTime()
+            withContext(Dispatchers.IO) { deleteSourceFile(fileName) }
+            PhoneDebugCapture.log(
+                "PhoneMapPoi",
+                "event=source_delete lock_wait_ms=${phoneMapPoiElapsedMs(requestedAtNanos, lockedAtNanos)} " +
+                    "delete_ms=${phoneMapPoiElapsedMs(lockedAtNanos)}",
+            )
         }
+    }
+
+    /** Deletes [fileName] for a caller that already holds [phoneMapPoiFileNameLock]. */
+    fun deleteSourceFile(fileName: String) {
+        val source = managedPoiFile(fileName)
+        require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
     }
 
     private fun poiSourceFiles(): List<File> =
@@ -244,22 +269,25 @@ private fun readSource(
     disabledSourceFileNames: Set<String>,
     disabledCategoryIds: Map<String, Set<Int>>,
     oneByOne: PhoneMapPoiOneByOne,
+    timing: PhoneMapPoiSourceReadTiming = PhoneMapPoiSourceReadTiming(),
 ): PhoneMapPoiSource {
-    val isReadable = isPhoneMapPoiFileValid(file)
+    val isReadable = timing.validate { isPhoneMapPoiFileValid(file) }
     return PhoneMapPoiSource(
         fileName = file.name,
         isReadable = isReadable,
         isEnabled = file.name !in disabledSourceFileNames,
-        poiCount = file.takeIf { isReadable }?.let(::readPoiPointCount),
+        poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) },
         categories =
-            if (isReadable) {
-                runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
-            } else {
-                emptyList()
+            timing.categories {
+                if (isReadable) {
+                    runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
+                } else {
+                    emptyList()
+                }
             },
         disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
-        hiddenPois = filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()),
-        shownPois = filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()),
+        hiddenPois = timing.filed { filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()) },
+        shownPois = timing.filed { filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()) },
     )
 }
 

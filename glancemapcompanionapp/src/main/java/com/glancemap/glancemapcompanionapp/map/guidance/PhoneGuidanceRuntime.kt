@@ -91,11 +91,11 @@ internal class PhoneGuidanceRuntime(
             ) {
                 locationLock.withLock {
                     if (generation == activeLocationGeneration &&
-                        !isPhoneGuidanceFixFresh(
+                        phoneGuidanceLocationFreshness(
                             guidanceLastFixElapsedRealtimeMillis ?: referenceMillis,
                             SystemClock.elapsedRealtime(),
                             deliveryIntervalMillis,
-                        )
+                        ) == PhoneGuidanceLocationFreshness.LOST
                     ) {
                         publishGuidanceLocationUnavailable(PhoneGuidanceMessage.GPS_UNAVAILABLE)
                     }

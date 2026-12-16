@@ -71,7 +71,7 @@ private fun CompanionInfoDialogs(
     }
 
     if (dialogs.showWelcome) {
-        CompanionWelcomeSheet(
+        CompanionWelcomeDialog(
             onDismiss = {
                 markCompanionWelcomeDismissed(context)
                 dialogs.showWelcome = false

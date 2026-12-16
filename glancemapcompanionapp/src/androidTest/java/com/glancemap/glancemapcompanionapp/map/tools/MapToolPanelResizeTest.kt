@@ -189,18 +189,19 @@ class MapToolPanelResizeTest {
     }
 
     @Test
-    fun widePanelsGrowTowardsTheMapAndRestoreCustomSizing() {
+    fun wideWindowPanelsResizeUpwardsLikePortraitAndRestoreCustomSizing() {
         val restoration = StateRestorationTester(composeRule)
         setContent(restoration, wide = true)
+        val before = ui.value.toolPanel.splitFraction
         composeRule.onNode(hasContentDescription(resizeHint(), substring = true)).performTouchInput {
             down(center)
             advanceEventTime(longPressMillis + 50)
-            moveBy(Offset(80f, 0f))
+            moveBy(Offset(0f, -80f))
             up()
         }
         lateinit var expected: PhoneMapUiState
         composeRule.runOnIdle {
-            assertTrue(ui.value.toolPanel.splitFraction > 0.4f)
+            assertTrue(ui.value.toolPanel.splitFraction > before)
             expected = ui.value
         }
         restoration.emulateSavedInstanceStateRestore()

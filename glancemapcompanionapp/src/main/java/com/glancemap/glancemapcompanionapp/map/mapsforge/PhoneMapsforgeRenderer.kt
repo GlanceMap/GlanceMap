@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
-import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import com.glancemap.glancemapcompanionapp.BuildConfig
@@ -74,6 +73,11 @@ internal class PhoneMapsforgeRenderer(
 
     val currentBaseLayer: TileRendererLayer?
         get() = currentBase?.layer
+
+    /** Tells the base layer the map stopped rendering, so its fill timing does not span the pause. */
+    fun onRenderPaused() {
+        currentBase?.layer?.onRenderPaused()
+    }
 
     val isBaseLayerReady: Boolean
         get() = currentBase != null && currentIdentity == requestedIdentity
@@ -456,14 +460,14 @@ internal class PhoneMapsforgeRenderer(
             phoneMapsforgeTileCacheConfig(
                 tileSize = tileSizePx,
                 bytesPerPixel = bytesPerPixel,
-                memoryClassMb = context.getSystemService(ActivityManager::class.java)?.memoryClass ?: 0,
-                maxHeapBytes = Runtime.getRuntime().maxMemory(),
+                memory = context.phoneMapsforgeDeviceMemory(),
                 tilesPerScreen = context.displayTilesPerScreen(tileSizePx),
             )
         val appContext = context.applicationContext
         val cacheRoots = listOfNotNull(appContext.externalCacheDir, appContext.cacheDir)
         // Persistent buckets let a recreated surface reuse rendered tiles instead of re-rendering them.
         val (cache, bucketDir) = openRetainedTwoLevelTileCache(appContext, cacheId, config, cacheRoots)
+        var memoryPressure: PhoneMapsforgeTileCacheMemoryPressure? = null
         val drawableCache =
             PhoneMapsforgeTileCache(
                 cache.firstLevelTileCache,
@@ -474,14 +478,25 @@ internal class PhoneMapsforgeRenderer(
                 bucket =
                     PhoneMapsforgePersistentBucket(
                         reader = PhoneMapsforgeFileDiskTileReader(bucketDir, AndroidGraphicFactory.INSTANCE),
-                        onReleased = { PhoneMapsforgeTileCacheRetention.release(cacheId) },
+                        onReleased = {
+                            memoryPressure?.unregister()
+                            PhoneMapsforgeTileCacheRetention.release(cacheId)
+                        },
                     ),
             )
+        memoryPressure =
+            drawableCache.shrinkOnMemoryPressure(appContext, config.pressureFirstLevelTiles) { from, to, reason ->
+                PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
+                    event = "tile_cache_shrunk",
+                    detail = "renderer=$rendererId cache=$cacheId fromTiles=$from toTiles=$to reason=$reason",
+                )
+            }
         PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
             event = "tile_cache_created",
             detail =
                 "renderer=$rendererId cache=$cacheId tiles=${drawableCache.capacityFirstLevel} " +
-                    "tilesPerScreen=${config.tilesPerScreen} " +
+                    "tilesPerScreen=${config.tilesPerScreen} pressureTiles=${config.pressureFirstLevelTiles} " +
+                    "totalRamMb=${config.totalRamBytes / (1024L * 1024L)} " +
                     "constrained=${config.constrainedMemory} persistent=true " +
                     "diskFallbackMs=$PHONE_MAP_DISK_INDEX_FALLBACK_MS",
         )

@@ -59,6 +59,14 @@ object WatchActivitySyncCodec {
     /** A route line is a checksum only, so this many add about 21 KB to the reply. */
     const val MAX_LISTED_ROUTES = 300
 
+    /**
+     * MessageClient refuses payloads over 100 KiB, and the counts alone do not keep a reply below it: file
+     * names and titles have no length limit. 300 recordings with long names and 300 routes came to
+     * 108,620 bytes. The reply keeps the lines that fit in this many bytes, recordings first, so routes are
+     * dropped before any recording. The watch lists its newest files first, so the oldest go first.
+     */
+    const val MAX_REPLY_BYTES = 96 * 1024
+
     fun encodeListRequest(request: WatchActivityListRequest): ByteArray =
         encodeLines(
             listOf(
@@ -83,16 +91,18 @@ object WatchActivitySyncCodec {
 
     fun encodeListResult(result: WatchActivityListResult): ByteArray =
         encodeLines(
-            listOf("id=${encodeText(result.requestId)}") +
+            listOf("id=${encodeText(result.requestId)}"),
+            optional =
                 result.activities
                     .take(MAX_LISTED_ACTIVITIES)
                     .map { "activity=${encodeEntry(it)}" } +
-                result.routeSha256s
-                    .map(String::lowercase)
-                    .filter(::isSha256)
-                    .distinct()
-                    .take(MAX_LISTED_ROUTES)
-                    .map { "route=$it" },
+                    result.routeSha256s
+                        .map(String::lowercase)
+                        .filter(::isSha256)
+                        .distinct()
+                        .take(MAX_LISTED_ROUTES)
+                        .map { "route=$it" },
+            maxBytes = MAX_REPLY_BYTES,
         )
 
     fun decodeListResult(payload: ByteArray): WatchActivityListResult? =
@@ -164,6 +174,23 @@ private fun encodeLines(entries: List<String>): ByteArray =
     (listOf("version=$CURRENT_VERSION") + entries)
         .joinToString("\n")
         .toByteArray(Charsets.UTF_8)
+
+/** [entries], then as many of [optional], in order, as keep the payload within [maxBytes]. */
+private fun encodeLines(
+    entries: List<String>,
+    optional: List<String>,
+    maxBytes: Int,
+): ByteArray {
+    val lines = listOf("version=$CURRENT_VERSION") + entries
+    // Every line after the first adds its separator.
+    var size = lines.sumOf { it.toByteArray(Charsets.UTF_8).size } + lines.size - 1
+    val kept =
+        optional.takeWhile { line ->
+            size += line.toByteArray(Charsets.UTF_8).size + 1
+            size <= maxBytes
+        }
+    return encodeLines(entries + kept)
+}
 
 private fun decodeLines(payload: ByteArray): Map<String, List<String>> {
     val values =

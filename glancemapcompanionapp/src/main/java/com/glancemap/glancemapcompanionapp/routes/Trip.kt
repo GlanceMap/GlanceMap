@@ -153,6 +153,8 @@ data class TripTotals(
     val unplannedNights: Int,
     val unbookedNights: Int,
     val missingRoutes: Int,
+    /** Planned nights by kind, in [TripOvernight] order; kinds with no night are left out. */
+    val nightKinds: List<Pair<TripOvernight, Int>> = emptyList(),
 ) {
     val packedMeals: Int
         get() = breakfasts + lunches + dinners
@@ -193,7 +195,22 @@ internal fun TripPlanUiState.tripTotals(): TripTotals {
                     )
             },
         missingRoutes = plannedHikes.size - hikes.size,
+        nightKinds =
+            TripOvernight.entries
+                .filter { it != TripOvernight.UNPLANNED && it != TripOvernight.NONE }
+                .map { kind -> kind to planDays.count { it.accommodation == kind } }
+                .filter { it.second > 0 },
     )
 }
 
-internal const val TRIP_DEFAULT_START_TIME = "08:00"
+internal const val TRIP_DEFAULT_START_TIME = "09:00"
+
+/** Breaks per hiking day of a new trip; a saved trip without breaks keeps none. */
+internal const val TRIP_DEFAULT_BREAK_MINUTES = 60
+
+/** The breaks the trip popup starts with: the default for a new trip, or what the trip was saved with. */
+internal fun Trip?.editorBreakMinutes(): Int =
+    when {
+        this == null -> TRIP_DEFAULT_BREAK_MINUTES
+        else -> defaultBreakMinutes ?: 0
+    }

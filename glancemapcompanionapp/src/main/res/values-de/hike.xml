@@ -28,11 +28,11 @@
 
 
 
-    <string name="hike_alert_cold">Gefühlt %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Fühlt sich im Wind an wie %1$s · %2$s · %3$s</string>
 
 
 
-    <string name="hike_alert_gusts">Böen bis zu %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Böen bis zu %1$s, unsicherer Stand im freien Gelände · %2$s · %3$s</string>
 
 
 
@@ -41,10 +41,24 @@
 
 
     <string name="hike_alert_wet">%1$s wahrscheinlich %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s möglich %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Gewitter möglich %1$s–%2$s, dann nicht im freien Gelände sein</string>
+    <string name="hike_alert_storms_likely">Gewitter wahrscheinlich %1$s–%2$s, dann nicht im freien Gelände sein</string>
+    <string name="hike_alert_ridge_wind">Wind %1$s auf freien Graten, mühsames Gehen · %2$s · %3$s</string>
+    <plurals name="hike_forecast_lead_coarse">
+        <item quantity="one">%1$d Tag voraus: 3-Stunden-Schritte, weniger verlässlich</item>
+        <item quantity="other">%1$d Tage voraus: 3-Stunden-Schritte, weniger verlässlich</item>
+    </plurals>
+    <plurals name="hike_forecast_lead_trend">
+        <item quantity="one">%1$d Tag voraus: nur ein Trend, näher am Tag erneut prüfen</item>
+        <item quantity="other">%1$d Tage voraus: nur ein Trend, näher am Tag erneut prüfen</item>
+    </plurals>
 
 
 
     <string name="hike_arrive_chip">Ankunft %1$s</string>
+    <string name="hike_arrive_next_day">Ankunft %1$s am nächsten Tag</string>
+    <string name="hike_arrive_days_later">Ankunft %1$s, %2$d Tage später</string>
 
 
 
@@ -360,7 +374,8 @@
     <string name="hike_plan_trip_per_day">Etwa %1$s und %2$s pro Tag</string>
     <string name="hike_plan_trip_create">Erstellen</string>
     <string name="hike_tabs_options">Tab-Optionen</string>
-    <string name="hike_activity_options">Aktivitätsoptionen</string>
+    <string name="hike_activity_switch">%1$s. Zu %2$s wechseln</string>
+    <string name="hike_trip_on_map">GPX und Checkpoints zeigen</string>
     <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
     <string name="hike_trip_all_days">Alle Tage</string>
     <string name="hike_best_start_preferences">Vorlieben</string>

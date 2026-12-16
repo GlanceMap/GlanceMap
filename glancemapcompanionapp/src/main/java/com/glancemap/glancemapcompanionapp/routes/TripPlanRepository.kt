@@ -327,7 +327,13 @@ internal class TripPlanRepository private constructor(
                 current.days.any { it.id == dayId },
             ) { "This day no longer exists. Reopen the trip and try again." }
             val original = current.days.first { it.id == dayId }
-            val days = current.days.changeLinkedDay(change(original)).reviewMovedRestStays(current.days)
+            val trip = current.trips.firstOrNull { it.id == original.tripId }
+            val changed = change(original).withHikingDefaults(original, trip)
+            val days =
+                current.days
+                    .changeLinkedDay(changed)
+                    .unlinkStagesAround(changed, original)
+                    .reviewMovedRestStays(current.days)
             days.validateStageLinks()
             writeIndex(current.copy(days = days))
         }

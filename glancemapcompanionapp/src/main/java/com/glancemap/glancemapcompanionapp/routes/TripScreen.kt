@@ -109,7 +109,7 @@ internal fun TripPlanScreen(
     /** Re-spreads the trip's days that are not done yet with the chosen split. */
     onRebalance: ((TripStageSplit) -> Unit)? = null,
     /** Creates a new trip and splits the GPX loaded in its popup across its days. */
-    onCreateTripWithRoute: (TripUpdate, String) -> Unit = { _, _ -> },
+    onCreateTripWithRoute: (TripUpdate, List<TripNewRoute>) -> Unit = { _, _ -> },
     /** Saves a GPX file into the Library from the New trip popup; the callback gets its route or null. */
     onImportGpx: (TripRouteSource, (RouteLibraryRoute?) -> Unit) -> Unit = { _, done -> done(null) },
     /** Leaves Trip Plan straight for the map, with the side menu closed. */
@@ -466,10 +466,10 @@ internal fun TripPlanScreen(
             trip = tripToEdit,
             existingDays = if (tripToEdit == null) 0 else uiState.planDays.size,
             onDismiss = { editTrip = false },
-            onSave = { update, routeId ->
+            onSave = { update, routes ->
                 val editing = tripToEdit
-                if (editing == null && routeId != null) {
-                    onCreateTripWithRoute(update, routeId)
+                if (editing == null && routes.isNotEmpty()) {
+                    onCreateTripWithRoute(update, routes)
                 } else {
                     onSaveTrip(editing?.id, update)
                 }
@@ -676,7 +676,7 @@ private val RECAP_ROW_SPACING = 0.dp
 
 /** Name, then the same distance, climb, descent and time line as the route's Library row. */
 @Composable
-private fun TripRoutePickerRow(
+internal fun TripRoutePickerRow(
     item: PhoneLibraryItem,
     onPick: () -> Unit,
 ) {

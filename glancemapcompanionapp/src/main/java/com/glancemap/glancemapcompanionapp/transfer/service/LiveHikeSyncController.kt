@@ -15,6 +15,37 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * The setting each watch was last sent and when, so a watch list that settles in quick bursts (as when the app
+ * returns to the foreground) sends it once. Repeats after [repeatAfterMillis], or with another value, still go.
+ */
+internal class LiveHikeSyncSentLog(
+    private val repeatAfterMillis: Long = LIVE_HIKE_SYNC_REPEAT_AFTER_MILLIS,
+) {
+    private val sent = mutableMapOf<String, Pair<Boolean, Long>>()
+
+    fun isRecent(
+        nodeId: String,
+        setting: Boolean,
+        nowElapsedMillis: Long,
+    ): Boolean =
+        sent[nodeId]?.let { (sentSetting, sentAt) ->
+            sentSetting == setting && nowElapsedMillis - sentAt in 0 until repeatAfterMillis
+        } ?: false
+
+    fun record(
+        nodeId: String,
+        setting: Boolean,
+        nowElapsedMillis: Long,
+    ) {
+        sent[nodeId] = setting to nowElapsedMillis
+    }
+}
+
+private const val LIVE_HIKE_SYNC_REPEAT_AFTER_MILLIS = 5_000L
 
 /** Sends the companion-owned Live Hike preference to every reachable watch. */
 internal class LiveHikeSyncController(
@@ -27,6 +58,10 @@ internal class LiveHikeSyncController(
     private var requestJob: Job? = null
     private var lastRequestElapsedMillis: Long? = null
 
+    /** Sends run one at a time so a burst of syncs sees the previous send before deciding to repeat it. */
+    private val sendLock = Mutex()
+    private val sentLog = LiveHikeSyncSentLog()
+
     @Volatile
     var enabled = CompanionLiveHikeSyncPreferences.isEnabled(appContext)
         private set
@@ -37,7 +72,6 @@ internal class LiveHikeSyncController(
         sync(dataLayerRepository.watches.value)
     }
 
-    @Suppress("TooGenericExceptionCaught")
     fun sync(watches: List<WatchNode>) {
         if (watches.isEmpty()) return
 
@@ -46,28 +80,41 @@ internal class LiveHikeSyncController(
         syncJob =
             scope.launch(Dispatchers.IO) {
                 val payload = LiveHikeSyncSettingsCodec.encode(setting)
-                watches.forEach { watch ->
-                    try {
-                        dataLayerRepository.sendMessage(
-                            nodeId = watch.id,
-                            path = DataLayerPaths.PATH_LIVE_HIKE_SYNC_SETTINGS,
-                            payload = payload,
-                        )
-                        PhoneTransferDiagnostics.log(
-                            "ActiveHike",
-                            "Live Hike sync sent enabled=$setting node=${watch.id}",
-                        )
-                    } catch (cancellation: CancellationException) {
-                        throw cancellation
-                    } catch (error: Exception) {
-                        Log.w(TAG, "Unable to sync Live Hike setting to ${watch.displayName}", error)
-                        PhoneTransferDiagnostics.warn(
-                            "ActiveHike",
-                            "Live Hike sync send failed enabled=$setting node=${watch.id}",
-                        )
+                sendLock.withLock {
+                    watches.forEach { watch ->
+                        sendSetting(watch, setting, payload)
                     }
                 }
             }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun sendSetting(
+        watch: WatchNode,
+        setting: Boolean,
+        payload: ByteArray,
+    ) {
+        if (sentLog.isRecent(watch.id, setting, SystemClock.elapsedRealtime())) return
+        try {
+            dataLayerRepository.sendMessage(
+                nodeId = watch.id,
+                path = DataLayerPaths.PATH_LIVE_HIKE_SYNC_SETTINGS,
+                payload = payload,
+            )
+            sentLog.record(watch.id, setting, SystemClock.elapsedRealtime())
+            PhoneTransferDiagnostics.log(
+                "ActiveHike",
+                "Live Hike sync sent enabled=$setting node=${watch.id}",
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            Log.w(TAG, "Unable to sync Live Hike setting to ${watch.displayName}", error)
+            PhoneTransferDiagnostics.warn(
+                "ActiveHike",
+                "Live Hike sync send failed enabled=$setting node=${watch.id}",
+            )
+        }
     }
 
     /** Asks reachable watches for their current state; skipped while an earlier request is still sending. */

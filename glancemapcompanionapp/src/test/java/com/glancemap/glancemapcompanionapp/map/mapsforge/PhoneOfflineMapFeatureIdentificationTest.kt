@@ -176,7 +176,7 @@ class PhoneOfflineMapFeatureIdentificationTest {
 
     @Test
     fun idleTapMatchesOnlyTheSameRecentTap() {
-        val idle = PhoneMapIdleTap(PhoneMapCoordinate(45.0, 6.0), atUptimeMillis = 10_000L, toggledToolbar = false)
+        val idle = PhoneMapIdleTap(PhoneMapCoordinate(45.0, 6.0), atUptimeMillis = 10_000L)
         val sameTap = query(PhoneMapCoordinate(45.0, 6.0))
         val otherTap = query(PhoneMapCoordinate(45.001, 6.0))
 

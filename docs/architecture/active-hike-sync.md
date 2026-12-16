@@ -163,11 +163,32 @@ route files.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
   preserves the current stops until the hiker chooses to rebalance.
 - The New trip popup can load one GPX (from the Library or phone storage, saved to the Library
-  on pick). Its days counter sits beside Start and End and starts at about seven hours of walking a
-  day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded. Create saves
+  on pick without becoming its selected route, so the Activity does not also open it as Today's hike). Its days counter sits beside Start and End and starts at about seven hours of walking a
+  day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded, at the bottom of
+  the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
+  no notes field; editing the trip offers "Add notes". Create saves
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
+- Its Load GPX picker can tick several GPX (and phone storage can pick several files); each is saved
+  to the Library like one. Several GPX start in name order, numbers as numbers ("Stage 2" before
+  "Stage 10"), and the popup lists them in trip order (`TripGpxFiles`, state in `TripEditorGpx`). A long
+  press on a row drags it to another place (`PhoneReorderableColumn` in long-press mode, as the online
+  map order works); the GPX keeps its days and the days renumber. A "Day" column starts each row with
+  its day number ("2" or "2–3"), whose menu sets how many days that GPX covers, which changes the trip's
+  length. Each row's stats fit one line: distance, ↑ climb, ↓ descent and walking time ("6h52").
+  Each starts with one day, and the days counter adds a day to the GPX with the most walking per day or takes one from
+  the one with the least (`tripFitDays`), never below one each. Create gives each GPX its next hiking
+  days (`planNewTripRoutes`): one day uses the whole file, several are split there by the chosen
+  split, shown only then, as linked stages of that file. Days never cross from one GPX to the next.
+  The trip is saved before its GPX are planned, so Create first checks that the GPX cover its hiking
+  days exactly and that each GPX has a point for every stop between its days (`checkNewTripRoutes`).
+  A failed check saves nothing, where it used to leave a trip without its GPX behind. An end date
+  picked before each GPX has a day moves to the first that gives one each, as the days counter
+  stops there (`TripEditorGpx.endDate`).
 - **Breaks per day** is the trip's default break. New hiking days start with it; changing it
   moves the hiking days still on the previous default, and a day given its own breaks keeps them.
+  A new trip starts with 60 minutes of breaks and a 09:00 start; a trip made from an Activity keeps the
+  start chosen there. Saved trips keep their values, so one saved without breaks still has none. A day off
+  switched to a hiking day takes the trip's default breaks.
 - A full-route day sends the original GPX. A bounded day is exported as a disposable GPX in the
   companion cache immediately before transfer; it is not added to the route library.
 - The watch receives a normal GPX through the existing transfer flow. No watch navigation logic or
@@ -185,7 +206,8 @@ route files.
   (amber "N to plan" while any meal is unplanned, opening the first such day; green with a check
   once all are planned, showing "N to pack" or "Nothing to pack" and toggling the meal split),
   **Nights** (amber "N to plan", then "N to book", opening the first day with a night to plan or
-  book; green "All booked" when done) and **Food** (neutral, energy per hiker; tap for hiking +
+  book; green "All booked" when done, toggling a line of nights by kind, "Nights · Bivouac 3 · Refuge 2")
+  and **Food** (neutral, energy per hiker; tap for hiking +
   resting). Every day's unplanned night counts toward "to plan", the last day's included. Hiking
   days still without a GPX show as a small warning line under the totals.
 - It then lists one plain row per day, separated by dividers: the day with a fixed-size weather
@@ -216,8 +238,11 @@ route files.
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
   way. Today's activity and phone guidance are not changed by opening or closing it.
 - The Trip tab's content comes from the Trip Plan state: one coloured map overlay per hiking
-  day (its GPX section, at most 1,500 points), a numbered marker at each day's finish, day chips and
-  the whole trip's elevation profile. Picking a day moves the map camera once. **Open Day N** opens
+  day (its GPX section, at most 1,500 points), its stops, day chips and
+  the whole trip's elevation profile. The map shows one S at the trip's start, a moon with the day's number
+  at each night ("2–3" when a day off follows at the same place) and one E at the finish. A day that starts
+  300 m or more from the previous finish keeps its own S. The selected day's line shows a name the hiker
+  gave, "Day off" or a route still to choose, never the GPX's name. Picking a day moves the map camera once. **Open Day N** opens
   that day in its own hike tab, cut to its GPX section, without making it Today's activity.
   **Move nights** opens the existing stage planner.
 - On the trip profile, a night shared by two linked stages of the same GPX can be dragged sideways.
@@ -230,15 +255,15 @@ route files.
   whether the night was dragged on the profile or moved by tapping the map
   (`TripNightUndoHistory`). Ticking a day done, rebalancing or switching trip clears that
   history. Days with their own GPX have no handle.
-- A long trip's profile can be zoomed with a pinch or the zoom buttons (down to a 2 km window); one
-  finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
+- A long trip's profile can be zoomed with a pinch (down to a 2 km window), or with the graph's zoom
+  actions in a screen reader; one finger pans when it does not grab a night, and a day picked elsewhere slides into view. Holding a
   dragged night in the outer 12% of the zoomed profile pans the view that way and carries the night
   with it (`ProfileEdgeAutoScroll`).
 - A trip day opened in its own tab has a back arrow in front of its times and **All days** at the
   bottom. Both reopen the Trip tab even after it was closed. The tab gives the day's number and
   date. **Finish day** is at the bottom too. Finish day opens the Trip tab on
   that day with the same "day done" dialog. A done day shows a tonal **Day N done** instead, and a
-  tap on it sets the day back to not done (`TripDayFinishButton`, shared with the Trip tab).
+  tap on it sets the day back to not done (`TripDayFinishButton`).
 - The same night can be moved from the map: a long-press on its moon (within the checkpoint
   tap reach) selects it and draws it in the selection colour, then a tap on the track drops it
   there. The tap is placed on the GPX between the same limits as the arrival slider (both days at
@@ -252,9 +277,10 @@ route files.
 - On a hiking day with its GPX section, **Day off** in the day sheet inserts a new day off in that
   slot and moves that stage and every later day back one day, so no trail is lost and the trip is
   one day longer; a dialog says so. A hiking day without a GPX just changes type.
-- A hiking day can be ticked as done (Trip tab's **Finish day** beside **Open Day N**, or the day
-  sheet's menu). Under them, one row holds **Trip Plan**, named and drawn as in the menu, which opens
-  the Trip Plan screen, and **Rebalance**. The tick is a
+- A hiking day can be ticked as done (Trip tab's **Finish day**, or the day sheet's menu). The Trip tab's
+  actions are one row of equal tiles (`TripOverviewActionTiles`): **Open Day N**, **Finish day** (or
+  **Day N done**, which reopens it), **Trip Plan** and **Rebalance**. A tile that does not apply, such as
+  the first two on a day off, is left out and the others widen. The tick is a
   `completed` flag on the day; no recording is needed and the day keeps showing its plan. When the
   hiker stopped before or after the planned stop, the dialog's arrival slider corrects the day's
   finish (50 m steps). A linked next stage starts there and absorbs the difference; later nights do
@@ -271,7 +297,11 @@ route files.
   nights stay fixed, including a day off booked at the previous day's stop. Other moved
   nights with a planned stay are flagged for review. A section with no increase in the chosen
   metric is split by distance. Rebalance normally snaps stops to 50 m. An elevation split can
-  keep its exact stop if snapping would empty a stage.
+  keep its exact stop if snapping would empty a stage. A hiking day without a GPX beside the
+  linked stages joins in, for example a day switched to a day off and back: it first joins the stages after it,
+  then those before it (`rebalanceRuns`). When only fixed stops surround it, the confirmation names the day as
+  left out. Until then such a day can sit between linked stages without breaking their link; giving it a GPX of
+  its own ends the link.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, timed by the same pacing estimate as the day's walking time and
   using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
@@ -284,7 +314,7 @@ route files.
   hiker gave the day stays under it, its GPX's title does not), with a
   small **Hiking day ▾ / Day off ▾** chip under it whose menu switches the type. The schedule is the
   Activity's time span: start (tappable), walking time with breaks, and arrival, with a breaks chip
-  beside it ("+ Breaks" or their length) and distance and up/down on one small line under it.
+  beside it ("+ Breaks", or "Breaks" and their length, in words without an icon) and distance and up/down on one small line under it.
 - Under it, the day's forecast is one line of fixed height (`TripDayWeatherLine`), so loading,
   refreshing or editing never moves the sheet: the worst condition, the temperature range, then rain
   and gusts, or one warning in their place (wet weather and when it starts, gusts of 50 km/h or more,
@@ -292,11 +322,43 @@ route files.
   saved) and refresh. A refresh keeps the values with a spinner; while the day reloads after an edit
   of its date, start or section, the last values stay, greyed. Without a forecast it says "tap to
   load", "Forecast from <date>" beyond the forecast's reach, or asks for a date. Tapping the line
-  opens the day in the Activity. Opening a day still loads its forecast when none is held, using a
-  fresh forecast saved nearby before any request (`TripDayWeatherSummary.kt` folds the samples).
+  (not its refresh button) opens or closes the hourly row under it, shown by a small chevron; the
+  Activity opens from the sheet's bottom row. Opening a day still loads its forecast when none is held: a forecast
+  saved nearby shows at once, even an old one, and only one over 30 minutes old is asked for again, and
+  only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
+  (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
+  hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
+  temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
+  point the hiker is planned to be nearest to then (`TripDayWeatherHours`). A day two or more days ahead shows only
+  every third hour, and from five days every sixth (`coarserFurtherAhead`), as the Activity graph does; the line's
+  numbers still use every hour. A sample's planned-time forecast reads rain, gusts and the weather code from the
+  hour it falls in (`hourlyOutlookNear`, see todays-hike-weather.md); a day without planned times
+  has no row, and while a day reloads its last hours stay. The row is closed by default, so forecasts
+  loading while days are swiped never move the sheet; once the hiker opens it, it stays open for every
+  day and across restarts until closed again (`TripDayWeatherHoursPreference`, kept in General settings'
+  file so a reset closes it). While open, a day whose hours are still loading keeps the row's last
+  height empty, so nothing under it moves. Each sample's planned time spreads the day's breaks over the
+  day in proportion to its walking time, so the finish sample lands at the arrival the schedule shows
+  (start + walking time + breaks, `tripArrivalTime`); the breaks are part of the day's weather key, so
+  changing them reloads its samples. A hiking day is sampled where the hiker is expected about every
+  1.5 hours of the day (walking and breaks), two to six points always including the exact start and
+  finish (`tripDayWeatherTargets`). Each point sits where the same climb-aware pacing that gives the day's
+  walking time puts the hiker after that share of the walking (`windowFromDistance`), not at a share of
+  the distance, and keeps its elevation for the forecast. Each hour of the row, and the line's summary,
+  use the point the hiker is expected nearest to at that hour. The same samples feed the Live Hike
+  weather (nearest by distance), the trip plan's sample list and the `samples=N/N` diagnostics.
 - Meals are three tiles: a tap moves a meal to the next choice (Pack, Provided, Not) and a
-  long-press sets it back to "to plan"; the (i) next to the energy explains this. The night, once
+  long-press sets it back to "to plan"; the (i) next to the energy explains this. A meal or night edit (type, booking,
+  place name) shows on the tap, before its save ends (`TripPendingDayEdits`): each tap computes its next
+  choice from the day it is applied to, edits still saving are applied again to every plan published
+  meanwhile, and one whose save fails is rolled back with the usual error. Because such an edit changes
+  nothing a day's GPX section, timing, energy or forecast reads, the plan update after it reuses the
+  route list and every built day (`TripPublishedPlan`); only another kind of edit, or a refresh, reads
+  the route library and rebuilds the days. The Library folder sync still follows every saved plan. The night, once
   chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles
   (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
   typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then
   Notes, Open in Activity and Today's activity, then Send day to Watch.
+- Planned meals (Pack, Provided) and the chosen night tile use `primaryContainer`, the trip header's green,
+  with its on-container content colour; unplanned meals and the other night tiles stay neutral
+  (`surfaceContainerHigh`). Both follow the dark theme.

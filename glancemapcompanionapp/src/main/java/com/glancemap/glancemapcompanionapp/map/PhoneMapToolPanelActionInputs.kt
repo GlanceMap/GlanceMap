@@ -19,10 +19,12 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelActions
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearchResult
 import kotlinx.coroutines.CoroutineScope
 
 internal data class PhoneMapToolPanelActionInputs(
@@ -37,7 +39,7 @@ internal data class PhoneMapToolPanelActionInputs(
     val onAddPoi: () -> Unit,
     val saveGpxCustomization: (PhoneGpxCustomizationState) -> Unit,
     val selectGpxFolder: () -> Unit,
-    val rescanGpxFolder: () -> Unit,
+    val rescanGpxFolder: (showHidden: Boolean) -> Unit,
     val clearGpxFolder: () -> Unit,
     val onPoiSourceVisibilityChanged: (String, Boolean) -> Unit,
     val changeBaseTheme: (PhoneOfflineThemeConfig) -> Unit,
@@ -66,7 +68,8 @@ internal fun phoneMapToolPanelActions(inputs: PhoneMapToolPanelActionInputs): Ma
         onGpxCustomizationChanged = inputs.saveGpxCustomization,
         onGpxAppearanceAppliedToAll = inputs.gpx::applyAppearanceToAll,
         onSelectGpxFolder = inputs.selectGpxFolder,
-        onRescanGpxFolder = inputs.rescanGpxFolder,
+        onRescanGpxFolder = { inputs.rescanGpxFolder(false) },
+        onShowHiddenGpxFiles = { inputs.rescanGpxFolder(true) },
         onClearGpxFolder = inputs.clearGpxFolder,
         onPoiVisibilityChanged = inputs.poi::setVisibility,
         onPoiSourceVisibilityChanged = inputs.onPoiSourceVisibilityChanged,
@@ -97,6 +100,10 @@ internal fun phoneMapToolPanelActions(inputs: PhoneMapToolPanelActionInputs): Ma
                         inputs.ui.value.toolPanel
                             .showFeatureSettingsSection(section),
                 )
+        },
+        onSettingsSearchResult = { page ->
+            inputs.ui.value = inputs.ui.value.openSettingsSearchResult(page)
+            if (inputs.settingsPage && page.tool != MapTool.SETTINGS) inputs.navigation.onOpenSettings(page.tool)
         },
         onGeneralSettingsChanged = { settings -> inputs.generalSettings.value = inputs.saveGeneralSettings(settings) },
         onOpenBundleDownload = inputs.openBundleDownload,

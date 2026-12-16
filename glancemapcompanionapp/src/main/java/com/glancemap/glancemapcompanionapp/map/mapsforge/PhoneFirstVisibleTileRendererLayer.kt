@@ -80,7 +80,7 @@ internal data class PhoneFirstVisibleTileCallbacks(
     val onFirstVisibleTile: (PhoneFirstVisibleTileRendererLayer, PhoneFirstVisibleTileTiming) -> Unit,
     val onCoverageChanged: () -> Unit,
     val onViewportFilled: (PhoneFirstVisibleTileRendererLayer, Int, PhoneTileFillEvent) -> Unit,
-    val onQueueReprioritized: (PhoneFirstVisibleTileRendererLayer, Int, Int, Int) -> Unit,
+    val onQueueReprioritized: (PhoneFirstVisibleTileRendererLayer, Int, Int, Int, PhoneMapTileQueueTrim) -> Unit,
 )
 
 /** Debug-capture lifecycle events for one renderer's tile layers. */
@@ -114,12 +114,13 @@ internal fun phoneFirstVisibleTileCallbacks(
                 detail = phoneViewportFillDetail(rendererId, System.identityHashCode(layer), zoom, fill, cacheStats()),
             )
         },
-        onQueueReprioritized = { layer, fromZoom, toZoom, pendingJobs ->
+        onQueueReprioritized = { layer, fromZoom, toZoom, pendingJobs, trim ->
             PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
                 event = "tile_queue_reprioritized",
                 detail =
                     "renderer=$rendererId layer=${System.identityHashCode(layer)} " +
-                        "fromZoom=$fromZoom toZoom=$toZoom pendingJobs=$pendingJobs",
+                        "fromZoom=$fromZoom toZoom=$toZoom pendingJobs=$pendingJobs " +
+                        "droppedJobs=${trim.droppedJobs} keptJobs=${trim.keptJobs}",
             )
         },
     )
@@ -149,6 +150,9 @@ internal class PhoneFirstVisibleTileRendererLayer(
     private var lastDrawnZoom: Byte? = null
     private val fillTracker = PhoneTileFillTracker()
 
+    /** Set from the main thread; the tracker is only touched on the drawing thread. */
+    private val renderPauseRequested = AtomicBoolean(false)
+
     @Volatile
     var latestCoverage: PhoneFirstVisibleTileCoverage = PhoneFirstVisibleTileCoverage()
         private set
@@ -159,6 +163,11 @@ internal class PhoneFirstVisibleTileRendererLayer(
     val hasFirstVisibleBaseTileObserved: Boolean
         get() = firstVisibleTileObserved.get()
 
+    /** The map stopped rendering, so an unfinished viewport fill must not be timed across the pause. */
+    fun onRenderPaused() {
+        renderPauseRequested.set(true)
+    }
+
     override fun draw(
         boundingBox: BoundingBox,
         zoomLevel: Byte,
@@ -167,6 +176,7 @@ internal class PhoneFirstVisibleTileRendererLayer(
         rotation: Rotation,
     ) {
         val firstDraw = drawObserved.compareAndSet(false, true)
+        if (renderPauseRequested.getAndSet(false)) fillTracker.onRenderPaused()
         refreshQueueAfterZoomChange(zoomLevel)
         val coverageBefore = if (firstDraw) visibleTileCoverage(boundingBox, zoomLevel) else latestCoverage
         if (firstDraw) {
@@ -228,8 +238,8 @@ internal class PhoneFirstVisibleTileRendererLayer(
         val queue = jobQueue
         if (previousZoom == null || previousZoom == zoomLevel || queue == null) return
         val pendingJobs = queue.size()
-        if (refreshPhoneMapTileJobPriorities(queue)) {
-            callbacks.onQueueReprioritized(this, previousZoom.toInt(), zoomLevel.toInt(), pendingJobs)
+        dropPhoneMapTileJobsOutsideZoom(queue, zoomLevel)?.let { trim ->
+            callbacks.onQueueReprioritized(this, previousZoom.toInt(), zoomLevel.toInt(), pendingJobs, trim)
         }
     }
 

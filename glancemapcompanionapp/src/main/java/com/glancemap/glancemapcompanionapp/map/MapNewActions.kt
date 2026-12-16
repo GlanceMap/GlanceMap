@@ -142,7 +142,8 @@ internal fun MapNewActionStrip(
             MapNewTileCard(recordingTile(recording.session)) {
                 choose {
                     when {
-                        recording.session.phase == RecordingSessionPhase.IDLE -> startRecording()
+                        recording.session.phase == RecordingSessionPhase.IDLE ->
+                            if (actions.recordingStart != null) actions.onOpenRecordingStart() else startRecording()
                         // Opening REC again would close it.
                         panel.activeTool != MapTool.REC || panel.mode == MapToolPanelMode.CLOSED ->
                             actions.onOpenRecording()

@@ -137,4 +137,5 @@
     <string name="weather_settings_title">Ustawienia pogody</string>
     <string name="weather_settings_summary">Model prognozy</string>
     <string name="weather_settings_intro">Prognozy pochodzą z Open-Meteo. Wybierz model odpowiedni dla Twojego regionu; „Automatycznie” uzupełnia brakujące godziny lub wartości. Jednostki są zgodne z Twoim profilem.</string>
+    <string name="weather_settings_freezing_level">Izoterma zerowa na wykresach</string>
 </resources>

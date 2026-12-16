@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class ExternalSensorScanner(
     private val context: Context,
 ) {
-    private val devicesByAddress = linkedMapOf<String, ExternalSensorDevice>()
+    private val found = ExternalSensorScanList<ExternalSensorDevice> { it.kinds.isNotEmpty() }
     private val loggedDeviceAddresses = mutableSetOf<String>()
     private val _devices = MutableStateFlow<List<ExternalSensorDevice>>(emptyList())
     private val _status = MutableStateFlow(ExternalSensorScanStatus.IDLE)
@@ -58,6 +58,14 @@ class ExternalSensorScanner(
                 logScanSummary(outcome = "failed")
             }
         }
+
+    /** Linked devices already have the top rows, so they keep them when the scan finds them. */
+    fun startScanWithLinkedFirst(vararg linkedAddresses: String?) {
+        if (scanActive) return
+        found.keepFirst(linkedAddresses.asList())
+        _devices.value = found.devices
+        startScan()
+    }
 
     @SuppressLint("MissingPermission")
     fun startScan() {
@@ -142,10 +150,9 @@ class ExternalSensorScanner(
                 .map { it.uuid }
                 .toSet()
         val kinds = ExternalSensorKind.entries.filter { it.serviceUuid in serviceUuids }.toSet()
+        val advertisedName = safeName(result)
         val name =
-            safeName(
-                result,
-            ).ifBlank { context.getString(R.string.recording_ble_device_name, address.takeLast(5)) }
+            advertisedName.ifBlank { context.getString(R.string.recording_ble_device_name, address.takeLast(5)) }
         if (loggedDeviceAddresses.add(address)) {
             val scanRecord = result.scanRecord
             val manufacturerIds =
@@ -167,20 +174,17 @@ class ExternalSensorScanner(
                     "manufacturerIds=${manufacturerIds.joinToString("|").ifBlank { "none" }}",
             )
         }
-        devicesByAddress[address] =
+        found.update(address) { previous ->
+            // A single advertisement may leave out the name or services, so keep the ones already seen.
             ExternalSensorDevice(
-                name = name,
+                name = if (advertisedName.isBlank() && previous != null) previous.name else name,
                 address = address,
                 rssi = result.rssi,
-                kinds = kinds,
+                kinds = previous?.kinds.orEmpty() + kinds,
                 lastSeenAtMillis = System.currentTimeMillis(),
             )
-        _devices.value =
-            devicesByAddress.values
-                .sortedWith(
-                    compareByDescending<ExternalSensorDevice> { it.kinds.isNotEmpty() }
-                        .thenByDescending { it.rssi ?: Int.MIN_VALUE },
-                )
+        }
+        _devices.value = found.devices
     }
 
     private fun logScanSummary(outcome: String) {
@@ -190,7 +194,7 @@ class ExternalSensorScanner(
                 .takeIf { it > 0L }
                 ?.let { startedAt -> (nowElapsedMs - startedAt).coerceAtLeast(0L) }
                 ?: 0L
-        val devices = devicesByAddress.values
+        val devices = found.devices
         val supportedCount = devices.count { it.kinds.isNotEmpty() }
         val heartRateCount = devices.count { ExternalSensorKind.HEART_RATE in it.kinds }
         val runPodCount = devices.count { ExternalSensorKind.RUNNING_SPEED_CADENCE in it.kinds }

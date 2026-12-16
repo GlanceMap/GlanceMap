@@ -58,9 +58,8 @@ internal fun mapToolPanelFractionRange(
     return minimum.coerceAtLeast(MIN_MAP_TOOL_PANEL_FRACTION)..maximum.coerceAtMost(MAX_MAP_TOOL_PANEL_FRACTION)
 }
 
-/** The axis a panel resizes along: horizontal beside a wide map, vertical under a portrait one. */
+/** The height a panel resizes along, and the fractions of it the panel may take. */
 internal data class MapToolPanelResizeAxis(
-    val isWide: Boolean,
     val axisSizePx: Int,
     val fractionRange: ClosedFloatingPointRange<Float>,
 ) {
