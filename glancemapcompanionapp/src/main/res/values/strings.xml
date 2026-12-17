@@ -2189,4 +2189,26 @@
     <string name="library_map_data_no_bounds">The map coverage could not be read.</string>
     <string name="library_map_data_busy">Finish or cancel the current offline download first.</string>
     <string name="library_map_data_download">Download selected</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Connected · Tap to manage permissions</string>
+    <string name="health_connect_disconnected">Connect to share recorded activities</string>
+    <string name="health_connect_unavailable">Health Connect is unavailable. Install or update it and try again.</string>
+    <string name="health_connect_permission_required">Allow exercise access in General settings → Health Connect, then try again.</string>
+    <string name="health_connect_invalid_activity">This activity has no valid timed GPS route to share.</string>
+    <string name="health_connect_failed">Could not share the activity. Please try again.</string>
+    <string name="health_connect_sent">Activity shared with Health Connect.</string>
+    <string name="health_connect_send">Send to Health Connect</string>
+    <string name="health_connect_share_details">Sends what this recording has: time, pauses, GPS route, distance, elevation gain, calories, heart rate, speed, cadence and power.\n\nIf another app also recorded this activity, Health Connect may count it twice. Other apps may draw lines across gaps in the recording.\n\nSending again updates the activity.</string>
+    <string name="health_connect_sending">Sending…</string>
+    <string name="health_connect_partly_connected">Connected · Some data is not allowed · Tap to manage</string>
+    <string name="health_connect_not_sent">Not sent, because Health Connect does not allow it: %1$s.\n\nTo add it, allow it in General settings → Health Connect and send the activity again.</string>
+    <string name="health_connect_data_route">GPS route</string>
+    <string name="health_connect_data_distance">distance</string>
+    <string name="health_connect_data_elevation">elevation gain</string>
+    <string name="health_connect_data_active_calories">active calories</string>
+    <string name="health_connect_data_total_calories">total calories</string>
+    <string name="health_connect_data_heart_rate">heart rate</string>
+    <string name="health_connect_data_speed">speed</string>
+    <string name="health_connect_data_step_cadence">step cadence (“Steps” in Health Connect)</string>
+    <string name="health_connect_data_power">power</string>
 </resources>

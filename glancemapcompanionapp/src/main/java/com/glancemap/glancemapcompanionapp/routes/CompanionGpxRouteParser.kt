@@ -64,7 +64,7 @@ object CompanionGpxRouteParser {
         )
     }
 
-    private fun rejectDocumentType(bytes: ByteArray) {
+    internal fun rejectDocumentType(bytes: ByteArray) {
         val rootReached = SAXException("GPX root reached")
         val handler =
             object : DefaultHandler2() {

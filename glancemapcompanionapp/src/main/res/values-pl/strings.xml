@@ -3842,4 +3842,26 @@
     <string-array name="whats_new_1_0_4_watch">
         <item>Poprawiono pobieranie danych wysokości (DEM) dla niektórych obszarów.</item>
     </string-array>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Połączono · Dotknij, aby zarządzać uprawnieniami</string>
+    <string name="health_connect_disconnected">Połącz, aby udostępniać zapisane aktywności</string>
+    <string name="health_connect_unavailable">Health Connect jest niedostępny. Zainstaluj go lub zaktualizuj i spróbuj ponownie.</string>
+    <string name="health_connect_permission_required">Zezwól na dostęp do ćwiczeń w Ustawienia ogólne → Health Connect, a następnie spróbuj ponownie.</string>
+    <string name="health_connect_invalid_activity">Ta aktywność nie zawiera prawidłowej trasy GPS ze znacznikami czasu.</string>
+    <string name="health_connect_failed">Nie udało się udostępnić aktywności. Spróbuj ponownie.</string>
+    <string name="health_connect_sent">Udostępniono aktywność w Health Connect.</string>
+    <string name="health_connect_send">Wyślij do Health Connect</string>
+    <string name="health_connect_share_details">Wysyła to, co zawiera to nagranie: czas, pauzy, trasę GPS, dystans, sumę podejść, kalorie, tętno, prędkość, kadencję i moc.\n\nJeśli inna aplikacja także zapisała tę aktywność, Health Connect może policzyć ją dwa razy. Inne aplikacje mogą łączyć liniami przerwy w nagraniu.\n\nPonowne wysłanie aktualizuje aktywność.</string>
+    <string name="health_connect_sending">Wysyłanie…</string>
+    <string name="health_connect_partly_connected">Połączono · Niektóre dane nie są dozwolone · Dotknij, aby zarządzać</string>
+    <string name="health_connect_not_sent">Nie wysłano, ponieważ Health Connect na to nie zezwala: %1$s.\n\nAby to dodać, zezwól na to w Ustawienia ogólne → Health Connect i wyślij aktywność ponownie.</string>
+    <string name="health_connect_data_route">trasa GPS</string>
+    <string name="health_connect_data_distance">dystans</string>
+    <string name="health_connect_data_elevation">suma podejść</string>
+    <string name="health_connect_data_active_calories">kalorie aktywne</string>
+    <string name="health_connect_data_total_calories">kalorie całkowite</string>
+    <string name="health_connect_data_heart_rate">tętno</string>
+    <string name="health_connect_data_speed">prędkość</string>
+    <string name="health_connect_data_step_cadence">kadencja kroków („Kroki” w Health Connect)</string>
+    <string name="health_connect_data_power">moc</string>
 </resources>

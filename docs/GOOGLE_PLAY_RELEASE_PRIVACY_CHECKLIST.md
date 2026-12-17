@@ -49,6 +49,26 @@ Repo-specific inference:
 - Watch app: `Settings` -> `Licenses` -> `Privacy Policy`
 - Companion app: main screen -> `6. Help & Privacy` -> `Privacy policy`
 
+## Health Connect permissions to declare
+
+The companion only writes, and only when the user sends a recorded activity. It asks for no read permission. Google
+Play needs these in the Health apps declaration before a build with them can be released:
+
+| Permission (`android.permission.health.`) | Why |
+|---|---|
+| `WRITE_EXERCISE` | The recorded workout: type, title, start, end, pauses, and pedalling cadence on a bike. Required. |
+| `WRITE_EXERCISE_ROUTE` | The recorded GPS route of that workout. |
+| `WRITE_DISTANCE` | The distance recorded. |
+| `WRITE_ELEVATION_GAINED` | The elevation gain recorded. |
+| `WRITE_ACTIVE_CALORIES_BURNED` | The active calories GlanceMap estimated for the recording. |
+| `WRITE_TOTAL_CALORIES_BURNED` | The total calories GlanceMap estimated for the recording. |
+| `WRITE_HEART_RATE` | Heart rate recorded from the watch or a chest strap. |
+| `WRITE_SPEED` | Speed at each recorded point. |
+| `WRITE_STEPS` | Walking cadence in steps a minute, which Health Connect keeps under Steps. No step count is written. |
+| `WRITE_POWER` | Power recorded from a connected sensor. |
+
+All but `WRITE_EXERCISE` are optional for the user.
+
 ## Release-time checks
 
 1. Enable GitHub Pages from repository settings with source

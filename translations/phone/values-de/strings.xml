@@ -6923,4 +6923,26 @@
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s geprüft</string>
     <string name="library_poi_delete_failed">"Dieser POI konnte nicht gelöscht werden. Er ist wieder in der Liste."</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Verbunden · Tippen, um Berechtigungen zu verwalten</string>
+    <string name="health_connect_disconnected">Verbinden, um aufgezeichnete Aktivitäten zu teilen</string>
+    <string name="health_connect_unavailable">Health Connect ist nicht verfügbar. Bitte installieren oder aktualisieren und erneut versuchen.</string>
+    <string name="health_connect_permission_required">Erlaube den Zugriff auf Trainings unter Allgemeine Einstellungen → Health Connect und versuche es erneut.</string>
+    <string name="health_connect_invalid_activity">Diese Aktivität enthält keine gültige GPS-Route mit Zeitangaben.</string>
+    <string name="health_connect_failed">Die Aktivität konnte nicht geteilt werden. Bitte versuche es erneut.</string>
+    <string name="health_connect_sent">Aktivität mit Health Connect geteilt.</string>
+    <string name="health_connect_send">An Health Connect senden</string>
+    <string name="health_connect_share_details">Sendet, was diese Aufzeichnung enthält: Zeit, Pausen, GPS-Route, Distanz, Höhengewinn, Kalorien, Herzfrequenz, Geschwindigkeit, Schritt- oder Trittfrequenz und Leistung.\n\nWenn eine andere App diese Aktivität ebenfalls aufgezeichnet hat, zählt Health Connect sie möglicherweise doppelt. Andere Apps können Aufzeichnungslücken mit Linien verbinden.\n\nErneutes Senden aktualisiert die Aktivität.</string>
+    <string name="health_connect_sending">Wird gesendet…</string>
+    <string name="health_connect_partly_connected">Verbunden · Einige Daten sind nicht erlaubt · Tippen zum Verwalten</string>
+    <string name="health_connect_not_sent">Nicht gesendet, weil Health Connect es nicht erlaubt: %1$s.\n\nErlaube es unter Allgemeine Einstellungen → Health Connect und sende die Aktivität erneut, um es zu ergänzen.</string>
+    <string name="health_connect_data_route">GPS-Route</string>
+    <string name="health_connect_data_distance">Distanz</string>
+    <string name="health_connect_data_elevation">Höhengewinn</string>
+    <string name="health_connect_data_active_calories">aktive Kalorien</string>
+    <string name="health_connect_data_total_calories">Gesamtkalorien</string>
+    <string name="health_connect_data_heart_rate">Herzfrequenz</string>
+    <string name="health_connect_data_speed">Geschwindigkeit</string>
+    <string name="health_connect_data_step_cadence">Schrittfrequenz („Schritte“ in Health Connect)</string>
+    <string name="health_connect_data_power">Leistung</string>
 </resources>

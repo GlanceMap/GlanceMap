@@ -3691,4 +3691,26 @@
     <string name="hike_stops_column_climb">Desnivel</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
     <string name="library_poi_delete_failed">No se pudo eliminar este POI. Ha vuelto a la lista.</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Conectado · Toca para gestionar permisos</string>
+    <string name="health_connect_disconnected">Conéctate para compartir actividades registradas</string>
+    <string name="health_connect_unavailable">Health Connect no está disponible. Instálalo o actualízalo y vuelve a intentarlo.</string>
+    <string name="health_connect_permission_required">Permite el acceso a ejercicios en Ajustes generales → Health Connect y vuelve a intentarlo.</string>
+    <string name="health_connect_invalid_activity">Esta actividad no contiene una ruta GPS válida con horas registradas.</string>
+    <string name="health_connect_failed">No se pudo compartir la actividad. Vuelve a intentarlo.</string>
+    <string name="health_connect_sent">Actividad compartida con Health Connect.</string>
+    <string name="health_connect_send">Enviar a Health Connect</string>
+    <string name="health_connect_share_details">Envía lo que contiene esta grabación: tiempo, pausas, ruta GPS, distancia, desnivel positivo, calorías, frecuencia cardíaca, velocidad, cadencia y potencia.\n\nSi otra aplicación también registró esta actividad, Health Connect puede contarla dos veces. Otras aplicaciones pueden unir con líneas los huecos de la grabación.\n\nSi la envías de nuevo, la actividad se actualiza.</string>
+    <string name="health_connect_sending">Enviando…</string>
+    <string name="health_connect_partly_connected">Conectado · Algunos datos no están permitidos · Toca para gestionar</string>
+    <string name="health_connect_not_sent">No se envió porque Health Connect no lo permite: %1$s.\n\nPara añadirlo, permítelo en Ajustes generales → Health Connect y envía la actividad de nuevo.</string>
+    <string name="health_connect_data_route">ruta GPS</string>
+    <string name="health_connect_data_distance">distancia</string>
+    <string name="health_connect_data_elevation">desnivel positivo</string>
+    <string name="health_connect_data_active_calories">calorías activas</string>
+    <string name="health_connect_data_total_calories">calorías totales</string>
+    <string name="health_connect_data_heart_rate">frecuencia cardíaca</string>
+    <string name="health_connect_data_speed">velocidad</string>
+    <string name="health_connect_data_step_cadence">cadencia de pasos («Pasos» en Health Connect)</string>
+    <string name="health_connect_data_power">potencia</string>
 </resources>

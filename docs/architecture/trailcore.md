@@ -74,6 +74,44 @@ review shows as "Night N" until it is reviewed. Checkpoint coordinates come from
 used by the Trip map. Reviewing an edited stay, moving a stage finish, or deleting a trip
 updates the library without writing POIs. Reusing a night starts a checkpoint draft in the open hike.
 
+## Health Connect activity sharing
+
+The phone companion offers Health Connect permissions in General settings and a send action in the details of a
+recorded activity, also one received from the watch. It only writes, and only when the user sends an activity. GPX
+files are not changed. The code is in the companion's `health` package.
+
+`parseHealthConnectActivity` reads the fields `TraceGpxEncoder` writes, and the totals are those of
+`RecordedActivityStatistics`, as the activity's details show them. Each is sent only when the recording has it:
+
+| Data | Record | Permission |
+|---|---|---|
+| Workout, title, pauses | `ExerciseSessionRecord` with `PAUSE` segments | Exercise, the only required one |
+| GPS route with altitude | `ExerciseRoute` in the session | Exercise route |
+| Distance, elevation gain | `DistanceRecord`, `ElevationGainedRecord` | Their own |
+| Active and total calories | `ActiveCaloriesBurnedRecord`, `TotalCaloriesBurnedRecord` | Their own |
+| Heart rate, speed, power | `HeartRateRecord`, `SpeedRecord`, `PowerRecord` series | Their own |
+| Cadence, walking | `StepsCadenceRecord` series | Steps |
+| Cadence, `BIKE` profile | `CyclingPedalingCadenceRecord` series | Exercise |
+
+`cadenceSpm` holds steps a minute, except on a bike: there the watch takes cadence only from a paired sensor, whose
+value is crank turns a minute. Step count, descent, pressure and GPS diagnostics are not sent. A total of zero counts
+as not recorded.
+
+- **Time.** The session runs from the first usable point to one millisecond after the last, so that the route lies
+  inside it. Points without a valid place or time are skipped, and so are repeated and backwards times, as in GPX
+  playback: the longest run of increasing times is kept. A file where those are more than half is refused.
+- **Pauses.** `MANUAL_PAUSE` and `AUTO_PAUSE` mark the time since the previous point as a pause. `GPS_GAP` and the
+  other reasons do not. Health Connect has no mark for a break in the track, so other apps may draw a line across it.
+- **Permissions.** Data the user does not allow is left out, and the app lists it after sending.
+- **Sending again.** Each record has an identifier made from the recorded times and places plus its kind, so it is
+  updated rather than added. Allowing more data and sending again adds the missing records. A changed track is a new
+  activity.
+- **Limits.** Health Connect refuses large records and requests. Series are split into records of 10,000 samples, and
+  a route over 15,000 points is thinned evenly; nothing else is.
+
+`docs/GOOGLE_PLAY_RELEASE_PRIVACY_CHECKLIST.md` lists the permissions to declare. Real-device validation is required
+before release.
+
 ## Ownership Rules
 
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.

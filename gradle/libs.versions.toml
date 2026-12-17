@@ -33,8 +33,10 @@ benchmarkMacro = "1.5.0"
 uiAutomator = "2.4.1"
 workManager = "2.12.0"
 healthServices = "1.1.0"
+healthConnect = "1.1.0"
 
 [libraries]
+androidx-health-connect = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 androidx-health-services = { module = "androidx.health:health-services-client", version.ref = "healthServices" }
 # AndroidX Core & Lifecycle
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
