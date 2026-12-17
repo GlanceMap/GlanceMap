@@ -137,6 +137,7 @@ private fun phoneMapToolsGpxState(inputs: PhoneMapToolPanelInputs): MapToolsGpxS
         hasSelectedFolder = inputs.hasSelectedGpxFolder,
         selectedFolderName = inputs.gpxFolderScan.folderName,
         folderError = inputs.gpxFolderScan.error,
+        hiddenFolderFileCount = inputs.gpxFolderScan.hiddenCount,
         customization = inputs.gpxCustomization,
         sourcesReady = inputs.gpxSourcesReady,
     )

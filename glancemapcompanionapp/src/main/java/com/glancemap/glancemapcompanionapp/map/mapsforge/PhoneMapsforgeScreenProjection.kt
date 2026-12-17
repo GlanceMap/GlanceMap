@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import android.view.MotionEvent
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterXPx
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterYPx
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
@@ -62,10 +64,14 @@ internal fun phoneMapsforgeMapPointFromScreen(
     )
 }
 
-// Centre of the visible area: below a docked panel the full-height view extends out of sight.
+// Centre of the visible area: below a docked panel the full-height view extends out of sight, and a half-screen
+// panel covers one side of the window-wide view.
 internal fun MapView.phoneMapRotationPivot(): Point =
     Point(
-        width / 2.0,
+        phoneMapVisibleCenterXPx(
+            width,
+            (this as? PhoneOfflineMapsforgeMapView)?.visibleSideInsets ?: PhoneMapSideInsets.NONE,
+        ).toDouble(),
         phoneMapVisibleCenterYPx(height, (this as? PhoneOfflineMapsforgeMapView)?.visibleBottomInsetPx ?: 0).toDouble(),
     )
 

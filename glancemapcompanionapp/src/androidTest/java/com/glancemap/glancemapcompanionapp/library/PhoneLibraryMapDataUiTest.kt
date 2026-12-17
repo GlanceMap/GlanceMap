@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -44,6 +45,25 @@ class PhoneLibraryMapDataUiTest {
         compose.onNodeWithTag("library-map-data-routing").performClick()
         compose.onNodeWithTag("library-map-data-start").performClick()
         compose.runOnIdle { assertEquals(true to false, selected) }
+    }
+
+    @Test
+    fun offlineMapMenuListsDetailsAndDataThenRenameThenDeleteLast() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val mapState = mutableStateOf(libraryTestMapState(context))
+        val map = PhoneOfflineMap(File("/maps/alps.map"))
+        val item = PhoneLibraryItem.OfflineMap(map, 1, PhoneLibraryMapCoverage(BoundingBox(45.0, 6.0, 46.0, 7.0), 2, 0, 2, 0))
+        compose.setContent {
+            LibraryItemRow(PhoneLibraryRowState(item, enabled = true), mapState.value, libraryTestMapActions(mapState)) {}
+        }
+
+        compose.onNodeWithTag("library-map-details-${item.key}").performClick()
+
+        val tops =
+            listOf("details", "data", "rename", "delete").map { tag ->
+                compose.onNodeWithTag("library-map-$tag").getUnclippedBoundsInRoot().top
+            }
+        assertEquals(tops.sorted(), tops)
     }
 
     @Test

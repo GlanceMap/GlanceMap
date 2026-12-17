@@ -10,8 +10,16 @@
     <string name="phone_rec_dashboard_page">Zeile %1$d von %2$d</string>
     <string name="phone_rec_dashboard_all">Alle Zeilen</string>
     <string name="phone_rec_dashboard_add">Zeile hinzufügen</string>
-    <string name="phone_rec_dashboard_delete">Diese Zeile löschen</string>
     <string name="phone_rec_dashboard_add_metric">Messwert hinzufügen</string>
+    <string name="phone_rec_dashboard_layout">Layout</string>
+    <string name="phone_rec_dashboard_new_row">Neue Zeile</string>
+    <string name="phone_rec_dashboard_new_row_hint">Wähle, wie viele Messwerte die Zeile zeigt.</string>
+    <string name="phone_rec_dashboard_starts_with">Beginnt mit: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%1$d Messwert</item>
+        <item quantity="other">%1$d Messwerte</item>
+    </plurals>
+    <string name="phone_rec_dashboard_delete">Diese Zeile löschen</string>
     <string name="phone_guidance_dashboard_summary">Seiten und Messwerte</string>
     <string name="phone_guidance_dashboard_page">Seite %1$d von %2$d</string>
     <string name="phone_guidance_dashboard_add">Dashboard-Seite hinzufügen</string>
@@ -19,7 +27,6 @@
     <string name="phone_guidance_dashboard_slot">Messwert %1$d</string>
     <string name="phone_rec_dashboard_move_down">Nach unten</string>
     <string name="phone_rec_dashboard_move_up">Nach oben</string>
-    <string name="phone_rec_dashboard_remove_metric">Messwert entfernen</string>
     <string name="phone_rec_dashboard_limits">Bis zu 5 Zeilen mit 1 bis 4 Messwerten. Weniger Messwerte zeigen größere Zahlen.</string>
     <string name="phone_rec_dashboard_reset">Auf Standard zurücksetzen</string>
     <string name="phone_rec_dashboard_show">Anzeigen</string>
@@ -114,7 +121,7 @@
     <string name="phone_map_label_default">Standard (100 %)</string>
     <string name="phone_map_label_large">Groß (150 %)</string>
     <string name="phone_map_label_extra_large">Sehr groß (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Karte, um wieder alles anzuzeigen.</string>
+    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Vollbildtaste, um wieder alles anzuzeigen.</string>
     <string name="phone_fullscreen_menu">Menü-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_zoom">Zoom-Schaltflächen anzeigen</string>
     <string name="phone_fullscreen_north">Nordanzeige anzeigen</string>
@@ -130,6 +137,8 @@
     <string name="phone_rec_advanced_summary">Glättung, Fortschrittsvibration</string>
     <string name="map_tools_settings_luggage_weight">Gepäckgewicht</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>
+    <string name="phone_settings_portrait_lock">Hochformat sperren</string>
+    <string name="phone_settings_portrait_lock_summary">Die App bleibt aufrecht, wenn das Handy quer gehalten wird</string>
     <string name="phone_guidance_advanced_summary">Routenstart, Abbiegehinweise, Routenabweichung, Bildschirm-aus-Sparmodus</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filter für Aufstieg und Abstieg</string>
     <string name="phone_route_advanced_hike_summary">Markierte Routen, Pfade und Schwierigkeit</string>

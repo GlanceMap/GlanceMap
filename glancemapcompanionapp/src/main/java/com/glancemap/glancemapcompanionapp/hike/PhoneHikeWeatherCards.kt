@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WaterDrop
@@ -23,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.weather.weatherDataCredit
+import com.glancemap.glancemapcompanionapp.weather.weatherDetailStepHours
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import java.time.Instant
@@ -90,29 +90,37 @@ internal fun PhoneHikeWeatherAlertsCard(
 }
 
 /**
- * The weather warnings and Find best start on one row under the start slider, so neither takes a full row; with no
- * warning, Find best start stands alone. [onBestStart] is null before any forecast is loaded.
+ * The weather warnings under the start slider, whose row also holds Find best start, after a line saying how much
+ * to trust a forecast two or more days ahead.
  */
 @Composable
 internal fun PhoneHikeWeatherAlertsRow(
     summary: PhoneHikeWeatherSummary?,
     zone: ZoneId,
     distance: @Composable (Double) -> String,
-    onBestStart: (() -> Unit)?,
 ) {
-    if (summary?.alerts.isNullOrEmpty() && onBestStart == null) return
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (summary != null && summary.alerts.isNotEmpty()) {
-            Box(Modifier.weight(1f)) { PhoneHikeWeatherAlertsCard(summary, zone, distance) }
-        }
-        onBestStart?.let { onClick ->
-            TextButton(onClick = onClick, modifier = Modifier.testTag("hike-best-start-button")) {
-                Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.hike_best_start), maxLines = 1)
-            }
-        }
-    }
+    if (summary == null) return
+    PhoneHikeForecastLeadNote(summary.leadDays)
+    if (summary.alerts.isEmpty()) return
+    PhoneHikeWeatherAlertsCard(summary, zone, distance)
+}
+
+/** Nothing for the next two days; then that the forecast shows 3-hour steps, and from day five only a trend. */
+@Composable
+private fun PhoneHikeForecastLeadNote(leadDays: Long) {
+    val step = weatherDetailStepHours(leadDays)
+    if (step == 1) return
+    val days = leadDays.toInt()
+    Text(
+        if (step == 3) {
+            pluralStringResource(R.plurals.hike_forecast_lead_coarse, days, days)
+        } else {
+            pluralStringResource(R.plurals.hike_forecast_lead_trend, days, days)
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().testTag("hike-forecast-lead"),
+    )
 }
 
 @Composable
@@ -127,12 +135,27 @@ private fun AlertLine(
             is PhoneHikeWeatherAlert.Wet ->
                 phoneHikeConditionIcon(alert.condition) to
                     stringResource(
-                        R.string.hike_alert_wet,
+                        if (alert.isLikely()) R.string.hike_alert_wet else R.string.hike_alert_wet_possible,
                         stringResource(conditionLabel(alert.condition)),
                         time(alert.start),
                         time(alert.end),
                         distance(alert.startMeters),
                         distance(alert.endMeters),
+                    )
+            is PhoneHikeWeatherAlert.Storms ->
+                Icons.Default.Thunderstorm to
+                    stringResource(
+                        if (alert.likely) R.string.hike_alert_storms_likely else R.string.hike_alert_storms_possible,
+                        time(alert.start),
+                        time(alert.end),
+                    )
+            is PhoneHikeWeatherAlert.RidgeWind ->
+                Icons.Default.Air to
+                    stringResource(
+                        R.string.hike_alert_ridge_wind,
+                        weatherWind(alert.kilometersPerHour),
+                        time(alert.at),
+                        distance(alert.meters),
                     )
             is PhoneHikeWeatherAlert.Gusts ->
                 Icons.Default.Air to
@@ -188,6 +211,12 @@ internal fun PhoneHikeWeatherFooter(
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onAttribution).testTag("hike-weather-footer"),
     )
+}
+
+/** Rain the forecast gives no chance for, or at least [PHONE_HIKE_WET_LIKELY_PERCENT], reads "likely". */
+internal fun PhoneHikeWeatherAlert.Wet.isLikely(): Boolean {
+    val chance = chancePercent ?: return true
+    return chance >= PHONE_HIKE_WET_LIKELY_PERCENT
 }
 
 internal fun phoneHikeConditionIcon(condition: PhoneHikeCondition): ImageVector =

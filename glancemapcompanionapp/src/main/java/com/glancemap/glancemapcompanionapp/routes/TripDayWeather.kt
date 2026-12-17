@@ -8,21 +8,20 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherDailyOutlook
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
+import com.glancemap.glancemapcompanionapp.weather.weatherOutlookAt
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import kotlin.math.abs
-import kotlin.math.roundToLong
+import java.time.ZoneOffset
 
-/** Three explicit GPX samples make weather context useful for longer planned days. */
+/** Where a weather sample sits: the day's start and finish, points along the way between them, or a day off's stay. */
 enum class TripDayWeatherSamplePosition(
     val label: String,
 ) {
     STAY("Stay"),
     START("Start"),
-    MIDPOINT("Midpoint"),
+    ALONG("On the way"),
     FINISH("Finish"),
 }
 
@@ -88,48 +87,18 @@ fun TripPlanDayUi.liveHikeWeatherContext(weather: TripDayWeatherUiState?): LiveH
         message = weather?.message,
     )
 
-/**
- * Samples the exact bounds of one planned GPX day plus its distance midpoint. The daily forecast
- * is selected separately by the view model using the user's planned date. A planned start time,
- * when set, aligns each sample with its expected point in the hiking day.
- */
-fun RouteLibraryRouteDetails.tripDayWeatherTargets(day: TripPlanDay): List<TripDayWeatherSampleTarget> {
-    val window = tripPlanBriefing(day)
-    if (window.distanceMeters <= 0.0) return emptyList()
-
-    return listOf(
-        TripDayWeatherSamplePosition.START to window.startDistanceMeters,
-        TripDayWeatherSamplePosition.MIDPOINT to (window.startDistanceMeters + window.endDistanceMeters) / 2.0,
-        TripDayWeatherSamplePosition.FINISH to window.endDistanceMeters,
-    ).mapNotNull { (position, distanceFromStartMeters) ->
-        val progress =
-            ((distanceFromStartMeters - window.startDistanceMeters) / window.distanceMeters)
-                .coerceIn(0.0, 1.0)
-        weatherLocationAt(
-            distanceFromStartMeters = distanceFromStartMeters,
-            label = "Day ${day.dayNumber} ${position.label.lowercase()}",
-        )?.let { location ->
-            TripDayWeatherSampleTarget(
-                position = position,
-                distanceFromDayStartMeters = distanceFromStartMeters - window.startDistanceMeters,
-                plannedOffsetSeconds = (window.estimatedDurationSeconds * progress).roundToLong(),
-                location = location,
-            )
-        }
-    }
-}
-
 fun TripDayWeatherSampleTarget.plannedDateTime(day: TripPlanDay): LocalDateTime? = day.plannedStartDateTime()?.plusSeconds(plannedOffsetSeconds)
 
-fun WeatherForecast.hourlyOutlookNear(plannedDateTime: LocalDateTime): WeatherHourlyOutlook? =
-    hourly
-        .mapNotNull { outlook ->
+/** The forecast at [plannedDateTime], each value from the hour it describes (see [weatherOutlookAt]). */
+fun WeatherForecast.hourlyOutlookNear(plannedDateTime: LocalDateTime): WeatherHourlyOutlook? {
+    val stamped =
+        hourly.mapNotNull { outlook ->
             outlook.timeIso8601
                 ?.let { time -> runCatching { LocalDateTime.parse(time) }.getOrNull() }
-                ?.let { time -> outlook to abs(Duration.between(time, plannedDateTime).seconds) }
-        }.minByOrNull { (_, differenceSeconds) -> differenceSeconds }
-        ?.takeIf { (_, differenceSeconds) -> differenceSeconds <= MAX_HOURLY_MATCH_DIFFERENCE_SECONDS }
-        ?.first
+                ?.let { time -> outlook to time.toEpochSecond(ZoneOffset.UTC) }
+        }
+    return weatherOutlookAt(stamped, plannedDateTime.toEpochSecond(ZoneOffset.UTC), { it.second }, { it.first })
+}
 
 private fun TripPlanDay.plannedStartDateTime(): LocalDateTime? {
     val date = plannedDate?.let { value -> runCatching { LocalDate.parse(value) }.getOrNull() } ?: return null
@@ -137,13 +106,11 @@ private fun TripPlanDay.plannedStartDateTime(): LocalDateTime? {
     return LocalDateTime.of(date, time)
 }
 
-private const val MAX_HOURLY_MATCH_DIFFERENCE_SECONDS = 90L * 60L
-
 internal fun TripDayWeatherSamplePosition.labelResource(): Int =
     when (this) {
         TripDayWeatherSamplePosition.STAY -> R.string.trip_weather_stay
         TripDayWeatherSamplePosition.START -> R.string.trip_weather_start
-        TripDayWeatherSamplePosition.MIDPOINT -> R.string.trip_weather_midpoint
+        TripDayWeatherSamplePosition.ALONG -> R.string.trip_weather_along
         TripDayWeatherSamplePosition.FINISH -> R.string.trip_weather_finish
     }
 

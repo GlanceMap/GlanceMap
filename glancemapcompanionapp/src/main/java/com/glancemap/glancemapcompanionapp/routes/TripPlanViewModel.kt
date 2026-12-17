@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnosti
 import com.glancemap.glancemapcompanionapp.diagnostics.TripDayUpdateDiagnosticFields
 import com.glancemap.glancemapcompanionapp.diagnostics.TripDayWeatherDiagnosticSummary
 import com.glancemap.glancemapcompanionapp.diagnostics.TripPlanMutationOperation
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
@@ -20,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.weather.OpenMeteoWeatherForecastProvi
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastRepository
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastSource
+import com.glancemap.glancemapcompanionapp.weather.hasValidatedInternet
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -52,6 +54,8 @@ class TripPlanViewModel internal constructor(
     private val mutationMutex = Mutex()
     private val weatherRequests = Semaphore(MAX_PARALLEL_WEATHER_REQUESTS)
     private val routeDetailsCache = mutableMapOf<RouteLibraryRoute, RouteLibraryRouteDetails>()
+    private val dayEdits = TripPendingDayEdits()
+    private var lastPublished: TripPublishedPlan? = null
     private val _uiState = MutableStateFlow(TripPlanUiState())
     val uiState: StateFlow<TripPlanUiState> = _uiState.asStateFlow()
 
@@ -64,6 +68,7 @@ class TripPlanViewModel internal constructor(
             _uiState.value = _uiState.value.copy(isLoading = true, message = null)
             mutationMutex.withLock {
                 routeDetailsCache.clear()
+                lastPublished = null
                 updateFromRepository()
             }
         }
@@ -200,19 +205,27 @@ class TripPlanViewModel internal constructor(
         }
     }
 
-    /** Creates the trip in [update] and splits one GPX across its days, as for a whole trip. */
+    /**
+     * Creates the trip in [update] with its GPX: one is split across its days, as for a whole trip; several
+     * follow each other, each over its own days.
+     */
     internal fun createTripFromRoute(
-        source: TripRouteSource,
+        routes: List<TripNewRoute>,
         update: TripUpdate,
         onCreated: (Trip) -> Unit,
     ) {
         viewModelScope.launch {
             var created: Trip? = null
             mutate(TripPlanMutationOperation.UPDATE_TRIP) {
-                val routeId = planInput(routeLibraryRepository.routeIdFor(source))
-                val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                val planned =
+                    routes.map { route ->
+                        val routeId = planInput(routeLibraryRepository.routeIdFor(route.source))
+                        val details = requireNotNull(routeLibraryRepository.routeDetails(routeId)) { MISSING_GPX }
+                        TripPlannedRoute(routeId, route.days, details)
+                    }
+                checkNewTripRoutes(planned, update)
                 val tripId = tripPlanRepository.saveTrip(null, update).selectedTripId
-                tripPlanRepository.planSelectedTripRoute(routeId, details).also { index ->
+                tripPlanRepository.planNewTripRoutes(planned).also { index ->
                     created = index.trips.firstOrNull { it.id == tripId }
                 }
             }
@@ -264,12 +277,22 @@ class TripPlanViewModel internal constructor(
         }
     }
 
+    /** A meal or night edit shows at once and is rolled back if its save fails; see [TripPendingDayEdits]. */
     fun changeDay(
         dayId: String,
         edit: (TripPlanDay) -> TripPlanDayUpdate,
     ) {
+        val shown = dayEdits.begin(dayId, edit, _uiState.value)
+        if (shown != null) _uiState.value = dayEdits.shown(_uiState.value)
         viewModelScope.launch {
-            mutate(TripPlanMutationOperation.UPDATE_DAY) { tripPlanRepository.editDay(dayId, edit) }
+            val saved =
+                mutate(TripPlanMutationOperation.UPDATE_DAY, onSaved = { shown?.let(dayEdits::end) }) {
+                    tripPlanRepository.editDay(dayId, edit)
+                }
+            if (!saved && shown != null) {
+                dayEdits.end(shown)
+                _uiState.value = dayEdits.shown(_uiState.value)
+            }
         }
     }
 
@@ -277,11 +300,7 @@ class TripPlanViewModel internal constructor(
     fun rebalanceRemainingDays(split: TripStageSplit) {
         val state = _uiState.value
         val tripId = state.selectedTripId ?: return
-        val routeIds =
-            state.planDays
-                .filter { it.stageGroupId != null }
-                .mapNotNull { it.routeId }
-                .distinct()
+        val routeIds = state.planDays.rebalanceRouteIds()
         viewModelScope.launch {
             mutate(TripPlanMutationOperation.UPDATE_SEGMENT) {
                 val profiles =
@@ -545,13 +564,15 @@ class TripPlanViewModel internal constructor(
 
     private suspend fun mutate(
         diagnosticOperation: TripPlanMutationOperation,
+        /** Runs once the change is saved, before the plan is published. */
+        onSaved: () -> Unit = {},
         operation: suspend () -> TripPlanRepository.TripPlanIndex,
     ): Boolean =
         mutationMutex.withLock {
             _uiState.value = _uiState.value.copy(message = null)
             val index =
                 runCatching {
-                    withContext(io) { operation() }
+                    timedPhoneAction("trip_${diagnosticOperation.name.lowercase()}") { withContext(io) { operation() } }
                 }.getOrElse { error ->
                     if (error is CancellationException) throw error
                     CompanionJourneyDiagnostics.tripPlanMutationFailed(diagnosticOperation)
@@ -566,6 +587,7 @@ class TripPlanViewModel internal constructor(
                         )
                     return@withLock false
                 }
+            onSaved()
             publish(index)
             CompanionJourneyDiagnostics.tripPlanMutationSucceeded(diagnosticOperation, index.days.size)
             true
@@ -592,9 +614,10 @@ class TripPlanViewModel internal constructor(
     }
 
     private suspend fun publish(index: TripPlanRepository.TripPlanIndex) {
-        val routeState =
-            runCatching {
-                withContext(io) { routeLibraryRepository.load() }
+        // A day-only edit (meals, night) keeps every route and day UI: nothing is read or built again.
+        val routes =
+            lastPublished?.routesFor(index) ?: runCatching {
+                withContext(io) { routeLibraryRepository.load().routes }
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
                 _uiState.value =
@@ -608,9 +631,9 @@ class TripPlanViewModel internal constructor(
                     )
                 return
             }
-        routeDetailsCache.keys.retainAll(routeState.routes.toSet())
+        routeDetailsCache.keys.retainAll(routes.toSet())
         val general = withContext(io) { deps.loadGeneralSettings() }
-        val routesById = routeState.routes.associateBy(RouteLibraryRoute::id)
+        val routesById = routes.associateBy(RouteLibraryRoute::id)
         val planDays =
             index.days
                 .filter { it.tripId == index.selectedTripId }
@@ -632,18 +655,7 @@ class TripPlanViewModel internal constructor(
                     day.endDistanceFor(details.profile.totalDistanceMeters),
                     day.overnight ?: details.route.displayName,
                 )
-            if (details != null) {
-                dayUi +=
-                    TripPlanDayUi(
-                        day,
-                        route,
-                        details.tripPlanBriefing(day),
-                        details.tripDayTimeline(day),
-                        details.tripDayPlanProfile(day),
-                        withContext(Dispatchers.Default) { details.tripDayEnergy(day, general) },
-                        withContext(Dispatchers.Default) { details.tripDayMapPoints(day) },
-                    )
-            }
+            if (details != null) dayUi += lastPublished.dayUi(day, route, details, general)
         }
         val nextState =
             TripPlanUiState(
@@ -659,16 +671,12 @@ class TripPlanViewModel internal constructor(
                 unavailableDayCount = planDays.count { !it.isRestDay } - dayUi.size,
                 isLoading = false,
             )
+        lastPublished = TripPublishedPlan(index, routes, general, dayUi.associateBy { it.day.id })
         _uiState.value =
-            nextState.copy(
-                weatherByDayId =
-                    _uiState.value.weatherByDayId.filter { (id, weather) ->
-                        nextState.weatherPlanDay(id)?.let { day ->
-                            day.plannedDate == weather.plannedDate &&
-                                day.plannedStartTime == weather.plannedStartTime &&
-                                day.weatherKey() == weather.planKey
-                        } == true
-                    },
+            dayEdits.published(
+                nextState.copy(
+                    weatherByDayId = nextState.matchingWeather(_uiState.value.weatherByDayId),
+                ),
             )
     }
 
@@ -692,15 +700,8 @@ class TripPlanViewModel internal constructor(
         forceRefresh: Boolean,
     ): TripDayWeatherSampleUi =
         try {
-            // A fresh forecast saved for a point this close (the Activity's, say) is the same weather: no request.
-            val result =
-                (if (forceRefresh) null else weatherForecastRepository.savedNear(target.location))
-                    ?.takeUnless { saved -> saved.source == WeatherForecastSource.STALE_CACHE }
-                    ?: weatherForecastRepository.forecast(
-                        location = target.location,
-                        forceRefresh = forceRefresh,
-                        requireHourlyForecast = true,
-                    )
+            // A forecast saved for a point this close (the Activity's, say) is the same weather.
+            val result = weatherForecastRepository.tripDayForecast(target.location, forceRefresh)
             val scheduledTime = target.plannedDateTime(day)
             TripDayWeatherSampleUi(
                 target = target,
@@ -786,6 +787,7 @@ internal fun tripPlanDependencies(application: Application): TripPlanDependencie
             WeatherForecastRepository(
                 provider = OpenMeteoWeatherForecastProvider(),
                 store = FileWeatherForecastStore(application),
+                isOnline = application::hasValidatedInternet,
             ),
         loadGeneralSettings = { PhoneGeneralSettingsPreferences(application).load() },
         texts =

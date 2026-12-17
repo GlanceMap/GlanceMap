@@ -33,25 +33,31 @@ internal fun changePhoneDashboardMetric(
         if (index == row) metrics.mapIndexed { i, name -> if (i == slot) metric else name } else metrics
     }
 
-/** A row keeps at least one metric. */
-internal fun removePhoneDashboardMetric(
+/**
+ * Sets [row] to [count] metrics, as its layout picker does: fewer keeps the row's first metrics; more adds metrics
+ * not yet on the dashboard, then others not in the row.
+ */
+internal fun resizePhoneDashboardRow(
     pages: List<List<String>>,
     row: Int,
-    slot: Int,
+    count: Int,
+    options: List<PhoneDashboardMetric>,
 ): List<List<String>> =
     pages.mapIndexed { index, metrics ->
-        if (index == row && metrics.size > 1) metrics.filterIndexed { i, _ -> i != slot } else metrics
+        if (index == row) phoneDashboardRowOf(count, metrics, pages, options) else metrics
     }
 
-/** Adds the first metric not yet on the dashboard, or Distance once every metric is shown. */
-internal fun addPhoneDashboardMetric(
+/** A row of [count] metrics (1 to 4) that starts with [start], filled as [resizePhoneDashboardRow] fills it. */
+internal fun phoneDashboardRowOf(
+    count: Int,
+    start: List<String>,
     pages: List<List<String>>,
-    row: Int,
     options: List<PhoneDashboardMetric>,
-): List<List<String>> {
+): List<String> {
+    val size = count.coerceIn(1, MAX_PHONE_DASHBOARD_ROW_METRICS)
+    if (start.size >= size) return start.take(size)
     val shown = pages.flatten().toSet()
-    val next = options.firstOrNull { it.name !in shown }?.name ?: PhoneDashboardMetric.DISTANCE.name
-    return pages.mapIndexed { index, metrics ->
-        if (index == row && metrics.size < MAX_PHONE_DASHBOARD_ROW_METRICS) metrics + next else metrics
-    }
+    val names = options.map { it.name }
+    val fill = (names.filterNot(shown::contains) + names.filter(shown::contains)).filterNot(start::contains)
+    return start + fill.take(size - start.size)
 }

@@ -28,10 +28,16 @@ class PhoneHikeWeatherAlertsTest {
             )
         val summary = requireNotNull(summary(hours, sunset = "2026-10-15T10:30"))
 
+        // Codes and gusts describe the hour before their stamp: 09:00 is 08:00–09:00, so the wet stretch starts at
+        // the 08:00 departure and ends before the dry 10:00–11:00 hour.
         val wet = summary.alerts.filterIsInstance<PhoneHikeWeatherAlert.Wet>().single()
         assertEquals(PhoneHikeCondition.STORM, wet.condition)
-        assertTrue(wet.start in utc("08:30")..utc("09:00"))
-        assertTrue(wet.end in utc("10:00")..utc("10:30"))
+        assertTrue(wet.start in utc("08:00")..utc("08:30"))
+        assertTrue(wet.end in utc("09:30")..utc("10:00"))
+        assertEquals(
+            PhoneHikeWeatherAlert.Storms(utc("09:00"), utc("10:00"), likely = true),
+            summary.alerts.filterIsInstance<PhoneHikeWeatherAlert.Storms>().single(),
+        )
         val gusts = summary.alerts.filterIsInstance<PhoneHikeWeatherAlert.Gusts>().single()
         val cold = summary.alerts.filterIsInstance<PhoneHikeWeatherAlert.Cold>().single()
         assertEquals(60.0, gusts.kilometersPerHour, 0.0)

@@ -354,7 +354,7 @@ internal fun CompanionMapScreen(
     val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
     val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
-    var mapToolbarHidden by mapToolbarHiddenSlot
+    val mapToolbarHidden by mapToolbarHiddenSlot
     val mapToolbarVisible = !mapToolbarHidden
     val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot, mapSettingsSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
@@ -453,7 +453,6 @@ internal fun CompanionMapScreen(
                     idleMapTapSlot,
                     mapFeatureJobSlot,
                 ),
-                fullscreen.tapRestore,
             )
         }
     val poiCreationActiveSlot = rememberSaveable { mutableStateOf(false) }
@@ -474,14 +473,10 @@ internal fun CompanionMapScreen(
     val routeAnalysis by routeAnalysisState.slots.analysis
     val routeAnalysisSelectingPointB by routeAnalysisState.slots.selectingPointB
     val clearRouteAnalysis = routeAnalysisState::clear
-    var draggedMeasurementEndpoint by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(distanceMeasurement == null) {
-        if (distanceMeasurement == null) draggedMeasurementEndpoint = null
-    }
-    val onMeasurementDragChanged: (Int?) -> Unit = { draggedMeasurementEndpoint = it }
+    val measureInput = rememberPhoneMapMeasureInput(mapSettingsSlot, distanceMeasurementSlot)
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
-            phoneMapDistanceMeasurementMarkers(distanceMeasurement, draggedMeasurementEndpoint) +
+            phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
             listOfNotNull(
                 (
                     searchSelection?.point ?: discoverySearchPoint?.takeIf {
@@ -544,7 +539,7 @@ internal fun CompanionMapScreen(
                     },
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
-                tripOverlays = tripLayer?.overlays,
+                tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
                 openedFiles = openedGpxFiles,
             ),
         )
@@ -1197,6 +1192,7 @@ internal fun CompanionMapScreen(
             onDismiss = routeToolsActions.onDismiss,
             onCreate = routeToolsActions.onCreate,
             onPlanAcrossDays = routeToolsActions.onPlanAcrossDays,
+            onDownloadFiles = { showOfflineBundleDownload = true },
         )
     val onAddPoi = {
         clearRouteAnalysis()
@@ -1214,16 +1210,6 @@ internal fun CompanionMapScreen(
         poiNameInput = ""
         poiCreationError = false
         mapUiState = mapUiState.closeTool().copy(toolLauncherExpanded = false)
-    }
-    val onDistanceMeasurementGesture: (PhoneMapCoordinate, PhoneMapCoordinate) -> Unit = { first, second ->
-        if (mapSettings.distanceMeasurementEnabled) {
-            distanceMeasurement = PhoneMapDistanceMeasurement(first, second)
-        }
-    }
-    val onDistanceMeasurementPointMoved: (Int, PhoneMapCoordinate) -> Unit = { index, point ->
-        if (mapSettings.distanceMeasurementEnabled) {
-            distanceMeasurement = distanceMeasurement?.moveEndpoint(index, point)
-        }
     }
     val onSelectPoiPoint: (PhoneMapCoordinate) -> Unit = { point ->
         poiCreationActive = false
@@ -1319,24 +1305,13 @@ internal fun CompanionMapScreen(
                     selectedPoi = null
                     selectedCheckpointId = checkpoint
                 },
-                idleTap = { tap ->
-                    interactionState.handleIdleTap(
-                        tap,
-                        !searchOpen && mapSettings.tapTogglesFullscreen(mapToolbarHidden),
-                        mapToolbarHiddenSlot,
-                        mapUiStateSlot,
-                    )
-                },
+                idleTap = interactionState::handleIdleTap,
             ),
         )
     }
     val onMapFeatureTap: (PhoneOfflineMapFeatureQuery) -> Unit = { query ->
         checkpointPick.featureTap(query)
-        interactionState.identifyFeature(
-            scope = coroutineScope,
-            query = query,
-            onRestoreToolbar = { mapToolbarHidden = !mapToolbarHidden },
-        )
+        interactionState.identifyFeature(scope = coroutineScope, query = query)
     }
     val onHikeAwarePoiSelected: (PhoneMapPoi) -> Unit = { poi ->
         handlePhoneMapPoiTap(
@@ -1830,7 +1805,7 @@ internal fun CompanionMapScreen(
                         libraryHeaderContent = libraryHeaderContent,
                         onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
-                        onToggleFullscreenButton = fullscreen::toggleButtonFromLayers,
+                        onEnterFullscreen = fullscreen::enter,
                     ),
             )
         },
@@ -1859,6 +1834,8 @@ internal fun CompanionMapScreen(
                     onOpenGpxTools = onOpenRouteTools,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,
+                    general = generalSettingsSlot,
+                    saveGeneral = generalSettingsPreferences::save,
                 ),
             ),
         mapContent = map@{
@@ -1883,10 +1860,7 @@ internal fun CompanionMapScreen(
             }
             val preview = terrainPreview?.takeIf { isVisible }
             if (preview != null) {
-                val worldWindLocation =
-                    locationState.location
-                        ?.takeIf { locationState.hasPermission }
-                        ?.let { GeoPoint(it.latitude, it.longitude) }
+                val worldWindLocation = locationState.terrainLocation()
                 val terrainInteraction =
                     PhoneMapTerrainInteraction(
                         terrain = terrainSlots,
@@ -1900,6 +1874,7 @@ internal fun CompanionMapScreen(
                                 onUserMapPan = discoveryViewModel.controller::onUserMapPan,
                                 poiCreationActive = { poiCreationActive },
                                 selectPoiPoint = onSelectPoiPoint,
+                                pickedStart = pickedStart,
                             ),
                     )
                 PhoneMapTerrainSurface(
@@ -1908,6 +1883,7 @@ internal fun CompanionMapScreen(
                             preview = preview,
                             onlineElevation = onlineElevationRepository,
                             tiltControl = terrainTiltControl,
+                            pickedStart = pickedStart,
                             live =
                                 PhoneWorldWindLiveState(
                                     tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
@@ -1921,6 +1897,7 @@ internal fun CompanionMapScreen(
                                     pois = pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty(),
                                     poiSettings = poiSettings,
                                     selectedPoint = poiCreationPoint,
+                                    measure = measureInput,
                                 ),
                             callbacks = terrainInteraction.callbacks(),
                             camera = cameraState.camera,
@@ -1956,6 +1933,13 @@ internal fun CompanionMapScreen(
                                         pointer = mapPointerCoordinate,
                                     ),
                                 poiDialogVisible = poiCreationDialogVisible,
+                                measure =
+                                    PhoneMapTerrainMeasureState(
+                                        measureInput,
+                                        elevationRepository,
+                                        onlineElevationRepository,
+                                        terrainDataVersion,
+                                    ),
                             ),
                         commonActions = commonOverlayActions,
                         selectionActions = selectionOverlayActions,
@@ -2071,9 +2055,9 @@ internal fun CompanionMapScreen(
                     onMapTap = onMapTap,
                     onMapFeatureTap = onMapFeatureTap,
                     onMapLongPress = onMapLongPress,
-                    onTwoFingerTap = onDistanceMeasurementGesture,
-                    onMeasurementPointMoved = onDistanceMeasurementPointMoved,
-                    onMeasurementDragChanged = onMeasurementDragChanged,
+                    onTwoFingerTap = measureInput::place,
+                    onMeasurementPointMoved = measureInput::movePoint,
+                    onMeasurementDragChanged = measureInput::onDragChanged,
                     onUserPan = onlineGestureActions.onUserPan,
                     onUserRotation = onlineGestureActions.onUserRotation,
                     onCameraCommandHandled = { commandId -> mapUiState = mapUiState.consumeCommand(commandId) },
@@ -2379,7 +2363,7 @@ internal fun CompanionMapScreen(
                             onAddPoi = onAddPoi,
                             saveGpxCustomization = gpxCustomizationPreferences::save,
                             selectGpxFolder = { filePickers.gpxFolder.launch(null) },
-                            rescanGpxFolder = { coroutineScope.launch { folderActions.gpx.rescan() } },
+                            rescanGpxFolder = { hidden -> coroutineScope.launch { folderActions.gpx.rescan(hidden) } },
                             clearGpxFolder = folderActions.gpx::clear,
                             onPoiSourceVisibilityChanged = onPoiSourceVisibilityChanged,
                             changeBaseTheme = changeBaseTheme,

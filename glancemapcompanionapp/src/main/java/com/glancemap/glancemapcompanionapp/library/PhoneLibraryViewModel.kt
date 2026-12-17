@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -76,29 +77,45 @@ internal class PhoneLibraryViewModel(
         name: String,
         category: PhoneLibraryFilter,
     ) {
-        updateOrganization { it.createFolder(UUID.randomUUID().toString(), name, parentId, category) }
+        updateOrganization(action = "create_folder") {
+            it.createFolder(UUID.randomUUID().toString(), name, parentId, category)
+        }
     }
 
     fun moveItem(
         item: PhoneLibraryItem,
         folderId: String?,
     ) {
-        updateOrganization { it.move(item, folderId) }
+        updateOrganization(action = "move_item") { it.move(item, folderId) }
+    }
+
+    fun renameFolder(
+        id: String,
+        name: String,
+    ) {
+        updateOrganization(action = "rename_folder") { it.renameFolder(id, name) }
+    }
+
+    fun deleteFolder(id: String) {
+        updateOrganization(action = "delete_folder") { it.deleteFolder(id) }
     }
 
     fun setActivity(
         item: PhoneLibraryItem,
         activity: PhoneLibraryActivity,
     ) {
-        updateOrganization { it.classify(item, activity) }
+        updateOrganization(action = "classify_item") { it.classify(item, activity) }
     }
 
-    fun updateOrganization(update: (PhoneLibraryOrganization) -> PhoneLibraryOrganization) {
+    fun updateOrganization(
+        action: String = "organize",
+        update: (PhoneLibraryOrganization) -> PhoneLibraryOrganization,
+    ) {
         viewModelScope.launch {
             organizationMutex.withLock {
                 if (!state.value.organizationReady) return@withLock
                 try {
-                    val next = withContext(io) { organizationStore.update(update) }
+                    val next = timedPhoneAction(action) { withContext(io) { organizationStore.update(update) } }
                     state.value = state.value.copy(organization = next, message = null)
                 } catch (_: IOException) {
                     organizationError(R.string.library_organization_save_error)

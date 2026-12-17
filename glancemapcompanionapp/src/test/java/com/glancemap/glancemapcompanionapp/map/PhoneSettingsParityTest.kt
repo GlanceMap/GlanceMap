@@ -115,16 +115,12 @@ class PhoneSettingsParityTest {
     }
 
     @Test
-    fun fullscreenHidesEveryControlByDefaultAndKeepsOnlyChosenOnes() {
+    fun fullscreenKeepsOnlyTheCentreButtonByDefaultAndOnlyChosenControls() {
         val defaults = PhoneMapSettings()
-        assertFalse(defaults.tapToToggleToolbarEnabled)
-        assertFalse(defaults.fullscreenButtonEnabled)
         assertFalse(defaults.fullscreenAutoEnabled)
         assertEquals(5, defaults.fullscreenAutoDelaySeconds)
-        assertTrue(defaults.tapTogglesFullscreen(controlsHidden = true))
-        assertFalse(defaults.tapTogglesFullscreen(controlsHidden = false))
-        // Like the watch, full screen keeps nothing but the attribution unless the user keeps a control.
-        PhoneFullscreenControl.entries.forEach { assertFalse(defaults.showsInFullscreen(it, fullscreenActive = true)) }
+        // Full screen keeps the attribution and the centre/mode button unless the user keeps another control.
+        assertEquals(setOf(PhoneFullscreenControl.MODE), defaults.fullscreenVisibleControls)
         PhoneFullscreenControl.entries.forEach { assertTrue(defaults.showsInFullscreen(it, fullscreenActive = false)) }
         val hidden = defaults.copy(fullscreenVisibleControls = setOf(PhoneFullscreenControl.MODE))
         assertFalse(hidden.showsInFullscreen(PhoneFullscreenControl.ZOOM, fullscreenActive = true))

@@ -46,6 +46,7 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.GENERAL_GPS -> R.string.map_tools_settings_gps_title
         MapToolFeatureSettingsSection.GENERAL_COMPASS -> R.string.map_tools_maps_compass_heading
         MapToolFeatureSettingsSection.GENERAL_WEATHER -> R.string.menu_route_weather
+        MapToolFeatureSettingsSection.GENERAL_SEARCH -> R.string.settings_search
         MapToolFeatureSettingsSection.ROOT -> tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)
     }
 
@@ -59,6 +60,10 @@ internal fun MapToolFeatureSettingsContent(
 ) {
     if (section == MapToolFeatureSettingsSection.MAP_LEGEND) {
         PhoneMapLegendPanel(state.layer, actions.onOpenLegendGuide)
+        return
+    }
+    if (section == MapToolFeatureSettingsSection.GENERAL_SEARCH) {
+        MapToolSettingsSearchPage(state.general.settings.activityProfile, actions)
         return
     }
     when (tool) {

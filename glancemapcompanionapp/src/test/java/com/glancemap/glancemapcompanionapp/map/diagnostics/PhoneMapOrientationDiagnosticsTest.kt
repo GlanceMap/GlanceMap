@@ -68,20 +68,62 @@ class PhoneMapOrientationDiagnosticsTest {
     }
 
     @Test
-    fun changingAnglesAreThrottledAndQuietSamplesStillReportFreshness() {
+    fun smallHeadingChangesWaitForTheSummaryWhichStillReportsFreshness() {
+        PhoneDebugCapture.start()
+        val sessionId = sessionId()
+        // No marker reading, so only the heading and map bearing move.
+        val base = render().copy(marker = PhoneMapOrientationMarker())
+        diagnostics.record(sessionId, 1_000L, compass(), base)
+        // Nine degrees of map bearing and heading jitter: below the threshold, so no line until the summary.
+        val jitter = base.copy(requestedMapDegrees = 350f, actualMapDegrees = 350f)
+        val jitterCompass = compass().copy(state = compass().state.copy(headingDegrees = 10f))
+        listOf(1_500L, 2_000L, 5_000L, 10_999L).forEach { now ->
+            diagnostics.record(sessionId, now, jitterCompass, jitter)
+        }
+        assertEquals(1, PhoneDebugCapture.snapshot().size)
+        diagnostics.record(sessionId, 11_000L, jitterCompass, jitter)
+        assertEquals(2, PhoneDebugCapture.snapshot().size)
+        val summary = PhoneDebugCapture.snapshot().last()
+        assertTrue(summary, summary.contains("reason=summary"))
+        assertTrue(summary, summary.contains("sensorAgeMs=10100"))
+    }
+
+    @Test
+    fun aTurnBeyondTheThresholdLogsAtMostTwiceASecond() {
+        PhoneDebugCapture.start()
+        val sessionId = sessionId()
+        val base = render().copy(marker = PhoneMapOrientationMarker())
+        diagnostics.record(sessionId, 1_000L, compass(), base)
+        val turned = compass().copy(state = compass().state.copy(headingDegrees = 30f))
+        diagnostics.record(sessionId, 1_250L, turned, base)
+        assertEquals(1, PhoneDebugCapture.snapshot().size)
+        diagnostics.record(sessionId, 1_500L, turned, base)
+        assertEquals(2, PhoneDebugCapture.snapshot().size)
+        assertTrue(PhoneDebugCapture.snapshot().last().contains("reason=heading"))
+        // Same heading again: nothing new until the summary.
+        diagnostics.record(sessionId, 2_000L, turned, base)
+        assertEquals(2, PhoneDebugCapture.snapshot().size)
+        val mapTurned = base.copy(actualMapDegrees = 40f, requestedMapDegrees = 40f)
+        diagnostics.record(sessionId, 2_500L, turned, mapTurned)
+        assertTrue(PhoneDebugCapture.snapshot().last().contains("reason=map"))
+    }
+
+    @Test
+    fun stateChangesLogAtOnceEvenWithoutAHeadingChange() {
         PhoneDebugCapture.start()
         val sessionId = sessionId()
         diagnostics.record(sessionId, 1_000L, compass(), render())
-        val moved = render().copy(actualMapDegrees = 350f)
-        diagnostics.record(sessionId, 1_250L, compass(), moved)
-        assertEquals(1, PhoneDebugCapture.snapshot().size)
-        diagnostics.record(sessionId, 1_500L, compass(), moved)
-        assertEquals(2, PhoneDebugCapture.snapshot().size)
-        diagnostics.record(sessionId, 6_499L, compass(), moved)
-        assertEquals(2, PhoneDebugCapture.snapshot().size)
-        diagnostics.record(sessionId, 6_500L, compass(), moved)
+        val interference = compass().copy(state = compass().state.copy(magneticInterference = true))
+        diagnostics.record(sessionId, 1_500L, interference, render())
+        assertTrue(PhoneDebugCapture.snapshot().last().contains("reason=state"))
+        assertTrue(PhoneDebugCapture.snapshot().last().contains("interference=true"))
+        val free = render().copy(mapMode = PhoneMapMode(PhoneMapOrientation.HEADING_UP, PhoneMapFollowMode.FREE, 0f))
+        diagnostics.record(sessionId, 2_000L, interference, free)
         assertEquals(3, PhoneDebugCapture.snapshot().size)
-        assertTrue(PhoneDebugCapture.snapshot().last().contains("sensorAgeMs=5600"))
+        // A marker error crossing ten degrees counts as a state change.
+        val drifted = free.copy(marker = free.marker.copy(screenDegrees = 20f))
+        diagnostics.record(sessionId, 2_500L, interference, drifted)
+        assertEquals(4, PhoneDebugCapture.snapshot().size)
     }
 
     @Test

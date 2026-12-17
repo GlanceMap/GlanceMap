@@ -73,7 +73,6 @@ class PhoneMapDistanceMeasurementCardTest {
                             PhoneMapMetricOverlayActions(
                                 saveScope = scope,
                                 onClearMeasurement = { measurement.value = null },
-                                onTurnOffMeasurement = {},
                                 onCloseLiveRoute = {},
                             ),
                     )

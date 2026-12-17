@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Historia zmian</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Nagrane aktywności synchronizują się z Biblioteką telefonu.</item>
+        <item>Podgląd nagrywania na żywo w telefonie, ze wszystkimi wskaźnikami.</item>
+        <item>Zasady nagrywania i prowadzenia wspólne z aplikacją telefonu.</item>
+        <item>Poprawki tłumaczeń i większa stabilność.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Dodano języki francuski, niemiecki, hiszpański, włoski i polski wraz z wyborem języka.</item>
         <item>Dodano pełnoekranowe sterowanie mapą i skrót automatycznego ponownego wyśrodkowania.</item>

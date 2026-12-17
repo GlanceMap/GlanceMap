@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.MoreVert
@@ -19,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -144,12 +141,15 @@ internal fun LibraryListMenu(
     actions: PhoneLibraryActions,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var sorting by remember { mutableStateOf(false) }
     val close: (() -> Unit) -> () -> Unit = { action ->
         {
             expanded = false
             action()
         }
     }
+    // Outside the menu, so the file picker and the folder dialog outlast it.
+    val adding = rememberLibraryAddActions(state, actions, browser)
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp).testTag("library-list-menu")) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_list_options))
@@ -166,10 +166,14 @@ internal fun LibraryListMenu(
                         )
                         HorizontalDivider()
                     }
+                    LibraryAddMenuItems(adding, close)
                     LibrarySelectionMenuItems(state, browser, close)
                     LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
                 }
-                PhoneLibraryFilter.POIS -> LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                PhoneLibraryFilter.POIS -> {
+                    LibraryAddMenuItems(adding, close)
+                    LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                }
                 else ->
                     LibraryMenuItem(
                         R.string.library_refresh,
@@ -180,8 +184,9 @@ internal fun LibraryListMenu(
                     )
             }
             HorizontalDivider()
-            LibrarySortMenuItems(state.filter, browser, close)
+            LibrarySortMenuItem(state.filter, browser, onOpen = close { sorting = true })
         }
+        LibrarySortMenu(sorting, state.filter, browser) { sorting = false }
     }
 }
 
@@ -233,33 +238,7 @@ private fun LibraryVisibilityMenuItems(
 }
 
 @Composable
-private fun LibrarySortMenuItems(
-    filter: PhoneLibraryFilter,
-    browser: PhoneLibraryBrowserPresentation,
-    close: (() -> Unit) -> () -> Unit,
-) {
-    val routes = filter == PhoneLibraryFilter.GPX
-    // Online maps are a fixed carousel; only the offline maps below it follow the chosen order.
-    val title =
-        if (filter == PhoneLibraryFilter.MAPS) R.string.library_sort_offline_maps_by else R.string.library_sort_by
-    DropdownMenuItem(
-        text = { Text(stringResource(title), style = MaterialTheme.typography.labelMedium) },
-        leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null) },
-        onClick = {},
-        enabled = false,
-    )
-    PhoneLibrarySort.entries.filter { routes || !it.routeStat }.forEach { sort ->
-        DropdownMenuItem(
-            text = { Text(stringResource(sort.label)) },
-            leadingIcon = { if (sort == browser.sort) Icon(Icons.Filled.Check, contentDescription = null) },
-            onClick = close { browser.onSort(sort) },
-            modifier = Modifier.testTag("library-sort-${sort.name}"),
-        )
-    }
-}
-
-@Composable
-private fun LibraryMenuItem(
+internal fun LibraryMenuItem(
     @StringRes label: Int,
     icon: ImageVector,
     tag: String,

@@ -135,7 +135,7 @@ internal fun TripLibraryHost(
         library.mapChanges.collect { change ->
             if (change.hide.isNotEmpty()) gpx.setVisible(change.hide, visible = false)
             if (change.show.isNotEmpty()) gpx.setVisible(change.show, visible = true)
-            if (change.poiChanged) pois.refresh()
+            pois.refreshFiles(change.poiFileNames)
         }
     }
 }

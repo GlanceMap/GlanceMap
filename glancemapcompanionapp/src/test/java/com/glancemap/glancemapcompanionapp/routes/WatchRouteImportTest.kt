@@ -19,6 +19,13 @@ class WatchRouteImportTest {
         assertNull(route("imported", null).watchSha256)
     }
 
+    @Test
+    fun theImportResultLogsAPlainLabelThatSurvivesRenaming() {
+        val route = route("one", watchRouteExportId("abc"))
+        assertEquals("added", WatchRouteImport.Added(route).diagnosticLabel)
+        assertEquals("already_in_library", WatchRouteImport.AlreadyInLibrary(route).diagnosticLabel)
+    }
+
     private fun route(
         id: String,
         exportId: String?,

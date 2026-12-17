@@ -90,36 +90,48 @@ internal fun createPhoneMapProfileCursorBitmap(
 }
 
 /**
- * A trip night stop, matching the moon on the trip profile: a white disc ringed in the day's colour
- * with a crescent moon inside. Centred on the stage's finish.
+ * A trip night stop, matching the moon on the trip profile: a white pill ringed in the day's colour with a
+ * crescent moon and [number], the day or days whose night it is. Without a number it is a round disc. Centred on
+ * the stage's finish.
  */
 internal fun createPhoneMapNightMoonBitmap(
     colorArgb: Int,
+    number: String = "",
     density: Float = Resources.getSystem().displayMetrics.density,
 ): Bitmap {
-    val size = (NIGHT_SIZE_DP * density).toInt()
-    val center = size / 2f
+    val height = (NIGHT_SIZE_DP * density).toInt()
+    val center = height / 2f
     val stroke = NIGHT_STROKE_DP * density
     val radius = center - stroke / 2f - density
-    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+    val textPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = NIGHT_TEXT_ARGB
+            textSize = NIGHT_TEXT_DP * density
+            typeface = Typeface.DEFAULT_BOLD
+        }
+    val numberWidth = if (number.isEmpty()) 0f else textPaint.measureText(number) + NIGHT_TEXT_END_DP * density
+    val width = height + numberWidth.toInt()
+    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
         Canvas(bitmap).apply {
             val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
             val day = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colorArgb }
-            drawCircle(center, center, radius, white)
-            drawCircle(
-                center,
-                center,
-                radius,
+            val ring =
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = colorArgb
                     style = Paint.Style.STROKE
                     strokeWidth = stroke
-                },
-            )
+                }
+            val box = RectF(center - radius, center - radius, width - center + radius, center + radius)
+            drawRoundRect(box, radius, radius, white)
+            drawRoundRect(box, radius, radius, ring)
             val moon = radius * NIGHT_MOON_SIZE
             val shift = moon * NIGHT_MOON_SHADOW_SHIFT
             drawCircle(center, center, moon, day)
             drawCircle(center + shift, center - shift, moon * NIGHT_MOON_SHADOW_SIZE, white)
+            if (number.isNotEmpty()) {
+                val baseline = center - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
+                drawText(number, center + moon + NIGHT_TEXT_GAP_DP * density, baseline, textPaint)
+            }
         }
     }
 }
@@ -177,6 +189,10 @@ private const val CURSOR_DOT_DP = 3.5f
 // Night geometry in dp: a 26 dp ring; crescent proportions match the trip profile's moon.
 private const val NIGHT_SIZE_DP = 26f
 private const val NIGHT_STROKE_DP = 2.5f
+private const val NIGHT_TEXT_DP = 12f
+private const val NIGHT_TEXT_GAP_DP = 2f
+private const val NIGHT_TEXT_END_DP = 1f
+private const val NIGHT_TEXT_ARGB = 0xFF17201B.toInt()
 private const val NIGHT_MOON_SIZE = 0.62f
 private const val NIGHT_MOON_SHADOW_SIZE = 0.85f
 private const val NIGHT_MOON_SHADOW_SHIFT = 0.45f

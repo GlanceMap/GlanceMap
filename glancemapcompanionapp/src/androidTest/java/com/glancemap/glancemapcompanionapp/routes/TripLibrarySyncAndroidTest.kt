@@ -42,6 +42,76 @@ class TripLibrarySyncAndroidTest {
         }
 
     @Test
+    fun aFileThatTookTheTripPoiNameIsNeitherOverwrittenNorDeleted() =
+        runBlocking<Unit> {
+            val source = savedRoute()
+            val trip = Trip(id = "test-${UUID.randomUUID()}", name = "Taken ${System.nanoTime()}")
+            var userFile: File? = null
+            try {
+                sync.sync(listOf(trip), listOf(hike(trip, source, overnight = "Refuge")))
+                val firstName = checkNotNull(link(trip).poiFileName)
+                userFile = File(poiDirectory, firstName).apply { writeText("user data") }
+
+                sync.sync(listOf(trip), listOf(hike(trip, source, overnight = "Camp")))
+
+                val secondName = checkNotNull(link(trip).poiFileName)
+                assertNotEquals(firstName, secondName)
+                assertEquals("user data", userFile.readText())
+                assertTrue(File(poiDirectory, secondName).isFile)
+
+                // The second file is replaced too, then the trip loses its nights and is deleted.
+                File(poiDirectory, secondName).delete()
+                assertTrue(userFile.renameTo(File(poiDirectory, secondName)))
+                userFile = File(poiDirectory, secondName)
+                sync.sync(listOf(trip), listOf(hike(trip, null).copy(id = "rest", isRestDay = true)))
+                assertEquals("user data", userFile.readText())
+                assertEquals(null, link(trip).poiFileName)
+            } finally {
+                cleanUp(trip, source)
+                userFile?.delete()
+            }
+        }
+
+    @Test
+    fun deletingATripWithItsPoiFolderKeepsAFileThatTookThePoiName() =
+        runBlocking<Unit> {
+            val source = savedRoute()
+            val trip = Trip(id = "test-${UUID.randomUUID()}", name = "Deleted ${System.nanoTime()}")
+            var userFile: File? = null
+            try {
+                sync.sync(listOf(trip), listOf(hike(trip, source, overnight = "Refuge")))
+                userFile = File(poiDirectory, checkNotNull(link(trip).poiFileName)).apply { writeText("user data") }
+
+                sync.release(setOf(trip.id), mapOf(trip.id to TripLibraryDeletion(true, true)))
+
+                assertEquals("user data", userFile.readText())
+            } finally {
+                cleanUp(trip, source)
+                userFile?.delete()
+            }
+        }
+
+    @Test
+    fun aStoppedPoiWriteIsFinishedInTheSameFile() =
+        runBlocking<Unit> {
+            val source = savedRoute()
+            val trip = Trip(id = "test-${UUID.randomUUID()}", name = "Stopped ${System.nanoTime()}")
+            val links = TripLibraryLinkStore(context)
+            try {
+                val days = listOf(hike(trip, source, overnight = "Refuge"))
+                sync.sync(listOf(trip), days)
+                val saved = link(trip)
+                links.save(links.load() + (trip.id to saved.copy(poiContentKey = null)))
+
+                sync.sync(listOf(trip), days)
+
+                assertEquals(saved, link(trip))
+            } finally {
+                cleanUp(trip, source)
+            }
+        }
+
+    @Test
     fun removingTheLastRoutedDayRemovesItsFileAndShowsTheSourceAgain() =
         runBlocking<Unit> {
             val source = savedRoute()

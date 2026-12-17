@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Historique des modifications</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Les activités enregistrées se synchronisent avec la Bibliothèque du téléphone.</item>
+        <item>Vue d’enregistrement en direct sur le téléphone, avec toutes vos mesures.</item>
+        <item>Règles d’enregistrement et de guidage partagées avec l’application du téléphone.</item>
+        <item>Corrections de traduction et améliorations de la stabilité.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Ajout du français, de l’allemand, de l’espagnol, de l’italien et du polonais, avec sélection de la langue.</item>
         <item>Ajout des commandes de carte en plein écran et d’un raccourci de recentrage automatique.</item>

@@ -17,19 +17,22 @@ internal data class TripLibraryRemoval(
     val folderIds: Set<String> = emptySet(),
 )
 
-/** Map changes a sync or a trip delete asks for: shown and hidden GPX ids, and whether files changed. */
+/**
+ * Map changes a sync or a trip delete asks for: shown and hidden GPX ids, whether routes changed, and the trip POI
+ * files written or deleted, which the map re-reads alone instead of every POI file.
+ */
 internal data class TripLibraryMapChanges(
     val show: Set<String> = emptySet(),
     val hide: Set<String> = emptySet(),
     val routesChanged: Boolean = false,
-    val poiChanged: Boolean = false,
+    val poiFileNames: Set<String> = emptySet(),
 ) {
     operator fun plus(other: TripLibraryMapChanges): TripLibraryMapChanges =
         TripLibraryMapChanges(
             show = show + other.show,
             hide = hide + other.hide,
             routesChanged = routesChanged || other.routesChanged,
-            poiChanged = poiChanged || other.poiChanged,
+            poiFileNames = poiFileNames + other.poiFileNames,
         )
 }
 
@@ -120,6 +123,34 @@ internal fun List<PoiSqlitePoint>.tripPoiContentKey(): String {
     val parts = map { "${it.lat},${it.lon},${it.tags["name"]},${it.tags["tourism"]}" }
     return parts.joinToString(";")
 }
+
+internal const val TRIP_POI_COMMENT = "Trip nights"
+internal const val TRIP_POI_WRITER = "glancemap-phone"
+
+/** The POI file metadata entry holding the id of the trip that wrote the file. */
+internal const val TRIP_POI_OWNER_KEY = "glancemap_trip_id"
+
+/**
+ * Whether a POI file found under a trip's linked name is the one that trip wrote, judged by the file's own
+ * [metadata]. Files written before the owner was stored must be trip nights holding what the link last saved. An
+ * interrupted write saved no [contentKey], so there the trip nights mark is enough.
+ */
+internal fun isTripPoiFile(
+    tripId: String,
+    contentKey: String?,
+    metadata: Map<String, String>,
+    fileContentKey: () -> String?,
+): Boolean {
+    val owner = metadata[TRIP_POI_OWNER_KEY]
+    return when {
+        owner != null -> owner == tripId
+        metadata["comment"] != TRIP_POI_COMMENT || metadata["writer"] != TRIP_POI_WRITER -> false
+        else -> contentKey == null || fileContentKey() == contentKey.asStoredPoiText()
+    }
+}
+
+/** POI files keep each tag on one line, so a stop name with a line break reads back with a space. */
+private fun String.asStoredPoiText(): String = replace('\n', ' ').replace('\r', ' ').replace('\u0000', ' ')
 
 /** Full GPX files the map shows again: no remaining trip still cuts its days from them. */
 internal fun tripSourcesToShow(

@@ -104,4 +104,5 @@
     <string name="weather_settings_title">Weather settings</string>
     <string name="weather_settings_summary">Forecast model</string>
     <string name="weather_settings_intro">Forecasts come from Open-Meteo. Pick the model that suits your area; Automatic fills any hours or values it lacks. Units follow your user profile.</string>
+    <string name="weather_settings_freezing_level">Freezing level on graphs</string>
 </resources>

@@ -688,23 +688,4 @@ class MapToolPanelStateTest {
         assertEquals(MapTool.SETTINGS, fromFull.toolPanel.activeTool)
         assertEquals(MapToolPanelMode.EXPANDED, fromFull.toolPanel.mode)
     }
-
-    @Test
-    fun recordingGearOpensRecSettingsAtThePanelHeightAndBackReachesGeneral() {
-        val rec = PhoneMapUiState(toolPanel = MapToolPanelState().select(MapTool.REC).resize(0.61f))
-        assertTrue(rec.toolPanel.showsRecordingPanel())
-        assertFalse(rec.closeTool().toolPanel.showsRecordingPanel())
-
-        val settings = rec.openRecordingSettingsAtCurrentSize()
-        assertFalse(settings.toolPanel.showsRecordingPanel())
-        assertEquals(MapTool.SETTINGS, settings.toolPanel.activeTool)
-        assertEquals(MapToolContentMode.FEATURE_SETTINGS, settings.toolPanel.contentMode)
-        assertEquals(MapToolFeatureSettingsSection.GENERAL_RECORDING, settings.toolPanel.featureSettingsSection)
-        assertEquals(MapToolPanelMode.SPLIT, settings.toolPanel.mode)
-        assertEquals(0.61f, settings.toolPanel.splitFraction, 0f)
-
-        val back = settings.toolPanel.back()
-        assertEquals(MapTool.SETTINGS, back.activeTool)
-        assertEquals(MapToolContentMode.MAIN, back.contentMode)
-    }
 }

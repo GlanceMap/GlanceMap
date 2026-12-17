@@ -63,6 +63,10 @@ network and device conditions for each run. Run once with the offline map and ag
 map; retain the same long GPX overlay for each comparison. These benchmarks do not install map or
 GPX fixtures, clear tile caches, or prove that all tiles or overlays are visible. Record the cache
 state and use the phone debug capture to compare viewport completion separately.
+On a tester's phone, without a cable, the debug capture's frame, screen-open, online-request and
+action lines (`docs/architecture/phone-debug-capture.md`, Smoothness and action timing) show where the app
+stutters; its Battery only mode compares recording settings' drain. They are field evidence, not a
+substitute for matched benchmark runs.
 
 ```sh
 ./gradlew :companionmacrobenchmark:connectedBenchmarkAndroidTest \

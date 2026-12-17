@@ -16,6 +16,14 @@ private val NO_SUNRISE_FIRST_START: LocalTime = LocalTime.of(5, 0)
 private const val CANDIDATE_STEP_MINUTES = 30L
 private const val MIN_FORECAST_COVERAGE = 0.8
 
+/**
+ * What a storm window weighs against a start, as half a millimetre (possible) or 1.5 mm (likely) of rain would with
+ * the Balanced weights: a storm in the forecast hours also counts through the Wet warning, so this mostly ranks the
+ * storm energy (CAPE) that has not become a storm code yet.
+ */
+private const val STORM_POSSIBLE_SCORE = 5.0
+private const val STORM_LIKELY_SCORE = 15.0
+
 /** The plan the best starts are searched for; [departure] breaks ties toward the planned time of day. */
 internal class PhoneHikeBestStartInputs(
     val timeline: PhoneHikeTimeline,
@@ -181,6 +189,8 @@ private fun alertScore(
             minutes / 10.0 * storm * weights.wetAlertFactor
         }
         is PhoneHikeWeatherAlert.Gusts -> weights.gustAlert
+        is PhoneHikeWeatherAlert.RidgeWind -> weights.gustAlert
+        is PhoneHikeWeatherAlert.Storms -> if (alert.likely) STORM_LIKELY_SCORE else STORM_POSSIBLE_SCORE
         is PhoneHikeWeatherAlert.Cold -> weights.coldAlert
         is PhoneHikeWeatherAlert.AfterSunset -> if (countsDaylight) 25.0 else 0.0
         is PhoneHikeWeatherAlert.LowDaylight -> if (countsDaylight) 5.0 else 0.0

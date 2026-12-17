@@ -43,7 +43,7 @@ class TripOverviewTest {
     }
 
     @Test
-    fun mapLayerDrawsOneColouredOverlayPerHikingDayAMoonAtEachNightAndANumberedFinish() {
+    fun mapLayerDrawsOneColouredOverlayPerHikingDayANumberedMoonAtEachNightAndOneStartAndFinish() {
         val layer = state.tripStages().tripMapLayer(selectedDayId = "d3")
 
         assertEquals(listOf("trip/d1", "trip/d3"), layer.overlays.map { it.id })
@@ -52,14 +52,36 @@ class TripOverviewTest {
         assertTrue(widths[1] > widths[0])
         assertEquals(listOf("d1", "d3"), layer.dayMarkers.map { it.first })
         assertEquals(
-            listOf(PhoneMapPointSelectionMarkerKind.NIGHT, PhoneMapPointSelectionMarkerKind.ROUTE_END),
-            layer.markers.map { it.kind },
+            listOf(PhoneMapPointSelectionMarkerKind.NIGHT, PhoneMapPointSelectionMarkerKind.TRACK_END),
+            layer.dayMarkers.map { it.second.kind },
         )
-        assertEquals(TRIP_STAGE_COLORS_ARGB.take(2), layer.markers.map { it.colorArgb })
-        assertNull(layer.markers[0].label)
-        assertEquals("3", layer.markers[1].label)
-        assertEquals(6.12, layer.markers[1].point.longitude, 1e-9)
+        val (night, finish) = layer.dayMarkers.map { it.second }
+        assertEquals(TRIP_STAGE_COLORS_ARGB[0], night.colorArgb)
+        // The day off after day 1 is spent at the same place.
+        assertEquals("1–2", night.label)
+        assertEquals(6.12, finish.point.longitude, 1e-9)
+        // Day 3 starts kilometres from day 1's finish, so it keeps its own start.
+        assertTrue(layer.startMarkers.all { it.kind == PhoneMapPointSelectionMarkerKind.TRACK_START })
+        assertEquals(listOf(6.00, 6.10), layer.startMarkers.map { it.point.longitude })
         assertEquals("d3", layer.focusKey)
+    }
+
+    @Test
+    fun aDayThatStartsWhereThePreviousOneEndedGetsNoStartOfItsOwn() {
+        val joined =
+            state.copy(
+                planDays = planDays.filterNot { it.isRestDay },
+                days =
+                    listOf(
+                        dayUi(planDays[0], 10_000.0, longitudeFrom = 6.00),
+                        dayUi(planDays[2], 30_000.0, longitudeFrom = 6.02),
+                    ),
+            )
+
+        val layer = joined.tripStages().tripMapLayer(selectedDayId = null)
+
+        assertEquals(listOf(6.00), layer.startMarkers.map { it.point.longitude })
+        assertEquals("1", layer.dayMarkers[0].second.label)
     }
 
     @Test
@@ -86,8 +108,9 @@ class TripOverviewTest {
         val moved = layer.withNightAt(TripNightPreview("d1", laterInDayThree))
 
         assertTrue(laterInDayThree.longitude > atNight.longitude)
-        assertEquals(laterInDayThree, moved.markers[0].point)
-        assertEquals(layer.markers[1], moved.markers[1])
+        assertEquals(laterInDayThree, moved.dayMarkers[0].second.point)
+        assertEquals(layer.dayMarkers[1], moved.dayMarkers[1])
+        assertEquals(layer.startMarkers, moved.startMarkers)
         assertTrue(moved.overlays === layer.overlays)
         assertTrue(layer.withNightAt(null) === layer)
     }
@@ -115,7 +138,7 @@ class TripOverviewTest {
     fun nightsAlwaysShowAndFocusFallsBackToTheFirstHikingDay() {
         val layer = state.tripStages().tripMapLayer(selectedDayId = "off")
 
-        assertEquals(2, layer.markers.size)
+        assertEquals(2, layer.dayMarkers.size)
         assertEquals(2, layer.overlays.size)
         assertEquals("d1", layer.focusKey)
     }
