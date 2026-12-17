@@ -218,6 +218,7 @@ internal fun OfflineMapSurface(
         DisposableEffect(Unit) {
             onDispose { holder?.dispose() }
         }
+        PhoneMapsforgeSeamarks(holder, renderActive)
     }
 }
 

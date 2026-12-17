@@ -6945,4 +6945,27 @@
     <string name="health_connect_data_speed">Geschwindigkeit</string>
     <string name="health_connect_data_step_cadence">Schrittfrequenz („Schritte“ in Health Connect)</string>
     <string name="health_connect_data_power">Leistung</string>
+    <string name="refuges_osm_category_climbing">Klettern</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Startplätze (Gleitschirm)</string>
+    <string name="refuges_osm_category_free_flying_landing">Landeplätze (Gleitschirm)</string>
+    <string name="map_poi_climbing_boulder">Bouldern</string>
+    <string name="map_poi_climbing_sport">Sportklettern</string>
+    <string name="map_poi_climbing_trad">Trad-Klettern</string>
+    <string name="map_poi_climbing_multipitch">Mehrseillängen</string>
+    <string name="map_poi_climbing_grade">Schwierigkeit %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Schwierigkeit %1$s bis %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Routen: %1$s</string>
+    <string name="map_poi_climbing_reminder">Aus OpenStreetMap. Prüfe örtliche Zugangsregeln und Sperrungen.</string>
+    <string name="map_poi_flying_paragliding_yes">Als Gleitschirmgelände eingetragen</string>
+    <string name="map_poi_flying_paragliding_no">Als nicht für Gleitschirme eingetragen</string>
+    <string name="map_poi_flying_official_yes">Als offizielles Gelände eingetragen</string>
+    <string name="map_poi_flying_official_no">Als inoffiziell eingetragen</string>
+    <string name="map_poi_flying_reminder">Aus OpenStreetMap. Ein eingetragenes Gelände bedeutet nicht, dass Fliegen erlaubt ist. Prüfe die örtlichen Regeln.</string>
+    <string name="map_poi_access_public">Zugang: öffentlich</string>
+    <string name="map_poi_access_closed">Zugang: für die Öffentlichkeit gesperrt</string>
+    <string name="map_poi_access_private">Zugang: privat</string>
+    <string name="map_poi_access_permissive">Zugang: vom Eigentümer geduldet</string>
+    <string name="map_poi_access_permit">Zugang: Genehmigung erforderlich</string>
+    <string name="map_poi_access_customers">Zugang: nur für Kunden</string>
+    <string name="map_poi_access_restricted">Zugang: eingeschränkt</string>
 </resources>

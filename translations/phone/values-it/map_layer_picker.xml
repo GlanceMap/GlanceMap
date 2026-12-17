@@ -19,4 +19,10 @@
     <string name="map_layer_picker_search_compare">Cerca mappe da confrontare</string>
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
+    <string name="map_layer_overlays_title">Sovrapposizioni</string>
+    <string name="map_layer_overlay_seamarks">Segnali</string>
+    <string name="map_layer_overlay_seamarks_note">Segnali marittimi di OpenSeaMap, caricati online. Non usare per la navigazione.</string>
+    <string name="map_layer_overlay_unavailable_offline">Nessuna connessione a internet. Le sovrapposizioni si caricano online.</string>
+    <string name="map_layer_overlay_unavailable_3d">Le sovrapposizioni non vengono mostrate nella vista 3D.</string>
+    <string name="map_layer_picker_not_for_navigation">Non per la navigazione</string>
 </resources>

@@ -58,6 +58,8 @@ When you request online POI, routing, elevation, map-picker previews, or similar
 
 When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can choose a GPX route point, a location on the map or through place search, or your current phone location. Current location uses a single recent fix after foreground permission; it does not enable background tracking or recording. Current location acquisition stops when you leave the weather page or the app goes into the background. Forecast snapshots are kept in bounded app-private storage for offline use.
 
+When you turn on the Sea marks overlay in the companion app, the map requests sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off until you turn it on, and stops requesting tiles when you turn it off. When you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols are requested from Open Waters and VersaTiles for the viewed area. Neither service receives your tracks or recorded location.
+
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
 
 With online place/address search enabled, submitted place searches use Photon. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the submitted text and map-centre coordinates to bias results; IGN receives the submitted address and postcode. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
@@ -74,6 +76,8 @@ Providers used by the current app configuration include:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (online hillshade)
+- `tiles.openseamap.org` (optional sea marks overlay)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

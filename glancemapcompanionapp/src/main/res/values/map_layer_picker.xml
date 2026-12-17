@@ -11,4 +11,10 @@
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_picker_no_match">No maps match your search.</string>
     <string name="map_layer_picker_no_offline">No offline maps yet. Add them from the Library.</string>
+    <string name="map_layer_overlays_title">Overlays</string>
+    <string name="map_layer_overlay_seamarks">Sea marks</string>
+    <string name="map_layer_overlay_seamarks_note">Sea marks from OpenSeaMap, loaded online. Not for navigation.</string>
+    <string name="map_layer_overlay_unavailable_offline">No internet connection. Overlays are loaded online.</string>
+    <string name="map_layer_overlay_unavailable_3d">Overlays aren’t shown in the 3D view.</string>
+    <string name="map_layer_picker_not_for_navigation">Not for navigation</string>
 </resources>

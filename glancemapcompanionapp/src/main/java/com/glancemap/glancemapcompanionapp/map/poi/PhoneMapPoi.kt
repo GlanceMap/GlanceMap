@@ -18,6 +18,8 @@ internal data class PhoneMapPoi(
     val details: PoiDetails?,
     /** The marker and Library badge, finer than [type] for kinds of huts, caves and hazards. */
     val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
+    /** What a climbing or free flying site's OpenStreetMap tags say, for the card. */
+    val notes: PhoneMapPoiNotes? = null,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -74,6 +76,7 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
             label = PoiSemantics.displayName(tags),
             details = PoiSemantics.details(tags = tags, categoryName = categoryName),
             icon = phoneMapPoiIcon(type, tags),
+            notes = phoneMapPoiNotes(tags),
         )
     } else {
         null

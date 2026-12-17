@@ -56,6 +56,8 @@ Dane mogą opuścić urządzenie w następujących sytuacjach:
 
 Gdy żądasz danych POI online, tras, wysokości, podglądu mapy lub podobnych danych, aplikacja wysyła wybranemu dostawcy informacje potrzebne do realizacji żądania, np. wybrany obszar geograficzny (prostokąt graniczny), nazwy kafelków tras, współrzędne wyświetlanych kafelków mapy lub żądane pliki.
 
+Gdy włączysz nakładkę Znaki wodne w aplikacji towarzyszącej, mapa pobiera z OpenSeaMap kafelki znaków nawigacyjnych dla wyświetlanego obszaru. Nakładka jest wyłączona, dopóki jej nie włączysz, a po wyłączeniu nie pobiera już kafelków. Gdy wybierzesz mapę Open Waters: Seamap, jej styl, kafelki, czcionki i symbole są pobierane z Open Waters i VersaTiles dla wyświetlanego obszaru. Żadna z tych usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji.
+
 Jak przy zwykłych żądaniach internetowych, dostawcy mogą też otrzymać standardowe metadane, takie jak adres IP, czas żądania, identyfikator user-agent lub podobne informacje o połączeniu.
 
 Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
@@ -73,6 +75,8 @@ Obecna konfiguracja aplikacji korzysta m.in. z:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (cieniowanie online)
+- `tiles.openseamap.org` (opcjonalna nakładka znaków nawigacyjnych)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

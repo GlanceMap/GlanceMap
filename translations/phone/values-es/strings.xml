@@ -3713,4 +3713,27 @@
     <string name="health_connect_data_speed">velocidad</string>
     <string name="health_connect_data_step_cadence">cadencia de pasos («Pasos» en Health Connect)</string>
     <string name="health_connect_data_power">potencia</string>
+    <string name="refuges_osm_category_climbing">Escalada</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Despegues de parapente</string>
+    <string name="refuges_osm_category_free_flying_landing">Aterrizajes de parapente</string>
+    <string name="map_poi_climbing_boulder">Búlder</string>
+    <string name="map_poi_climbing_sport">Escalada deportiva</string>
+    <string name="map_poi_climbing_trad">Escalada clásica</string>
+    <string name="map_poi_climbing_multipitch">Varios largos</string>
+    <string name="map_poi_climbing_grade">Grado %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Grados de %1$s a %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Vías: %1$s</string>
+    <string name="map_poi_climbing_reminder">De OpenStreetMap. Comprueba las normas de acceso y los cierres locales.</string>
+    <string name="map_poi_flying_paragliding_yes">Registrado como zona de parapente</string>
+    <string name="map_poi_flying_paragliding_no">Registrado como no apto para parapente</string>
+    <string name="map_poi_flying_official_yes">Registrado como zona oficial</string>
+    <string name="map_poi_flying_official_no">Registrado como no oficial</string>
+    <string name="map_poi_flying_reminder">De OpenStreetMap. Que una zona figure en el mapa no significa que se pueda volar. Comprueba las normas locales.</string>
+    <string name="map_poi_access_public">Acceso: público</string>
+    <string name="map_poi_access_closed">Acceso: cerrado al público</string>
+    <string name="map_poi_access_private">Acceso: privado</string>
+    <string name="map_poi_access_permissive">Acceso: tolerado por el propietario</string>
+    <string name="map_poi_access_permit">Acceso: se necesita permiso</string>
+    <string name="map_poi_access_customers">Acceso: solo clientes</string>
+    <string name="map_poi_access_restricted">Acceso: restringido</string>
 </resources>
