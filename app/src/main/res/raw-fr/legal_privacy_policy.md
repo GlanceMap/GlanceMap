@@ -60,6 +60,8 @@ Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-M
 
 Lorsque vous activez la superposition Balisage dans l’application compagnon, la carte demande à OpenSeaMap les tuiles de balisage maritime de la zone affichée. La superposition est désactivée tant que vous ne l’activez pas et cesse de demander des tuiles lorsque vous la désactivez. Lorsque vous choisissez la carte Open Waters: Seamap, son style, ses tuiles, ses polices et ses symboles sont demandés à Open Waters et VersaTiles pour la zone affichée. Aucun de ces services ne reçoit vos traces ni votre position enregistrée.
 
+Lorsque vous activez Radar de pluie ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS ou des images de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée et l’heure de l’image ou le jour UTC. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre aucune partie de sa zone de couverture aux États-Unis. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à une carte hors ligne ou 3D, ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
+
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
 Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
@@ -77,6 +79,8 @@ La configuration actuelle utilise notamment :
 - `tiles.mapterhorn.com` (ombrage en ligne)
 - `tiles.openseamap.org` (superposition facultative du balisage maritime)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (carte Open Waters: Seamap)
+- `opengeo.ncep.noaa.gov` (radar de pluie facultatif)
+- `gibs.earthdata.nasa.gov` (points chauds facultatifs)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

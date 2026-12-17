@@ -37,6 +37,17 @@ internal enum class PhoneOnlineMapSource {
     }
 }
 
+internal fun PhoneOnlineMapSource.isAerialImagery(): Boolean =
+    when (this) {
+        PhoneOnlineMapSource.SATELLITE,
+        PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+        PhoneOnlineMapSource.SWISS_IMAGE,
+        PhoneOnlineMapSource.USGS_IMAGERY,
+        PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
+        -> true
+        else -> false
+    }
+
 /** An online dataset supplied as raster tiles or a complete vector style. */
 internal data class OnlineMapProvider(
     val id: String,

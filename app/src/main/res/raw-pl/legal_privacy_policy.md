@@ -58,6 +58,8 @@ Gdy żądasz danych POI online, tras, wysokości, podglądu mapy lub podobnych d
 
 Gdy włączysz nakładkę Znaki wodne w aplikacji towarzyszącej, mapa pobiera z OpenSeaMap kafelki znaków nawigacyjnych dla wyświetlanego obszaru. Nakładka jest wyłączona, dopóki jej nie włączysz, a po wyłączeniu nie pobiera już kafelków. Gdy wybierzesz mapę Open Waters: Seamap, jej styl, kafelki, czcionki i symbole są pobierane z Open Waters i VersaTiles dla wyświetlanego obszaru. Żadna z tych usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji.
 
+Gdy włączysz Radar opadów lub Punkty ciepła na mapie aplikacji towarzyszącej, aplikacja pobiera obrazy radarowe z NOAA/NWS lub obrazy punktów ciepła z NASA GIBS. Te żądania zawierają wyświetlany obszar mapy oraz godzinę obrazu lub dobę UTC. Aplikacja pyta też każdą z usług o czas najnowszego obrazu, bez podawania pozycji na mapie. Radar opadów nie wysyła żądań, dopóki mapa nie pokazuje żadnej części jego obszaru w USA. Żądania ustają, gdy wyłączysz nakładkę, ukryjesz mapę, przełączysz się na mapę offline lub 3D albo opuścisz aplikację. Żadna z usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji. Nakładki nie są dostępne do pobrania offline, ale ostatnio oglądane obrazy mogą pozostać w pamięci podręcznej mapy.
+
 Jak przy zwykłych żądaniach internetowych, dostawcy mogą też otrzymać standardowe metadane, takie jak adres IP, czas żądania, identyfikator user-agent lub podobne informacje o połączeniu.
 
 Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
@@ -77,6 +79,8 @@ Obecna konfiguracja aplikacji korzysta m.in. z:
 - `tiles.mapterhorn.com` (cieniowanie online)
 - `tiles.openseamap.org` (opcjonalna nakładka znaków nawigacyjnych)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
+- `opengeo.ncep.noaa.gov` (opcjonalny radar opadów)
+- `gibs.earthdata.nasa.gov` (opcjonalne punkty ciepła)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

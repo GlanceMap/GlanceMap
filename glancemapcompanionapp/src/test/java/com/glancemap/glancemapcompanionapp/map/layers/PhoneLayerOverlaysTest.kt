@@ -1,7 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -52,5 +56,37 @@ class PhoneLayerOverlaysTest {
         assertEquals(reason, layerOverlayMessages(listOf(blocked), blocked.id))
         // Once the overlay can be shown again, the old reason gives way to its note.
         assertEquals(listOf(shown.note), layerOverlayMessages(listOf(shown), shown.id))
+    }
+
+    @Test
+    fun radarAndHotspotsExcludeEachOtherAndLeaveSeaMarksOn() {
+        preference.update(true)
+        conditionsOverlaySpecs(block = null).first { it.id == "radar" }.onChange(true)
+        assertEquals(listOf("radar"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
+        conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(true)
+        assertEquals(listOf("hotspots"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
+        assertTrue(seamarkOverlaySpec(preference, block = null).active)
+        conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(false)
+        assertEquals(PhoneConditionsLayer.NONE, PhoneConditionsState.layer)
+    }
+
+    @Test
+    fun onlyRadarIsLimitedToTheUs() {
+        PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
+        PhoneConditionsState.updateView(PhoneMapViewport(45.0, 46.0, 6.0, 7.0, 10.0))
+
+        val (radar, hotspots) = conditionsOverlaySpecs(block = null)
+        assertEquals(LayerOverlayBlock.US_ONLY, radar.block)
+        assertTrue(radar.chosen)
+        assertFalse(radar.active)
+        assertNull(hotspots.block)
+        val offline = conditionsOverlaySpecs(LayerOverlayBlock.OFFLINE_BASE).map { it.block }
+        assertEquals(listOf(LayerOverlayBlock.OFFLINE_BASE, LayerOverlayBlock.OFFLINE_BASE), offline)
+    }
+
+    @After
+    fun resetConditions() {
+        PhoneConditionsState.select(PhoneConditionsLayer.NONE)
+        PhoneConditionsState.updateView(PhoneMapViewport(39.0, 40.0, -106.0, -105.0, 10.0))
     }
 }

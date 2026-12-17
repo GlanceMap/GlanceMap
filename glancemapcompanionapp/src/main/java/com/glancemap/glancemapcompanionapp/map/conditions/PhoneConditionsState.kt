@@ -1,0 +1,174 @@
+package com.glancemap.glancemapcompanionapp.map.conditions
+
+import android.os.SystemClock
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryHttp
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
+import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+import java.io.IOException
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** Why the chosen overlay is not on the map. */
+internal enum class PhoneConditionsIssue { MAP_UNSUPPORTED, NO_INTERNET, OUTSIDE_COVERAGE, LOADING, UNAVAILABLE }
+
+/** The chosen live overlay and its current image. The choice lasts until the app closes. */
+internal object PhoneConditionsState {
+    var layer by mutableStateOf(PhoneConditionsLayer.NONE)
+        private set
+    var image by mutableStateOf<PhoneConditionsImage?>(null)
+        private set
+    var online by mutableStateOf(true)
+    var radarInView by mutableStateOf(true)
+        private set
+
+    /** Only the online 2D base map draws the overlays. */
+    var supported by mutableStateOf(false)
+        private set
+    private var failed by mutableStateOf(false)
+    private var onlineBaseOwner: Any? = null
+
+    val issue: PhoneConditionsIssue?
+        get() =
+            when {
+                !supported -> PhoneConditionsIssue.MAP_UNSUPPORTED
+                !online -> PhoneConditionsIssue.NO_INTERNET
+                layer == PhoneConditionsLayer.RADAR && !radarInView -> PhoneConditionsIssue.OUTSIDE_COVERAGE
+                image != null -> null
+                failed -> PhoneConditionsIssue.UNAVAILABLE
+                else -> PhoneConditionsIssue.LOADING
+            }
+
+    fun beginOnlineBase(owner: Any) {
+        onlineBaseOwner = owner
+        supported = true
+    }
+
+    fun endOnlineBase(owner: Any) {
+        if (onlineBaseOwner !== owner) return
+        onlineBaseOwner = null
+        supported = false
+        image = null
+    }
+
+    fun select(value: PhoneConditionsLayer) {
+        if (layer == value) return
+        image = null
+        failed = false
+        layer = value
+    }
+
+    fun show(
+        next: PhoneConditionsImage?,
+        lastRequestFailed: Boolean = false,
+    ) {
+        image = next
+        failed = lastRequestFailed
+    }
+
+    /** Removes [old] unless a newer image has replaced it. */
+    fun expire(old: PhoneConditionsImage) {
+        if (image == old) image = null
+    }
+
+    fun updateView(view: PhoneMapViewport) {
+        radarInView = radarCovers(view)
+    }
+}
+
+private const val NASA_DOMAINS_URL =
+    "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&" +
+        "REQUEST=DescribeDomains&VERSION=1.0.0&LAYER=VIIRS_NOAA20_Thermal_Anomalies_375m_All&" +
+        "TILEMATRIXSET=250m&TIME=2020-01-01/"
+private const val RADAR_REFRESH_MILLIS = 120_000L
+private const val HOTSPOT_REFRESH_MILLIS = 3_600_000L
+
+/** Kept for the app process, so that turning an overlay off and on does not ask the provider again. */
+private object PhoneConditionsFeeds {
+    private val http by lazy { TrailDiscoveryHttp() }
+
+    val radar =
+        PhoneConditionsFeed(RADAR_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            read("${NOAA_RADAR_URL}service=WMS&version=1.3.0&request=GetCapabilities") { xml ->
+                usableNoaaRadarFrame(parseNoaaRadarFrame(xml), Instant.now())
+            }
+        }
+
+    val hotspots =
+        PhoneConditionsFeed(HOTSPOT_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            val today = LocalDate.now(ZoneOffset.UTC)
+            read("$NASA_DOMAINS_URL${today.plusDays(1)}") { xml -> parseNasaHotspotDay(xml, today) }
+        }
+
+    private suspend fun <T> read(
+        url: String,
+        parse: (String) -> T?,
+    ): T? =
+        try {
+            val xml = http.read(Request.Builder().url(url).build())
+            withContext(Dispatchers.Default) { parse(xml) }
+        } catch (_: IOException) {
+            null
+        }
+}
+
+/** Asks the providers only while the map is visible, online and shows an area the chosen overlay covers. */
+@Composable
+internal fun MaintainPhoneConditions(visible: Boolean) {
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val online = rememberValidatedInternet()
+    val layer = PhoneConditionsState.layer
+    val image = PhoneConditionsState.image
+    val owner = remember { Any() }
+    DisposableEffect(owner) {
+        PhoneConditionsState.beginOnlineBase(owner)
+        onDispose { PhoneConditionsState.endOnlineBase(owner) }
+    }
+    SideEffect { PhoneConditionsState.online = online }
+    val covered = layer != PhoneConditionsLayer.RADAR || PhoneConditionsState.radarInView
+    val active = visible && online && covered && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    LaunchedEffect(layer, active) {
+        PhoneConditionsState.show(null)
+        if (active) {
+            when (layer) {
+                PhoneConditionsLayer.NONE -> Unit
+                PhoneConditionsLayer.RADAR -> keepCurrent(PhoneConditionsFeeds.radar, ::radarImage)
+                PhoneConditionsLayer.HOTSPOTS -> keepCurrent(PhoneConditionsFeeds.hotspots, ::hotspotImage)
+            }
+        }
+    }
+    LaunchedEffect(image) {
+        if (image != null) {
+            delay(Duration.between(Instant.now(), image.expiresAt).toMillis().coerceAtLeast(0L) + 1L)
+            PhoneConditionsState.expire(image)
+        }
+    }
+}
+
+/** Shows the known image at once and replaces it only when a newer one has arrived. */
+private suspend fun <T : Any> keepCurrent(
+    feed: PhoneConditionsFeed<T>,
+    image: (T?, Instant) -> PhoneConditionsImage?,
+) {
+    while (true) {
+        PhoneConditionsState.show(image(feed.latest, Instant.now()), feed.failed)
+        delay(feed.millisUntilDue)
+        feed.refreshIfDue()
+    }
+}

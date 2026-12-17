@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.isAerialImagery
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
@@ -82,6 +83,7 @@ internal fun layerMapChoices(
     val selected = layerSelected(state, role)
     val sameMapLabel = stringResource(R.string.map_layer_same_map_theme)
     val themeSummary = layerThemeSummary(state, role)
+    val imageryDetail = stringResource(R.string.map_layer_picker_imagery_date_unknown)
     val notForNavigation = stringResource(R.string.map_layer_picker_not_for_navigation)
     val layers =
         if (role == LayerMapRole.BASE) {
@@ -114,6 +116,7 @@ internal fun layerMapChoices(
                 when {
                     layer.isNauticalMap() -> notForNavigation
                     layer == selected && layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles -> themeSummary
+                    layer is PhoneMapComparisonLayer.Online && layer.source.isAerialImagery() -> imageryDetail
                     else -> ""
                 },
         )

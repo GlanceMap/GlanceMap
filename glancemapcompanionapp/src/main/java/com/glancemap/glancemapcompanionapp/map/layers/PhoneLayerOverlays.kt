@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +36,13 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
+import com.glancemap.glancemapcompanionapp.map.conditions.label
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
+import java.util.Locale
 
 /** Why an overlay cannot be shown now, in the words its tile explains it with. */
 internal enum class LayerOverlayBlock(
@@ -42,6 +50,10 @@ internal enum class LayerOverlayBlock(
 ) {
     TERRAIN_3D(R.string.map_layer_overlay_unavailable_3d),
     NO_INTERNET(R.string.map_layer_overlay_unavailable_offline),
+
+    /** Rain radar and heat hotspots are drawn on the online base map. */
+    OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
+    US_ONLY(R.string.map_layer_overlay_unavailable_us_only),
 }
 
 /** One tile of the Overlays row: an online layer drawn over the chosen map. */
@@ -80,10 +92,39 @@ internal fun layerOverlayMessages(
 }
 
 @Composable
-internal fun LayerOverlays(terrain3d: Boolean) {
+internal fun LayerOverlays(state: MapToolsLayerState) {
     val seamarks = rememberPhoneSeamarkPreference()
-    val block = layerOverlayBlock(terrain3d, rememberValidatedInternet())
-    LayerOverlayRow(listOf(seamarkOverlaySpec(seamarks, block)))
+    val block = layerOverlayBlock(state.terrain3dEnabled, rememberValidatedInternet())
+    val conditionsBlock = block ?: LayerOverlayBlock.OFFLINE_BASE.takeIf { state.base is PhoneMapSource.Offline }
+    LayerOverlayRow(listOf(seamarkOverlaySpec(seamarks, block)) + conditionsOverlaySpecs(conditionsBlock))
+}
+
+/** Rain radar and heat hotspots: choosing one turns the other off. */
+internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {
+    fun spec(
+        layer: PhoneConditionsLayer,
+        icon: ImageVector,
+        blockedBy: LayerOverlayBlock?,
+        @StringRes note: Int,
+    ) = LayerOverlaySpec(
+        id = layer.name.lowercase(Locale.ROOT),
+        label = layer.label,
+        icon = icon,
+        chosen = PhoneConditionsState.layer == layer,
+        block = blockedBy,
+        note = note,
+        onChange = { on -> PhoneConditionsState.select(if (on) layer else PhoneConditionsLayer.NONE) },
+    )
+    val outsideUs = LayerOverlayBlock.US_ONLY.takeIf { !PhoneConditionsState.radarInView }
+    return listOf(
+        spec(PhoneConditionsLayer.RADAR, Icons.Filled.Umbrella, block ?: outsideUs, R.string.map_conditions_radar_note),
+        spec(
+            PhoneConditionsLayer.HOTSPOTS,
+            Icons.Filled.LocalFireDepartment,
+            block,
+            R.string.map_conditions_hotspots_note,
+        ),
+    )
 }
 
 internal fun seamarkOverlaySpec(

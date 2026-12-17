@@ -1,0 +1,128 @@
+# Companion imagery and live conditions: provider investigation
+
+Provider research began 10 December 2026. Provider terms and operational
+endpoints must be checked again before release.
+
+## Existing sources
+
+The phone already offers MapTiler Satellite (when configured), IGN aerial for
+France and supported overseas areas, SWISSIMAGE for Switzerland, USGS imagery
+for the US, and Esri World Imagery. See [online map providers](online-map-providers.md)
+for the catalog, attribution, and the unresolved Esri licensing qualification.
+They are online basemaps or comparison maps, not current satellite observations.
+The existing online map feature does not offer a planned offline imagery download;
+an incidental cache hit is not an offline availability guarantee. MapTiler requires
+the configured key and applicable service agreement.
+
+The companion also has explicitly requested Open-Meteo point and route forecasts,
+including bounded saved snapshots, as described in [weather locations](weather-locations.md)
+and [Today's Hike weather](todays-hike-weather.md). Forecast snapshots are not
+radar observations.
+
+## Companion live overlays
+
+The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS) and one for
+**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D online
+base map only, below map labels, sea marks and the app's own layers; a compared map can cover
+them. A tile is greyed out, with the reason when tapped, in 3D, without internet, on an offline
+base map and, for radar, when the visible map is outside the mainland US. The choice lasts until
+the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
+cached tiles, which is not offline availability.
+
+**Panning out of the US.** Radar stays chosen but makes no requests and shows no image. Its
+tile is greyed out, the line over the map says so, and it comes back when the US is in view
+again. The check uses the service's published box (130°W to 60°W, 20°N to 55°N), which is
+not a mask of real radar reach.
+
+**Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
+again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
+the shortest retry the NWS asks for. The next time is set after a download, so one that was
+interrupted is due again as soon as the overlay is active. Requests run only while the map is
+visible, online and in the foreground.
+
+**Age limits.** A radar frame older than ten minutes and a hotspot day more than seven days
+old, or either in the future, are never shown. Within those limits the current image stays up
+during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
+nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
+or when it becomes too old, whichever comes first.
+
+**Status.** One short line over the map gives the radar time in the phone's time zone and
+12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
+another one. A tap opens the details: source, coverage, limits and a button to turn the overlay
+off, which also works while its tile is greyed out. Provider credits stay visible while an
+image is up.
+
+The status cannot tell whether every tile arrived, so the details say that parts may be
+missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 and
+MapLibre enlarges beyond it, which limits requests and avoids a false impression of detail.
+The URL includes the image time, so images do not share cache entries.
+
+## Candidate sources
+
+| Source | Coverage and time | Access and release constraints |
+| --- | --- | --- |
+| [RainViewer Weather Maps](https://www.rainviewer.com/api/weather-maps-api.html) | Coverage depends on participating radars. The returned frame time is when a composite was generated, not the observation time of every pixel. | The [free API](https://www.rainviewer.com/api.html) is for personal or educational use. Its [transition notice](https://www.rainviewer.com/api/transition-faq.html) says the retained service has past frames only, maximum zoom 7 and 100 requests per IP per minute. Do not ship it on an assumption that public access permits production use; obtain applicable terms first. |
+| [NWS radar services](https://www.weather.gov/gis/cloudgiswebservices) | US regional products; the [NCEP directory](https://opengeo.ncep.noaa.gov/geoserver/index.html) lists separate regional layers. The selected CONUS product advertises frame times and a broad footprint. | Recheck current service capabilities, request and caching policies, and production reliability before release. No offline download right or availability is assumed here. |
+| [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/content/academy/data_api/firms_api_use.html) | Global polar-orbiting thermal detections are delayed and intermittent; each detection has its own acquisition time. Absence of a detection does not establish absence of fire. [NASA describes limitations](https://forum.earthdata.nasa.gov/viewtopic.php?t=5188), including cloud, canopy and non-fire heat sources. | A MAP_KEY is required for its API and map services and is rate limited. Check the applicable data citation, disclaimer, production service and caching terms before integration; do not embed a credential in the repository. |
+| [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/) | Offers time-indexed imagery and thermal-anomaly visualizations. A selected date or composite is not necessarily the observation time at each place. | NASA requests a [GIBS acknowledgement](https://nasa-gibs.github.io/gibs-api-docs/) and publishes [bulk-use guidance](https://nasa-gibs.github.io/gibs-api-docs/map-library-usage/). Recheck the selected dataset's terms before release; offline use is not offered. |
+
+## Research and remaining validation
+
+Reuse the existing satellite basemaps rather than adding a duplicate. Investigate
+one NWS regional radar layer and one NASA thermal-detection product separately:
+their data, footprints, timing and service rules differ. A single generic tile
+toggle cannot establish whether a blank area means no rain or fire, missing
+coverage, stale data, a failed request, or an offline device.
+
+On 10 December 2026 the NCEP WMS capabilities for
+[`conus_bref_qcd`](https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&version=1.3.0&request=GetCapabilities)
+advertised a time dimension with a default and a list of times, plus a bounding
+box of approximately 130°W–60°W and 20°N–55°N. The bounding box is not a
+radar-coverage mask. The service advertises `nearestValue=1`, so an arbitrary
+requested time could silently select a different frame; select an advertised
+time and confirm the response semantics before displaying it as the image time.
+Capabilities alone do not prove that individual tiles were received or that a
+blank tile represents a dry location. This is the endpoint used by the radar layer.
+
+The current MapLibre resource diagnostics count tile failures by renderer, not
+by source. A radar source inserted into a basemap therefore cannot use those
+counts alone to claim that all visible radar tiles loaded. An implementation
+needs source-specific delivery state, or an explicitly qualified incomplete-data
+state, in addition to the advertised frame time.
+
+The [NWS disclaimer](https://www.weather.gov/disclaimer) says NWS information
+is generally public domain, subject to its stated restrictions on attribution,
+endorsement and modified content; third-party products may have separate terms.
+Its appropriate-use guidance asks clients to match request cycles to data
+updates and wait at least one minute before retrying an unavailable service.
+Confirm the particular radar product and service fall within these terms; do
+not extrapolate the `api.weather.gov` API's terms to this WMS endpoint.
+NOAA describes the [MRMS product suite](https://www.nssl.noaa.gov/projects/mrms/)
+as publicly available while also documenting separate restrictions for
+[Canadian raw radar data](https://www.nco.ncep.noaa.gov/pmb/docs/restricted_data/canrad/).
+The app requests the published mosaic directly; it does not redistribute raw
+radar feeds or provide a bulk archive.
+
+On 11 December 2026 the GIBS EPSG:3857 WMTS capabilities listed VIIRS and
+MODIS thermal-anomaly layers as Mapbox vector tiles. However, NASA's
+[documentation](https://nasa-gibs.github.io/gibs-api-docs/access-advanced-topics/#vector-visualizations)
+states that WMTS vector visualizations are not provided in EPSG:3857, despite
+that listing. It documents rasterized WMS output through the EPSG:4326 endpoint
+with an EPSG:3857 request. Verify the actual response, layer schema, acquisition
+times and display before relying on either path. A WMS request for an EPSG:3857
+area returned a PNG on 12 December 2026; this checks the response format, not
+coverage or correctness of every tile. A daily tile date is not a detection
+timestamp.
+
+On 17 December 2026 both services still answered without a key: the NWS capabilities listed 60
+frames, the newest three minutes old, and GIBS listed days up to 16 December. Radar and hotspot
+tiles came back as 256-pixel transparent PNGs. The NWS disclaimer still places its information in
+the public domain, with conditions on attribution and modified content, and still asks for
+retries at least a minute apart. GIBS still asks for an acknowledgement: the map credits
+"NASA GIBS / ESDIS" and the details give the full names. No
+availability promise was found for either service.
+
+On an Android emulator the same night, radar showed rain over Kansas and changed frames without
+a blank map, and hotspots showed over central Africa. Going offline and back, leaving the US,
+the 3D view, map comparison and leaving the app behaved as described above. A real phone has
+not been tried yet.

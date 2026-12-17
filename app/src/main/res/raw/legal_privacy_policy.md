@@ -60,6 +60,8 @@ When you request weather in the companion app, it sends the chosen forecast coor
 
 When you turn on the Sea marks overlay in the companion app, the map requests sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off until you turn it on, and stops requesting tiles when you turn it off. When you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols are requested from Open Waters and VersaTiles for the viewed area. Neither service receives your tracks or recorded location.
 
+When you turn on Rain radar or Heat hotspots on the companion map, the app requests radar images from NOAA/NWS or hotspot images from NASA GIBS. These requests include the viewed map area and the image time or UTC day. The app also asks each service for its latest image time, without a map position. Rain radar makes no requests while the map shows no part of its US coverage area. The requests stop when you turn the overlay off, hide the map, switch to an offline or 3D map, or leave the app. Neither service receives your tracks or recorded location. The overlays are not offered as offline downloads, but recently viewed images may remain in the map's cache.
+
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
 
 With online place/address search enabled, submitted place searches use Photon. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the submitted text and map-centre coordinates to bias results; IGN receives the submitted address and postcode. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
@@ -78,6 +80,8 @@ Providers used by the current app configuration include:
 - `tiles.mapterhorn.com` (online hillshade)
 - `tiles.openseamap.org` (optional sea marks overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
+- `opengeo.ncep.noaa.gov` (optional rain radar)
+- `gibs.earthdata.nasa.gov` (optional heat hotspots)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`
