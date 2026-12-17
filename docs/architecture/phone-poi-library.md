@@ -1,20 +1,24 @@
 # Phone POI library
 
-The OSM import offers separate free-flying takeoff and landing categories. Imported sites are
-offline snapshots of community data; their OSM site, paragliding, official and access tags are
-retained in the POI file. A mapped point alone does not establish access or suitability.
-The phone POI card displays recorded access, paragliding and official values as OSM tags when present.
+The OSM import has a **Climbing** category (`OsmClimbingSites.kt`) and separate free-flying
+takeoff and landing categories. Imported sites are offline snapshots of community data.
 
-OpenBeta is an explicit area-based import. It requests geocoded climbing areas within a
-20 km radius, then retrieves each area's named climbs and available grades. A full
-40-result response, a mismatched count, or any failed route request fails the import
-instead of saving an incomplete result as complete. The `.poi` file is written only
-after all requests succeed; its area coordinates are used for markers, and routes do
-not acquire invented coordinates. The POI card opens a scrollable route list and
-links to the source area, crediting OpenBeta (CC0, excluding photos). The downloaded data is an offline snapshot;
-coverage varies and is concentrated in the US. The hosted API's production rate
-policy could not be established; requests are user initiated and sequential.
-The map credits OpenBeta and OpenStreetMap when their visible imported POIs are present.
+Climbing selects `climbing=crag|area|boulder|sector`, plus `sport=climbing` places with no
+`climbing` tag: in a check of four areas on 2026-12-17, many crags had only the latter.
+Single routes (`route`, `route_bottom`, `route_top`) are left out, because a busy area has
+hundreds, and so are gyms, sports centres, buildings, shops, cafés and huts. The query and
+`isOsmClimbingSite` apply the same rules. A climbed summit stays a peak when Peaks is
+imported too. These places get their own icon.
+
+The same check found, with these rules, 81 places around Fontainebleau, 68 around Chamonix,
+108 on Kalymnos and 244 in part of the Frankenjura, nearly all named. Grades were tagged on
+48 places in the Frankenjura, 2 around Chamonix and none in the other two.
+
+The POI card (`PhoneMapPoiNotes.kt`) puts the recorded climbing styles, grades, route count,
+access and free-flying tags into words, never as raw tags. It always adds that the data is
+from OpenStreetMap and that local rules must be checked: a mapped point does not establish
+access, and a mapped flying site does not mean that flying is allowed. The map credits
+OpenStreetMap while its imported POIs are visible.
 
 The Library's POIs tab follows the watch: files are grouped as My creation
 (`my-places.poi`), GPX waypoints (`*__waypoints.poi`) and POI files, and a file

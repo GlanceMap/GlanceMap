@@ -122,7 +122,7 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     onUseAsCheckpoint: (() -> Unit)? = null,
 ) {
     val details = poi.details
-    val typeLabel = stringResource(poi.type.labelResource())
+    val typeLabel = stringResource(poi.labelResource())
     val elevationLabel = stringResource(R.string.map_popup_stat_elevation)
     val sleepingPlacesLabel = stringResource(R.string.map_popup_stat_sleeping_places)
     val statusLabel = stringResource(R.string.map_popup_stat_status)
@@ -144,8 +144,8 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
         content =
-            if (poi.openBetaRoutes != null) {
-                { PhoneOpenBetaRoutesContent(poi.openBetaRoutes, details?.website) }
+            if (poi.notes != null) {
+                { PhoneMapPoiNotesContent(poi.notes) }
             } else {
                 details?.shortDescription?.let { description ->
                     {
@@ -174,6 +174,11 @@ internal fun phoneMapPopupElevation(
     }
 
 private const val METERS_TO_FEET = 3.28084
+
+private fun PhoneMapPoi.labelResource(): Int {
+    val climbing = icon == PhoneMapPoiIcon.CLIMBING
+    return if (climbing) R.string.refuges_osm_category_climbing else type.labelResource()
+}
 
 internal fun PoiType.labelResource(): Int =
     when (this) {

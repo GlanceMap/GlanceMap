@@ -7,7 +7,6 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiDetails
 import com.glancemap.trailcore.poi.PoiSemantics
 import com.glancemap.trailcore.poi.PoiType
-import com.google.gson.JsonParser
 
 /** A renderer-independent phone map POI prepared from one stored phone POI source. */
 internal data class PhoneMapPoi(
@@ -19,7 +18,8 @@ internal data class PhoneMapPoi(
     val details: PoiDetails?,
     /** The marker and Library badge, finer than [type] for kinds of huts, caves and hazards. */
     val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
-    val openBetaRoutes: List<String>? = null,
+    /** What a climbing or free flying site's OpenStreetMap tags say, for the card. */
+    val notes: PhoneMapPoiNotes? = null,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -74,32 +74,13 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
             location = GeoPoint(latitude = lat, longitude = lon),
             type = type,
             label = PoiSemantics.displayName(tags),
-            details = phoneMapPoiDetails(tags, categoryName),
+            details = PoiSemantics.details(tags = tags, categoryName = categoryName),
             icon = phoneMapPoiIcon(type, tags),
-            openBetaRoutes = openBetaRoutes(tags),
+            notes = phoneMapPoiNotes(tags),
         )
     } else {
         null
     }
-}
-
-private fun openBetaRoutes(tags: Map<String, String>): List<String>? {
-    if (tags["source"] != "OpenBeta (CC0)") return null
-    return runCatching {
-        JsonParser.parseString(tags["openbeta:routes"] ?: "[]").asJsonArray.map { it.asString }
-    }.getOrDefault(emptyList())
-}
-
-private fun phoneMapPoiDetails(
-    tags: Map<String, String>,
-    categoryName: String,
-) = PoiSemantics.details(tags = tags, categoryName = categoryName)?.let { details ->
-    if (tags["free_flying:site"] == null) return@let details
-    val restrictions =
-        listOf("access", "free_flying:paragliding", "free_flying:official")
-            .mapNotNull { key -> tags[key]?.takeIf(String::isNotBlank)?.let { "$key=$it" } }
-    val description = listOfNotNull(details.shortDescription, restrictions.joinToString(" · ").ifBlank { null })
-    details.copy(shortDescription = description.joinToString(" · ").ifBlank { null })
 }
 
 private fun PoiSqlitePoint.hasValidLocation(): Boolean = lat.isValidLatitude() && lon.isValidLongitude()

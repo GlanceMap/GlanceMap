@@ -42,7 +42,10 @@ private fun Style.setPhoneSeamarks(enabled: Boolean) {
     }
     if (getLayer(SEAMARK_LAYER) == null) {
         val layer = RasterLayer(SEAMARK_LAYER, SEAMARK_SOURCE)
-        val firstOverlay = layers.firstOrNull { it.id.startsWith("companion-") }
-        if (firstOverlay == null) addLayer(layer) else addLayerBelow(layer, firstOverlay.id)
+        val firstOverlayId = firstPhoneAnnotationLayerId(layers.map { it.id })
+        if (firstOverlayId == null) addLayer(layer) else addLayerBelow(layer, firstOverlayId)
     }
 }
+
+/** The lowest of the app's own layers (tracks, POIs, measuring), which sea marks stay under. */
+internal fun firstPhoneAnnotationLayerId(ids: List<String>): String? = ids.firstOrNull { it.startsWith("companion-") }

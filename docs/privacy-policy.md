@@ -6,7 +6,7 @@ permalink: /privacy-policy/
 
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-10-19
+Last updated: 2026-12-17
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and
 its Android companion app, distributed under the GlanceMap name and package
@@ -99,6 +99,13 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
+When you turn on the Sea marks overlay in the companion app, the map requests
+sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off
+until you turn it on, and stops requesting tiles when you turn it off. When
+you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols
+are requested from Open Waters and VersaTiles for the viewed area. Neither
+service receives your tracks or recorded location.
+
 As with normal internet requests, those providers may also receive standard
 request metadata such as your IP address, request time, and user-agent or
 similar connection information.
@@ -115,6 +122,8 @@ Providers used by the current app configuration include:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (online hillshade)
+- `tiles.openseamap.org` (optional sea marks overlay)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

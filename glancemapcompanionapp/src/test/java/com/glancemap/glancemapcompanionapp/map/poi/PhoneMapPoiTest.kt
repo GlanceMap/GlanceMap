@@ -55,50 +55,6 @@ class PhoneMapPoiTest {
     }
 
     @Test
-    fun openBetaRoutesRemainAttachedToTheirArea() {
-        val poi =
-            PoiSqlitePoint(
-                sourceId = 8L,
-                lat = 45.0,
-                lon = 6.0,
-                categoryName = "Climbing areas",
-                tags =
-                    mapOf(
-                        "name" to "Wall",
-                        "source" to "OpenBeta (CC0)",
-                        "openbeta:routes" to "[\"Route · 6a\"]",
-                    ),
-            ).toPhoneMapPoi("climbing.poi")
-        assertEquals(listOf("Route · 6a"), poi?.openBetaRoutes)
-        assertEquals(
-            listOf(OPEN_BETA_ATTRIBUTION),
-            phoneMapPoiAttributions(listOf(requireNotNull(poi)), visible = true),
-        )
-        assertTrue(phoneMapPoiAttributions(listOf(poi), visible = false).isEmpty())
-    }
-
-    @Test
-    fun freeFlyingPoiDetailsShowRecordedAccessRestrictions() {
-        val poi =
-            PoiSqlitePoint(
-                sourceId = 7L,
-                lat = 45.0,
-                lon = 6.0,
-                categoryName = "Free flying takeoffs",
-                tags =
-                    mapOf(
-                        "name" to "Launch",
-                        "source" to "openstreetmap",
-                        "free_flying:site" to "takeoff",
-                        "free_flying:paragliding" to "no",
-                        "access" to "private",
-                    ),
-            ).toPhoneMapPoi("sites.poi")
-        assertTrue(requireNotNull(poi?.details?.shortDescription).contains("access=private"))
-        assertTrue(requireNotNull(poi?.details?.shortDescription).contains("free_flying:paragliding=no"))
-    }
-
-    @Test
     fun invalidStoredCoordinatesAreNotRendered() {
         val poi =
             PoiSqlitePoint(

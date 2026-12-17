@@ -65,7 +65,6 @@ internal fun suggestPoiImportFileName(
                 if (enrichWithOsm) "refuges-info-enriched" else "refuges-info"
             }
             PoiImportSource.OSM -> "osm-mountain"
-            PoiImportSource.OPEN_BETA -> "openbeta-climbing"
         }
     return if (base == null) "$prefix.poi" else "$prefix-$base.poi"
 }
@@ -86,7 +85,6 @@ internal fun isAutoPoiFileName(fileName: String): Boolean {
     if (!normalized.endsWith(".poi")) return false
     return normalized.startsWith("refuges-info") ||
         normalized.startsWith("osm-mountain") ||
-        normalized.startsWith("openbeta-climbing") ||
         normalized.startsWith("refuges-")
 }
 

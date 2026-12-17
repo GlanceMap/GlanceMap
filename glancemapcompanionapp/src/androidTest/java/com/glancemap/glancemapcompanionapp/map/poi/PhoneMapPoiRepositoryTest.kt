@@ -15,44 +15,6 @@ import java.nio.file.Files
 @RunWith(AndroidJUnit4::class)
 class PhoneMapPoiRepositoryTest {
     @Test
-    fun openBetaRouteSnapshotSurvivesPoiStorage() =
-        runBlocking {
-            val context = InstrumentationRegistry.getInstrumentation().targetContext
-            val directory = Files.createTempDirectory(context.cacheDir.toPath(), "openbeta-poi").toFile()
-            try {
-                val file = directory.resolve("climbing.poi")
-                PoiSqliteCodec.write(
-                    file,
-                    listOf(
-                        PoiSqlitePoint(
-                            lat = 45.5,
-                            lon = 6.5,
-                            categoryName = "Climbing areas",
-                            tags =
-                                mapOf(
-                                    "name" to "Wall",
-                                    "source" to "OpenBeta (CC0)",
-                                    "website" to "https://openbeta.io/area/example",
-                                    "openbeta:routes" to "[\"Route · 6a\"]",
-                                ),
-                        ),
-                    ),
-                    PoiSqliteWriteOptions(comment = "fixture", writer = "test"),
-                )
-                val result =
-                    PhoneMapPoiRepository(directory).queryViewport(
-                        PhoneMapViewport(45.0, 46.0, 6.0, 7.0, 14.0),
-                        180,
-                    )
-                val poi = result.pois.single()
-                assertEquals(listOf("Route · 6a"), poi.openBetaRoutes)
-                assertEquals("https://openbeta.io/area/example", poi.details?.website)
-            } finally {
-                directory.deleteRecursively()
-            }
-        }
-
-    @Test
     fun corruptSourcesAreReportedAndHealthyResultsRemainVisible() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().targetContext

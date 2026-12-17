@@ -53,6 +53,9 @@ internal fun buildOverpassSelectionClauses(
             }
             appendLine()
         }
+        selectedCategories.flatMap { it.overpassFilters }.forEach { filter ->
+            listOf("node", "way", "relation").forEach { type -> appendLine("  $type$filter($b);") }
+        }
     }.trimEnd()
 }
 

@@ -2189,4 +2189,27 @@ Pourquoi cela serait utile :
     <string-array name="whats_new_1_0_4_watch">
         <item>Correction du téléchargement des données d’altitude (DEM) dans certaines zones.</item>
     </string-array>
+    <string name="refuges_osm_category_climbing">Escalade</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Décollages (vol libre)</string>
+    <string name="refuges_osm_category_free_flying_landing">Atterrissages (vol libre)</string>
+    <string name="map_poi_climbing_boulder">Bloc</string>
+    <string name="map_poi_climbing_sport">Escalade sportive</string>
+    <string name="map_poi_climbing_trad">Escalade trad</string>
+    <string name="map_poi_climbing_multipitch">Grandes voies</string>
+    <string name="map_poi_climbing_grade">Cotation %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Cotations de %1$s à %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Voies : %1$s</string>
+    <string name="map_poi_climbing_reminder">Données OpenStreetMap. Vérifiez les règles d’accès et les interdictions locales.</string>
+    <string name="map_poi_flying_paragliding_yes">Répertorié comme site de parapente</string>
+    <string name="map_poi_flying_paragliding_no">Répertorié comme non destiné au parapente</string>
+    <string name="map_poi_flying_official_yes">Répertorié comme site officiel</string>
+    <string name="map_poi_flying_official_no">Répertorié comme non officiel</string>
+    <string name="map_poi_flying_reminder">Données OpenStreetMap. Un site répertorié ne signifie pas que le vol est autorisé. Vérifiez les règles locales.</string>
+    <string name="map_poi_access_public">Accès : public</string>
+    <string name="map_poi_access_closed">Accès : interdit au public</string>
+    <string name="map_poi_access_private">Accès : privé</string>
+    <string name="map_poi_access_permissive">Accès : toléré par le propriétaire</string>
+    <string name="map_poi_access_permit">Accès : autorisation nécessaire</string>
+    <string name="map_poi_access_customers">Accès : réservé aux clients</string>
+    <string name="map_poi_access_restricted">Accès : restreint</string>
 </resources>

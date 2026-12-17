@@ -1,6 +1,6 @@
 # Política de privacidad de GlanceMap
 
-Última actualización: 2026-10-19
+Última actualización: 2026-12-17
 
 Esta política se aplica a GlanceMap, incluida la app Wear OS del reloj y su app complementaria Android, distribuidas con el nombre GlanceMap y el paquete `com.glancemap.glancemapwearos`.
 
@@ -52,6 +52,8 @@ Los datos pueden salir de tu dispositivo en estas situaciones:
 
 Al solicitar POI, rutas, altitud, vistas previas de mapas o datos similares en línea, la app envía al proveedor elegido lo necesario para atender la solicitud: por ejemplo, el área geográfica seleccionada (cuadro delimitador), nombres de teselas de rutas, coordenadas de teselas del mapa o archivos solicitados.
 
+Cuando activas la capa Balizas en la aplicación complementaria, el mapa solicita a OpenSeaMap las teselas de balizas marítimas de la zona visible. La capa está desactivada hasta que la activas y deja de solicitar teselas cuando la desactivas. Cuando eliges el mapa Open Waters: Seamap, su estilo, teselas, fuentes y símbolos se solicitan a Open Waters y VersaTiles para la zona visible. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada.
+
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
 Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coordenada elegida para la previsión y, si procede, la elevación de la ruta. Puedes elegir un punto GPX, un lugar del mapa o de la búsqueda, o la ubicación actual del teléfono. Esta última usa una única ubicación reciente tras conceder permiso en primer plano; no activa el seguimiento en segundo plano ni la grabación. La obtención se detiene al salir de la página del tiempo o al pasar la app a segundo plano. Las previsiones se guardan de forma limitada en el almacenamiento privado de la app para su uso sin conexión.
@@ -69,6 +71,8 @@ Proveedores usados por la configuración actual de la app:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (sombreado en línea)
+- `tiles.openseamap.org` (capa opcional de balizas marítimas)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

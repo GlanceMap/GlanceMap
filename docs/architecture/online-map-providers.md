@@ -89,8 +89,11 @@ the offline basemap, and is unavailable in terrain preview. MapLibre adds a rast
 source to each style; Mapsforge uses an in-memory tile cache. GPX and POI annotations
 stay above it. Both renderers overzoom the last available tiles above zoom 18.
 Credits are visible with the map. [OpenSeaMap's FAQ](https://openseamap.org/index.php?L=1&id=faq)
-identifies chart tiles as CC BY-SA 2.0 and the underlying OSM data as ODbL. The
-layer does not add an offline download or prefetch feature.
+identifies chart tiles as CC BY-SA 2.0 and the underlying OSM data as ODbL. No published
+terms for using its tile server in an app were found (checked 2026-12-17), so ask OpenSeaMap
+before a wide release. The layer does not add an offline download or prefetch feature. Its
+tile is in the Layers panel's Overlays row; see `phone-layer-panel.md`. The map credit and the
+panel both say that it is not for navigation, as does Open Waters: Seamap in the map picker.
 
 - [OpenFreeMap](https://openfreemap.org/) allows commercial online use without a
   key or stated request quota, on a best-effort service.

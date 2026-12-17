@@ -3615,4 +3615,27 @@
     <string name="hike_stops_column_climb">Dislivello</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s verificati</string>
     <string name="library_poi_delete_failed">"Impossibile eliminare questo POI. È di nuovo nell\'elenco."</string>
+    <string name="refuges_osm_category_climbing">Arrampicata</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Decolli (volo libero)</string>
+    <string name="refuges_osm_category_free_flying_landing">Atterraggi (volo libero)</string>
+    <string name="map_poi_climbing_boulder">Boulder</string>
+    <string name="map_poi_climbing_sport">Arrampicata sportiva</string>
+    <string name="map_poi_climbing_trad">Arrampicata trad</string>
+    <string name="map_poi_climbing_multipitch">Più tiri</string>
+    <string name="map_poi_climbing_grade">Grado %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Gradi da %1$s a %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Vie: %1$s</string>
+    <string name="map_poi_climbing_reminder">Da OpenStreetMap. Verifica le regole di accesso e le chiusure locali.</string>
+    <string name="map_poi_flying_paragliding_yes">Segnalato come sito per parapendio</string>
+    <string name="map_poi_flying_paragliding_no">Segnalato come non per parapendio</string>
+    <string name="map_poi_flying_official_yes">Segnalato come sito ufficiale</string>
+    <string name="map_poi_flying_official_no">Segnalato come non ufficiale</string>
+    <string name="map_poi_flying_reminder">Da OpenStreetMap. Un sito sulla mappa non significa che il volo sia permesso. Verifica le regole locali.</string>
+    <string name="map_poi_access_public">Accesso: pubblico</string>
+    <string name="map_poi_access_closed">Accesso: vietato al pubblico</string>
+    <string name="map_poi_access_private">Accesso: privato</string>
+    <string name="map_poi_access_permissive">Accesso: tollerato dal proprietario</string>
+    <string name="map_poi_access_permit">Accesso: serve un permesso</string>
+    <string name="map_poi_access_customers">Accesso: solo clienti</string>
+    <string name="map_poi_access_restricted">Accesso: limitato</string>
 </resources>

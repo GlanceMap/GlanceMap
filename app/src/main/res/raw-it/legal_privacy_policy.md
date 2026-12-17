@@ -1,6 +1,6 @@
 # Informativa sulla privacy di GlanceMap
 
-Ultimo aggiornamento: 2026-10-19
+Ultimo aggiornamento: 2026-12-17
 
 Questa informativa si applica a GlanceMap, comprese l'app Wear OS per l'orologio e l'app companion Android, distribuite con il nome GlanceMap e il pacchetto `com.glancemap.glancemapwearos`.
 
@@ -52,6 +52,8 @@ I dati possono lasciare il dispositivo nei casi seguenti:
 
 Quando richiedi POI, percorsi, altimetria, anteprime mappa o dati simili online, l'app invia al fornitore scelto quanto necessario, come l'area geografica selezionata (riquadro), nomi delle tessere percorsi, coordinate delle tessere mappa o file richiesti.
 
+Quando attivi la sovrapposizione Segnali nell’app companion, la mappa richiede a OpenSeaMap i riquadri dei segnali marittimi per l’area visualizzata. La sovrapposizione è disattivata finché non la attivi e smette di richiedere riquadri quando la disattivi. Quando scegli la mappa Open Waters: Seamap, stile, riquadri, caratteri e simboli vengono richiesti a Open Waters e VersaTiles per l’area visualizzata. Nessuno dei servizi riceve le tue tracce o la posizione registrata.
+
 Come per le normali richieste internet, i fornitori possono ricevere anche metadati standard come indirizzo IP, ora della richiesta, user agent e informazioni di connessione simili.
 
 Quando richiedi il meteo nell'app companion, vengono inviate a Open-Meteo la coordinata scelta per la previsione e, se disponibile, la quota del percorso. Puoi scegliere un punto GPX, un luogo sulla mappa o nella ricerca, oppure la posizione attuale del telefono. Quest'ultima usa una sola posizione recente dopo il permesso in primo piano; non attiva il tracciamento in background né la registrazione. L'acquisizione si interrompe quando lasci la pagina meteo o l'app passa in background. Le previsioni sono conservate in modo limitato nello spazio privato dell'app per l'uso offline.
@@ -69,6 +71,8 @@ Fornitori usati dalla configurazione attuale dell'app:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (ombreggiatura online)
+- `tiles.openseamap.org` (sovrapposizione facoltativa dei segnali marittimi)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (mappa Open Waters: Seamap)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

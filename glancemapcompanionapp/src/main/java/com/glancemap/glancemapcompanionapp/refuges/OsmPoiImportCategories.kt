@@ -5,7 +5,9 @@ import com.glancemap.glancemapcompanionapp.R
 internal data class OsmPoiImportCategory(
     val id: String,
     val labelResource: Int,
-    val tagValues: Map<String, Set<String>>,
+    val tagValues: Map<String, Set<String>> = emptyMap(),
+    /** Ready-made Overpass filters, for places that exact tag values cannot select. */
+    val overpassFilters: List<String> = emptyList(),
 )
 
 internal data class OsmPoiImportCategoryPreset(
@@ -80,6 +82,11 @@ private val OSM_POI_IMPORT_CATEGORIES =
                 mapOf(
                     "tourism" to setOf("viewpoint"),
                 ),
+        ),
+        OsmPoiImportCategory(
+            id = "climbing",
+            labelResource = R.string.refuges_osm_category_climbing,
+            overpassFilters = OSM_CLIMBING_OVERPASS_FILTERS,
         ),
         OsmPoiImportCategory(
             id = "free_flying_takeoff",
