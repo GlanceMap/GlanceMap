@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_conditions_title">Live conditions · online</string>
-    <string name="map_conditions_off">Off</string>
-    <string name="map_conditions_radar">Radar · US</string>
-    <string name="map_conditions_fire">Thermal hotspots</string>
-    <string name="map_conditions_unsupported">Conditions require a 2D online base map. Offline and 3D maps are not supported.</string>
-    <string name="map_conditions_offline">Offline: live conditions are unavailable.</string>
-    <string name="map_conditions_unavailable">Conditions unavailable or loading. Retrying automatically.</string>
-    <string name="map_conditions_radar_status">NWS requested radar frame %1$s (UTC) · contiguous US. Coverage and tile delivery can be incomplete; blank does not mean dry. Map comparison can hide this layer.</string>
-    <string name="map_conditions_fire_status">NASA VIIRS NOAA-20 · requested UTC day %1$s. Coverage varies by satellite pass; polar areas are unavailable. Hotspots are delayed and incomplete, not fire perimeters; blank does not mean safe. Map comparison can hide this layer.</string>
+    <string name="map_conditions_radar">Rain radar</string>
+    <string name="map_conditions_hotspots">Heat hotspots</string>
+    <string name="map_conditions_radar_note">US only. An empty map doesn’t mean it is dry.</string>
+    <string name="map_conditions_hotspots_note">Not a fire alert. An empty map doesn’t mean it is safe.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · US only</string>
+    <string name="map_conditions_hotspots_line">Hotspots %1$s · UTC day</string>
+    <string name="map_conditions_line_map">%1$s: needs an online 2D map</string>
+    <string name="map_conditions_line_offline">%1$s: no internet</string>
+    <string name="map_conditions_line_coverage">%1$s: US only, none here</string>
+    <string name="map_conditions_line_loading">%1$s: loading</string>
+    <string name="map_conditions_line_unavailable">%1$s: not available now, trying again</string>
+    <string name="map_conditions_radar_time">Image from %1$s, your local time.</string>
+    <string name="map_conditions_radar_source">Rain and snow seen by the weather radars of the US National Weather Service (NOAA). It covers the mainland US only.</string>
+    <string name="map_conditions_radar_warning">The image can be late or incomplete, and parts of it may not load. An empty map doesn’t mean it is dry.</string>
+    <string name="map_conditions_hotspots_day">Satellite day: %1$s. This is a UTC day, so it can start and end on another date where you are.</string>
+    <string name="map_conditions_hotspots_source">Heat seen by the NOAA-20 satellite, from NASA. It passes a few times a day, and polar areas are not covered.</string>
+    <string name="map_conditions_hotspots_warning">Hotspots can be late or missing, and heat is not always a fire. They don’t show where a fire ends and are not an alert. An empty map doesn’t mean it is safe.</string>
+    <string name="map_conditions_where">Shown on online 2D maps. A map you compare with can cover it.</string>
+    <string name="map_conditions_turn_off">Turn off</string>
 </resources>

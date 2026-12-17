@@ -3,56 +3,126 @@ package com.glancemap.glancemapcompanionapp.map.conditions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID
+import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.PropertyFactory.rasterOpacity
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
-
-private const val CONDITIONS_SOURCE = "phone-live-conditions-source"
-private const val CONDITIONS_LAYER = "phone-live-conditions-layer"
+import java.time.Duration
+import java.time.Instant
+import kotlin.coroutines.resume
 
 @Composable
 internal fun SynchronizePhoneConditions(runtime: MapRuntime) {
-    val url = PhoneConditionsState.tileUrl
+    val image = PhoneConditionsState.image
     val currentRuntime by rememberUpdatedState(runtime)
-    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, url) {
-        if (url == null) {
-            val map = runtime.map
-            map?.getStyle { style ->
-                val current = runtime.isCurrentIn(currentRuntime) && runtime.mapView?.isDestroyed == false
-                if (current && PhoneConditionsState.tileUrl == null && map.style === style) {
-                    runCatching {
-                        style.removeLayer(CONDITIONS_LAYER)
-                        style.removeSource(CONDITIONS_SOURCE)
-                    }.onFailure { PhoneConditionsState.tileUrl = null }
-                }
-            }
-            return@LaunchedEffect
-        }
-        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            if (url != PhoneConditionsState.tileUrl) return@withCurrentLoadedStyle
+    val shown = remember { ShownConditions() }
+    ObservePoiViewport(runtime, isVisible = true, PhoneConditionsState::updateView)
+    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, image) {
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, mapView, style ->
+            if (!isActive || image != PhoneConditionsState.image) return@withCurrentLoadedStyle
             runCatching {
-                style.removeLayer(CONDITIONS_LAYER)
-                style.removeSource(CONDITIONS_SOURCE)
-                val tiles =
-                    TileSet("2.2.0", url).apply {
-                        maxZoom = 9f
-                        attribution = phoneConditionsTileAttribution(url)
+                val previous = conditionsImageToKeep(shown.image, image, Instant.now())
+                style.placeConditions(image, previous)
+                if (previous == null) {
+                    shown.image = image
+                } else {
+                    launch {
+                        withTimeoutOrNull(conditionsOverlapMillis(previous, Instant.now())) { mapView.awaitIdle() }
+                        runCatching { style.placeConditions(image, previous = null) }
+                        shown.image = image
                     }
-                style.addSource(RasterSource(CONDITIONS_SOURCE, tiles, 256))
-                val layer = RasterLayer(CONDITIONS_LAYER, CONDITIONS_SOURCE).withProperties(rasterOpacity(0.7f))
-                val firstLabel = style.layers.firstOrNull { it is SymbolLayer }
-                when {
-                    style.getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null ->
-                        style.addLayerAbove(layer, PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID)
-                    firstLabel != null -> style.addLayerBelow(layer, firstLabel.id)
-                    else -> style.addLayer(layer)
                 }
-            }.onFailure { PhoneConditionsState.tileUrl = null }
+            }.onFailure { PhoneConditionsState.show(null, lastRequestFailed = true) }
         }
     }
 }
+
+private class ShownConditions {
+    var image: PhoneConditionsImage? = null
+}
+
+/** The image to leave up while [next] loads: the same overlay, and not yet too old. */
+internal fun conditionsImageToKeep(
+    shown: PhoneConditionsImage?,
+    next: PhoneConditionsImage?,
+    now: Instant,
+): PhoneConditionsImage? =
+    shown?.takeIf { next != null && it != next && it.layer == next.layer && now.isBefore(it.expiresAt) }
+
+/** A followed map may never be idle, so the old image goes after [MAX_OVERLAP_MILLIS] or when it is too old. */
+internal fun conditionsOverlapMillis(
+    previous: PhoneConditionsImage,
+    now: Instant,
+): Long = Duration.between(now, previous.expiresAt).toMillis().coerceIn(0L, MAX_OVERLAP_MILLIS)
+
+/** Leaves only [image] on the map, and [previous] until the tiles of the new image are there. */
+private fun Style.placeConditions(
+    image: PhoneConditionsImage?,
+    previous: PhoneConditionsImage?,
+) {
+    val wanted = listOfNotNull(image?.mapId, previous?.mapId)
+    layers.map { it.id }.filter { it.startsWith(CONDITIONS_PREFIX) && it !in wanted }.forEach {
+        removeLayer(it)
+        removeSource(it)
+    }
+    // MapLibre loads no tiles for a layer that is fully transparent.
+    val opacity = if (previous == null) CONDITIONS_OPACITY else LOADING_OPACITY
+    val placed = image?.let { getLayer(it.mapId) }
+    when {
+        placed != null -> placed.setProperties(rasterOpacity(opacity))
+        image != null -> addConditions(image, opacity)
+    }
+}
+
+private fun Style.addConditions(
+    image: PhoneConditionsImage,
+    opacity: Float,
+) {
+    val tiles =
+        TileSet("2.2.0", image.tileUrl).apply {
+            maxZoom = 9f
+            attribution = phoneConditionsAttribution(image.layer)
+        }
+    addSource(RasterSource(image.mapId, tiles, 256))
+    val layer = RasterLayer(image.mapId, image.mapId).withProperties(rasterOpacity(opacity))
+    val firstLabel = layers.firstOrNull { it is SymbolLayer }
+    when {
+        getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null ->
+            addLayerAbove(layer, PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID)
+        firstLabel != null -> addLayerBelow(layer, firstLabel.id)
+        else -> addLayer(layer)
+    }
+}
+
+private val PhoneConditionsImage.mapId: String
+    get() = "$CONDITIONS_PREFIX${layer.name}-${frame ?: day}"
+
+private suspend fun MapView.awaitIdle() =
+    suspendCancellableCoroutine { continuation ->
+        val listener =
+            object : MapView.OnDidBecomeIdleListener {
+                override fun onDidBecomeIdle() {
+                    removeOnDidBecomeIdleListener(this)
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
+            }
+        addOnDidBecomeIdleListener(listener)
+        continuation.invokeOnCancellation { removeOnDidBecomeIdleListener(listener) }
+    }
+
+private const val CONDITIONS_PREFIX = "phone-live-conditions-"
+private const val CONDITIONS_OPACITY = 0.7f
+private const val LOADING_OPACITY = 0.01f
+private const val MAX_OVERLAP_MILLIS = 10_000L

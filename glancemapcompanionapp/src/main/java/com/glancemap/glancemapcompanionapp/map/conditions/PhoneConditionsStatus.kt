@@ -1,0 +1,153 @@
+package com.glancemap.glancemapcompanionapp.map.conditions
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+/** One short line over the map about the chosen live overlay; a tap opens the details. */
+@Composable
+internal fun PhoneConditionsStatus(modifier: Modifier = Modifier) {
+    val layer = PhoneConditionsState.layer
+    if (layer == PhoneConditionsLayer.NONE) return
+    var detailsOpen by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        onClick = { detailsOpen = true },
+        modifier = modifier.testTag("map-conditions-status"),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+    ) {
+        Text(
+            conditionsStatusLine(layer, PhoneConditionsState.image, PhoneConditionsState.issue),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+    if (detailsOpen) PhoneConditionsDetails(layer) { detailsOpen = false }
+}
+
+@Composable
+private fun conditionsStatusLine(
+    layer: PhoneConditionsLayer,
+    image: PhoneConditionsImage?,
+    issue: PhoneConditionsIssue?,
+): String {
+    val frame = image?.frame
+    val day = image?.day
+    return when {
+        issue != null -> stringResource(issue.line, stringResource(layer.label))
+        frame != null -> stringResource(R.string.map_conditions_radar_line, conditionsFrameTime(frame))
+        day != null -> stringResource(R.string.map_conditions_hotspots_line, conditionsDayLabel(day))
+        else -> stringResource(PhoneConditionsIssue.LOADING.line, stringResource(layer.label))
+    }
+}
+
+@Composable
+private fun PhoneConditionsDetails(
+    layer: PhoneConditionsLayer,
+    onDismiss: () -> Unit,
+) {
+    val image = PhoneConditionsState.image
+    val radar = layer == PhoneConditionsLayer.RADAR
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(layer.label)) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PhoneConditionsState.issue?.let { Text(stringResource(it.line, stringResource(layer.label))) }
+                image?.frame?.let {
+                    Text(stringResource(R.string.map_conditions_radar_time, conditionsFrameTime(it)))
+                }
+                image?.day?.let {
+                    Text(stringResource(R.string.map_conditions_hotspots_day, conditionsDayLabel(it)))
+                }
+                Text(
+                    stringResource(
+                        if (radar) R.string.map_conditions_radar_source else R.string.map_conditions_hotspots_source,
+                    ),
+                )
+                Text(
+                    stringResource(
+                        if (radar) R.string.map_conditions_radar_warning else R.string.map_conditions_hotspots_warning,
+                    ),
+                )
+                Text(stringResource(R.string.map_conditions_where))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_close)) } },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    onDismiss()
+                    PhoneConditionsState.select(PhoneConditionsLayer.NONE)
+                },
+            ) { Text(stringResource(R.string.map_conditions_turn_off)) }
+        },
+    )
+}
+
+@get:StringRes
+internal val PhoneConditionsLayer.label: Int
+    get() =
+        if (this == PhoneConditionsLayer.RADAR) R.string.map_conditions_radar else R.string.map_conditions_hotspots
+
+@get:StringRes
+private val PhoneConditionsIssue.line: Int
+    get() =
+        when (this) {
+            PhoneConditionsIssue.MAP_UNSUPPORTED -> R.string.map_conditions_line_map
+            PhoneConditionsIssue.NO_INTERNET -> R.string.map_conditions_line_offline
+            PhoneConditionsIssue.OUTSIDE_COVERAGE -> R.string.map_conditions_line_coverage
+            PhoneConditionsIssue.LOADING -> R.string.map_conditions_line_loading
+            PhoneConditionsIssue.UNAVAILABLE -> R.string.map_conditions_line_unavailable
+        }
+
+/** The radar time on the phone's own clock, in the user's 12- or 24-hour style. */
+internal fun conditionsFrameTime(
+    frame: Instant,
+    zone: ZoneId = ZoneId.systemDefault(),
+    format: DateTimeFormatter = PhoneClockFormat.time,
+): String = format.format(frame.atZone(zone))
+
+/** The provider's UTC day as it is: converting it to local time could name another day. */
+private fun conditionsDayLabel(day: LocalDate): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(day)
+
+internal fun phoneConditionsAttribution(): String? =
+    PhoneConditionsState.image?.let { phoneConditionsAttribution(it.layer) }
+
+internal fun phoneConditionsAttribution(layer: PhoneConditionsLayer): String =
+    if (layer == PhoneConditionsLayer.RADAR) {
+        "<a href=\"https://www.weather.gov/\">NOAA / NWS</a>"
+    } else {
+        "<a href=\"https://nasa-gibs.github.io/gibs-api-docs/\">NASA Global Imagery Browse Services " +
+            "(GIBS), Earth Science Data and Information System (ESDIS)</a> " +
+            "<a href=\"https://www.earthdata.nasa.gov/data/near-real-time-data/" +
+            "about-lance/disclaimer\">Disclaimer</a>"
+    }

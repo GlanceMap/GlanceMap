@@ -7,10 +7,7 @@ import java.io.StringReader
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
 /** Read the latest explicit frame advertised for the selected NWS product. */
@@ -31,7 +28,7 @@ internal fun parseNoaaRadarFrame(xml: String): Instant? =
             ?.maxOrNull()
     }.getOrNull()
 
-internal fun parseNasaThermalDay(
+internal fun parseNasaHotspotDay(
     xml: String,
     today: LocalDate,
 ): LocalDate? =
@@ -51,13 +48,13 @@ internal fun parseNasaThermalDay(
                 ?.split(',')
                 ?.mapNotNull { period -> runCatching { LocalDate.parse(period.trim().split('/')[1]) }.getOrNull() }
                 ?.maxOrNull()
-        usableNasaThermalDay(latest, today)
+        usableNasaHotspotDay(latest, today)
     }.getOrNull()
 
-internal fun usableNasaThermalDay(
+internal fun usableNasaHotspotDay(
     day: LocalDate?,
     today: LocalDate,
-): LocalDate? = day?.takeIf { !it.isAfter(today) && ChronoUnit.DAYS.between(it, today) <= 7 }
+): LocalDate? = day?.takeIf { !it.isAfter(today) && ChronoUnit.DAYS.between(it, today) <= NASA_HOTSPOT_MAX_DAYS }
 
 private fun parseConditionsXml(xml: String): Document {
     // Android's XML factory does not support JAXP security features; DTDs are unnecessary here.
@@ -74,33 +71,11 @@ private fun Element.directChildren(): List<Element> {
     return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
 }
 
+/** The radar must not pass for current weather when it is older than this. */
+internal val NOAA_RADAR_MAX_AGE: Duration = Duration.ofMinutes(10)
+internal const val NASA_HOTSPOT_MAX_DAYS = 7L
+
 internal fun usableNoaaRadarFrame(
     frame: Instant?,
     now: Instant,
-): Instant? = frame?.takeIf { !it.isAfter(now) && Duration.between(it, now) <= Duration.ofMinutes(10) }
-
-internal fun radarPollDelayMillis(
-    frame: Instant?,
-    now: Instant,
-): Long =
-    frame
-        ?.let {
-            Duration
-                .between(now, it.plusSeconds(600))
-                .toMillis()
-                .plus(1)
-                .coerceIn(1, 15_000)
-        }
-        ?: 15_000
-
-internal fun phoneConditionsFrameLabel(
-    frame: Instant,
-    is24Hour: Boolean,
-    locale: Locale,
-): String {
-    val pattern = if (is24Hour) "yyyy-MM-dd HH:mm:ss" else "yyyy-MM-dd h:mm:ss a"
-    return DateTimeFormatter
-        .ofPattern(pattern, locale)
-        .withZone(ZoneOffset.UTC)
-        .format(frame)
-}
+): Instant? = frame?.takeIf { !it.isAfter(now) && Duration.between(it, now) <= NOAA_RADAR_MAX_AGE }

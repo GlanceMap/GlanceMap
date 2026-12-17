@@ -1,11 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_conditions_title">"Aktuelle Bedingungen · online"</string>
-    <string name="map_conditions_off">"Aus"</string>
-    <string name="map_conditions_radar">"Radar · USA"</string>
-    <string name="map_conditions_fire">"Thermische Hotspots"</string>
-    <string name="map_conditions_unsupported">"Bedingungen erfordern eine 2D-Online-Basiskarte. Offline- und 3D-Karten werden nicht unterstützt."</string>
-    <string name="map_conditions_offline">"Offline: Aktuelle Bedingungen sind nicht verfügbar."</string>
-    <string name="map_conditions_unavailable">"Bedingungen nicht verfügbar oder werden geladen. Erneuter Versuch erfolgt automatisch."</string>
-    <string name="map_conditions_radar_status">"Angefordertes NWS-Radarbild %1$s (UTC) · zusammenhängende USA. Abdeckung und Kachellieferung können unvollständig sein; leere Bereiche bedeuten nicht, dass es trocken ist. Der Kartenvergleich kann diese Ebene verdecken."</string>
-    <string name="map_conditions_fire_status">"NASA VIIRS NOAA-20 · angeforderter UTC-Tag %1$s. Die Abdeckung variiert je nach Satellitenüberflug; Polargebiete sind nicht verfügbar. Hotspots sind verzögert und unvollständig, keine Feuergrenzen; leere Bereiche bedeuten keine Sicherheit. Der Kartenvergleich kann diese Ebene verdecken."</string>
+    <string name="map_conditions_radar">Regenradar</string>
+    <string name="map_conditions_hotspots">Hitzepunkte</string>
+    <string name="map_conditions_radar_note">Nur USA. Eine leere Karte heißt nicht, dass es trocken ist.</string>
+    <string name="map_conditions_hotspots_note">Keine Feuerwarnung. Eine leere Karte heißt nicht, dass es sicher ist.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · nur USA</string>
+    <string name="map_conditions_hotspots_line">Hitzepunkte %1$s · UTC-Tag</string>
+    <string name="map_conditions_line_map">%1$s: benötigt eine 2D-Onlinekarte</string>
+    <string name="map_conditions_line_offline">%1$s: kein Internet</string>
+    <string name="map_conditions_line_coverage">%1$s: nur USA, hier nichts</string>
+    <string name="map_conditions_line_loading">%1$s: wird geladen</string>
+    <string name="map_conditions_line_unavailable">%1$s: gerade nicht verfügbar, neuer Versuch folgt</string>
+    <string name="map_conditions_radar_time">Bild von %1$s, deine Ortszeit.</string>
+    <string name="map_conditions_radar_source">Regen und Schnee laut den Wetterradaren des US-Wetterdienstes (NWS, NOAA). Nur das Festland der USA ist abgedeckt.</string>
+    <string name="map_conditions_radar_warning">Das Bild kann verspätet oder unvollständig sein, und Teile werden eventuell nicht geladen. Eine leere Karte heißt nicht, dass es trocken ist.</string>
+    <string name="map_conditions_hotspots_day">Satellitentag: %1$s. Das ist ein UTC-Tag, der bei dir an einem anderen Datum beginnen und enden kann.</string>
+    <string name="map_conditions_hotspots_source">Vom Satelliten NOAA-20 erfasste Hitze, bereitgestellt von der NASA. Er überfliegt ein Gebiet wenige Male am Tag; Polargebiete sind nicht abgedeckt.</string>
+    <string name="map_conditions_hotspots_warning">Hitzepunkte können verspätet sein oder fehlen, und Hitze ist nicht immer ein Feuer. Sie zeigen nicht die Grenzen eines Feuers und sind keine Warnung. Eine leere Karte heißt nicht, dass es sicher ist.</string>
+    <string name="map_conditions_where">Wird auf 2D-Onlinekarten angezeigt. Eine Vergleichskarte kann es verdecken.</string>
+    <string name="map_conditions_turn_off">Ausschalten</string>
 </resources>

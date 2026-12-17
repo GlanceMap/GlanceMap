@@ -1,11 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_conditions_title">"Bieżące warunki · online"</string>
-    <string name="map_conditions_off">"Wyłączone"</string>
-    <string name="map_conditions_radar">"Radar · USA"</string>
-    <string name="map_conditions_fire">"Termiczne punkty gorące"</string>
-    <string name="map_conditions_unsupported">"Warunki wymagają bazowej mapy 2D online. Mapy offline i 3D nie są obsługiwane."</string>
-    <string name="map_conditions_offline">"Offline: bieżące warunki są niedostępne."</string>
-    <string name="map_conditions_unavailable">"Warunki są niedostępne lub ładowane. Próba zostanie ponowiona automatycznie."</string>
-    <string name="map_conditions_radar_status">"Żądany obraz radarowy NWS %1$s (UTC) · kontynentalne USA. Zasięg i dostarczanie kafelków mogą być niepełne; pusty obszar nie oznacza braku opadów. Porównanie map może zasłonić tę warstwę."</string>
-    <string name="map_conditions_fire_status">"NASA VIIRS NOAA-20 · żądany dzień UTC %1$s. Zasięg zależy od przelotu satelity; obszary polarne są niedostępne. Punkty gorące są opóźnione i niepełne, nie są granicami pożaru; pusty obszar nie oznacza bezpieczeństwa. Porównanie map może zasłonić tę warstwę."</string>
+    <string name="map_conditions_radar">Radar opadów</string>
+    <string name="map_conditions_hotspots">Punkty ciepła</string>
+    <string name="map_conditions_radar_note">Tylko USA. Pusta mapa nie oznacza, że jest sucho.</string>
+    <string name="map_conditions_hotspots_note">To nie jest alarm pożarowy. Pusta mapa nie oznacza, że jest bezpiecznie.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · tylko USA</string>
+    <string name="map_conditions_hotspots_line">Punkty ciepła %1$s · doba UTC</string>
+    <string name="map_conditions_line_map">%1$s: wymaga mapy 2D online</string>
+    <string name="map_conditions_line_offline">%1$s: brak internetu</string>
+    <string name="map_conditions_line_coverage">%1$s: tylko USA, tutaj brak danych</string>
+    <string name="map_conditions_line_loading">%1$s: wczytywanie</string>
+    <string name="map_conditions_line_unavailable">%1$s: teraz niedostępne, nastąpi kolejna próba</string>
+    <string name="map_conditions_radar_time">Obraz z %1$s czasu lokalnego.</string>
+    <string name="map_conditions_radar_source">Deszcz i śnieg widziane przez radary amerykańskiej służby pogodowej (NWS, NOAA). Obejmuje tylko kontynentalną część USA.</string>
+    <string name="map_conditions_radar_warning">Obraz może być opóźniony lub niepełny, a jego części mogą się nie wczytać. Pusta mapa nie oznacza, że jest sucho.</string>
+    <string name="map_conditions_hotspots_day">Doba satelity: %1$s. To doba UTC, więc u Ciebie może zaczynać się i kończyć innego dnia.</string>
+    <string name="map_conditions_hotspots_source">Ciepło wykryte przez satelitę NOAA-20, dane NASA. Satelita przelatuje kilka razy dziennie i nie obejmuje obszarów polarnych.</string>
+    <string name="map_conditions_hotspots_warning">Punkty ciepła mogą być opóźnione lub nie pojawić się wcale, a ciepło nie zawsze oznacza pożar. Nie pokazują granic pożaru i nie są alarmem. Pusta mapa nie oznacza, że jest bezpiecznie.</string>
+    <string name="map_conditions_where">Widoczne na mapach 2D online. Porównywana mapa może je zasłonić.</string>
+    <string name="map_conditions_turn_off">Wyłącz</string>
 </resources>
