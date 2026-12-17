@@ -2,8 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 
 import android.content.Context
 import android.content.ContextWrapper
-import android.os.Build
-import android.os.VibrationEffect
 import android.os.Vibrator
 import android.speech.tts.TextToSpeech
 import com.glancemap.glancemapcompanionapp.R
@@ -38,17 +36,15 @@ internal class PhoneGuidanceFeedbackOutput(
     }
 
     fun vibrateForGuidanceRecovery() {
-        vibrator?.vibrate(VibrationEffect.createOneShot(70L, VibrationEffect.DEFAULT_AMPLITUDE))
+        vibrator?.vibrateOnce(70L)
     }
 
     fun vibrateForGuidanceOffRoute() {
-        vibrator?.vibrate(
-            VibrationEffect.createWaveform(longArrayOf(0L, 100L, 70L, 100L, 70L, 100L, 70L, 100L, 70L, 220L), -1),
-        )
+        vibrator?.vibratePattern(longArrayOf(0L, 100L, 70L, 100L, 70L, 100L, 70L, 100L, 70L, 220L))
     }
 
     fun vibrateForGuidanceArrival() {
-        vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0L, 90L, 70L, 90L, 70L, 180L), -1))
+        vibrator?.vibratePattern(longArrayOf(0L, 90L, 70L, 90L, 70L, 180L))
     }
 
     fun speakGuidanceFeedback(resource: Int) {
@@ -57,13 +53,7 @@ internal class PhoneGuidanceFeedbackOutput(
     }
 
     fun vibrateForGuidanceTurn() {
-        val activeVibrator = vibrator ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activeVibrator.vibrate(VibrationEffect.createOneShot(85L, VibrationEffect.DEFAULT_AMPLITUDE))
-        } else {
-            @Suppress("DEPRECATION")
-            activeVibrator.vibrate(85L)
-        }
+        vibrator?.vibrateOnce(85L)
     }
 
     @Suppress("ReturnCount") // Keeps the existing early exits unchanged.

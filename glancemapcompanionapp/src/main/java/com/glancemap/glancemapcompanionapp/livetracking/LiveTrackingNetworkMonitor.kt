@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
@@ -93,7 +94,15 @@ internal class LiveTrackingNetworkMonitor(
     private var stopped = false
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) = tracker.available(network)
+            override fun onAvailable(network: Network) {
+                tracker.available(network)
+                // Only Android 8 and newer promise a capabilities callback after this one. Without it, switching to
+                // a network that is already validated would leave tracking waiting for internet.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                    val capabilities = manager?.getNetworkCapabilities(network)
+                    tracker.capabilitiesChanged(network, capabilities?.hasValidatedInternet() == true)
+                }
+            }
 
             override fun onCapabilitiesChanged(
                 network: Network,
@@ -125,7 +134,12 @@ internal class LiveTrackingNetworkMonitor(
                 val network = connectivityManager.activeNetwork
                 val capabilities = network?.let(connectivityManager::getNetworkCapabilities)
                 tracker.initialize(network, capabilities?.hasValidatedInternet() == true)
-                connectivityManager.registerDefaultNetworkCallback(callback, Handler(Looper.getMainLooper()))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    connectivityManager.registerDefaultNetworkCallback(callback, Handler(Looper.getMainLooper()))
+                } else {
+                    // Android 7 delivers these on its own thread; the tracker is synchronized.
+                    connectivityManager.registerDefaultNetworkCallback(callback)
+                }
             }.isSuccess
         if (!registered) {
             tracker.monitoringUnavailable()

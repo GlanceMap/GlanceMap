@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.livetracking
 
 import android.location.Location
+import com.glancemap.glancemapcompanionapp.map.location.speedAccuracyOrNull
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
@@ -403,9 +404,7 @@ internal fun Location.toLiveTrackingLocationFix(): LiveTrackingLocationFix =
         accuracyMeters = accuracy.takeIf { hasAccuracy() && it.isFinite() && it >= 0f },
         speedMetersPerSecond = speed.takeIf { hasSpeed() && it.isFinite() && it >= 0f },
         speedAccuracyMetersPerSecond =
-            speedAccuracyMetersPerSecond.takeIf {
-                hasSpeedAccuracy() && it.isFinite() && it >= 0f
-            },
+            speedAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
     )
 
 // The fallback order is intentional: monotonic age wins, wall-clock age is only a fallback.

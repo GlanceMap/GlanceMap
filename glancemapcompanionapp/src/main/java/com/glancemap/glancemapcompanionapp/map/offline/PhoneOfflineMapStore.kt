@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.storage.portablePhoneFileName
+import com.glancemap.shared.transfer.requireMoved
 import com.glancemap.trailcore.map.MapMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -269,6 +270,7 @@ internal class PhoneOfflineMapStore(
                             StandardCopyOption.ATOMIC_MOVE,
                             StandardCopyOption.REPLACE_EXISTING,
                         )
+                        requireMoved(temporary)
                         PhoneOfflineMapBundleInstallResult.Success(
                             map = PhoneOfflineMap(destination),
                             reusedExisting = false,

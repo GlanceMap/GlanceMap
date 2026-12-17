@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 7.0 does not trust Let's Encrypt (ISRG Root X1), which signs several map, routing, search and tracking
+  services. This file replaces android:usesCleartextTraffic, so it refuses cleartext traffic as well.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

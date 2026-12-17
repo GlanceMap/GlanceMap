@@ -41,9 +41,9 @@ import java.io.BufferedInputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.SecureRandom
-import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.io.encoding.Base64
 import kotlin.math.max
 import kotlin.math.min
 
@@ -725,7 +725,7 @@ class HttpTransferServer :
     private fun generateTransferToken(): String {
         val bytes = ByteArray(24)
         SecureRandom().nextBytes(bytes)
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        return Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(bytes)
     }
 
     private fun parseRange(

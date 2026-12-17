@@ -1,7 +1,5 @@
 package com.glancemap.shared.transfer
 
-import java.util.Base64
-
 /**
  * One recording saved on the watch, as the phone lists it before importing.
  *
@@ -213,11 +211,11 @@ private fun encodeText(value: String?): String =
     value
         ?.takeIf(String::isNotBlank)
         ?.toByteArray(Charsets.UTF_8)
-        ?.let { bytes -> Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) }
+        ?.let { bytes -> contractTextBase64.encode(bytes) }
         .orEmpty()
 
 private fun decodeText(encoded: String): String? =
     encoded
         .takeIf(String::isNotBlank)
-        ?.let { String(Base64.getUrlDecoder().decode(it), Charsets.UTF_8) }
+        ?.let { String(contractTextBase64.decode(it), Charsets.UTF_8) }
         ?.takeIf(String::isNotBlank)

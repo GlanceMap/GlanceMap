@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import com.glancemap.glancemapcompanionapp.map.maplibre.canDrawOnlineMap
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreviewTile
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
@@ -84,6 +85,7 @@ internal object PhoneVectorMapPreviews {
         tile: PhoneOnlineMapPreviewTile,
     ): Bitmap? =
         withContext(Dispatchers.Main) {
+            if (!context.canDrawOnlineMap()) return@withContext null
             ensureMapLibreConfigured(context)
             val (latitude, longitude) = tile.centerLatLng()
             val options =

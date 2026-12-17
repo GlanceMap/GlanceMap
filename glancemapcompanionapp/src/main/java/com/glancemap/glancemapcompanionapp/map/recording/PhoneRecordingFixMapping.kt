@@ -2,6 +2,9 @@ package com.glancemap.glancemapcompanionapp.map.recording
 
 import android.location.Location
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.location.bearingAccuracyOrNull
+import com.glancemap.glancemapcompanionapp.map.location.speedAccuracyOrNull
+import com.glancemap.glancemapcompanionapp.map.location.verticalAccuracyOrNull
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.recording.RecordingPoint
 import com.glancemap.trailcore.recording.recordingAccuracyProvenance
@@ -20,17 +23,9 @@ internal fun phoneRecordingMapLocation(
         speedMetersPerSecond = location.speed.takeIf { location.hasSpeed() && it.isFinite() && it >= 0f },
         bearingDegrees = location.bearing.takeIf { location.hasBearing() && it.isFinite() },
         speedAccuracyMetersPerSecond =
-            location.speedAccuracyMetersPerSecond.takeIf {
-                location.hasSpeedAccuracy() &&
-                    it.isFinite() &&
-                    it >= 0f
-            },
+            location.speedAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
         bearingAccuracyDegrees =
-            location.bearingAccuracyDegrees.takeIf {
-                location.hasBearingAccuracy() &&
-                    it.isFinite() &&
-                    it >= 0f
-            },
+            location.bearingAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
     )
 
 /** The point a fix would add before smoothing, elevation and the movement gate run. */
@@ -53,13 +48,9 @@ internal fun phoneRecordingPreliminaryPoint(
         locationProvider = location.provider,
         locationSourceMode = "PHONE_FUSED",
         gpsVerticalAccuracyMeters =
-            location.verticalAccuracyMeters.takeIf {
-                location.hasVerticalAccuracy() && it.isFinite() && it >= 0f
-            },
+            location.verticalAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
         gpsSpeedAccuracyMps =
-            location.speedAccuracyMetersPerSecond.takeIf {
-                location.hasSpeedAccuracy() && it.isFinite() && it >= 0f
-            },
+            location.speedAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
         locationAgeMillis = (receivedElapsedMillis - elapsedMillis).takeIf { it >= 0L },
     )
 }

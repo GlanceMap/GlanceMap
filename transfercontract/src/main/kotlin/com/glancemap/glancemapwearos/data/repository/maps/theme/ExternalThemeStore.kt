@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.data.repository.maps.theme
 import com.glancemap.glancemapwearos.domain.model.maps.theme.RenderThemeSource
 import com.glancemap.shared.transfer.MapsforgeThemePackage
 import com.glancemap.shared.transfer.mapsforgeSvgStream
+import com.glancemap.shared.transfer.requireMoved
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
@@ -175,6 +176,7 @@ class ExternalThemeStore(
         val destination = File(versions, revision)
         if (!destination.exists()) {
             Files.move(staging.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            requireMoved(staging)
         }
         val manifest =
             Properties().apply {
@@ -198,6 +200,7 @@ class ExternalThemeStore(
             StandardCopyOption.ATOMIC_MOVE,
             StandardCopyOption.REPLACE_EXISTING,
         )
+        requireMoved(pending)
         diagnostic(if (replacing) "theme_replaced" else "theme_installed", packageId)
     }
 

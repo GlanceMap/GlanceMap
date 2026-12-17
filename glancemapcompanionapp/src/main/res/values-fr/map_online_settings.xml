@@ -2,4 +2,5 @@
     <string name="map_tools_maps_settings_online_title">"Cartes en ligne"</string>
     <string name="map_tools_maps_settings_online_summary">"Choisissez les cartes affichées dans les menus de carte et de calques. Toutes les cartes sont activées par défaut."</string>
     <string name="map_tools_maps_reorder_source">"Modifier l’ordre de %1$s"</string>
+    <string name="map_online_needs_vulkan">La carte en ligne a besoin de Vulkan, que ce téléphone ne prend pas en charge. Utilisez plutôt une carte hors ligne.</string>
 </resources>

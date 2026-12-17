@@ -19,7 +19,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
-import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -1105,7 +1104,7 @@ internal class PhoneRecordingService :
                     value = BufferedPhoneRecordingLocation(Location(location), receivedElapsedMillis),
                     point = preliminary,
                     elapsedMillis = elapsedMillis,
-                    speedAccuracyMps = if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                    speedAccuracyMps = location.speedAccuracyOrNull(),
                     source = location.provider.orEmpty(),
                 ),
                 eligible = eligible,
@@ -1140,8 +1139,7 @@ internal class PhoneRecordingService :
                         elapsedRealtimeMillis = elapsedMillis,
                         accuracyMeters = preliminary.accuracyMeters,
                         speedMps = preliminary.speedMps,
-                        speedAccuracyMps =
-                            if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                        speedAccuracyMps = location.speedAccuracyOrNull(),
                         stepCount = latestStepCount,
                         cadenceSpm = null,
                         delayedDelivery =
@@ -1167,8 +1165,7 @@ internal class PhoneRecordingService :
                     elapsedRealtimeMillis = elapsedMillis,
                     accuracyMeters = preliminary.effectiveAccuracyMeters,
                     speedMps = preliminary.speedMps,
-                    speedAccuracyMps =
-                        if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+                    speedAccuracyMps = location.speedAccuracyOrNull(),
                 ),
                 activityProfile = profileId,
             )
@@ -1315,11 +1312,7 @@ internal class PhoneRecordingService :
                 demAxisLen = demSample?.axisLen,
                 gpsElevationMeters = gps,
                 gpsVerticalAccuracyMeters =
-                    if (location.hasVerticalAccuracy()) {
-                        location.verticalAccuracyMeters.takeIf { it.isFinite() && it >= 0f }
-                    } else {
-                        null
-                    },
+                    location.verticalAccuracyOrNull()?.takeIf { it.isFinite() && it >= 0f },
                 horizontalAccuracyMeters =
                     location.accuracy.takeIf { location.hasAccuracy() && it.isFinite() && it >= 0f },
                 absoluteElevationMeters = anchor.elevationMeters,
@@ -1363,9 +1356,7 @@ internal class PhoneRecordingService :
         ) {
             val vibrator = getSystemService(android.os.Vibrator::class.java) ?: return
             try {
-                vibrator.vibrate(
-                    android.os.VibrationEffect.createOneShot(120L, android.os.VibrationEffect.DEFAULT_AMPLITUDE),
-                )
+                vibrator.vibrateOnce(120L)
             } catch (_: RuntimeException) {
                 logEvent("vibration_failed category=platform")
             }

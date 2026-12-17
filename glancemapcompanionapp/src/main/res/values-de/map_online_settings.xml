@@ -12,4 +12,5 @@
 
 
 
+    <string name="map_online_needs_vulkan">Die Online-Karte benötigt Vulkan, das dieses Telefon nicht unterstützt. Verwende stattdessen eine Offline-Karte.</string>
 </resources>

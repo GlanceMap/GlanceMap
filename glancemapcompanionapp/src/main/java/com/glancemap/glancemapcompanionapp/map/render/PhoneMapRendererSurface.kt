@@ -2,10 +2,13 @@ package com.glancemap.glancemapcompanionapp.map.render
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapLibreSurfaceMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.OnlineMapUnsupportedMessage
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreActiveSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreErrorCategory
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
@@ -14,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderError
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderFailure
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRef
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.canDrawOnlineMap
 import com.glancemap.glancemapcompanionapp.map.maplibre.mapSurface
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
@@ -50,6 +54,12 @@ internal fun PhoneMapRendererSurface(
     state: PhoneMapRendererSurfaceState,
     actions: PhoneMapRendererSurfaceActions,
 ) {
+    val context = LocalContext.current
+    if (!remember(context) { context.canDrawOnlineMap() }) {
+        // A comparison lies over the base map, so only the base explains itself.
+        if (state.role == PhoneMapLibreRendererRole.BASE) OnlineMapUnsupportedMessage()
+        return
+    }
     mapSurface(
         mapMode = state.mapMode,
         initialCamera = state.camera,

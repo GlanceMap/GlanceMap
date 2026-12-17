@@ -131,7 +131,12 @@ internal object PhonePerformanceTelemetry {
         val active = PhoneDebugCapture.activeSessionId() ?: return
         if (PhoneBatteryTelemetry.isBatteryOnly()) return
         val totalNanos = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
-        val vsyncNanos = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP)
+        val vsyncNanos =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP)
+            } else {
+                System.nanoTime() - totalNanos // Android 7 does not report when the frame started.
+            }
         synchronized(lock) {
             if (sessionId != active) startSessionLocked(active, vsyncNanos)
             val moving = movingRenderer?.takeIf { vsyncNanos - movingAtNanos <= MAP_MOVING_HOLD_NANOS }

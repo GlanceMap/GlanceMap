@@ -1,7 +1,5 @@
 package com.glancemap.shared.transfer
 
-import java.util.Base64
-
 /**
  * A compact, latest-state message from the watch to the companion during navigation.
  *
@@ -117,7 +115,7 @@ object ActiveHikeSnapshotCodec {
     private fun Map<String, String>.decodeText(key: String): String? =
         get(key)
             ?.takeIf(String::isNotBlank)
-            ?.let { encoded -> String(Base64.getUrlDecoder().decode(encoded), Charsets.UTF_8) }
+            ?.let { encoded -> String(contractTextBase64.decode(encoded), Charsets.UTF_8) }
             ?.takeIf(String::isNotBlank)
 
     private fun Map<String, String>.double(key: String): Double? =
@@ -141,7 +139,7 @@ object ActiveHikeSnapshotCodec {
         value
             ?.takeIf(String::isNotBlank)
             ?.toByteArray(Charsets.UTF_8)
-            ?.let { bytes -> Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) }
+            ?.let { bytes -> contractTextBase64.encode(bytes) }
             .orEmpty()
 
     private fun encodeDouble(value: Double?): String = value?.toString().orEmpty()

@@ -9,6 +9,11 @@ apply(from = rootProject.file("gradle/android-app-testing.gradle.kts"))
 
 val glanceMapVersionName = providers.gradleProperty("glanceMapVersionName").get()
 val glanceMapPhoneVersionCode = providers.gradleProperty("glanceMapPhoneVersionCode").get().toInt()
+// The Android 7 app is a build of its own, so the normal one stays compiled for Android 8 and newer.
+// See docs/architecture/phone-android-7-build.md.
+val companionAndroid7 = providers.gradleProperty("companionAndroid7").map(String::toBoolean).getOrElse(false)
+// Google Play serves the highest version code a phone can run, so the Android 7 build must stay below the normal one.
+val android7VersionCodeOffset = 500
 // Credentials come from private Gradle properties or CI, never repository configuration.
 val datatourismeProperty = "DATATOURISME_API_KEY"
 val projectDefinesDatatourismeKey =
@@ -192,6 +197,11 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = glanceMapPhoneVersionCode
+        if (companionAndroid7) {
+            minSdk = 24
+            maxSdk = 25
+            versionCode = glanceMapPhoneVersionCode - android7VersionCodeOffset
+        }
         versionName = glanceMapVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -288,6 +298,12 @@ android {
                 // Reuse the watch app's BRouter profiles without maintaining a second copy.
                 directories.add(rootProject.file("app/src/main/assets/brouter").absolutePath)
             }
+            if (companionAndroid7) res.directories.add("src/android7/res")
+        }
+        if (companionAndroid7) {
+            listOf("debug", "release", "benchmark").forEach { buildType ->
+                getByName(buildType).manifest.srcFile("src/android7/AndroidManifest.xml")
+            }
         }
     }
 }
@@ -297,7 +313,12 @@ kotlin {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    if (companionAndroid7) {
+        // Also covers java.nio.file, which Android 7 lacks.
+        coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+    } else {
+        coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    }
     // Compose
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)

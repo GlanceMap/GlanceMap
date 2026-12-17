@@ -26,6 +26,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-app-structure.md`
   - Phone app layers, where state and code go, naming conventions and size limits. Read before adding or splitting phone UI.
 
+- `phone-android-7-build.md`
+  - The separate Android 7 build of the phone app: how to build and release it, and what differs.
+
 - `phone-offline-map-data.md`
   - Per-map elevation and routing downloads and their recovery path.
 
