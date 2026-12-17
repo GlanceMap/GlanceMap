@@ -264,4 +264,8 @@
 
 
 
+    <string name="discovery_includes_cable_car">Enthält eine Seilbahn. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
+    <string name="discovery_includes_ferry">Enthält eine Fähre. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
+    <string name="discovery_includes_train">Enthält eine Zugfahrt. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
+    <string name="discovery_trail_too_long">Diese Route ist zu lang, um sie in der App zu öffnen. Du kannst sie in der Originalquelle ansehen.</string>
 </resources>

@@ -132,4 +132,8 @@
 
     <string name="discovery_wanderer_limit">Wanderer non è disponibile: servono un’istanza approvata e le sue condizioni di riutilizzo dei contenuti. La federazione non fornisce un catalogo mondiale.</string>
 
+    <string name="discovery_includes_cable_car">Include una funivia. Distanza, dislivello e tempo contano solo il cammino.</string>
+    <string name="discovery_includes_ferry">Include un traghetto. Distanza, dislivello e tempo contano solo il cammino.</string>
+    <string name="discovery_includes_train">Include un treno. Distanza, dislivello e tempo contano solo il cammino.</string>
+    <string name="discovery_trail_too_long">Questo percorso è troppo lungo per essere aperto nell’app. Puoi visualizzarlo nella fonte originale.</string>
 </resources>

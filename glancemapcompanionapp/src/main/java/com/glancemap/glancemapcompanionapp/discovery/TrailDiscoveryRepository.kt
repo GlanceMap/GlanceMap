@@ -55,7 +55,8 @@ internal class TrailDiscoveryRepository(
                 cached ?: withTimeoutOrNull(25000) { adapter.detail(trail) }
                     ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
             coroutineContext.ensureActive()
-            if (loaded.canSave) {
+            // Heights can fail on their own, so a trail without them is asked for again next time.
+            if (loaded.canSave && loaded.hasElevation) {
                 synchronized(detailCache) {
                     if (detailCache.size >= 8) detailCache.remove(detailCache.keys.first())
                     detailCache[source.providerTrailId] = loaded

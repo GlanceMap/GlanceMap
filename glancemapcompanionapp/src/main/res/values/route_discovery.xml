@@ -65,4 +65,8 @@
     <string name="discovery_offline_failed">Could not read downloaded routes. Your saved files have been kept.</string>
     <string name="discovery_offline_geometry_missing">The Library GPX is missing or unreadable. Downloaded details are still available.</string>
     <string name="discovery_download_failed">Could not download this route. Try again.</string>
+    <string name="discovery_includes_cable_car">Includes a cable car. Distance, climb and time count only the walking.</string>
+    <string name="discovery_includes_ferry">Includes a ferry. Distance, climb and time count only the walking.</string>
+    <string name="discovery_includes_train">Includes a train. Distance, climb and time count only the walking.</string>
+    <string name="discovery_trail_too_long">This trail is too long to open in the app. You can view it at its original source.</string>
 </resources>

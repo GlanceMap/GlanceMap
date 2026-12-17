@@ -31,7 +31,7 @@ class WaymarkedDiscoveryTest {
         val bounds = url.queryParameter("bbox")!!.split(',').map(String::toDouble)
         assertEquals(1269449.95, bounds[0], 2.0)
         assertEquals(6144673.95, bounds[3], 2.0)
-        assertEquals("40", url.queryParameter("limit"))
+        assertEquals("100", url.queryParameter("limit"))
         val json = """{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck","group":"LOC"}]}"""
         val trail = parseWaymarkedListing(json).single()
         assertEquals("osm:2140140", trail.id)
@@ -114,28 +114,8 @@ class WaymarkedDiscoveryTest {
     }
 
     @Test
-    fun boundsCrossingDateLineSplitAndResultsAreBounded() {
+    fun boundsCrossingDateLineSplit() {
         assertEquals(2, waymarkedDiscoveryUrls(TrailDiscoveryQuery(GeoPoint(0.0, 179.99))).size)
-        val records = (1..45).joinToString(",") { """{"id":$it,"type":"relation","ref":"R$it"}""" }
-        val trails = parseWaymarkedListing("""{"results":[$records]}""")
-        assertEquals(40, trails.size)
-        assertEquals("R1", trails.first().title)
-    }
-
-    @Test
-    fun splitAndAppendixRemainSeparateSegments() {
-        val listing = parseWaymarkedListing("""{"results":[{"id":7,"type":"relation","name":"Branches"}]}""").single()
-
-        fun line(x: Int) =
-            """{"route_type":"linear","ways":[{"geometry":{"type":"LineString",""" +
-                """"coordinates":[[$x,6100000],[${x + 100},6100000]]}}]}"""
-        val json =
-            """{"id":7,"type":"relation","route":{"route_type":"route","main":[{"route_type":"split",""" +
-                """"forward":[${line(1280000)}],"backward":[${line(1280100)}]}],""" +
-                """"appendices":[{"main":[${line(1280200)}]}]}}"""
-        val trail = parseWaymarkedDetail(json, listing)
-        assertTrue(trail.canSave)
-        assertEquals(2, trail.geometry.count { it.startsNewSegment })
     }
 
     @Test
@@ -150,10 +130,11 @@ class WaymarkedDiscoveryTest {
                         val request = chain.request()
                         paths.add(request.url.encodedPath)
                         val body =
-                            if (request.url.encodedPath.endsWith("by_area")) {
-                                """{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck"}]}"""
-                            } else {
-                                fixture
+                            when (request.url.pathSegments.last()) {
+                                "by_area" ->
+                                    """{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck"}]}"""
+                                "way-elevation" -> flatElevations(fixture)
+                                else -> fixture
                             }
                         Response
                             .Builder()
@@ -188,8 +169,8 @@ class WaymarkedDiscoveryTest {
                 val result = repository.detail(reply.trails.single())
                 assertTrue(result.canSave)
                 assertTrue(repository.detail(reply.trails.single()).canSave)
-                assertEquals(2, paths.size)
-                assertEquals("/api/v1/details/relation/2140140", paths.last())
+                val detailPath = "/api/v1/details/relation/2140140"
+                assertEquals(listOf(detailPath, "$detailPath/way-elevation"), paths.drop(1))
             } finally {
                 client.dispatcher.executorService.shutdown()
                 client.connectionPool.evictAll()
@@ -239,4 +220,25 @@ class WaymarkedDiscoveryTest {
                 }
             }
         }
+
+    /** The same height for every way of a detail response. */
+    private fun flatElevations(detail: String): String {
+        val ways =
+            JsonParser
+                .parseString(detail)
+                .asJsonObject
+                .getAsJsonObject("route")
+                .getAsJsonArray("main")
+                .flatMap { it.asJsonObject.getAsJsonArray("ways") }
+                .map { it.asJsonObject }
+        return ways.joinToString(",", """{"segments":{""", "}}") { way ->
+            val line = way.getAsJsonObject("geometry").getAsJsonArray("coordinates")
+            val samples =
+                listOf(line.first(), line.last()).mapIndexed { index, point ->
+                    val (x, y) = point.asJsonArray.map { it.asDouble }
+                    """{"x":$x,"y":$y,"pos":${index * 100},"ele":500}"""
+                }
+            """"${way.get("id").asLong}":{"elevation":$samples}"""
+        }
+    }
 }

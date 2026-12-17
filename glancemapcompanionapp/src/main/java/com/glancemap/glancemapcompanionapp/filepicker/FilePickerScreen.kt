@@ -86,6 +86,7 @@ import com.glancemap.glancemapcompanionapp.routes.movableNightAt
 import com.glancemap.glancemapcompanionapp.routes.rememberTripMapLayer
 import com.glancemap.glancemapcompanionapp.routes.rememberTripMapState
 import com.glancemap.glancemapcompanionapp.routes.toUpdate
+import com.glancemap.glancemapcompanionapp.routes.todaySeedRouteId
 import com.glancemap.glancemapcompanionapp.routes.tripGpxChoices
 import com.glancemap.glancemapcompanionapp.routes.tripStages
 import com.glancemap.glancemapcompanionapp.routes.tripUpdateForRoute
@@ -146,8 +147,10 @@ internal fun FilePickerScreen(
     val tripLayer = rememberTripMapLayer(tripMap, tripTabId, tripPlanUiState)
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
     LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, tripPlanUiState.selectedDay?.day?.id) {
-        routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
-            hikeController.seedToday(id, tripPlanUiState.selectedDay?.takeIf { it.route.id == id })
+        val plannedDay = tripPlanUiState.selectedDay
+        val seedId = routeLibraryUiState.todaySeedRouteId(plannedDay?.route?.id)
+        seedId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
+            hikeController.seedToday(id, plannedDay?.takeIf { it.route.id == id })
         }
     }
     val lastTransferGpx =

@@ -85,6 +85,8 @@ internal fun offlineTrailJson(record: OfflinePublishedTrail): JsonObject =
         addProperty("distanceMeters", trail.distanceMeters)
         addProperty("difficulty", trail.difficulty)
         addProperty("activity", trail.activity)
+        addProperty("hasGaps", trail.hasGaps)
+        add("transport", JsonArray().apply { trail.transport.forEach { add(it.name) } })
         addProperty("libraryRouteId", record.libraryRouteId)
         addProperty("downloadedAtMillis", record.downloadedAtMillis)
         trail.startLocation?.let { point ->
@@ -147,6 +149,13 @@ internal fun parseOfflineTrail(json: JsonObject): OfflinePublishedTrail {
                 providerDistanceMeters = json.trailNumber("distanceMeters"),
                 difficulty = json.trailText("difficulty").ifBlank { null },
                 activity = json.trailText("activity").ifBlank { "Hiking" },
+                transport =
+                    json
+                        .getAsJsonArray("transport")
+                        ?.mapNotNull { name -> TrailTransport.entries.firstOrNull { it.name == name.trailText() } }
+                        .orEmpty()
+                        .toSet(),
+                hasGaps = json.get("hasGaps")?.asBoolean == true,
             ),
         libraryRouteId = json.trailText("libraryRouteId").ifBlank { null },
         downloadedAtMillis = json.get("downloadedAtMillis").asLong.also { require(it >= 0) },

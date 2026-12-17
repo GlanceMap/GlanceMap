@@ -107,6 +107,16 @@ data class RouteLibraryUiState(
         get() = routes.firstOrNull { it.id == selectedRouteId }
 }
 
+/**
+ * The selected route when it may become Today's activity on its own. Saving a published trail selects it, so the map
+ * shows it, but it is kept for later: opening it, starting it or planning it for the selected trip day is what makes
+ * it Today's activity.
+ */
+internal fun RouteLibraryUiState.todaySeedRouteId(plannedRouteId: String?): String? {
+    val savedForLater = selectedRoute?.publishedTrailId != null
+    return selectedRouteId?.takeIf { it == plannedRouteId || !savedForLater }
+}
+
 @Suppress("TooManyFunctions")
 class RouteLibraryRepository(
     context: Context,

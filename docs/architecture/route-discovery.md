@@ -58,11 +58,39 @@ websites are scraped. Automated tests use local fixtures, never live endpoints.
 
 ### Waymarked Trails
 
-Waymarked Trails is the default global provider. Its hiking API lists up to 40 relations by a
+Waymarked Trails is the default global provider. Its hiking API lists up to 100 relations by a
 Web Mercator bounding box approximating the 10 km search area; this is a rectangle, not an
 exact radius filter. Listing results are metadata only, with no per-route geometry requests.
-Opening a result loads its detail on demand; converted WGS84 geometry preserves split and
-appendix boundaries. Complete details are cached for the current repository session. Waymarked
+
+The API lists the most important networks first and drops the rest, which are the local walks.
+A full list is therefore requested again for half and then a quarter of the radius, and one
+`list/segments` request gives simplified lines for at most 100 candidates. The 40 results are the
+trails passing nearest to the centre, with unnamed network sections last. If the lines cannot be
+loaded, the provider's order is kept. A search makes one to four requests (twice that across the
+date line). Trails without a name are titled by every place in their itinerary.
+
+Opening a result loads `details/relation/{id}` and then `way-elevation`, on demand
+(`WaymarkedGeometry.kt`, `WaymarkedElevation.kt`). The result is **one walk from start to end**:
+
+- Variants and approaches (`appendices`) are left out, and where the two directions differ only the
+  forward one is used. This is how the provider measures its own length; on 13 real trails checked on
+  2026-12-17 the two lengths agreed within 0.2%.
+- Cable cars, ferries and trains (`TrailTransport.kt`) are left out of the line, distance, climb, time
+  and GPX. The walk resumes in a new segment and the details name the ride.
+- A jump of more than 25 m between ways, other than a ride, marks the trail as having gaps. Smaller
+  jumps are mapping joins. Either way the jump is a new segment and is not walked.
+- Heights are placed along each way in whichever direction fits its sampled positions. They are
+  averaged over 50 m either side and ups and downs still under 10 m are flattened, because the terrain
+  grid wobbles on slopes and would overstate the climb. All heights are dropped if any walked way has
+  none. The climb stays an estimate that leans high: the Tour du Mont Blanc comes out about 10% above the
+  highest commonly published figure (10,600 m), against 25% without averaging. A wider average understates
+  short trails.
+- **Climb and hiking time are shown together, and only with complete heights and no gaps.** The time
+  is the TrailCore estimate, so it would be far too short without the climb.
+
+A failed elevation request never fails the trail; it is asked for again the next time the trail is
+opened. Trails over 40,000 points or 4 MiB, such as the whole of the E2, are reported as too long to
+open, without a retry. Details with heights are cached for the current repository session. Waymarked
 and direct OSM records sharing an OSM relation ID merge with their source credits retained.
 
 The hosted API is an external dependency with no established third-party SLA or permission
@@ -204,20 +232,22 @@ All source entries are preserved, including during GPX export.
 
 Full geometry uses neutral `GeoPoint`/`TrailPoint` and existing TrailCore profiles to derive
 distance, ascent/descent and estimated hiking time. Provider distance remains secondary
-metadata. Elevation metrics are displayed only when all points have elevation. No Android,
+metadata. Climb and time are displayed only when all points have elevation and no part is missing. No Android,
 HTTP client, provider DTO or settings code was added to `:trailcore`; watch behavior is unchanged.
 
 **Download for offline** produces escaped GPX 1.1 with every source URL, attribution, licence, ID, publisher and
 update date and the route description in metadata/track description. It uses `RouteLibraryRepository.saveGpxRoute`, the
 shared generated/discovered GPX parsing, profile, index and selection flow. It triggers the
-existing library refresh callback so Route Library and Today's Hike can use the result normally.
+existing library refresh callback. Saving selects the route, so the map shows it, but a saved published trail does
+not become Today's activity on its own (`RouteLibraryUiState.todaySeedRouteId`): opening it, starting it, or planning
+it for the selected trip day does. A trail whose route was deleted from the Library can be saved again.
 Persisted route geometry remains exclusively in Route Library. Existing GPX exports retain the embedded attribution.
 A stable published-trail ID in the Library index makes retries idempotent, including when the
 Library save succeeds but the details write fails.
 
 The **Downloaded** page reads app-private details from `route-discovery/offline.json`, written
 with Android `AtomicFile`, bounded to 4 MiB and 1,000 records. Snapshots retain title, description,
-distance, activity, difficulty, start point, source credits, download time, and the Library route ID.
+distance, activity, difficulty, start point, rides, gaps, source credits, download time, and the Library route ID.
 They never duplicate geometry. Opening a downloaded entry loads its existing GPX locally and
 recomputes the TrailCore profile off the main thread; it never calls a provider. Metadata-only
 entries are clearly labelled and do not create fake GPX routes. Missing/unreadable Library GPX
@@ -233,7 +263,8 @@ bounded HTTPS requests, isolated normalization and validated complete geometry. 
 provider preference and official source/licensing documentation. Add fixture tests for malformed
 records, coordinate order, partial failure, required attribution and safe GPX round trips.
 
-Unit tests cover settings persistence, enablement, normalization, bad coordinates/geometry,
+`WaymarkedTrailDataTest` and `WaymarkedNearestTrailsTest` cover the Waymarked rules above, including a captured real
+trail. Unit tests also cover settings persistence, enablement, normalization, bad coordinates/geometry,
 bounded responses, missing credentials, merging, attribution, cache expiry, independent instances,
 debounce and stale completion. Android tests cover toggles, provider labels, loading/empty/error,
 opening details, source settings, current-location/map-centre actions, hidden menu entry points,

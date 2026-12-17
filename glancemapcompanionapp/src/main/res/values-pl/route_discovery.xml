@@ -132,4 +132,8 @@
 
     <string name="discovery_wanderer_limit">Wanderer jest niedostępny: wymagana jest zatwierdzona instancja i jej warunki ponownego użycia treści. Federacja nie zapewnia katalogu światowego.</string>
 
+    <string name="discovery_includes_cable_car">Obejmuje kolej linową. Dystans, podejście i czas dotyczą tylko marszu.</string>
+    <string name="discovery_includes_ferry">Obejmuje prom. Dystans, podejście i czas dotyczą tylko marszu.</string>
+    <string name="discovery_includes_train">Obejmuje przejazd pociągiem. Dystans, podejście i czas dotyczą tylko marszu.</string>
+    <string name="discovery_trail_too_long">Ta trasa jest zbyt długa, aby otworzyć ją w aplikacji. Możesz ją zobaczyć w oryginalnym źródle.</string>
 </resources>

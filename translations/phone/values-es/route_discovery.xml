@@ -132,4 +132,8 @@
 
     <string name="discovery_wanderer_limit">Wanderer no está disponible: se necesita una instancia aprobada y sus condiciones de reutilización de contenidos. La federación no ofrece un catálogo mundial.</string>
 
+    <string name="discovery_includes_cable_car">Incluye un teleférico. La distancia, el desnivel y el tiempo solo cuentan la caminata.</string>
+    <string name="discovery_includes_ferry">Incluye un ferri. La distancia, el desnivel y el tiempo solo cuentan la caminata.</string>
+    <string name="discovery_includes_train">Incluye un tren. La distancia, el desnivel y el tiempo solo cuentan la caminata.</string>
+    <string name="discovery_trail_too_long">Esta ruta es demasiado larga para abrirla en la aplicación. Puedes verla en su fuente original.</string>
 </resources>

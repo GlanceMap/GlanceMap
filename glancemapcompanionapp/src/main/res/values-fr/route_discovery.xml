@@ -66,4 +66,8 @@
     <string name="discovery_offline_failed">Impossible de lire les itinéraires téléchargés. Vos fichiers enregistrés ont été conservés.</string>
     <string name="discovery_offline_geometry_missing">Le fichier GPX de la bibliothèque est manquant ou illisible. Les détails téléchargés restent disponibles.</string>
     <string name="discovery_download_failed">Impossible de télécharger cet itinéraire. Réessayez.</string>
+    <string name="discovery_includes_cable_car">Comprend un téléphérique. La distance, le dénivelé et la durée ne comptent que la marche.</string>
+    <string name="discovery_includes_ferry">Comprend un ferry. La distance, le dénivelé et la durée ne comptent que la marche.</string>
+    <string name="discovery_includes_train">Comprend un train. La distance, le dénivelé et la durée ne comptent que la marche.</string>
+    <string name="discovery_trail_too_long">Cet itinéraire est trop long pour être ouvert dans l’application. Vous pouvez le consulter sur sa source d’origine.</string>
 </resources>

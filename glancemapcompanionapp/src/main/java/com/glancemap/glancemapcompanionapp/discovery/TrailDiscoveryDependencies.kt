@@ -30,6 +30,8 @@ internal class TrailDiscoverySourceSettings(
 /** Trails kept for offline use, and the route library their geometry is saved in. */
 internal class TrailDiscoveryOfflineLibrary(
     val load: () -> List<OfflinePublishedTrail>,
+    /** The routes the Library still has. */
+    val libraryRouteIds: suspend () -> Set<String>,
     val routePoints: suspend (libraryRouteId: String) -> List<TrailPoint>?,
     val download: suspend (PublishedTrail) -> List<OfflinePublishedTrail>,
 )
@@ -45,6 +47,13 @@ internal fun trailDiscoveryDependencies(application: Application): TrailDiscover
         offline =
             TrailDiscoveryOfflineLibrary(
                 load = offlineStore::load,
+                libraryRouteIds = {
+                    library
+                        .load()
+                        .routes
+                        .map { it.id }
+                        .toSet()
+                },
                 routePoints = { routeId -> library.routeDetails(routeId)?.profile?.points },
                 download = { trail -> downloadPublishedTrail(trail, library, offlineStore) },
             ),

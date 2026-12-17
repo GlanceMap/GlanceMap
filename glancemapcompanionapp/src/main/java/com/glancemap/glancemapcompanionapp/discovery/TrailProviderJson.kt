@@ -42,12 +42,13 @@ internal fun JsonObject.trailNumber(key: String): Double? =
 internal fun trailRecords(
     json: String,
     key: String,
+    limit: Int = DISCOVERY_RESULT_LIMIT,
 ): List<JsonObject> {
     val root = JsonParser.parseString(json).asJsonObject
     require(!root.has("remark")) { "Incomplete route response" }
     val records = root.getAsJsonArray(key) ?: throw IOException("Invalid route response")
     return records
-        .take(DISCOVERY_RESULT_LIMIT)
+        .take(limit)
         .mapNotNull { it.takeIf(JsonElement::isJsonObject)?.asJsonObject }
         .also { if (records.size() > 0 && it.isEmpty()) throw IOException("Invalid route records") }
 }

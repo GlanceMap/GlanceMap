@@ -209,6 +209,12 @@ class TrailDiscoveryUiTest {
         compose.onNodeWithText("Complete route geometry could not be loaded.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Retry").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, retries) }
+        compose.runOnIdle { detail.value = OnlineTrailDetailState(failed = true, tooLong = true) }
+        compose
+            .onNodeWithText("This trail is too long to open in the app. You can view it at its original source.")
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Retry").assertDoesNotExist()
     }
 
     @Test

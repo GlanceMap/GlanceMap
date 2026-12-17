@@ -36,6 +36,7 @@ internal fun PublishedTrailDetails(
             trail.difficulty?.let { Text(it) }
             trail.distanceMeters?.let { Text(stringResource(R.string.discovery_distance, it / 1000.0)) }
             PublishedTrailMetrics(trail)
+            trail.transport.forEach { Text(stringResource(it.messageResource)) }
             PublishedTrailGeometryStatus(trail, detail, actions.onRetry)
             if (trail.geometry.any { it.startsNewSegment }) Text(stringResource(R.string.discovery_segments))
             PublishedTrailDownloadControls(trail, save, detail, actions.onSave)
@@ -105,6 +106,7 @@ private fun PublishedTrailGeometryStatus(
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(stringResource(R.string.discovery_detail_loading))
         }
+        detail.tooLong -> Text(stringResource(R.string.discovery_trail_too_long))
         detail.failed -> {
             Text(stringResource(R.string.discovery_detail_failed))
             TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_detail_retry)) }
@@ -115,10 +117,7 @@ private fun PublishedTrailGeometryStatus(
 
 @Composable
 private fun PublishedTrailMetrics(trail: PublishedTrail) {
-    trail.profile?.let { profile ->
-        Text(stringResource(R.string.discovery_duration, profile.estimatedDurationSeconds / 3600.0))
-        if (trail.geometry.all { it.elevationMeters != null }) {
-            Text(stringResource(R.string.discovery_elevation, profile.totalAscentMeters, profile.totalDescentMeters))
-        }
-    }
+    val profile = trail.profile?.takeIf { trail.hasReliableClimb } ?: return
+    Text(stringResource(R.string.discovery_duration, profile.estimatedDurationSeconds / 3600.0))
+    Text(stringResource(R.string.discovery_elevation, profile.totalAscentMeters, profile.totalDescentMeters))
 }

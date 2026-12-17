@@ -31,6 +31,8 @@ internal data class OnlineTrailDetailState(
     val trail: PublishedTrail? = null,
     val loading: Boolean = false,
     val failed: Boolean = false,
+    /** Retrying cannot help: the trail is larger than the app can open. */
+    val tooLong: Boolean = false,
 )
 
 internal class TrailDiscoveryViewModel(
@@ -68,8 +70,10 @@ internal class TrailDiscoveryViewModel(
                     mutableOnlineDetail.value = OnlineTrailDetailState(result, failed = !result.canSave)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
-                    mutableOnlineDetail.value = OnlineTrailDetailState(trail, failed = true)
+                } catch (error: Exception) {
+                    val failure = (error as? TrailDiscoveryException)?.failure
+                    val tooLong = failure == TrailDiscoveryFailure.RESPONSE_TOO_LARGE
+                    mutableOnlineDetail.value = OnlineTrailDetailState(trail, failed = true, tooLong = tooLong)
                 }
             }
     }
@@ -178,9 +182,12 @@ internal class TrailDiscoveryViewModel(
         }
     }
 
-    private fun publishOffline(records: List<OfflinePublishedTrail>) {
+    /** A trail whose route was deleted from the Library no longer counts as saved, so it can be saved again. */
+    private suspend fun publishOffline(records: List<OfflinePublishedTrail>) {
+        val routeIds = withContext(io) { offline.libraryRouteIds() }
+        val saved = records.filter { it.libraryRouteId == null || it.libraryRouteId in routeIds }
         mutableOffline.value = mutableOffline.value.copy(records = records, loading = false)
-        mutableSave.value = mutableSave.value.copy(savedTrailIds = records.map { it.trail.id }.toSet())
+        mutableSave.value = mutableSave.value.copy(savedTrailIds = saved.map { it.trail.id }.toSet())
     }
 
     companion object {

@@ -39,12 +39,22 @@ internal data class PublishedTrail(
     val providerDistanceMeters: Double? = null,
     val difficulty: String? = null,
     val activity: String = "Hiking",
+    /** Rides the published trail includes; [geometry] holds only what is walked. */
+    val transport: Set<TrailTransport> = emptySet(),
+    /** Part of the trail is missing from [geometry], other than a ride in [transport]. */
+    val hasGaps: Boolean = geometry.hasTrailGaps(),
 ) {
     val profile = geometry.takeIf { geometryComplete && it.size >= 2 }?.let { buildTrailRouteProfile(it) }
     val canSave: Boolean
         get() = profile != null && profile.totalDistanceMeters > 0.0
     val distanceMeters: Double?
         get() = profile?.totalDistanceMeters ?: providerDistanceMeters
+    val hasElevation: Boolean
+        get() = geometry.isNotEmpty() && geometry.all { it.elevationMeters != null }
+
+    /** Walking time depends on the climb, so both are shown together or not at all. */
+    val hasReliableClimb: Boolean
+        get() = canSave && hasElevation && !hasGaps
 }
 
 internal data class TrailDiscoveryQuery(
@@ -52,9 +62,11 @@ internal data class TrailDiscoveryQuery(
     val radiusMeters: Int = 10000,
 ) {
     init {
-        require(radiusMeters in 1000..25000)
+        require(radiusMeters in MIN_DISCOVERY_RADIUS_METERS..25000)
     }
 }
+
+internal const val MIN_DISCOVERY_RADIUS_METERS = 1000
 
 /** Shared OSM identity or matching full geometry can combine independently published routes. */
 internal fun mergePublishedTrails(trails: List<PublishedTrail>): List<PublishedTrail> {
