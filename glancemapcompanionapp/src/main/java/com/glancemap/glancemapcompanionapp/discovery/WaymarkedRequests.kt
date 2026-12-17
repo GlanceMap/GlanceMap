@@ -17,7 +17,7 @@ internal fun waymarkedSegmentUrls(
     query: TrailDiscoveryQuery,
     trails: List<PublishedTrail>,
 ): List<HttpUrl> {
-    val relations = trails.joinToString(",") { it.sources.first().providerTrailId }
+    val relations = trails.joinToString(",") { it.source.trailId }
     return waymarkedAreaUrls(query, "list/segments") { addQueryParameter("relations", relations) }
 }
 

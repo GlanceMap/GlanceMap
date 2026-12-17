@@ -16,6 +16,8 @@ internal data class WaymarkedRoute(
     val points: List<TrailPoint>,
     val transport: Set<TrailTransport>,
     val hasGaps: Boolean,
+    val difficulty: TrailDifficulty?,
+    val surfaces: List<TrailSurfaceShare>,
 )
 
 /** A position in the provider's Web Mercator coordinates. */
@@ -51,6 +53,7 @@ internal class WaymarkedGeometry(
 ) {
     private val points = mutableListOf<TrailPoint>()
     private val transport = mutableSetOf<TrailTransport>()
+    private val terrain = TrailTerrain()
     private var hasGaps = false
     private var afterTransport = false
     private var inputCount = 0
@@ -61,7 +64,7 @@ internal class WaymarkedGeometry(
         // A climb missing for part of the trail would read as a smaller climb, so it is all or nothing.
         val complete = points.all { it.elevationMeters != null }
         val walk = if (complete) withoutElevationNoise(points) else points.map { it.copy(elevationMeters = null) }
-        return WaymarkedRoute(walk, transport, hasGaps)
+        return WaymarkedRoute(walk, transport, hasGaps, terrain.difficulty(), terrain.surfaces())
     }
 
     private fun append(
@@ -86,7 +89,8 @@ internal class WaymarkedGeometry(
     }
 
     private fun appendWay(way: JsonObject) {
-        val ride = way.getAsJsonObject("tags")?.let(::trailTransport)
+        val tags = way.getAsJsonObject("tags")
+        val ride = tags?.let(::trailTransport)
         if (ride != null) {
             transport += ride
             afterTransport = true
@@ -94,8 +98,10 @@ internal class WaymarkedGeometry(
         }
         val line = wayLine(way)
         val heights = elevations[way.trailText("id")]?.let { elevationsAlong(line, it) }
-        line.forEachIndexed { index, position ->
-            val point = TrailPoint(position.toGeoPoint(), heights?.get(index))
+        val walked = line.map(MercatorPoint::toGeoPoint)
+        terrain.add(tags, walked.zipWithNext(::haversineDistanceMeters).sum())
+        walked.forEachIndexed { index, position ->
+            val point = TrailPoint(position, heights?.get(index))
             if (index > 0) points += point else appendWayStart(point)
         }
         afterTransport = false

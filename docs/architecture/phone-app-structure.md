@@ -323,7 +323,7 @@ worked on:
   `CompanionWelcomeDialog` instead. `FilePickerSections`, `FilePickerComponents` and `FilePickerSupport` hold page parts that feature packages now
   import (`SectionCard`, `PageScrollbar`, the Send to watch sections); they should move next to the
   page that uses them, or to one shared components file.
-- `CompanionMapScreen` is being split into owners for offline maps, selection, discovery and the
+- `CompanionMapScreen` is being split into owners for offline maps, selection and the
   camera. The storage move (`PhoneMapStorageMoveState`), base map switching
   (`PhoneMapSourceSwitching`), the Maps panel actions, search actions and the theme and download
   dialogs have their own files. The screen still declares about 70 loose state slots and passes
@@ -374,7 +374,7 @@ worked on:
   reasons.
 - View models are moving to injected dependencies and a factory in batches. Done: `PhoneHikeViewModel`,
   `PhoneMapSearchViewModel`, `LocationWeatherViewModel`, `RouteLibraryViewModel` (reads the library
-  through `RouteLibrarySource`), `TrailDiscoveryViewModel`, `PhoneMapGpxViewModel`,
+  through `RouteLibrarySource`), `FindTrailsViewModel`, `PhoneMapGpxViewModel`,
   `PhoneMapPoiViewModel` (reads POI files through `PhoneMapPoiFiles`), `PhoneOfflineBundleViewModel`
   (steers downloads through `PhoneOfflineBundleDownloads`), `PhoneLibraryViewModel` (scans files through
   `PhoneLibraryItemSource`), `PhoneGpxOpenViewModel`, `PhoneWatchActivitySyncViewModel`,

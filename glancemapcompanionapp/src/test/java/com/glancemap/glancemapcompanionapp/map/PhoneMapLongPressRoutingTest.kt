@@ -69,11 +69,10 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun checkpointAndDiscoveryPickingPreventTripHitTesting() {
-        handlePhoneMapLongPress(point, actions().copy(checkpointPicking = { true }, discoveryPicking = { true }))
-        handlePhoneMapLongPress(point, actions().copy(discoveryPicking = { true }))
+    fun checkpointPickingPreventsTripHitTesting() {
+        handlePhoneMapLongPress(point, actions().copy(checkpointPicking = { true }))
 
-        assertEquals(listOf("checkpoint", "discovery"), events)
+        assertEquals(listOf("checkpoint"), events)
     }
 
     @Test
@@ -92,11 +91,11 @@ class PhoneMapLongPressRoutingTest {
     }
 
     @Test
-    fun tripSideEffectCanStartDiscoveryPickingBeforeTheHandledPressReturns() {
+    fun tripSideEffectCanStartCheckpointPickingBeforeTheHandledPressReturns() {
         var picking = false
         val actions =
             actions().copy(
-                discoveryPicking = { picking },
+                checkpointPicking = { picking },
                 tripTakesPress = {
                     events.add("trip")
                     picking = true
@@ -106,7 +105,7 @@ class PhoneMapLongPressRoutingTest {
 
         handlePhoneMapLongPress(point, actions)
 
-        assertEquals(listOf("trip", "discovery"), events)
+        assertEquals(listOf("trip", "checkpoint"), events)
     }
 
     @Test
@@ -121,7 +120,6 @@ class PhoneMapLongPressRoutingTest {
         PhoneMapLongPressActions(
             weatherSelection = { false },
             checkpointPicking = { false },
-            discoveryPicking = { false },
             tripTakesPress = {
                 events.add("trip-check")
                 false
@@ -129,7 +127,6 @@ class PhoneMapLongPressRoutingTest {
             routeAnalysisAvailable = { true },
             selectWeather = { events.add("weather") },
             selectCheckpointPoint = { events.add("checkpoint") },
-            selectDiscoveryPoint = { events.add("discovery") },
             analyzeRoute = { events.add("route") },
         )
 }

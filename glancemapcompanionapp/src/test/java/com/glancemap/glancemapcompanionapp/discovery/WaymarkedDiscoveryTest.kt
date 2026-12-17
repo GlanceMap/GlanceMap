@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.discovery
 
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.profile.TrailPoint
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
@@ -15,15 +14,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
-import java.io.IOException
 import java.net.SocketTimeoutException
 
 class WaymarkedDiscoveryTest {
-    @Test
-    fun newInstallDefaultsToWaymarkedWithoutStartingOverpass() {
-        assertEquals(setOf("WAYMARKED_TRAILS"), RouteSourceSettings().enabled.map { it.name }.toSet())
-    }
-
     @Test
     fun listingUsesMercatorBoundsAndRetainsRelationMetadataWithoutGeometry() {
         val query = TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586))
@@ -33,22 +26,24 @@ class WaymarkedDiscoveryTest {
         assertEquals(6144673.95, bounds[3], 2.0)
         assertEquals("100", url.queryParameter("limit"))
         val json = """{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck","group":"LOC"}]}"""
-        val trail = parseWaymarkedListing(json).single()
+        val trail = parseWaymarkedListing(json, "Unnamed").single()
         assertEquals("osm:2140140", trail.id)
-        assertEquals("2140140", trail.sources.single().providerTrailId)
+        assertEquals("2140140", trail.source.trailId)
         assertEquals("MVV Wanderweg Dreieck", trail.title)
         assertFalse(trail.canSave)
         assertEquals("/api/v1/details/relation/2140140", waymarkedDetailRequest("2140140").url.encodedPath)
-        assertTrue(parseWaymarkedListing("""{"results":[]}""").isEmpty())
-        assertTrue(runCatching { parseWaymarkedListing("{}") }.isFailure)
+        assertTrue(parseWaymarkedListing("""{"results":[]}""", "Unnamed").isEmpty())
+        assertTrue(runCatching { parseWaymarkedListing("{}", "Unnamed") }.isFailure)
     }
 
     @Test
     fun capturedMunichDetailProducesRealSaveableGeometry() {
         val json = javaClass.getResource("/discovery/waymarked-detail.json")!!.readText()
         val listing =
-            parseWaymarkedListing("""{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck"}]}""")
-                .single()
+            parseWaymarkedListing(
+                """{"results":[{"id":2140140,"type":"relation","name":"MVV Wanderweg Dreieck"}]}""",
+                "Unnamed",
+            ).single()
         val trail = parseWaymarkedDetail(json, listing)
         assertTrue(trail.canSave)
         assertTrue(trail.geometry.size > 100)
@@ -87,33 +82,6 @@ class WaymarkedDiscoveryTest {
     }
 
     @Test
-    fun sameOsmRelationMergesButDifferentIdsStaySeparate() {
-        val waymarked = parseWaymarkedListing("""{"results":[{"id":2140140,"type":"relation","name":"A"}]}""").single()
-        val direct =
-            waymarked.copy(
-                id = "direct",
-                sources = waymarked.sources.map { it.copy(provider = TrailProvider.OPEN_STREET_MAP) },
-            )
-        assertEquals(2, mergePublishedTrails(listOf(waymarked, direct)).single().sources.size)
-        val geometry = listOf(TrailPoint(GeoPoint(48.1, 11.5)), TrailPoint(GeoPoint(48.2, 11.6)))
-        val first = waymarked.copy(geometry = geometry, geometryComplete = true)
-        val another =
-            direct.copy(
-                id = "other",
-                sources = direct.sources.map { it.copy(providerTrailId = "2140141") },
-                geometry = geometry,
-                geometryComplete = true,
-            )
-        assertEquals(2, mergePublishedTrails(listOf(first, another)).size)
-        val geotrek =
-            waymarked.copy(
-                id = "geotrek:1",
-                sources = waymarked.sources.map { it.copy(provider = TrailProvider.GEOTREK) },
-            )
-        assertEquals(2, mergePublishedTrails(listOf(waymarked, geotrek)).size)
-    }
-
-    @Test
     fun boundsCrossingDateLineSplit() {
         assertEquals(2, waymarkedDiscoveryUrls(TrailDiscoveryQuery(GeoPoint(0.0, 179.99))).size)
     }
@@ -146,31 +114,15 @@ class WaymarkedDiscoveryTest {
                             .build()
                     }.build()
             try {
-                val provider = WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(client))
-                val failingDirect =
-                    object : PublishedTrailProvider {
-                        override val provider = TrailProvider.OPEN_STREET_MAP
-
-                        override suspend fun discover(
-                            query: TrailDiscoveryQuery,
-                        ): List<PublishedTrail> = throw IOException("fixture")
-                    }
-                val repository = TrailDiscoveryRepository(listOf(provider, failingDirect))
-                val reply =
-                    repository.discover(
-                        TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586)),
-                        setOf(TrailProvider.WAYMARKED_TRAILS, TrailProvider.OPEN_STREET_MAP),
-                    )
-                assertEquals(
-                    listOf(TrailSourceOutcome.SUCCESS, TrailSourceOutcome.FAILED),
-                    reply.statuses.map { it.outcome },
-                )
-                assertEquals(listOf("/api/v1/list/by_area"), paths)
-                val result = repository.detail(reply.trails.single())
-                assertTrue(result.canSave)
-                assertTrue(repository.detail(reply.trails.single()).canSave)
+                val repository = waymarkedRepository(client)
+                val found = repository.discover(TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586)))
+                assertEquals(listOf("/api/v1/list/by_area", "/api/v1/list/segments"), paths)
+                val listed = found.trails.single().trail
+                assertTrue(repository.detail(listed).canSave)
+                assertTrue(repository.detail(listed).canSave)
+                assertTrue(repository.summary(listed)!!.distanceMeters!! > 1000.0)
                 val detailPath = "/api/v1/details/relation/2140140"
-                assertEquals(listOf(detailPath, "$detailPath/way-elevation"), paths.drop(1))
+                assertEquals(listOf(detailPath, "$detailPath/way-elevation"), paths.drop(2))
             } finally {
                 client.dispatcher.executorService.shutdown()
                 client.connectionPool.evictAll()
@@ -198,28 +150,26 @@ class WaymarkedDiscoveryTest {
                                 .build()
                         }.build()
                 try {
-                    val provider = WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(client))
-                    val repo = TrailDiscoveryRepository(listOf(provider))
-                    val reply =
-                        repo.discover(
-                            TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586)),
-                            setOf(TrailProvider.WAYMARKED_TRAILS),
-                        )
-                    assertTrue(reply.trails.isEmpty())
-                    val expected = if (scenario == "empty") TrailSourceOutcome.SUCCESS else TrailSourceOutcome.FAILED
-                    assertEquals(expected, reply.statuses.single().outcome)
-                    if (scenario == "timeout") {
-                        assertEquals(TrailDiscoveryFailure.TIMED_OUT, reply.statuses.single().failure)
-                    }
-                    if (scenario == "http") {
-                        assertEquals(TrailDiscoveryFailure.SERVICE_UNAVAILABLE, reply.statuses.single().failure)
-                    }
+                    val result =
+                        runCatching {
+                            waymarkedRepository(client)
+                                .discover(TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586)))
+                        }
+                    assertEquals(scenario == "empty", result.getOrNull()?.trails?.isEmpty() == true)
+                    val failure = (result.exceptionOrNull() as? TrailDiscoveryException)?.failure
+                    if (scenario == "timeout") assertEquals(TrailDiscoveryFailure.TIMED_OUT, failure)
+                    if (scenario == "http") assertEquals(TrailDiscoveryFailure.SERVICE_UNAVAILABLE, failure)
                 } finally {
                     client.dispatcher.executorService.shutdown()
                     client.connectionPool.evictAll()
                 }
             }
         }
+
+    private fun waymarkedRepository(client: OkHttpClient): TrailDiscoveryRepository {
+        val provider = WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(client), "Unnamed")
+        return TrailDiscoveryRepository(provider)
+    }
 
     /** The same height for every way of a detail response. */
     private fun flatElevations(detail: String): String {

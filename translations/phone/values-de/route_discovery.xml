@@ -1,271 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="discovery_apply">Quellkonfiguration anwenden</string>
-
-
-
-    <string name="discovery_available_offline">Offline verfügbar</string>
-
-
-
-    <string name="discovery_back_results">Zurück zu den Ergebnissen</string>
-
-
-
-    <string name="discovery_choose_point">Auf der Karte wählen</string>
-
-
-
-    <string name="discovery_datatourisme_limit">DATAtourisme deckt Frankreich ab und erfordert einen konfigurierten API-Schlüssel. Die Ergebnisse enthalten derzeit nur Informationen.</string>
-
-
-
-    <string name="discovery_detail_failed">Die vollständige Routengeometrie konnte nicht geladen werden.</string>
-
-
-
-    <string name="discovery_detail_loading">Routengeometrie wird geladen…</string>
-
-
-
-    <string name="discovery_detail_retry">Wiederholen</string>
-
-
-
-    <string name="discovery_distance">%1$.1f km</string>
-
-
-
-    <string name="discovery_download">Für Offline-Nutzung herunterladen</string>
-
-
-
-    <string name="discovery_download_failed">Diese Route konnte nicht heruntergeladen werden. Versuche es erneut.</string>
-
-
-
-    <string name="discovery_download_info_scope">Lädt nur Details und Quellenangaben herunter. Es ist keine navigierbare Routengeometrie verfügbar.</string>
-
-
-
-    <string name="discovery_download_route_scope">Speichert die Geometrie in der Routenbibliothek; Details und Quellenangaben sind hier offline verfügbar.</string>
-
-
-
-    <string name="discovery_downloads">Heruntergeladen</string>
-
-
-
-    <string name="discovery_duration">Geschätzte Wanderzeit: %1$.1f h</string>
-
-
-
-    <string name="discovery_elevation">Aufstieg %1$.0f m · Abstieg %2$.0f m</string>
-
-
-
-    <string name="discovery_empty">Hier wurden keine veröffentlichten Routen gefunden. Versuche ein anderes Gebiet oder eine andere Quelle.</string>
-
-
-
-    <string name="discovery_geotrek_help">Geotrek hat regionale Kataloge. Füge bis zu 8 öffentliche Instanzen hinzu, eine pro Zeile: Name|HTTPS-Basis-URL|Lizenz|Quellenangabe|ID der Wanderaktivität. Prüfe zuerst den API-Zugang und die Inhaltslizenz jedes Betreibers.</string>
-
-
-
-    <string name="discovery_geotrek_registry">Geotrek-Instanzen</string>
-
-
-
-    <string name="discovery_intro">Entdecke veröffentlichte Wanderungen aus den von dir gewählten Quellen.</string>
-
-
-
-    <string name="discovery_invalid_settings">Prüfe die HTTPS-URL und das Format der Instanz. Alle fünf Felder sind erforderlich.</string>
-
-
-
-    <string name="discovery_library">Routenbibliothek</string>
-
-
-
-    <string name="discovery_loading">Veröffentlichte Routen werden gesucht…</string>
-
-
-
-    <string name="discovery_location_permission">Erlaube den Standortzugriff, um in deiner Nähe zu suchen, oder wähle einen Punkt auf der Karte.</string>
-
-
-
-    <string name="discovery_location_waiting">Warten auf den aktuellen Standort…</string>
-
-
-
-    <string name="discovery_map_failed">Diese Route konnte nicht auf der Karte angezeigt werden. Versuche es erneut.</string>
-
-
-
-    <string name="discovery_map_loading">Route für die Karte wird geladen…</string>
-
-
-
-    <string name="discovery_map_selection_hint">Ausgewählte Routen bleiben während dieser Sitzung auf der Karte. Lade sie für die Offline-Nutzung separat herunter.</string>
-
-
-
-    <string name="discovery_near_me">In meiner Nähe</string>
-
-
-
-    <string name="discovery_no_geometry">Die vollständige Routengeometrie ist nicht verfügbar. Du kannst nur die Informationen herunterladen.</string>
-
-
-
-    <string name="discovery_no_sources">Aktiviere eine Routenquelle, um Routen zu entdecken.</string>
-
-
-
-    <string name="discovery_offline_empty">Öffne eine Route und wähle „Für offline herunterladen“, um sie hier zu behalten.</string>
-
-
-
-    <string name="discovery_offline_failed">Die heruntergeladenen Routen konnten nicht gelesen werden. Deine gespeicherten Dateien wurden behalten.</string>
-
-
-
-    <string name="discovery_offline_geometry_missing">Das GPX in der Bibliothek fehlt oder ist nicht lesbar. Die heruntergeladenen Details sind noch verfügbar.</string>
-
-
-
-    <string name="discovery_offline_reading">Heruntergeladene Informationen werden gelesen</string>
-
-
-
-    <string name="discovery_offline_scope">Heruntergeladene Routengeometrie und Details sind ohne Verbindung verfügbar.</string>
-
-
-
-    <string name="discovery_original">Originalquelle anzeigen</string>
-
-
-
-    <string name="discovery_overpass_limit">Der öffentliche Overpass-Dienst hat nur begrenzte Kapazität. Für größere Einsätze ist ein vom Betreiber genehmigtes oder selbst gehostetes Backend erforderlich.</string>
-
-
-
-    <string name="discovery_overpass_url">HTTPS-Endpunkt von OSM Overpass</string>
-
-
-
-    <string name="discovery_partial">Einige Quellen sind nicht verfügbar. Die verfügbaren Ergebnisse werden unten angezeigt.</string>
-
-
-
-    <string name="discovery_partial_empty">Einige Quellen sind nicht verfügbar. In den Quellen, die geantwortet haben, wurden keine Routen gefunden.</string>
-
-
-
-    <string name="discovery_pick_hint">Tippe auf einen Punkt auf der Karte, um in der Nähe zu suchen, oder verwende die Kartenmitte.</string>
-
-
-
-    <string name="discovery_preview">Routenvorschau auf der Karte angezeigt.</string>
-
-
-
-    <string name="discovery_radius">Sucht im Umkreis von etwa 10 km um die Kartenmitte. Einige Quellen beziehen auch weiter entfernte Bereiche an den Ecken ein.</string>
-
-
-
-    <string name="discovery_save">In Bibliothek speichern</string>
-
-
-
-    <string name="discovery_saved">In der Bibliothek gespeichert</string>
-
-
-
-    <string name="discovery_search_area">Dieses Gebiet durchsuchen</string>
-
-
-
-    <string name="discovery_search_place">Ort suchen</string>
-
-
-
-    <string name="discovery_search_source">%1$s durchsuchen</string>
-
-
-
-    <string name="discovery_search_tab">Online suchen</string>
-
-
-
-    <string name="discovery_segments">Diese Route besteht aus getrennten Segmenten. Lücken bleiben in der Vorschau und im gespeicherten GPX erhalten.</string>
-
-
-
-    <string name="discovery_selected_for_map">Für die Karte ausgewählt</string>
-
-
-
-    <string name="discovery_show_on_map">Auf der Karte anzeigen</string>
-
-
-
-    <string name="discovery_show_route_on_map">%1$s auf der Karte anzeigen</string>
-
-
-
-    <string name="discovery_source_failed">Diese Quelle konnte nicht geladen werden. Suche erneut.</string>
-
-
-
-    <string name="discovery_source_rate_limited">Zu viele Anfragen. Warte, bevor du erneut suchst.</string>
-
-
-
-    <string name="discovery_source_settings">Routenquellen konfigurieren</string>
-
-
-
-    <string name="discovery_source_timeout">Diese Quelle hat zu lange nicht geantwortet. Versuche es später erneut.</string>
-
-
-
-    <string name="discovery_source_too_large">Dieses Gebiet hat zu viele Routendaten geliefert. Versuche einen anderen Suchpunkt oder eine andere Quelle.</string>
-
-
-
-    <string name="discovery_source_unavailable">Diese Quelle ist vorübergehend nicht verfügbar oder überlastet. Versuche es später erneut.</string>
-
-
-
-    <string name="discovery_sources">Routenquellen</string>
-
-
-
-    <string name="discovery_title">Routen entdecken</string>
-
-
-
-    <string name="discovery_unavailable">Keine aktivierte Routenquelle konnte durchsucht werden. Versuche es später erneut oder konfiguriere die Routenquellen.</string>
-
-
-
-    <string name="discovery_updated">Aktualisiert: %1$s</string>
-
-
-
+    <string name="trails_title">Wanderwege finden</string>
+    <string name="trails_unnamed">Weg ohne Namen</string>
+    <string name="trails_loading">Wanderwege werden gesucht…</string>
+    <string name="trails_list_heading">Wanderwege in diesem Gebiet</string>
+    <string name="trails_list_hint">Wird beim Verschieben der Karte aktualisiert</string>
+    <string name="trails_row_away">%1$s entfernt</string>
+    <string name="trails_row_long_distance">Fernwanderweg</string>
+    <string name="trails_row_cable_car">Mit Seilbahn</string>
+    <string name="trails_row_ferry">Mit Fähre</string>
+    <string name="trails_row_train">Mit Zugfahrt</string>
+    <string name="trails_credit">Wanderwege von Waymarked Trails, © OpenStreetMap-Mitwirkende</string>
+    <string name="trails_empty_title">Keine markierten Wanderwege hier</string>
+    <string name="trails_empty_text">Verschiebe die Karte oder suche einen anderen Ort.</string>
+    <string name="trails_zoom_title">Zoome hinein, um Wanderwege zu sehen</string>
+    <string name="trails_zoom_text">Dieses Gebiet ist zu groß, um seine Wanderwege anzuzeigen.</string>
+    <string name="trails_error_title">Wanderwege können nicht geladen werden</string>
+    <string name="trails_error_text">Waymarked Trails antwortet nicht. Deine Karte und gespeicherten Wege funktionieren weiterhin.</string>
+    <string name="trails_offline_title">Du bist offline</string>
+    <string name="trails_offline_text">Für die Suche brauchst du Internet. Gespeicherte Wege findest du in deiner Bibliothek.</string>
+    <string name="trails_action_search">Ort suchen</string>
+    <string name="trails_action_zoom">Hineinzoomen</string>
+    <string name="trails_action_library">Bibliothek öffnen</string>
+    <string name="trails_action_retry">Erneut versuchen</string>
+    <string name="trails_action_more">Mehr Infos</string>
+    <string name="trails_action_save">In Bibliothek speichern</string>
+    <string name="trails_action_show">In Bibliothek anzeigen</string>
+    <string name="trails_action_source">Quelle ansehen</string>
+    <string name="trails_detail_loading">Weg wird geladen…</string>
+    <string name="trails_detail_failed">Dieser Weg kann gerade nicht geladen werden.</string>
+    <string name="trails_detail_offline">Du bist offline. Verbinde dich mit dem Internet, um diesen Weg zu sehen.</string>
+    <string name="trails_detail_too_long">Dieser Weg ist zu lang, um ihn in der App zu öffnen. Du kannst ihn in der Quelle ansehen.</string>
+    <string name="trails_fact_length">Länge</string>
+    <string name="trails_fact_time">Zeit</string>
+    <string name="trails_fact_climb">Aufstieg</string>
+    <string name="trails_fact_descent">Abstieg</string>
+    <string name="trails_fact_type">Art</string>
+    <string name="trails_fact_highest">Höchster Punkt</string>
+    <string name="trails_fact_difficulty">Schwierigste Stelle</string>
+    <string name="trails_fact_surface">Untergrund</string>
+    <string name="trails_fact_marked">Markierung</string>
+    <string name="trails_fact_conditions">Verhältnisse</string>
+    <string name="trails_type_loop">Rundweg</string>
+    <string name="trails_type_one_way">Streckenweg</string>
+    <string name="trails_conditions_text">Nicht geprüft. Informiere dich vor dem Start über Schnee, Sperrungen und Wetter.</string>
+    <string name="trails_estimates">Zeit, Aufstieg und Abstieg sind Schätzungen.</string>
+    <string name="trails_gaps">Ein Teil dieses Wegs ist nicht kartiert. Die Länge ist unvollständig, Zeit und Aufstieg werden nicht angezeigt.</string>
+    <string name="trails_profile">Höhenprofil</string>
+    <string name="trails_profile_start">Start %1$s</string>
+    <string name="trails_profile_end">Ende %1$s</string>
+    <string name="trails_saved">In deiner Bibliothek gespeichert</string>
+    <string name="trails_saved_note">Funktioniert offline. Die heutige Aktivität bleibt unverändert.</string>
+    <string name="trails_save_failed">Dieser Weg konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="trails_difficulty_hiking">Wanderweg</string>
+    <string name="trails_difficulty_hiking_advice">Gut angelegter Weg, meist eben.</string>
+    <string name="trails_difficulty_mountain">Bergweg</string>
+    <string name="trails_difficulty_mountain_advice">Kann steil sein. Stellenweise ist Trittsicherheit nötig.</string>
+    <string name="trails_difficulty_demanding">Anspruchsvoller Bergweg</string>
+    <string name="trails_difficulty_demanding_advice">Ausgesetzte Stellen mit Absturzgefahr. Teils brauchst du die Hände.</string>
+    <string name="trails_difficulty_alpine">Alpine Route</string>
+    <string name="trails_difficulty_alpine_advice">Steiles, ausgesetztes Gelände. Nur für erfahrene Alpinwanderer.</string>
+    <string name="trails_surface_natural">Naturboden %1$d%%</string>
+    <string name="trails_surface_gravel">Schotter %1$d%%</string>
+    <string name="trails_surface_paved">Befestigt %1$d%%</string>
+    <string name="trails_surface_unknown">Nicht erfasst %1$d%%</string>
+    <string name="trails_includes_cable_car">Enthält eine Seilbahn. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
+    <string name="trails_includes_ferry">Enthält eine Fähre. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
+    <string name="trails_includes_train">Enthält eine Zugfahrt. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
     <string name="discovery_use_center">Kartenmitte verwenden</string>
-
-
-
-    <string name="discovery_wanderer_limit">Wanderer ist nicht verfügbar: Eine zugelassene Instanz und ihre Nutzungsbedingungen für Inhalte sind erforderlich. Die Föderation bietet keinen weltweiten Katalog.</string>
-
-
-
-    <string name="discovery_includes_cable_car">Enthält eine Seilbahn. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
-    <string name="discovery_includes_ferry">Enthält eine Fähre. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
-    <string name="discovery_includes_train">Enthält eine Zugfahrt. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
-    <string name="discovery_trail_too_long">Diese Route ist zu lang, um sie in der App zu öffnen. Du kannst sie in der Originalquelle ansehen.</string>
 </resources>

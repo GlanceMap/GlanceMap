@@ -7,10 +7,12 @@ import com.google.gson.JsonObject
 /** A ride that some published trails include. It is never part of the walking line, distance, climb or time. */
 internal enum class TrailTransport(
     @param:StringRes val messageResource: Int,
+    /** The same in a few words, for a list row. */
+    @param:StringRes val shortResource: Int,
 ) {
-    CABLE_CAR(R.string.discovery_includes_cable_car),
-    FERRY(R.string.discovery_includes_ferry),
-    TRAIN(R.string.discovery_includes_train),
+    CABLE_CAR(R.string.trails_includes_cable_car, R.string.trails_row_cable_car),
+    FERRY(R.string.trails_includes_ferry, R.string.trails_row_ferry),
+    TRAIN(R.string.trails_includes_train, R.string.trails_row_train),
 }
 
 private val TRAIN_RAILWAYS = setOf("rail", "narrow_gauge", "light_rail", "subway", "tram", "monorail")

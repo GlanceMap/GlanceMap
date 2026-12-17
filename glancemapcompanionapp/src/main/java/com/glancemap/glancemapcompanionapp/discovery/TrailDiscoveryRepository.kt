@@ -1,138 +1,102 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.coroutineContext
+import java.io.IOException
 
+/** Where published trails come from. Failures are [IOException]s without remote details. */
 internal interface PublishedTrailProvider {
-    val provider: TrailProvider
-    val instanceLabel: String
-        get() = provider.label
-    val unavailableReason: String?
-        get() = null
+    suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult
 
-    suspend fun discover(query: TrailDiscoveryQuery): List<PublishedTrail>
-
-    suspend fun detail(trail: PublishedTrail): PublishedTrail = trail
+    /** The whole trail; [heights] costs one more request. */
+    suspend fun detail(
+        trail: PublishedTrail,
+        heights: Boolean,
+    ): PublishedTrail
 }
 
-internal enum class TrailSourceOutcome { SUCCESS, UNAVAILABLE, FAILED }
-
-internal data class TrailSourceStatus(
-    val provider: TrailProvider,
-    val label: String,
-    val outcome: TrailSourceOutcome,
-    val reason: String? = null,
-    val failure: TrailDiscoveryFailure? = null,
+/** What a list row says about a trail once its details were read. */
+internal data class TrailSummary(
+    val distanceMeters: Double? = null,
+    val difficulty: TrailDifficulty? = null,
+    val transport: Set<TrailTransport> = emptySet(),
+    val tooLong: Boolean = false,
 )
 
-internal data class TrailDiscoveryReply(
-    val trails: List<PublishedTrail> = emptyList(),
-    val statuses: List<TrailSourceStatus> = emptyList(),
-)
-
+/** Keeps what was asked for recently, so going back, zooming or reopening a trail does not ask the provider again. */
 internal class TrailDiscoveryRepository(
-    private val providers: List<PublishedTrailProvider>,
+    private val provider: PublishedTrailProvider,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
     private val nowMillis: () -> Long = System::currentTimeMillis,
 ) {
-    private val cache = linkedMapOf<Pair<String, TrailDiscoveryQuery>, Pair<Long, List<PublishedTrail>>>()
-    private val detailCache = linkedMapOf<String, PublishedTrail>()
+    private val searches = RecentValues<TrailDiscoveryQuery, Pair<Long, TrailSearchResult>>(24)
+    private val details = RecentValues<String, PublishedTrail>(8)
+    private val summaries = RecentValues<String, TrailSummary>(400)
+
+    suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult =
+        withContext(io) {
+            searches[query]?.takeIf { (at, _) -> nowMillis() - at < SEARCH_LIFETIME_MILLIS }?.second
+                ?: withinDeadline { provider.discover(query) }.also { searches[query] = nowMillis() to it }
+        }
 
     suspend fun detail(trail: PublishedTrail): PublishedTrail =
-        withContext(Dispatchers.IO) {
-            if (trail.canSave) return@withContext trail
-            val source =
-                trail.sources.firstOrNull { it.provider == TrailProvider.WAYMARKED_TRAILS } ?: return@withContext trail
-            val adapter = providers.firstOrNull { it.provider == source.provider } ?: return@withContext trail
-            val cached = synchronized(detailCache) { detailCache[source.providerTrailId] }
-            val loaded =
-                cached ?: withTimeoutOrNull(25000) { adapter.detail(trail) }
-                    ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
-            coroutineContext.ensureActive()
-            // Heights can fail on their own, so a trail without them is asked for again next time.
-            if (loaded.canSave && loaded.hasElevation) {
-                synchronized(detailCache) {
-                    if (detailCache.size >= 8) detailCache.remove(detailCache.keys.first())
-                    detailCache[source.providerTrailId] = loaded
-                }
+        withContext(io) {
+            details[trail.id] ?: withinDeadline { provider.detail(trail, heights = true) }.also {
+                // Heights can fail on their own, so a trail without them is asked for again next time.
+                if (it.canSave && it.hasElevation) details[trail.id] = it
+                if (it.canSave) summaries[trail.id] = it.summary()
             }
-            loaded.copy(
-                sources =
-                    trail.sources.map { source ->
-                        loaded.sources.firstOrNull {
-                            it.provider == source.provider && it.providerTrailId == source.providerTrailId
-                        } ?: source
-                    },
-            )
         }
 
-    suspend fun discover(
-        query: TrailDiscoveryQuery,
-        enabled: Set<TrailProvider>,
-    ): TrailDiscoveryReply =
-        withContext(Dispatchers.IO) {
-            val results =
-                supervisorScope {
-                    providers
-                        .filter { it.provider in enabled }
-                        .map { source ->
-                            async { discoverSource(source, query) }
-                        }.awaitAll()
-                }
-            coroutineContext.ensureActive()
-            TrailDiscoveryReply(mergePublishedTrails(results.flatMap { it.first }), results.map { it.second })
+    /** Null when it cannot be read now; the row then simply says less. */
+    suspend fun summary(trail: PublishedTrail): TrailSummary? =
+        withContext(io) {
+            summaries[trail.id] ?: readSummary(trail)?.also { summaries[trail.id] = it }
         }
 
-    @Suppress("TooGenericExceptionCaught") // External adapters fail independently; cancellation always propagates.
-    private suspend fun discoverSource(
-        source: PublishedTrailProvider,
-        query: TrailDiscoveryQuery,
-    ): Pair<List<PublishedTrail>, TrailSourceStatus> {
-        val unavailable = source.unavailableReason
-        if (unavailable != null) {
-            return emptyList<PublishedTrail>() to
-                TrailSourceStatus(
-                    source.provider,
-                    source.instanceLabel,
-                    TrailSourceOutcome.UNAVAILABLE,
-                    unavailable,
-                )
-        }
-        return try {
-            val key = source.instanceLabel to query
-            val cached = synchronized(cache) { cache[key] }?.takeIf { nowMillis() - it.first < 300000L }
-            val trails =
-                cached?.second ?: withTimeoutOrNull(25000) { source.discover(query) }
-                    ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
-            coroutineContext.ensureActive()
-            synchronized(cache) {
-                if (cache.size >= 24) cache.remove(cache.keys.first())
-                cache[key] = nowMillis() to trails
-            }
-            trails to TrailSourceStatus(source.provider, source.instanceLabel, TrailSourceOutcome.SUCCESS)
+    @Suppress("SwallowedException") // A row without its length is not an error worth showing.
+    private suspend fun readSummary(trail: PublishedTrail): TrailSummary? =
+        try {
+            withinDeadline { provider.detail(trail, heights = false) }.summary()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (failure: Exception) {
-            emptyList<PublishedTrail>() to
-                TrailSourceStatus(
-                    source.provider,
-                    source.instanceLabel,
-                    TrailSourceOutcome.FAILED,
-                    failure = (failure as? TrailDiscoveryException)?.failure,
-                )
+        } catch (failure: TrailDiscoveryException) {
+            TrailSummary(tooLong = true).takeIf { failure.failure == TrailDiscoveryFailure.RESPONSE_TOO_LARGE }
+        } catch (_: IOException) {
+            null
         }
+
+    private suspend fun <T : Any> withinDeadline(request: suspend () -> T): T =
+        withTimeoutOrNull(REQUEST_DEADLINE_MILLIS) { request() }
+            ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
+
+    private fun PublishedTrail.summary() = TrailSummary(distanceMeters, difficulty, transport)
+
+    private companion object {
+        const val SEARCH_LIFETIME_MILLIS = 300_000L
+        const val REQUEST_DEADLINE_MILLIS = 25_000L
     }
 }
 
-internal class UnavailableTrailProvider(
-    override val provider: TrailProvider,
-    override val unavailableReason: String,
-) : PublishedTrailProvider {
-    override suspend fun discover(query: TrailDiscoveryQuery): List<PublishedTrail> = emptyList()
+/** A bounded map that drops its oldest entry; safe to use from several requests at once. */
+private class RecentValues<K : Any, V : Any>(
+    private val limit: Int,
+) {
+    private val values = linkedMapOf<K, V>()
+
+    @Synchronized
+    operator fun get(key: K): V? = values[key]
+
+    @Synchronized
+    operator fun set(
+        key: K,
+        value: V,
+    ) {
+        values.remove(key)
+        values[key] = value
+        if (values.size > limit) values.remove(values.keys.first())
+    }
 }

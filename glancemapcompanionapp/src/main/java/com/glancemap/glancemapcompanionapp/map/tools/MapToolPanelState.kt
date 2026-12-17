@@ -19,6 +19,7 @@ internal enum class MapTool {
     LAYER,
     LIBRARY,
     HIKE,
+    TRAILS,
     SETTINGS,
 }
 
@@ -189,6 +190,7 @@ internal data class MapToolPanelState(
             MapTool.LIBRARY,
             MapTool.REC,
             MapTool.GPX_TOOLS,
+            MapTool.TRAILS,
             -> false
             MapTool.SETTINGS -> section in generalFeatureSettingsSections
         }

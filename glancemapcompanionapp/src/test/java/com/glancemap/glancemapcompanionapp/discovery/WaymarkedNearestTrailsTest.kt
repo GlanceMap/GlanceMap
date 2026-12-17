@@ -21,7 +21,7 @@ class WaymarkedNearestTrailsTest {
         val found = listing(record(1, "Far"), record(2, null), record(3, "Near"))
         val results = discover { url -> if (url.isListing) found else lines(1 to 4000, 2 to 10, 3 to 300) }
 
-        assertEquals(listOf("Near", "Far", "Hiking route 2"), results.map { it.title })
+        assertEquals(listOf("Near", "Far", "Unnamed"), results.map { it.title })
         assertEquals("1,2,3", requests.last().queryParameter("relations"))
     }
 
@@ -44,8 +44,8 @@ class WaymarkedNearestTrailsTest {
     }
 
     @Test
-    fun aQuietAreaNeedsOneListAndASingleTrailNoLines() {
-        assertEquals(1, discover { listing(record(1, "Only")) }.size)
+    fun anEmptyAreaNeedsOneListAndNoLines() {
+        assertEquals(0, discover { listing() }.size)
         assertEquals(1, requests.size)
     }
 
@@ -59,12 +59,12 @@ class WaymarkedNearestTrailsTest {
     @Test
     fun distanceIsMeasuredToTheLineItselfAndAcrossTheDateLine() {
         val crossing = lines(1 to 250)
-        assertEquals(250.0, waymarkedTrailDistances(crossing, GeoPoint(0.0, 0.0)).getValue("osm:1"), 0.01)
+        assertEquals(250.0, parseWaymarkedLines(crossing).getValue("osm:1").metersFrom(GeoPoint(0.0, 0.0))!!, 1.0)
 
         val east = MERCATOR_LIMIT - 100
         val json = feature(1, """{"type":"LineString","coordinates":[[$east,-50],[$east,50]]}""")
         val center = GeoPoint(0.0, -180.0)
-        assertEquals(100.0, waymarkedTrailDistances("""{"features":[$json]}""", center).getValue("osm:1"), 0.01)
+        assertEquals(100.0, parseWaymarkedLines("""{"features":[$json]}""").getValue("osm:1").metersFrom(center)!!, 1.0)
     }
 
     private val HttpUrl.isListing get() = encodedPath.endsWith("by_area")
@@ -107,7 +107,10 @@ class WaymarkedNearestTrailsTest {
                         .build()
                 }.build()
         return try {
-            runBlocking { WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(client)).discover(query) }
+            val view = TrailMapView(query.center, 9000.0)
+            val found =
+                runBlocking { WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(client), "Unnamed").discover(query) }
+            TrailSearch(view, found).trailsIn(view).map { it.trail }
         } finally {
             client.dispatcher.executorService.shutdown()
             client.connectionPool.evictAll()

@@ -9,11 +9,9 @@ internal data class PhoneMapPoiTapActions(
     val guarded: () -> Boolean,
     val weatherSelection: () -> Boolean,
     val checkpointPicking: () -> Boolean,
-    val discoveryPicking: () -> Boolean,
     val poiCreation: () -> Boolean,
     val selectWeather: (PhoneMapCoordinate, String?) -> Unit,
     val selectCheckpoint: (GeoPoint, String, String) -> Unit,
-    val selectDiscovery: (PhoneMapCoordinate) -> Unit,
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
     val showPoi: (PhoneMapPoi) -> Unit,
 )
@@ -29,9 +27,6 @@ internal fun handlePhoneMapPoiTap(
         }
         actions.checkpointPicking() -> {
             actions.selectCheckpoint(poi.location, poi.label.orEmpty(), "poi/${poi.sourceId}/${poi.id}")
-        }
-        actions.discoveryPicking() -> {
-            actions.selectDiscovery(PhoneMapCoordinate(poi.location.latitude, poi.location.longitude))
         }
         actions.poiCreation() -> {
             actions.selectPoiPoint(PhoneMapCoordinate(poi.location.latitude, poi.location.longitude))
@@ -51,13 +46,13 @@ internal data class PhoneMapTapActions(
     val checkpointAt: (PhoneMapCoordinate) -> String?,
     val weatherSelection: () -> Boolean,
     val checkpointPicking: () -> Boolean,
-    val discoveryPicking: () -> Boolean,
     val measurementActive: () -> Boolean,
     val poiCreation: () -> Boolean,
     val routeToolsOpen: () -> Boolean,
+    /** Opens the trail under the tap while Find trails shows some; true when there was one. */
+    val openTrailAt: (PhoneMapCoordinate) -> Boolean,
     val selectWeather: (PhoneMapCoordinate) -> Unit,
     val selectCheckpointPoint: (PhoneMapCoordinate) -> Unit,
-    val selectDiscoveryPoint: (PhoneMapCoordinate) -> Unit,
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
     val selectRoutePoint: (PhoneMapCoordinate) -> Unit,
     val selectCheckpoint: (String) -> Unit,
@@ -86,10 +81,10 @@ internal fun handlePhoneMapTap(
     when {
         actions.weatherSelection() -> actions.selectWeather(point)
         actions.checkpointPicking() -> actions.selectCheckpointPoint(point)
-        actions.discoveryPicking() -> actions.selectDiscoveryPoint(point)
         actions.measurementActive() -> Unit
         actions.poiCreation() -> actions.selectPoiPoint(point)
         actions.routeToolsOpen() -> actions.selectRoutePoint(point)
+        actions.openTrailAt(point) -> Unit
         checkpoint != null -> actions.selectCheckpoint(checkpoint)
         else -> actions.idleTap(point)
     }
@@ -98,12 +93,10 @@ internal fun handlePhoneMapTap(
 internal data class PhoneMapLongPressActions(
     val weatherSelection: () -> Boolean,
     val checkpointPicking: () -> Boolean,
-    val discoveryPicking: () -> Boolean,
     val tripTakesPress: (PhoneMapCoordinate) -> Boolean,
     val routeAnalysisAvailable: () -> Boolean,
     val selectWeather: (PhoneMapCoordinate) -> Unit,
     val selectCheckpointPoint: (PhoneMapCoordinate) -> Unit,
-    val selectDiscoveryPoint: (PhoneMapCoordinate) -> Unit,
     val analyzeRoute: (PhoneMapCoordinate) -> Unit,
 )
 
@@ -129,12 +122,8 @@ internal fun handlePhoneMapLongPress(
         actions.selectWeather(point)
         return
     }
-    if (actions.checkpointPicking() || actions.discoveryPicking() || actions.tripTakesPress(point)) {
-        if (actions.checkpointPicking()) {
-            actions.selectCheckpointPoint(point)
-        } else if (actions.discoveryPicking()) {
-            actions.selectDiscoveryPoint(point)
-        }
+    if (actions.checkpointPicking() || actions.tripTakesPress(point)) {
+        if (actions.checkpointPicking()) actions.selectCheckpointPoint(point)
         return
     }
     if (actions.routeAnalysisAvailable()) actions.analyzeRoute(point)

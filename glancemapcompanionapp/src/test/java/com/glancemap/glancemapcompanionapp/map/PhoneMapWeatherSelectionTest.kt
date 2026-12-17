@@ -23,9 +23,6 @@ class PhoneMapWeatherSelectionTest {
                 toolbarHidden = mutableStateOf(true),
                 searchOpen = mutableStateOf(true),
                 fittedGpx = mutableStateOf(false),
-                discoveryPicking = mutableStateOf(true),
-                discoveryPending = mutableStateOf(true),
-                discoveryOpen = mutableStateOf(true),
                 poiActive = mutableStateOf(true),
                 poiPoint = mutableStateOf(point),
                 poiDialog = mutableStateOf(true),
@@ -45,14 +42,11 @@ class PhoneMapWeatherSelectionTest {
             cancelSearch = {
                 assertFalse(slots.toolbarHidden.value)
                 assertFalse(slots.searchOpen.value)
-                assertTrue(slots.discoveryPicking.value)
+                assertTrue(slots.poiActive.value)
                 events += "cancel"
             },
             bearing = {
                 assertTrue(slots.fittedGpx.value)
-                assertFalse(slots.discoveryPicking.value)
-                assertFalse(slots.discoveryPending.value)
-                assertFalse(slots.discoveryOpen.value)
                 assertFalse(slots.poiActive.value)
                 assertNull(slots.poiPoint.value)
                 assertFalse(slots.poiDialog.value)

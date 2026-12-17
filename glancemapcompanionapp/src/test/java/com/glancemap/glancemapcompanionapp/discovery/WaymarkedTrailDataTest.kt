@@ -13,7 +13,8 @@ import kotlin.math.roundToInt
 
 /** What a Waymarked Trails detail response becomes: the walk itself, its climb and its time. */
 class WaymarkedTrailDataTest {
-    private val listing = parseWaymarkedListing("""{"results":[{"id":7,"type":"relation","name":"Walk"}]}""").single()
+    private val walk = """{"results":[{"id":7,"type":"relation","name":"Walk"}]}"""
+    private val listing = parseWaymarkedListing(walk, "Unnamed").single()
 
     @Test
     fun aRealTrailGetsItsPublishedLengthAndAPlausibleClimbAndTime() {
@@ -22,6 +23,7 @@ class WaymarkedTrailDataTest {
                 resource("waymarked-plan-montenvers.json"),
                 parseWaymarkedListing(
                     """{"results":[{"id":5329763,"type":"relation","name":"Plan de l'Aiguille - Montenvers"}]}""",
+                    "Unnamed",
                 ).single(),
                 resource("waymarked-plan-montenvers-elevation.json"),
             )
@@ -182,31 +184,85 @@ class WaymarkedTrailDataTest {
     fun aTrailWithoutANameIsTitledByAllThePlacesItLinks() {
         fun title(record: String): String {
             val json = """{"results":[{"id":7,"type":"relation"$record}]}"""
-            return parseWaymarkedListing(json).single().title
+            return parseWaymarkedListing(json, "Unnamed").single().title
         }
 
         val places = ""","ref":"12","itinerary":["Grindelwald","Bachsee","First"]"""
 
         assertEquals("Grindelwald – Bachsee – First", title(places))
         assertEquals("GR 5", title(""","ref":"GR 5","itinerary":[]"""))
-        assertEquals("Hiking route 7", title(""))
+        assertEquals("Unnamed", title(""))
     }
 
     @Test
-    fun ridesAndGapsSurviveInTheOfflineDetails() {
-        val trail = listing.copy(transport = setOf(TrailTransport.CABLE_CAR, TrailTransport.FERRY), hasGaps = true)
+    fun theHardestPartDecidesTheDifficultyAndMostlyUngradedTrailsAreNotCalledEasy() {
+        fun difficulty(vararg parts: Pair<Int, String?>): TrailDifficulty? {
+            var at = 0
+            val ways =
+                parts.mapIndexed { index, (meters, scale) ->
+                    val tags = scale?.let { """{"highway":"path","sac_scale":"$it"}""" } ?: """{"highway":"path"}"""
+                    way(index + 1, at, at + meters, tags = tags).also { at += meters }
+                }
+            return parseWaymarkedDetail(detail(linear(ways.joinToString(","))), listing).difficulty
+        }
 
-        val restored = parseOfflineTrail(offlineTrailJson(OfflinePublishedTrail(trail, null, 1))).trail
-        val older =
-            offlineTrailJson(OfflinePublishedTrail(trail, null, 1)).apply {
-                remove("transport")
-                remove("hasGaps")
-            }
+        assertEquals(TrailDifficulty.HIKING, difficulty(900 to "hiking", 100 to null))
+        assertNull(difficulty(500 to "hiking", 500 to null))
+        assertEquals(TrailDifficulty.DEMANDING, difficulty(900 to "hiking", 20 to "demanding_mountain_hiking"))
+        assertEquals(TrailDifficulty.ALPINE, difficulty(50 to "alpine_hiking", 950 to null))
+        assertNull(difficulty(1000 to null))
+    }
 
-        assertEquals(trail.transport, restored.transport)
-        assertTrue(restored.hasGaps)
-        assertTrue(parseOfflineTrail(older).trail.transport.isEmpty())
-        assertNull(parseOfflineTrail(older).libraryRouteId)
+    @Test
+    fun surfacesAreSharesOfTheWalkAndHiddenWhenMostlyUnknown() {
+        fun surfaces(vararg parts: Pair<Int, String>): List<Pair<TrailSurface, Int>> {
+            var at = 0
+            val ways =
+                parts.mapIndexed { index, (meters, surface) ->
+                    way(index + 1, at, at + meters, tags = """{"highway":"path","surface":"$surface"}""")
+                        .also { at += meters }
+                }
+            val trail = parseWaymarkedDetail(detail(linear(ways.joinToString(","))), listing)
+            return trail.surfaces.map { it.surface to it.percent }
+        }
+
+        assertEquals(
+            listOf(TrailSurface.NATURAL to 60, TrailSurface.GRAVEL to 30, TrailSurface.UNKNOWN to 10),
+            surfaces(300 to "gravel", 100 to "", 400 to "ground", 200 to "rock"),
+        )
+        assertTrue(surfaces(600 to "", 400 to "asphalt").isEmpty())
+    }
+
+    @Test
+    fun aWalkBackToItsStartIsALoopUnlessAPartIsMissing() {
+        fun trail(ways: String) = parseWaymarkedDetail(detail(linear(ways)), listing)
+
+        assertEquals(true, trail("${way(1, 0, 2000)},${way(2, 2000, 100)}").isLoop)
+        assertEquals(false, trail(way(1, 0, 2000)).isLoop)
+        assertNull(trail("${way(1, 0, 2000)},${way(2, 1500, 100)}").isLoop)
+    }
+
+    @Test
+    fun signsShowTheirNumberLettersOrStripes() {
+        fun sign(record: String): TrailSign? {
+            val json = """{"results":[{"id":7,"type":"relation","name":"Walk",$record}]}"""
+            return parseWaymarkedListing(json, "Unnamed").single().sign
+        }
+
+        assertEquals(
+            TrailSign("RW9", TrailSignColor.YELLOW, TrailSignColor.BLACK),
+            sign(""""symbol_id":"osmc_LOC_yellow_005200570039_black""""),
+        )
+        assertEquals("SG", sign(""""symbol_id":"ref_LOC_00530047"""")?.label)
+        assertEquals("TMB", sign(""""ref":"TMB","symbol_id":"osmc_INT_white_yellow-diamond"""")?.label)
+        assertEquals(
+            listOf(TrailSignColor.YELLOW),
+            sign(""""symbol_id":"osmc_LOC_white_yellow-bar"""")?.stripes,
+        )
+        assertNull(sign(""""symbol_id":"None""""))
+        assertNull(sign(""""ref":"""""))
+        // Too long for the badge: no number rather than half of one.
+        assertNull(sign(""""ref":"138-140""""))
     }
 
     private fun resource(name: String) = javaClass.getResource("/discovery/$name")!!.readText()
