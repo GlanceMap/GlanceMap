@@ -108,9 +108,13 @@ divider, so it can be used like any other GPX.
 
 A route's ⋯ menu (`LibraryGpxOverflowMenu`) goes from use to removal, in groups split by thin dividers:
 Open in activity screen and Send to watch; Rename, GPX appearance and GPX tools; Move to folder and Select;
-Share and Export GPX; then Delete alone at the bottom in the error colour. A row that does not apply is
-left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
+Share, Open in another app and Export GPX; then Delete alone at the bottom in the error colour. A row that does not
+apply is left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
+
+Open in another app (`PhoneLibraryRouteSharing.kt`) sends `ACTION_VIEW`, while Share sends `ACTION_SEND`: an app
+of another watch brand can import a GPX through "Open with" (COROS documents it) without accepting a shared file. It
+hands over a cached copy named after the route and leaves GlanceMap out of the app list.
 
 The other Library ⋯ menus follow the same groups with the same dividers, ending with Delete in the error colour
 (`LibraryMenuDeleteItem`): an offline map has Details and Download data, then Rename, then Delete

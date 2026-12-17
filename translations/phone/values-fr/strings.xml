@@ -523,6 +523,7 @@ Pourquoi cela serait utile :
     <string name="library_estimated_time">"Durée estimée"</string>
     <string name="library_share_route">"Partager"</string>
     <string name="library_export_route">"Exporter le GPX"</string>
+    <string name="library_open_in_other_app">Ouvrir dans une autre application</string>
     <string name="library_route_exported">"GPX exporté"</string>
     <string name="library_map_details">"Détails de la carte"</string>
     <string name="library_online_maps">"Cartes en ligne"</string>

@@ -589,6 +589,7 @@
     <string name="library_estimated_time">Tiempo estimado</string>
 
     <string name="library_export_route">Exportar GPX</string>
+    <string name="library_open_in_other_app">Abrir en otra aplicación</string>
 
     <string name="library_filter_all">"Todos"</string>
 

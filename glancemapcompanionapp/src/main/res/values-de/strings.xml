@@ -299,6 +299,7 @@
     <string name="library_estimated_time">"Geschätzte Zeit"</string>
     <string name="library_share_route">"Teilen"</string>
     <string name="library_export_route">"GPX exportieren"</string>
+    <string name="library_open_in_other_app">In einer anderen App öffnen</string>
     <string name="library_route_exported">"GPX exportiert"</string>
     <string name="library_map_details">"Kartendetails"</string>
     <string name="library_online_maps">"Online-Karten"</string>

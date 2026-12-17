@@ -54,6 +54,7 @@ class PhoneLibraryGpxActionsUiTest {
         composeRule.onNodeWithTag("library-gpx-overflow-${item.key}").performClick()
         composeRule.onNodeWithTag("library-gpx-details").assertDoesNotExist()
         composeRule.onNodeWithTag("library-gpx-share").assertIsDisplayed()
+        composeRule.onNodeWithTag("library-gpx-open-other-app").assertIsDisplayed()
         Espresso.pressBack()
 
         composeRule.onNodeWithTag("library-gpx-overflow-${item.key}").performClick()
