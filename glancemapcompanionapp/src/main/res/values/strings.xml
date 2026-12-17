@@ -56,7 +56,6 @@
     <string name="library_offline_import_error">Some files could not be imported. Existing offline data is still available.</string>
     <string name="library_add_gpx">Add GPX</string>
     <string name="library_import_map">Import map</string>
-    <string name="library_vector_glyph_ranges">Labels need the ZIP’s fonts for their languages.</string>
     <string name="library_on_map_count">On map %1$d/%2$d</string>
     <string name="library_list_options">List options</string>
     <string name="library_hide_all_from_map">Hide all from map</string>
@@ -799,9 +798,10 @@
     <string name="map_source_no_offline_maps">No local offline maps are available.</string>
     <string name="map_offline_map_missing">The selected offline map is no longer available.</string>
     <string name="map_offline_preferred_map_missing">Your preferred offline map is no longer available. Showing the online map instead. Import the map again or choose another map.</string>
-    <string name="map_offline_map_invalid">This map is invalid or unsupported. Vector ZIPs need one .mbtiles, style.json and local fonts and sprites.</string>
+    <string name="map_offline_map_invalid">This file is not a map GlanceMap can open. It opens Mapsforge .map files and .mbtiles files with PNG, JPEG or WebP images.</string>
+    <string name="map_offline_map_vector_mbtiles">This is a vector MBTiles map, which isn’t supported yet. Choose an .mbtiles file with PNG, JPEG or WebP images.</string>
     <string name="map_offline_map_file_not_readable">The selected map could not be opened.</string>
-    <string name="map_offline_map_file_not_map">Choose a .map, raster .mbtiles, or styled vector ZIP file.</string>
+    <string name="map_offline_map_file_not_map">Choose a .map or .mbtiles file.</string>
     <string name="map_offline_map_folder_permission_lost">Map folder access is no longer available. Choose it again.</string>
     <string name="map_offline_map_folder_scan_failed">The map folder could not be scanned.</string>
     <string name="map_offline_map_copy_failed">The local map could not be added.</string>

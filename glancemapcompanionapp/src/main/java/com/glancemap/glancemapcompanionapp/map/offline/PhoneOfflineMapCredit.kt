@@ -15,6 +15,7 @@ private const val OPEN_ANDRO_MAPS_ATTRIBUTION = "<a href=\"https://www.openandro
 private const val FREIZEITKARTE_ATTRIBUTION =
     "<a href=\"https://www.freizeitkarte-osm.de\">© Freizeitkarte (CC BY 3.0)</a>"
 
+/** Credits of the open MBTiles maps, already cleaned by [mbtilesCredit]. */
 internal object MbtilesCredits {
     val values = MutableStateFlow<Map<String, String>>(emptyMap())
 

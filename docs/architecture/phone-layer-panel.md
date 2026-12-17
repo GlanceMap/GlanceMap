@@ -60,11 +60,10 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 
 ## Map picker
 
-Raster MBTiles and styled vector bundles appear under Offline. Their own styles are fixed,
-so their rows do not show the Mapsforge theme button or offer "same map, different theme";
-comparison starts with another available map instead. The Mapsforge slope and WorldWind 3D
-controls do not apply to an MBTiles base. Map attribution still follows the visible base and
-comparison maps.
+Raster MBTiles appear under Offline. They are images with a fixed look, so their rows do not
+show the Mapsforge theme button or offer "same map, different theme"; comparison starts with
+another available map instead. The Mapsforge slope and WorldWind 3D controls do not apply to
+an MBTiles base. Map attribution still follows the visible base and comparison maps.
 
 Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
 **Offline n** and **Online n**, so offline and online maps never share a list. The search hint

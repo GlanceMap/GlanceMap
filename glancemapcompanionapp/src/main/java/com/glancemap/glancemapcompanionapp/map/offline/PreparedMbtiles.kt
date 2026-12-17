@@ -6,58 +6,28 @@ import java.nio.file.Files
 
 internal class PreparedMbtiles(
     val style: File,
+    /** The file's own credit, safe to show as HTML. */
     val attribution: String?,
+    val minCameraZoom: Double,
     private val directory: File,
 ) : Closeable {
     override fun close() = MbtilesTemporaryDirectories.release(directory)
 }
 
-/** Prepare only local files for MapLibre. A successful result owns its temporary directory. */
+/** Writes the style MapLibre needs to show [source]; the map itself is read in place, never copied. */
 internal fun prepareMbtiles(
     source: File,
     cache: File,
-    inspect: (File) -> MbtilesMetadata? = ::readMbtilesMetadata,
+    read: (File) -> MbtilesContent = ::readMbtiles,
 ): PreparedMbtiles? {
-    val directory =
-        if (source.isFile && source.canRead()) {
-            runCatching { MbtilesTemporaryDirectories.create(cache) }.getOrNull()
-        } else {
-            null
-        }
-    return directory?.let { prepareMbtilesInDirectory(source, it, inspect) }
-}
-
-private fun prepareMbtilesInDirectory(
-    source: File,
-    directory: File,
-    inspect: (File) -> MbtilesMetadata?,
-): PreparedMbtiles? {
+    val metadata = (read(source) as? MbtilesContent.Raster)?.metadata
+    val directory = metadata?.let { runCatching { MbtilesTemporaryDirectories.create(cache) }.getOrNull() }
+    if (metadata == null || directory == null) return null
     val prepared =
         runCatching {
-            val mapAndStyle =
-                when {
-                    source.name.endsWith(".mbtiles", true) -> {
-                        val metadata = requireNotNull(inspect(source))
-                        require(metadata.format == MbtilesFormat.RASTER)
-                        metadata to mbtilesRasterStyle(source, metadata.attribution, metadata.tileSize)
-                    }
-                    source.name.endsWith(".zip", true) -> {
-                        val bundle =
-                            source.inputStream().use { extractMbtilesBundle(it, File(directory, "bundle"), inspect) }
-                        val extracted = requireNotNull(bundle)
-                        extracted.metadata to extracted.styleJson
-                    }
-                    else -> error("Unsupported MBTiles package")
-                }
             val style = File(directory, "style.json")
-            style.writeText(mapAndStyle.second)
-            val attribution =
-                listOfNotNull(mapAndStyle.first.attribution, mbtilesStyleAttribution(mapAndStyle.second))
-                    .filter(String::isNotBlank)
-                    .distinct()
-                    .joinToString(" | ")
-                    .takeIf(String::isNotBlank)
-            PreparedMbtiles(style, attribution, directory)
+            style.writeText(mbtilesRasterStyle(source, metadata.tileSize))
+            PreparedMbtiles(style, mbtilesCredit(metadata.attribution), metadata.minCameraZoom, directory)
         }.getOrNull()
     if (prepared == null) MbtilesTemporaryDirectories.release(directory)
     return prepared

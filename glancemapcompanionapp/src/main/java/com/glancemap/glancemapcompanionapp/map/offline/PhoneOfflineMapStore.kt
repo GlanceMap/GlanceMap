@@ -29,7 +29,7 @@ internal data class PhoneOfflineMap(
     val contentRevision: String = phoneOfflineMapContentRevision(file),
 ) {
     val isMbtiles: Boolean
-        get() = file.name.endsWith(".mbtiles", true) || file.name.endsWith(".zip", true)
+        get() = isMbtilesFileName(file.name)
 
     val displayName: String
         get() = file.name
@@ -92,6 +92,7 @@ internal data class PhoneMapCameraSnapshot(
 internal enum class PhoneOfflineMapError {
     MISSING,
     INVALID,
+    VECTOR_MBTILES,
     FILE_NOT_READABLE,
     FILE_NOT_MAP,
     FOLDER_PERMISSION_LOST,
@@ -145,16 +146,12 @@ internal data class PhoneOfflineMapFolderSyncResult(
 internal class PhoneOfflineMapStore(
     private val directoryProvider: () -> File,
     private val mapInspector: (File) -> PhoneOfflineMapValidation = ::inspectMapsforgeMapFile,
-    private val cacheProvider: () -> File = { File(System.getProperty("java.io.tmpdir") ?: "/tmp") },
-    private val mbtilesValidator: (File, File) -> Boolean = ::validateMbtiles,
+    private val mbtilesInspector: (File) -> PhoneOfflineMapError? = ::mbtilesError,
 ) {
     constructor(directory: File, mapInspector: (File) -> PhoneOfflineMapValidation = ::inspectMapsforgeMapFile) :
         this({ directory }, mapInspector)
 
-    constructor(context: Context) : this(
-        { PhoneOfflineStorage(context).mapsDirectory() },
-        cacheProvider = { context.cacheDir },
-    )
+    constructor(context: Context) : this({ PhoneOfflineStorage(context).mapsDirectory() })
 
     private val directory: File
         get() = directoryProvider()
@@ -169,10 +166,20 @@ internal class PhoneOfflineMapStore(
             ?.toList()
             .orEmpty()
 
-    /** Validates the map and its local style assets away from the Compose UI thread. */
+    private fun inspectMap(
+        file: File,
+        sourceName: String,
+    ): PhoneOfflineMapValidation =
+        if (mapExtension(sourceName) == MBTILES_EXTENSION) {
+            PhoneOfflineMapValidation(error = mbtilesInspector(file))
+        } else {
+            mapInspector(file)
+        }
+
+    /** Validates the map away from the Compose UI thread. */
     fun validate(map: PhoneOfflineMap): PhoneOfflineMapError? {
         if (!isPhoneOfflineMapCandidate(map.file)) return PhoneOfflineMapError.MISSING
-        return inspectPhoneOfflineMap(map.file, map.file.name, mapInspector, cacheProvider, mbtilesValidator).error
+        return inspectMap(map.file, map.file.name).error
     }
 
     @Suppress("ReturnCount", "TooGenericExceptionCaught") // Content providers may throw framework-specific exceptions.
@@ -315,7 +322,7 @@ internal class PhoneOfflineMapStore(
             }
 
             trace.stage = PhoneOfflineMapImportStage.MAPFILE_OPEN
-            val validation = inspectPhoneOfflineMap(candidate, fileName, mapInspector, cacheProvider, mbtilesValidator)
+            val validation = inspectMap(candidate, fileName)
             trace.mapFileOpened = validation.mapFileOpened
             trace.metadata = validation.metadata
             trace.exception = validation.exception
@@ -629,7 +636,8 @@ private class PhoneOfflineMapImportTrace(
 }
 
 private const val PHONE_MAP_IMPORT_PREFIX = ".phone-map-import-"
-private val mapExtensions = listOf(".map", ".mbtiles", ".zip")
+private const val MBTILES_EXTENSION = ".mbtiles"
+private val mapExtensions = listOf(".map", MBTILES_EXTENSION)
 
 internal fun isPhoneOfflineMapCandidate(file: File): Boolean = file.isReadableMapFile() && !file.isImportTemporary()
 
@@ -649,6 +657,8 @@ internal fun isPhoneOfflineMapDocumentCandidate(
     isFile: Boolean,
 ): Boolean = isFile && name.isMapFileName()
 
+internal fun isMbtilesFileName(name: String): Boolean = name.endsWith(MBTILES_EXTENSION, ignoreCase = true)
+
 private fun isPhoneOfflineMapFileName(fileName: String?): Boolean = fileName.isMapFileName()
 
 private fun File.isReadableMapFile(): Boolean = isNonEmptyFile() && name.isMapFileName()
@@ -658,30 +668,6 @@ private fun File.isNonEmptyFile(): Boolean = isFile && canRead() && length() > 0
 private fun String?.isMapFileName(): Boolean = this != null && mapExtensions.any { endsWith(it, ignoreCase = true) }
 
 private fun mapExtension(name: String): String = mapExtensions.firstOrNull { name.endsWith(it, true) } ?: ".map"
-
-private fun validateMbtiles(
-    file: File,
-    cache: File,
-): Boolean {
-    val prepared = prepareMbtiles(file, cache) ?: return false
-    prepared.close()
-    return true
-}
-
-private fun inspectPhoneOfflineMap(
-    file: File,
-    sourceName: String,
-    mapInspector: (File) -> PhoneOfflineMapValidation,
-    cacheProvider: () -> File,
-    mbtilesValidator: (File, File) -> Boolean,
-): PhoneOfflineMapValidation =
-    if (sourceName.endsWith(".map", ignoreCase = true)) {
-        mapInspector(file)
-    } else if (mbtilesValidator(file, cacheProvider())) {
-        PhoneOfflineMapValidation()
-    } else {
-        PhoneOfflineMapValidation(error = PhoneOfflineMapError.INVALID)
-    }
 
 @Suppress("ReturnCount", "TooGenericExceptionCaught") // MapFile distinguishes open from metadata failures.
 private fun inspectMapsforgeMapFile(file: File): PhoneOfflineMapValidation {

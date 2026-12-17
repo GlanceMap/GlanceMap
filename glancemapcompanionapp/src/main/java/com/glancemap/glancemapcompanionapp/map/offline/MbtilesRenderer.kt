@@ -119,13 +119,14 @@ private fun MbtilesMapContent(
                 onUserRotation = callbacks.onUserRotation,
             ),
     )
-    MbtilesMapSurface(presentation, provider, runtimeSlot)
+    MbtilesMapSurface(presentation, provider, prepared.minCameraZoom, runtimeSlot)
 }
 
 @Composable
 private fun MbtilesMapSurface(
     presentation: PhoneMapOfflineRendererPresentation,
     provider: OnlineMapProvider,
+    minCameraZoom: Double,
     runtimeSlot: MutableState<MapRuntime>,
 ) {
     val state = presentation.state
@@ -133,7 +134,13 @@ private fun MbtilesMapSurface(
     var runtime by runtimeSlot
     mapSurface(
         mapMode = state.gestureMapMode,
-        initialCamera = state.initialCamera,
+        initialCamera =
+            if (state.transparentBackground) {
+                state.initialCamera
+            } else {
+                // Below its lowest level the file has nothing to show and the map would open empty.
+                state.initialCamera.copy(zoom = state.initialCamera.zoom.coerceAtLeast(minCameraZoom))
+            },
         onlineSource = PhoneOnlineMapSource.OPEN_TOPO,
         onlineProvider = provider,
         surfaceMode =

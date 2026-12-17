@@ -1,36 +1,51 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MbtilesMetadataTest {
     @Test
-    fun recognizesSupportedTileFormats() {
-        assertEquals(MbtilesFormat.RASTER, mbtilesFormat("PNG"))
-        assertEquals(MbtilesFormat.RASTER, mbtilesFormat("jpg"))
-        assertEquals(MbtilesFormat.RASTER, mbtilesFormat("webp"))
-        assertEquals(MbtilesFormat.VECTOR, mbtilesFormat("pbf"))
-        assertNull(mbtilesFormat("terrain-rgb"))
-        assertNull(mbtilesFormat(null))
+    fun acceptsImageFormatsOnly() {
+        listOf("PNG", "jpg", "jpeg", "webp").forEach { assertNotNull(it, metadata("format" to it)) }
+        listOf("pbf", "terrain-rgb").forEach { assertNull(it, metadata("format" to it)) }
+        assertNull(metadata())
+    }
+
+    @Test
+    fun recognizesVectorFiles() {
+        assertTrue(isVectorMbtiles(mapOf("format" to "pbf")))
+        assertTrue(isVectorMbtiles(mapOf("format" to " MVT ")))
+        assertTrue(isVectorMbtiles(mapOf("json" to """{"vector_layers":[]}""")))
+        assertFalse(isVectorMbtiles(mapOf("format" to "png", "json" to "{}")))
     }
 
     @Test
     fun rejectsInvalidNativeSourceMetadata() {
-        assertNull(mbtilesMetadata(mapOf("format" to "png", "minzoom" to "NaN")))
-        assertNull(mbtilesMetadata(mapOf("format" to "pbf", "minzoom" to "10", "maxzoom" to "4")))
-        assertNull(mbtilesMetadata(mapOf("format" to "png", "bounds" to "0,0,Infinity,20")))
-        assertNull(mbtilesMetadata(mapOf("format" to "png", "scale" to "0")))
+        assertNull(metadata("format" to "png", "minzoom" to "NaN"))
+        assertNull(metadata("format" to "png", "minzoom" to "10", "maxzoom" to "4"))
+        assertNull(metadata("format" to "png", "bounds" to "0,0,Infinity,20"))
+        assertNull(metadata("format" to "png", "scale" to "0"))
+    }
+
+    @Test
+    fun boundsAreOptional() {
+        assertEquals(MbtilesMetadata("© Map maker"), metadata("format" to "png", "attribution" to "© Map maker"))
         assertEquals(
-            MbtilesMetadata(MbtilesFormat.VECTOR, "© Map maker", bounds = MbtilesBounds(-5.0, -10.0, 5.0, 10.0)),
-            mbtilesMetadata(mapOf("format" to "pbf", "bounds" to "-5,-10,5,10", "attribution" to "© Map maker")),
+            MbtilesBounds(-5.0, -10.0, 5.0, 10.0),
+            metadata("format" to "png", "bounds" to "-5,-10,5,10")?.bounds,
         )
     }
 
     @Test
-    fun vectorStyleCenterMustBeAValidCoordinate() {
-        assertEquals(MbtilesBounds(7.0, 46.0, 7.0, 46.0), mbtilesStyleCenter("""{"center":[7,46]}"""))
-        assertNull(mbtilesStyleCenter("""{"center":[181,46]}"""))
-        assertNull(mbtilesStyleCenter("{}"))
+    fun smallTilesShowOneMapZoomEarlier() {
+        assertEquals(9.0, MbtilesMetadata(null, tileSize = 256, minZoom = 10).minCameraZoom, 0.0)
+        assertEquals(10.0, MbtilesMetadata(null, tileSize = 512, minZoom = 10).minCameraZoom, 0.0)
+        assertEquals(0.0, MbtilesMetadata(null, tileSize = 256, minZoom = 0).minCameraZoom, 0.0)
     }
+
+    private fun metadata(vararg values: Pair<String, String>): MbtilesMetadata? = rasterMbtilesMetadata(mapOf(*values))
 }

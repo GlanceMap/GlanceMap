@@ -139,7 +139,6 @@ class PhoneLayerPreferencesTest {
         assertEquals("Bosnia-Herzegovina", phoneOfflineMapFriendlyName("Bosnia-Herzegovina_oam.osm.map"))
         assertEquals("my alps 2024", phoneOfflineMapFriendlyName("my_alps_2024.MAP"))
         assertEquals("my alps", phoneOfflineMapFriendlyName("my_alps.mbtiles"))
-        assertEquals("my alps", phoneOfflineMapFriendlyName("my_alps.zip"))
         assertEquals("alps", phoneOfflineMapFriendlyName("alps"))
         assertEquals(".map", phoneOfflineMapFriendlyName(".map"))
     }

@@ -23,46 +23,40 @@ class PhoneOfflineMapStoreTest {
             val store =
                 PhoneOfflineMapStore(
                     directoryProvider = { directory },
-                    cacheProvider = { directory },
-                    mbtilesValidator = { file, _ ->
+                    mbtilesInspector = { file ->
                         inspected.add(file.name)
-                        true
+                        null
                     },
                 )
             val first =
                 store.import("Alps.mbtiles", "raster one".byteInputStream()) as PhoneOfflineMapImportResult.Success
             val second =
                 store.import("Alps.mbtiles", "raster two".byteInputStream()) as PhoneOfflineMapImportResult.Success
-            val bundle =
-                store.import("Vector.zip", "vector bundle".byteInputStream()) as PhoneOfflineMapImportResult.Success
             val sync = store.synchronizeFolderMap("Alps.mbtiles") { "raster one".byteInputStream() }
 
             assertEquals("Alps.mbtiles", first.map.displayName)
             assertEquals("Alps (1).mbtiles", second.map.displayName)
-            assertEquals("Vector.zip", bundle.map.displayName)
             assertTrue(first.map.isMbtiles)
             assertEquals(1, sync.skippedCount)
-            assertEquals("Renamed.zip", store.rename(bundle.map, "Renamed").displayName)
+            assertEquals("Renamed.mbtiles", store.rename(second.map, "Renamed").displayName)
             assertTrue(inspected.any { it.endsWith(".part.mbtiles") })
-            assertTrue(inspected.any { it.endsWith(".part.zip") })
-            assertEquals(3, store.discover().size)
+            assertEquals(2, store.discover().size)
         } finally {
             directory.deleteRecursively()
         }
     }
 
     @Test
-    fun invalidMbtilesDoesNotReplaceOrLeaveManagedFiles() {
+    fun refusedMbtilesKeepTheirReasonAndLeaveNoFiles() {
         val directory = Files.createTempDirectory("glancemap-mbtiles-invalid").toFile()
         try {
-            val store =
-                PhoneOfflineMapStore(
-                    directoryProvider = { directory },
-                    mbtilesValidator = { _, _ -> false },
-                )
-            val result = store.import("bad.zip", "invalid".byteInputStream())
-            assertEquals(PhoneOfflineMapError.INVALID, (result as PhoneOfflineMapImportResult.Failure).error)
-            assertTrue(directory.listFiles().orEmpty().isEmpty())
+            listOf(PhoneOfflineMapError.INVALID, PhoneOfflineMapError.VECTOR_MBTILES).forEach { error ->
+                val store = PhoneOfflineMapStore({ directory }, mbtilesInspector = { error })
+                val result = store.import("bad.mbtiles", "refused".byteInputStream())
+                assertEquals(error, (result as PhoneOfflineMapImportResult.Failure).error)
+                assertEquals(error, store.synchronizeFolderMap("bad.mbtiles") { "refused".byteInputStream() }.error)
+                assertTrue(directory.listFiles().orEmpty().isEmpty())
+            }
         } finally {
             directory.deleteRecursively()
         }
@@ -486,7 +480,7 @@ class PhoneOfflineMapStoreTest {
         assertTrue(isPhoneOfflineMapDocumentCandidate("alps.map", isFile = true))
         assertTrue(isPhoneOfflineMapDocumentCandidate("alps.MAP", isFile = true))
         assertFalse(isPhoneOfflineMapDocumentCandidate("alps.map.part", isFile = true))
-        assertTrue(isPhoneOfflineMapDocumentCandidate("alps.zip", isFile = true))
+        assertFalse(isPhoneOfflineMapDocumentCandidate("alps.zip", isFile = true))
         assertTrue(isPhoneOfflineMapDocumentCandidate("alps.mbtiles", isFile = true))
         assertFalse(isPhoneOfflineMapDocumentCandidate("alps.map", isFile = false))
         assertFalse(isPhoneOfflineMapDocumentCandidate(null, isFile = true))

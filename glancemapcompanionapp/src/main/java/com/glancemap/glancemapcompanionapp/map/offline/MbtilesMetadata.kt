@@ -1,29 +1,29 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import com.google.gson.JsonParser
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
-import java.util.zip.ZipFile
 
-internal enum class MbtilesFormat {
-    RASTER,
-    VECTOR,
+/** What an `.mbtiles` file holds, as far as the app can show it. */
+internal sealed interface MbtilesContent {
+    data class Raster(
+        val metadata: MbtilesMetadata,
+    ) : MbtilesContent
+
+    /** Vector tiles need a style, fonts and symbols that the file does not carry. */
+    data object Vector : MbtilesContent
+
+    data object Invalid : MbtilesContent
 }
 
-internal fun mbtilesFormat(value: String?): MbtilesFormat? =
-    when (value?.lowercase()) {
-        "png", "jpg", "jpeg", "webp" -> MbtilesFormat.RASTER
-        "pbf" -> MbtilesFormat.VECTOR
-        else -> null
-    }
-
 internal data class MbtilesMetadata(
-    val format: MbtilesFormat,
     val attribution: String?,
     val tileSize: Int = 256,
     val bounds: MbtilesBounds? = null,
-)
+    val minZoom: Int = 0,
+) {
+    /** The map zoom from which MapLibre, which counts in 512-pixel tiles, shows this file. */
+    val minCameraZoom: Double
+        get() = (minZoom - if (tileSize == 256) 1.0 else 0.0).coerceAtLeast(0.0)
+}
 
 internal data class MbtilesBounds(
     val west: Double,
@@ -32,15 +32,28 @@ internal data class MbtilesBounds(
     val north: Double,
 )
 
-internal fun mbtilesMetadata(values: Map<String, String>): MbtilesMetadata? {
-    val format = mbtilesFormat(values["format"]) ?: return null
+/** Why the map cannot be used, or null when it can. */
+internal fun mbtilesError(file: File): PhoneOfflineMapError? =
+    when (readMbtiles(file)) {
+        is MbtilesContent.Raster -> null
+        MbtilesContent.Vector -> PhoneOfflineMapError.VECTOR_MBTILES
+        MbtilesContent.Invalid -> PhoneOfflineMapError.INVALID
+    }
+
+internal fun isVectorMbtiles(values: Map<String, String>): Boolean =
+    values["format"]?.trim()?.lowercase() in setOf("pbf", "mvt") ||
+        values["json"]?.contains("\"vector_layers\"") == true
+
+/** The raster metadata, or null when MapLibre could not use it. `bounds` is optional. */
+internal fun rasterMbtilesMetadata(values: Map<String, String>): MbtilesMetadata? {
     val bounds = values["bounds"]?.split(',')?.map { it.toDoubleOrNull() }
+    val formatValid = values["format"]?.trim()?.lowercase() in RASTER_FORMATS
     val zoomAndScaleValid = validMbtilesZoomRange(values["minzoom"], values["maxzoom"]) && validScale(values["scale"])
     val boundsValid = bounds == null || validMbtilesBounds(bounds)
-    return if (zoomAndScaleValid && boundsValid) {
+    return if (formatValid && zoomAndScaleValid && boundsValid) {
         val coordinates = bounds?.map { requireNotNull(it) }
         val mapBounds = coordinates?.let { MbtilesBounds(it[0], it[1], it[2], it[3]) }
-        MbtilesMetadata(format, values["attribution"], bounds = mapBounds)
+        MbtilesMetadata(values["attribution"], bounds = mapBounds)
     } else {
         null
     }
@@ -68,45 +81,4 @@ private fun validMbtilesBounds(bounds: List<Double?>): Boolean {
     return longitudeValid && latitudeValid
 }
 
-internal fun mbtilesStyleCenter(styleJson: String): MbtilesBounds? =
-    runCatching {
-        val center = JsonParser.parseString(styleJson).asJsonObject.getAsJsonArray("center")
-        require(center.size() >= 2)
-        val longitude = center[0].asDouble
-        val latitude = center[1].asDouble
-        require(longitude in -180.0..180.0 && latitude in -90.0..90.0)
-        MbtilesBounds(longitude, latitude, longitude, latitude)
-    }.getOrNull()
-
-internal fun readMbtilesStartBounds(file: File): MbtilesBounds? =
-    if (file.name.endsWith(".zip", true)) {
-        runCatching {
-            ZipFile(file).use { zip ->
-                val entry = requireNotNull(zip.getEntry("style.json"))
-                require(entry.size in 1..MAX_STYLE_CENTER_BYTES)
-                zip.getInputStream(entry).use { input ->
-                    val content = readLimitedMbtilesBytes(input, MAX_STYLE_CENTER_BYTES.toInt())
-                    mbtilesStyleCenter(content.toString(Charsets.UTF_8))
-                }
-            }
-        }.getOrNull()
-    } else {
-        readMbtilesMetadata(file)?.bounds
-    }
-
-internal fun readLimitedMbtilesBytes(
-    input: InputStream,
-    limit: Int,
-): ByteArray {
-    val output = ByteArrayOutputStream()
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    while (true) {
-        val count = input.read(buffer)
-        if (count < 0) break
-        require(output.size() + count <= limit)
-        output.write(buffer, 0, count)
-    }
-    return output.toByteArray()
-}
-
-private const val MAX_STYLE_CENTER_BYTES = 1_048_576L
+private val RASTER_FORMATS = setOf("png", "jpg", "jpeg", "webp")

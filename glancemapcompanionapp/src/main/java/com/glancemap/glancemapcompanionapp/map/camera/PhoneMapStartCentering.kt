@@ -38,7 +38,7 @@ internal fun phoneMapGpxStartCenter(
     mapBounds: PhoneMapRouteBounds? = null,
 ): PhoneMapCoordinate? {
     val relevant =
-        if (mapBounds == null || (mapBounds.west == mapBounds.east && mapBounds.south == mapBounds.north)) {
+        if (mapBounds == null) {
             overlays
         } else {
             overlays.filter { overlay ->

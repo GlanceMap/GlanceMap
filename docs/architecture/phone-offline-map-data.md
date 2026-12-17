@@ -2,37 +2,41 @@
 
 ## MBTiles on the phone
 
-The phone Library imports raster `.mbtiles` as well as Mapsforge `.map` files. Raster
-databases must declare PNG, JPEG or WebP format and contain a readable 256- or 512-pixel
-sample tile. Vector PBF MBTiles need a ZIP: put exactly one `.mbtiles` file and `style.json`
-at the ZIP root, with the style's fonts and sprites at the relative paths named by the style.
-The style must have one vector source; the app replaces that source's URL with the local
-database. Text layers need fixed `text-font` stacks and local glyphs using `{fontstack}` and
-`{range}`. Each stack needs a nonempty `0-255.pbf`; other language ranges must be supplied
-for labels using those characters. A sprite needs its `.json`, `.png`, `@2x.json` and `@2x.png`
-files. External style imports, remote
-assets, extra sources and paths outside the bundle are rejected. A vector database without
-its style bundle is rejected rather than shown without its intended styling.
+The phone Library imports raster `.mbtiles` files as well as Mapsforge `.map` files. They are
+phone only: no screen sends one to the watch, which reads Mapsforge maps.
 
-The original database or vector ZIP is one managed map file, so rename, deletion, folder
-sync and storage moves keep its data together. On selection, a vector ZIP is extracted to
-private cache for MapLibre to read; the cache needs enough free space for the unpacked
-database and assets. Temporary files are cleaned after use and stale sessions on a later
-preparation. Extraction rejects traversal and duplicate paths, limits entry count and style
-size, and stops before exhausting the cache volume. The selected map is validated before
-promotion. Unsupported or corrupt files report the existing map import error.
-Folder sync skips invalid ZIPs because a selected folder may also contain unrelated
-archives; selecting the same ZIP directly reports the error.
-During a storage move, a ZIP conflict is preserved like any other archive: the extension
-alone does not prove that the existing target is a replaceable map bundle.
+**What is accepted.** The file must declare PNG, JPEG or WebP in `format` and hold a readable
+256- or 512-pixel tile. `readMbtiles` checks the metadata and the first tile, not the whole
+file. Vector files (`format` `pbf` or `mvt`) are refused with their own message, because the
+file does not carry the style, fonts and symbols they need. A `.zip` is never a map: import,
+folder sync, discovery and storage moves ignore it. A damaged file is refused and left in
+place; Android's default handler would delete it.
 
-Raster MBTiles and bundled vector maps use MapLibre offline in either map slot. They use
-the existing camera, GPX, POI, location, comparison and attribution surfaces, while
-Mapsforge-specific themes, slope rendering, WorldWind 3D and map-data downloads remain
-available for Mapsforge maps only. The MBTiles renderer does not request online hillshade.
-Attribution comes from the database and vector style. Initial centering uses MBTiles bounds
-or the vector style's `center`, when present; otherwise the current camera is retained.
-MapLibre's local source and font/sprite rendering still require real-device validation.
+**Where it opens.** `bounds` is optional. Without it, `mbtilesTileBounds` takes the area of the
+tiles at the highest zoom, since many files add a coarse world map at low zooms. It uses
+sorted one-row lookups, which SQLite answers from the tile index, in at most 16 columns. A
+file over 64 MB without an index opens at its first tile instead, because each lookup would
+read it whole. If no area can be found, the camera stays where it was. A base map also opens
+no further out than its lowest level, where it would be empty. Beyond its highest level,
+MapLibre enlarges that level's tiles.
+
+**Large files.** The file is stored once and MapLibre reads it in place; selecting it writes
+only a small style file to the cache. Linked-folder sync remembers each `.mbtiles` by address,
+size and modification time (`MbtilesFolderMemory`), so an unchanged one is neither read nor
+copied again at every start, whether it was stored or refused. Providers that report no size
+or date are checked each time. `.map` files keep their check by content. A version that
+accepts more kinds of MBTiles must use another preferences file there, or files refused
+before would stay refused.
+
+**On the map.** MapLibre shows these maps offline in either map slot, with the usual camera,
+GPX, POIs, location and comparison. Themes, slope, 3D and elevation or routing downloads stay
+for Mapsforge maps only, and no online hillshade is requested. The file's `attribution` is
+shown as text and http(s) links: `mbtilesCredit` drops all other markup.
+
+`MbtilesMetadataTest` and `MbtilesMapLibreRenderingTest` check real files and rendering on an
+emulator or device, with files the tests write themselves.
+
+## Elevation and routing for Mapsforge maps
 
 The phone library shows small elevation and BRouter status badges on each installed
 Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,

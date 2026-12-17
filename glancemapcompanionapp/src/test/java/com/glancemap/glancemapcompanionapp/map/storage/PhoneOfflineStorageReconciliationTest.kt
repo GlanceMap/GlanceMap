@@ -9,7 +9,7 @@ import kotlin.io.path.createTempDirectory
 
 class PhoneOfflineStorageReconciliationTest {
     @Test
-    fun vectorArchivesPreserveUnknownZipConflicts() {
+    fun mbtilesAreMapsAndZipsAreNot() {
         assertEquals(PhoneOfflineStorageAssetKind.MAP, phoneOfflineStorageAssetKind("maps/area.mbtiles"))
         assertEquals(PhoneOfflineStorageAssetKind.OTHER, phoneOfflineStorageAssetKind("maps/area.ZIP"))
         assertEquals(PhoneOfflineStorageAssetKind.OTHER, phoneOfflineStorageAssetKind("other/area.zip"))

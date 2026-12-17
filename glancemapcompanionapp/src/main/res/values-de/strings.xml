@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="library_vector_glyph_ranges">Beschriftungen benötigen die Schriften ihrer Sprachen im ZIP.</string>
     <string name="app_name">GlanceMap</string>
 
 
@@ -2639,7 +2638,7 @@
 
 
 
-    <string name="map_offline_map_file_not_map">Wähle eine .map-Datei, eine Raster-.mbtiles-Datei oder ein Vektor-ZIP mit Stil.</string>
+    <string name="map_offline_map_file_not_map">Wähle eine .map- oder .mbtiles-Datei.</string>
 
 
 
@@ -2655,7 +2654,9 @@
 
 
 
-    <string name="map_offline_map_invalid">Diese Karte ist ungültig oder wird nicht unterstützt. Vektor-ZIPs benötigen eine .mbtiles-Datei, style.json und lokale Schriften und Sprites.</string>
+    <string name="map_offline_map_invalid">GlanceMap kann diese Karte nicht öffnen. Unterstützt werden Mapsforge-Dateien (.map) und .mbtiles-Dateien mit PNG-, JPEG- oder WebP-Bildern.</string>
+
+    <string name="map_offline_map_vector_mbtiles">Dies ist eine MBTiles-Vektorkarte, die noch nicht unterstützt wird. Wähle eine .mbtiles-Datei mit PNG-, JPEG- oder WebP-Bildern.</string>
 
 
 

@@ -132,7 +132,7 @@ private fun String.removeSuffix(
     ignoreCase: Boolean,
 ): String = if (endsWith(suffix, ignoreCase)) dropLast(suffix.length) else this
 
-private val OFFLINE_MAP_NAME_SUFFIXES = listOf(".map", ".mbtiles", ".zip", ".osm", "_oam", "-oam", ".oam")
+private val OFFLINE_MAP_NAME_SUFFIXES = listOf(".map", ".mbtiles", ".osm", "_oam", "-oam", ".oam")
 private val CAMEL_CASE_BOUNDARY = Regex("([a-z])([A-Z])")
 private val REPEATED_SPACES = Regex("\\s+")
 

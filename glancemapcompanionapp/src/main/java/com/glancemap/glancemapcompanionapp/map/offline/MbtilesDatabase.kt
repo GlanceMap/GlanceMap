@@ -1,23 +1,55 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
-import android.database.Cursor
+import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.BitmapFactory
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
-/** Read the required MBTiles tables without changing the imported database. */
-internal fun readMbtilesMetadata(file: File): MbtilesMetadata? =
-    runCatching {
-        SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            val values = db.mbtilesValues()
-            val metadata = mbtilesMetadata(values) ?: return@use null
-            if (!db.mbtilesZoomsValid(values)) return@use null
-            val query = "SELECT zoom_level, tile_column, tile_row, length(tile_data) FROM tiles LIMIT 1"
-            db.rawQuery(query, null).use { cursor -> cursor.mbtilesSample(metadata, db) }
+/** Checks an MBTiles file from its metadata and one tile, without reading the rest or changing it. */
+internal fun readMbtiles(file: File): MbtilesContent =
+    readMbtilesDatabase(file) { db ->
+        val values = db.mbtilesValues()
+        if (isVectorMbtiles(values)) {
+            MbtilesContent.Vector
+        } else {
+            val metadata = rasterMbtilesMetadata(values)
+            val zooms = metadata?.let { db.mbtilesZooms(values) }
+            val tileSize = zooms?.let { db.mbtilesSample() }
+            if (zooms == null || tileSize == null) {
+                null
+            } else {
+                MbtilesContent.Raster(metadata.copy(tileSize = tileSize, minZoom = zooms.first))
+            }
         }
+    } ?: MbtilesContent.Invalid
+
+/** Where the map opens: its declared bounds, else the area its tiles cover. */
+internal fun readMbtilesStartBounds(file: File): MbtilesBounds? =
+    readMbtilesDatabase(file) { db ->
+        val index = MbtilesDatabaseIndex(db)
+        rasterMbtilesMetadata(db.mbtilesValues())?.bounds
+            ?: if (file.length() <= MAX_UNINDEXED_BYTES || index.isIndexed()) {
+                mbtilesTileBounds(index)
+            } else {
+                db.firstMbtilesTile()?.let { mbtilesBounds(it.zoom.toInt(), it.x..it.x, it.y..it.y) }
+            }
+    }
+
+private fun <T> readMbtilesDatabase(
+    file: File,
+    read: (SQLiteDatabase) -> T?,
+): T? =
+    runCatching {
+        val flags = SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
+        SQLiteDatabase.openDatabase(file.absolutePath, null, flags, KEEP_DAMAGED_FILE).use(read)
     }.getOrNull()
+
+/** Android's default handler deletes a damaged database, which here is the user's map. */
+private val KEEP_DAMAGED_FILE = DatabaseErrorHandler { }
 
 private fun SQLiteDatabase.mbtilesValues(): Map<String, String> {
     val values = mutableMapOf<String, String>()
@@ -29,55 +61,56 @@ private fun SQLiteDatabase.mbtilesValues(): Map<String, String> {
     return values
 }
 
-private fun SQLiteDatabase.mbtilesZoomsValid(values: Map<String, String>): Boolean {
-    if (values["minzoom"] != null && values["maxzoom"] != null) return true
-    return rawQuery("SELECT MIN(zoom_level), MAX(zoom_level) FROM tiles", null).use { cursor ->
-        if (!cursor.moveToFirst() || cursor.isNull(0) || cursor.isNull(1)) {
-            false
-        } else {
-            validMbtilesZoomRange(cursor.getString(0), cursor.getString(1))
-        }
-    }
-}
-
-private fun Cursor.mbtilesSample(
-    metadata: MbtilesMetadata,
-    database: SQLiteDatabase,
-): MbtilesMetadata? {
-    if (!moveToFirst() || (0..3).any(::isNull)) return null
-    val zoom = getLong(0)
-    val positionValid =
-        zoom in 0..30 &&
-            getLong(1) in 0 until (1L shl zoom.toInt()) &&
-            getLong(2) in 0 until (1L shl zoom.toInt())
-    val length = getLong(3)
-    return if (positionValid && length > 0 && length <= MAX_SAMPLE_BYTES) {
-        val bytes = database.mbtilesTileBytes(zoom, getLong(1), getLong(2), length.toInt())
-        if (metadata.format == MbtilesFormat.VECTOR) {
-            metadata.takeIf { validMbtilesVectorTile(bytes) }
-        } else {
-            rasterTileSize(bytes)?.let { metadata.copy(tileSize = it) }
-        }
-    } else {
+/** The declared zooms; files that leave one out are asked for the zooms of their tiles. */
+private fun SQLiteDatabase.mbtilesZooms(values: Map<String, String>): IntRange? {
+    val index = MbtilesDatabaseIndex(this)
+    val lowest = values["minzoom"]?.toIntOrNull() ?: index.lowestZoom()
+    val highest = values["maxzoom"]?.toIntOrNull() ?: index.highestZoom()
+    return if (lowest == null || highest == null) {
         null
+    } else {
+        (lowest..highest).takeIf { validMbtilesZoomRange("$lowest", "$highest") }
     }
 }
 
-private fun SQLiteDatabase.mbtilesTileBytes(
-    zoom: Long,
-    x: Long,
-    y: Long,
-    size: Int,
-): ByteArray {
+private class MbtilesTile(
+    val zoom: Long,
+    val x: Long,
+    val y: Long,
+    val bytes: Long,
+)
+
+private fun SQLiteDatabase.firstMbtilesTile(): MbtilesTile? {
+    val query = "SELECT zoom_level, tile_column, tile_row, length(tile_data) FROM tiles LIMIT 1"
+    return rawQuery(query, null).use { cursor ->
+        if (!cursor.moveToFirst() || (0..3).any(cursor::isNull)) {
+            null
+        } else {
+            MbtilesTile(cursor.getLong(0), cursor.getLong(1), cursor.getLong(2), cursor.getLong(3))
+                .takeIf { it.zoom in 0..30 && it.x in 0 until (1L shl it.zoom.toInt()) }
+                ?.takeIf { it.y in 0 until (1L shl it.zoom.toInt()) }
+        }
+    }
+}
+
+/** The tile size, from the first tile; null when that is not an image the map can show. */
+private fun SQLiteDatabase.mbtilesSample(): Int? =
+    firstMbtilesTile()
+        ?.takeIf { it.bytes in 1..MAX_SAMPLE_BYTES }
+        ?.let { rasterTileSize(mbtilesTileBytes(it)) }
+
+private fun SQLiteDatabase.mbtilesTileBytes(tile: MbtilesTile): ByteArray {
+    val size = tile.bytes.toInt()
     val bytes = ByteArray(size)
     val query =
         "SELECT substr(tile_data, ?, ?) FROM tiles " +
             "WHERE zoom_level = CAST(? AS INTEGER) AND tile_column = CAST(? AS INTEGER) " +
             "AND tile_row = CAST(? AS INTEGER) LIMIT 1"
+    val position = arrayOf(tile.zoom.toString(), tile.x.toString(), tile.y.toString())
     var offset = 0
     while (offset < size) {
         val count = minOf(SAMPLE_CHUNK_BYTES, size - offset)
-        val parameters = arrayOf((offset + 1).toString(), count.toString(), zoom.toString(), x.toString(), y.toString())
+        val parameters = arrayOf((offset + 1).toString(), count.toString()) + position
         val chunk =
             requireNotNull(
                 rawQuery(query, parameters).use { cursor ->
@@ -94,15 +127,87 @@ private fun SQLiteDatabase.mbtilesTileBytes(
 private fun rasterTileSize(bytes: ByteArray): Int? {
     val decoded =
         if (bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { readLimitedMbtilesBytes(it, MAX_SAMPLE_BYTES) }
+            GZIPInputStream(ByteArrayInputStream(bytes)).use { readLimitedBytes(it, MAX_SAMPLE_BYTES) }
         } else {
             bytes
         }
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(decoded, 0, decoded.size, options)
-    return options.outWidth.takeIf { it == options.outHeight && it in SUPPORTED_TILE_SIZES }
+    return options.outWidth.takeIf {
+        options.outMimeType in SUPPORTED_IMAGE_TYPES && it == options.outHeight && it in SUPPORTED_TILE_SIZES
+    }
+}
+
+private fun readLimitedBytes(
+    input: InputStream,
+    limit: Int,
+): ByteArray {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        require(output.size() + count <= limit)
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray()
+}
+
+/** Sorted one-row lookups: SQLite answers them from the index, also when `tiles` is a view. */
+private class MbtilesDatabaseIndex(
+    private val database: SQLiteDatabase,
+) : MbtilesTileIndex {
+    /** Without an index every lookup reads and sorts the whole file. */
+    fun isIndexed(): Boolean =
+        database.rawQuery("EXPLAIN QUERY PLAN $HIGHEST_ZOOM", null).use { plan ->
+            val detail = plan.getColumnIndex("detail")
+            generateSequence { if (plan.moveToNext()) plan.getString(detail) else null }.none { "TEMP B-TREE" in it }
+        }
+
+    fun lowestZoom(): Int? = number("SELECT zoom_level FROM tiles ORDER BY zoom_level LIMIT 1")?.toInt()
+
+    override fun highestZoom(): Int? = number(HIGHEST_ZOOM)?.toInt()
+
+    override fun columns(zoom: Int): LongRange? = range("tile_column", "zoom_level = $zoom")
+
+    override fun columnFrom(
+        zoom: Int,
+        column: Long,
+    ): Long? = number(first("tile_column", "zoom_level = $zoom AND tile_column >= $column"))
+
+    override fun rows(
+        zoom: Int,
+        column: Long,
+    ): LongRange? = range("tile_row", "zoom_level = $zoom AND tile_column = $column")
+
+    private fun range(
+        name: String,
+        filter: String,
+    ): LongRange? {
+        val lowest = number(first(name, filter))
+        val highest = number("SELECT $name FROM tiles WHERE $filter ORDER BY $name DESC LIMIT 1")
+        return if (lowest == null || highest == null) null else lowest..highest
+    }
+
+    private fun first(
+        name: String,
+        filter: String,
+    ): String = "SELECT $name FROM tiles WHERE $filter ORDER BY $name LIMIT 1"
+
+    private fun number(query: String): Long? =
+        database.rawQuery(query, null).use { cursor ->
+            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+        }
+
+    private companion object {
+        const val HIGHEST_ZOOM = "SELECT zoom_level FROM tiles ORDER BY zoom_level DESC LIMIT 1"
+    }
 }
 
 private const val MAX_SAMPLE_BYTES = 16 * 1024 * 1024
 private const val SAMPLE_CHUNK_BYTES = 512 * 1024
+
+/** Small enough to look through without an index. */
+private const val MAX_UNINDEXED_BYTES = 64L * 1024 * 1024
 private val SUPPORTED_TILE_SIZES = setOf(256, 512)
+private val SUPPORTED_IMAGE_TYPES = setOf("image/png", "image/jpeg", "image/webp")

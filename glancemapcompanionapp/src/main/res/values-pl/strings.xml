@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="library_vector_glyph_ranges">Etykiety wymagają czcionek dla ich języków w pliku ZIP.</string>
     <string name="app_name">GlanceMap</string>
 
     <string name="briefing_choose_a_gpx_route_to_prepare_a">Wybierz trasę GPX, aby przygotować odprawę przed wyjściem.</string>
@@ -1557,7 +1556,7 @@
 
     <string name="map_offline_map_copy_failed">Nie udało się dodać lokalnej mapy.</string>
 
-    <string name="map_offline_map_file_not_map">Wybierz plik .map, rastrowy .mbtiles lub wektorowy ZIP ze stylem.</string>
+    <string name="map_offline_map_file_not_map">Wybierz plik .map lub .mbtiles.</string>
 
     <string name="map_offline_map_file_not_readable">Nie udało się otworzyć wybranej mapy.</string>
 
@@ -1565,7 +1564,9 @@
 
     <string name="map_offline_map_folder_scan_failed">Nie udało się przeskanować folderu map.</string>
 
-    <string name="map_offline_map_invalid">Ta mapa jest nieprawidłowa lub nieobsługiwana. Wektorowy ZIP wymaga pliku .mbtiles, style.json oraz lokalnych czcionek i sprite’ów.</string>
+    <string name="map_offline_map_invalid">GlanceMap nie może otworzyć tej mapy. Obsługuje pliki Mapsforge .map oraz pliki .mbtiles z obrazami PNG, JPEG lub WebP.</string>
+
+    <string name="map_offline_map_vector_mbtiles">To wektorowa mapa MBTiles, która nie jest jeszcze obsługiwana. Wybierz plik .mbtiles z obrazami PNG, JPEG lub WebP.</string>
 
     <string name="map_offline_map_missing">Wybrana mapa offline nie jest już dostępna.</string>
 

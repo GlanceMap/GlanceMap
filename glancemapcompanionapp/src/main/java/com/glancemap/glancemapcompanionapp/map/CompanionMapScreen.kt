@@ -796,7 +796,7 @@ internal fun CompanionMapScreen(
     val startBoundsReady =
         startBounds?.mapIdentity == startMapIdentity &&
             startBounds != null &&
-            (startMap == null || startBounds?.bounds != null)
+            (startMap == null || startMap.isMbtiles || startBounds?.bounds != null)
     val startCenterContextKey =
         remember(savedGpxGeometry, startMap?.selectionIdentity) {
             phoneMapStartCenterContextKey(savedGpxGeometry.map(PhoneMapGpxOverlay::id), startMap?.selectionIdentity)

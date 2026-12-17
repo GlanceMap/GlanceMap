@@ -65,11 +65,6 @@ internal fun LibraryOfflineMapRow(
                 }
                 if (!item.map.isMbtiles) LibraryMapDataBadges(item, row.enabled) { dataOpen = true }
             }
-            if (item.map.file.name
-                    .endsWith(".zip", ignoreCase = true)
-            ) {
-                Text(stringResource(R.string.library_vector_glyph_ranges), style = MaterialTheme.typography.bodySmall)
-            }
         }
         LibraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }
     }
