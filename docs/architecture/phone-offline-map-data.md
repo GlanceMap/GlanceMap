@@ -1,5 +1,43 @@
 # Phone offline map data downloads
 
+## MBTiles on the phone
+
+The phone Library imports raster `.mbtiles` files as well as Mapsforge `.map` files. They are
+phone only: no screen sends one to the watch, which reads Mapsforge maps.
+
+**What is accepted.** The file must declare PNG, JPEG or WebP in `format` and hold a readable
+256- or 512-pixel tile. `readMbtiles` checks the metadata and the first tile, not the whole
+file. Vector files (`format` `pbf` or `mvt`) are refused with their own message, because the
+file does not carry the style, fonts and symbols they need. A `.zip` is never a map: import,
+folder sync, discovery and storage moves ignore it. A damaged file is refused and left in
+place; Android's default handler would delete it.
+
+**Where it opens.** `bounds` is optional. Without it, `mbtilesTileBounds` takes the area of the
+tiles at the highest zoom, since many files add a coarse world map at low zooms. It uses
+sorted one-row lookups, which SQLite answers from the tile index, in at most 16 columns. A
+file over 64 MB without an index opens at its first tile instead, because each lookup would
+read it whole. If no area can be found, the camera stays where it was. A base map also opens
+no further out than its lowest level, where it would be empty. Beyond its highest level,
+MapLibre enlarges that level's tiles.
+
+**Large files.** The file is stored once and MapLibre reads it in place; selecting it writes
+only a small style file to the cache. Linked-folder sync remembers each `.mbtiles` by address,
+size and modification time (`MbtilesFolderMemory`), so an unchanged one is neither read nor
+copied again at every start, whether it was stored or refused. Providers that report no size
+or date are checked each time. `.map` files keep their check by content. A version that
+accepts more kinds of MBTiles must use another preferences file there, or files refused
+before would stay refused.
+
+**On the map.** MapLibre shows these maps offline in either map slot, with the usual camera,
+GPX, POIs, location and comparison. Themes, slope, 3D and elevation or routing downloads stay
+for Mapsforge maps only, and no online hillshade is requested. The file's `attribution` is
+shown as text and http(s) links: `mbtilesCredit` drops all other markup.
+
+`MbtilesMetadataTest` and `MbtilesMapLibreRenderingTest` check real files and rendering on an
+emulator or device, with files the tests write themselves.
+
+## Elevation and routing for Mapsforge maps
+
 The phone library shows small elevation and BRouter status badges on each installed
 Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,
 opens the same download choices. The choice starts the existing offline-bundle foreground service with the local

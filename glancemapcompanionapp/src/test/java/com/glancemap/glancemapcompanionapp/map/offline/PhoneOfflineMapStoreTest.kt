@@ -16,6 +16,53 @@ import java.nio.file.Files
 
 class PhoneOfflineMapStoreTest {
     @Test
+    fun mbtilesImportsKeepTheirFormatAcrossCollisionsFolderSyncAndRename() {
+        val directory = Files.createTempDirectory("glancemap-mbtiles-store").toFile()
+        try {
+            val inspected = mutableListOf<String>()
+            val store =
+                PhoneOfflineMapStore(
+                    directoryProvider = { directory },
+                    mbtilesInspector = { file ->
+                        inspected.add(file.name)
+                        null
+                    },
+                )
+            val first =
+                store.import("Alps.mbtiles", "raster one".byteInputStream()) as PhoneOfflineMapImportResult.Success
+            val second =
+                store.import("Alps.mbtiles", "raster two".byteInputStream()) as PhoneOfflineMapImportResult.Success
+            val sync = store.synchronizeFolderMap("Alps.mbtiles") { "raster one".byteInputStream() }
+
+            assertEquals("Alps.mbtiles", first.map.displayName)
+            assertEquals("Alps (1).mbtiles", second.map.displayName)
+            assertTrue(first.map.isMbtiles)
+            assertEquals(1, sync.skippedCount)
+            assertEquals("Renamed.mbtiles", store.rename(second.map, "Renamed").displayName)
+            assertTrue(inspected.any { it.endsWith(".part.mbtiles") })
+            assertEquals(2, store.discover().size)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun refusedMbtilesKeepTheirReasonAndLeaveNoFiles() {
+        val directory = Files.createTempDirectory("glancemap-mbtiles-invalid").toFile()
+        try {
+            listOf(PhoneOfflineMapError.INVALID, PhoneOfflineMapError.VECTOR_MBTILES).forEach { error ->
+                val store = PhoneOfflineMapStore({ directory }, mbtilesInspector = { error })
+                val result = store.import("bad.mbtiles", "refused".byteInputStream())
+                assertEquals(error, (result as PhoneOfflineMapImportResult.Failure).error)
+                assertEquals(error, store.synchronizeFolderMap("bad.mbtiles") { "refused".byteInputStream() }.error)
+                assertTrue(directory.listFiles().orEmpty().isEmpty())
+            }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun managedMapCanBeRenamedAndDeletedWithoutLeavingItsPartialFile() {
         val directory = Files.createTempDirectory("glancemap-phone-maps").toFile()
         try {
@@ -434,6 +481,7 @@ class PhoneOfflineMapStoreTest {
         assertTrue(isPhoneOfflineMapDocumentCandidate("alps.MAP", isFile = true))
         assertFalse(isPhoneOfflineMapDocumentCandidate("alps.map.part", isFile = true))
         assertFalse(isPhoneOfflineMapDocumentCandidate("alps.zip", isFile = true))
+        assertTrue(isPhoneOfflineMapDocumentCandidate("alps.mbtiles", isFile = true))
         assertFalse(isPhoneOfflineMapDocumentCandidate("alps.map", isFile = false))
         assertFalse(isPhoneOfflineMapDocumentCandidate(null, isFile = true))
     }

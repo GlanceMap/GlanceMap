@@ -1495,7 +1495,7 @@
 
     <string name="map_offline_map_copy_failed">Impossibile aggiungere la mappa locale.</string>
 
-    <string name="map_offline_map_file_not_map">Il file selezionato non è un file .map.</string>
+    <string name="map_offline_map_file_not_map">Scegli un file .map o .mbtiles.</string>
 
     <string name="map_offline_map_file_not_readable">Impossibile aprire la mappa selezionata.</string>
 
@@ -1503,7 +1503,9 @@
 
     <string name="map_offline_map_folder_scan_failed">Impossibile analizzare la cartella delle mappe.</string>
 
-    <string name="map_offline_map_invalid">Questo file non è una mappa Mapsforge valida.</string>
+    <string name="map_offline_map_invalid">GlanceMap non può aprire questa mappa. Apre file Mapsforge .map e file .mbtiles con immagini PNG, JPEG o WebP.</string>
+
+    <string name="map_offline_map_vector_mbtiles">Questa è una mappa MBTiles vettoriale, non ancora supportata. Scegli un file .mbtiles con immagini PNG, JPEG o WebP.</string>
 
     <string name="map_offline_map_missing">La mappa offline selezionata non è più disponibile.</string>
 
@@ -1758,7 +1760,7 @@
 
     <string name="map_source_download_offline_bundle">Scarica l’area OpenAndroMaps</string>
 
-    <string name="map_source_import_local_map">Scegli un file .map locale</string>
+    <string name="map_source_import_local_map">Scegli un file di mappa locale</string>
 
     <string name="map_source_loading_offline_maps">Caricamento delle mappe offline…</string>
 

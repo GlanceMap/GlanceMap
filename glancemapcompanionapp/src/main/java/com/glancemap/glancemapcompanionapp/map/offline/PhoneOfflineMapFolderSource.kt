@@ -15,6 +15,10 @@ internal class PhoneOfflineMapFolderSource(
     private val context: Context,
     private val mapStore: PhoneOfflineMapStore = PhoneOfflineMapStore(context),
 ) {
+    private val mbtilesMemory by lazy {
+        MbtilesFolderMemory(context.getSharedPreferences(MBTILES_FOLDER_PREFERENCES, Context.MODE_PRIVATE))
+    }
+
     fun hasSelectedFolder(): Boolean = selectedFolderUri() != null
 
     fun selectFolder(uri: Uri): PhoneOfflineMapError? =
@@ -47,6 +51,7 @@ internal class PhoneOfflineMapFolderSource(
                 )
             }
         }
+        mbtilesMemory.clear()
         forgetSelectedFolder()
     }
 
@@ -85,10 +90,7 @@ internal class PhoneOfflineMapFolderSource(
             candidates.forEach { document ->
                 val name = document.name ?: return@forEach
                 scan.candidateStarted()
-                val result =
-                    mapStore.synchronizeFolderMap(name) {
-                        context.contentResolver.openInputStream(document.uri)
-                    }
+                val result = synchronizeDocument(document, name)
                 scan.candidateCompleted(result)
                 importedCount += result.importedCount
                 skippedCount += result.skippedCount
@@ -106,6 +108,31 @@ internal class PhoneOfflineMapFolderSource(
             scan.fail(PhoneOfflineMapError.FOLDER_PERMISSION_LOST)
         } catch (_: Exception) {
             scan.fail(PhoneOfflineMapError.FOLDER_SCAN_FAILED)
+        }
+    }
+
+    private fun synchronizeDocument(
+        document: DocumentFile,
+        name: String,
+    ): PhoneOfflineMapFolderSyncResult {
+        val synchronize = {
+            mapStore.synchronizeFolderMap(name) { context.contentResolver.openInputStream(document.uri) }
+        }
+        return if (isMbtilesFileName(name)) {
+            mbtilesMemory.synchronize(
+                document =
+                    MbtilesFolderDocument(document.uri.toString(), document.length(), document.lastModified()),
+                storedSizes = {
+                    mapStore
+                        .discover()
+                        .filter(PhoneOfflineMap::isMbtiles)
+                        .map { it.file.length() }
+                        .toSet()
+                },
+                synchronize = synchronize,
+            )
+        } else {
+            synchronize()
         }
     }
 
@@ -137,5 +164,6 @@ internal class PhoneOfflineMapFolderSource(
     private companion object {
         const val PREFERENCES_NAME = PHONE_MAP_FOLDER_PREFERENCES
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
+        const val MBTILES_FOLDER_PREFERENCES = "phone_map_folder_mbtiles"
     }
 }

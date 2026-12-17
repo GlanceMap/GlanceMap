@@ -140,6 +140,7 @@ private fun layerMapFeatureSpecs(
 ): List<LayerShortcutSpec> {
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
+    val mbtilesBase = (state.base as? PhoneMapSource.Offline)?.map?.isMbtiles == true
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
     val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
     val slopeAvailable = state.hasElevationData
@@ -161,7 +162,7 @@ private fun layerMapFeatureSpecs(
             Icons.Filled.Landscape,
             checked = slopeAvailable && settings.reliefOverlayEnabled,
             enabled = slopeAvailable,
-            shown = offlineBase,
+            shown = offlineBase && !mbtilesBase,
         ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TILT,
@@ -179,7 +180,7 @@ private fun layerMapFeatureSpecs(
             R.string.terrain_preview_open,
             phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
-            enabled = onTerrainPreview != null,
+            enabled = onTerrainPreview != null && (!mbtilesBase || state.terrain3dEnabled),
             shown = true,
         ) { onTerrainPreview?.invoke() },
     )

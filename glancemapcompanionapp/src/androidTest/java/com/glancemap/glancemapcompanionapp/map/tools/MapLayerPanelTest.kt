@@ -78,6 +78,18 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
+    fun mbtilesDoesNotOfferMapsforgeThemeOrSlope() {
+        val mbtiles = PhoneOfflineMap(File("Alps.mbtiles"))
+        state.value = state.value.copy(base = PhoneMapSource.Offline(mbtiles), offlineMaps = listOf(mbtiles))
+        setContent()
+        composeRule.onNodeWithTag("layer-base-theme-link").assertDoesNotExist()
+        composeRule
+            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_layer_slope_title))
+            .assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-base-slot").assertTextContains("Alps", substring = true)
+    }
+
+    @Test
     fun mapComparisonKeepsRecentMapsWhenRouteBuilderHidesTheBlendBar() {
         val ui = mutableStateOf(PhoneMapUiState().selectComparisonLayer(onlineLayer))
         val builderVisible = mutableStateOf(true)

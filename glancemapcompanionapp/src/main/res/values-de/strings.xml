@@ -2638,7 +2638,7 @@
 
 
 
-    <string name="map_offline_map_file_not_map">Die ausgewählte Datei ist keine .map-Datei.</string>
+    <string name="map_offline_map_file_not_map">Wähle eine .map- oder .mbtiles-Datei.</string>
 
 
 
@@ -2654,7 +2654,9 @@
 
 
 
-    <string name="map_offline_map_invalid">Diese Datei ist keine gültige Mapsforge-Karte.</string>
+    <string name="map_offline_map_invalid">GlanceMap kann diese Karte nicht öffnen. Unterstützt werden Mapsforge-Dateien (.map) und .mbtiles-Dateien mit PNG-, JPEG- oder WebP-Bildern.</string>
+
+    <string name="map_offline_map_vector_mbtiles">Dies ist eine MBTiles-Vektorkarte, die noch nicht unterstützt wird. Wähle eine .mbtiles-Datei mit PNG-, JPEG- oder WebP-Bildern.</string>
 
 
 
@@ -3189,7 +3191,7 @@
 
 
 
-    <string name="map_source_import_local_map">Lokale .map-Datei wählen</string>
+    <string name="map_source_import_local_map">Lokale Kartendatei wählen</string>
 
 
 

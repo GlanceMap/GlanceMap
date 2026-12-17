@@ -8,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.location.isPhoneMapLocationFreshForMarker
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.readMbtilesStartBounds
 import com.glancemap.glancemapcompanionapp.map.search.isValidSearchPoint
 import org.mapsforge.map.reader.MapFile
 
@@ -71,15 +72,19 @@ internal data class PhoneMapStartBounds(
 )
 
 internal fun readPhoneMapStartBounds(map: PhoneOfflineMap): PhoneMapRouteBounds? =
-    runCatching {
-        val reader = MapFile(map.file)
-        try {
-            val bounds = reader.boundingBox()
-            PhoneMapRouteBounds(bounds.minLongitude, bounds.minLatitude, bounds.maxLongitude, bounds.maxLatitude)
-        } finally {
-            reader.close()
-        }
-    }.getOrNull()
+    if (map.isMbtiles) {
+        readMbtilesStartBounds(map.file)?.let { PhoneMapRouteBounds(it.west, it.south, it.east, it.north) }
+    } else {
+        runCatching {
+            val reader = MapFile(map.file)
+            try {
+                val bounds = reader.boundingBox()
+                PhoneMapRouteBounds(bounds.minLongitude, bounds.minLatitude, bounds.maxLongitude, bounds.maxLatitude)
+            } finally {
+                reader.close()
+            }
+        }.getOrNull()
+    }
 
 internal enum class PhoneMapStartupFallback { WAITING, READY, CANCELLED }
 
