@@ -28,11 +28,16 @@ import com.glancemap.glancemapcompanionapp.map.worldwind.PHONE_WORLDWIND_DEFAULT
 import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindZoomForRange
 import com.glancemap.trailcore.geo.GeoPoint
 
-/** The 3D view draws offline maps and online raster tiles; it has no renderer for online vector styles. */
+/** The 3D view draws Mapsforge maps and online raster tiles; it has no renderer for MBTiles or online vector styles. */
 internal fun phoneMapSupports3d(
     source: PhoneMapSource,
     onlineProvider: OnlineMapProvider,
-): Boolean = source is PhoneMapSource.Offline || onlineProvider.rasterTileUrlTemplate.isNotBlank()
+): Boolean =
+    if (source is PhoneMapSource.Offline) {
+        !source.map.isMbtiles
+    } else {
+        onlineProvider.rasterTileUrlTemplate.isNotBlank()
+    }
 
 /** Opens, closes and restores the map's 2D and 3D views for Activity playback, through the screen's own state. */
 internal class PhoneMapPlaybackView(
@@ -73,18 +78,20 @@ internal class PhoneMapPlaybackView(
 
     override fun restore(saved: ActivityPlaybackSavedView) {
         val was3d = is3d
+        // The base map can have been changed to one without 3D meanwhile.
+        val to3d = saved.is3d && supports3d
         // Live location taking over the map during playback is a newer wish than the earlier view.
         if (isFollowingLocation()) {
             when {
-                was3d == saved.is3d -> Unit
-                saved.is3d -> open3d(camera.value.camera, saved.tiltDegrees)
+                was3d == to3d -> Unit
+                to3d -> open3d(camera.value.camera, saved.tiltDegrees)
                 else -> close3d()
             }
             return
         }
         ui.value = ui.value.copy(mapMode = saved.mapMode)
         when {
-            saved.is3d -> if (!was3d) open3d(saved.camera, saved.tiltDegrees)
+            to3d -> if (!was3d) open3d(saved.camera, saved.tiltDegrees)
             was3d -> open2d(saved.camera)
             else -> ui.value = ui.value.withCamera(saved.camera)
         }
@@ -162,8 +169,8 @@ internal fun PhoneMapPlaybackViewEffect(
     }
     val supports3d = view.supports3d
     LaunchedEffect(view, supports3d) {
-        // The base map can be changed to one without 3D during playback.
-        if (!supports3d && playback.run != null && view.is3d) playback.show(in3d = false)
+        // The base map can be changed to one without 3D during playback, also while 3D is still loading.
+        if (!supports3d && playback.run != null) playback.show(in3d = false)
     }
     val command = slots.ui.value.cameraCommand
     LaunchedEffect(playback, command?.id) {

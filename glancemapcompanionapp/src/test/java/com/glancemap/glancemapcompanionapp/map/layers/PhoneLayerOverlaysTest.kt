@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.map.layers
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.After
@@ -11,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class PhoneLayerOverlaysTest {
     private val stored = InMemorySharedPreferences()
@@ -68,6 +71,16 @@ class PhoneLayerOverlaysTest {
         assertTrue(seamarkOverlaySpec(preference, block = null).active)
         conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(false)
         assertEquals(PhoneConditionsLayer.NONE, PhoneConditionsState.layer)
+    }
+
+    @Test
+    fun offlineMapsIncludingMbtilesStopRadarAndHotspots() {
+        listOf("a.map", "a.mbtiles").forEach { name ->
+            val base = PhoneMapSource.Offline(PhoneOfflineMap(File(name)))
+            assertEquals(LayerOverlayBlock.OFFLINE_BASE, conditionsOverlayBlock(base, null))
+            assertEquals(LayerOverlayBlock.NO_INTERNET, conditionsOverlayBlock(base, LayerOverlayBlock.NO_INTERNET))
+        }
+        assertNull(conditionsOverlayBlock(PhoneMapSource.Online, null))
     }
 
     @Test

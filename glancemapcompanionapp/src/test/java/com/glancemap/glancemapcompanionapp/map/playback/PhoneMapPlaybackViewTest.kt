@@ -53,15 +53,38 @@ class PhoneMapPlaybackViewTest {
             ),
         )
     private val marker = GeoPoint(46.5, 7.5)
+    private val mbtiles = PhoneMapSource.Offline(PhoneOfflineMap(File("a.mbtiles")))
 
     @Test
-    fun `online vector styles have no 3D`() {
+    fun `online vector styles and MBTiles have no 3D`() {
         val raster = PhoneMapRendererCatalog.mainOnlineRasterProvider
         val vector = OnlineMapProvider("v", "Vector", "Someone", styleUrl = "https://example.com/style.json")
 
         assertTrue(phoneMapSupports3d(PhoneMapSource.Online, raster))
         assertFalse(phoneMapSupports3d(PhoneMapSource.Online, vector))
         assertTrue(phoneMapSupports3d(PhoneMapSource.Offline(PhoneOfflineMap(File("a.map"))), vector))
+        // The online map last used must not decide for an offline one.
+        assertFalse(phoneMapSupports3d(mbtiles, raster))
+    }
+
+    @Test
+    fun `on an MBTiles map 3D does not open and an earlier 3D view comes back in 2D`() {
+        view.show(in3d = true, center = null, rangeMeters = 0.0)
+        val saved = view.save()
+        assertTrue(saved.is3d)
+        ui.value = ui.value.copy(source = mbtiles)
+        view.inputs = view.inputs.copy(source = mbtiles)
+        view.show(in3d = false, center = marker, rangeMeters = 3_000.0)
+
+        view.show(in3d = true, center = marker, rangeMeters = 3_000.0)
+        assertFalse(view.supports3d)
+        assertFalse(view.is3d)
+
+        view.restore(saved)
+        assertFalse(view.is3d)
+        val command = requireNotNull(ui.value.cameraCommand)
+        assertEquals(earlier.latitude, requireNotNull(command.target).latitude, 0.0)
+        assertEquals(earlier.zoom, requireNotNull(command.restoredZoom), 0.0)
     }
 
     @Test

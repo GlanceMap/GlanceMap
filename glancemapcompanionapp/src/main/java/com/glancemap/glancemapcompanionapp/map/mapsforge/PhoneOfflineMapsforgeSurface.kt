@@ -167,8 +167,7 @@ internal fun OfflineMapSurface(
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         PhoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
-        DriveOfflineZoomHold(holder, zoomHold)
-        DriveOfflinePlayback(holder, state.playback, renderActive)
+        DriveOfflineCamera(holder, zoomHold, state.playback, renderActive)
 
         AndroidView(
             factory = { context ->
@@ -222,16 +221,19 @@ internal fun OfflineMapSurface(
     }
 }
 
-/** While a zoom button is held, zooms this map by a fraction every frame, like a pinch. */
+/** A followed flyover, and a held zoom button, which zooms this map by a fraction every frame, like a pinch. */
 @Composable
-private fun DriveOfflineZoomHold(
+private fun DriveOfflineCamera(
     holder: PhoneOfflineMapsforgeView?,
     zoomHold: PhoneMapZoomHold?,
+    playback: PhoneMapPlaybackInput?,
+    renderActive: Boolean,
 ) {
     LaunchedEffect(holder, zoomHold) {
         val activeHolder = holder ?: return@LaunchedEffect
         zoomHold?.drive(onStart = {}, zoomBy = activeHolder::zoomBy)
     }
+    DriveOfflinePlayback(holder, playback, renderActive)
 }
 
 /** Feeds what the docked or half-screen panel covers to the renderer without recomposing the surface. */

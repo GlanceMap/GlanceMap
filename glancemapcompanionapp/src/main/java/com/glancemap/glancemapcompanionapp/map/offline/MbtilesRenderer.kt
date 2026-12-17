@@ -27,9 +27,13 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibrePrimaryOverlays
+import com.glancemap.glancemapcompanionapp.map.maplibre.PublishOnlineCameraAfterPlayback
 import com.glancemap.glancemapcompanionapp.map.maplibre.SynchronizeOnlineRasterOpacity
 import com.glancemap.glancemapcompanionapp.map.maplibre.mapSurface
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
+import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapsforgeCallbacks
+import com.glancemap.glancemapcompanionapp.map.playback.zooming
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
@@ -88,10 +92,9 @@ private fun MbtilesMapContent(
     prepared: PreparedMbtiles,
 ) {
     val state = presentation.state
-    val callbacks = presentation.callbacks
     val runtimeSlot = remember(prepared) { mutableStateOf(MapRuntime()) }
     var runtime by runtimeSlot
-    var gestures by remember { mutableStateOf(PhoneOnlineGestureState()) }
+    val gestures = remember { mutableStateOf(PhoneOnlineGestureState()) }
     val provider =
         remember(prepared) {
             OnlineMapProvider(
@@ -107,20 +110,30 @@ private fun MbtilesMapContent(
             )
         }
     MapViewLifecycle(runtime.mapView) { runtime = runtime.invalidate(it) }
-    MbtilesMapEffects(presentation, compassSource, runtime, gestures)
+    MbtilesMapEffects(presentation, compassSource, runtime, gestures.value)
     PhoneMapOnlineGestures(
         runtime = runtime,
         enabled = state.isInteractive,
-        actions =
-            PhoneMapOnlineGestureActions(
-                shouldSuppressPan = { gestures.shouldSuppressPan(state.gestureMapMode.follow) },
-                onGestureActiveChanged = { type, active -> gestures = gestures.withActive(type, active) },
-                onUserPan = callbacks.onUserPan,
-                onUserRotation = callbacks.onUserRotation,
-            ),
+        actions = mbtilesGestureActions(state, gestures, presentation.callbacks),
     )
     MbtilesMapSurface(presentation, provider, prepared.minCameraZoom, runtimeSlot)
 }
+
+internal fun mbtilesGestureActions(
+    state: PhoneOfflineMapSurfaceState,
+    gestures: MutableState<PhoneOnlineGestureState>,
+    callbacks: PhoneOfflineMapsforgeCallbacks,
+): PhoneMapOnlineGestureActions =
+    PhoneMapOnlineGestureActions(
+        shouldSuppressPan = {
+            // While a flyover keeps its marker centred, two fingers zoom around it and only one finger drags away.
+            val zoomsFlyover = gestures.value.isScaleOrRotateActive && state.playback?.follows == true
+            zoomsFlyover || gestures.value.shouldSuppressPan(state.gestureMapMode.follow)
+        },
+        onGestureActiveChanged = { type, active -> gestures.value = gestures.value.withActive(type, active) },
+        onUserPan = callbacks.onUserPan,
+        onUserRotation = callbacks.onUserRotation,
+    )
 
 @Composable
 private fun MbtilesMapSurface(
@@ -189,6 +202,7 @@ private fun MbtilesMapEffects(
 ) {
     val state = presentation.state
     val callbacks = presentation.callbacks
+    val playback = state.playback
     synchronizeOnlineMapPresentation(
         runtime = runtime,
         locationState = MapLocationState(state.hasLocationPermission, state.location),
@@ -204,19 +218,25 @@ private fun MbtilesMapEffects(
     )
     MbtilesMapOverlays(presentation, runtime)
     SynchronizeOnlineRasterOpacity(runtime, state.baseLayerOpacity)
-    ObservePoiViewport(runtime, state.isInteractive, callbacks.onViewportChanged)
+    ObservePoiViewport(runtime, state.isInteractive && playback?.hidesCamera != true, callbacks.onViewportChanged)
     ObservePoiSelection(runtime, state.pois, state.isInteractive, callbacks.onPoiSelected)
-    ObserveOnlineCamera(runtime, callbacks.onCameraChanged, callbacks.onUserCameraInput, state.isInteractive)
+    ObserveOnlineCamera(
+        runtime = runtime,
+        onCameraChanged = { camera -> if (playback?.hidesCamera != true) callbacks.onCameraChanged(camera) },
+        onUserCameraInput = callbacks.onUserCameraInput,
+        userInputEnabled = state.isInteractive,
+    )
+    PublishOnlineCameraAfterPlayback(runtime, playback, callbacks.onCameraChanged)
     ObserveOnlineLiveMapPosition(
         runtime = runtime,
-        enabled = state.isInteractive,
+        enabled = state.isInteractive && playback?.hidesCamera != true,
         location = state.location,
         markerAnchor = state.mapSettings.markerAnchor,
         onPositionChanged = callbacks.onLiveMapPositionChanged,
     )
     SynchronizeOnlineMapControls(
         runtime,
-        state.cameraCommand,
+        playback.zooming(state.cameraCommand),
         state.mapSettings,
         callbacks.onCameraCommandHandled,
         callbacks.onUserCameraInput,
@@ -251,6 +271,7 @@ private fun MbtilesMapOverlays(
             state.poiSettings,
             state.pointSelectionMarkers,
             state.distanceMeasurement,
+            state.playback,
         ),
         GpxFitCallbacks(onFitted = {}, onCameraInput = presentation.callbacks.onUserCameraInput),
     )

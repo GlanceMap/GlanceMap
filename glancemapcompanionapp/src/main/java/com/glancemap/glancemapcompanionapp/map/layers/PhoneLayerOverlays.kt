@@ -95,9 +95,15 @@ internal fun layerOverlayMessages(
 internal fun LayerOverlays(state: MapToolsLayerState) {
     val seamarks = rememberPhoneSeamarkPreference()
     val block = layerOverlayBlock(state.terrain3dEnabled, rememberValidatedInternet())
-    val conditionsBlock = block ?: LayerOverlayBlock.OFFLINE_BASE.takeIf { state.base is PhoneMapSource.Offline }
-    LayerOverlayRow(listOf(seamarkOverlaySpec(seamarks, block)) + conditionsOverlaySpecs(conditionsBlock))
+    val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
+    LayerOverlayRow(listOf(seamarkOverlaySpec(seamarks, block)) + conditions)
 }
+
+/** Any offline base map stops them, MBTiles included, although MapLibre draws that one too. */
+internal fun conditionsOverlayBlock(
+    base: PhoneMapSource,
+    block: LayerOverlayBlock?,
+): LayerOverlayBlock? = block ?: LayerOverlayBlock.OFFLINE_BASE.takeIf { base is PhoneMapSource.Offline }
 
 /** Rain radar and heat hotspots: choosing one turns the other off. */
 internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {

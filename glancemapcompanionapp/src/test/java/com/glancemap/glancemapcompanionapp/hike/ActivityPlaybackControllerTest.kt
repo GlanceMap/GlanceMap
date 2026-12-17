@@ -65,6 +65,19 @@ class ActivityPlaybackControllerTest {
     private fun attach(view: FakeView) = view.also { controller.view = it }
 
     @Test
+    fun `playback stops waiting for 3D when the map went back to 2D by itself`() {
+        val view = attach(FakeView())
+        controller.play("a", timeline)
+        assertTrue(controller.isLoading3d)
+        view.supports3d = false
+        view.is3d = false
+
+        controller.show(in3d = false)
+        assertFalse(controller.isLoading3d)
+        assertNotNull(controller.run)
+    }
+
+    @Test
     fun `the first play opens 3D at the start and closing goes back to the earlier view`() {
         val view = attach(FakeView())
         controller.play("a", timeline)

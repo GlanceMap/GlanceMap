@@ -29,12 +29,13 @@ accepts more kinds of MBTiles must use another preferences file there, or files 
 before would stay refused.
 
 **On the map.** MapLibre shows these maps offline in either map slot, with the usual camera,
-GPX, POIs, location and comparison. Themes, slope, 3D and elevation or routing downloads stay
+GPX, POIs, location and comparison. An activity flyover plays on them in 2D, and sea marks can be
+shown over them; rain radar and heat hotspots need an online base map. Themes, slope, 3D and elevation or routing downloads stay
 for Mapsforge maps only, and no online hillshade is requested. The file's `attribution` is
 shown as text and http(s) links: `mbtilesCredit` drops all other markup.
 
-`MbtilesMetadataTest` and `MbtilesMapLibreRenderingTest` check real files and rendering on an
-emulator or device, with files the tests write themselves.
+`MbtilesMetadataTest`, `MbtilesMapLibreRenderingTest` and `MbtilesPlaybackTest` check real files,
+rendering and the flyover on an emulator or device, with files the tests write themselves.
 
 ## Elevation and routing for Mapsforge maps
 

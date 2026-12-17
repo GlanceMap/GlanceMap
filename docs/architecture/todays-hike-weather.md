@@ -25,7 +25,7 @@ screen stays on while it plays. Its date and time use the phone clock setting an
 `ActivityPlaybackController`, owned by `PhoneHikeViewModel`, holds what is playing. Its clock state changes only on
 play, pause, seek or a new length; each map works out its own position every display frame in `drive`, so the map
 screen is not recomposed. The panel's slider and times update ten times a second. The 2D drivers are
-`DriveOnlinePlayback` (MapLibre) and `DriveOfflinePlayback` (Mapsforge); the 3D one is described in
+`DriveOnlinePlayback` (MapLibre, so also MBTiles maps) and `DriveOfflinePlayback` (Mapsforge); the 3D one is described in
 [experimental-phone-worldwind-3d.md](experimental-phone-worldwind-3d.md).
 
 The camera keeps the marker in the middle of the visible map above the panel. Dragging the map, the location button
@@ -34,8 +34,8 @@ camera, its place is not reported to the map screen, so the scale, the live poin
 update when it pauses. Two compared maps are the exception, because the second one follows the reported camera.
 The first Play detaches live-location following and auto-recenter waits until playback closes.
 
-The first Play opens 3D where the base map has it (`phoneMapSupports3d`: offline maps and online raster tiles). On
-online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. A 3D chip switches
+The first Play opens 3D where the base map has it (`phoneMapSupports3d`: Mapsforge maps and online raster tiles). On
+MBTiles maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. A 3D chip switches
 during playback. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
 unless the location button was pressed meanwhile: the map then stays on the location.
 

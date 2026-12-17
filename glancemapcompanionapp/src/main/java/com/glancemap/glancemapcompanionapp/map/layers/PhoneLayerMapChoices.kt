@@ -115,7 +115,8 @@ internal fun layerMapChoices(
             detail =
                 when {
                     layer.isNauticalMap() -> notForNavigation
-                    layer == selected && layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles -> themeSummary
+                    layer == selected && layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles ->
+                        themeSummary
                     layer is PhoneMapComparisonLayer.Online && layer.source.isAerialImagery() -> imageryDetail
                     else -> ""
                 },
