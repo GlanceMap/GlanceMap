@@ -15,7 +15,7 @@
     <string name="map_conditions_radar_source">Pioggia e neve viste dai radar del servizio meteo degli Stati Uniti (NWS, NOAA). Copre solo gli Stati Uniti continentali.</string>
     <string name="map_conditions_radar_warning">L’immagine può essere in ritardo o incompleta e alcune parti potrebbero non caricarsi. Una mappa vuota non significa che sia asciutto.</string>
     <string name="map_conditions_hotspots_day">Giorno del satellite: %1$s. È un giorno UTC, quindi da te può iniziare e finire in un’altra data.</string>
-    <string name="map_conditions_hotspots_source">Calore rilevato dal satellite NOAA-20, dati della NASA. Passa poche volte al giorno e non copre le zone polari.</string>
+    <string name="map_conditions_hotspots_source">Calore rilevato dal satellite NOAA-20, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Passa poche volte al giorno e non copre le zone polari.</string>
     <string name="map_conditions_hotspots_warning">I punti di calore possono essere in ritardo o mancare, e il calore non è sempre un incendio. Non mostrano i confini di un incendio e non sono un allarme. Una mappa vuota non significa che sia sicuro.</string>
     <string name="map_conditions_where">Visibile sulle mappe 2D online. Una mappa di confronto può coprirlo.</string>
     <string name="map_conditions_turn_off">Disattiva</string>

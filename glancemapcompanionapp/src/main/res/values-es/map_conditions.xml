@@ -15,7 +15,7 @@
     <string name="map_conditions_radar_source">Lluvia y nieve vistas por los radares del servicio meteorológico de EE. UU. (NWS, NOAA). Solo cubre el territorio continental de EE. UU.</string>
     <string name="map_conditions_radar_warning">La imagen puede llegar tarde o incompleta, y algunas partes pueden no cargarse. Un mapa vacío no significa que esté seco.</string>
     <string name="map_conditions_hotspots_day">Día del satélite: %1$s. Es un día UTC, así que puede empezar y terminar en otra fecha donde estás.</string>
-    <string name="map_conditions_hotspots_source">Calor detectado por el satélite NOAA-20, datos de la NASA. Pasa unas pocas veces al día y no cubre las zonas polares.</string>
+    <string name="map_conditions_hotspots_source">Calor detectado por el satélite NOAA-20, imágenes de la NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Pasa unas pocas veces al día y no cubre las zonas polares.</string>
     <string name="map_conditions_hotspots_warning">Los focos pueden llegar tarde o faltar, y el calor no siempre es un incendio. No muestran los límites de un incendio ni son una alerta. Un mapa vacío no significa que sea seguro.</string>
     <string name="map_conditions_where">Se muestra en mapas 2D en línea. Un mapa de comparación puede taparlo.</string>
     <string name="map_conditions_turn_off">Desactivar</string>

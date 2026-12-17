@@ -106,8 +106,8 @@ This file lists third-party websites and APIs used by the companion app for down
      https://www.weather.gov/disclaimer
 
 2. Heat hotspots: NASA GIBS, VIIRS NOAA-20 thermal anomalies
-   - https://nasa-gibs.github.io/gibs-api-docs/ asks apps to show the acknowledgement
-     that GlanceMap displays on the map.
+   - https://nasa-gibs.github.io/gibs-api-docs/ asks for an acknowledgement.
+     GlanceMap credits "NASA GIBS / ESDIS" on the map, with the full names in the details.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
 - Both are optional and online only. They can be late or incomplete: an empty map does not

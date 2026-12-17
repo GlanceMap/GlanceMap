@@ -118,8 +118,11 @@ On 17 December 2026 both services still answered without a key: the NWS capabili
 frames, the newest three minutes old, and GIBS listed days up to 16 December. Radar and hotspot
 tiles came back as 256-pixel transparent PNGs. The NWS disclaimer still places its information in
 the public domain, with conditions on attribution and modified content, and still asks for
-retries at least a minute apart. GIBS still asks for the acknowledgement the app shows. No
+retries at least a minute apart. GIBS still asks for an acknowledgement: the map credits
+"NASA GIBS / ESDIS" and the details give the full names. No
 availability promise was found for either service.
 
-Offline transitions, map comparison, panning out of the US and leaving the app still need a
-check on a real phone.
+On an Android emulator the same night, radar showed rain over Kansas and changed frames without
+a blank map, and hotspots showed over central Africa. Going offline and back, leaving the US,
+the 3D view, map comparison and leaving the app behaved as described above. A real phone has
+not been tried yet.

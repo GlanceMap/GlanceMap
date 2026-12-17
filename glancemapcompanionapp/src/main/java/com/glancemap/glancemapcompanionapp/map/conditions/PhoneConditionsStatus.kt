@@ -150,8 +150,8 @@ internal fun phoneConditionsAttribution(layer: PhoneConditionsLayer): String =
     if (layer == PhoneConditionsLayer.RADAR) {
         "<a href=\"https://www.weather.gov/\">NOAA / NWS</a>"
     } else {
-        "<a href=\"https://nasa-gibs.github.io/gibs-api-docs/\">NASA Global Imagery Browse Services " +
-            "(GIBS), Earth Science Data and Information System (ESDIS)</a> " +
+        // The full names NASA asks for are in the details; here they would cover the scale bar.
+        "<a href=\"https://nasa-gibs.github.io/gibs-api-docs/\">NASA GIBS / ESDIS</a> " +
             "<a href=\"https://www.earthdata.nasa.gov/data/near-real-time-data/" +
             "about-lance/disclaimer\">Disclaimer</a>"
     }

@@ -15,7 +15,7 @@
     <string name="map_conditions_radar_source">Deszcz i śnieg widziane przez radary amerykańskiej służby pogodowej (NWS, NOAA). Obejmuje tylko kontynentalną część USA.</string>
     <string name="map_conditions_radar_warning">Obraz może być opóźniony lub niepełny, a jego części mogą się nie wczytać. Pusta mapa nie oznacza, że jest sucho.</string>
     <string name="map_conditions_hotspots_day">Doba satelity: %1$s. To doba UTC, więc u Ciebie może zaczynać się i kończyć innego dnia.</string>
-    <string name="map_conditions_hotspots_source">Ciepło wykryte przez satelitę NOAA-20, dane NASA. Satelita przelatuje kilka razy dziennie i nie obejmuje obszarów polarnych.</string>
+    <string name="map_conditions_hotspots_source">Ciepło wykryte przez satelitę NOAA-20, obrazy NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Satelita przelatuje kilka razy dziennie i nie obejmuje obszarów polarnych.</string>
     <string name="map_conditions_hotspots_warning">Punkty ciepła mogą być opóźnione lub nie pojawić się wcale, a ciepło nie zawsze oznacza pożar. Nie pokazują granic pożaru i nie są alarmem. Pusta mapa nie oznacza, że jest bezpiecznie.</string>
     <string name="map_conditions_where">Widoczne na mapach 2D online. Porównywana mapa może je zasłonić.</string>
     <string name="map_conditions_turn_off">Wyłącz</string>

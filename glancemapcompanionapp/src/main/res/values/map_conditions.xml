@@ -15,7 +15,7 @@
     <string name="map_conditions_radar_source">Rain and snow seen by the weather radars of the US National Weather Service (NOAA). It covers the mainland US only.</string>
     <string name="map_conditions_radar_warning">The image can be late or incomplete, and parts of it may not load. An empty map doesn’t mean it is dry.</string>
     <string name="map_conditions_hotspots_day">Satellite day: %1$s. This is a UTC day, so it can start and end on another date where you are.</string>
-    <string name="map_conditions_hotspots_source">Heat seen by the NOAA-20 satellite, from NASA. It passes a few times a day, and polar areas are not covered.</string>
+    <string name="map_conditions_hotspots_source">Heat seen by the NOAA-20 satellite, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). The satellite passes a few times a day, and polar areas are not covered.</string>
     <string name="map_conditions_hotspots_warning">Hotspots can be late or missing, and heat is not always a fire. They don’t show where a fire ends and are not an alert. An empty map doesn’t mean it is safe.</string>
     <string name="map_conditions_where">Shown on online 2D maps. A map you compare with can cover it.</string>
     <string name="map_conditions_turn_off">Turn off</string>
