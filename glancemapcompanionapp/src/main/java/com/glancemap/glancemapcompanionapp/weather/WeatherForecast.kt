@@ -179,6 +179,8 @@ internal class WeatherForecastRepository(
     private val nowEpochMillis: () -> Long = System::currentTimeMillis,
     private val elapsedMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
     private val captureLog: (String) -> Unit = { line -> PhoneDebugCapture.log(WEATHER_CAPTURE_TAG, line) },
+    /** Whether a request can reach the network now; callers use it to skip a request that would only fail. */
+    val isOnline: () -> Boolean = { true },
 ) {
     private val cache = mutableMapOf<WeatherForecastCacheKey, WeatherForecast>()
 
@@ -216,12 +218,16 @@ internal class WeatherForecastRepository(
      * none is saved. Trip days and the Activity sample one day at slightly different points (the nearest GPX
      * point, or a point between two), so a point within [SAVED_NEAR_MAX_METERS] and
      * [SAVED_NEAR_MAX_ELEVATION_METERS] stands for the same forecast. Fresh is a cache hit, older is stale.
+     * [savedHistory] reads the saved forecasts; [savedNearReader] passes one that reads them once.
      */
-    suspend fun savedNear(location: WeatherForecastLocation): WeatherForecastLoad? {
+    suspend fun savedNear(
+        location: WeatherForecastLocation,
+        savedHistory: suspend () -> List<WeatherForecast> = { history() },
+    ): WeatherForecastLoad? {
         val memory = synchronized(cache) { cache[WeatherForecastCacheKey.from(location)] }
         val forecast =
             memory?.takeIf { it.hourly.isNotEmpty() && it.model == provider.requestedModel }
-                ?: history()
+                ?: savedHistory()
                     .filter { saved ->
                         saved.hourly.isNotEmpty() &&
                             saved.model == provider.requestedModel &&
@@ -408,3 +414,13 @@ fun weatherConditionText(
         95, 96, 99 -> resources.getString(R.string.weather_condition_thunderstorm)
         else -> resources.getString(R.string.trip_plan_forecast_unavailable)
     }
+
+/**
+ * [WeatherForecastRepository.savedNear] for the several points of one route preview: the saved history is read at
+ * most once, at the first point the memory cache does not answer, and reused for the others. Results are the
+ * same as calling `savedNear` for each point.
+ */
+internal fun WeatherForecastRepository.savedNearReader(): suspend (WeatherForecastLocation) -> WeatherForecastLoad? {
+    var saved: List<WeatherForecast>? = null
+    return { location -> savedNear(location) { saved ?: history().also { saved = it } } }
+}

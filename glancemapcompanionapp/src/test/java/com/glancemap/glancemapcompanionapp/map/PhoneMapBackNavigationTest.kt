@@ -5,7 +5,12 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisRequestState
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisSlots
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolSettingsPage
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearch
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearchResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -73,6 +78,31 @@ class PhoneMapBackNavigationTest {
         f.back.onBack()
         assertEquals(listOf("menu"), f.events)
         assertTrue(f.slots.searchOpen.value)
+    }
+
+    @Test
+    fun backFromAMapsResultReturnsToTheSearchAndTheHostToGeneral() {
+        val search = PhoneMapUiState().openToolPage(MapTool.SETTINGS, featureSettings = false).openSettingsSearch()
+        val f = Fixture(PhoneMapBackInputs(settingsPage = true, initialToolSettings = true))
+        // Also from a tool's first page, where Back normally leaves the settings page.
+        listOf(MapToolFeatureSettingsSection.ROOT, MapToolFeatureSettingsSection.MAP_DISPLAY).forEach { section ->
+            f.events.clear()
+            f.slots.ui.value = search.openSettingsSearchResult(MapToolSettingsPage(MapTool.MAPS, section))
+            f.back.onBack()
+            assertEquals(search, f.slots.ui.value)
+            assertEquals(listOf("menu"), f.events)
+        }
+    }
+
+    @Test
+    fun backFromAGeneralResultStaysOnTheHostsPage() {
+        val search = PhoneMapUiState().openToolPage(MapTool.SETTINGS, featureSettings = false).openSettingsSearch()
+        val f = Fixture(PhoneMapBackInputs(settingsPage = true))
+        val gps = MapToolSettingsPage(MapTool.SETTINGS, MapToolFeatureSettingsSection.GENERAL_GPS)
+        f.slots.ui.value = search.openSettingsSearchResult(gps)
+        f.back.onBack()
+        assertEquals(search, f.slots.ui.value)
+        assertTrue(f.events.isEmpty())
     }
 
     private class Fixture(

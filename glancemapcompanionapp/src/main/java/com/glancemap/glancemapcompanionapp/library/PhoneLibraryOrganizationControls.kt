@@ -5,18 +5,20 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -56,7 +58,10 @@ internal fun LibraryGpxGrouping(
     onWatchCount: Int,
     tripsAvailable: Boolean = false,
 ) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        Modifier.horizontalScroll(rememberLibraryChipScroll("gpx")),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         phoneLibraryGpxChips(tripsAvailable).forEach { chip ->
             val selected = browse.isSelected(chip)
             val onClick = { onBrowse(browse.toggled(chip)) }
@@ -105,7 +110,10 @@ internal fun LibraryPoiGrouping(
     onSection: (PhoneLibraryPoiSection?) -> Unit = {},
     onToggle: () -> Unit,
 ) {
-    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier.horizontalScroll(rememberLibraryChipScroll("pois")),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         FilterChip(
             selected = checkpoints,
             modifier = Modifier.testTag("library-poi-checkpoints"),
@@ -140,24 +148,36 @@ internal fun LibraryActivitySetting(
     actions: PhoneLibraryOrganizationActions,
 ) {
     if (item.filter != PhoneLibraryFilter.GPX) return
-    Text(stringResource(R.string.library_activity_title), style = MaterialTheme.typography.titleSmall)
     val current = organization.entry(item).activity ?: PhoneLibraryActivity.HIKE
-    PhoneLibraryActivity.entries.forEach { activity ->
-        Row(
-            modifier =
-                Modifier.fillMaxWidth().testTag("library-classify-${activity.name}").selectable(
-                    selected = current == activity,
-                    enabled = actions.enabled,
-                    role = Role.RadioButton,
-                    onClick = { actions.onActivity(item, activity) },
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(selected = current == activity, enabled = actions.enabled, onClick = null)
-            Text(stringResource(activity.label))
+    val title = stringResource(R.string.library_activity_title)
+    // Hike and Bike on one row; the row is named by the Activity title it replaces.
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = title }) {
+        PhoneLibraryActivity.entries.forEachIndexed { index, activity ->
+            SegmentedButton(
+                selected = current == activity,
+                onClick = { actions.onActivity(item, activity) },
+                enabled = actions.enabled,
+                shape = SegmentedButtonDefaults.itemShape(index, PhoneLibraryActivity.entries.size),
+                icon = {
+                    SegmentedButtonDefaults.Icon(current == activity) {
+                        Icon(
+                            activity.icon(),
+                            contentDescription = null,
+                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                        )
+                    }
+                },
+                modifier = Modifier.testTag("library-classify-${activity.name}"),
+            ) { Text(stringResource(activity.label)) }
         }
     }
 }
+
+private fun PhoneLibraryActivity.icon(): ImageVector =
+    when (this) {
+        PhoneLibraryActivity.HIKE -> Icons.Filled.Hiking
+        PhoneLibraryActivity.BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
+    }
 
 @Composable
 internal fun LibraryMoveDialog(

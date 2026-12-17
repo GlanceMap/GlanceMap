@@ -207,7 +207,7 @@ class PhoneRecordingHeartRateTrackerTest {
     }
 
     @Test
-    fun knownSensorsSortFirstAndOnlyHeartRateOrUnknownDevicesCanBeLinked() {
+    fun onlyHeartRateOrUnknownDevicesCanBeLinked() {
         val unknown = PhoneExternalSensorDevice("", "00:00:00:00:00:01", rssi = -40, kinds = emptySet())
         val heart =
             PhoneExternalSensorDevice("H", "00:00:00:00:00:02", -70, setOf(PhoneExternalSensorKind.HEART_RATE))
@@ -219,10 +219,20 @@ class PhoneRecordingHeartRateTrackerTest {
                 setOf(PhoneExternalSensorKind.RUNNING_SPEED_CADENCE),
             )
 
-        assertEquals(listOf(pod, heart, unknown), sortPhoneExternalSensors(listOf(unknown, heart, pod)))
         assertTrue(heart.canLinkHeartRate)
         assertTrue(unknown.canLinkHeartRate)
         assertFalse(pod.canLinkHeartRate)
+    }
+
+    @Test
+    fun anAdvertisementWithoutNameOrServicesKeepsTheOnesAlreadySeen() {
+        val named =
+            PhoneExternalSensorDevice("H", "00:00:00:00:00:02", -70, setOf(PhoneExternalSensorKind.HEART_RATE))
+
+        val bare = PhoneExternalSensorDevice("", named.address, rssi = -40, kinds = emptySet())
+
+        assertEquals(named.copy(rssi = -40), bare.after(named))
+        assertEquals(bare, bare.after(null))
     }
 
     private fun recording() =

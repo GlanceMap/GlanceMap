@@ -12,6 +12,15 @@
     <string name="phone_rec_dashboard_add">Añadir fila</string>
     <string name="phone_rec_dashboard_delete">Eliminar esta fila</string>
     <string name="phone_rec_dashboard_add_metric">Añadir métrica</string>
+    <string name="phone_rec_dashboard_layout">Diseño</string>
+    <string name="phone_rec_dashboard_new_row">Nueva fila</string>
+    <string name="phone_rec_dashboard_new_row_hint">Elige cuántas métricas muestra la fila.</string>
+    <string name="phone_rec_dashboard_starts_with">Empieza con: %1$s</string>
+    <plurals name="phone_rec_dashboard_layout_metrics">
+        <item quantity="one">%1$d métrica</item>
+        <item quantity="many">%1$d métricas</item>
+        <item quantity="other">%1$d métricas</item>
+    </plurals>
     <string name="phone_guidance_dashboard_summary">Páginas y métricas</string>
     <string name="phone_guidance_dashboard_page">Página %1$d de %2$d</string>
     <string name="phone_guidance_dashboard_add">Añadir página al panel</string>
@@ -19,7 +28,6 @@
     <string name="phone_guidance_dashboard_slot">Métrica %1$d</string>
     <string name="phone_rec_dashboard_move_down">Bajar</string>
     <string name="phone_rec_dashboard_move_up">Subir</string>
-    <string name="phone_rec_dashboard_remove_metric">Quitar métrica</string>
     <string name="phone_rec_dashboard_limits">Hasta 5 filas de 1 a 4 métricas. Menos métricas muestran números más grandes.</string>
     <string name="phone_rec_dashboard_reset">Restablecer valores predeterminados</string>
     <string name="phone_rec_dashboard_show">Mostrar</string>
@@ -114,7 +122,7 @@
     <string name="phone_map_label_default">Predeterminado (100 %)</string>
     <string name="phone_map_label_large">Grande (150 %)</string>
     <string name="phone_map_label_extra_large">Muy grande (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Elige qué controles siguen visibles. Los ajustes normales del mapa se siguen aplicando. Toca el mapa para volver a mostrarlo todo.</string>
+    <string name="phone_fullscreen_controls_help">Elige qué controles siguen visibles. Los ajustes normales del mapa se siguen aplicando. Toca el botón de pantalla completa para volver a mostrarlo todo.</string>
     <string name="phone_fullscreen_menu">Mostrar el botón de menú</string>
     <string name="phone_fullscreen_zoom">Mostrar los botones de zoom</string>
     <string name="phone_fullscreen_north">Mostrar el indicador de norte</string>
@@ -130,6 +138,8 @@
     <string name="phone_rec_advanced_summary">Suavizado, vibración de progreso</string>
     <string name="map_tools_settings_luggage_weight">Peso del equipaje</string>
     <string name="phone_settings_advanced_general_summary">Almacenamiento, caché y restablecimiento</string>
+    <string name="phone_settings_portrait_lock">Bloquear en vertical</string>
+    <string name="phone_settings_portrait_lock_summary">La app se mantiene en vertical al girar el teléfono</string>
     <string name="phone_guidance_advanced_summary">Inicio de ruta, avisos de giro, fuera de ruta, ahorro con pantalla apagada</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filtro de ascenso y descenso</string>
     <string name="phone_route_advanced_hike_summary">Rutas señalizadas, caminos y dificultad</string>

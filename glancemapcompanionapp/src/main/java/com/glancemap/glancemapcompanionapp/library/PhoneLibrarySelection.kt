@@ -7,13 +7,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -187,15 +185,15 @@ internal fun setLibraryFolderVisible(
     targets.filter { it.second != visible }.forEach { (item, _) -> setLibraryItemVisible(item, visible, actions) }
 }
 
-/** Replaces the floating add button: adding and creating folders sit together, or Move while selecting. */
+/** Move to folder while selecting; otherwise the Maps tab's import and download. Routes and POIs add from ⋮. */
 @Composable
 internal fun LibraryBottomBar(
     state: PhoneLibraryListState,
     actions: PhoneLibraryActions,
     browser: PhoneLibraryBrowserPresentation,
 ) {
-    var creating by rememberSaveable { mutableStateOf(false) }
     val selection = browser.selection
+    if (!selection.active && state.filter != PhoneLibraryFilter.MAPS) return
     LibrarySlimBar {
         if (selection.active) {
             LibrarySlimBarAction(
@@ -209,27 +207,8 @@ internal fun LibraryBottomBar(
             // The offline data rescan can take a while; adding files does not depend on it.
             LibraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
             LibrarySlimBarDivider()
-            if (state.filter.hasFolders) {
-                LibrarySlimBarAction(
-                    Icons.Filled.CreateNewFolder,
-                    stringResource(R.string.library_create_folder),
-                    enabled = actions.organization.enabled,
-                    modifier = Modifier.weight(1f).testTag("library-new-folder"),
-                    onClick = { creating = true },
-                )
-            } else if (state.filter == PhoneLibraryFilter.MAPS) {
-                LibraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
-            }
+            LibraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
         }
-    }
-    if (creating) {
-        LibraryCreateFolderDialog(
-            onCreate = { name ->
-                actions.organization.onCreateFolder(browser.browse.folderId, name, state.filter)
-                creating = false
-            },
-            onDismiss = { creating = false },
-        )
     }
 }
 

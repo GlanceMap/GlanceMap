@@ -124,6 +124,15 @@ internal class PhoneWorldWindMeasureLayer(
             isDrawInterior = false
         }
 
+    /** The same line seen through the relief, faint, so a part behind a ridge still shows where it goes. */
+    private val hiddenLine =
+        ShapeAttributes().apply {
+            outlineColor = Color().set(palette.accent).apply { alpha = HIDDEN_LINE_ALPHA }
+            outlineWidth = PHONE_MAP_MEASUREMENT_CASING_WIDTH * density * HIDDEN_LINE_WIDTH_SCALE
+            isDrawInterior = false
+            isDepthTest = false
+        }
+
     fun update(
         measurement: PhoneMapDistanceMeasurement?,
         draggedEndpoint: Int?,
@@ -131,12 +140,18 @@ internal class PhoneWorldWindMeasureLayer(
         layer.clearRenderables()
         if (measurement == null) return
         val ends = listOf(measurement.first, measurement.second)
-        layer.addRenderable(
-            Path(ends.map { Position.fromDegrees(it.latitude, it.longitude, LINE_HEIGHT_METERS) }, line).apply {
-                altitudeMode = AltitudeMode.RELATIVE_TO_GROUND
-                isFollowTerrain = true
-            },
-        )
+        // The faint line goes first, so the visible parts of the solid one cover it.
+        listOf(hiddenLine, line).forEach { attributes ->
+            layer.addRenderable(
+                Path(
+                    ends.map { Position.fromDegrees(it.latitude, it.longitude, LINE_HEIGHT_METERS) },
+                    attributes,
+                ).apply {
+                    altitudeMode = AltitudeMode.RELATIVE_TO_GROUND
+                    isFollowTerrain = true
+                },
+            )
+        }
         ends.forEachIndexed { index, point ->
             val marker = marker(if (index == 0) "A" else "B", dragged = draggedEndpoint == index)
             layer.addRenderable(
@@ -160,3 +175,5 @@ internal class PhoneWorldWindMeasureLayer(
 
 private const val HANDLE_REACH_DP = 36f
 private const val LINE_HEIGHT_METERS = 3.0
+private const val HIDDEN_LINE_ALPHA = 0.45f
+private const val HIDDEN_LINE_WIDTH_SCALE = 0.6f

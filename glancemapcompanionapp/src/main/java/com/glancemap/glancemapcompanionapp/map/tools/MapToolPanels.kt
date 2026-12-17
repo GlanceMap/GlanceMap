@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.CompanionPortraitLockSetting
 import com.glancemap.glancemapcompanionapp.localization.PhoneLanguagePicker
 import com.glancemap.glancemapcompanionapp.map.layers.MapToolsLayerPanel
 import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneLayerPreferences
@@ -530,6 +531,7 @@ internal fun mapToolsSettingsPanel(
 
         MapToolFeatureSettingsSection.GENERAL_ADVANCED ->
             MapToolPanelColumn(verticalSpacing = 4.dp) {
+                CompanionPortraitLockSetting()
                 MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_storage_title),
                     summary =

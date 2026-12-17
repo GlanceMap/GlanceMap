@@ -26,6 +26,9 @@ import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
+import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import com.glancemap.trailcore.recording.RecordingSessionLifecycleState
@@ -45,6 +48,7 @@ class MapToolLauncherTest {
     private val ui = mutableStateOf(PhoneMapUiState())
     private val opened = mutableListOf<String>()
     private var mapTaps = 0
+    private var visibleArea: PhoneMapVisibleArea? = null
     private val originalRecording = PhoneRecordingSessionStore.state.value
     private val toolbarVisible = mutableStateOf(true)
     private val libraryFilter = mutableStateOf(PhoneLibraryFilter.GPX)
@@ -274,36 +278,51 @@ class MapToolLauncherTest {
     }
 
     @Test
-    fun wideWindowsKeepTheMenuAtTheStartWithThePanelBesideIt() {
+    fun wideWindowsKeepTheBarAndPanelInTheEndHalfOverTheWholeMap() {
         setContent(wide = true)
-        val menu = bounds("map-tool-toolbar")
-        val closedMap = bounds("map")
-        assertTrue(menu.height > menu.width)
-        assertEquals(menu.right, closedMap.left, 1f)
-        assertEquals(menu.height, closedMap.height, 1f)
+        val window = bounds("map")
+        val bar = bounds("map-tool-toolbar")
+        assertEquals(window.width / 2, bar.width, 1f)
+        assertEquals(window.right, bar.right, 1f)
+        assertEquals(window.bottom, bar.bottom, 1f)
+        composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
 
         click(R.string.library_title)
-        assertEquals(menu, bounds("map-tool-toolbar"))
-        assertEquals(menu.right, bounds("panel").left, 1f)
-        assertEquals(bounds("panel").right, bounds("map").left, 1f)
+        // The map keeps its size; the panel rises under the bar in the end half, as in portrait.
+        assertEquals(window, bounds("map"))
+        // The renderers centre in the start half the panel leaves, and nothing covers their bottom.
+        composeRule.runOnIdle {
+            assertEquals(bar.width, visibleArea?.sideInsets?.rightPx?.toFloat() ?: 0f, 1f)
+            assertEquals(0, visibleArea?.sideInsets?.leftPx)
+            assertEquals(0, visibleArea?.bottomInsetPx)
+        }
+        val panel = bounds("panel")
+        assertEquals(bar.left, panel.left, 1f)
+        assertEquals(window.right, panel.right, 1f)
+        assertEquals(window.bottom, panel.bottom, 1f)
+        assertEquals(bounds("map-tool-toolbar").bottom, bounds("map-tool-panel-header").top, 1f)
 
         composeRule.runOnIdle { ui.value = ui.value.copy(toolPanel = ui.value.toolPanel.expand()) }
-        assertEquals(menu, bounds("map-tool-toolbar"))
-        assertEquals(menu.right, bounds("panel").left, 1f)
-        // The menu still changes tool beside a full panel.
+        // A full panel goes to the very top of its half, with the bar above it.
+        assertEquals(window.top, bounds("map-tool-toolbar").top, 1f)
+        assertEquals(bar.left, bounds("panel").left, 1f)
+        assertEquals(window, bounds("map"))
+        composeRule.runOnIdle { assertEquals(bar.width, visibleArea?.sideInsets?.rightPx?.toFloat() ?: 0f, 1f) }
         click(R.string.map_navigation_hike)
         composeRule.onNodeWithText("Hike content").assertIsDisplayed()
+        composeRule.runOnIdle { ui.value = ui.value.closeTool() }
+        composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
     }
 
     @Test
-    fun wideWindowsOpenTheNewActionsBesideTheMenu() {
+    fun wideWindowsOpenTheNewActionsAboveTheBarInTheEndHalf() {
         setContent(wide = true)
-        val menu = bounds("map-tool-toolbar")
+        val bar = bounds("map-tool-toolbar")
         click(R.string.map_tool_launcher_label)
         val strip = bounds("map-new-strip")
-        assertTrue(strip.left >= menu.right)
-        assertTrue(strip.top >= menu.top && strip.bottom <= menu.bottom)
-        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(centerRight) }
+        assertTrue(strip.left >= bar.left && strip.right <= bar.right)
+        assertTrue(strip.bottom <= bounds("map-tool-toolbar").top + 1f)
+        composeRule.onNodeWithTag("map-new-dismiss").performTouchInput { click(centerLeft) }
         composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
         composeRule.runOnIdle { assertEquals(0, mapTaps) }
         click(R.string.map_tool_launcher_label)
@@ -378,6 +397,7 @@ class MapToolLauncherTest {
                             onFeatureSettings = {},
                         ),
                     mapContent = {
+                        visibleArea = LocalPhoneMapVisibleArea.current
                         Box(
                             Modifier
                                 .fillMaxSize()

@@ -43,7 +43,7 @@ class PhoneActivityDetailsUiTest {
         compose.setContent {
             MaterialTheme {
                 LibraryItemRow(
-                    PhoneLibraryRowState(PhoneLibraryItem.Gpx(route), enabled = true, onPreviewGpx = { previews++ }),
+                    PhoneLibraryRowState(PhoneLibraryItem.Gpx(route), enabled = true, onOpenGpxInNewHikeTab = { previews++ }),
                     state.value,
                     libraryTestMapActions(state),
                     onDetails = { details++ },

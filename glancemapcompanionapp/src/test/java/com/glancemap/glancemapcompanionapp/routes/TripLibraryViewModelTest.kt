@@ -77,6 +77,18 @@ class TripLibraryViewModelTest {
         }
 
     @Test
+    fun mapChangesCombineTheTripPoiFilesToReRead() {
+        val first = TripLibraryMapChanges(poiFileNames = setOf("alps-nights.poi"))
+        val second = TripLibraryMapChanges(routesChanged = true, poiFileNames = setOf("jura-nights.poi"))
+
+        val both = first + second
+
+        assertEquals(setOf("alps-nights.poi", "jura-nights.poi"), both.poiFileNames)
+        assertTrue(both.routesChanged)
+        assertTrue(TripLibraryMapChanges().poiFileNames.isEmpty())
+    }
+
+    @Test
     fun aDeletedTripIsReleasedWithItsChosenChoiceOthersWithTheDefault() =
         runTest(dispatcher) {
             val model = model()

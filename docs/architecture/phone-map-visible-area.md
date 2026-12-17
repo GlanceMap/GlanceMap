@@ -2,6 +2,8 @@
 
 On a portrait phone, a split tool panel is docked under the map and its toolbar. The map
 renderers stay at full height underneath the panel; only the part above the panel is visible.
+In a wide window the bar and panel sit in the end half of the window over a map that fills it; an
+open panel covers that half, and the map is centred in the start half.
 
 ## Why
 
@@ -15,8 +17,13 @@ them; only the visible area changes.
 - `MapToolScaffold` keeps sizing the map surface (and its overlays) to the visible area, as before.
   It publishes how much of a full-height renderer the panel covers as `PhoneMapVisibleArea`
   (`LocalPhoneMapVisibleArea`), computed with the same `mapToolPortraitPanelHeightPx` sizing its
-  layout uses. The inset is zero with no panel, in full-panel mode, on wide layouts and when
+  layout uses. The inset is zero with no panel, in full-panel mode, in a wide window's half-screen layout and when
   `PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED` is off.
+- In a wide window's half-screen layout, an open panel (split or full) publishes the width it covers as
+  `sideInsets` instead (`PhoneMapSideInsets`, physical left or right, so the right in a left-to-right
+  layout). `mapToolHalfScreenCover` in `MapToolHalfScreen.kt` computes it with the map buttons' end
+  padding. The renderers already fill the window, so nothing is extended or resized; only their centring
+  moves. The side inset and the bottom inset are never both set.
 - Renderers apply `Modifier.phoneMapFullHeightRenderer`, which extends them under the panel. It reads
   the inset at layout time, and renderers collect it with `snapshotFlow`, so a drag never recomposes
   the map screen.
@@ -34,9 +41,13 @@ map looks exactly as if it had been resized to the visible area:
   redraw, so a visible-area change that moves the centre notifies the map position observers;
   otherwise the new centre would only show on the next camera move (the next location fix in
   follow mode).
-- MapLibre: the camera padding gets a bottom inset equal to the covered height; the lower marker's
-  top padding is computed from the visible height. The follow-mode gesture focal point already
-  derives from that padding. The live-metrics centre and GPX fitting use the visible area.
+- Mapsforge, beside a half-screen panel: the camera centre's `mapViewCenterX` is the middle of the
+  uncovered width, and the rotation pivot and live-metrics centre move with it. The same visible-area
+  update re-applies the bearing and notifies the position observers.
+- MapLibre: the camera padding gets a bottom inset equal to the covered height, and a left or right
+  inset equal to a half-screen panel's width; the lower marker's top padding is computed from the
+  visible height. The follow-mode gesture focal point already derives from that padding. The
+  live-metrics centre and GPX fitting use the visible area.
 - Base and comparison renderers share the same visible area.
 
 ## Visible-centre camera commands
@@ -52,8 +63,9 @@ every 120 ms) and keeps the user's zoom; a Hike camera request that frames the c
 Other targets (search, GPX framing, routes) keep the anchor placement. The 3D terrain renderer
 ignores the field and centres on the target.
 
-The 3D terrain renderer is not extended and still resizes with the visible area. Wide layouts,
-where the side menu and the panel sit beside the map, still resize the renderer horizontally.
+The 3D terrain renderer is not extended and still resizes with the visible area. In a wide window the
+panel lies over the end half of a map that keeps the whole window, so nothing resizes the renderer; the
+3D camera ignores the side inset and still centres on the middle of the window.
 
 ## Diagnostics
 
@@ -71,7 +83,7 @@ renderer size at the start and the end.
 
 Real-device validation is required: follow mode with the centre and lower marker anchors, compass
 rotation, pinch and double-tap in follow mode, point selection, GPX fitting, comparison maps and
-panel drags on both offline and online maps.
+panel drags on both offline and online maps, and opening and closing a half-screen panel in a wide window.
 
 ## Phone map code organization
 

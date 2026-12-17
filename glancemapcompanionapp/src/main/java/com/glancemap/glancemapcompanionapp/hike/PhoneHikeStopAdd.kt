@@ -23,6 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
@@ -44,12 +48,7 @@ internal fun PhoneHikeAddStopButton(
         onAdd(add)
     }
     Box {
-        FilledTonalIconButton(
-            onClick = { open = true },
-            modifier = Modifier.size(40.dp).testTag("hike-stops-add"),
-        ) {
-            Icon(Icons.Default.Add, stringResource(R.string.hike_stops_add), Modifier.size(20.dp))
-        }
+        AddButton { open = true }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // The cursor lives on the profile graph, so the menu says once where it is and how to move it.
             cursorDistance?.let {
@@ -78,5 +77,26 @@ internal fun PhoneHikeAddStopButton(
                 onClick = { choose(PhoneHikeStopAdd.CHECKPOINT_ON_MAP) },
             )
         }
+    }
+}
+
+private val ADD_SIZE = 40.dp
+
+/** A round "+" that never changes size, so the weather beside it keeps its room; the screen reader says "Add". */
+@Composable
+private fun AddButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.hike_stops_add)
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .size(ADD_SIZE)
+                .testTag("hike-stops-add")
+                .clearAndSetSemantics {
+                    contentDescription = label
+                    role = Role.Button
+                },
+    ) {
+        Icon(Icons.Default.Add, null)
     }
 }

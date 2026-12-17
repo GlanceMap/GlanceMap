@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.compass
 
 import android.os.SystemClock
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneBatteryTelemetry
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -302,7 +303,10 @@ internal object PhoneCompassTrace {
 
     val requested: StateFlow<Boolean> = requestedFlow.asStateFlow()
 
-    fun isActive(): Boolean = requestedFlow.value && PhoneDebugCapture.isActive()
+    fun isActive(): Boolean {
+        val enabled = requestedFlow.value && !PhoneBatteryTelemetry.isBatteryOnly()
+        return enabled && PhoneDebugCapture.isActive()
+    }
 
     fun setRequested(enabled: Boolean) {
         synchronized(lock) {
@@ -317,7 +321,7 @@ internal object PhoneCompassTrace {
 
     @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun record(sample: PhoneCompassTraceSample) {
-        if (!requestedFlow.value) return
+        if (!requestedFlow.value || PhoneBatteryTelemetry.isBatteryOnly()) return
         val activeSession = PhoneDebugCapture.activeSessionId() ?: return
         synchronized(lock) {
             if (!requestedFlow.value) return

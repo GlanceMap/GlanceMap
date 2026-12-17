@@ -42,6 +42,7 @@
     <string name="map_tool_shortcut_rec">"Aufzeichnen"</string>
     <string name="map_tool_shortcut_route">"Route"</string>
     <string name="phone_rec_start">"Starten"</string>
+    <string name="phone_rec_start_card_title">Aktivität aufzeichnen</string>
     <string name="phone_rec_pause">"Pause"</string>
     <string name="phone_rec_resume">"Fortsetzen"</string>
     <string name="phone_rec_discard">"Verwerfen"</string>
@@ -293,7 +294,7 @@
     <string name="library_open_gpx_library">"GPX-Bibliothek öffnen"</string>
     <string name="library_filter_bundles">"Offline-Daten"</string>
     <string name="library_more_options">"Bibliotheksoptionen"</string>
-    <string name="library_filter_planned">"Geplant"</string>
+    <string name="library_filter_planned">Geplant</string>
     <string name="library_route_details_title">"Routendetails"</string>
     <string name="library_estimated_time">"Geschätzte Zeit"</string>
     <string name="library_share_route">"Teilen"</string>
@@ -355,7 +356,7 @@
     <string name="library_map_coverage_unknown">"Abdeckung unbekannt"</string>
     <string name="library_map_coverage_not_required">"nicht erforderlich"</string>
     <string name="library_unavailable_on_map">"Derzeit nicht auf der Karte verfügbar"</string>
-    <string name="library_filter_recorded">"Aufzeichnungen"</string>
+    <string name="library_filter_recorded">Aufgezeichnet</string>
     <string name="common_back_to_home_content_description">"Zurück zur Karte"</string>
     <string name="common_quick_guide_content_description">"Kurzanleitung"</string>
     <string name="menu_open_content_description">"Menü öffnen"</string>
@@ -1068,7 +1069,7 @@
 
 
     <plurals name="library_online_maps_count"><item quantity="one">%1$d Karte</item><item quantity="other">%1$d Karten</item></plurals>
-    <string name="library_online_previews_attribution">Vorschauen © OpenStreetMap-Mitwirkende und der jeweilige Kartenanbieter</string>
+    <string name="library_online_previews_attribution">© OpenStreetMap-Mitwirkende · Kartenanbieter</string>
 
 
 
@@ -2183,6 +2184,16 @@
 
 
     <string name="map_content_delete_message">%1$s löschen?</string>
+    <string name="map_gpx_folder_file_remove_title">GPX entfernen</string>
+    <string name="map_gpx_folder_file_remove_hint">„Aus Bibliothek entfernen“ blendet sie in der App aus und behält die Datei in deinem GPX-Ordner. In den Einstellungen unter „GPX-Quellen“ kannst du sie wieder anzeigen.</string>
+    <string name="map_gpx_folder_file_delete_hint">„Datei löschen“ löscht das Original von deinem Telefon. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="map_gpx_folder_file_remove">Aus Bibliothek entfernen</string>
+    <string name="map_gpx_folder_file_delete">Datei löschen</string>
+    <string name="map_gpx_folder_show_hidden">Ausgeblendete Dateien anzeigen</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d Datei in der Bibliothek ausgeblendet</item>
+        <item quantity="other">%1$d Dateien in der Bibliothek ausgeblendet</item>
+    </plurals>
 
 
 
@@ -3321,11 +3332,11 @@
 
     <string name="map_tool_grip_hint_title">Panelgriffe</string>
     <string name="map_tool_grip_hint_tap_left">Links tippen</string>
-    <string name="map_tool_grip_hint_tap_left_detail">voll oder deine Größe</string>
+    <string name="map_tool_grip_hint_tap_left_detail">voll oder zurück zu deiner Größe</string>
     <string name="map_tool_grip_hint_tap_right">Rechts tippen</string>
     <string name="map_tool_grip_hint_tap_right_detail">schließen</string>
-    <string name="map_tool_grip_hint_drag">Halten und ziehen</string>
-    <string name="map_tool_grip_hint_drag_detail">Größe ändern</string>
+    <string name="map_tool_grip_hint_drag">Griff halten und ziehen</string>
+    <string name="map_tool_grip_hint_drag_detail">nach oben oder unten, um die Größe zu ändern</string>
 
 
 
@@ -4380,7 +4391,7 @@
 
 
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d gespeicherter Tag ist nicht verfügbar, weil seine GPX-Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diesen Tag an die Uhr sendest.</item><item quantity="other">%1$d gespeicherte Tage sind nicht verfügbar, weil ihre GPX-Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diese Tage an die Uhr sendest.</item></plurals>
-    <string name="trip_weather_midpoint">Mitte</string>
+    <string name="trip_weather_along">Unterwegs</string>
 
 
 
@@ -4833,6 +4844,7 @@
 
 
     <string name="phone_guidance_in_distance">In %1$s</string>
+    <string name="phone_guidance_then">Dann</string>
 
 
 
@@ -6876,10 +6888,15 @@
     <string name="library_sort_offline_maps_by">Offline-Karten sortieren nach</string>
     <string name="map_tools_settings_storage_checking_detail">Dateien, die bereits am Ziel liegen, werden einmal gelesen, um zu bestätigen, dass sie übereinstimmen. So müssen sie nicht erneut kopiert werden. Bei großen Karten kann das eine Minute dauern.</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s geprüft</string>
+    <string name="home_debug_capture_battery_only_label">Nur Akku</string>
+    <string name="home_debug_capture_battery_only_off">Aus. Einschalten, um den Akkuverbrauch zu messen, zum Beispiel um Aufzeichnungseinstellungen zu vergleichen.</string>
+    <string name="home_debug_capture_battery_only_armed">An. Startet mit der nächsten Aufzeichnung: jede Minute ein Akkuwert, detaillierte Traces aus.</string>
+    <string name="home_debug_capture_battery_only_active">An. Jede Minute und beim Starten oder Beenden einer Aufzeichnung wird ein Akkuwert hinzugefügt. Telefon nicht laden.</string>
     <string name="home_debug_capture_compass_trace_label">Kompass-Trace</string>
     <string name="home_debug_capture_compass_trace_off">Aus. Einschalten, um detaillierte Kompassmesswerte hinzuzufügen, während die Karte geöffnet ist.</string>
     <string name="home_debug_capture_compass_trace_armed">Ein. Beginnt mit der nächsten Aufzeichnung.</string>
     <string name="home_debug_capture_compass_trace_active">Ein. Kompassmesswerte werden alle 5 Sekunden hinzugefügt, während die Karte geöffnet ist.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Aus, solange Nur Akku an ist.</string>
     <string name="phone_welcome_title">Willkommen bei GlanceMap</string>
     <string name="phone_welcome_intro">Plane, navigiere und zeichne auf deinem Telefon auf.</string>
     <string name="phone_welcome_library">GPX importieren oder Offline-Karten herunterladen.</string>
@@ -6904,6 +6921,21 @@
     <string name="hike_stops_column_arrive">Ankunft</string>
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 macht die Begleit-App zu einer vollwertigen Wander-App.</item>
+        <item>Karte mit Offline-Karten, Themes, POIs und 3D-Gelände.</item>
+        <item>Routen offline planen, mit Höhenprofil und Wetter entlang der Strecke.</item>
+        <item>Bibliothek für Routen, POIs, Karten und mehrtägige Touren.</item>
+        <item>Wanderungen auf dem Handy aufzeichnen, mit eigenen Dashboards.</item>
+        <item>Die Uhr während einer Wanderung live verfolgen.</item>
+        <item>Routen an die Uhr senden und ihre Aktivitäten zurückerhalten.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Aufgezeichnete Aktivitäten werden mit der Bibliothek des Handys synchronisiert.</item>
+        <item>Live-Ansicht der Aufzeichnung auf dem Handy, mit allen Messwerten.</item>
+        <item>Aufzeichnungs- und Navigationsregeln werden mit der Handy-App geteilt.</item>
+        <item>Übersetzungskorrekturen und Stabilitätsverbesserungen.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Neuer Bildschirm „Was ist neu“ mit Versionsverlauf und Funktionsvorschlägen.</item>
         <item>Eigene Mapsforge-Themes können jetzt an die Uhr gesendet werden.</item>

@@ -190,14 +190,15 @@ internal fun tripStepped(
     range: IntRange,
 ): Int = (value + steps).coerceIn(range)
 
-/** "Split equally by" Time, Distance or Climb, once a GPX is loaded. */
+/** "Split equally by" Time, Distance or Climb, once a GPX is loaded; [label] names what is split. */
 @Composable
 internal fun TripSplitChips(
     split: TripStageSplit,
+    label: String = stringResource(R.string.trip_split_equally_by),
     onSelect: (TripStageSplit) -> Unit,
 ) {
     Column {
-        Text(stringResource(R.string.trip_split_equally_by), style = MaterialTheme.typography.labelSmall)
+        Text(label, style = MaterialTheme.typography.labelSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TripStageSplit.entries.forEach { option ->
                 FilterChip(

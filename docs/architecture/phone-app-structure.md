@@ -234,13 +234,25 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   opened from the left menu's settings, where Back already returns to General. The icon sits at the title
   row's trailing edge, and General opens at the panel's current height
   (`openGeneralSettingsAtCurrentSize()`); the menu's General settings page still opens full.
-- Every settings page, General settings included (not the map legend), has an "i" in its header, just left
+- General settings' main page has a magnifying glass right of its title. It opens the search page
+  (`GENERAL_SEARCH`, `MapToolSettingsSearchPage.kt`) at full height, so the keyboard does not cover it. A result
+  opens the page its setting is on, also in the Maps, GPX and POI settings, and Back returns to the results
+  (`openedFromSearch` in `MapToolPanelState`). `MapToolSettingsSearchIndex.kt` and `MapToolSettingsSearchContentIndex.kt` list what can be found, by the
+  labels the pages show, so it follows the app's language. A new setting or page needs its entry there, with
+  its activity if it shows for hike or bike only; `MapToolSettingsSearchIndexTest` checks pages and labels.
+  A new settings file must also be added to that test's list.
+- Every settings page, General settings included (not the map legend or the search), has an "i" in its header, just left
   of the cross, or at the header's end when the cross is on the toolbar (`MapToolSettingsHelp.kt`). It opens
   a short sheet saying what a setting changes that its label does not say, and when to change it. A page
   with choices to explain uses a list in `settings_help.xml`: two to four lines split by `\n`, each "Setting: what it does", with the name as shown on the page (the sheet makes it
   bold). Other pages keep two or three sentences on one line. Never just restate the labels. A new settings
   section needs its entry there; `MapToolSettingsHelpTest` fails until it has one, and checks that every
   language has the same list lines.
+- General settings > Advanced > Lock to portrait (off by default) keeps the app upright when the phone turns
+  (`layout/CompanionPortraitLock.kt`, stored by `CompanionPortraitLockPreferences`). `MainActivityMobile` applies
+  it at start and whenever it changes, and a reset to defaults turns it off. Android 16 and later ignore an app's
+  orientation lock on large screens (600 dp or more on the shorter side), so an unfolded foldable or a tablet may
+  still turn.
 - A − / + number shown with one decimal steps by 0.1, so the buttons reach every value the field shows.
 
 ## Bottom sheets
@@ -331,7 +343,8 @@ worked on:
   both run, the foreground notification shows guidance with its pause and stop, and recording has
   its own notification, id 4204, with pause/resume and save, because Android shows at most three
   actions per notification) and the `fix_summary` counts
-  (`PhoneRecordingCounters`) have their own files, and the guidance voice and vibration output
+  (`PhoneRecordingCounters`; for fixes rejected as too early it also logs how soon after the last
+  accepted point they came, their accuracy, and the gap until the next accepted point) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it
   (`PhoneGuidanceFeedback`, using the service's own scope and location lock), and guidance's state
   with its publishing, location expiry and progress saving (`PhoneGuidanceRuntime`, `map.guidance`;

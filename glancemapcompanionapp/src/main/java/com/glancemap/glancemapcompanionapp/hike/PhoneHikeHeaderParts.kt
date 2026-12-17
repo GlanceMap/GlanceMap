@@ -30,8 +30,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 
 /** One route number with its icon; [description] is what a screen reader says instead. */
@@ -45,6 +51,8 @@ internal data class PhoneHikeTimeSpanLabels(
     val departure: String,
     val duration: String,
     val finish: String,
+    /** Days after the departure's day that the arrival falls on: a small grey "+1" after the time, never a weekday. */
+    val finishDayOffset: Int = 0,
 )
 
 private val SPAN_SHAPE = RoundedCornerShape(8.dp)
@@ -69,8 +77,13 @@ internal fun PhoneHikeTimeSpan(
     ) {
         val departureDescription = stringResource(R.string.hike_depart_chip, labels.departure)
         val durationDescription = stringResource(R.string.hike_duration_between, labels.duration)
-        val finishDescription = stringResource(R.string.hike_arrive_chip, labels.finish)
-        SpanTime(labels.departure, departureDescription, "hike-departure", onDeparture)
+        val finishDescription =
+            when (labels.finishDayOffset) {
+                0 -> stringResource(R.string.hike_arrive_chip, labels.finish)
+                1 -> stringResource(R.string.hike_arrive_next_day, labels.finish)
+                else -> stringResource(R.string.hike_arrive_days_later, labels.finish, labels.finishDayOffset)
+            }
+        SpanTime(AnnotatedString(labels.departure), departureDescription, "hike-departure", onDeparture)
         Text(
             labels.duration,
             style = MaterialTheme.typography.labelSmall,
@@ -87,13 +100,27 @@ internal fun PhoneHikeTimeSpan(
                     .testTag("hike-duration")
                     .semantics { contentDescription = durationDescription },
         )
-        SpanTime(labels.finish, finishDescription, "hike-arrival", onArrival)
+        SpanTime(finishText(labels), finishDescription, "hike-arrival", onArrival)
+    }
+}
+
+/** The arrival time with a small grey superscript "+1" (or more) when it falls on a later day. */
+@Composable
+private fun finishText(labels: PhoneHikeTimeSpanLabels): AnnotatedString {
+    val offset = labels.finishDayOffset
+    if (offset <= 0) return AnnotatedString(labels.finish)
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    return buildAnnotatedString {
+        append(labels.finish)
+        withStyle(SpanStyle(color = grey, fontSize = 9.sp, baselineShift = BaselineShift.Superscript)) {
+            append("+$offset")
+        }
     }
 }
 
 @Composable
 private fun SpanTime(
-    time: String,
+    time: AnnotatedString,
     description: String,
     tag: String,
     onClick: (() -> Unit)?,

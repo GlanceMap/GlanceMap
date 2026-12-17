@@ -11,6 +11,8 @@ internal data class PhoneTileFillEvent(
     val drawableAtStart: Int,
     val coverage: PhoneFirstVisibleTileCoverage,
     val renderedDuringFill: Int = 0,
+    /** The map stopped rendering while this viewport was filling, so timing restarted on return. */
+    val afterPause: Boolean = false,
 ) {
     /** Tiles rendered per second while this fill was timed; null when too short to rate. */
     val tilesPerSecond: Double?
@@ -26,6 +28,8 @@ internal class PhoneTileFillTracker {
     private var drawableAtStart = 0
     private var renderedAtStart = 0
     private var firstViewportReported = false
+    private var pausedDuringFill = false
+    private var nextFillAfterPause = false
 
     /** True while a fill is being timed; callers sample coverage on every draw meanwhile. */
     val isFilling: Boolean
@@ -39,6 +43,16 @@ internal class PhoneTileFillTracker {
         incompleteSinceMs = nowMs
         drawableAtStart = coverage.drawableVisibleTiles
         renderedAtStart = renderedCount
+    }
+
+    /**
+     * The map stopped rendering, for example in the background. An unfinished fill is dropped rather than
+     * timed across the pause; if tiles are still missing on return, a new fill starts and is marked.
+     */
+    fun onRenderPaused() {
+        if (incompleteSinceMs == null) return
+        incompleteSinceMs = null
+        nextFillAfterPause = true
     }
 
     fun onCoverage(
@@ -56,10 +70,15 @@ internal class PhoneTileFillTracker {
                     incompleteSinceMs = nowMs
                     drawableAtStart = coverage.drawableVisibleTiles
                     renderedAtStart = renderedCount
+                    pausedDuringFill = nextFillAfterPause
+                    nextFillAfterPause = false
                 }
                 null
             }
-            since == null -> null
+            since == null -> {
+                nextFillAfterPause = false
+                null
+            }
             else -> completeFill(since, nowMs, coverage, renderedCount)
         }
     }
@@ -71,6 +90,8 @@ internal class PhoneTileFillTracker {
         renderedCount: Int,
     ): PhoneTileFillEvent {
         incompleteSinceMs = null
+        val afterPause = pausedDuringFill
+        pausedDuringFill = false
         val first = !firstViewportReported
         firstViewportReported = true
         return PhoneTileFillEvent(
@@ -79,6 +100,7 @@ internal class PhoneTileFillTracker {
             drawableAtStart = drawableAtStart,
             coverage = coverage,
             renderedDuringFill = (renderedCount - renderedAtStart).coerceAtLeast(0),
+            afterPause = afterPause,
         )
     }
 }
@@ -104,6 +126,7 @@ internal fun phoneViewportFillDetail(
         append(" renderedTiles=").append(stats?.renderedTilesStored ?: "unknown")
         append(" diskReads=").append(stats?.diskFallbackReads ?: "unknown")
         append(" diskReadFailures=").append(stats?.diskFallbackFailures ?: "unknown")
+        append(" afterPause=").append(fill.afterPause)
     }
 
 private const val MILLIS_PER_SECOND = 1_000.0

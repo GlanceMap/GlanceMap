@@ -88,6 +88,8 @@
     <string name="day_weather_add_date">Aggiungi una data per le previsioni</string>
     <string name="day_weather_wet_from">%1$s dalle %2$s</string>
     <string name="day_sheet_meal_to_plan">Da pianificare</string>
+    <string name="day_sheet_weather_hours_show">Mostra previsioni orarie</string>
+    <string name="day_sheet_weather_hours_hide">Nascondi previsioni orarie</string>
     <string name="day_sheet_night">Notte</string>
     <string name="day_sheet_night_other">Altro</string>
     <string name="day_sheet_night_none">Nessuna</string>
@@ -196,6 +198,7 @@
 
     <string name="trip_tab_zoom_in">Ingrandisci il profilo</string>
     <string name="trip_tab_zoom_out">Riduci il profilo</string>
+    <string name="profile_zoom_fit">Mostra tutto il percorso</string>
     <string name="trip_tab_undo">Annulla</string>
     <string name="trip_day_finish">Concludi la giornata</string>
     <string name="trip_day_finish_description">Concludi il giorno %1$d</string>

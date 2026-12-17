@@ -21,10 +21,13 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolSettingsPage
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.cycleSize
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearch
+import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearchResult
 import com.glancemap.glancemapcompanionapp.map.tools.resize
 import com.glancemap.trailcore.map.MapContentVisibility
 import org.junit.Assert.assertEquals
@@ -51,6 +54,15 @@ class PhoneMapSavedStateTest {
             listOf(split, split.expandTool()).forEach { state ->
                 assertEquals(state, phoneMapUiStateSaver.restore(save(phoneMapUiStateSaver, state)))
             }
+        }
+    }
+
+    @Test
+    fun theSettingsSearchAndItsResultSurviveRecreation() {
+        val search = PhoneMapUiState().selectTool(MapTool.SETTINGS).openSettingsSearch()
+        val display = MapToolSettingsPage(MapTool.MAPS, MapToolFeatureSettingsSection.MAP_DISPLAY)
+        listOf(search, search.openSettingsSearchResult(display)).forEach { state ->
+            assertEquals(state, phoneMapUiStateSaver.restore(save(phoneMapUiStateSaver, state)))
         }
     }
 

@@ -211,8 +211,11 @@ internal class PhoneWatchActivitySyncViewModel(
     private val pendingRequest = HashMap<String, Long>()
     private var nextRequest = 0L
 
-    /** When the last list found no reachable watch; automatic lists wait a while after it. */
-    private var noWatchAtMillis: Long? = null
+    /**
+     * When the last list found no reachable watch, or no reachable watch answered, and how long opening the
+     * Library waits after it before asking again.
+     */
+    private var autoListPause: Pair<Long, Long>? = null
 
     init {
         viewModelScope.launch {
@@ -222,12 +225,12 @@ internal class PhoneWatchActivitySyncViewModel(
 
     /**
      * Lists when the Library opens, which also runs automatic import. After a list found no watch, opening
-     * the Library again lists only once [NO_WATCH_RETRY_MS] has passed; Refresh and opening the sheet still
-     * list at once.
+     * the Library again lists only once [NO_WATCH_RETRY_MS] has passed; after a reachable watch did not answer,
+     * only once [NO_REPLY_RETRY_MS] has passed. Refresh and opening the sheet still list at once.
      */
     fun refreshOnOpen() {
-        val noWatchAt = noWatchAtMillis
-        if (noWatchAt != null && deps.currentTimeMillis() - noWatchAt in 0 until NO_WATCH_RETRY_MS) return
+        val (pausedAt, pauseMs) = autoListPause ?: (0L to 0L)
+        if (deps.currentTimeMillis() - pausedAt in 0 until pauseMs) return
         refresh()
     }
 
@@ -236,7 +239,12 @@ internal class PhoneWatchActivitySyncViewModel(
         state.update { it.copy(status = WatchActivityListStatus.LOADING) }
         viewModelScope.launch {
             val result = deps.list(state.value.autoImport)
-            noWatchAtMillis = deps.currentTimeMillis().takeIf { result == WatchActivitySyncClient.ListResult.NoWatch }
+            autoListPause =
+                when (result) {
+                    WatchActivitySyncClient.ListResult.NoWatch -> deps.currentTimeMillis() to NO_WATCH_RETRY_MS
+                    WatchActivitySyncClient.ListResult.Failed -> deps.currentTimeMillis() to NO_REPLY_RETRY_MS
+                    is WatchActivitySyncClient.ListResult.Success -> null
+                }
             state.update { current ->
                 when (result) {
                     is WatchActivitySyncClient.ListResult.Success ->
@@ -320,6 +328,13 @@ internal class PhoneWatchActivitySyncViewModel(
 
         /** How long opening the Library does not ask again after no watch was reachable. */
         const val NO_WATCH_RETRY_MS = 120_000L
+
+        /**
+         * How long opening the Library does not ask again after every reachable watch failed to answer. Each
+         * unanswered list holds the Library's watch state in loading for the 20 s wait and costs the watch a
+         * catalog read, so a watch that does not answer is not asked on every visit.
+         */
+        const val NO_REPLY_RETRY_MS = 600_000L
 
         val Factory =
             viewModelFactory {

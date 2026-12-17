@@ -27,6 +27,14 @@ internal sealed interface WatchRouteImport {
     data class AlreadyInLibrary(
         override val route: RouteLibraryRoute,
     ) : WatchRouteImport
+
+    /** Release builds rename these classes, so diagnostics log this label instead of the class name. */
+    val diagnosticLabel: String
+        get() =
+            when (this) {
+                is Added -> "added"
+                is AlreadyInLibrary -> "already_in_library"
+            }
 }
 
 /** The watch sends a checksum with every file, so the same content always maps to one route. */

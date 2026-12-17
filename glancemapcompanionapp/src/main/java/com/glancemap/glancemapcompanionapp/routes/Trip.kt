@@ -153,6 +153,8 @@ data class TripTotals(
     val unplannedNights: Int,
     val unbookedNights: Int,
     val missingRoutes: Int,
+    /** Planned nights by kind, in [TripOvernight] order; kinds with no night are left out. */
+    val nightKinds: List<Pair<TripOvernight, Int>> = emptyList(),
 ) {
     val packedMeals: Int
         get() = breakfasts + lunches + dinners
@@ -193,6 +195,11 @@ internal fun TripPlanUiState.tripTotals(): TripTotals {
                     )
             },
         missingRoutes = plannedHikes.size - hikes.size,
+        nightKinds =
+            TripOvernight.entries
+                .filter { it != TripOvernight.UNPLANNED && it != TripOvernight.NONE }
+                .map { kind -> kind to planDays.count { it.accommodation == kind } }
+                .filter { it.second > 0 },
     )
 }
 

@@ -63,7 +63,12 @@ internal fun BoxScope.PhoneMapTerrainOverlays(
         PhoneMapNotice(message = stringResource(messageResource), onDismiss = onDismissLocation)
     }
     PhoneMapSelectionOverlays(
-        state.selection.copy(detachedFromLocation = state.mapMode.isDetachedFromLocation),
+        // In 3D the pointer only shows where it is read: live elevation or live distance.
+        state.selection.copy(
+            detachedFromLocation =
+                state.mapMode.isDetachedFromLocation &&
+                    (state.mapSettings.liveElevationEnabled || state.mapSettings.liveDistanceEnabled),
+        ),
         selectionActions,
     )
     if (state.poiDialogVisible) poiSheet()

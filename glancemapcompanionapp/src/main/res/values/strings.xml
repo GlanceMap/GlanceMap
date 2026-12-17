@@ -67,7 +67,7 @@
     <string name="library_sort_ascent">Most ascent first</string>
     <string name="library_download_map">Download map</string>
     <string name="library_map_download_data">Download elevation and routing</string>
-    <string name="library_online_previews_attribution">Previews © OpenStreetMap contributors and each map\'s provider</string>
+    <string name="library_online_previews_attribution">© OpenStreetMap contributors · map providers</string>
     <string name="library_choose_gpx">Choose GPX from Library</string>
     <string name="library_change_gpx">Change GPX from Library</string>
     <string name="library_picker_empty">No matching GPX files. Add a GPX to your Library first.</string>
@@ -152,7 +152,7 @@
     <string name="library_item_route">"Route"</string>
     <string name="library_title">"Library"</string>
     <string name="library_filter_all">"All"</string>
-    <string name="library_filter_recorded">Recordings</string>
+    <string name="library_filter_recorded">Recorded</string>
     <string name="library_search">"Search your library"</string>
     <string name="library_clear_search">"Clear search"</string>
     <string name="library_refresh">"Refresh library"</string>
@@ -207,6 +207,21 @@
     <string name="whats_new_feature_request_subject">GlanceMap feature request</string>
     <string name="whats_new_feature_request_body">Hi GlanceMap team,\n\nI’d like to suggest:\n\n\nWhy it would help:\n</string>
 
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 turns the companion into a full hiking app.</item>
+        <item>Map with offline maps, themes, POIs and 3D terrain.</item>
+        <item>Plan routes offline, with an elevation profile and weather along the way.</item>
+        <item>Library for routes, POIs, maps and multi-day trips.</item>
+        <item>Record hikes on the phone, with custom dashboards.</item>
+        <item>Follow the watch live during a hike.</item>
+        <item>Send routes to the watch, and get its activities back.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Recorded activities sync to the phone’s Library.</item>
+        <item>Live recording view on the phone, with all your metrics.</item>
+        <item>Recording and guidance rules shared with the phone app.</item>
+        <item>Translation fixes and stability improvements.</item>
+    </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Added a What’s New screen with release history and feature suggestions.</item>
         <item>Added support for sending custom Mapsforge themes to the watch.</item>
@@ -377,6 +392,7 @@
     <string name="map_tool_shortcut_rec">Record</string>
     <string name="map_tool_shortcut_route">Route</string>
     <string name="phone_rec_start">Start</string>
+    <string name="phone_rec_start_card_title">Record an activity</string>
     <string name="phone_rec_pause">Pause</string>
     <string name="phone_rec_resume">Resume</string>
     <string name="phone_rec_save">Save activity</string>
@@ -462,11 +478,11 @@
     <string name="map_tool_action_split_size">Restore panel size (%1$d%%)</string>
     <string name="map_tool_grip_hint_title">Panel grips</string>
     <string name="map_tool_grip_hint_tap_left">Tap left</string>
-    <string name="map_tool_grip_hint_tap_left_detail">full or your size</string>
+    <string name="map_tool_grip_hint_tap_left_detail">full or back to custom</string>
     <string name="map_tool_grip_hint_tap_right">Tap right</string>
     <string name="map_tool_grip_hint_tap_right_detail">close</string>
-    <string name="map_tool_grip_hint_drag">Hold and drag</string>
-    <string name="map_tool_grip_hint_drag_detail">resize</string>
+    <string name="map_tool_grip_hint_drag">Hold a grip and drag</string>
+    <string name="map_tool_grip_hint_drag_detail">up or down to resize</string>
     <string name="map_tool_grip_hint_dismiss">Got it</string>
     <string name="map_tool_resize_hint">Touch and hold, then drag to resize</string>
     <string name="map_tool_resize_increase">Increase panel size</string>
@@ -1268,10 +1284,15 @@
         <item quantity="one">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured line: %1$d</item>
         <item quantity="other">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured lines: %1$d</item>
     </plurals>
+    <string name="home_debug_capture_battery_only_label">Battery only</string>
+    <string name="home_debug_capture_battery_only_off">Off. Turn on to measure battery drain, for example to compare recording settings.</string>
+    <string name="home_debug_capture_battery_only_armed">On. Starts with the next capture: battery samples every minute, detailed traces off.</string>
+    <string name="home_debug_capture_battery_only_active">On. A battery sample is added every minute and when recording starts or stops. Leave the phone unplugged.</string>
     <string name="home_debug_capture_compass_trace_label">Compass trace</string>
     <string name="home_debug_capture_compass_trace_off">Off. Turn on to add detailed compass samples while the map is open.</string>
     <string name="home_debug_capture_compass_trace_armed">On. Starts with the next capture.</string>
     <string name="home_debug_capture_compass_trace_active">On. Compass samples are added every 5 seconds while the map is open.</string>
+    <string name="home_debug_capture_compass_trace_battery_only">Off while Battery only is on.</string>
     <string name="home_debug_capture_start_message">Collect app diagnostics while reproducing a problem. Logs are saved on this phone. You choose when to share them.</string>
     <string name="phone_welcome_title">Welcome to GlanceMap</string>
     <string name="phone_welcome_intro">Plan, navigate, and record on your phone.</string>
@@ -1345,6 +1366,16 @@
     <string name="map_content_rename_title">Rename</string>
     <string name="map_content_delete_title">Delete</string>
     <string name="map_content_delete_message">Delete %1$s?</string>
+    <string name="map_gpx_folder_file_remove_title">Remove GPX</string>
+    <string name="map_gpx_folder_file_remove_hint">Remove from Library hides it in the app and keeps the file in your GPX folder. You can show it again in GPX sources settings.</string>
+    <string name="map_gpx_folder_file_delete_hint">Delete file deletes the original from your phone. This can\'t be undone.</string>
+    <string name="map_gpx_folder_file_remove">Remove from Library</string>
+    <string name="map_gpx_folder_file_delete">Delete file</string>
+    <string name="map_gpx_folder_show_hidden">Show hidden files</string>
+    <plurals name="map_gpx_folder_hidden_count">
+        <item quantity="one">%1$d file hidden from the Library</item>
+        <item quantity="other">%1$d files hidden from the Library</item>
+    </plurals>
     <string name="map_content_rename_failed">Could not rename this item.</string>
     <string name="map_content_delete_failed">Could not delete this item.</string>
 
@@ -1801,7 +1832,7 @@
     <string name="refuges_osm_category_essentials">"Essentials"</string>
     <string name="refuges_osm_category_all">"All"</string>
     <string name="trip_timeline_start">"Start"</string>
-    <string name="trip_weather_midpoint">"Midpoint"</string>
+    <string name="trip_weather_along">"On the way"</string>
     <string name="trip_timeline_finish">"Finish"</string>
     <string name="weather_location_current_route_position">"Current route position"</string>
     <string name="weather_location_planned_day_start">"Planned day start"</string>
@@ -1938,6 +1969,7 @@
     <string name="phone_guidance_voice">Voice guidance</string>
     <string name="phone_guidance_haptics">Guidance haptics</string>
     <string name="phone_guidance_in_distance">In %1$s</string>
+    <string name="phone_guidance_then">Then</string>
     <string name="phone_guidance_remaining">Remaining %1$s</string>
     <string name="phone_guidance_time">Time %1$s</string>
     <string name="phone_guidance_ascent">↑ %1$s</string>
