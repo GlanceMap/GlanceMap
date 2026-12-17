@@ -99,8 +99,7 @@ private fun HealthConnectNotSentDialog(
     notSent: List<HealthDataType>,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val names = notSent.joinToString { context.getString(it.labelRes) }
+    val names = notSent.map { stringResource(it.labelRes) }.joinToString()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.health_connect_sent)) },
