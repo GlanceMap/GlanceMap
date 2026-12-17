@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-10-19
+Zuletzt aktualisiert: 2026-12-17
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 
@@ -52,6 +52,10 @@ Daten können dein Gerät in folgenden Fällen verlassen:
 
 Wenn du Online-POI, Routen-, Höhen-, Kartenvorschaudaten oder Ähnliches anforderst, sendet die App die nötigen Angaben an den gewählten Anbieter, etwa den ausgewählten geografischen Bereich (Begrenzungsrahmen), Routenkachelnamen, Kartenkachelkoordinaten oder angeforderte Dateien.
 
+Wenn du in der Companion-App das Overlay „Seezeichen“ einschaltest, fordert die Karte Bildkacheln mit Seezeichen für den angezeigten Bereich bei OpenSeaMap an. Das Overlay ist ausgeschaltet, bis du es einschaltest, und fordert nach dem Ausschalten keine Kacheln mehr an. Wenn du die Karte Open Waters: Seamap auswählst, werden Stil, Kacheln, Schriften und Symbole für den angezeigten Bereich bei Open Waters und VersaTiles angefordert. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort.
+
+Wenn du auf der Karte der Begleit-App Regenradar oder Hitzepunkte einschaltest, fordert die App Radarbilder von NOAA/NWS oder Hitzepunkt-Bilder von NASA GIBS an. Diese Anfragen enthalten den angezeigten Kartenausschnitt und die Bildzeit oder den UTC-Tag. Außerdem fragt die App jeden Dienst nach der Zeit seines neuesten Bildes, ohne Kartenposition. Das Regenradar sendet keine Anfragen, solange die Karte keinen Teil seines Abdeckungsgebiets in den USA zeigt. Die Anfragen enden, wenn du das Overlay ausschaltest, die Karte ausblendest, zu einer Offline- oder 3D-Karte wechselst oder die App verlässt. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort. Die Overlays werden nicht als Offline-Download angeboten, kürzlich angezeigte Bilder können aber im Kartencache bleiben.
+
 Wie bei üblichen Internetanfragen können Anbieter auch Standardmetadaten wie IP-Adresse, Anfragezeit, User-Agent und ähnliche Verbindungsdaten erhalten.
 
 Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
@@ -69,6 +73,10 @@ Von der aktuellen App-Konfiguration genutzte Anbieter:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (Online-Geländeschattierung)
+- `tiles.openseamap.org` (optionales Seezeichen-Overlay)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (Karte Open Waters: Seamap)
+- `opengeo.ncep.noaa.gov` (optionales Regenradar)
+- `gibs.earthdata.nasa.gov` (optionale Hitzepunkte)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

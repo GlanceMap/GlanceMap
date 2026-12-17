@@ -19,36 +19,43 @@ including bounded saved snapshots, as described in [weather locations](weather-l
 and [Today's Hike weather](todays-hike-weather.md). Forecast snapshots are not
 radar observations.
 
-## Companion live layers
+## Companion live overlays
 
-The Layers panel selects Off, NWS radar or NASA thermal hotspots. They render on
-the 2D online base map only, below map labels and app overlays. Comparison can
-cover them. They are disabled on offline bases, in 3D, when the map is hidden,
-in the background and without a validated internet connection. Selection lasts
-only for the app process and starts Off after restart. No download or
-prefetch is offered; MapLibre may retain incidental cached tiles, but offline
-availability is not promised. The status identifies the source, radar frame or
-requested UTC day, coverage limitations and that blank tiles do not establish safety.
-Connectivity is checked every 15 seconds while the layer is active, so an
-offline transition may take up to one poll to clear the layer.
+The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS) and one for
+**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D online
+base map only, below map labels, sea marks and the app's own layers; a compared map can cover
+them. A tile is greyed out, with the reason when tapped, in 3D, without internet, on an offline
+base map and, for radar, when the visible map is outside the mainland US. The choice lasts until
+the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
+cached tiles, which is not offline availability.
 
-Radar reads the NWS capabilities response only when selected, polls it at most
-once every two minutes, and uses an explicitly advertised frame. A frame older
-than ten minutes or in the future is rejected; the displayed layer is removed
-while a refresh is pending or fails, and polling is shortened near expiry. The
-requested frame time is shown in UTC with seconds, following the profile's
-12/24-hour preference. NASA
-uses the latest UTC day advertised by the NOAA-20 VIIRS thermal-anomaly domain
-service, refreshed hourly or after two minutes on failure. Days more than seven
-days old or in the future are rejected; the day is not an individual detection
-time. NOAA and NASA may miss events,
-and the renderer does not confirm delivery of every tile. Provider credits stay
-visible when a layer is installed. `PhoneConditionsState` owns selection,
-foreground requests and their cancellation, scoped to the actual online base
-renderer rather than the location-mode flag; `PhoneConditionsRenderer` owns the
-MapLibre source and layer. The URL includes a time so frames do not share cache
-keys. Requests stop at zoom 9 and the renderer overzooms beyond it, limiting
-tile requests and avoiding a false impression of detail beyond the source data.
+**Panning out of the US.** Radar stays chosen but makes no requests and shows no image. Its
+tile is greyed out, the line over the map says so, and it comes back when the US is in view
+again. The check uses the service's published box (130°W to 60°W, 20°N to 55°N), which is
+not a mask of real radar reach.
+
+**Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
+again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
+the shortest retry the NWS asks for. The next time is set after a download, so one that was
+interrupted is due again as soon as the overlay is active. Requests run only while the map is
+visible, online and in the foreground.
+
+**Age limits.** A radar frame older than ten minutes and a hotspot day more than seven days
+old, or either in the future, are never shown. Within those limits the current image stays up
+during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
+nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
+or when it becomes too old, whichever comes first.
+
+**Status.** One short line over the map gives the radar time in the phone's time zone and
+12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
+another one. A tap opens the details: source, coverage, limits and a button to turn the overlay
+off, which also works while its tile is greyed out. Provider credits stay visible while an
+image is up.
+
+The status cannot tell whether every tile arrived, so the details say that parts may be
+missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 and
+MapLibre enlarges beyond it, which limits requests and avoids a false impression of detail.
+The URL includes the image time, so images do not share cache entries.
 
 ## Candidate sources
 
@@ -107,8 +114,12 @@ area returned a PNG on 12 December 2026; this checks the response format, not
 coverage or correctness of every tile. A daily tile date is not a detection
 timestamp.
 
-Verify actual rendering, offline transitions, map comparison, lifecycle
-cancellation and stale or missing responses on a device before release. The
-status cannot identify individual failed tiles or coverage gaps; it explicitly
-warns that data may be incomplete. Confirm the selected products' current terms
-and service behavior before release.
+On 17 December 2026 both services still answered without a key: the NWS capabilities listed 60
+frames, the newest three minutes old, and GIBS listed days up to 16 December. Radar and hotspot
+tiles came back as 256-pixel transparent PNGs. The NWS disclaimer still places its information in
+the public domain, with conditions on attribution and modified content, and still asks for
+retries at least a minute apart. GIBS still asks for the acknowledgement the app shows. No
+availability promise was found for either service.
+
+Offline transitions, map comparison, panning out of the US and leaving the app still need a
+check on a real phone.

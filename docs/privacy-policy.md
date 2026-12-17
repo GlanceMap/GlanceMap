@@ -6,7 +6,7 @@ permalink: /privacy-policy/
 
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-10-19
+Last updated: 2026-12-17
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and
 its Android companion app, distributed under the GlanceMap name and package
@@ -99,14 +99,22 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
-When you select a live conditions layer on the companion map, the app requests
-radar frames from NOAA/NWS or thermal-anomaly imagery from NASA GIBS. Tile
-requests include the viewed map area and the selected frame or UTC day. Each
-layer also requests service metadata without a map position. The app stops refreshing
-when the map is hidden, the app is backgrounded, or the layer is turned off;
-requests already in flight may finish. These layers require an internet
-connection and are not offered as offline downloads; recently viewed tiles may
-remain in the map renderer's cache.
+When you turn on the Sea marks overlay in the companion app, the map requests
+sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off
+until you turn it on, and stops requesting tiles when you turn it off. When
+you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols
+are requested from Open Waters and VersaTiles for the viewed area. Neither
+service receives your tracks or recorded location.
+
+When you turn on Rain radar or Heat hotspots on the companion map, the app
+requests radar images from NOAA/NWS or hotspot images from NASA GIBS. These
+requests include the viewed map area and the image time or UTC day. The app
+also asks each service for its latest image time, without a map position. Rain
+radar makes no requests while the map shows no part of its US coverage area.
+The requests stop when you turn the overlay off, hide the map, switch to an
+offline or 3D map, or leave the app. Neither service receives your tracks or
+recorded location. The overlays are not offered as offline downloads, but
+recently viewed images may remain in the map's cache.
 
 As with normal internet requests, those providers may also receive standard
 request metadata such as your IP address, request time, and user-agent or
@@ -118,14 +126,16 @@ The experimental 3D terrain view renders local elevation data, visible tracks an
 
 Providers used by the current app configuration include:
 
-- `opengeo.ncep.noaa.gov` (optional radar layer)
-- `gibs.earthdata.nasa.gov` (optional thermal-anomaly layer)
 - `photon.komoot.io` (online place search)
 - `data.geopf.fr` (French postal-address search)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (online hillshade)
+- `tiles.openseamap.org` (optional sea marks overlay)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
+- `opengeo.ncep.noaa.gov` (optional rain radar)
+- `gibs.earthdata.nasa.gov` (optional heat hotspots)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

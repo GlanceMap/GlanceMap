@@ -24,8 +24,10 @@ private const val COMMON_WMS =
 
 internal const val NOAA_RADAR_URL = "https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?"
 
-internal fun noaaRadarTileTemplate(frame: Instant): String =
-    "$NOAA_RADAR_URL$COMMON_WMS&LAYERS=conus_bref_qcd&TIME=$frame"
+internal fun noaaRadarTileTemplate(frame: Instant): String {
+    val image = "LAYERS=conus_bref_qcd&TIME=$frame"
+    return "$NOAA_RADAR_URL$COMMON_WMS&$image"
+}
 
 internal fun nasaHotspotTileTemplate(day: LocalDate): String =
     "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?" +

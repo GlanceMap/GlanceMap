@@ -36,4 +36,12 @@
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_picker_imagery_date_unknown">"Aufnahmedatum unbekannt · online"</string>
+    <string name="map_layer_overlays_title">Overlays</string>
+    <string name="map_layer_overlay_seamarks">Seezeichen</string>
+    <string name="map_layer_overlay_seamarks_note">Seezeichen von OpenSeaMap, online geladen. Nicht zur Navigation.</string>
+    <string name="map_layer_overlay_unavailable_offline">Keine Internetverbindung. Overlays werden online geladen.</string>
+    <string name="map_layer_overlay_unavailable_3d">Overlays werden in der 3D-Ansicht nicht angezeigt.</string>
+    <string name="map_layer_picker_not_for_navigation">Nicht zur Navigation</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Nur auf Onlinekarten. Wähle zuerst eine Onlinekarte als Basiskarte.</string>
+    <string name="map_layer_overlay_unavailable_us_only">Nur USA. Verschiebe die Karte zum Festland der USA.</string>
 </resources>

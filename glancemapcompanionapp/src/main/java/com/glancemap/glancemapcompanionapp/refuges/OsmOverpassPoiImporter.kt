@@ -663,6 +663,7 @@ class OsmOverpassPoiImporter(
             val points =
                 parseOverpassResponse(
                     body = responseBody,
+                    selectedCategoryIds = selectedCategories.map { it.id }.toSet(),
                     tileLabel = tileLabel,
                     segment = segment,
                     reportProgress = reportProgress,
@@ -731,6 +732,7 @@ class OsmOverpassPoiImporter(
 
     private fun parseOverpassResponse(
         body: String,
+        selectedCategoryIds: Set<String>,
         tileLabel: String,
         segment: OsmOverpassProgressSegment,
         reportProgress: ((percent: Int, status: String) -> Unit)?,
@@ -753,30 +755,9 @@ class OsmOverpassPoiImporter(
                     buildTileParseStatus(tileLabel, i, totalElements),
                 )
             }
-            val element = elements.optJSONObject(i) ?: continue
-            val tagsObj = element.optJSONObject("tags") ?: continue
-            val tags = extractTags(tagsObj)
-            if (tags.isEmpty()) continue
-
-            val latLon = resolveLatLon(element) ?: continue
-            val mapped = classify(tags) ?: continue
-
-            val elementType = element.optString("type", "").trim()
-            val elementId = element.optLong("id", -1L).takeIf { it > 0L }
-            points +=
-                PoiSqlitePoint(
-                    sourceId = elementId,
-                    lat = latLon.first,
-                    lon = latLon.second,
-                    categoryName = mapped,
-                    tags =
-                        buildOsmOverpassOutputTags(
-                            rawTags = tags,
-                            categoryName = mapped,
-                            elementType = elementType,
-                            elementId = elementId,
-                        ),
-                )
+            elements.optJSONObject(i)?.let { element ->
+                parseOverpassElement(element, selectedCategoryIds)?.let(points::add)
+            }
         }
 
         reportProgress?.invoke(
@@ -784,6 +765,28 @@ class OsmOverpassPoiImporter(
             buildTileParseStatus(tileLabel, elements.length(), totalElements),
         )
         return points
+    }
+
+    private fun parseOverpassElement(
+        element: JSONObject,
+        selectedCategoryIds: Set<String>,
+    ): PoiSqlitePoint? {
+        val tags = element.optJSONObject("tags")?.let(::extractTags).orEmpty()
+        val latLon = resolveLatLon(element)
+        val mapped = classifyOsmOverpassPoi(tags, selectedCategoryIds) ?: classify(tags)
+        return if (tags.isEmpty() || latLon == null || mapped == null) {
+            null
+        } else {
+            val elementType = element.optString("type", "").trim()
+            val elementId = element.optLong("id", -1L).takeIf { it > 0L }
+            PoiSqlitePoint(
+                sourceId = elementId,
+                lat = latLon.first,
+                lon = latLon.second,
+                categoryName = mapped,
+                tags = buildOsmOverpassOutputTags(tags, mapped, elementType, elementId),
+            )
+        }
     }
 
     private fun resolveLatLon(element: JSONObject): Pair<Double, Double>? {

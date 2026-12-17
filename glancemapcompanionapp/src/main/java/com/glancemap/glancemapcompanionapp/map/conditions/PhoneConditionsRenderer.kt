@@ -58,8 +58,7 @@ internal fun conditionsImageToKeep(
     shown: PhoneConditionsImage?,
     next: PhoneConditionsImage?,
     now: Instant,
-): PhoneConditionsImage? =
-    shown?.takeIf { next != null && it != next && it.layer == next.layer && now.isBefore(it.expiresAt) }
+): PhoneConditionsImage? = shown?.takeIf { it != next && it.layer == next?.layer && now.isBefore(it.expiresAt) }
 
 /** A followed map may never be idle, so the old image goes after [MAX_OVERLAP_MILLIS] or when it is too old. */
 internal fun conditionsOverlapMillis(

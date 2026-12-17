@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.isAerialImagery
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

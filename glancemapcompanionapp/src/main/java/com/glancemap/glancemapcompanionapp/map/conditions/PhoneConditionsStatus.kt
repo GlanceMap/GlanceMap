@@ -136,11 +136,15 @@ internal fun conditionsFrameTime(
 ): String = format.format(frame.atZone(zone))
 
 /** The provider's UTC day as it is: converting it to local time could name another day. */
-private fun conditionsDayLabel(day: LocalDate): String =
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(day)
+private fun conditionsDayLabel(day: LocalDate): String {
+    val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    return format.format(day)
+}
 
-internal fun phoneConditionsAttribution(): String? =
-    PhoneConditionsState.image?.let { phoneConditionsAttribution(it.layer) }
+internal fun phoneConditionsAttribution(): String? {
+    val image = PhoneConditionsState.image
+    return image?.let { phoneConditionsAttribution(it.layer) }
+}
 
 internal fun phoneConditionsAttribution(layer: PhoneConditionsLayer): String =
     if (layer == PhoneConditionsLayer.RADAR) {

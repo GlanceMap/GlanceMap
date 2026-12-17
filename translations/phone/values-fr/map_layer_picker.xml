@@ -11,4 +11,12 @@
     <string name="map_layer_picker_group_offline">Hors ligne</string>
     <string name="map_layer_picker_group_online">En ligne</string>
     <string name="map_layer_picker_imagery_date_unknown">"Date des images indisponible · en ligne"</string>
+    <string name="map_layer_overlays_title">Superpositions</string>
+    <string name="map_layer_overlay_seamarks">Balisage</string>
+    <string name="map_layer_overlay_seamarks_note">Balisage maritime d’OpenSeaMap, chargé en ligne. Ne pas utiliser pour naviguer.</string>
+    <string name="map_layer_overlay_unavailable_offline">Pas de connexion Internet. Les superpositions sont chargées en ligne.</string>
+    <string name="map_layer_overlay_unavailable_3d">Les superpositions ne s’affichent pas dans la vue 3D.</string>
+    <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Seulement sur les cartes en ligne. Choisissez d’abord une carte de base en ligne.</string>
+    <string name="map_layer_overlay_unavailable_us_only">États-Unis seulement. Déplacez la carte vers la partie continentale des États-Unis.</string>
 </resources>

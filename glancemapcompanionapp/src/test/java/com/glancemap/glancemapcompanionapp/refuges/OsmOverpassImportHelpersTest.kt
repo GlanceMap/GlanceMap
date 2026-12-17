@@ -13,6 +13,34 @@ class OsmOverpassImportHelpersTest {
     private val huts = OsmPoiImportCategory("huts", 0, mapOf("tourism" to setOf("alpine_hut")))
 
     @Test
+    fun `free flying imports distinguish takeoffs and landings and retain site details`() {
+        val categories = resolveOsmPoiImportCategories(setOf("free_flying_takeoff", "free_flying_landing"))
+        val query = OsmOverpassQueries.buildOverpassQuery(smallTile, categories)
+        assertTrue(query.contains("[\"free_flying:site\"=\"takeoff\"]"))
+        assertTrue(query.contains("[\"free_flying:site\"=\"landing\"]"))
+        val selected = categories.map { it.id }.toSet()
+        assertEquals(
+            "Free flying takeoffs",
+            classifyOsmOverpassPoi(mapOf("free_flying:site" to "takeoff"), selected),
+        )
+        assertEquals(
+            "Free flying landings",
+            classifyOsmOverpassPoi(mapOf("free_flying:site" to "landing"), selected),
+        )
+        assertEquals(null, classifyOsmOverpassPoi(mapOf("free_flying:site" to "takeoff"), setOf("parking")))
+        val tags =
+            buildOsmOverpassOutputTags(
+                mapOf("free_flying:site" to "takeoff", "free_flying:paragliding" to "no", "access" to "private"),
+                "Free flying takeoffs",
+                "node",
+                1,
+            )
+        assertEquals("takeoff", tags["free_flying:site"])
+        assertEquals("no", tags["free_flying:paragliding"])
+        assertEquals("private", tags["access"])
+    }
+
+    @Test
     fun `poi query keeps the original overpass text`() {
         val bbox = BBox(minLon = 6.0, minLat = 45.0, maxLon = 6.5, maxLat = 45.5)
 

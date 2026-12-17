@@ -20,4 +20,12 @@
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_picker_imagery_date_unknown">"Data zdjęć niedostępna · online"</string>
+    <string name="map_layer_overlays_title">Nakładki</string>
+    <string name="map_layer_overlay_seamarks">Znaki wodne</string>
+    <string name="map_layer_overlay_seamarks_note">Znaki nawigacyjne z OpenSeaMap, ładowane online. Nie używaj do nawigacji.</string>
+    <string name="map_layer_overlay_unavailable_offline">Brak połączenia z internetem. Nakładki są ładowane online.</string>
+    <string name="map_layer_overlay_unavailable_3d">Nakładki nie są wyświetlane w widoku 3D.</string>
+    <string name="map_layer_picker_not_for_navigation">Nie do nawigacji</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Tylko na mapach online. Najpierw wybierz mapę bazową online.</string>
+    <string name="map_layer_overlay_unavailable_us_only">Tylko USA. Przesuń mapę nad kontynentalną część USA.</string>
 </resources>

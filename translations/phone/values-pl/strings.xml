@@ -3689,4 +3689,27 @@
     <string name="hike_stops_column_climb">Przewyższenie</string>
     <string name="map_tools_settings_storage_bytes_checked">Sprawdzono %1$s / %2$s</string>
     <string name="library_poi_delete_failed">Nie udało się usunąć tego POI. Wrócił na listę.</string>
+    <string name="refuges_osm_category_climbing">Wspinaczka</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Startowiska paralotniowe</string>
+    <string name="refuges_osm_category_free_flying_landing">Lądowiska paralotniowe</string>
+    <string name="map_poi_climbing_boulder">Bouldering</string>
+    <string name="map_poi_climbing_sport">Wspinaczka sportowa</string>
+    <string name="map_poi_climbing_trad">Wspinaczka tradycyjna</string>
+    <string name="map_poi_climbing_multipitch">Wielowyciągowe</string>
+    <string name="map_poi_climbing_grade">Trudność %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Trudność od %1$s do %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Drogi: %1$s</string>
+    <string name="map_poi_climbing_reminder">Dane z OpenStreetMap. Sprawdź lokalne zasady dostępu i zakazy.</string>
+    <string name="map_poi_flying_paragliding_yes">Oznaczone jako miejsce dla paralotni</string>
+    <string name="map_poi_flying_paragliding_no">Oznaczone jako nie dla paralotni</string>
+    <string name="map_poi_flying_official_yes">Oznaczone jako miejsce oficjalne</string>
+    <string name="map_poi_flying_official_no">Oznaczone jako nieoficjalne</string>
+    <string name="map_poi_flying_reminder">Dane z OpenStreetMap. Miejsce na mapie nie oznacza, że latanie jest dozwolone. Sprawdź lokalne przepisy.</string>
+    <string name="map_poi_access_public">Dostęp: publiczny</string>
+    <string name="map_poi_access_closed">Dostęp: zamknięty dla publiczności</string>
+    <string name="map_poi_access_private">Dostęp: prywatny</string>
+    <string name="map_poi_access_permissive">Dostęp: tolerowany przez właściciela</string>
+    <string name="map_poi_access_permit">Dostęp: wymagane zezwolenie</string>
+    <string name="map_poi_access_customers">Dostęp: tylko dla klientów</string>
+    <string name="map_poi_access_restricted">Dostęp: ograniczony</string>
 </resources>

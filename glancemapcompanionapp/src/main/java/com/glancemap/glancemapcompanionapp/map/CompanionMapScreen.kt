@@ -1470,7 +1470,7 @@ internal fun CompanionMapScreen(
             }
     }
     val mapProviderAttributions =
-        offlineMapAttributions +
+        phonePoiSeaCredits(pois, mapUiState.contentVisibility.pois, terrainPreview == null) + offlineMapAttributions +
             listOfNotNull(
                 selectedOnlineProvider.takeIf { activeOnlineBaseSource != null },
                 onlineComparisonProvider.takeIf { terrainPreview == null && onlineComparisonActive },

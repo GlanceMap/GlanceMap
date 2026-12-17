@@ -67,6 +67,18 @@ class PhoneMapRendererCatalogTest {
     }
 
     @Test
+    fun seamapIsAnOnlineStyleAvailableForComparisonWithCreditsAndWarning() {
+        val source = PhoneOnlineMapSource.OPEN_WATERS_SEAMAP
+        val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))
+        assertEquals("https://tiles.openwaters.io/seamap/style.json", provider.styleUrl)
+        assertTrue(PhoneMapRendererCatalog.availableComparisonOnlineSources().contains(source))
+        assertEquals(source, PhoneOnlineMapSource.fromStorageValue(source.name))
+        assertTrue(provider.attribution.contains("openwaters.io/charts/seamap"))
+        assertTrue(provider.attribution.contains("openstreetmap.org/copyright"))
+        assertTrue(provider.attribution.contains("Not for navigational use"))
+    }
+
+    @Test
     fun storedOnlineSourceDefaultsToOpenTopoWhenItIsMissingOrUnknown() {
         assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.fromStorageValue(null))
         assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.fromStorageValue("removed_source"))
@@ -94,6 +106,7 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.SWISS_IMAGE,
                 PhoneOnlineMapSource.USGS_TOPO,
                 PhoneOnlineMapSource.USGS_IMAGERY,
+                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
             ),
             PhoneMapRendererCatalog.supportedOnlineSources(),
         )

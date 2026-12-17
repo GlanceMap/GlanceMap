@@ -1,5 +1,25 @@
 # Phone POI library
 
+The OSM import has a **Climbing** category (`OsmClimbingSites.kt`) and separate free-flying
+takeoff and landing categories. Imported sites are offline snapshots of community data.
+
+Climbing selects `climbing=crag|area|boulder|sector`, plus `sport=climbing` places with no
+`climbing` tag: in a check of four areas on 2026-12-17, many crags had only the latter.
+Single routes (`route`, `route_bottom`, `route_top`) are left out, because a busy area has
+hundreds, and so are gyms, sports centres, buildings, shops, cafés and huts. The query and
+`isOsmClimbingSite` apply the same rules. A climbed summit stays a peak when Peaks is
+imported too. These places get their own icon.
+
+The same check found, with these rules, 81 places around Fontainebleau, 68 around Chamonix,
+108 on Kalymnos and 244 in part of the Frankenjura, nearly all named. Grades were tagged on
+48 places in the Frankenjura, 2 around Chamonix and none in the other two.
+
+The POI card (`PhoneMapPoiNotes.kt`) puts the recorded climbing styles, grades, route count,
+access and free-flying tags into words, never as raw tags. It always adds that the data is
+from OpenStreetMap and that local rules must be checked: a mapped point does not establish
+access, and a mapped flying site does not mean that flying is allowed. The map credits
+OpenStreetMap while its imported POIs are visible.
+
 The Library's POIs tab follows the watch: files are grouped as My creation
 (`my-places.poi`), GPX waypoints (`*__waypoints.poi`) and POI files, and a file
 opens like a folder onto its category tree, read from the Mapsforge
