@@ -34,6 +34,7 @@
     <string name="hike_alert_gusts">Rafales jusqu’à %1$s, équilibre précaire en terrain exposé · %2$s · %3$s</string>
     <string name="hike_alert_cold">Ressenti jusqu’à %1$s dans le vent · %2$s · %3$s</string>
     <string name="hike_alert_after_sunset">Fin après le coucher du soleil (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Fin après le coucher du soleil estimé (%1$s)</string>
     <string name="hike_feels_like">ressenti %1$s</string>
     <string name="hike_weather_gust_only">Rafales %1$s</string>
     <string name="hike_weather_visibility">%1$s</string>
@@ -66,12 +67,16 @@
     <string name="hike_close_all_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_bubble_rain_amount">Pluie %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Il ne reste que %1$d min de jour à l’arrivée (coucher du soleil à %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Il ne reste qu’environ %1$d min de jour à l’arrivée (coucher du soleil estimé à %2$s)</string>
     <string name="hike_start_handle">Départ %1$s</string>
     <string name="hike_start_handle_description">Faites glisser pour avancer ou retarder le départ</string>
     <string name="hike_start_earlier">Partir 15 minutes plus tôt</string>
     <string name="hike_start_later">Partir 15 minutes plus tard</string>
     <string name="hike_climb">+%1$s</string>
     <string name="hike_daylight_left">%1$s de jour restant</string>
+    <string name="hike_daylight_left_estimated">Environ %1$s de jour restant, estimation</string>
+    <string name="hike_estimated_short">est. %1$s</string>
+    <string name="hike_sunset_estimate">Coucher du soleil estimé à %1$s, pour un horizon plat ; le relief peut avancer la tombée de la nuit</string>
     <string name="hike_descent">−%1$s</string>
     <string name="hike_stat_distance">Distance %1$s</string>
     <string name="hike_stat_climb">Montée %1$s</string>
@@ -92,6 +97,7 @@
     <string name="hike_share_times">Départ %1$s · Arrivée %2$s</string>
     <string name="hike_share_stop">%1$s  %2$s</string>
     <string name="hike_share_sunset">Coucher du soleil %1$s</string>
+    <string name="hike_share_sunset_estimated">Coucher du soleil estimé à %1$s</string>
     <string name="hike_best_start">Trouver le meilleur départ</string>
     <string name="hike_best_start_title">Meilleures heures de départ</string>
     <string name="hike_best_start_intro">Meilleure heure de départ pour chaque jour selon les prévisions chargées, classée selon vos préférences. Touchez une heure pour l’utiliser.</string>

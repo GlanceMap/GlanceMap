@@ -248,6 +248,22 @@ or elevation gain). Create adds a one-hiker trip with those dated days and the a
 Trip Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole trip
 (`TripPlanViewModel.createTripFromRoute`), then opens its Trip tab. A failure is shown under the chip.
 
+Sunrise and sunset are kept apart from the weather (`PhoneHikeSunTimes`), so they need a departure but no forecast.
+They are those of the finish day at the route end, also for a finish after midnight. The forecast's times are used
+where it has them. Missing ones are calculated on the phone (`phoneHikeSolarTimes`) with NOAA's fractional-year
+equations for a flat horizon, around the solar noon of that day; in a far northern summer that sunset can fall after
+midnight. A polar day or night has no times. Nothing is calculated either when the plan's time zone is more than 3.5
+hours from the sun's time at the route: without a forecast the zone falls back to the phone's, which is wrong for a
+route planned far away.
+
+A calculated sunset is marked everywhere it shows: a line under the start slider that also says terrain can bring
+darkness earlier, the after-sunset and low-daylight warnings, the daylight left in the stats line, the profile's
+sunset line (dashed) and time, and the shared plan. It is not a terrain, cloud or safety prediction. Without a
+forecast no other warning or forecast note shows, and the profile's night shading still needs a forecast. Best start
+and `phoneHikeWeatherSummary` use only the forecast's own sun times, so its suggestions do not change. See
+[NOAA solar equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) and
+[calculation limitations](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
+
 The weather icon shows when the loaded forecasts were fetched (the oldest of them) under the cloud: the clock time
 today, only the weekday within the last week, else the day and month, so it always fits under the icon
 (`phoneHikeWeatherUpdatedLabel`); in the error colour when an older saved forecast is shown; the
