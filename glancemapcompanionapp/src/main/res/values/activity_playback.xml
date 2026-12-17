@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Play flyover</string>
+    <string name="activity_playback_play">Play</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_length_minutes">%1$d min</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_follow">Follow marker</string>
+    <string name="activity_playback_estimated">Estimated</string>
+    <string name="activity_playback_estimate_explanation">This GPX has no usable recorded times. The flyover uses times estimated from your activity, pace, the terrain and planned stops.</string>
+    <string name="activity_playback_explanation">The flyover covers the first to last timed point, including pauses. Positions between samples are estimates; the marker disappears across missing data and long gaps.</string>
+    <string name="activity_playback_reopen">This tab no longer has the recorded times, so they are estimated. Reopen the GPX from the Library to play the recorded ones.</string>
+    <string name="activity_playback_gap">No recorded position for this time</string>
+    <string name="activity_playback_loading_3d">Loading 3D…</string>
+    <string name="activity_playback_no_3d">This map cannot be shown in 3D, so the flyover stays in 2D.</string>
+</resources>

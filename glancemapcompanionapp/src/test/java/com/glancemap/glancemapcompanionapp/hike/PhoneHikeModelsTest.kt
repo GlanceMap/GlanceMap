@@ -13,6 +13,19 @@ import org.junit.Test
 
 class PhoneHikeModelsTest {
     @Test
+    fun `recorded times do not change legacy saved activity identity`() {
+        val points =
+            listOf(
+                TrailPoint(GeoPoint(46.0, 11.0), timestampMillis = 1000),
+                TrailPoint(GeoPoint(46.1, 11.1), timestampMillis = 2000),
+            )
+        assertEquals(
+            "fc0fea50f9dc9e8119f0e79f8511c266c7bba6871457f9cf67e82afee7628378",
+            phoneHikeRouteId("gpx/test", points, 0.0),
+        )
+    }
+
+    @Test
     fun openingGpxInNewTabAddsAndSelectsDistinctRouteTabs() {
         val today = PhoneHikeWorkspaceData().useForToday("today")
         val first = today.openTab("route-a", "Ridge route")

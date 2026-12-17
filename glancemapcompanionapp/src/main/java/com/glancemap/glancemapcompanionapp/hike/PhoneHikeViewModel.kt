@@ -62,6 +62,7 @@ internal class PhoneHikeViewModel(
     private val forecasts = mutableMapOf<String, List<PhoneHikeWeatherSample>>()
     private val mutableState = MutableStateFlow(PhoneHikeUiState())
     val state = mutableState.asStateFlow()
+    val playback = ActivityPlaybackController()
     private var generation = 0L
     private var selectionGeneration = 0L
     private var weatherGeneration = 0L

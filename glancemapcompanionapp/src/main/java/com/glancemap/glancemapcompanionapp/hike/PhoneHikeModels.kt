@@ -36,7 +36,7 @@ internal fun phoneHikeRouteId(
     val digest = MessageDigest.getInstance("SHA-256")
     digest.update("$trackId:$offsetMeters".toByteArray(Charsets.UTF_8))
     points.forEachIndexed { index, point ->
-        // Reversing a route twice marks its first point as a segment start.
+        // Keep the original route ID format when reversing twice or adding playback timestamps.
         digest.update(
             (
                 if (index ==
@@ -46,7 +46,7 @@ internal fun phoneHikeRouteId(
                 } else {
                     point
                 }
-            ).toString().toByteArray(Charsets.UTF_8),
+            ).toString().substringBeforeLast(", timestampMillis=").plus(")").toByteArray(Charsets.UTF_8),
         )
     }
     return digest.digest().joinToString("") { "%02x".format(it) }

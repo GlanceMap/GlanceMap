@@ -41,6 +41,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -96,6 +97,7 @@ internal data class PhoneOfflineMapSurfaceState(
     val locationMarkerFresh: Boolean = false,
     val compassConeTrustworthy: Boolean = false,
     val hasLocationPermission: Boolean = false,
+    val playback: PhoneMapPlaybackInput? = null,
 )
 
 internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
@@ -166,6 +168,7 @@ internal fun OfflineMapSurface(
         PhoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
         DriveOfflineZoomHold(holder, zoomHold)
+        DriveOfflinePlayback(holder, state.playback, renderActive)
 
         AndroidView(
             factory = { context ->

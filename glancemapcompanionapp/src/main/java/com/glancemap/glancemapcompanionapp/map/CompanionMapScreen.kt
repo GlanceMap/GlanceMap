@@ -51,6 +51,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.*
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.*
 import com.glancemap.glancemapcompanionapp.map.online.*
 import com.glancemap.glancemapcompanionapp.map.overlays.*
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackViewEffect
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackViewSlots
 import com.glancemap.glancemapcompanionapp.map.poi.*
 import com.glancemap.glancemapcompanionapp.map.popups.*
 import com.glancemap.glancemapcompanionapp.map.recording.*
@@ -474,6 +476,8 @@ internal fun CompanionMapScreen(
     val routeAnalysisSelectingPointB by routeAnalysisState.slots.selectingPointB
     val clearRouteAnalysis = routeAnalysisState::clear
     val measureInput = rememberPhoneMapMeasureInput(mapSettingsSlot, distanceMeasurementSlot)
+    val playback = hikeController?.playback
+    val playbackOpen = playback?.run != null
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
             phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
@@ -489,12 +493,8 @@ internal fun CompanionMapScreen(
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SELECTED_PLACE, pin)
                 },
             ) +
-            remember(hikeUi.model, hikeUi.plan, mapUiState.contentVisibility.gpxTracks, hikeTrackEnabled) {
-                if (hikeRouteOnMap) {
-                    phoneHikeMapMarkers(hikeUi)
-                } else {
-                    emptyList()
-                }
+            remember(hikeUi.model, hikeUi.plan, hikeRouteOnMap, playbackOpen) {
+                if (hikeRouteOnMap) phoneHikeMapMarkers(hikeUi, !playbackOpen) else emptyList()
             } +
             tripLayer
                 ?.markers
@@ -952,8 +952,9 @@ internal fun CompanionMapScreen(
         mapUiState.mapMode,
         mapSettings.autoRecenterEnabled,
         mapSettings.autoRecenterDelaySeconds,
+        playbackOpen,
     ) {
-        if (!mapActive) return@LaunchedEffect
+        if (!mapActive || playbackOpen) return@LaunchedEffect
         if (!mapSettings.autoRecenterEnabled || !mapUiState.mapMode.canAutoRecenter) return@LaunchedEffect
         delay(mapSettings.autoRecenterDelaySeconds * 1_000L)
         if (mapUiState.mapMode.canAutoRecenter) {
@@ -1594,25 +1595,30 @@ internal fun CompanionMapScreen(
         }
     }
     val baseOfflineMap = (mapUiState.source as? PhoneMapSource.Offline)?.map
-    PhoneMapTerrainPreviewEffect(
-        inputs =
-            PhoneMapTerrainPreviewInputs(
-                source = mapUiState.source,
-                onlineSource = selectedOnlineSource,
-                onlineProvider = selectedOnlineProvider,
-                theme = offlineThemeConfig,
-                settings = mapSettings,
-                terrainDataVersion = terrainDataVersion,
-                camera = mapCamera,
-            ),
-        slots = terrainSlots,
-        current =
-            PhoneMapTerrainPreviewCurrentValues(
-                source = { mapUiState.source },
-                settings = { mapSettings },
-                theme = { offlineThemeConfig },
-                terrainDataVersion = { terrainDataVersion },
-            ),
+    val terrainPreviewInputs =
+        PhoneMapTerrainPreviewInputs(
+            source = mapUiState.source,
+            onlineSource = selectedOnlineSource,
+            onlineProvider = selectedOnlineProvider,
+            theme = offlineThemeConfig,
+            settings = mapSettings,
+            terrainDataVersion = terrainDataVersion,
+            camera = mapCamera,
+        )
+    val terrainPreviewCurrent =
+        PhoneMapTerrainPreviewCurrentValues(
+            source = { mapUiState.source },
+            settings = { mapSettings },
+            theme = { offlineThemeConfig },
+            terrainDataVersion = { terrainDataVersion },
+        )
+    PhoneMapTerrainPreviewEffect(terrainPreviewInputs, terrainSlots, terrainPreviewCurrent)
+    PhoneMapPlaybackViewEffect(
+        playback,
+        hikeRouteOnMap,
+        PhoneMapPlaybackViewSlots(mapUiStateSlot, cameraStateSlot, terrainSlots),
+        terrainPreviewInputs,
+        terrainPreviewCurrent,
     )
     PhoneMapDiagnosticsEffects(
         snapshotInputs =
@@ -1880,6 +1886,7 @@ internal fun CompanionMapScreen(
                                 currentMapCamera = { mapCamera },
                                 location = worldWindLocation,
                                 onUserMapPan = discoveryViewModel.controller::onUserMapPan,
+                                playback = playback,
                                 poiCreationActive = { poiCreationActive },
                                 selectPoiPoint = onSelectPoiPoint,
                                 pickedStart = pickedStart,
@@ -1906,6 +1913,7 @@ internal fun CompanionMapScreen(
                                     poiSettings = poiSettings,
                                     selectedPoint = poiCreationPoint,
                                     measure = measureInput,
+                                    playback = playback,
                                 ),
                             callbacks = terrainInteraction.callbacks(),
                             camera = cameraState.camera,
@@ -1966,6 +1974,7 @@ internal fun CompanionMapScreen(
                     gpx = gpxOverlayState,
                     routeAnalysis = routeAnalysis,
                     pointSelectionMarkers = gpxOverlayState.endpointMarkers + pointSelectionMarkers,
+                    playback = playback,
                     distanceMeasurement = distanceMeasurement,
                     pois = pois,
                     poiSettings = poiSettings,
@@ -1989,6 +1998,7 @@ internal fun CompanionMapScreen(
                     ui = mapUiStateSlot,
                     gesture = onlineGestureStateSlot,
                     onUserMapPan = discoveryViewModel.controller::onUserMapPan,
+                    playback = playback,
                 )
             val comparisonSnapshot =
                 PhoneMapComparisonCoordinatorSnapshot(

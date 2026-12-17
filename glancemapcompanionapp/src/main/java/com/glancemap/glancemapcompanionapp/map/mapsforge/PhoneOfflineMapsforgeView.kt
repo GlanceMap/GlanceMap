@@ -81,6 +81,7 @@ internal class PhoneOfflineMapsforgeView(
             setBuiltInZoomControls(false)
             mapScaleBar.isVisible = false
         }
+    val playback = PhoneOfflinePlayback(mapView)
     private val locationMarkerLayer =
         PhoneOfflineLocationMarkerLayer(context, mapView) { observedMarker ->
             post {
@@ -211,6 +212,7 @@ internal class PhoneOfflineMapsforgeView(
                         phoneMapsforgeShouldReportPan(
                             latestState?.gestureMapMode?.follow,
                             rotationGestureTracker.isTwoFingerActive,
+                            playback.isFollowing,
                         )
                 publishUserCameraInput {
                     if (reportPan) callbacks.onUserPan(currentMapBearing())
@@ -711,7 +713,7 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun publishCamera(): Boolean {
-        if (disposed || !renderActive) return false
+        if (disposed || !renderActive || playback.hidesCamera) return false
         val model = mapView.model
         val mapsforgeTileSizePx = model.displayModel.tileSize.toDouble()
         val mapLibrePixelRatio = resources.displayMetrics.density.toDouble()

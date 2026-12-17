@@ -311,7 +311,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             // A plain Mapsforge marker would grow and blur between zoom levels.
             pointSelectionMarkers +=
                 PhoneOfflineScreenMarker(
-                    position = latLong,
+                    place = latLong,
                     bitmap = bitmap,
                     mapViewPosition = mapView.model.mapViewPosition,
                     displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,

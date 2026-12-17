@@ -42,6 +42,8 @@ internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
     routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
+    /** Sits right below the elevation profile. */
+    playback: @Composable (PhoneHikeTimeline) -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -247,6 +249,7 @@ internal fun PhoneHikeWorkspace(
                     }
                 }
             }
+            playback(timeline)
             PhoneHikeStatsLine(
                 phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset)),
             )

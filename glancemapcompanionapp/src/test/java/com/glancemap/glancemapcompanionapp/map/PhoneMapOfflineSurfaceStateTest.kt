@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
@@ -23,6 +24,8 @@ import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseRender
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineBaseSurfaceState
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonRendererPresentation
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMapOfflineComparisonSurfaceState
+import com.glancemap.glancemapcompanionapp.map.playback.basePlayback
+import com.glancemap.glancemapcompanionapp.map.playback.comparisonPlayback
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -130,6 +133,23 @@ class PhoneMapOfflineSurfaceStateTest {
         assertEquals(listOf(overlay), overlappingComparison.gpxOverlays)
         assertEquals(location, overlappingBase.location)
         assertEquals(location, overlappingComparison.location)
+    }
+
+    @Test
+    fun playbackFollowsTheOverlaysAndTheMapThatOwnsTheCamera() {
+        val playback = ActivityPlaybackController()
+        val inputs = inputs().copy(playback = playback)
+        val base = requireNotNull(inputs.basePlayback())
+        val comparison = requireNotNull(inputs.comparisonPlayback())
+        assertFalse(base.showsMarker)
+        assertTrue(comparison.showsMarker)
+        assertEquals(inputs.comparisonOwnsFollowAndCommands, comparison.movesCamera)
+        assertEquals(!inputs.comparisonOwnsFollowAndCommands, base.movesCamera)
+        assertFalse(comparison.hidesCamera)
+        assertEquals(
+            base,
+            phoneMapOfflineBaseSurfaceState(map, PhoneOfflineThemeCatalog.defaultConfig, inputs).playback,
+        )
     }
 
     private fun inputs(): PhoneMapOfflineSurfaceInputs =
