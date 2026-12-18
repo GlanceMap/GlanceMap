@@ -864,6 +864,15 @@ class SettingsViewModel(
             settingsRepository.setCrownZoomInverted(inverted)
         }
 
+    val crownZoomHapticsEnabled: StateFlow<Boolean> =
+        settingsRepository.crownZoomHapticsEnabled
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    fun setCrownZoomHapticsEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            settingsRepository.setCrownZoomHapticsEnabled(enabled)
+        }
+
     val gpxTrackColor: StateFlow<Int> =
         settingsRepository.gpxTrackColor
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)

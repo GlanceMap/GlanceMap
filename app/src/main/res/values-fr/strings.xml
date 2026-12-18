@@ -1533,6 +1533,8 @@
     <string name="settings_back_to_settings_menu">"Retour aux paramètres"</string>
     <string name="settings_back_to_turn_by_turn">"Retour au guidage pas à pas"</string>
     <string name="settings_backpack">"Sac à dos"</string>
+    <string name="settings_buzz_on_each_zoom_step">"Vibre à chaque cran de zoom"</string>
+    <string name="settings_crown_vibration">"Vibration de la couronne"</string>
     <string name="settings_luggage">Bagages</string>
     <string name="settings_luggage_summary">bagages %1$s</string>
     <string name="settings_balanced">"Équilibré"</string>

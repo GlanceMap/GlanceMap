@@ -375,7 +375,7 @@
     <ID>LargeClass:ReliefOverlayLayer.kt$ReliefOverlayLayer : Layer</ID>
     <ID>LargeClass:SelfHealFailoverCoordinatorTest.kt$SelfHealFailoverCoordinatorTest</ID>
     <ID>LargeClass:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider : CompassOrientationProviderSensorEventListener</ID>
-    <ID>LargeClass:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepository</ID>
+    <ID>LargeClass:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepositoryMapZoomGestureSettings</ID>
     <ID>LargeClass:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
     <ID>LargeClass:ThemeRepositoryImpl.kt$ThemeRepositoryImpl : ThemeRepository</ID>
     <ID>LargeClass:TraceRecordingViewModel.kt$TraceRecordingViewModel : ViewModel</ID>
@@ -1229,8 +1229,8 @@
     <ID>TooManyFunctions:RouteToolsActionPanel.Support.kt$com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolsActionPanel.Support.kt</ID>
     <ID>TooManyFunctions:SelfHealFailoverCoordinator.kt$SelfHealFailoverCoordinator</ID>
     <ID>TooManyFunctions:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider : CompassOrientationProviderSensorEventListener</ID>
-    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
-    <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepository</ID>
+    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository : MapZoomGestureSettings</ID>
+    <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepositoryMapZoomGestureSettings</ID>
     <ID>TooManyFunctions:SettingsValueRules.kt$com.glancemap.glancemapwearos.data.repository.SettingsValueRules.kt</ID>
     <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ThemeRepositoryImpl.kt$ThemeRepositoryImpl : ThemeRepository</ID>

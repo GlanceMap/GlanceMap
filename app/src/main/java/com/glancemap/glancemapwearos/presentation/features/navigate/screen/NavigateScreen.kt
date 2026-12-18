@@ -1091,6 +1091,7 @@ fun NavigateScreen(
             crownZoomEnabled = crownZoomEnabled,
             mapPinchZoomEnabled = mapPinchZoomEnabled,
             crownZoomInverted = crownZoomInverted,
+            crownZoomHapticsEnabled = crownZoomHapticsEnabled,
             mapZoomButtonsMode = mapZoomButtonsMode,
             northIndicatorMode = northIndicatorMode,
             currentZoomLevel = currentZoomLevel,

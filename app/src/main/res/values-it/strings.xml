@@ -1531,6 +1531,8 @@
     <string name="settings_back_to_settings_menu">"Torna al menu delle impostazioni"</string>
     <string name="settings_back_to_turn_by_turn">"Torna alle indicazioni svolta per svolta"</string>
     <string name="settings_backpack">"Zaino"</string>
+    <string name="settings_buzz_on_each_zoom_step">"Vibra a ogni passo di zoom"</string>
+    <string name="settings_crown_vibration">"Vibrazione della corona"</string>
     <string name="settings_luggage">Bagaglio</string>
     <string name="settings_luggage_summary">bagaglio %1$s</string>
     <string name="settings_balanced">"Equilibrato"</string>

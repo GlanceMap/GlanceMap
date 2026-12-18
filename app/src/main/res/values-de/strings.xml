@@ -1477,6 +1477,8 @@
     <string name="settings_back_to_settings_menu">"Zurück zum Einstellungsmenü"</string>
     <string name="settings_back_to_turn_by_turn">"Zurück zu Abbiegehinweisen"</string>
     <string name="settings_backpack">"Rucksack"</string>
+    <string name="settings_buzz_on_each_zoom_step">"Vibriert bei jeder Zoomstufe"</string>
+    <string name="settings_crown_vibration">"Kronen-Vibration"</string>
     <string name="settings_luggage">Gepäck</string>
     <string name="settings_luggage_summary">Gepäck %1$s</string>
     <string name="settings_balanced">"Ausgewogen"</string>

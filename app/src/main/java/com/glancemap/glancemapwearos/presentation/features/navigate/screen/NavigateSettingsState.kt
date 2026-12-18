@@ -41,6 +41,7 @@ internal data class NavigateSettingsState(
     val crownZoomEnabled: Boolean,
     val mapPinchZoomEnabled: Boolean,
     val crownZoomInverted: Boolean,
+    val crownZoomHapticsEnabled: Boolean,
     val navigateTimeFormat: String,
     val mapZoomButtonsMode: String,
     val navigationMarkerStyleSetting: String,
@@ -146,6 +147,7 @@ internal fun collectNavigateSettingsState(settingsViewModel: SettingsViewModel):
         initial = SettingsRepository.DEFAULT_MAP_PINCH_ZOOM_ENABLED,
     )
     val crownZoomInverted by settingsViewModel.crownZoomInverted.collectAsState(initial = true)
+    val crownZoomHapticsEnabled by settingsViewModel.crownZoomHapticsEnabled.collectAsState(initial = true)
     val navigateTimeFormat by settingsViewModel.navigateTimeFormat.collectAsState()
     val mapZoomButtonsMode by settingsViewModel.mapZoomButtonsMode.collectAsState()
     val navigationMarkerStyleSetting by settingsViewModel.navigationMarkerStyle.collectAsState()
@@ -229,6 +231,7 @@ internal fun collectNavigateSettingsState(settingsViewModel: SettingsViewModel):
         crownZoomEnabled = crownZoomEnabled,
         mapPinchZoomEnabled = mapPinchZoomEnabled,
         crownZoomInverted = crownZoomInverted,
+        crownZoomHapticsEnabled = crownZoomHapticsEnabled,
         navigateTimeFormat = navigateTimeFormat,
         mapZoomButtonsMode = mapZoomButtonsMode,
         navigationMarkerStyleSetting = navigationMarkerStyleSetting,

@@ -147,6 +147,7 @@ internal fun NavigateContent(
     crownZoomEnabled: Boolean,
     mapPinchZoomEnabled: Boolean,
     crownZoomInverted: Boolean,
+    crownZoomHapticsEnabled: Boolean,
     mapZoomButtonsMode: String,
     northIndicatorMode: String,
     currentZoomLevel: Int,
@@ -348,9 +349,7 @@ internal fun NavigateContent(
     val latestLastKnownLocation = rememberUpdatedState(lastKnownLocation)
     val latestNavigationMarkerAnchorMode = rememberUpdatedState(navigationMarkerAnchorMode)
     val latestMapPinchZoomEnabled = rememberUpdatedState(mapPinchZoomEnabled)
-    var rotaryScrollAccumulator by remember(mapView, crownZoomEnabled, crownZoomInverted) {
-        mutableStateOf(0f)
-    }
+    val crownRotarySteps = remember(mapView, crownZoomEnabled, crownZoomInverted) { CrownRotarySteps() }
     val crownZoomCoalescer =
         remember(mapView, crownZoomEnabled, crownZoomInverted, zoomMin, zoomMax) {
             CrownZoomCoalescer()
@@ -405,7 +404,7 @@ internal fun NavigateContent(
                     true
                 }
             } ?: false
-        if (zoomApplied) triggerHaptic()
+        if (zoomApplied && shouldVibrateForZoom(inputSource, crownZoomHapticsEnabled)) triggerHaptic()
         return zoomApplied
     }
 
@@ -483,7 +482,7 @@ internal fun NavigateContent(
             crownZoomCoalescer.markFrameScheduled()
             currentMapView.postOnAnimation {
                 crownZoomCoalescer.consumeFrameTarget()?.let { targetZoom ->
-                    applyMapZoomTarget(targetZoom, inputSource = "rotary_crown")
+                    applyMapZoomTarget(targetZoom, inputSource = CROWN_ZOOM_INPUT_SOURCE)
                 }
             }
         }
@@ -660,7 +659,7 @@ internal fun NavigateContent(
     }
     val terrainVisible = terrainEligible && worldWindSession.view != null && !worldWindSession.failed
     LaunchedEffect(terrainVisible) {
-        rotaryScrollAccumulator = 0f
+        crownRotarySteps.reset()
         if (!terrainVisible) {
             worldWindSession.presetAngle = DEFAULT_TERRAIN_3D_VIEWING_ANGLE
         }
@@ -831,51 +830,21 @@ internal fun NavigateContent(
                     val delta = event.verticalScrollPixels
                     if (!delta.isFinite() || delta == 0f) return@onPreRotaryScrollEvent false
 
-                    if (
-                        rotaryScrollAccumulator != 0f &&
-                        (rotaryScrollAccumulator > 0f) != (delta > 0f)
-                    ) {
-                        rotaryScrollAccumulator = 0f
-                    }
-
-                    rotaryScrollAccumulator += delta
-
-                    // Keep the threshold low enough that a single crown detent feels immediate.
-                    val thresholdPx = 24f
-                    val positiveStep = if (crownZoomInverted) +1 else -1
-                    val negativeStep = -positiveStep
                     var consumed = false
-
-                    while (rotaryScrollAccumulator >= thresholdPx) {
+                    for (step in crownRotarySteps.consume(delta, inverted = crownZoomInverted)) {
                         val zoomed =
                             if (terrainVisible) {
-                                worldWindSession.view?.zoomByStep(positiveStep) == true
+                                worldWindSession.view?.zoomByStep(step) == true
                             } else {
-                                enqueueCrownZoomStep(step = positiveStep)
+                                enqueueCrownZoomStep(step = step)
                             }
                         consumed = zoomed || consumed
-                        rotaryScrollAccumulator -= thresholdPx
-                    }
-                    while (rotaryScrollAccumulator <= -thresholdPx) {
-                        val zoomed =
-                            if (terrainVisible) {
-                                worldWindSession.view?.zoomByStep(negativeStep) == true
-                            } else {
-                                enqueueCrownZoomStep(step = negativeStep)
-                            }
-                        consumed = zoomed || consumed
-                        rotaryScrollAccumulator += thresholdPx
                     }
 
                     if (consumed) {
                         true
                     } else {
-                        val pendingStep =
-                            when {
-                                rotaryScrollAccumulator > 0f -> positiveStep
-                                rotaryScrollAccumulator < 0f -> negativeStep
-                                else -> 0
-                            }
+                        val pendingStep = crownRotarySteps.pendingStep(inverted = crownZoomInverted)
                         pendingStep != 0 && (terrainVisible || canApplyMapZoomStep(step = pendingStep))
                     }
                 }.focusRequester(focusRequester)
