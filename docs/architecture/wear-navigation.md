@@ -52,6 +52,10 @@ Map focus mode is retained by the Navigate destination's `NavigateViewModel`, so
 
 Optional full-screen auto-mode is off by default. While the interactive map is in normal mode, it enters map focus after the configured idle delay (1–20 seconds, default 5). Touch and rotary interaction restart the delay; the countdown is suspended while a touch is held, the map is not interactive, or a dashboard or map workflow is open. Exiting map focus starts a fresh countdown. The setting does not keep the screen awake.
 
+The navigation activity turns off the system's window-level swipe-to-dismiss (`MainActivityTheme` in `res/values/styles.xml`), because a sideways map pan could otherwise close the app. The main menu and the sub-screens still close on a swipe through Compose `SwipeToDismissBox` (`DismissableScreen`); the main menu's swipe closes the app.
+
+On a cold start with GPS on and no fix yet, the camera starts on the last accepted position, which `StartupSavedCenterStore` keeps across process death and force stop (written at most once per 25 m of movement). It places the camera only: it never becomes the marker, `lastKnownLocation`, a retained anchor, the live-distance origin, guidance input or a recorded point, and it shows no accuracy circle. Once seeded, the 15-second startup fallback does not move the camera to the map or track centre, the "waiting for GPS" hint still appears, and the first fresh fix recentres as usual. Offline mode, a POI focus and panning keep the existing startup behaviour.
+
 When auto-recenter is enabled, panning starts an idle countdown. Touching the navigation screen suspends the countdown while any pointer is held; after release it starts again at the configured delay. Offline mode continues to disable automatic recentering.
 
 ## Responsibilities
