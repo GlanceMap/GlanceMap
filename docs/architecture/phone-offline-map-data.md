@@ -202,6 +202,37 @@ the 5 most recently used where possible, until the total is at most 100 MiB. Ope
 buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
 policy.
 
+### Slope overlay
+
+`PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,
+one bitmap per map tile, computed on a single low-priority worker from the phone's DEM.
+The bands' thresholds, colours and opacity are the watch's and stay unchanged.
+
+Slopes show from zoom 11 (`PHONE_RELIEF_MIN_ZOOM`, about 4 km across the screen) and
+stay off below it, where a screen pixel is coarser than the DEM and the bands would be
+noise. The phone used the watch's zoom-13 limit until December 2026; the watch keeps it.
+
+A tile reads one slope sample per block of 8 px at zooms 11 to 14, 4 px at 15 and 16,
+and 2 px from 17 (`phoneReliefSampleStepPx`). Zooms 11 and 12 keep the zoom-13 step:
+a 512 px tile always costs 4,096 samples there, and a screen holds the same number of
+tiles at every zoom, so a screen of slopes at zoom 11 costs what one at zoom 13 does.
+Building zoom-11 tiles from cached zoom-13 tiles was ruled out: one zoom-11 tile covers
+16 zoom-13 tiles, so it would mean 16 times the work for every tile not already cached.
+A zoom-11 screen spans about half a degree, so it touches up to four 1-degree DEM
+tiles, against mostly one or two at zoom 13. The capture's `dem_misses` shows whether
+the three-tile DEM cache reloads tiles there.
+
+A 720x1336 view needs at most 16 tiles of 512 px in any rotation (see "Tiles per screen
+and render order"), within the cap of 20 drawn tiles (`PHONE_RELIEF_MAX_VISIBLE_TILES`).
+The cache keeps 24 tiles (`PHONE_RELIEF_CACHE_ENTRIES`). A 512 px ARGB tile is 1 MiB, so
+the cache holds at most 24 MiB of bitmaps, plus one tile's 1 MiB pixel array while the
+worker computes it; these limits did not change with the lower zoom. A tile with no
+pixel in the first band is cached without a bitmap, so a flat area or one with no DEM
+is computed once; before, it was computed again after every redraw and asked for
+another redraw. A queued tile of a zoom no longer on screen is dropped before it is
+computed, so a pinch through several zooms does not delay the tiles now shown.
+The `[PhoneRelief]` capture summary is described in `docs/architecture/phone-debug-capture.md`.
+
 ## Elevation cache
 
 Phone local elevation, 3D terrain, relief and Mapsforge hill shading reuse unpacked
