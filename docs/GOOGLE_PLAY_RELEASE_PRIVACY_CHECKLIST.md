@@ -36,9 +36,9 @@ Repo-specific inference:
   - retention/deletion behavior.
 - No account creation or sign-in flow was found.
 - No ads SDK or ad flow was found.
-- No `ACCESS_BACKGROUND_LOCATION` permission was found.
+- The companion app declares `ACCESS_BACKGROUND_LOCATION` and asks for it only when the user starts Live Tracking; the user can decline and still start. The watch app does not declare it.
 - Watch app requests location permissions for foreground navigation features.
-- Companion app requests Bluetooth and notification permissions for watch discovery and transfer UX.
+- Companion app requests Bluetooth and notification permissions for watch discovery and transfer UX, and location permissions for the map, recording, guidance, weather at the current position, and Live Tracking.
 - Third-party network requests exist for user-requested POI, routing, terrain downloads, and route weather. Route weather sends a GPX-derived coordinate and optional GPX elevation to Open-Meteo only when the user chooses to load or refresh a forecast in the foreground; it does not use the phone's live location. The returned forecast and fetch time are retained only in bounded, app-private companion storage for offline use.
 - Optional companion Live Tracking sends location, participant/group settings, optional emails, optional GPX route, and optional comments to Arkluz when the user starts or updates a tracking session.
 - User-initiated diagnostics export exists and may include device, crash, transfer, and location-related troubleshooting details.
@@ -73,6 +73,12 @@ Repo-specific inference:
     GPX-derived coordinate and optional elevation only after an explicit user
     action; verify the disclosure and the provider arrangement remain accurate
     for the exact shipped flow.
+12. Complete the Play Console declaration for background location (companion Live
+    Tracking), including its short video, and the declaration for precise
+    location, which is mandatory from 2027-01-27. Keep both consistent with the
+    privacy policy and the store listing:
+    https://support.google.com/googleplay/android-developer/answer/9799150 and
+    https://support.google.com/googleplay/android-developer/answer/17033915
 
 ## Practical submission note
 

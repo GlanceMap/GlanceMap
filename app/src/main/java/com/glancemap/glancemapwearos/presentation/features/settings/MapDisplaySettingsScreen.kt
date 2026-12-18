@@ -34,6 +34,7 @@ fun MapDisplaySettingsScreen(
     val markerStyles =
         listOf(
             SettingsRepository.MARKER_STYLE_DOT,
+            SettingsRepository.MARKER_STYLE_DOT_ONLY,
             SettingsRepository.MARKER_STYLE_TRIANGLE,
         )
     val zoomButtonModes =
@@ -164,6 +165,7 @@ private fun markerStyleLabel(
     when (style) {
         SettingsRepository.MARKER_STYLE_DOT -> resources.getString(R.string.settings_dot_cone)
         SettingsRepository.MARKER_STYLE_TRIANGLE -> resources.getString(R.string.settings_arrow)
+        SettingsRepository.MARKER_STYLE_DOT_ONLY -> resources.getString(R.string.settings_dot_only)
         else -> resources.getString(R.string.settings_dot_cone)
     }
 

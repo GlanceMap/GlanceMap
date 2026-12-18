@@ -47,8 +47,8 @@
     <ID>CyclomaticComplexMethod:DiagnosticsExporterSectionWriters.kt$internal fun Appendable.writeGnssSections( gnssInsights: DiagnosticsExporter.GnssInsights, gnssLines: List&lt;String&gt;, )</ID>
     <ID>CyclomaticComplexMethod:DiagnosticsExporterSnapshots.kt$internal fun formatExitReason(reason: Int): String</ID>
     <ID>CyclomaticComplexMethod:DiagnosticsExporterTelemetry.kt$internal fun deriveGnssInsights(lines: List&lt;String&gt;): GnssInsights</ID>
-    <ID>CyclomaticComplexMethod:DiagnosticsExporterTelemetry.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
     <ID>CyclomaticComplexMethod:DiagnosticsExporterTelemetry.kt$internal fun inferObservedFixQualityFromSummary( summary: AcceptedFixSummary, origin: String?, gnssInsights: GnssInsights, ): ObservedFixQualitySummary</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsTelemetryInsights.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
     <ID>CyclomaticComplexMethod:ExternalRunPodClient.kt$CyclingSpeedCadenceDecoder$fun decode( value: ByteArray, timeMillis: Long = System.currentTimeMillis(), ): ExternalRunPodMeasurement?</ID>
     <ID>CyclomaticComplexMethod:ExternalRunPodClient.kt$private fun Int.sensorLocationLabel(): String</ID>
     <ID>CyclomaticComplexMethod:FusedHeadingIntegrityEngine.kt$FusedHeadingIntegrityEngine$private fun shouldHoldUnverifiedHeadingJump(evidence: AbsoluteHeadingEvidence): Boolean</ID>
@@ -57,13 +57,13 @@
     <ID>CyclomaticComplexMethod:GpxEtaEstimator.kt$private fun buildCumulativeEtaSeconds( profile: TrackProfile, config: GpxEtaModelConfig, ): DoubleArray?</ID>
     <ID>CyclomaticComplexMethod:GpxProfileUtils.kt$internal fun parseGpxData(file: File): ParsedGpxData</ID>
     <ID>CyclomaticComplexMethod:GpxProfileUtils.kt$private fun buildCanonicalElevationCumulative( points: List&lt;TrackPoint&gt;, segmentLengths: DoubleArray, cumulativeDistances: DoubleArray, elevationFilterConfig: GpxElevationFilterConfig, ): Pair&lt;DoubleArray, DoubleArray&gt;</ID>
+    <ID>CyclomaticComplexMethod:GpxSavedActivitySummary.kt$private fun GpxActivitySummary.toRecordingDashboardSnapshot( fallbackProfile: TrackProfile, fallbackPoints: List&lt;TrackPoint&gt;, fallbackDurationSeconds: Double?, profileContext: SavedActivityProfileContext, ): RecordingDashboardSnapshot</ID>
     <ID>CyclomaticComplexMethod:GpxScreen.kt$@Composable fun GpxScreen( navController: NavHostController, gpxViewModel: GpxViewModel, isMetric: Boolean, autoStartRecordingWithGuidance: Boolean = false, recordingActiveOrSaving: Boolean = false, onStartRecording: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:GpxScreen.kt$@Composable private fun GuidanceActionButton( isGuidanceActive: Boolean, isGuidanceStarting: Boolean, visualSize: Dp, hitTargetSize: Dp = 48.dp, iconSize: Dp?, onStartGuidance: () -&gt; Unit, onStopGuidance: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:GpxSettingsScreen.kt$@Composable fun GpxAppearanceSettingsScreen( viewModel: SettingsViewModel, onOpenGpxSettings: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:GpxTurnByTurnGuidance.kt$fun computeTurnByTurnGuidanceState( session: GpxGuidanceSession?, currentLocation: LatLong?, tuning: GpxGuidanceTuning = GpxGuidanceTuning(), previousDistanceFromStartMeters: Double? = null, ): TurnByTurnGuidanceState</ID>
     <ID>CyclomaticComplexMethod:GpxTurnByTurnGuidance.kt$private fun remainingElevationMeters( session: GpxGuidanceSession, distanceFromStartMeters: Double, ): Pair&lt;Double?, Double?&gt;</ID>
     <ID>CyclomaticComplexMethod:GpxTurnByTurnGuidance.kt$private fun routeInstructionCommandForHint(commandCode: String?): RouteInstructionCommand?</ID>
-    <ID>CyclomaticComplexMethod:GpxViewModel.kt$GpxViewModel$private fun GpxActivitySummary.toRecordingDashboardSnapshot( fallbackProfile: TrackProfile, fallbackPoints: List&lt;TrackPoint&gt;, fallbackDurationSeconds: Double?, ): RecordingDashboardSnapshot</ID>
     <ID>CyclomaticComplexMethod:GpxViewModel.kt$GpxViewModel$private suspend fun loadAndProcessGpxFiles( files: List&lt;File&gt;, activePaths: Set&lt;String&gt;, )</ID>
     <ID>CyclomaticComplexMethod:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$suspend fun receive( metadata: ReceiverMetadata, baseUrlStr: String, url: URL, initialNetwork: Network, resumeOffset: Long, skipInitialProbe: Boolean, onTransferState: (phase: String, detail: String) -&gt; Unit, onProgress: (Long) -&gt; Unit, ): ReceiveResult</ID>
     <ID>CyclomaticComplexMethod:LocationActivityClassifier.kt$LocationActivityClassifier$fun evaluate( nowElapsedMs: Long, speedMps: Float?, hasEnterWindowHistory: Boolean, enterDisplacementMeters: Float, hasExitWindowHistory: Boolean, exitDisplacementMeters: Float, ): LocationActivityState</ID>
@@ -375,8 +375,7 @@
     <ID>LargeClass:ReliefOverlayLayer.kt$ReliefOverlayLayer : Layer</ID>
     <ID>LargeClass:SelfHealFailoverCoordinatorTest.kt$SelfHealFailoverCoordinatorTest</ID>
     <ID>LargeClass:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider : CompassOrientationProviderSensorEventListener</ID>
-    <ID>LargeClass:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepository</ID>
-    <ID>LargeClass:SettingsRepositoryImpl.kt$SettingsRepositoryImpl$Companion</ID>
+    <ID>LargeClass:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepositoryMapZoomGestureSettings</ID>
     <ID>LargeClass:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
     <ID>LargeClass:ThemeRepositoryImpl.kt$ThemeRepositoryImpl : ThemeRepository</ID>
     <ID>LargeClass:TraceRecordingViewModel.kt$TraceRecordingViewModel : ViewModel</ID>
@@ -399,8 +398,8 @@
     <ID>LongMethod:DiagnosticsExporter.kt$DiagnosticsExporter$fun export( context: Context, settings: DiagnosticsSettingsSnapshot, reuseLatestIfAvailable: Boolean = false, ): File</ID>
     <ID>LongMethod:DiagnosticsExporterLogcat.kt$internal fun summarizePerformanceFromLogcat(lines: List&lt;String&gt;): PerformanceLogcatSummary</ID>
     <ID>LongMethod:DiagnosticsExporterTelemetry.kt$internal fun deriveGnssInsights(lines: List&lt;String&gt;): GnssInsights</ID>
-    <ID>LongMethod:DiagnosticsExporterTelemetry.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
     <ID>LongMethod:DiagnosticsExporterTelemetry.kt$internal fun inferObservedFixQualityFromSummary( summary: AcceptedFixSummary, origin: String?, gnssInsights: GnssInsights, ): ObservedFixQualitySummary</ID>
+    <ID>LongMethod:DiagnosticsTelemetryInsights.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
     <ID>LongMethod:GpsSignalTracker.kt$GpsSignalTracker$fun onGpsSignalSample( nowElapsedMs: Long, ageMs: Long, accuracyM: Float, freshnessMaxAgeMs: Long, sourceMode: LocationSourceMode?, accepted: Boolean? = null, ): GpsSignalSample</ID>
     <ID>LongMethod:GpxElevationProfileDialog.Support.kt$@Composable internal fun ElevationProfileChart( samples: List&lt;ElevationSample&gt;, selectedIndex: Int, onSelectIndex: (Int) -&gt; Unit, viewport: ElevationViewport, plotTopInset: Dp, plotBottomInset: Dp, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:GpxElevationProfileDialog.kt$@Composable fun GpxElevationProfileDialog( profile: GpxElevationProfileUiState, isMetric: Boolean, onDismiss: () -&gt; Unit, )</ID>
@@ -415,12 +414,12 @@
     <ID>LongMethod:GpxRouteToolOperations.kt$GpxRouteToolOperations$private suspend fun buildModificationEditOutput( source: ActiveRouteToolSource, session: RouteToolSession, ): RouteToolEditOutput</ID>
     <ID>LongMethod:GpxRouteToolOperations.kt$GpxRouteToolOperations$private suspend fun buildReshapePlan( source: ActiveRouteToolSource, session: RouteToolSession, ): RouteToolReshapePlan</ID>
     <ID>LongMethod:GpxRouteToolOperations.kt$GpxRouteToolOperations$suspend fun applyCreation( session: RouteToolSession, currentLocation: LatLong?, preview: RouteToolCreatePreview? = null, onProgress: (String) -&gt; Unit = {}, ): RouteToolSaveResult</ID>
+    <ID>LongMethod:GpxSavedActivitySummary.kt$internal fun buildSavedActivitySummary( profile: TrackProfile, parsed: ParsedGpxData, profileContext: SavedActivityProfileContext, ): RecordingDashboardSnapshot?</ID>
+    <ID>LongMethod:GpxSavedActivitySummary.kt$private fun GpxActivitySummary.toRecordingDashboardSnapshot( fallbackProfile: TrackProfile, fallbackPoints: List&lt;TrackPoint&gt;, fallbackDurationSeconds: Double?, profileContext: SavedActivityProfileContext, ): RecordingDashboardSnapshot</ID>
     <ID>LongMethod:GpxScreen.kt$@Composable fun GpxScreen( navController: NavHostController, gpxViewModel: GpxViewModel, isMetric: Boolean, autoStartRecordingWithGuidance: Boolean = false, recordingActiveOrSaving: Boolean = false, onStartRecording: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:GpxSettingsScreen.kt$@Composable fun GpxAppearanceSettingsScreen( viewModel: SettingsViewModel, onOpenGpxSettings: () -&gt; Unit, )</ID>
     <ID>LongMethod:GpxSettingsScreen.kt$@Composable fun GpxSettingsScreen( viewModel: SettingsViewModel, onOpenGeneralSettings: () -&gt; Unit, onOpenTurnByTurnSettings: () -&gt; Unit, onOpenGpxToolsSettings: () -&gt; Unit, onOpenGpxAppearanceSettings: () -&gt; Unit, )</ID>
     <ID>LongMethod:GpxTurnByTurnGuidance.kt$fun computeTurnByTurnGuidanceState( session: GpxGuidanceSession?, currentLocation: LatLong?, tuning: GpxGuidanceTuning = GpxGuidanceTuning(), previousDistanceFromStartMeters: Double? = null, ): TurnByTurnGuidanceState</ID>
-    <ID>LongMethod:GpxViewModel.kt$GpxViewModel$private fun GpxActivitySummary.toRecordingDashboardSnapshot( fallbackProfile: TrackProfile, fallbackPoints: List&lt;TrackPoint&gt;, fallbackDurationSeconds: Double?, ): RecordingDashboardSnapshot</ID>
-    <ID>LongMethod:GpxViewModel.kt$GpxViewModel$private fun buildSavedActivitySummary( profile: TrackProfile, parsed: ParsedGpxData, ): RecordingDashboardSnapshot?</ID>
     <ID>LongMethod:GpxViewModel.kt$GpxViewModel$private suspend fun loadAndProcessGpxFiles( files: List&lt;File&gt;, activePaths: Set&lt;String&gt;, )</ID>
     <ID>LongMethod:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$suspend fun receive( metadata: ReceiverMetadata, baseUrlStr: String, url: URL, initialNetwork: Network, resumeOffset: Long, skipInitialProbe: Boolean, onTransferState: (phase: String, detail: String) -&gt; Unit, onProgress: (Long) -&gt; Unit, ): ReceiveResult</ID>
     <ID>LongMethod:HttpTransferStrategy.kt$HttpTransferStrategy$suspend fun receive( host: TransferRuntimeHost, metadata: ReceiverMetadata, path: String, resumeOffset: Long, onTransferState: (phase: String, detail: String) -&gt; Unit, onProgress: (Long) -&gt; Unit, ): String?</ID>
@@ -444,7 +443,6 @@
     <ID>LongMethod:MapOverlays.Support.kt$internal fun createPoiTypeMarkerBitmap( type: PoiType, iconBitmap: Bitmap?, sizePx: Int, ): Bitmap</ID>
     <ID>LongMethod:MapRenderer.kt$MapRenderer$fun setThemeConfig( themeFile: File?, mapsforgeThemeName: String?, bundledThemeId: String, hillShadingEnabled: Boolean, reliefOverlayEnabled: Boolean, demSource: DemSource = DemSource.DEFAULT, ): ThemeApplyResult</ID>
     <ID>LongMethod:MapRenderer.kt$MapRenderer$fun updateMapLayer(mapPath: String?)</ID>
-    <ID>LongMethod:MapRenderer.kt$MapRenderer$private fun buildTileCacheConfig(): TileCacheConfig</ID>
     <ID>LongMethod:MapSettingsScreen.kt$@Composable fun MapSettingsScreen( navController: NavHostController, viewModel: SettingsViewModel, themeViewModel: ThemeViewModel, onOpenGeneralSettings: () -&gt; Unit, )</ID>
     <ID>LongMethod:MapViewModel.kt$MapViewModel$private suspend fun applyThemeSelection( selection: ThemeSelection, awaitVisibleContent: Boolean, )</ID>
     <ID>LongMethod:MarkerMotionController.kt$MarkerMotionController$fun predict( nowElapsedMs: Long, serviceFreshnessMaxAgeMs: Long, watchGpsDegraded: Boolean, ): LatLong?</ID>
@@ -517,6 +515,7 @@
     <ID>LongMethod:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$private fun getCurrentSelection(): ThemeSelection</ID>
     <ID>LongMethod:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$private fun getCurrentThemeState(): List&lt;ThemeListItem&gt;</ID>
     <ID>LongMethod:ThemeRepositoryParsing.kt$internal fun parseThemeStyleMenuFromXml( context: Context, themeId: String, tag: String, ): ParsedStyleMenu</ID>
+    <ID>LongMethod:TileCacheConfig.kt$internal fun computeTileCacheConfig( tileSize: Int, bytesPerPixel: Int, maxHeapBytes: Long, memoryClassMb: Int, ): TileCacheConfig</ID>
     <ID>LongMethod:TraceRecordingViewModel.kt$TraceRecordingViewModel$@Suppress("CyclomaticComplexMethod") private fun updateGapTelemetry( point: RecordedTracePoint, provider: String?, segmentStartReason: String?, continuityRecoveryReason: String?, storedAfterMotion: Boolean, gapContext: RecordingGapTelemetryContext, )</ID>
     <ID>LongMethod:TraceRecordingViewModel.kt$TraceRecordingViewModel$fun finishAndSaveRecording(titleOverride: String? = null)</ID>
     <ID>LongMethod:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun recordingSummaryTokens( state: TraceRecordingUiState, nowMillis: Long, extraPausedMillis: Long = 0L, ): String</ID>
@@ -747,12 +746,10 @@
     <ID>MaxLineLength:DiagnosticsExporterSectionWriters.kt$appendLine("signalSatellitesMax=${if (gnssInsights.statusSampleCount &gt; 0) gnssInsights.signalSatellitesMax else "na"}")</ID>
     <ID>MaxLineLength:DiagnosticsExporterSectionWriters.kt$appendLine("usedInFixAvg=${if (gnssInsights.statusSampleCount &gt; 0) TelemetryFormatters.decimal(gnssInsights.usedInFixAvg, 2) else "na"}")</ID>
     <ID>MaxLineLength:DiagnosticsExporterSnapshots.kt$systemLocationEnabled = locationManager?.let { manager -&gt; runCatching { manager.isLocationEnabled }.getOrNull() }</ID>
-    <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$(parseIntToken(line, "expectedStoredSampleCount=") ?: parseIntToken(line, "expectedPointCount="))</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$writer.appendLine("${prefix}ReportedAccuracyMaxM=${TelemetryFormatters.decimalOrNa(summary.reportedAccuracyMaxM, 1)}")</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$writer.appendLine("${prefix}ReportedAccuracyMedianM=${TelemetryFormatters.decimalOrNa(summary.reportedAccuracyMedianM, 1)}")</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$writer.appendLine("${prefix}ReportedAccuracyMinM=${TelemetryFormatters.decimalOrNa(summary.reportedAccuracyMinM, 1)}")</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$writer.appendLine("${prefix}ReportedAccuracyP90M=${TelemetryFormatters.decimalOrNa(summary.reportedAccuracyP90M, 1)}")</ID>
-    <ID>MaxLineLength:DiagnosticsExporterTelemetry.kt$writer.appendPointDensityMetric("MovingStoredSampleCaptureRatePercent", insights.movingStoredSampleCaptureRatePercent)</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetryTest.kt$DiagnosticsExporterTelemetryTest$"2026-08-02 16:00:01.000 status sats=12 used=0 signal=0 almanac=0 ephemeris=0 acquisition=no_radio_signal cn0Avg=na cn0Max=na carrier=0 l1=0 l5=0 dual=false gps=0 gal=0 glo=0 bds=0 qzss=0 sbas=0 unk=12"</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetryTest.kt$DiagnosticsExporterTelemetryTest$"2026-08-02 16:00:02.000 status sats=12 used=0 signal=3 almanac=3 ephemeris=0 acquisition=signals_no_ephemeris cn0Avg=18.0 cn0Max=21.0 carrier=0 l1=0 l5=0 dual=false gps=0 gal=0 glo=0 bds=0 qzss=0 sbas=0 unk=12"</ID>
     <ID>MaxLineLength:DiagnosticsExporterTelemetryTest.kt$DiagnosticsExporterTelemetryTest$"2026-08-02 16:00:03.000 event=acquisition_ephemeris_available afterRegisterMs=3200 ephemerisSats=2"</ID>
@@ -762,6 +759,8 @@
     <ID>MaxLineLength:DiagnosticsFixQualityTest.kt$DiagnosticsFixQualityTest$"2026-03-18 13:39:07.396 [LocTelemetry] fixAccepted: source=callback detail=callback_candidate ageMs=49 accuracyM=125.0 origin=watch_gps provider=gps"</ID>
     <ID>MaxLineLength:DiagnosticsFixQualityTest.kt$DiagnosticsFixQualityTest$"2026-03-18 13:39:10.091 [LocTelemetry] fixAccepted: source=immediate detail=ui_startup_fresh_fix_after_bind ageMs=28 accuracyM=125.0 origin=watch_gps provider=gps"</ID>
     <ID>MaxLineLength:DiagnosticsFixQualityTest.kt$DiagnosticsFixQualityTest$"2026-03-18 13:41:24.272 [LocTelemetry] fixAccepted: source=callback detail=callback_candidate ageMs=8 accuracyM=12.3 origin=auto_fused provider=fused"</ID>
+    <ID>MaxLineLength:DiagnosticsRecordingTrackInsights.kt$writer.appendPointDensityMetric("MovingStoredSampleCaptureRatePercent", insights.movingStoredSampleCaptureRatePercent)</ID>
+    <ID>MaxLineLength:DiagnosticsTelemetryInsights.kt$(parseIntToken(line, "expectedStoredSampleCount=") ?: parseIntToken(line, "expectedPointCount="))</ID>
     <ID>MaxLineLength:DownloadViewModel.kt$DownloadViewModel$private suspend</ID>
     <ID>MaxLineLength:EnergyDiagnostics.kt$EnergyDiagnostics.ActivePartialWakeLock$fun durationAt(nowElapsedMs: Long): Long</ID>
     <ID>MaxLineLength:ExternalBleGattClient.kt$BluetoothUuid$private fun bluetoothUuid(shortUuid: Int): UUID</ID>
@@ -771,6 +770,7 @@
     <ID>MaxLineLength:FusedOrientationProviderAdapter.kt$FusedOrientationProviderAdapter$private fun isRecalibrationBoostActive(nowElapsedMs: Long = SystemClock.elapsedRealtime()): Boolean</ID>
     <ID>MaxLineLength:GnssDiagnosticsCoordinator.kt$GnssDiagnosticsCoordinator$"gpsProviderPresent=${gpsProviderPresent(manager)} gpsProviderEnabled=${gpsProviderEnabled(manager)}"</ID>
     <ID>MaxLineLength:GpxElevationFilterConfig.kt$GpxElevationFilterDefaults$trendActivationThresholdMeters = sanitizeTrendActivationThresholdMeters(config.trendActivationThresholdMeters)</ID>
+    <ID>MaxLineLength:GpxSavedActivitySummary.kt$barometricPressureHpa = barometricPressureHpa ?: fallbackPoints.lastMappedNotNull { it.barometricPressureHpa }</ID>
     <ID>MaxLineLength:GpxScreen.kt$"event=tap_complete success=${result.isSuccess} elapsedMs=$elapsedMs file=${gpxFile.path.telemetryToken()}"</ID>
     <ID>MaxLineLength:GpxScreen.kt$"event=tap_ignored reason=already_starting activeFile=${guidanceStartingPath?.telemetryToken() ?: "na"} "</ID>
     <ID>MaxLineLength:GpxSettingsScreen.kt$SettingsRepository.MIN_GPX_TRACK_OPACITY_PERCENT.toFloat()..SettingsRepository.MAX_GPX_TRACK_OPACITY_PERCENT.toFloat()</ID>
@@ -778,16 +778,7 @@
     <ID>MaxLineLength:GpxSettingsScreen.kt$val gpxElevationTrendActivationThresholdMeters by viewModel.gpxElevationTrendActivationThresholdMeters.collectAsState()</ID>
     <ID>MaxLineLength:GpxState.kt$GpxFileState$fun formattedElevation(isMetric: Boolean): Pair&lt;String, String&gt;</ID>
     <ID>MaxLineLength:GpxState.kt$GpxFileState$fun formattedElevationLoss(isMetric: Boolean): Pair&lt;String, String&gt;</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"embeddedHints=${session.instructions.count { it.source == RouteInstructionSource.BROUTER_HINT }} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"event=build_failure elapsedMs=${(SystemClock.elapsedRealtime() - buildStartElapsedMs).coerceAtLeast(0L)} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"event=build_start file=${File(path).name.telemetryToken()} activeSession=${_turnByTurnGuidanceSession.value?.trackId?.let { File(it).name.telemetryToken() } ?: "none"}"</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"event=build_success elapsedMs=${(SystemClock.elapsedRealtime() - buildStartElapsedMs).coerceAtLeast(0L)} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"file=${File(path).name.telemetryToken()} error=${error.javaClass.simpleName.telemetryToken()} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"generatedTurns=${session.instructions.count { it.source == RouteInstructionSource.GPX_GEOMETRY }} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"instructions=${session.instructions.size} distanceMeters=${session.totalDistanceMeters.toInt()} "</ID>
     <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$"parsedPoints=${parsed?.points?.size ?: -1} summaryPoints=${parsed?.activitySummary?.pointCount ?: -1} "</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$activityProfile = parsed.activitySummary?.activityProfile?.resolvedActivityProfile() ?: activeActivityProfile</ID>
-    <ID>MaxLineLength:GpxViewModel.kt$GpxViewModel$barometricPressureHpa = barometricPressureHpa ?: fallbackPoints.lastMappedNotNull { it.barometricPressureHpa }</ID>
     <ID>MaxLineLength:GuidanceManeuverIcon.kt$contentDescription = if (state.mode == GuidanceMode.TO_START) "Direction to route start" else "Direction to route"</ID>
     <ID>MaxLineLength:GuidanceManeuverIcon.kt$private fun RouteInstructionCommand?.isSharpTurn(): Boolean</ID>
     <ID>MaxLineLength:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$"Connect window exhausted id=${metadata.transferId} file=${metadata.fileName} partialBytes=$desiredOffset budgetMs=$currentRetryBudgetMs"</ID>
@@ -897,7 +888,6 @@
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"event=draft_clear_failure reason=$reason error=${sanitizeTelemetryValue(error.javaClass.simpleName)}"</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"externalDistanceAgeMs=${sensorAgeMillis(nowMillis, latestSensorMetrics.externalDistanceUpdatedAtMillis)} "</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"maximumTrustedMeters=${distanceEstimate.maximumTrustedMeters?.formatTelemetry(1) ?: "na"} "</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$"summaryDistanceMeters=${parsed.activitySummary?.distanceMeters?.toInt() ?: -1}"</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$if</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun effectiveSampleIntervalSeconds(): Int</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun isAutoPauseEnabledForCurrentProfile(): Boolean</ID>
@@ -905,8 +895,6 @@
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun lastLiveFixAgeMillis(): Long</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val customTitle = titleOverride?.trim()?.takeIf { it.isNotBlank() }?.take(MAX_RECORDING_TITLE_LENGTH)</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val expectedPointCount = recordingPointCaptureExpectation.expectedPointCount(SystemClock.elapsedRealtime())</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val sampleTimeMillis = metrics.externalSpeedUpdatedAtMillis.takeIf { it &gt; 0L } ?: return externalIntegratedDistanceMeters</ID>
-    <ID>MaxLineLength:TraceRecordingViewModel.kt$TraceRecordingViewModel$val speedMps = metrics.externalSpeedMps?.takeIf { it.isFinite() &amp;&amp; it &gt;= 0f } ?: return externalIntegratedDistanceMeters</ID>
     <ID>MaxLineLength:TraceRecordingViewModel.kt$private fun Long.isFreshSensorTime(nowMillis: Long): Boolean</ID>
     <ID>MaxLineLength:TransferRunner.kt$TransferRunner$"Summary id=${metadata.transferId} file=${metadata.fileName} size=${metadata.totalSize} durationMs=$durationMs speedMBps=${String.format("%.2f", speedMBps)}"</ID>
     <ID>MaxLineLength:TransferRunner.kt$internal fun buildVerificationDetail(progressPercent: Int): String</ID>
@@ -917,7 +905,7 @@
     <ID>MemberNameEqualsClassName:ExternalBleGattClient.kt$BluetoothUuid$private fun bluetoothUuid(shortUuid: Int): UUID</ID>
     <ID>NestedBlockDepth:DiagnosticsExporterLogcat.kt$internal fun summarizePerformanceFromLogcat(lines: List&lt;String&gt;): PerformanceLogcatSummary</ID>
     <ID>NestedBlockDepth:DiagnosticsExporterTelemetry.kt$internal fun deriveGnssInsights(lines: List&lt;String&gt;): GnssInsights</ID>
-    <ID>NestedBlockDepth:DiagnosticsExporterTelemetry.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
+    <ID>NestedBlockDepth:DiagnosticsTelemetryInsights.kt$internal fun deriveTelemetryInsights( lines: List&lt;String&gt;, captureWindowEndEpochMs: Long?, ): TelemetryInsights</ID>
     <ID>NestedBlockDepth:GpxProfileUtils.kt$internal fun parseGpxData(file: File): ParsedGpxData</ID>
     <ID>NestedBlockDepth:GpxProfileUtils.kt$private fun buildCanonicalElevationCumulative( points: List&lt;TrackPoint&gt;, segmentLengths: DoubleArray, cumulativeDistances: DoubleArray, elevationFilterConfig: GpxElevationFilterConfig, ): Pair&lt;DoubleArray, DoubleArray&gt;</ID>
     <ID>NestedBlockDepth:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$suspend fun receive( metadata: ReceiverMetadata, baseUrlStr: String, url: URL, initialNetwork: Network, resumeOffset: Long, skipInitialProbe: Boolean, onTransferState: (phase: String, detail: String) -&gt; Unit, onProgress: (Long) -&gt; Unit, ): ReceiveResult</ID>
@@ -961,10 +949,10 @@
     <ID>ReturnCount:DiagnosticsExporterSnapshots.kt$internal fun captureHistoricalProcessExitReasons(context: Context): HistoricalExitReasonsSnapshot</ID>
     <ID>ReturnCount:DiagnosticsExporterSnapshots.kt$internal fun resolveHeadingSensor(sensorManager: SensorManager): Sensor?</ID>
     <ID>ReturnCount:DiagnosticsExporterSnapshots.kt$private fun captureActiveNetworkSnapshot(context: Context): ActiveNetworkSnapshot</ID>
+    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$internal fun extractTokenValue( line: String, key: String, ): String?</ID>
+    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$internal fun isRequestStopLine(line: String): Boolean</ID>
+    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$internal fun parseRequestMode(line: String): LocationRequestMode?</ID>
     <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$internal fun toTelemetryWindow( lines: List&lt;String&gt;, startEpochMs: Long?, endEpochMs: Long?, ): TelemetryWindow</ID>
-    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$private fun extractTokenValue( line: String, key: String, ): String?</ID>
-    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$private fun isRequestStopLine(line: String): Boolean</ID>
-    <ID>ReturnCount:DiagnosticsExporterTelemetry.kt$private fun parseRequestMode(line: String): LocationRequestMode?</ID>
     <ID>ReturnCount:DurationFormatter.kt$DurationFormatter$fun formatDurationShort(seconds: Double?): String</ID>
     <ID>ReturnCount:ElevationLabelThemeCallback.kt$ElevationLabelThemeCallback$private fun convertIfElevationLabel( text: String, tags: List&lt;Tag&gt;, ): String</ID>
     <ID>ReturnCount:ElevationLabelThemeCallback.kt$internal fun convertMapEleValueToDisplayText( rawEleValue: String, isMetric: Boolean, ): String?</ID>
@@ -999,6 +987,9 @@
     <ID>ReturnCount:GpxProfileUtils.kt$private fun normalizeElevations( points: List&lt;TrackPoint&gt;, cumulativeDistances: DoubleArray, ): DoubleArray?</ID>
     <ID>ReturnCount:GpxProfileUtils.kt$private fun parseGpxGuidanceHint( desc: String?, sym: String?, brouterVoiceHint: String?, ): GpxGuidanceHint?</ID>
     <ID>ReturnCount:GpxProfileUtils.kt$private fun resolveCoarseHighReliefFactor( points: List&lt;TrackPoint&gt;, reliefPerKm: Double, ): Double</ID>
+    <ID>ReturnCount:GpxSavedActivitySummary.kt$internal fun buildSavedActivitySummary( profile: TrackProfile, parsed: ParsedGpxData, profileContext: SavedActivityProfileContext, ): RecordingDashboardSnapshot?</ID>
+    <ID>ReturnCount:GpxTrackPointStats.kt$internal fun List&lt;TrackPoint&gt;.durationFromTimestampsSeconds(): Double?</ID>
+    <ID>ReturnCount:GpxTrackPointStats.kt$internal fun List&lt;TrackPoint&gt;.lastSegmentSpeedMps(): Float?</ID>
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$fun computeTurnByTurnGuidanceState( session: GpxGuidanceSession?, currentLocation: LatLong?, tuning: GpxGuidanceTuning = GpxGuidanceTuning(), previousDistanceFromStartMeters: Double? = null, ): TurnByTurnGuidanceState</ID>
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$fun deriveHintedRouteInstructions( trackPoints: List&lt;TrackPoint&gt;, cumulativeDistancesMeters: List&lt;Double&gt; = buildCumulativeDistances(trackPoints.map { it.latLong }), tuning: GpxGuidanceTuning = GpxGuidanceTuning(), reverseDirection: Boolean = false, ): List&lt;RouteInstruction&gt;</ID>
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$fun isGuidanceStartReached( session: GpxGuidanceSession?, currentLocation: LatLong?, tuning: GpxGuidanceTuning = GpxGuidanceTuning(), ): Boolean</ID>
@@ -1008,10 +999,7 @@
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$private fun projectedRoutePoint( points: List&lt;LatLong&gt;, projection: GuidanceProjection, ): LatLong?</ID>
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$private fun recentManeuverTerrain( session: GpxGuidanceSession, distanceFromStartMeters: Double, nextInstructionIndex: Int, ): GuidanceTerrainConfirmation?</ID>
     <ID>ReturnCount:GpxTurnByTurnGuidance.kt$private fun routeElevationAtDistance( session: GpxGuidanceSession, distanceMeters: Double, ): Double?</ID>
-    <ID>ReturnCount:GpxViewModel.kt$GpxViewModel$private fun buildSavedActivitySummary( profile: TrackProfile, parsed: ParsedGpxData, ): RecordingDashboardSnapshot?</ID>
     <ID>ReturnCount:GpxViewModel.kt$GpxViewModel$private suspend fun recoverActivityDemProfileIfNeeded( sig: FileSig, profile: TrackProfile, parsed: ParsedGpxData?, ): TrackProfile</ID>
-    <ID>ReturnCount:GpxViewModel.kt$private fun List&lt;TrackPoint&gt;.durationFromTimestampsSeconds(): Double?</ID>
-    <ID>ReturnCount:GpxViewModel.kt$private fun List&lt;TrackPoint&gt;.lastSegmentSpeedMps(): Float?</ID>
     <ID>ReturnCount:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$private suspend fun prepareResumeOffset( metadata: ReceiverMetadata, resumeOffset: Long, onTransferState: (phase: String, detail: String) -&gt; Unit, ): ResumePreparation</ID>
     <ID>ReturnCount:HttpTransferConnectionLoop.kt$HttpTransferConnectionLoop$suspend fun receive( metadata: ReceiverMetadata, baseUrlStr: String, url: URL, initialNetwork: Network, resumeOffset: Long, skipInitialProbe: Boolean, onTransferState: (phase: String, detail: String) -&gt; Unit, onProgress: (Long) -&gt; Unit, ): ReceiveResult</ID>
     <ID>ReturnCount:HttpTransferStrategy.kt$HttpTransferStrategy$private fun obtainReusableSession( baseUrlStr: String, nowMs: Long, transferId: String, fileName: String, ): ReusableHttpSession?</ID>
@@ -1046,10 +1034,10 @@
     <ID>ReturnCount:NavigateContent.kt$&lt;no name provided&gt;$override fun onDoubleTap(e: MotionEvent): Boolean</ID>
     <ID>ReturnCount:NavigateContent.kt$&lt;no name provided&gt;$override fun onLongPress(e: MotionEvent)</ID>
     <ID>ReturnCount:NavigateContent.kt$&lt;no name provided&gt;$override fun onSingleTapConfirmed(e: MotionEvent): Boolean</ID>
+    <ID>ReturnCount:NavigateGpsIndicatorState.kt$internal fun resolveGpsIndicatorEscalationState( rawState: GpsFixIndicatorState, abnormalSinceElapsedMs: Long, nowElapsedMs: Long, ): GpsFixIndicatorState</ID>
     <ID>ReturnCount:NavigateGuidanceHelpers.kt$internal fun buildBrouterGuideBackState( baseState: TurnByTurnGuidanceState, active: Boolean, route: List&lt;LatLong&gt;, currentLocation: LatLong?, ): TurnByTurnGuidanceState</ID>
     <ID>ReturnCount:NavigateGuidanceHelpers.kt$internal fun nearestGuidanceRoutePoint( session: GpxGuidanceSession?, currentLocation: LatLong?, ): LatLong?</ID>
     <ID>ReturnCount:NavigateGuidanceHelpers.kt$internal fun projectedLatLongOnRoute( points: List&lt;LatLong&gt;, projectionSegmentIndex: Int, t: Double, ): LatLong?</ID>
-    <ID>ReturnCount:NavigateLocationEffects.kt$internal fun resolveGpsIndicatorEscalationState( rawState: GpsFixIndicatorState, abnormalSinceElapsedMs: Long, nowElapsedMs: Long, ): GpsFixIndicatorState</ID>
     <ID>ReturnCount:NavigateLocationEffects.kt$internal fun resolveLocationFixElapsedRealtimeMs( elapsedRealtimeNanos: Long, utcTimeMs: Long, receivedAtElapsedMs: Long, nowWallClockMs: Long, ): Long</ID>
     <ID>ReturnCount:NavigateLocationEffects.kt$internal fun resolveWakeAnchorSeedFromFixOrNull( latLong: LatLong?, fixElapsedMs: Long, receivedAtElapsedMs: Long, accuracyM: Float, maxAgeMs: Long, maxAccuracyM: Float, speedMps: Float = 0f, bearingDeg: Float? = null, ): WakeAnchorSeed?</ID>
     <ID>ReturnCount:NavigateLocationEffects.kt$internal fun resolveWakeAnchorSeedOrNull( location: android.location.Location?, receivedAtElapsedMs: Long, nowWallClockMs: Long, maxAgeMs: Long, maxAccuracyM: Float, ): WakeAnchorSeed?</ID>
@@ -1079,10 +1067,12 @@
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$fun searchOfflinePoi(query: String)</ID>
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$private fun resolveActiveOverlaySources( files: List&lt;PoiFileUiState&gt;, selectedMapPath: String?, ): List&lt;PoiOverlaySource&gt;</ID>
     <ID>ReturnCount:PoiViewModel.kt$PoiViewModel$private suspend fun computePoiCounts( path: String, allCategoryIds: Set&lt;Int&gt;, enabledCategoryIds: Set&lt;Int&gt;, ): Pair&lt;Int, Int&gt;</ID>
+    <ID>ReturnCount:RecordingAutoPauseMotionDetector.kt$RecordingAutoPauseMotionDetector$fun hasReliableFix(livePoint: RecordedTracePoint): Boolean</ID>
     <ID>ReturnCount:RecordingMetricModels.kt$internal fun estimateRecordingCalories( points: List&lt;RecordedTracePoint&gt;, userWeightKg: Float, backpackWeightKg: Float, bikeWeightKg: Float = SettingsRepository.DEFAULT_BIKE_WEIGHT_KG, activityProfile: String = SettingsRepository.DEFAULT_ACTIVITY_PROFILE, terrainFactor: Double = DEFAULT_TERRAIN_FACTOR, ): RecordingCalorieEstimate</ID>
     <ID>ReturnCount:RecordingMetricModels.kt$internal fun formattedRecordingMetric( metricId: String, snapshot: RecordingDashboardSnapshot, isMetric: Boolean, ): RecordingMetricValue</ID>
     <ID>ReturnCount:RecordingProgressVibration.kt$internal fun vibrateRecordingProgress(context: Context?): Boolean</ID>
     <ID>ReturnCount:RecordingSensorBridge.kt$&lt;no name provided&gt;$override fun onSensorChanged(event: SensorEvent)</ID>
+    <ID>ReturnCount:RecordingSensorSession.kt$RecordingSensorSession$private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double?</ID>
     <ID>ReturnCount:RecordingTrackFilter.kt$internal fun recordingTransitionMaximumSpeedMps( candidate: RecordingFixSample, activityProfile: String, ): Double</ID>
     <ID>ReturnCount:ReliefOverlayDiskCache.kt$ReliefOverlayDiskCache$fun loadOverlayTileEntryFromDisk(key: OverlayTileKey): OverlayTileEntry?</ID>
     <ID>ReturnCount:ReliefOverlayDiskCache.kt$ReliefOverlayDiskCache$fun persistOverlayTileEntryToDisk( key: OverlayTileKey, entry: OverlayTileEntry, )</ID>
@@ -1122,7 +1112,7 @@
     <ID>ReturnCount:SelfHealFailoverCoordinator.kt$SelfHealFailoverCoordinator$private fun maybeTriggerInteractiveSelfHeal( nowElapsedMs: Long, interactiveTracking: Boolean, expectedIntervalMs: Long, )</ID>
     <ID>ReturnCount:SelfHealFailoverCoordinator.kt$internal fun resolveAutoFusedAccuracyFailoverRequiredStreak( accuracyM: Float, fixGapMs: Long, expectedIntervalMs: Long, ): Int?</ID>
     <ID>ReturnCount:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider$override fun onSensorChanged(event: SensorEvent)</ID>
-    <ID>ReturnCount:SettingsRepositoryImpl.kt$SettingsRepositoryImpl.Companion$private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int</ID>
+    <ID>ReturnCount:SettingsValueRules.kt$internal fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun setMapStyle(styleId: String)</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun setOverlaysForStyle( styleId: String, enabledOverlayLayerIds: Set&lt;String&gt;, )</ID>
     <ID>ReturnCount:ThemeRepositoryImpl.kt$ThemeRepositoryImpl$override suspend fun toggleOverlay( styleId: String, overlayId: String, )</ID>
@@ -1139,10 +1129,8 @@
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun buildDemFailureMessage( throwable: Throwable, networkUnavailable: Boolean, ): String</ID>
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun classifyDemFailureAsNetworkUnavailable( throwable: Throwable, internetAvailableNow: Boolean, ): Boolean</ID>
     <ID>ReturnCount:ThemeViewModel.DemSupport.kt$internal fun isRetryableDemDownloadFailure(throwable: Throwable?): Boolean</ID>
-    <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun hasReliableAutoPauseFix(livePoint: RecordedTracePoint): Boolean</ID>
     <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun maybeAutoPauseRecording( state: TraceRecordingUiState, livePoint: RecordedTracePoint, nowElapsedMs: Long, ): Boolean</ID>
     <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun maybeAutoResumeRecording( livePoint: RecordedTracePoint, nowElapsedMs: Long, ): Boolean</ID>
-    <ID>ReturnCount:TraceRecordingViewModel.kt$TraceRecordingViewModel$private fun updateExternalSpeedIntegration(metrics: RecordingSensorMetrics): Double?</ID>
     <ID>ReturnCount:TransferProgress.kt$UiUpdateThrottler$fun shouldUpdate(bytesCopied: Long): Boolean</ID>
     <ID>ReturnCount:TurnByTurnAdaptiveGpsInterval.kt$internal fun resolveAdaptiveTurnByTurnScreenOffIntervalMs( state: TurnByTurnGuidanceState, currentSpeedMps: Float?, activityProfile: String, ): Long</ID>
     <ID>ReturnCount:TurnByTurnGuidanceOverlay.kt$internal fun guidanceFollowingText( state: TurnByTurnGuidanceState, isMetric: Boolean, ): String?</ID>
@@ -1241,9 +1229,9 @@
     <ID>TooManyFunctions:RouteToolsActionPanel.Support.kt$com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolsActionPanel.Support.kt</ID>
     <ID>TooManyFunctions:SelfHealFailoverCoordinator.kt$SelfHealFailoverCoordinator</ID>
     <ID>TooManyFunctions:SensorManagerOrientationProvider.kt$SensorManagerOrientationProvider : CompassOrientationProviderSensorEventListener</ID>
-    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
-    <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepository</ID>
-    <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl$Companion</ID>
+    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository : MapZoomGestureSettings</ID>
+    <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : SettingsRepositoryMapZoomGestureSettings</ID>
+    <ID>TooManyFunctions:SettingsValueRules.kt$com.glancemap.glancemapwearos.data.repository.SettingsValueRules.kt</ID>
     <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ThemeRepositoryImpl.kt$ThemeRepositoryImpl : ThemeRepository</ID>
     <ID>TooManyFunctions:ThemeRepositoryParsing.kt$com.glancemap.glancemapwearos.data.repository.maps.theme.ThemeRepositoryParsing.kt</ID>

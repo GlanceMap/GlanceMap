@@ -1,0 +1,246 @@
+package com.glancemap.glancemapwearos.presentation.features.gpx
+
+import androidx.lifecycle.viewModelScope
+import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.DemSource
+import com.glancemap.glancemapwearos.core.routing.RoutePlanner
+import com.glancemap.glancemapwearos.data.repository.GpxExportRepository
+import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
+import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.presentation.SyncManager
+import com.glancemap.glancemapwearos.presentation.features.recording.RecordingElevationProvider
+import com.glancemap.glancemapwearos.testing.FakeSettingsRepository
+import com.glancemap.glancemapwearos.testing.TestAndroidContext
+import com.glancemap.glancemapwearos.testing.TestIdResources
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.lang.reflect.Proxy
+
+/**
+ * Drives [GpxViewModel] over a real GPX folder: list, show on the map, delete and send to the phone.
+ * GPX contents are parsed with the test-only kxml2 parser (see GpxJvmParsingTest).
+ */
+class GpxViewModelFlowTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var context: TestAndroidContext
+    private lateinit var gpxRepository: GpxRepositoryImpl
+    private lateinit var viewModel: GpxViewModel
+    private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private val sentToPhone = mutableListOf<Pair<String, String>>()
+    private var sendResult: Result<Unit> = Result.success(Unit)
+
+    private val settings =
+        FakeSettingsRepository(
+            mapOf(
+                "gpxLastVisitedListPage" to "",
+                "gpxFlatSpeedMps" to SettingsRepository.DEFAULT_GPX_FLAT_SPEED_MPS,
+                "gpxAdvancedEtaEnabled" to false,
+                "gpxStaminaAdjustmentEnabled" to false,
+                "gpxUphillVerticalMetersPerHour" to SettingsRepository.DEFAULT_GPX_UPHILL_VERTICAL_METERS_PER_HOUR,
+                "gpxDownhillVerticalMetersPerHour" to SettingsRepository.DEFAULT_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
+                "gpxElevationSmoothingDistanceMeters" to
+                    SettingsRepository.DEFAULT_GPX_ELEVATION_SMOOTHING_DISTANCE_METERS,
+                "gpxElevationNeutralDiffThresholdMeters" to
+                    SettingsRepository.DEFAULT_GPX_ELEVATION_NEUTRAL_DIFF_THRESHOLD_METERS,
+                "gpxElevationTrendActivationThresholdMeters" to
+                    SettingsRepository.DEFAULT_GPX_ELEVATION_TREND_ACTIVATION_THRESHOLD_METERS,
+                "gpxElevationAutoAdjustPerGpx" to SettingsRepository.DEFAULT_GPX_ELEVATION_AUTO_ADJUST_PER_GPX,
+                "activityProfile" to SettingsRepository.ACTIVITY_PROFILE_HIKE,
+                "userWeightKg" to SettingsRepository.DEFAULT_USER_WEIGHT_KG,
+                "backpackWeightKg" to SettingsRepository.DEFAULT_BACKPACK_WEIGHT_KG,
+                "bikeWeightKg" to SettingsRepository.DEFAULT_BIKE_WEIGHT_KG,
+                "demSource" to DemSource.DEFAULT,
+                "linkGpxWaypointPoiFolders" to false,
+                "turnByTurnActiveTrackPath" to null,
+                "turnByTurnActiveTrackReversed" to false,
+                "turnByTurnStartReached" to false,
+            ),
+        )
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        context = TestAndroidContext(folder.newFolder("watch"))
+        gpxRepository = GpxRepositoryImpl(context)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun createViewModel(): GpxViewModel =
+        GpxViewModel(
+            resources = TestIdResources(),
+            gpxRepository = gpxRepository,
+            gpxExportRepository =
+                object : GpxExportRepository {
+                    override suspend fun sendGpxToPhone(
+                        file: File,
+                        displayName: String,
+                    ): Result<Unit> {
+                        synchronized(sentToPhone) { sentToPhone += file.name to displayName }
+                        return sendResult
+                    }
+                },
+            syncManager = SyncManager(syncScope),
+            settingsRepository = settings.repository,
+            poiRepository = unused(),
+            routeServices =
+                GpxRouteServices(
+                    planner = unused<RoutePlanner>(),
+                    elevationProvider = RecordingElevationProvider(context),
+                ),
+        ).also { viewModel = it }
+
+    private suspend fun shutdown() {
+        viewModel.viewModelScope.coroutineContext.job
+            .cancelAndJoin()
+        syncScope.cancel()
+    }
+
+    private fun writeGpx(
+        name: String,
+        title: String,
+    ): File =
+        File(context.getDir("gpx", 0), name).apply {
+            writeText(
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
+                  <metadata><name>$title</name></metadata>
+                  <trk><name>$title</name><trkseg>
+                    <trkpt lat="45.0000" lon="6.0000"><ele>1000</ele></trkpt>
+                    <trkpt lat="45.0050" lon="6.0000"><ele>1050</ele></trkpt>
+                    <trkpt lat="45.0100" lon="6.0000"><ele>1080</ele></trkpt>
+                  </trkseg></trk>
+                </gpx>
+                """.trimIndent(),
+            )
+        }
+
+    /** The ViewModel loads files on Dispatchers.IO, so wait in real time rather than virtual time. */
+    private suspend fun awaitCondition(condition: () -> Boolean) =
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000L) {
+                while (!condition()) delay(10L)
+            }
+        }
+
+    @Test
+    fun listsEveryGpxFileByItsFileNameWithTitleAndDistance() =
+        runTest {
+            writeGpx("alpha.gpx", "Alpha")
+            writeGpx("beta.gpx", "Beta")
+            createViewModel()
+
+            awaitCondition { viewModel.gpxFiles.value.size == 2 }
+            assertEquals(
+                listOf("alpha", "beta"),
+                viewModel.gpxFiles.value
+                    .map { it.name }
+                    .sorted(),
+            )
+            awaitCondition { viewModel.gpxFiles.value.all { it.title != null } }
+            val alpha = viewModel.gpxFiles.value.first { it.name == "alpha" }
+            assertEquals("Alpha", alpha.title)
+            assertTrue("distance ${alpha.distance}", alpha.distance > 0.0)
+            assertFalse(viewModel.gpxFiles.value.any { it.isActive })
+            shutdown()
+        }
+
+    @Test
+    fun togglingShowsAndHidesTheTrackOnTheMap() =
+        runTest {
+            val alpha = writeGpx("alpha.gpx", "Alpha")
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.isNotEmpty() }
+
+            viewModel.toggleGpxFile(alpha.absolutePath)
+            awaitCondition { viewModel.activeGpxDetails.value.any { it.id == alpha.absolutePath } }
+            assertEquals(setOf(alpha.absolutePath), gpxRepository.getActiveGpxFiles().first())
+            assertTrue(
+                viewModel.gpxFiles.value
+                    .single()
+                    .isActive,
+            )
+
+            viewModel.toggleGpxFile(alpha.absolutePath)
+            awaitCondition { viewModel.activeGpxDetails.value.isEmpty() }
+            assertEquals(emptySet<String>(), gpxRepository.getActiveGpxFiles().first())
+            shutdown()
+        }
+
+    @Test
+    fun deletingAnActiveTrackRemovesItFromDiskAndTheMap() =
+        runTest {
+            val alpha = writeGpx("alpha.gpx", "Alpha")
+            writeGpx("beta.gpx", "Beta")
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.size == 2 }
+            viewModel.toggleGpxFile(alpha.absolutePath)
+            awaitCondition { viewModel.activeGpxDetails.value.isNotEmpty() }
+
+            viewModel.deleteGpxFile(alpha.absolutePath)
+            awaitCondition { viewModel.gpxFiles.value.size == 1 && viewModel.activeGpxDetails.value.isEmpty() }
+            assertFalse(alpha.exists())
+            assertEquals(emptySet<String>(), gpxRepository.getActiveGpxFiles().first())
+            assertEquals(
+                "beta",
+                viewModel.gpxFiles.value
+                    .single()
+                    .name,
+            )
+            shutdown()
+        }
+
+    @Test
+    fun sendingToThePhoneUsesTheListNameAndReportsTheOutcome() =
+        runTest {
+            val alpha = writeGpx("alpha.gpx", "Alpha")
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.isNotEmpty() }
+
+            // runTest skips the 3 s that clears the message, so record every state instead of polling one.
+            val messages = java.util.Collections.synchronizedList(mutableListOf<String?>())
+            backgroundScope.launch { viewModel.exportUiState.collect { messages += it.message } }
+            viewModel.sendGpxToPhone(alpha.absolutePath)
+            awaitCondition { "string:${R.string.gpx_sent_to_phone}" in messages }
+            // The phone gets the file name shown in the list, not the GPX <name>.
+            assertEquals(listOf("alpha.gpx" to "alpha"), synchronized(sentToPhone) { sentToPhone.toList() })
+
+            sendResult = Result.failure(IllegalStateException())
+            viewModel.sendGpxToPhone(alpha.absolutePath)
+            awaitCondition { "string:${R.string.gpx_send_failed}" in messages }
+            shutdown()
+        }
+}
+
+private inline fun <reified T> unused(): T =
+    Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
+        throw UnsupportedOperationException("GpxViewModelFlowTest does not expect ${method.name}")
+    } as T

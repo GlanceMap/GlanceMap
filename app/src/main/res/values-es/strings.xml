@@ -1531,6 +1531,8 @@
     <string name="settings_back_to_settings_menu">"Regresa al menú de configuración"</string>
     <string name="settings_back_to_turn_by_turn">"Volver al guiado giro a giro"</string>
     <string name="settings_backpack">"Mochila"</string>
+    <string name="settings_buzz_on_each_zoom_step">"Vibra en cada paso de zoom"</string>
+    <string name="settings_crown_vibration">"Vibración de la corona"</string>
     <string name="settings_luggage">Equipaje</string>
     <string name="settings_luggage_summary">equipaje %1$s</string>
     <string name="settings_balanced">"Equilibrado"</string>
@@ -1633,6 +1635,7 @@
     <string name="settings_disabled_in_battery_benchmark">"Desactivado en prueba de batería"</string>
     <string name="settings_distance_vibration">"Vibración de distancia"</string>
     <string name="settings_dot_cone">"Punto + cono"</string>
+    <string name="settings_dot_only">"Punto"</string>
     <string name="settings_downhill_rate">"Velocidad de descenso"</string>
     <string name="settings_dp">"%2$s: %1$s dp"</string>
     <string name="settings_edit_hike_route_profile">"Editar perfil de senderismo"</string>

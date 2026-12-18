@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-10-19
+Dernière mise à jour : 2026-12-16
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 
@@ -19,7 +19,8 @@ Aucun compte n’est requis. Nous ne vendons pas vos données personnelles. Nous
 - Position précise ou approximative, avec votre autorisation.
 - Utilisée pour la navigation en direct, le centrage de la carte, le guidage, l’estimation d’arrivée, les fonctions de boussole/localisation et les fonctions GPS associées au premier plan.
 - Si vous utilisez le suivi en direct dans le compagnon, la position du téléphone est envoyée à Arkluz pour publier votre trace en direct dans le groupe configuré.
-- Dans la configuration actuellement examinée, GlanceMap ne demande pas `ACCESS_BACKGROUND_LOCATION`. L’autorisation de localisation est demandée pour un usage au premier plan.
+- Les enregistrements, le guidage et les sessions de suivi en direct que vous démarrez peuvent continuer à utiliser la position lorsque l’écran est éteint ou que l’application n’est pas visible. Un service de premier plan avec une notification fonctionne pendant ce temps, et l’utilisation de la position pour la session s’arrête lorsque vous y mettez fin.
+- Le compagnon peut aussi demander la position en arrière-plan (`ACCESS_BACKGROUND_LOCATION`, affichée par Android sous « Toujours autoriser »). Il ne la demande qu’au démarrage du suivi en direct, afin que votre position partagée continue d’être mise à jour même lorsque l’application est fermée ou inutilisée. Cette autorisation est facultative : vous pouvez la refuser et démarrer quand même le suivi en direct, et la retirer à tout moment dans les paramètres Android. L’application de la montre ne la demande pas.
 
 ### 2. Fichiers et contenu utilisateur
 
@@ -36,6 +37,7 @@ Aucun compte n’est requis. Nous ne vendons pas vos données personnelles. Nous
 
 - L’appli peut stocker sur l’appareil des notes de plantage et des journaux de diagnostic locaux.
 - Si vous exportez manuellement un diagnostic, le rapport peut contenir des détails sur l’appareil et l’appli, des lignes de journal, des traces de pile de plantage, des informations de transfert, des horodatages, certains noms de fichiers et, si la capture du diagnostic est activée, des données de télémétrie de localisation ou GNSS.
+- La capture de diagnostic facultative du compagnon enregistre aussi des résultats généraux et des indicateurs de fonctions pour l’import GPX, Plan de séjour, la météo et Montre en direct. Ces entrées excluent volontairement le texte GPX, les titres et identifiants d’itinéraires, les coordonnées, les notes de séjour, les dates et heures prévues, les valeurs de prévision, ainsi que la distance, l’allure, l’altitude et l’heure d’arrivée estimée en direct.
 - Ces diagnostics servent au dépannage et ne quittent l’appareil que si vous choisissez explicitement de les envoyer ou de les exporter.
 
 ### 5. Réglages et préférences locales
@@ -52,13 +54,15 @@ Les données peuvent quitter votre appareil dans les cas suivants :
 
 Lorsque vous demandez des POI en ligne, des données d’itinéraire ou d’altitude, des aperçus du sélecteur de carte ou des données similaires, l’appli transmet au fournisseur choisi les informations nécessaires : zone géographique sélectionnée (rectangle englobant), noms des tuiles de calcul demandées, coordonnées des tuiles affichées ou fichiers demandés.
 
-Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. Son acquisition cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
+Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
 
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
-Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
+Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon, y compris celles qui démarrent d’elles-mêmes lorsque vous marquez une pause après avoir saisi au moins trois caractères. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte saisi ou envoyé et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal saisis ou envoyés. Lorsque la recherche en ligne est activée, le compagnon envoie aussi une fois à Photon le point de prévision, arrondi à environ 100 m, pour nommer la localité ou la zone affichée à côté des coordonnées ; ce nom est enregistré avec la prévision sur le téléphone. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
 
 La vue expérimentale de terrain 3D affiche localement les données d’altitude, les traces visibles et la dernière position. Les cartes hors ligne sont affichées localement ; avec une carte matricielle en ligne, son fournisseur reçoit les demandes de tuiles correspondant à la zone affichée. Si l’altitude en ligne est activée et que les données locales manquent, les tuiles de terrain sont demandées au service Mapzen existant sur AWS. Les traces et la position ne sont pas transmises à un service de rendu 3D.
+
+La Bibliothèque du compagnon affiche un petit aperçu de chaque carte en ligne pour la zone que montre actuellement votre carte, ce qui peut inclure votre propre position. Lorsqu’un aperçu apparaît à l’écran et n’est pas encore enregistré sur l’appareil, l’appli demande cette zone au fournisseur de la carte, même si vous ne la sélectionnez jamais. Si une carte régionale ne couvre pas la zone, l’aperçu montre le centre de sa propre couverture. Les aperçus sont conservés dans un cache limité sur l’appareil.
 
 La configuration actuelle utilise notamment :
 
@@ -104,7 +108,7 @@ Si Firebase est activé dans une version future, Google ou Firebase pourra trait
 Nous pouvons partager des données uniquement si nécessaire aux fonctions que vous choisissez :
 
 - Avec les composants de communication Wear OS / services Google Play qui relient le téléphone et la montre et transfèrent leurs données.
-- Avec les fournisseurs tiers auxquels vous faites directement appel pour télécharger cartes, POI, itinéraires ou relief.
+- Avec les fournisseurs tiers auxquels vous faites directement appel pour télécharger cartes, POI, itinéraires ou relief, et avec Open-Meteo lorsque vous demandez la météo.
 - Avec Arkluz si vous utilisez le suivi en direct facultatif.
 - Avec votre appli d’e-mail ou de partage et son fournisseur lorsque vous envoyez manuellement un diagnostic ou des fichiers exportés.
 - Avec Firebase ou Google uniquement si Firebase est activé dans la version installée.
@@ -115,6 +119,7 @@ Nous ne vendons pas vos données personnelles.
 
 - Cartes importées, fichiers GPX, bases POI, packs d’itinéraires, réglages et données de travail similaires sont généralement conservés localement jusqu’à leur suppression, l’effacement des données de l’appli ou sa désinstallation.
 - Les caches temporaires peuvent être supprimés automatiquement ou via les actions de nettoyage intégrées.
+- Les prévisions météo, y compris les coordonnées choisies, l’altitude facultative de l’itinéraire, les valeurs prévues et l’heure de récupération, sont conservées dans l’espace privé du compagnon afin de rester disponibles hors ligne. L’appli garde un historique limité (jusqu’à 12 prévisions par zone d’itinéraire et 96 au total), remplace automatiquement les plus anciennes et le supprime lorsque vous effacez les données du compagnon ou le désinstallez.
 - L’historique des transferts, les derniers paramètres de téléchargement/import et l’état de l’aide peuvent rester sur l’appareil jusqu’à leur effacement, remplacement ou suppression avec les données de l’appli.
 - Réglages de groupe de suivi, mots de passe, réglages d’e-mail, brouillons de commentaires, référence GPX et positions en attente de renvoi peuvent rester sur l’appareil jusqu’à leur effacement, remplacement, envoi, suppression par déconnexion, nettoyage ou suppression avec les données de l’appli.
 - Les fichiers locaux de plantage et de diagnostic peuvent rester jusqu’à leur remplacement, effacement ou à la désinstallation.

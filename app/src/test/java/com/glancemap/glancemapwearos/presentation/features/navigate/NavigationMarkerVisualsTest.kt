@@ -11,6 +11,14 @@ import org.junit.Test
 
 class NavigationMarkerVisualsTest {
     @Test
+    fun dotOnlySettingIsReadAsItsOwnStyle() {
+        assertEquals(NavigationMarkerStyle.DOT_ONLY, navigationMarkerStyleFromSetting("DOT_ONLY"))
+        assertEquals(NavigationMarkerStyle.DOT, navigationMarkerStyleFromSetting("DOT"))
+        assertEquals(NavigationMarkerStyle.TRIANGLE, navigationMarkerStyleFromSetting("TRIANGLE"))
+        assertEquals(NavigationMarkerStyle.DOT, navigationMarkerStyleFromSetting("unknown"))
+    }
+
+    @Test
     fun sensorManagerColorsEnabledUsesDisplayedGoodQuality() {
         assertEquals(
             CompassMarkerQuality.GOOD,

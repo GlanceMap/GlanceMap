@@ -1,7 +1,7 @@
 # Phone map start centering
 
 The phone map follows the watch startup-centering rules (`NavigateStartupCentering.kt`,
-`OfflineStartCentering.kt` and the offline start-center bookkeeping in the watch `MapViewModel`).
+`OfflineStartCentering.kt` and the offline start-center bookkeeping in the watch `OfflineStartCenterTracker`, owned by `MapViewModel`).
 The phone policy lives in `PhoneMapStartCentering.kt`; `CompanionMapScreen` owns the saved state,
 and `PhoneMapStartCenterEffects.kt` coordinates the startup effects using that state.
 `PhoneMapOfflineStartupActions.kt` coordinates offline map discovery and folder synchronization;

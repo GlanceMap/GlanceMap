@@ -1,6 +1,7 @@
 package com.glancemap.glancemapwearos.presentation.features.recording
 
 import android.content.Context
+import android.os.SystemClock
 import com.glancemap.trailcore.recording.RecordingTerminalAction as SharedRecordingTerminalAction
 import com.glancemap.trailcore.recording.RecordingTerminalActionRequest as SharedRecordingTerminalActionRequest
 import com.glancemap.trailcore.recording.RecordingTerminalLocationRefresh as SharedRecordingTerminalLocationRefresh
@@ -12,6 +13,10 @@ data class RecordingRuntimeDependencies(
     val requestImmediateLocation: (String) -> Unit = {},
     /** Told the file name once a recording is saved, after the save itself has succeeded. */
     val onRecordingSaved: (String) -> Unit = {},
+    /** Monotonic clock for recording timing; replaced only by JVM tests. */
+    val elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime,
+    /** Wall clock for recording timestamps; replaced only by JVM tests. */
+    val wallClockMillis: () -> Long = System::currentTimeMillis,
 )
 
 internal typealias RecordingTerminalAction = SharedRecordingTerminalAction

@@ -2,6 +2,9 @@ package com.glancemap.glancemapwearos.data.repository
 
 import android.content.Context
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.data.repository.internal.readWithTempFallback
+import com.glancemap.glancemapwearos.data.repository.internal.replaceAtomically
+import com.glancemap.glancemapwearos.data.repository.internal.writeBytesDurably
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -111,10 +114,7 @@ class UserPoiRepository(
     }
 
     private fun readStore(): UserPoiSourceState {
-        val json =
-            storeFile
-                .takeIf { it.exists() }
-                ?.let { file -> runCatching { JSONObject(file.readText()) }.getOrNull() }
+        val json = readWithTempFallback(storeFile, storeTempFile) { file -> JSONObject(file.readText()) }
 
         val points =
             json
@@ -132,7 +132,7 @@ class UserPoiRepository(
     private fun writeStore(state: UserPoiSourceState) {
         val target = storeFile
         target.parentFile?.mkdirs()
-        val tmp = File(target.parentFile, "${target.name}.tmp")
+        val tmp = storeTempFile
         val json =
             JSONObject().apply {
                 put(KEY_FILE_ENABLED, state.fileEnabled)
@@ -154,11 +154,8 @@ class UserPoiRepository(
                     },
                 )
             }
-        tmp.writeText(json.toString())
-        if (!tmp.renameTo(target)) {
-            tmp.copyTo(target, overwrite = true)
-            tmp.delete()
-        }
+        tmp.writeBytesDurably(json.toString().toByteArray(Charsets.UTF_8))
+        tmp.replaceAtomically(target)
     }
 
     private fun JSONArray.toUserPoiRecords(): List<UserPoiRecord> =
@@ -187,4 +184,7 @@ class UserPoiRepository(
 
     private val storeFile: File
         get() = File(context.getDir("user_poi", Context.MODE_PRIVATE), STORE_FILE_NAME)
+
+    private val storeTempFile: File
+        get() = File(storeFile.parentFile, "$STORE_FILE_NAME.tmp")
 }

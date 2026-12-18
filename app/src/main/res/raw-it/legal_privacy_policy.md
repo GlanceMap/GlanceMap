@@ -1,6 +1,6 @@
 # Informativa sulla privacy di GlanceMap
 
-Ultimo aggiornamento: 2026-10-19
+Ultimo aggiornamento: 2026-12-16
 
 Questa informativa si applica a GlanceMap, comprese l'app Wear OS per l'orologio e l'app companion Android, distribuite con il nome GlanceMap e il pacchetto `com.glancemap.glancemapwearos`.
 
@@ -19,7 +19,8 @@ Non richiediamo un account per usare l'app. Non vendiamo i tuoi dati personali. 
 - Posizione precisa o approssimativa, se concedi il permesso.
 - Usata per navigazione in tempo reale, centratura mappa, guida percorsi, arrivo stimato, funzioni bussola/posizione e relative funzioni GPS in primo piano.
 - Se scegli Tracciamento live nell'app companion, la posizione del telefono viene inviata ad Arkluz per pubblicare la traccia in tempo reale per il gruppo configurato.
-- Nella configurazione attuale esaminata, GlanceMap non richiede `ACCESS_BACKGROUND_LOCATION`. Il permesso posizione è richiesto per l'uso in primo piano.
+- Le registrazioni, la guida percorsi e le sessioni di Tracciamento live che avvii possono continuare a usare la posizione con lo schermo spento o l'app non visibile. In quel periodo è attivo un servizio in primo piano con una notifica, e l'uso della posizione per la sessione termina quando la concludi.
+- L'app companion può anche chiedere la posizione in background (`ACCESS_BACKGROUND_LOCATION`, indicata da Android come "Consenti sempre"). La chiede solo quando avvii Tracciamento live, così la posizione condivisa continua ad aggiornarsi anche quando l'app è chiusa o non in uso. Questo permesso è facoltativo: puoi rifiutarlo e avviare comunque Tracciamento live, e puoi revocarlo in qualsiasi momento nelle impostazioni Android. L'app dell'orologio non lo richiede.
 
 ### 2. File e contenuti dell'utente
 
@@ -36,6 +37,7 @@ Non richiediamo un account per usare l'app. Non vendiamo i tuoi dati personali. 
 
 - L'app può conservare note sugli arresti anomali e log diagnostici localmente sul dispositivo.
 - Se esporti manualmente la diagnostica, il rapporto può includere dettagli di dispositivo e app, righe di log, tracce degli arresti, trasferimenti, date e ore, nomi dei file selezionati e, se l'acquisizione diagnostica è attiva, telemetria posizione o GNSS.
+- L'acquisizione diagnostica opzionale dell'app companion registra anche esiti generali e indicatori di funzionalità per importazione GPX, Piano di viaggio, meteo e Orologio in diretta. Queste voci escludono deliberatamente testo GPX, titoli e identificativi dei percorsi, coordinate, note di viaggio, date e orari pianificati, valori delle previsioni e valori in tempo reale di distanza, ritmo, quota e arrivo stimato.
 - La diagnostica serve a risolvere problemi e viene condivisa fuori dal dispositivo solo quando scegli esplicitamente di inviarla o esportarla.
 
 ### 5. Impostazioni e preferenze locali
@@ -54,11 +56,13 @@ Quando richiedi POI, percorsi, altimetria, anteprime mappa o dati simili online,
 
 Come per le normali richieste internet, i fornitori possono ricevere anche metadati standard come indirizzo IP, ora della richiesta, user agent e informazioni di connessione simili.
 
-Quando richiedi il meteo nell'app companion, vengono inviate a Open-Meteo la coordinata scelta per la previsione e, se disponibile, la quota del percorso. Puoi scegliere un punto GPX, un luogo sulla mappa o nella ricerca, oppure la posizione attuale del telefono. Quest'ultima usa una sola posizione recente dopo il permesso in primo piano; non attiva il tracciamento in background né la registrazione. L'acquisizione si interrompe quando lasci la pagina meteo o l'app passa in background. Le previsioni sono conservate in modo limitato nello spazio privato dell'app per l'uso offline.
+Quando richiedi il meteo nell'app companion, vengono inviate a Open-Meteo la coordinata scelta per la previsione e, se disponibile, la quota del percorso. Puoi scegliere un punto GPX, un luogo sulla mappa o nella ricerca, oppure la posizione attuale del telefono. Quest'ultima usa una sola posizione recente dopo il permesso in primo piano; non attiva il tracciamento in background né la registrazione. Il meteo viene richiesto solo quando scegli di caricarlo, selezionarlo o aggiornarlo. L'acquisizione della posizione si interrompe quando lasci la pagina meteo o l'app passa in background. Le previsioni sono conservate in modo limitato nello spazio privato dell'app per l'uso offline.
 
-Con la ricerca online di luoghi e indirizzi attiva, le ricerche di luoghi usano Photon. Gli indirizzi postali francesi sono cercati prima con IGN Géoplateforme (Base Adresse Nationale), con Photon come alternativa. Photon riceve il testo e le coordinate del centro mappa per orientare i risultati; IGN riceve indirizzo e codice postale. Disattivando la ricerca online si cercano solo i file POI scaricati. Testi e indirizzi sono esclusi dai registri diagnostici di ricerca di GlanceMap.
+Con la ricerca online di luoghi e indirizzi attiva, le ricerche di luoghi usano Photon, comprese quelle che partono da sole quando fai una pausa dopo aver digitato almeno tre caratteri. Gli indirizzi postali francesi sono cercati prima con IGN Géoplateforme (Base Adresse Nationale), con Photon come alternativa. Photon riceve il testo digitato o inviato e le coordinate del centro mappa per orientare i risultati; IGN riceve indirizzo e codice postale digitati o inviati. Con la ricerca online attiva, l'app companion invia anche una volta a Photon il punto della previsione, arrotondato a circa 100 m, per dare un nome alla località o zona mostrata accanto alle coordinate; il nome viene salvato con la previsione sul telefono. Disattivando la ricerca online si cercano solo i file POI scaricati. Testi e indirizzi sono esclusi dai registri diagnostici di ricerca di GlanceMap.
 
 La vista sperimentale 3D del terreno rappresenta sul dispositivo i dati altimetrici locali, le tracce visibili e l'ultima posizione. Le mappe offline sono rappresentate localmente; scegliendo una mappa raster online, il fornitore riceve richieste di tessere per l'area visualizzata. Se l'altimetria online è attiva e mancano dati locali, le richieste di tessere del terreno vanno anche al servizio Mapzen esistente su AWS. Tracce e posizione non vengono caricate su un servizio di rendering 3D.
+
+La Libreria dell'app companion mostra una piccola anteprima di ogni mappa online per l'area visualizzata in quel momento dalla tua mappa, che può includere la tua posizione. Quando un'anteprima compare sullo schermo e non è ancora salvata sul dispositivo, l'app richiede quell'area al fornitore della mappa, anche se non la selezioni mai. Se una mappa regionale non copre l'area, l'anteprima mostra il centro della propria copertura. Le anteprime sono conservate in una cache limitata sul dispositivo.
 
 Fornitori usati dalla configurazione attuale dell'app:
 
@@ -104,7 +108,7 @@ Se Firebase viene attivato in futuro, Google o Firebase possono trattare eventi 
 Possiamo condividere dati solo quando necessario per le funzioni che scegli di usare:
 
 - Con i componenti di comunicazione Wear OS / Google Play services per collegare telefono e orologio e trasferire dati.
-- Con i fornitori esterni che usi direttamente per scaricare mappe, POI, percorsi o terreno.
+- Con i fornitori esterni che usi direttamente per scaricare mappe, POI, percorsi o terreno, e con Open-Meteo quando richiedi il meteo.
 - Con Arkluz quando usi Tracciamento live opzionale.
 - Con l'app email o condivisione scelta e il relativo fornitore quando invii manualmente diagnostica o file esportati.
 - Con Firebase o Google solo se Firebase è attivo nella versione che installi.
@@ -115,6 +119,7 @@ Non vendiamo i tuoi dati personali.
 
 - Mappe importate, file GPX, database POI, pacchetti percorsi, impostazioni e dati simili restano in genere sui tuoi dispositivi finché li elimini, cancelli i dati dell'app o la disinstalli.
 - Le cache temporanee possono essere rimosse automaticamente o con le funzioni di pulizia integrate.
+- Le previsioni meteo, compresi la coordinata scelta, la quota opzionale del percorso, i valori previsti e l'ora di recupero, sono conservate nello spazio privato dell'app companion per restare disponibili offline. L'app mantiene una cronologia limitata (fino a 12 previsioni per zona del percorso e 96 in totale), sostituisce automaticamente le più vecchie e la rimuove quando cancelli i dati dell'app companion o la disinstalli.
 - Cronologia trasferimenti, ultimi parametri download/importazione e stato dell'aiuto possono restare locali finché cancellati, sovrascritti o rimossi con i dati dell'app.
 - Impostazioni gruppo, password, email, bozze commenti, riferimento GPX e posizioni in attesa del Tracciamento live possono restare locali finché cancellati, sovrascritti, inviati, rimossi dal logout, dalla pulizia o con i dati dell'app.
 - File locali di arresti e diagnostica possono restare sul dispositivo finché sovrascritti, cancellati o finché l'app viene disinstallata.

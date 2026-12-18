@@ -39,6 +39,7 @@ fun MapZoomSettingsScreen(
     val crownZoomEnabled by viewModel.crownZoomEnabled.collectAsState()
     val mapPinchZoomEnabled by viewModel.mapPinchZoomEnabled.collectAsState()
     val crownZoomInverted by viewModel.crownZoomInverted.collectAsState()
+    val crownZoomHapticsEnabled by viewModel.crownZoomHapticsEnabled.collectAsState()
     val zoomDefaultScaleMeters by viewModel.mapZoomDefaultScaleMeters.collectAsState()
     val zoomMinScaleMeters by viewModel.mapZoomMinScaleMeters.collectAsState()
     val zoomMaxScaleMeters by viewModel.mapZoomMaxScaleMeters.collectAsState()
@@ -98,6 +99,14 @@ fun MapZoomSettingsScreen(
                             stringResource(R.string.settings_normal)
                         },
                     onSelect = viewModel::setCrownZoomInverted,
+                )
+            }
+            item {
+                SettingsToggleChip(
+                    checked = crownZoomHapticsEnabled,
+                    onCheckedChanged = viewModel::setCrownZoomHapticsEnabled,
+                    label = stringResource(R.string.settings_crown_vibration),
+                    secondaryLabel = stringResource(R.string.settings_buzz_on_each_zoom_step),
                 )
             }
         }

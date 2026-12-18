@@ -1,6 +1,6 @@
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-10-19
+Last updated: 2026-12-16
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and its Android companion app, distributed under the GlanceMap name and package `com.glancemap.glancemapwearos`.
 
@@ -19,7 +19,8 @@ We do not require you to create an account to use the app. We do not sell your p
 - Precise or approximate location, when you grant permission.
 - Used for live navigation, map centering, route guidance, ETA, compass/location features, and related foreground GPS features.
 - If you choose to use Live Tracking in the companion app, phone location is sent to Arkluz to publish your live track for the group you configure.
-- In the current reviewed app configuration, GlanceMap does not request `ACCESS_BACKGROUND_LOCATION`. Location permission is requested for foreground use.
+- Recording, route guidance, and Live Tracking sessions that you start can keep using location while the screen is off or the app is not visible. A foreground service with a notification runs during that time, and location use for the session stops when you end it.
+- The companion app can also ask for background location (`ACCESS_BACKGROUND_LOCATION`, shown by Android as "Allow all the time"). It asks only when you start Live Tracking, so that your shared position keeps updating even when the app is closed or not in use. This permission is optional: you can decline it and still start Live Tracking, and you can revoke it at any time in Android settings. The watch app does not request it.
 
 ### 2. Files and user content
 
@@ -36,6 +37,7 @@ We do not require you to create an account to use the app. We do not sell your p
 
 - The app can store local crash notes and local diagnostics logs on-device.
 - If you manually export diagnostics, the report may include device and app details, log lines, crash stack traces, transfer information, timestamps, selected file names, and, if diagnostic capture is enabled, location or GNSS-related telemetry.
+- The optional companion journey diagnostic capture also records coarse feature outcomes and capability flags for GPX import, Trip Plan, weather, and Live Watch. Those entries deliberately exclude GPX text, route titles and identifiers, coordinates, trip notes, planned dates/times, forecast values, and live distance, pace, altitude, and ETA values.
 - Diagnostics are intended for troubleshooting and are only shared off-device when you explicitly choose to send or export them.
 
 ### 5. Settings and local preferences
@@ -56,9 +58,11 @@ When you request weather in the companion app, it sends the chosen forecast coor
 
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
 
-With online place/address search enabled, submitted place searches use Photon. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the submitted text and map-centre coordinates to bias results; IGN receives the submitted address and postcode. When online search is on, the companion also sends the forecast point, rounded to about 100 m, to Photon once to name the town or area shown beside the coordinates; the name is saved with the forecast on the phone. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
+With online place/address search enabled, place searches use Photon, including searches that start by themselves when you pause while typing at least three characters. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the typed or submitted text and map-centre coordinates to bias results; IGN receives the typed or submitted address and postcode. When online search is on, the companion also sends the forecast point, rounded to about 100 m, to Photon once to name the town or area shown beside the coordinates; the name is saved with the forecast on the phone. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
 
 The experimental 3D terrain view renders local elevation data, visible tracks and the last location fix on the device. Offline maps are rendered locally; when an online raster map is selected, the map provider receives requests for imagery tiles covering the viewed area. If online elevation is enabled and local elevation is missing, requests for terrain tiles also go to the existing Mapzen terrain service on AWS. Tracks and the location fix are not uploaded to a 3D rendering service.
+
+The companion Library shows a small preview of each online map for the area your map is currently showing, which can include your own location. When a preview comes into view and is not already saved on the device, the app requests that area from the map's provider, even if you never select that map. If a regional map does not cover the area, the preview shows the centre of its own coverage instead. Previews are kept in a limited cache on the device.
 
 Providers used by the current app configuration include:
 

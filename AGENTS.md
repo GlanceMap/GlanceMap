@@ -63,7 +63,7 @@ When adding a feature:
 
 ## Quality gate
 
-For code changes intended to be committed or pushed, run `scripts/quality-gate.sh`. It is the canonical local repository gate and mirrors the required Gradle checks plus `git diff --check`.
+For code changes intended to be committed or pushed, run `scripts/quality-gate.sh`. It is the canonical local repository gate and mirrors the required Gradle checks plus `git diff --check`. It does not run instrumented tests; CI's separate `watch-instrumented` job runs a listed set of watch classes on an emulator.
 
 - During implementation, prefer focused checks for affected behavior or files; run focused tests when changing behavior.
 - Before opening or updating a PR with substantive code changes, run the full gate and treat a pass as the main local pre-PR verification. Do not rerun it after every small follow-up edit: use the narrowest applicable checks when unrelated areas cannot be affected. Rerun the full gate before declaring the PR ready if the branch changes materially after its last pass.

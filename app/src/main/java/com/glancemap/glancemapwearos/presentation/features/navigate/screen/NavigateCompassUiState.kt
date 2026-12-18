@@ -173,6 +173,7 @@ internal fun rememberNavigateCompassUiState(
         when (navigationMarkerStyle) {
             NavigationMarkerStyle.DOT -> 50
             NavigationMarkerStyle.TRIANGLE -> 50
+            NavigationMarkerStyle.DOT_ONLY -> 50
         }
     val showCompassConeOverlay = navigationMarkerStyle == NavigationMarkerStyle.DOT
     val effectiveCompassConeAccuracyColorsEnabled =

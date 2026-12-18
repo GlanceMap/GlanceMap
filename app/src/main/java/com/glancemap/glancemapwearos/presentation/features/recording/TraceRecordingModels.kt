@@ -245,3 +245,11 @@ internal fun advanceExternalDistanceSession(
         baseMeters,
         previousSessionMeters,
     )
+
+/** Sensor callback counts since the session started, for the sensor token group. */
+internal data class RecordingSensorEventCounts(
+    val heartRate: Int,
+    val step: Int,
+    val cadence: Int,
+    val pressure: Int,
+)

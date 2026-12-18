@@ -1477,6 +1477,8 @@
     <string name="settings_back_to_settings_menu">"Zurück zum Einstellungsmenü"</string>
     <string name="settings_back_to_turn_by_turn">"Zurück zu Abbiegehinweisen"</string>
     <string name="settings_backpack">"Rucksack"</string>
+    <string name="settings_buzz_on_each_zoom_step">"Vibriert bei jeder Zoomstufe"</string>
+    <string name="settings_crown_vibration">"Kronen-Vibration"</string>
     <string name="settings_luggage">Gepäck</string>
     <string name="settings_luggage_summary">Gepäck %1$s</string>
     <string name="settings_balanced">"Ausgewogen"</string>
@@ -1579,6 +1581,7 @@
     <string name="settings_disabled_in_battery_benchmark">"Im Akkutest deaktiviert"</string>
     <string name="settings_distance_vibration">"Vibrationen in der Entfernung"</string>
     <string name="settings_dot_cone">"Punkt + Kegel"</string>
+    <string name="settings_dot_only">"Punkt"</string>
     <string name="settings_downhill_rate">"Abstiegsgeschwindigkeit"</string>
     <string name="settings_dp">"%2$s: %1$s dp"</string>
     <string name="settings_edit_hike_route_profile">"Wanderroutenprofil bearbeiten"</string>

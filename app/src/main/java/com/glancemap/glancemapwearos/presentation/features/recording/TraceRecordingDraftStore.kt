@@ -2,6 +2,9 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 
 import android.content.Context
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.data.repository.internal.readWithTempFallback
+import com.glancemap.glancemapwearos.data.repository.internal.replaceAtomically
+import com.glancemap.glancemapwearos.data.repository.internal.writeBytesDurably
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -26,15 +29,14 @@ class TraceRecordingDraftStore(
 
     suspend fun load(): TraceRecordingDraft? =
         withContext(Dispatchers.IO) {
-            runCatching(::readDraft).getOrNull().also { draft ->
+            readWithTempFallback(metadataFile, metadataTempFile, ::readDraft).also { draft ->
                 if (draft != null) deleteLegacyGpxArtifacts()
             }
         }
 
-    private fun readDraft(): TraceRecordingDraft? =
-        metadataFile
-            .takeIf(File::exists)
-            ?.readText()
+    private fun readDraft(file: File): TraceRecordingDraft? =
+        file
+            .readText()
             ?.let(::JSONObject)
             ?.let { json ->
                 with(TraceRecordingDraftJson) {
@@ -83,8 +85,8 @@ class TraceRecordingDraftStore(
                     },
                 )
         val jsonBytes = json.toString().toByteArray(Charsets.UTF_8)
-        metadataTempFile.writeBytes(jsonBytes)
-        metadataTempFile.renameAtomicallyTo(metadataFile)
+        metadataTempFile.writeBytesDurably(jsonBytes)
+        metadataTempFile.replaceAtomically(metadataFile)
         deleteLegacyGpxArtifacts()
         TraceRecordingDraftPersistStats(
             jsonBytesWritten = jsonBytes.size,
@@ -276,13 +278,3 @@ private fun JSONObject.optionalString(key: String): String? =
     } else {
         optString(key).takeIf { it.isNotBlank() }
     }
-
-private fun File.renameAtomicallyTo(target: File) {
-    if (target.exists()) {
-        target.delete()
-    }
-    if (!renameTo(target)) {
-        copyTo(target, overwrite = true)
-        delete()
-    }
-}

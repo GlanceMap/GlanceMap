@@ -8,7 +8,7 @@ import com.glancemap.trailcore.recording.RecordingSettings as Rec
 
 typealias RecordingProgressVibrationSettings = SharedRecordingProgressVibrationSettings
 
-interface SettingsRepository {
+interface SettingsRepository : MapZoomGestureSettings {
     companion object {
         const val TIME_FORMAT_24_HOUR = "24_HOUR"
         const val TIME_FORMAT_12_HOUR = "12_HOUR"
@@ -191,6 +191,7 @@ interface SettingsRepository {
 
         const val MARKER_STYLE_DOT = "DOT"
         const val MARKER_STYLE_TRIANGLE = "TRIANGLE"
+        const val MARKER_STYLE_DOT_ONLY = "DOT_ONLY"
         const val NAVIGATION_MARKER_ANCHOR_CENTER = "CENTER"
         const val NAVIGATION_MARKER_ANCHOR_LOWER = "LOWER"
 
@@ -647,18 +648,6 @@ interface SettingsRepository {
     val demSource: Flow<DemSource>
 
     suspend fun setDemSource(source: DemSource)
-
-    val crownZoomEnabled: Flow<Boolean>
-
-    suspend fun setCrownZoomEnabled(enabled: Boolean)
-
-    val mapPinchZoomEnabled: Flow<Boolean>
-
-    suspend fun setMapPinchZoomEnabled(enabled: Boolean)
-
-    val crownZoomInverted: Flow<Boolean>
-
-    suspend fun setCrownZoomInverted(inverted: Boolean)
 
     val gpxTrackColor: Flow<Int>
 

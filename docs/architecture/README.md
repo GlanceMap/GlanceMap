@@ -57,6 +57,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `trip-library-link-plan.md`
   - Trips to Library: day GPX and night POI folders, the one-way sync, the delete popup and the map rule.
 
+- `wear-complications-watch-face-plan.md`
+  - Proposal: GlanceMap complications on any watch face, then a GlanceMap Watch Face Format face.
+
 - `phone-map-popups.md`
   - The four phone map popup standards: place, prompt, result and notice cards.
 
