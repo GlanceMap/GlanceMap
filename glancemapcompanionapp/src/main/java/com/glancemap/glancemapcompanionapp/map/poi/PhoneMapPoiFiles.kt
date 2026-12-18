@@ -10,6 +10,9 @@ internal interface PhoneMapPoiFiles {
         oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
     ): PhoneMapPoiQueryResult
 
+    /** The POI files' names from the folder listing alone, without opening any of them. */
+    suspend fun sourceFileNames(): List<String>
+
     suspend fun sources(
         disabledSourceFileNames: Set<String> = emptySet(),
         disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),

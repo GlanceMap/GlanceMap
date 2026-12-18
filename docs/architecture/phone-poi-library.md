@@ -50,6 +50,10 @@ leaves the other markers on screen, so the new place appears without a rescan.
 Deleting a POI file, alone or with its Library folder, takes only that file out of the source list
 and its markers off the map (`deleteSource`); the other files are not re-read, which took several
 seconds with many region files, mostly reading their categories.
+Settings' Reset to defaults reads no POI file either (`resetVisibility`): it lists the folder for the names,
+saves the new choices (every file hidden except `my-places.poi`, category and one-by-one choices cleared) and
+applies them to the loaded source list. A read still running is neither waited for nor repeated: any read takes
+the choices saved when it lands, not those it started with.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.

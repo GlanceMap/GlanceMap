@@ -46,7 +46,7 @@ internal class PhoneMapPoiRepository(
         withContext(Dispatchers.IO) {
             if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) return@withContext PhoneMapPoiQueryResult()
             val sources =
-                poiSourceFiles().filter { source ->
+                poiSourceFiles(poiDirectoryProvider()).filter { source ->
                     enabledSourceFileNames == null || source.name in enabledSourceFileNames
                 }
             if (sources.isEmpty()) return@withContext PhoneMapPoiQueryResult()
@@ -91,6 +91,11 @@ internal class PhoneMapPoiRepository(
             PhoneMapPoiQueryResult(pois, queriedSources, failedSources)
         }
 
+    override suspend fun sourceFileNames(): List<String> {
+        val files = withContext(Dispatchers.IO) { poiSourceFiles(poiDirectoryProvider()) }
+        return files.map(File::getName)
+    }
+
     override suspend fun sources(
         disabledSourceFileNames: Set<String>,
         disabledCategoryIds: Map<String, Set<Int>>,
@@ -98,7 +103,7 @@ internal class PhoneMapPoiRepository(
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
             val timing = PhoneMapPoiSourceReadTiming()
-            val files = poiSourceFiles()
+            val files = poiSourceFiles(poiDirectoryProvider())
             files
                 .map { file ->
                     timing.file { readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing) }
@@ -171,15 +176,6 @@ internal class PhoneMapPoiRepository(
         require(!source.exists() || source.delete()) { "The POI source could not be deleted." }
     }
 
-    private fun poiSourceFiles(): List<File> =
-        poiDirectoryProvider()
-            .listFiles()
-            ?.asSequence()
-            ?.filter { it.isFile && it.name.endsWith(POI_FILE_EXTENSION, ignoreCase = true) }
-            ?.sortedBy { it.name.lowercase(Locale.ROOT) }
-            ?.toList()
-            .orEmpty()
-
     private fun managedPoiFile(fileName: String): File {
         val safeName = File(fileName).name
         require(safeName == fileName && safeName.endsWith(POI_FILE_EXTENSION, ignoreCase = true)) {
@@ -196,9 +192,20 @@ internal class PhoneMapPoiRepository(
     private companion object {
         private const val MINIMUM_PER_SOURCE_LIMIT = 20
         private const val MINIMUM_POI_ZOOM = 10.0
-        private const val POI_FILE_EXTENSION = ".poi"
     }
 }
+
+private const val POI_FILE_EXTENSION = ".poi"
+
+/** The `.poi` files directly in [directory], in name order; listing them opens none. */
+private fun poiSourceFiles(directory: File): List<File> =
+    directory
+        .listFiles()
+        ?.asSequence()
+        ?.filter { it.isFile && it.name.endsWith(POI_FILE_EXTENSION, ignoreCase = true) }
+        ?.sortedBy { it.name.lowercase(Locale.ROOT) }
+        ?.toList()
+        .orEmpty()
 
 internal fun phoneMapPoiStorageDirectory(context: Context): File = PhoneOfflineStorage(context).poiDirectory()
 
