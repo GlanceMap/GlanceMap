@@ -344,16 +344,36 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
+    /**
+     * Hides every POI file but the user's own places and forgets the category and one-by-one choices. Only the
+     * saved choices change, so no POI file is read: reading them all held a settings reset for seconds. A read
+     * still running keeps its generation, as its list is still needed, and takes the new choices as it lands.
+     */
     suspend fun resetVisibility() {
         val fileNames =
-            phoneMapPoiFilesHiddenByReset(
-                repository.sources().map(PhoneMapPoiSource::fileName) + sourceVisibility.disabledFileNames(),
-            )
-        sourceRefreshGeneration += 1
+            phoneMapPoiFilesHiddenByReset(repository.sourceFileNames() + sourceVisibility.disabledFileNames())
         queryJob?.cancel()
         requestId += 1
         sourceVisibility.resetVisibility(fileNames)
-        refreshSourcesNow()
+        val state = _uiState.value
+        _uiState.value = state.copy(pois = emptyList(), sources = state.sources.withSavedVisibility())
+        if (poiVisible) currentViewport?.let(::query)
+    }
+
+    /** The choices saved now, which may have changed since these sources were read, such as by a settings reset. */
+    private fun List<PhoneMapPoiSource>.withSavedVisibility(): List<PhoneMapPoiSource> {
+        val disabledFileNames = sourceVisibility.disabledFileNames()
+        val disabledCategoryIds = sourceVisibility.disabledCategoryIds()
+        val hidden = sourceVisibility.hiddenPoiIds()
+        val shown = sourceVisibility.shownPoiIds()
+        return map { source ->
+            source.copy(
+                isEnabled = source.fileName !in disabledFileNames,
+                disabledCategoryIds = disabledCategoryIds[source.fileName].orEmpty(),
+                hiddenPois = source.hiddenPois.filterKeys { it in hidden[source.fileName].orEmpty() },
+                shownPois = source.shownPois.filterKeys { it in shown[source.fileName].orEmpty() },
+            )
+        }
     }
 
     private suspend fun refreshSourcesNow() {
@@ -367,7 +387,7 @@ internal class PhoneMapPoiViewModel(
                 PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
             )
         if (generation != sourceRefreshGeneration) return
-        _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources)
+        _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources.withSavedVisibility())
         if (poiVisible) currentViewport?.let(::query)
     }
 
@@ -385,7 +405,7 @@ internal class PhoneMapPoiViewModel(
             )
         if (generation != sourceRefreshGeneration) return
         val state = _uiState.value
-        _uiState.value = state.copy(sources = state.sources.withSource(fileName, source))
+        _uiState.value = state.copy(sources = state.sources.withSource(fileName, source).withSavedVisibility())
         if (poiVisible) currentViewport?.let(::query)
     }
 
