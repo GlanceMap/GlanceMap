@@ -571,6 +571,7 @@
     <string name="map_tools_maps_zoom_buttons_both">Show + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">Hide + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">Hide + only</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">Hide - only</string>
     <string name="map_tools_maps_accuracy_circle">GPS accuracy circle</string>
     <string name="map_tools_maps_terrain_heading">Terrain and map display</string>
     <string name="map_tools_maps_live_elevation">Live elevation</string>

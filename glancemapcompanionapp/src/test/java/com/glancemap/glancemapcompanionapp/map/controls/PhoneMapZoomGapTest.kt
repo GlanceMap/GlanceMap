@@ -31,6 +31,8 @@ class PhoneMapZoomGapTest {
         assertEquals(168f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.BOTH, tiltShown = true).value)
         assertEquals(40f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_PLUS, tiltShown = false).value)
         assertEquals(104f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_PLUS, tiltShown = true).value)
+        assertEquals(40f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_MINUS, tiltShown = false).value)
+        assertEquals(104f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_MINUS, tiltShown = true).value)
         assertEquals(40f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_BOTH, tiltShown = true).value)
         assertEquals(0f, phoneMapZoomControlsHeight(PhoneMapZoomButtonsMode.HIDE_BOTH, tiltShown = false).value)
     }

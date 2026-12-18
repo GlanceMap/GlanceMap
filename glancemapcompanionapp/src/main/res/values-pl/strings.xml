@@ -73,6 +73,7 @@
     <string name="map_tools_maps_zoom_buttons_both">"Pokaż + i -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Ukryj + i -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Ukryj tylko +"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Ukryj tylko -"</string>
     <string name="map_tools_maps_accuracy_circle">"Okrąg dokładności GPS"</string>
     <string name="map_tools_maps_hill_shading">"Cieniowanie terenu"</string>
     <string name="map_tools_maps_night_mode">"Tryb nocny"</string>

@@ -299,6 +299,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_zoom_buttons_both">"Afficher + et -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Masquer + et -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Masquer + seulement"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Masquer - seulement"</string>
     <string name="map_tools_maps_accuracy_circle">"Cercle de précision GPS"</string>
     <string name="map_tools_maps_hill_shading">"Ombrage du relief"</string>
     <string name="map_tools_maps_night_mode">"Mode nuit"</string>

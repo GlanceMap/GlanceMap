@@ -75,6 +75,7 @@
     <string name="map_tools_maps_zoom_buttons_both">"+ und - anzeigen"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"+ und - ausblenden"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Nur + ausblenden"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Nur - ausblenden"</string>
     <string name="map_tools_maps_accuracy_circle">"GPS-Genauigkeitskreis"</string>
     <string name="map_tools_maps_hill_shading">"Schummerung"</string>
     <string name="map_tools_maps_night_mode">"Nachtmodus"</string>

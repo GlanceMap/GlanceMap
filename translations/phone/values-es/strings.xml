@@ -73,6 +73,7 @@
     <string name="map_tools_maps_zoom_buttons_both">"Mostrar + y -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Ocultar + y -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Ocultar solo +"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Ocultar solo -"</string>
     <string name="map_tools_maps_accuracy_circle">"Círculo de precisión GPS"</string>
     <string name="map_tools_maps_hill_shading">"Sombreado del relieve"</string>
     <string name="map_tools_maps_night_mode">"Modo nocturno"</string>

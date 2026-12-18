@@ -242,7 +242,7 @@ internal fun phoneMapZoomControlsHeight(
     val zoomButtons =
         when (mode) {
             PhoneMapZoomButtonsMode.BOTH -> 2
-            PhoneMapZoomButtonsMode.HIDE_PLUS -> 1
+            PhoneMapZoomButtonsMode.HIDE_PLUS, PhoneMapZoomButtonsMode.HIDE_MINUS -> 1
             PhoneMapZoomButtonsMode.HIDE_BOTH -> 0
         }
     val buttons = zoomButtons + if (tiltShown) 1 else 0

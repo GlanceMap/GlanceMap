@@ -73,6 +73,7 @@
     <string name="map_tools_maps_zoom_buttons_both">"Mostra + e -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Nascondi + e -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Nascondi solo +"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Nascondi solo -"</string>
     <string name="map_tools_maps_accuracy_circle">"Circolo di precisione GPS"</string>
     <string name="map_tools_maps_hill_shading">"Ombreggiatura rilievi"</string>
     <string name="map_tools_maps_night_mode">"Modalità notturna"</string>

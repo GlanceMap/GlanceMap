@@ -13,6 +13,15 @@ import org.junit.Test
 
 class PhoneMapSettingsTest {
     @Test
+    fun zoomButtonsModesRoundTripThroughStorage() {
+        PhoneMapZoomButtonsMode.entries.forEach { mode ->
+            assertEquals(mode, PhoneMapZoomButtonsMode.fromStorageValue(mode.storageValue))
+        }
+        assertEquals("HIDE_MINUS", PhoneMapZoomButtonsMode.HIDE_MINUS.storageValue)
+        assertEquals(PhoneMapZoomButtonsMode.BOTH, PhoneMapZoomButtonsMode.fromStorageValue(null))
+    }
+
+    @Test
     fun defaultsMirrorWatchMapDisplayAndZoomDefaults() {
         val settings = PhoneMapSettings()
 
