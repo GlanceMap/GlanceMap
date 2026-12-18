@@ -13,6 +13,9 @@ import java.util.Locale
 internal enum class NavigationMarkerStyle {
     DOT,
     TRIANGLE,
+
+    /** The dot without the compass cone. */
+    DOT_ONLY,
 }
 
 internal enum class CompassMarkerQuality {
@@ -35,6 +38,7 @@ internal data class CompassQualityReading(
 internal fun navigationMarkerStyleFromSetting(raw: String): NavigationMarkerStyle =
     when (raw.trim().uppercase(Locale.US)) {
         SettingsRepository.MARKER_STYLE_TRIANGLE -> NavigationMarkerStyle.TRIANGLE
+        SettingsRepository.MARKER_STYLE_DOT_ONLY -> NavigationMarkerStyle.DOT_ONLY
         else -> NavigationMarkerStyle.DOT
     }
 
@@ -157,7 +161,7 @@ internal fun createNavigationMarkerBitmap(
     val canvas = Canvas(bitmap)
 
     when (style) {
-        NavigationMarkerStyle.DOT -> drawDotMarker(canvas, sizePx, fillColor)
+        NavigationMarkerStyle.DOT, NavigationMarkerStyle.DOT_ONLY -> drawDotMarker(canvas, sizePx, fillColor)
         NavigationMarkerStyle.TRIANGLE -> drawArrowMarker(canvas, sizePx, fillColor)
     }
     return bitmap

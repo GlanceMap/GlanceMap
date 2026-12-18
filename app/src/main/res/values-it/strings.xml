@@ -1633,6 +1633,7 @@
     <string name="settings_disabled_in_battery_benchmark">"Disattivo nel test batteria"</string>
     <string name="settings_distance_vibration">"Vibrazioni a distanza"</string>
     <string name="settings_dot_cone">"Punto + cono"</string>
+    <string name="settings_dot_only">"Punto"</string>
     <string name="settings_downhill_rate">"Velocità di discesa"</string>
     <string name="settings_dp">"%2$s: %1$s dp"</string>
     <string name="settings_edit_hike_route_profile">"Modifica profilo escursionistico"</string>

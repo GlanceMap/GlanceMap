@@ -191,6 +191,7 @@ interface SettingsRepository {
 
         const val MARKER_STYLE_DOT = "DOT"
         const val MARKER_STYLE_TRIANGLE = "TRIANGLE"
+        const val MARKER_STYLE_DOT_ONLY = "DOT_ONLY"
         const val NAVIGATION_MARKER_ANCHOR_CENTER = "CENTER"
         const val NAVIGATION_MARKER_ANCHOR_LOWER = "LOWER"
 

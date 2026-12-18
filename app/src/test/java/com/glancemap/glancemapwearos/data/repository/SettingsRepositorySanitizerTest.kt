@@ -1,12 +1,5 @@
 package com.glancemap.glancemapwearos.data.repository
 
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeCyclingWheelCircumferenceMeters
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeDiagnosticsCaptureMode
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeGpxToolHikeSacScale
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeGpxToolRouteStyleForProfile
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizePoiIconSizePx
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeRecordingDashboardMetricSlots
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeTurnByTurnDashboardMetricSlots
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

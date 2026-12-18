@@ -3,10 +3,6 @@ package com.glancemap.glancemapwearos.data.repository
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.gpsUsageTimingFromPreferences
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.recordingProgressVibrationSettingsFor
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeRecordingAutoPauseMode
-import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.Companion.sanitizeTurnByTurnScreenOffGpsIntervalSeconds
 import com.glancemap.glancemapwearos.data.repository.SettingsRepositoryImpl.PrefKeys
 import com.glancemap.trailcore.recording.RecordingSettings
 import org.junit.Assert.assertEquals

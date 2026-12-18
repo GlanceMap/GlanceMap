@@ -2,7 +2,6 @@ package com.glancemap.glancemapwearos.presentation.features.gpx
 
 import android.content.res.Resources
 import android.location.Location
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapwearos.R
@@ -18,18 +17,7 @@ import com.glancemap.glancemapwearos.data.repository.PoiRepository
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.GpxGuidanceSession
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.RouteInstructionSource
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.buildGpxGuidanceSession
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.haversineMeters
-import com.glancemap.glancemapwearos.presentation.features.recording.FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V1
-import com.glancemap.glancemapwearos.presentation.features.recording.FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V2
-import com.glancemap.glancemapwearos.presentation.features.recording.RECORDING_ACCURACY_INTERPRETATION_RAW
-import com.glancemap.glancemapwearos.presentation.features.recording.RecordedTracePoint
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingElevationProvider
-import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingCalorieEstimate
-import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardSnapshot
-import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.estimateRecordingCalories
-import com.glancemap.glancemapwearos.presentation.features.recording.fastestContinuousSegmentSpeedMps
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolCreatePreview
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolKind
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolModifyPreview
@@ -51,54 +39,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.LatLong
 import java.io.File
-import kotlin.math.roundToInt
-
-data class GpxGuidanceStartResult(
-    val warningMessage: String? = null,
-)
 
 private fun String.telemetryToken(): String =
     replace(Regex("\\s+"), "_")
         .take(100)
-
-private data class GpxGuidanceBuildResult(
-    val session: GpxGuidanceSession,
-    val warningMessage: String? = null,
-    val guidanceMode: String = "exact_gpx",
-)
-
-internal fun buildTurnByTurnGuidanceSessionFromProfile(
-    trackId: String,
-    trackTitle: String,
-    profile: TrackProfile,
-    startReached: Boolean,
-    reversed: Boolean,
-): GpxGuidanceSession {
-    val guidanceProfile =
-        if (reversed) {
-            buildProfile(
-                sig = profile.sig,
-                pts = reverseTrackPointsForProfile(profile.points),
-                elevationFilterConfig = profile.elevationFilterConfig,
-            )
-        } else {
-            profile
-        }
-    val session =
-        buildGpxGuidanceSession(
-            trackId = trackId,
-            trackTitle = trackTitle,
-            trackPoints = guidanceProfile.points,
-            startReached = startReached,
-            reversed = reversed,
-            cumulativeDistancesMeters = guidanceProfile.cumDist.toList(),
-        )
-    val hasUsableElevation = guidanceProfile.points.count { it.elevation?.isFinite() == true } >= 2
-    return session.copy(
-        cumulativeAscentMeters = guidanceProfile.cumAscent.toList().takeIf { hasUsableElevation } ?: emptyList(),
-        cumulativeDescentMeters = guidanceProfile.cumDescent.toList().takeIf { hasUsableElevation } ?: emptyList(),
-    )
-}
 
 data class GpxRouteServices(
     val planner: RoutePlanner,
@@ -126,17 +70,19 @@ class GpxViewModel(
     private val _activeGpxDetails = MutableStateFlow<List<GpxTrackDetails>>(emptyList())
     val activeGpxDetails: StateFlow<List<GpxTrackDetails>> = _activeGpxDetails.asStateFlow()
 
-    private val _inspectionUiState = MutableStateFlow<GpxInspectionUiState?>(null)
-    val inspectionUiState: StateFlow<GpxInspectionUiState?> = _inspectionUiState.asStateFlow()
-
-    private val _selectedPointA = MutableStateFlow<LatLong?>(null)
-    val selectedPointA: StateFlow<LatLong?> = _selectedPointA.asStateFlow()
-
-    private val _selectedPointB = MutableStateFlow<LatLong?>(null)
-    val selectedPointB: StateFlow<LatLong?> = _selectedPointB.asStateFlow()
-
-    private val _selectingPointB = MutableStateFlow(false)
-    val selectingPointB: StateFlow<Boolean> = _selectingPointB.asStateFlow()
+    private val trackInspection =
+        GpxTrackInspection(
+            scope = viewModelScope,
+            activeTracks = { activeGpxDetails.value },
+            cachedProfile = { trackId -> cachedProfile(trackId) },
+            etaProjectionFor = { trackId, profile ->
+                getOrBuildEtaProjection(path = trackId, sig = profile.sig, profile = profile)
+            },
+        )
+    val inspectionUiState: StateFlow<GpxInspectionUiState?> = trackInspection.uiState
+    val selectedPointA: StateFlow<LatLong?> = trackInspection.selectedPointA
+    val selectedPointB: StateFlow<LatLong?> = trackInspection.selectedPointB
+    val selectingPointB: StateFlow<Boolean> = trackInspection.selectingPointB
 
     private val _elevationProfileUiState = MutableStateFlow<GpxElevationProfileUiState?>(null)
     val elevationProfileUiState: StateFlow<GpxElevationProfileUiState?> =
@@ -148,27 +94,24 @@ class GpxViewModel(
     private val _exportUiState = MutableStateFlow(GpxExportUiState())
     val exportUiState: StateFlow<GpxExportUiState> = _exportUiState.asStateFlow()
 
-    private val _turnByTurnGuidanceSession = MutableStateFlow<GpxGuidanceSession?>(null)
-    val turnByTurnGuidanceSession: StateFlow<GpxGuidanceSession?> = _turnByTurnGuidanceSession.asStateFlow()
-
-    private val _turnByTurnGuidancePaused = MutableStateFlow(false)
-    val turnByTurnGuidancePaused: StateFlow<Boolean> = _turnByTurnGuidancePaused.asStateFlow()
+    private val turnByTurnGuidance =
+        GpxTurnByTurnGuidanceController(
+            scope = viewModelScope,
+            resources = resources,
+            gpxRepository = gpxRepository,
+            settingsRepository = settingsRepository,
+            loadProfile = { absolutePath, file ->
+                getOrBuildProfile(path = absolutePath, file = file, sig = sigOf(file))
+            },
+            displayTitleFor = { absolutePath -> _gpxFiles.value.firstOrNull { it.path == absolutePath }?.displayTitle },
+        )
+    val turnByTurnGuidanceSession: StateFlow<GpxGuidanceSession?> = turnByTurnGuidance.session
+    val turnByTurnGuidancePaused: StateFlow<Boolean> = turnByTurnGuidance.paused
 
     private var lastObservedActiveGpxPaths: Set<String>? = null
     private var previousGpxWaypointPoiFolderLinkEnabled: Boolean? = null
 
-    // ----------------------------
-    // Internal inspection session state
-    // ----------------------------
-    private var aPos: TrackPosition? = null
-    private var bPos: TrackPosition? = null
-    private var selectingB: Boolean = false
-    private var selectBTimeoutJob: Job? = null
     private var elevationProfileLocationJob: Job? = null
-
-    // ✅ Delay popup so user sees the yellow dot first
-    private var popupDelayJob: Job? = null
-    private val popupDelayMs = 1_000L
 
     // ----------------------------
     // CACHES
@@ -234,9 +177,6 @@ class GpxViewModel(
             elevationFilterConfig = { elevationFilterConfig },
             etaModelConfig = { etaModelConfig },
         )
-
-    // Require press to be close to route
-    private val pressThresholdMeters = 30.0
 
     init {
         settingsRepository.gpxLastVisitedListPage
@@ -350,7 +290,7 @@ class GpxViewModel(
 
         viewModelScope.launch {
             initialGpxLoadCompleted.await()
-            restoreTurnByTurnGuidanceSession()
+            turnByTurnGuidance.restore()
         }
 
         gpxRepository
@@ -646,9 +586,13 @@ class GpxViewModel(
                                         buildSavedActivitySummary(
                                             profile = activityProfile,
                                             parsed = parsed,
+                                            profileContext = savedActivityProfileContext(),
                                         )
                                     cachedMeta?.activitySummary != null ->
-                                        cachedMeta.activitySummary.withRecoveredElevationIfAvailable(activityProfile)
+                                        cachedMeta.activitySummary.withRecoveredElevationIfAvailable(
+                                            activityProfile,
+                                            savedActivityProfileContext(),
+                                        )
                                     else -> null
                                 }
                             val recordingActivityProfile =
@@ -726,7 +670,7 @@ class GpxViewModel(
             reloadId = reloadId,
         )
 
-        val aTrack = aPos?.trackId
+        val aTrack = trackInspection.inspectedTrackId
         if (aTrack != null && aTrack !in existingPaths) {
             dismissInspection()
         }
@@ -734,9 +678,9 @@ class GpxViewModel(
         if (elevationTrack != null && elevationTrack !in existingPaths) {
             dismissElevationProfile()
         }
-        val guidanceTrack = _turnByTurnGuidanceSession.value?.trackId
+        val guidanceTrack = turnByTurnGuidance.session.value?.trackId
         if (guidanceTrack != null && guidanceTrack !in existingPaths) {
-            clearTurnByTurnGuidance()
+            turnByTurnGuidance.clear()
         }
     }
 
@@ -775,208 +719,13 @@ class GpxViewModel(
         )
     }
 
-    private fun buildSavedActivitySummary(
-        profile: TrackProfile,
-        parsed: ParsedGpxData,
-    ): RecordingDashboardSnapshot? {
-        if (!parsed.isActivity) return null
-
-        val points = profile.points
-        val hasElevationData = points.hasElevationData()
-        parsed.activitySummary?.let { summary ->
-            return summary.toRecordingDashboardSnapshot(
-                fallbackProfile = profile,
-                fallbackPoints = points,
-                fallbackDurationSeconds = parsed.activityDurationSec ?: points.durationFromTimestampsSeconds(),
-            )
-        }
-        if (points.isEmpty()) return null
-
-        val durationSeconds = parsed.activityDurationSec ?: points.durationFromTimestampsSeconds()
-        val recordedPoints = points.toRecordedTracePoints()
-        val lastPoint = points.lastOrNull()
-        val averageSpeedMps =
-            durationSeconds
-                ?.takeIf { it > 0.0 }
-                ?.let { profile.totalDistance / it }
-        val calorieEstimate =
-            if (recordedPoints.size >= 2) {
-                estimateRecordingCalories(
-                    points = recordedPoints,
-                    userWeightKg = userWeightKg,
-                    backpackWeightKg = backpackWeightKg,
-                    bikeWeightKg = bikeWeightKg,
-                    activityProfile =
-                        parsed.activitySummary?.activityProfile?.resolvedActivityProfile() ?: activeActivityProfile,
-                )
-            } else {
-                RecordingCalorieEstimate()
-            }
-
-        return RecordingDashboardSnapshot(
-            activityProfile =
-                parsed.activitySummary?.activityProfile?.resolvedActivityProfile() ?: activeActivityProfile,
-            durationSeconds = durationSeconds ?: 0.0,
-            totalDurationSeconds = durationSeconds ?: 0.0,
-            distanceMeters = profile.totalDistance,
-            elevationGainMeters = profile.totalAscent,
-            elevationLossMeters = profile.totalDescent,
-            currentElevationMeters = lastPoint?.elevation,
-            currentSpeedMps = lastPoint?.speedMps ?: points.lastSegmentSpeedMps(),
-            averageSpeedMps = averageSpeedMps,
-            fastestSpeedMps = points.fastestContinuousSegmentSpeedMps(),
-            gpsAccuracyMeters = points.lastMappedNotNull { it.accuracyMeters },
-            pointCount = points.size,
-            gpsActiveDurationSeconds = durationSeconds ?: 0.0,
-            recordingGapCount = 0,
-            recordingMaxGapSeconds = 0.0,
+    private fun savedActivityProfileContext() =
+        SavedActivityProfileContext(
+            activityProfile = activeActivityProfile,
             userWeightKg = userWeightKg,
             backpackWeightKg = backpackWeightKg,
-            calorieEstimate = calorieEstimate,
-            heartRateBpm = points.lastMappedNotNull { it.heartRateBpm },
-            averageHeartRateBpm = points.averageHeartRateBpm(),
-            maxHeartRateBpm = points.maxHeartRateBpm(),
-            stepCount = points.lastMappedNotNull { it.stepCount },
-            cadenceSpm = points.lastMappedNotNull { it.cadenceSpm },
-            averageCadenceSpm = points.averageCadenceSpm(),
-            maxCadenceSpm = points.maxCadenceSpm(),
-            powerWatts = points.lastMappedNotNull { it.powerWatts },
-            averagePowerWatts = points.averagePowerWatts(),
-            maxPowerWatts = points.maxPowerWatts(),
-            powerFromBluetooth = points.lastMappedNotNull { it.powerWatts } != null,
-            barometricPressureHpa = points.lastMappedNotNull { it.barometricPressureHpa },
-            hasElevationData = hasElevationData,
+            bikeWeightKg = bikeWeightKg,
         )
-    }
-
-    private fun GpxActivitySummary.toRecordingDashboardSnapshot(
-        fallbackProfile: TrackProfile,
-        fallbackPoints: List<TrackPoint>,
-        fallbackDurationSeconds: Double?,
-    ): RecordingDashboardSnapshot {
-        val lastPoint = fallbackPoints.lastOrNull()
-        val duration = durationSeconds ?: fallbackDurationSeconds ?: 0.0
-        val distance = distanceMeters ?: fallbackProfile.totalDistance
-        val fallbackHasElevationData = fallbackPoints.hasElevationData()
-        val shouldUseRecoveredElevation =
-            fallbackHasElevationData &&
-                currentElevationMeters == null &&
-                (elevationGainMeters == null || elevationGainMeters == 0.0) &&
-                (elevationLossMeters == null || elevationLossMeters == 0.0)
-        val recoveredCalories =
-            if (shouldUseRecoveredElevation) {
-                val recordedPoints = fallbackPoints.toRecordedTracePoints()
-                estimateRecordingCalories(
-                    points = recordedPoints,
-                    userWeightKg = userWeightKg,
-                    backpackWeightKg = backpackWeightKg,
-                    bikeWeightKg = bikeWeightKg,
-                    activityProfile = activityProfile.resolvedActivityProfile(),
-                )
-            } else {
-                null
-            }
-        return RecordingDashboardSnapshot(
-            activityProfile = activityProfile.resolvedActivityProfile(),
-            durationSeconds = duration,
-            totalDurationSeconds = totalDurationSeconds ?: duration,
-            distanceMeters = distance,
-            elevationGainMeters =
-                if (shouldUseRecoveredElevation) {
-                    fallbackProfile.totalAscent
-                } else {
-                    elevationGainMeters ?: fallbackProfile.totalAscent
-                },
-            elevationLossMeters =
-                if (shouldUseRecoveredElevation) {
-                    fallbackProfile.totalDescent
-                } else {
-                    elevationLossMeters ?: fallbackProfile.totalDescent
-                },
-            currentElevationMeters = currentElevationMeters ?: lastPoint?.elevation,
-            currentSpeedMps = currentSpeedMps ?: lastPoint?.speedMps ?: fallbackPoints.lastSegmentSpeedMps(),
-            averageSpeedMps =
-                averageSpeedMps
-                    ?: duration
-                        .takeIf { it > 0.0 }
-                        ?.let { distance / it },
-            fastestSpeedMps =
-                resolveImportedFastestSpeedMps(
-                    recomputedSpeedMps = fallbackPoints.fastestContinuousSegmentSpeedMps(),
-                    persistedSpeedMps = fastestSpeedMps,
-                    persistedMethod = fastestSpeedMethod,
-                ),
-            gpsAccuracyMeters = gpsAccuracyMeters ?: fallbackPoints.lastMappedNotNull { it.accuracyMeters },
-            pointCount = pointCount ?: fallbackPoints.size,
-            gpsActiveDurationSeconds = gpsActiveDurationSeconds ?: duration,
-            recordingGapCount = recordingGapCount ?: 0,
-            recordingMaxGapSeconds = recordingMaxGapSeconds ?: 0.0,
-            userWeightKg = userWeightKg,
-            backpackWeightKg = backpackWeightKg,
-            calorieEstimate =
-                recoveredCalories
-                    ?: RecordingCalorieEstimate(
-                        grossKcal = caloriesGrossKcal ?: 0.0,
-                        activeKcal = caloriesActiveKcal ?: 0.0,
-                        restingKcal = caloriesRestingKcal ?: 0.0,
-                        model = calorieModel ?: defaultCalorieModelForActivityProfile(activityProfile),
-                        cyclingMechanicalKj = cyclingMechanicalKj ?: 0.0,
-                        cyclingPowerSampleSegments = cyclingPowerSampleSegments ?: 0,
-                        cyclingPhysicsSegments = cyclingPhysicsSegments ?: 0,
-                    ),
-            heartRateBpm = fallbackPoints.lastMappedNotNull { it.heartRateBpm },
-            averageHeartRateBpm =
-                resolveImportedSensorAverage(
-                    averageHeartRateBpm,
-                    heartRateAverageMethod,
-                    heartRateBpm ?: fallbackPoints.averageHeartRateBpm(),
-                ),
-            heartRateCoveredSeconds = heartRateCoveredSeconds,
-            maxHeartRateBpm =
-                resolveImportedSensorAverage(
-                    maxHeartRateBpm,
-                    heartRateAverageMethod,
-                    fallbackPoints.maxHeartRateBpm() ?: heartRateBpm,
-                ),
-            stepCount = stepCount ?: fallbackPoints.lastMappedNotNull { it.stepCount },
-            cadenceSpm = cadenceSpm ?: fallbackPoints.lastMappedNotNull { it.cadenceSpm },
-            averageCadenceSpm =
-                resolveImportedSensorAverage(
-                    averageCadenceSpm,
-                    cadenceAverageMethod,
-                    fallbackPoints.averageCadenceSpm(),
-                ),
-            maxCadenceSpm = maxCadenceSpm ?: fallbackPoints.maxCadenceSpm() ?: cadenceSpm,
-            powerWatts = powerWatts ?: fallbackPoints.lastMappedNotNull { it.powerWatts },
-            averagePowerWatts = averagePowerWatts ?: fallbackPoints.averagePowerWatts(),
-            maxPowerWatts = maxPowerWatts ?: fallbackPoints.maxPowerWatts() ?: powerWatts,
-            powerFromBluetooth = (powerWatts ?: fallbackPoints.lastMappedNotNull { it.powerWatts }) != null,
-            barometricPressureHpa =
-                barometricPressureHpa ?: fallbackPoints.lastMappedNotNull { it.barometricPressureHpa },
-            hasElevationData = fallbackHasElevationData || currentElevationMeters != null,
-        )
-    }
-
-    private fun RecordingDashboardSnapshot.withRecoveredElevationIfAvailable(
-        profile: TrackProfile,
-    ): RecordingDashboardSnapshot {
-        if (hasElevationData || !profile.points.hasElevationData()) return this
-        val recoveredCalories =
-            estimateRecordingCalories(
-                points = profile.points.toRecordedTracePoints(),
-                userWeightKg = userWeightKg,
-                backpackWeightKg = backpackWeightKg,
-                bikeWeightKg = bikeWeightKg,
-                activityProfile = calorieEstimate.model.activityProfileFromCalorieModel(),
-            )
-        return copy(
-            elevationGainMeters = profile.totalAscent,
-            elevationLossMeters = profile.totalDescent,
-            currentElevationMeters = profile.points.lastMappedNotNull { it.elevation },
-            calorieEstimate = recoveredCalories,
-            hasElevationData = true,
-        )
-    }
 
     fun toggleGpxFile(path: String) {
         viewModelScope.launch {
@@ -1089,96 +838,16 @@ class GpxViewModel(
         return changed
     }
 
-    // Resource-call wrapping increases line count; keep the existing flow together.
-    @Suppress("LongMethod")
     fun startTurnByTurnGuidance(
         path: String,
         onComplete: (Result<GpxGuidanceStartResult>) -> Unit,
-    ) {
-        viewModelScope.launch {
-            val buildStartElapsedMs = SystemClock.elapsedRealtime()
-            DebugTelemetry.log(
-                "TurnByTurnStart",
-                "event=build_start file=${File(
-                    path,
-                ).name.telemetryToken()} activeSession=${_turnByTurnGuidanceSession.value?.trackId?.let {
-                    File(
-                        it,
-                    ).name.telemetryToken()
-                } ?: "none"}",
-            )
-            val result =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        buildTurnByTurnGuidanceSession(
-                            path = path,
-                            startReached = false,
-                            reversed = false,
-                        )
-                    }
-                }
+    ) = turnByTurnGuidance.start(path, onComplete)
 
-            result
-                .onSuccess { buildResult ->
-                    val session = buildResult.session
-                    _turnByTurnGuidanceSession.value = session
-                    _turnByTurnGuidancePaused.value = false
-                    persistTurnByTurnGuidance(
-                        trackPath = session.trackId,
-                        startReached = session.startReached,
-                        reversed = session.reversed,
-                    )
-                    val currentActive = gpxRepository.getActiveGpxFiles().first()
-                    if (session.trackId !in currentActive) {
-                        gpxRepository.setActiveGpxFiles(currentActive + session.trackId)
-                    }
-                    DebugTelemetry.log(
-                        "TurnByTurnStart",
-                        "event=build_success elapsedMs=${(SystemClock.elapsedRealtime() - buildStartElapsedMs).coerceAtLeast(
-                            0L,
-                        )} " +
-                            "file=${File(path).name.telemetryToken()} points=${session.trackPoints.size} " +
-                            "instructions=${session.instructions.size} distanceMeters=${session.totalDistanceMeters.toInt()} " +
-                            "guidanceMode=${buildResult.guidanceMode} geometry=original_gpx " +
-                            "embeddedHints=${session.instructions.count {
-                                it.source == RouteInstructionSource.BROUTER_HINT
-                            }} " +
-                            "generatedTurns=${session.instructions.count {
-                                it.source == RouteInstructionSource.GPX_GEOMETRY
-                            }} " +
-                            "warning=${buildResult.warningMessage?.telemetryToken() ?: "none"}",
-                    )
-                }.onFailure { error ->
-                    DebugTelemetry.log(
-                        "TurnByTurnStart",
-                        "event=build_failure elapsedMs=${(SystemClock.elapsedRealtime() - buildStartElapsedMs).coerceAtLeast(
-                            0L,
-                        )} " +
-                            "file=${File(
-                                path,
-                            ).name.telemetryToken()} error=${error.javaClass.simpleName.telemetryToken()} " +
-                            "message=${error.localizedMessage?.telemetryToken() ?: "na"}",
-                    )
-                }
-            onComplete(result.map { GpxGuidanceStartResult(warningMessage = it.warningMessage) })
-        }
-    }
+    fun stopTurnByTurnGuidance() = turnByTurnGuidance.stop()
 
-    fun stopTurnByTurnGuidance() {
-        viewModelScope.launch {
-            clearTurnByTurnGuidance()
-        }
-    }
+    fun pauseTurnByTurnGuidance() = turnByTurnGuidance.pause()
 
-    fun pauseTurnByTurnGuidance() {
-        if (_turnByTurnGuidanceSession.value == null) return
-        _turnByTurnGuidancePaused.value = true
-    }
-
-    fun resumeTurnByTurnGuidance() {
-        if (_turnByTurnGuidanceSession.value == null) return
-        _turnByTurnGuidancePaused.value = false
-    }
+    fun resumeTurnByTurnGuidance() = turnByTurnGuidance.resume()
 
     fun buildTurnByTurnGuideBackRoute(
         origin: LatLong,
@@ -1208,132 +877,16 @@ class GpxViewModel(
         }
     }
 
-    fun markTurnByTurnStartReached() {
-        val current = _turnByTurnGuidanceSession.value ?: return
-        if (current.startReached) return
-        val updated = current.copy(startReached = true)
-        _turnByTurnGuidanceSession.value = updated
-        viewModelScope.launch {
-            settingsRepository.setTurnByTurnStartReached(true)
-        }
-    }
+    fun markTurnByTurnStartReached() = turnByTurnGuidance.markStartReached()
 
-    fun reverseTurnByTurnGuidance() {
-        val current = _turnByTurnGuidanceSession.value ?: return
-        viewModelScope.launch {
-            val result =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        buildTurnByTurnGuidanceSession(
-                            path = current.trackId,
-                            startReached = false,
-                            reversed = !current.reversed,
-                        )
-                    }
-                }
-            result.onSuccess { buildResult ->
-                val session = buildResult.session
-                _turnByTurnGuidanceSession.value = session
-                _turnByTurnGuidancePaused.value = false
-                persistTurnByTurnGuidance(
-                    trackPath = session.trackId,
-                    startReached = session.startReached,
-                    reversed = session.reversed,
-                )
-            }
-        }
-    }
-
-    private suspend fun restoreTurnByTurnGuidanceSession() {
-        val persistedPath = settingsRepository.turnByTurnActiveTrackPath.first() ?: return
-        val startReached = settingsRepository.turnByTurnStartReached.first()
-        val reversed = settingsRepository.turnByTurnActiveTrackReversed.first()
-        val result =
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    buildTurnByTurnGuidanceSession(
-                        path = persistedPath,
-                        startReached = startReached,
-                        reversed = reversed,
-                    )
-                }
-            }
-
-        result
-            .onSuccess { buildResult ->
-                val session = buildResult.session
-                _turnByTurnGuidanceSession.value = session
-                _turnByTurnGuidancePaused.value = false
-                val currentActive = gpxRepository.getActiveGpxFiles().first()
-                if (session.trackId !in currentActive) {
-                    gpxRepository.setActiveGpxFiles(currentActive + session.trackId)
-                }
-            }.onFailure {
-                clearTurnByTurnGuidance()
-            }
-    }
-
-    private suspend fun buildTurnByTurnGuidanceSession(
-        path: String,
-        startReached: Boolean,
-        reversed: Boolean,
-    ): GpxGuidanceBuildResult {
-        val file = File(path)
-        require(file.exists()) { resources.getString(R.string.gpx_the_gpx_could_not_be_found_on_disk) }
-
-        val absolutePath = file.absolutePath
-        val profile = getOrBuildProfile(path = absolutePath, file = file, sig = sigOf(file))
-        require(profile.points.size >= 2) {
-            resources.getString(R.string.gpx_the_gpx_does_not_contain_enough_points_for_guidance)
-        }
-        val displayTitle =
-            _gpxFiles.value.firstOrNull { it.path == absolutePath }?.displayTitle
-                ?: normalizeUserFacingGpxText(file.nameWithoutExtension)
-                ?: file.nameWithoutExtension
-        return GpxGuidanceBuildResult(
-            session =
-                buildTurnByTurnGuidanceSessionFromProfile(
-                    trackId = absolutePath,
-                    trackTitle =
-                        if (reversed) {
-                            resources.getString(
-                                R.string.gpx_reverse,
-                                displayTitle,
-                            )
-                        } else {
-                            displayTitle
-                        },
-                    profile = profile,
-                    startReached = startReached,
-                    reversed = reversed,
-                ),
-        )
-    }
-
-    private suspend fun persistTurnByTurnGuidance(
-        trackPath: String,
-        startReached: Boolean,
-        reversed: Boolean,
-    ) {
-        settingsRepository.setTurnByTurnActiveTrackPath(trackPath)
-        settingsRepository.setTurnByTurnStartReached(startReached)
-        settingsRepository.setTurnByTurnActiveTrackReversed(reversed)
-    }
-
-    private suspend fun clearTurnByTurnGuidance() {
-        _turnByTurnGuidanceSession.value = null
-        _turnByTurnGuidancePaused.value = false
-        settingsRepository.setTurnByTurnActiveTrackPath(null)
-        settingsRepository.setTurnByTurnStartReached(false)
-        settingsRepository.setTurnByTurnActiveTrackReversed(false)
-    }
+    fun reverseTurnByTurnGuidance() = turnByTurnGuidance.reverse()
 
     fun deleteGpxFile(path: String) {
         viewModelScope.launch {
             gpxRepository.deleteGpxFile(path)
             removeCachedGpx(path)
-            if (_turnByTurnGuidanceSession.value?.trackId == path) stopTurnByTurnGuidance()
-            if (aPos?.trackId == path) dismissInspection()
+            if (turnByTurnGuidance.session.value?.trackId == path) stopTurnByTurnGuidance()
+            if (trackInspection.inspectedTrackId == path) dismissInspection()
             if (_elevationProfileUiState.value?.trackPath == path) dismissElevationProfile()
             reloadGpxFilesAndWait()
         }
@@ -1369,8 +922,8 @@ class GpxViewModel(
                     )
                 }
                 clearAllGpxCaches()
-                if (_turnByTurnGuidanceSession.value?.trackId == filePath) stopTurnByTurnGuidance()
-                if (aPos?.trackId == filePath) dismissInspection()
+                if (turnByTurnGuidance.session.value?.trackId == filePath) stopTurnByTurnGuidance()
+                if (trackInspection.inspectedTrackId == filePath) dismissInspection()
                 if (_elevationProfileUiState.value?.trackPath == filePath) dismissElevationProfile()
                 reloadGpxFilesAndWait()
             }
@@ -1681,15 +1234,7 @@ class GpxViewModel(
     }
 
     private suspend fun refreshOpenEtaUi() {
-        val a = aPos
-        if (a != null) {
-            val b = bPos
-            if (b != null && b.trackId == a.trackId) {
-                publishAB(a.trackId, a, b)
-            } else {
-                publishA(a.trackId, a)
-            }
-        }
+        trackInspection.refreshOpenPopup()
 
         val openProfilePath = _elevationProfileUiState.value?.trackPath
         if (openProfilePath != null) {
@@ -1697,117 +1242,13 @@ class GpxViewModel(
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Inspection API
-    // -------------------------------------------------------------------------
+    suspend fun inspectMapLongPress(press: LatLong): Boolean = trackInspection.inspectMapLongPress(press)
 
-    suspend fun inspectMapLongPress(press: LatLong): Boolean =
-        withContext(Dispatchers.Default) {
-            val tracks = activeGpxDetails.value
-            if (tracks.isEmpty()) return@withContext false
+    fun startSelectingB() = trackInspection.startSelectingB()
 
-            val allowedTrackId = if (selectingB) aPos?.trackId else null
+    fun cancelSelectingB() = trackInspection.cancelSelectingB()
 
-            val found =
-                findClosestTrackPosition(
-                    press = press,
-                    tracks = tracks,
-                    profileProvider = { id -> cachedProfile(id) },
-                    allowedTrackId = allowedTrackId,
-                ) ?: return@withContext false
-
-            val pos = found.pos
-            val snapped = found.snapped
-            val distToLineMeters = found.distanceToLineMeters
-
-            if (distToLineMeters > pressThresholdMeters) return@withContext false
-
-            // Cancel any pending delayed popup (A or AB)
-            popupDelayJob?.cancel()
-
-            if (!selectingB) {
-                aPos = pos
-                bPos = null
-                selectingB = false
-                _selectingPointB.value = false
-                selectBTimeoutJob?.cancel()
-
-                _selectedPointB.value = null
-                _selectedPointA.value = snapped
-
-                popupDelayJob =
-                    viewModelScope.launch(Dispatchers.Default) {
-                        delay(popupDelayMs)
-                        publishA(pos.trackId, pos)
-                    }
-            } else {
-                val a = aPos ?: return@withContext false
-                selectingB = false
-                _selectingPointB.value = false
-                selectBTimeoutJob?.cancel()
-                bPos = pos
-
-                _selectedPointB.value = snapped
-
-                popupDelayJob =
-                    viewModelScope.launch(Dispatchers.Default) {
-                        delay(popupDelayMs)
-                        publishAB(a.trackId, a, pos)
-                    }
-            }
-            true
-        }
-
-    fun startSelectingB() {
-        val a = aPos ?: return
-        selectingB = true
-        _selectingPointB.value = true
-        bPos = null
-
-        // Hide popup for B selection
-        _inspectionUiState.value = null
-
-        // Keep A visible; clear B while selecting
-        _selectedPointB.value = null
-
-        // Cancel any pending popup (A delayed)
-        popupDelayJob?.cancel()
-
-        selectBTimeoutJob?.cancel()
-        selectBTimeoutJob =
-            viewModelScope.launch {
-                delay(15_000L)
-                if (selectingB && aPos == a) {
-                    selectingB = false
-                    _selectingPointB.value = false
-                    publishA(a.trackId, a)
-                }
-            }
-    }
-
-    fun cancelSelectingB() {
-        val a = aPos ?: return
-        selectingB = false
-        _selectingPointB.value = false
-        bPos = null
-        selectBTimeoutJob?.cancel()
-        popupDelayJob?.cancel()
-        _selectedPointB.value = null
-        publishA(a.trackId, a)
-    }
-
-    fun dismissInspection() {
-        selectingB = false
-        _selectingPointB.value = false
-        aPos = null
-        bPos = null
-        selectBTimeoutJob?.cancel()
-        popupDelayJob?.cancel()
-
-        _inspectionUiState.value = null
-        _selectedPointA.value = null
-        _selectedPointB.value = null
-    }
+    fun dismissInspection() = trackInspection.dismiss()
 
     internal fun applyRouteToolModification(
         session: RouteToolSession,
@@ -1943,174 +1384,14 @@ class GpxViewModel(
                 }
             if (result.isSuccess) {
                 clearAllGpxCaches()
-                if (aPos?.trackId == filePath) dismissInspection()
+                if (trackInspection.inspectedTrackId == filePath) dismissInspection()
                 if (_elevationProfileUiState.value?.trackPath == filePath) dismissElevationProfile()
                 reloadGpxFilesAndWait()
             }
             onComplete(result)
         }
     }
-
-    // -------------------------------------------------------------------------
-    // Publishing UI state
-    // -------------------------------------------------------------------------
-
-    private fun publishA(
-        trackId: String,
-        pos: TrackPosition,
-    ) {
-        val profile = cachedProfile(trackId) ?: return
-        val title = activeGpxDetails.value.firstOrNull { it.id == trackId }?.title
-        val etaProjection = getOrBuildEtaProjection(path = trackId, sig = profile.sig, profile = profile)
-
-        _inspectionUiState.value =
-            buildInspectionAUiState(
-                trackTitle = title,
-                profile = profile,
-                pos = pos,
-                etaProjection = etaProjection,
-            )
-    }
-
-    private fun publishAB(
-        trackId: String,
-        a: TrackPosition,
-        b: TrackPosition,
-    ) {
-        if (a.trackId != b.trackId) return
-        val profile = cachedProfile(trackId) ?: return
-        val title = activeGpxDetails.value.firstOrNull { it.id == trackId }?.title
-        val etaProjection = getOrBuildEtaProjection(path = trackId, sig = profile.sig, profile = profile)
-
-        _inspectionUiState.value =
-            buildInspectionABUiState(
-                trackTitle = title,
-                profile = profile,
-                a = a,
-                b = b,
-                etaProjection = etaProjection,
-            )
-    }
 }
-
-private fun List<TrackPoint>.durationFromTimestampsSeconds(): Double? {
-    val first = firstNotNullOfOrNull { it.timeMillis } ?: return null
-    val last = lastMappedNotNull { it.timeMillis } ?: return null
-    return ((last - first).coerceAtLeast(0L) / 1000.0).takeIf { it > 0.0 }
-}
-
-private inline fun <T, R : Any> List<T>.lastMappedNotNull(transform: (T) -> R?): R? {
-    for (index in lastIndex downTo 0) {
-        transform(this[index])?.let { return it }
-    }
-    return null
-}
-
-private fun List<TrackPoint>.lastSegmentSpeedMps(): Float? {
-    val last = lastOrNull() ?: return null
-    val previous = dropLast(1).lastOrNull() ?: return null
-    val lastTime = last.timeMillis ?: return null
-    val previousTime = previous.timeMillis ?: return null
-    val elapsedSeconds = ((lastTime - previousTime).coerceAtLeast(0L) / 1000.0).takeIf { it > 0.0 } ?: return null
-    val distanceMeters = haversineMeters(previous.latLong, last.latLong)
-    return (distanceMeters / elapsedSeconds).toFloat().takeIf { it.isFinite() && it >= 0f }
-}
-
-private val TRUSTED_PERSISTED_FASTEST_SPEED_METHODS =
-    setOf(
-        FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V1,
-        FASTEST_SPEED_METHOD_CONTINUOUS_SEGMENT_GEOMETRY_V2,
-    )
-
-internal fun resolveImportedFastestSpeedMps(
-    recomputedSpeedMps: Double?,
-    persistedSpeedMps: Double?,
-    persistedMethod: String?,
-): Double? =
-    recomputedSpeedMps
-        ?: persistedSpeedMps?.takeIf {
-            persistedMethod in TRUSTED_PERSISTED_FASTEST_SPEED_METHODS &&
-                it.isFinite() &&
-                it > 0.0
-        }
-
-private fun List<TrackPoint>.averageHeartRateBpm(): Int? {
-    val values = mapNotNull { point -> point.heartRateBpm?.takeIf { it > 0 } }
-    if (values.isEmpty()) return null
-    return values.average().roundToInt()
-}
-
-private fun List<TrackPoint>.maxHeartRateBpm(): Int? =
-    mapNotNull { point -> point.heartRateBpm?.takeIf { it > 0 } }
-        .maxOrNull()
-
-private fun List<TrackPoint>.hasElevationData(): Boolean = any { point -> point.elevation?.isFinite() == true }
-
-private fun List<TrackPoint>.averageCadenceSpm(): Int? {
-    val values = mapNotNull { point -> point.cadenceSpm?.takeIf { it > 0 } }
-    if (values.isEmpty()) return null
-    return values.average().roundToInt()
-}
-
-private fun List<TrackPoint>.maxCadenceSpm(): Int? =
-    mapNotNull { point -> point.cadenceSpm?.takeIf { it > 0 } }
-        .maxOrNull()
-
-private fun List<TrackPoint>.averagePowerWatts(): Int? {
-    val values = mapNotNull { point -> point.powerWatts?.takeIf { it >= 0 } }
-    if (values.isEmpty()) return null
-    return values.average().roundToInt()
-}
-
-private fun List<TrackPoint>.maxPowerWatts(): Int? =
-    mapNotNull { point -> point.powerWatts?.takeIf { it >= 0 } }
-        .maxOrNull()
-
-private fun List<TrackPoint>.toRecordedTracePoints(): List<RecordedTracePoint> =
-    mapNotNull { point ->
-        val timeMillis = point.timeMillis ?: return@mapNotNull null
-        RecordedTracePoint(
-            latLong = point.latLong,
-            elevationMeters = point.elevation,
-            timeMillis = timeMillis,
-            accuracyMeters = point.accuracyMeters,
-            effectiveAccuracyMeters = point.effectiveAccuracyMeters ?: point.accuracyMeters,
-            accuracyInterpretation = point.accuracyInterpretation ?: RECORDING_ACCURACY_INTERPRETATION_RAW,
-            speedMps = point.speedMps,
-            startsNewSegment = point.startsNewSegment,
-            segmentStartReason = point.segmentStartReason,
-            gapDistanceMeters = point.gapDistanceMeters,
-            heartRateBpm = point.heartRateBpm,
-            stepCount = point.stepCount,
-            cadenceSpm = point.cadenceSpm,
-            powerWatts = point.powerWatts,
-            barometricPressureHpa = point.barometricPressureHpa,
-        )
-    }
-
-private fun String?.resolvedActivityProfile(): String =
-    when (this) {
-        SettingsRepository.ACTIVITY_PROFILE_BIKE -> SettingsRepository.ACTIVITY_PROFILE_BIKE
-        SettingsRepository.ACTIVITY_PROFILE_HIKE,
-        SettingsRepository.ACTIVITY_PROFILE_WALK_HIKE,
-        -> SettingsRepository.ACTIVITY_PROFILE_HIKE
-        null -> SettingsRepository.DEFAULT_ACTIVITY_PROFILE
-        else -> SettingsRepository.DEFAULT_ACTIVITY_PROFILE
-    }
-
-private fun String?.activityProfileFromCalorieModel(): String =
-    if (this?.startsWith("cycling_", ignoreCase = true) == true) {
-        SettingsRepository.ACTIVITY_PROFILE_BIKE
-    } else {
-        SettingsRepository.DEFAULT_ACTIVITY_PROFILE
-    }
-
-private fun defaultCalorieModelForActivityProfile(activityProfile: String?): String =
-    if (activityProfile.resolvedActivityProfile() == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-        "cycling_physics_fallback_v1"
-    } else {
-        "pandolf_santee_segment_v2"
-    }
 
 private fun batchSendSummary(
     sentCount: Int,

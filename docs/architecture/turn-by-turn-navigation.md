@@ -227,6 +227,8 @@ On tap:
 
 A dedicated `GuidanceViewModel` is cleaner if this grows beyond a first pass, because the state belongs to navigation rather than the GPX list.
 
+Current implementation: the session (build, start, pause/resume, reverse, restore after restart and the persisted settings) lives in `GpxTurnByTurnGuidanceController`, which `GpxViewModel` owns and delegates to. It shares the ViewModel's profile cache and the list's display titles. The BRouter guide-back route stays in `GpxViewModel`.
+
 Do not reuse this play button as a recording control. Recording should have its own start/stop affordance when that feature is designed.
 
 ## Persistence
