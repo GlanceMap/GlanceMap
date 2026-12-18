@@ -345,7 +345,7 @@ internal fun PhoneHikeWorkspace(
             footer()
             if (bestStartOpen) {
                 PhoneHikeBestStartDialog(
-                    PhoneHikeBestStartInputs(timeline, lookup, zone, departure),
+                    PhoneHikeBestStartInputs.forDeparture(timeline, lookup, zone, departure),
                     onPick = { controller.shiftDeparture(it, zone) },
                 ) { bestStartOpen = false }
             }

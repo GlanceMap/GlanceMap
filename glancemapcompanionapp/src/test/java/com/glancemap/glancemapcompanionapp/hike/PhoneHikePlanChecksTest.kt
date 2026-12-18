@@ -190,7 +190,7 @@ class PhoneHikePlanChecksTest {
     private fun inputs(
         lookup: PhoneHikeForecastLookup,
         departure: Instant? = null,
-    ) = PhoneHikeBestStartInputs(timeline, lookup, zone, departure)
+    ) = PhoneHikeBestStartInputs.forDeparture(timeline, lookup, zone, departure)
 
     /** A departure at [hour] UTC on the fixture's first day. */
     private fun at(hour: Int): Instant = Instant.parse("2026-11-14T%02d:00:00Z".format(hour))

@@ -24,13 +24,30 @@ private const val MIN_FORECAST_COVERAGE = 0.8
 private const val STORM_POSSIBLE_SCORE = 5.0
 private const val STORM_LIKELY_SCORE = 15.0
 
-/** The plan the best starts are searched for; [departure] breaks ties toward the planned time of day. */
-internal class PhoneHikeBestStartInputs(
+/**
+ * The plan the best starts are searched for; [preferredStart] breaks ties toward the planned time of day.
+ *
+ * Equal inputs give the same options, so the dialog keys its search on them: a screen redraw that builds new but
+ * equal inputs does not search again. [timeline] and [lookup] compare by identity and are remembered by the screen
+ * until the route, its stops or the forecast change. Only the planned start's time of day is kept, as only that
+ * changes the result.
+ */
+internal data class PhoneHikeBestStartInputs(
     val timeline: PhoneHikeTimeline,
     val lookup: PhoneHikeForecastLookup,
     val zone: ZoneId,
-    val departure: Instant?,
-)
+    val preferredStart: LocalTime?,
+) {
+    companion object {
+        /** Inputs for a plan that starts at [departure], if it has a start. */
+        fun forDeparture(
+            timeline: PhoneHikeTimeline,
+            lookup: PhoneHikeForecastLookup,
+            zone: ZoneId,
+            departure: Instant?,
+        ) = PhoneHikeBestStartInputs(timeline, lookup, zone, departure?.atZone(zone)?.toLocalTime())
+    }
+}
 
 /** A start worth suggesting: the best one found for its day, with the numbers shown next to it. */
 internal data class PhoneHikeStartOption(
@@ -59,7 +76,8 @@ internal data class PhoneHikeStartWeather(
  * [from] and returns the best start of each day, best first. It reads only the already loaded forecasts through the
  * same lookup as the graph. Starts whose hike is mostly outside the forecast are skipped, and so are starts before
  * sunrise unless the settings allow a dark start. Equal scores keep the start closest to the planned departure's
- * time of day, else the earliest.
+ * time of day, else the earliest. Only starts after [from] are tried, so the result also depends on the time it is
+ * searched; the dialog searches once when it opens and does not follow the clock.
  */
 internal fun phoneHikeBestStarts(
     inputs: PhoneHikeBestStartInputs,
@@ -67,7 +85,7 @@ internal fun phoneHikeBestStarts(
     settings: PhoneHikeBestStartSettings = PhoneHikeBestStartSettings(),
 ): List<PhoneHikeStartOption> {
     val zone = inputs.zone
-    val preferred = inputs.departure?.atZone(zone)?.toLocalTime()
+    val preferred = inputs.preferredStart
     val firstDay = from.atZone(zone).toLocalDate()
     val closeness = { option: PhoneHikeStartOption ->
         preferred?.let { abs(Duration.between(it, option.start.atZone(zone).toLocalTime()).toMinutes()) } ?: 0L

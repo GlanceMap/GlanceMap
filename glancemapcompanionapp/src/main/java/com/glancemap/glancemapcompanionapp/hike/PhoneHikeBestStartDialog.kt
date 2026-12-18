@@ -57,10 +57,7 @@ internal fun PhoneHikeBestStartDialog(
     val preferences = remember(context) { PhoneHikeBestStartPreferences(context) }
     var settings by remember(preferences) { mutableStateOf(preferences.load()) }
     var editing by rememberSaveable { mutableStateOf(false) }
-    val options by produceState<List<PhoneHikeStartOption>?>(null, inputs, settings) {
-        value = null
-        value = withContext(Dispatchers.Default) { phoneHikeBestStarts(inputs, Instant.now(), settings) }
-    }
+    val options = rememberPhoneHikeBestStarts(inputs, settings)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -95,6 +92,26 @@ internal fun PhoneHikeBestStartDialog(
             if (!editing) TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) }
         },
     )
+}
+
+/**
+ * The best starts for [inputs] and [settings], searched off the main thread; null until the first search ends.
+ * The search runs again only when the inputs or settings change by value, not when the screen redraws, and the
+ * previous options stay shown while it runs. The search time ("now") is read when a search starts and is not a
+ * key, so a running clock never starts one.
+ */
+@Composable
+internal fun rememberPhoneHikeBestStarts(
+    inputs: PhoneHikeBestStartInputs,
+    settings: PhoneHikeBestStartSettings,
+    search: (PhoneHikeBestStartInputs, PhoneHikeBestStartSettings) -> List<PhoneHikeStartOption> = { i, s ->
+        phoneHikeBestStarts(i, Instant.now(), s)
+    },
+): List<PhoneHikeStartOption>? {
+    val options by produceState<List<PhoneHikeStartOption>?>(null, inputs, settings) {
+        value = withContext(Dispatchers.Default) { search(inputs, settings) }
+    }
+    return options
 }
 
 @Composable
