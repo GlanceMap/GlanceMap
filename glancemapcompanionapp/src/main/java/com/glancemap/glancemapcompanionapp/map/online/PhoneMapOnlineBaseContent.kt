@@ -27,6 +27,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayStat
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibrePrimaryOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.SynchronizeOnlineAccuracyCircle
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
@@ -267,6 +268,12 @@ internal fun PhoneMapOnlineBaseContent(
         showLocationMarker = inputs.showOverlays,
         ownsLocationFollow = !inputs.comparisonOwnsFollow,
         onCameraInput = actions.onCameraInput,
+    )
+    SynchronizeOnlineAccuracyCircle(
+        runtime = inputs.runtime,
+        locationState = inputs.locationState,
+        mapSettings = inputs.currentMapSettings(),
+        showLocationMarker = inputs.showOverlays,
     )
     PhoneMapLibrePrimaryOverlays(
         state = inputs.currentOverlays(),

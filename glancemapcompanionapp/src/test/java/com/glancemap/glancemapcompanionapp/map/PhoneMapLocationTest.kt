@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationCallbackCounts
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationSubscription
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationUpdateReason
+import com.glancemap.glancemapcompanionapp.map.location.phoneMapLocationAccuracyTokens
 import com.glancemap.glancemapcompanionapp.map.location.toAndroidLocationMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -142,6 +143,33 @@ class PhoneMapLocationTest {
         assertTrue(line.contains("rejected_older_fix=1"))
         assertFalse(line.contains("47.0"))
         assertFalse(line.contains("8.0"))
+        assertTrue(line.endsWith("acc_samples=0 acc_median_m=none acc_max_m=none"))
+    }
+
+    @Test
+    fun callbackSummaryReportsTheAcceptedFixesAccuracyInMetres() {
+        val counts =
+            PhoneMapLocationCallbackCounts()
+                .record(PhoneMapLocationUpdateReason.ACCEPTED, 4f)
+                .record(PhoneMapLocationUpdateReason.ACCEPTED, 12.25f)
+                .record(PhoneMapLocationUpdateReason.ACCEPTED, null)
+                .record(PhoneMapLocationUpdateReason.ACCEPTED, 6f)
+                .record(PhoneMapLocationUpdateReason.ACCEPTED, Float.NaN)
+                // A rejected fix's accuracy is not what the map shows.
+                .record(PhoneMapLocationUpdateReason.OLDER_THAN_LATEST, 90f)
+
+        val line = counts.toCaptureLine(generation = 3L, windowMillis = 30_000L)
+
+        assertEquals(5, counts.accepted)
+        assertTrue(line.endsWith("acc_samples=3 acc_median_m=6.0 acc_max_m=12.3"))
+    }
+
+    @Test
+    fun accuracyMedianAveragesTheTwoMiddleValues() {
+        assertEquals(
+            "acc_samples=4 acc_median_m=7.5 acc_max_m=40.0",
+            phoneMapLocationAccuracyTokens(listOf(40f, 5f, 10f, 3f)),
+        )
     }
 
     private fun phoneMapLocation(

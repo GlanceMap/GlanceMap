@@ -64,6 +64,14 @@ result=added|already_in_library`.
 BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
 kept because it describes the server, not the user.
 
+## Map location summary
+
+While a capture runs, the 2D map's location source (`PhoneMapLocationSource`) logs one line every 30 seconds with fixes, when its location request stops, and when the capture ends:
+
+`[PhoneMapLocation] event=location_callback_summary generation=… window_ms=… accepted=… rejected_inactive_subscription=… rejected_invalid_timestamp=… rejected_older_fix=… acc_samples=… acc_median_m=… acc_max_m=…`
+
+`acc_samples` counts the accepted fixes in the window that reported an accuracy; `acc_median_m` and `acc_max_m` are their median and largest accuracy in metres, to one decimal, or `none` when no accepted fix had one. They show how large the GPS accuracy circle should have been. The line has counts and metres only, never coordinates.
+
 ## Weather timing
 
 Every forecast request through `WeatherForecastRepository` (route, location and trip weather) logs one
