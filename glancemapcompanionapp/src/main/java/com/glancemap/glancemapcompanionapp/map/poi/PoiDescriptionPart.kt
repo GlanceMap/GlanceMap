@@ -182,6 +182,7 @@ private fun String.trimUrlEnd(): String {
 }
 
 private const val HEX_RADIX = 16
+
 /** The number in both phone patterns (group 1; named groups need Android 8 and later). */
 private const val PHONE_GROUP = 1
 private val PHONE_DIGITS = 8..15
