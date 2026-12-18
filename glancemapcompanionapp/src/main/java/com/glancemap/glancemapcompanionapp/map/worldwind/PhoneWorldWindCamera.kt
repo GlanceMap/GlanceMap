@@ -92,7 +92,7 @@ internal fun phoneWorldWindGroundMoved(
     currentElevation: Double,
 ): Boolean = abs(currentElevation - anchoredElevation) >= PHONE_WORLDWIND_GROUND_ANCHOR_TOLERANCE_METERS
 
-/** Applies the existing map command without changing the chosen 3D tilt or bearing. */
+/** Applies the existing map command without changing the chosen 3D tilt; only a north-up command turns it. */
 internal fun phoneWorldWindCommandCamera(
     current: LookAt,
     command: PhoneMapCameraCommand,
@@ -107,6 +107,7 @@ internal fun phoneWorldWindCommandCamera(
         result.altitudeMode = AltitudeMode.CLAMP_TO_GROUND
     }
     result.range = phoneWorldWindRangeMeters(result.position.latitude.inDegrees, newZoom)
+    if (command.northUp) result.heading = 0.0.degrees
     return result
 }
 

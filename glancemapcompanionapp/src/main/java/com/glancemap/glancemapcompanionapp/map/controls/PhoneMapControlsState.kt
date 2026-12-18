@@ -64,6 +64,9 @@ internal data class PhoneMapMode(
             )
         }
 
+    /** North-up, without a hand-turned bearing; follow and offline modes stay as they are. */
+    fun faceNorth(): PhoneMapMode = copy(orientation = PhoneMapOrientation.NORTH_UP, manualBearingDegrees = null)
+
     fun detachFromLocation(currentBearingDegrees: Float? = null): PhoneMapMode =
         if (isOffline) {
             this
@@ -122,10 +125,18 @@ internal data class PhoneMapCameraCommand(
      * bottom (the tool bar), instead of at the location-marker anchor the renderer keeps its camera centre on.
      */
     val visibleCenterBottomInsetPx: Int? = null,
+    /** Turns the map to bearing 0, keeping the centre, zoom and tilt; a free camera has no other way back north. */
+    val northUp: Boolean = false,
 ) {
     init {
         require(id > 0L)
         require(visibleCenterBottomInsetPx == null || (target != null && visibleCenterBottomInsetPx >= 0))
-        require(if (target == null) zoomDelta in setOf(-1, 1) else zoomDelta == 0 && target.isValidSearchPoint())
+        require(
+            when {
+                target != null -> zoomDelta == 0 && target.isValidSearchPoint()
+                northUp -> zoomDelta in setOf(-1, 0, 1)
+                else -> zoomDelta in setOf(-1, 1)
+            },
+        )
     }
 }

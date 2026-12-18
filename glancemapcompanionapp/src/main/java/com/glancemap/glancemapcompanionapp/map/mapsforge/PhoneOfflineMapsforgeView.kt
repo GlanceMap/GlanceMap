@@ -706,6 +706,7 @@ internal class PhoneOfflineMapsforgeView(
         if (targetZoom != position.zoom) {
             position.setZoom(targetZoom, false)
         }
+        if (command.northUp) applyMapBearing(0f)
         lastHandledCameraCommandId = command.id
         post { if (!disposed) callbacks.onCameraCommandHandled(command.id) }
     }
