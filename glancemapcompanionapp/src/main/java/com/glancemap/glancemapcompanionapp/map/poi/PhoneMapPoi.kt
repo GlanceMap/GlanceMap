@@ -1,8 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.map.tools.icon
+import com.glancemap.glancemapcompanionapp.refuges.POI_FULL_DESCRIPTION_TAG
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
+import com.glancemap.glancemapcompanionapp.refuges.decodePoiFullDescription
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiDetails
 import com.glancemap.trailcore.poi.PoiSemantics
@@ -18,6 +20,8 @@ internal data class PhoneMapPoi(
     val details: PoiDetails?,
     /** The marker and Library badge, finer than [type] for kinds of huts, caves and hazards. */
     val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
+    /** The text the card shows: the whole imported text with line breaks, else the short one-line description. */
+    val description: String? = details?.shortDescription,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -66,14 +70,17 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
     val storedId = sourceId
     return if (source != null && storedId != null && hasValidLocation()) {
         val type = PoiSemantics.classify(tags = tags, categoryName = categoryName, rawData = rawData)
+        val details = PoiSemantics.details(tags = tags, categoryName = categoryName)
         PhoneMapPoi(
             id = "$source#$storedId",
             sourceId = source,
             location = GeoPoint(latitude = lat, longitude = lon),
             type = type,
             label = PoiSemantics.displayName(tags),
-            details = PoiSemantics.details(tags = tags, categoryName = categoryName),
+            details = details,
             icon = phoneMapPoiIcon(type, tags),
+            // Files imported before the full-text tag existed show their one-line description.
+            description = decodePoiFullDescription(tags[POI_FULL_DESCRIPTION_TAG]) ?: details?.shortDescription,
         )
     } else {
         null

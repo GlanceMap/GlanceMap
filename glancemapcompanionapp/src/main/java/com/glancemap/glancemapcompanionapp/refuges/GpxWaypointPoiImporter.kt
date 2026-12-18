@@ -357,6 +357,10 @@ class GpxWaypointPoiImporter(
             tags["description"] = cleanDescription
             tags["refuges_info:description"] = cleanDescription
         }
+        // The whole text with its line breaks, only when it says more than the one-line tags.
+        encodePoiFullDescription(waypoint.description ?: comment)
+            ?.takeIf { it != cleanDescription }
+            ?.let { tags[POI_FULL_DESCRIPTION_TAG] = it }
         if (cleanWebsite != null) {
             tags["website"] = cleanWebsite
         }

@@ -1,8 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -10,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
@@ -122,6 +119,7 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     onUseAsCheckpoint: (() -> Unit)? = null,
 ) {
     val details = poi.details
+    val expansion = rememberPhoneMapPoiCardExpansion(poi)
     val typeLabel = stringResource(poi.type.labelResource())
     val elevationLabel = stringResource(R.string.map_popup_stat_elevation)
     val sleepingPlacesLabel = stringResource(R.string.map_popup_stat_sleeping_places)
@@ -143,17 +141,8 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
             onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
-        content =
-            details?.shortDescription?.let { description ->
-                {
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
+        content = expansion.parts.takeIf { it.isNotEmpty() }?.let { { PhoneMapPoiCardDescription(expansion) } },
+        modifier = phoneMapPoiCardModifier(expansion),
     )
 }
 

@@ -2850,6 +2850,9 @@
 
 
     <string name="map_popup_stat_status">Status</string>
+    <string name="map_popup_poi_expand">Ganze Beschreibung anzeigen</string>
+    <string name="map_popup_poi_collapse">Weniger anzeigen</string>
+    <string name="map_popup_poi_source_link">Auf %1$s öffnen</string>
 
 
 

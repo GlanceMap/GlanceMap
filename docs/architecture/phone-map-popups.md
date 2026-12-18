@@ -56,6 +56,20 @@ connects their actions to the existing dialog, hike and analysis state.
   pill buttons with an icon and a short label (Navigate, Save), the filled primary
   action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
   to this place"). A POI description adds at most two lines between the rows.
+  When those two lines cut the text, or the POI has a source page (a GPX `<link>`,
+  stored as `website`), a small chevron follows them and a tap anywhere on the card
+  body expands it (`PhoneMapPoiCardExpansion.kt`); a tap again or Back collapses it,
+  and a new POI opens collapsed. The close and action buttons keep their own taps.
+  Expanded, the card shows the whole text with its line breaks, then an "Open on
+  refuges.info" row named after the source's host; it is capped at 60% of the window
+  between the system bars and scrolls inside. Empty and short descriptions without a
+  source page keep the collapsed card with no chevron. The text is plain text with
+  links (`parsePoiDescription`, `PoiDescriptionPart.kt`): HTML entities are decoded,
+  `<br>` and stored line separators become line breaks, BBCode `[url=X]label[/url]`
+  becomes a "label" link, and bare web addresses, `+` international or labelled
+  ("Tél :") phone numbers and email addresses become links opened through the normal
+  Android intents. HTML and script are never run: tags stay literal, and a link to any
+  scheme but `http`, `https`, `tel` or `mailto` stays plain text.
   Checkpoint is offered only while the Activity has a route loaded and that route is
   drawn on this map (GPX tracks shown and its track switched on,
   `PhoneMapPlaceOverlayInputs.checkpointsAvailable`), the same rule as its flags, so it never

@@ -902,6 +902,9 @@
     <string name="map_popup_stat_elevation">Elevation</string>
     <string name="map_popup_stat_sleeping_places">Sleeping places</string>
     <string name="map_popup_stat_status">Status</string>
+    <string name="map_popup_poi_expand">Show the whole description</string>
+    <string name="map_popup_poi_collapse">Show less</string>
+    <string name="map_popup_poi_source_link">Open on %1$s</string>
     <string name="map_popup_stat_distance">Distance</string>
     <string name="map_popup_stat_elevation_a">Elevation A</string>
     <string name="map_popup_stat_elevation_b">Elevation B</string>
