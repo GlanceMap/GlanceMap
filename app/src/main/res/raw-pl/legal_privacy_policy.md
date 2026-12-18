@@ -29,7 +29,7 @@ Nie wymagamy konta do korzystania z aplikacji. Nie sprzedajemy Twoich danych oso
 
 ### Udostępnianie aktywności w Health Connect
 
-Jeśli zezwolisz na to w Health Connect i zdecydujesz się wysłać zapisaną aktywność, aplikacja towarzysząca zapisuje w Health Connect na telefonie następujące dane tej aktywności, o ile nagranie je zawiera: tytuł, rodzaj aktywności, czas i pauzy, trasę GPS z wysokością, dystans, sumę podejść, kalorie aktywne i całkowite, tętno, prędkość, kadencję oraz moc. Możesz zezwolić tylko na niektóre z nich. GlanceMap wysyła aktywność tylko na Twoje żądanie i nie odczytuje danych z Health Connect. Inne aplikacje mogą odczytać te dane tylko wtedy, gdy zezwolisz na to w Health Connect; obowiązują ich własne polityki prywatności. W Health Connect możesz zmienić dostęp lub usunąć te dane.
+Jeśli zezwolisz na to w Health Connect i zdecydujesz się wysłać zapisaną aktywność, aplikacja towarzysząca zapisuje w Health Connect na telefonie następujące dane tej aktywności, o ile nagranie je zawiera: tytuł, rodzaj aktywności, czas i pauzy, trasę GPS z wysokością, dystans, sumę podejść, kalorie aktywne i całkowite, tętno, prędkość, kadencję oraz moc. Możesz zezwolić tylko na niektóre z nich. GlanceMap wysyła aktywność na Twoje żądanie albo, jeśli włączysz automatyczne wysyłanie w ustawieniach, każde nowe nagranie zaraz po zapisaniu go na telefonie. Nie odczytuje danych z Health Connect. Inne aplikacje mogą odczytać te dane tylko wtedy, gdy zezwolisz na to w Health Connect; obowiązują ich własne polityki prywatności. W Health Connect możesz zmienić dostęp lub usunąć te dane.
 
 ### 3. Informacje o urządzeniu, aplikacji i połączeniu
 

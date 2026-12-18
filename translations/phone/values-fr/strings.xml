@@ -2061,6 +2061,16 @@ Pourquoi cela serait utile :
     <string name="health_connect_data_speed">vitesse</string>
     <string name="health_connect_data_step_cadence">cadence de pas (« Pas » dans Health Connect)</string>
     <string name="health_connect_data_power">puissance</string>
+    <string name="health_connect_auto_title">Envoyer automatiquement les nouveaux enregistrements</string>
+    <string name="health_connect_auto_details">Les enregistrements du téléphone et de la montre que vous terminez à partir de maintenant sont envoyés une fois sauvegardés sur ce téléphone. Le parcours GPS est inclus si vous l’avez autorisé. Si une autre application enregistre la même activité, Health Connect peut la compter deux fois.</string>
+    <string name="health_connect_auto_question">Envoyer automatiquement les nouveaux enregistrements ?</string>
+    <string name="health_connect_auto_accept">Envoyer automatiquement</string>
+    <string name="health_connect_auto_decline">Pas maintenant</string>
+    <string name="health_connect_auto_needs_access">Connectez d’abord Health Connect.</string>
+    <string name="health_connect_auto_paused">En pause : Health Connect est indisponible ou n’autorise plus l’accès.</string>
+    <string name="health_connect_auto_pending">Enregistrements en attente d’envoi : %1$d</string>
+    <string name="health_connect_auto_failed">Un enregistrement n’a pas pu être envoyé vers Health Connect. Vous pouvez l’envoyer depuis ses détails.</string>
+    <string name="health_connect_auto_not_sent">Le dernier enregistrement a été envoyé sans : %1$s. Health Connect ne l’autorise pas.</string>
     <string name="refuges_osm_category_climbing">Escalade</string>
     <string name="refuges_osm_category_free_flying_takeoff">Décollages (vol libre)</string>
     <string name="refuges_osm_category_free_flying_landing">Atterrissages (vol libre)</string>

@@ -29,7 +29,7 @@ No exigimos crear una cuenta para usar la app. No vendemos tus datos personales.
 
 ### Compartir actividades con Health Connect
 
-Si lo permites en Health Connect y decides enviar una actividad grabada, la app del teléfono escribe en Health Connect, en tu teléfono, estos datos de esa actividad cuando la grabación los contiene: título, tipo de actividad, tiempo y pausas, ruta GPS con altitud, distancia, desnivel positivo, calorías activas y totales, frecuencia cardíaca, velocidad, cadencia y potencia. Puedes permitir solo algunos. GlanceMap envía una actividad únicamente cuando tú lo pides y no lee datos de Health Connect. Otras apps solo pueden leer lo escrito si lo permites en Health Connect; se aplican sus propias políticas de privacidad. Puedes cambiar el acceso o eliminar estos datos en Health Connect.
+Si lo permites en Health Connect y decides enviar una actividad grabada, la app del teléfono escribe en Health Connect, en tu teléfono, estos datos de esa actividad cuando la grabación los contiene: título, tipo de actividad, tiempo y pausas, ruta GPS con altitud, distancia, desnivel positivo, calorías activas y totales, frecuencia cardíaca, velocidad, cadencia y potencia. Puedes permitir solo algunos. GlanceMap envía una actividad cuando tú lo pides o, si activas el envío automático en sus ajustes, cada grabación nueva en cuanto se guarda en el teléfono. No lee datos de Health Connect. Otras apps solo pueden leer lo escrito si lo permites en Health Connect; se aplican sus propias políticas de privacidad. Puedes cambiar el acceso o eliminar estos datos en Health Connect.
 
 ### 3. Información de dispositivo, app y conexión
 

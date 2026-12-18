@@ -77,8 +77,9 @@ updates the library without writing POIs. Reusing a night starts a checkpoint dr
 ## Health Connect activity sharing
 
 The phone companion offers Health Connect permissions in General settings, under Data & offline, and a send action in
-the details of a recorded activity, also one received from the watch. It only writes, and only when the user sends an
-activity. GPX files are not changed. The code is in the companion's `health` package.
+the details of a recorded activity, also one received from the watch. It only writes: when the user sends an activity,
+or when automatic sending is on (see below). GPX files are not changed. The code is in the companion's `health`
+package.
 
 `parseHealthConnectActivity` reads the fields `TraceGpxEncoder` writes, and the totals are those of
 `RecordedActivityStatistics`, as the activity's details show them. Each is sent only when the recording has it:
@@ -108,6 +109,37 @@ as not recorded.
   activity.
 - **Limits.** Health Connect refuses large records and requests. Series are split into records of 10,000 samples, and
   a route over 15,000 points is thinned evenly; nothing else is.
+
+### Automatic sending
+
+**Send new recordings automatically**, below the Health Connect row, is off by default and can be turned on once
+exercise access is allowed. Right after the first connection the app asks once; any answer but yes leaves it off.
+`HealthConnectAutoSend` owns the switch and the pending sends, which `HealthConnectAutoSendStore` keeps in
+SharedPreferences as Library ids with their tries, never activity data.
+
+- **What.** A phone recording when `RouteLibraryRepository.saveRecordedGpx` has stored it, and a watch recording when
+  `importWatchRoute` has added it or the user imports a received copy that was kept for a manual import. The
+  repository reports this through `StoredRecordingUpdates` after the save is complete; the listener, set in
+  `PhoneGlanceMapApp`, only adds the id and schedules the send, and cannot fail the save. Planned routes, imported
+  GPX, GPX-folder files and routes from the watch are not recordings there, so they are never sent.
+- **Only new ones.** Turning the switch on starts from that moment and clears what was pending, also when it was on
+  before. A phone recording is new because it was saved while the switch was on. A watch recording can arrive late,
+  so its last recorded time must be after the switch was turned on; a watch file without usable times is skipped.
+  Recordings with less than a minute of active time are skipped.
+- **Sending.** A unique, appended WorkManager task sends with the same records as the send action, so a later send
+  of the same recording, by hand or after a repeated save, updates it, also after a rename. Health Connect's
+  documentation restricts only reading in the background and suggests WorkManager for writing later, so no
+  background permission is asked for; a write refused in the background waits for the app to open. If a send fails:
+  the app retries pending sends when it opens, at most once every 10 minutes. After 5 tries, a try cut short by the
+  app ending included, the recording is dropped with one message. Missing access, an unavailable Health Connect or
+  an unreadable Library do not use up tries, and the setting shows that it is paused; a send waiting for 30 days is
+  dropped. A deleted recording is dropped quietly, and at most 50 sends wait.
+- **Messages.** Success is silent. The setting lists what the last recording had that was not allowed. Turning the
+  switch off, or Reset to defaults, clears the pending sends.
+- **Diagnostics.** With diagnostics capture on, `HealthConnect` lines log started, sent with the record count and the
+  number of data types not allowed, skipped with the reason, failed with the error type, retried and gave up, for
+  manual (`trigger=manual`) and automatic sends. They hold no values, places, times, file names or titles. Capture
+  only runs in a process the app's screen started, so a send while the app is closed may not be logged.
 
 `docs/GOOGLE_PLAY_RELEASE_PRIVACY_CHECKLIST.md` lists the permissions to declare. Real-device validation is required
 before release.

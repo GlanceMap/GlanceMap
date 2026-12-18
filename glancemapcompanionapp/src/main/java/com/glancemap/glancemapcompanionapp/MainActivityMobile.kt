@@ -30,6 +30,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneMemoryPressureDiagno
 import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.filepicker.FilePickerScreen
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
+import com.glancemap.glancemapcompanionapp.health.HealthConnectAutoSendEffect
 import com.glancemap.glancemapcompanionapp.layout.CompanionLayoutProvider
 import com.glancemap.glancemapcompanionapp.layout.keepPortraitLockApplied
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
@@ -79,6 +80,7 @@ class MainActivityMobile : ComponentActivity() {
 
         setContent {
             RequestPhoneMapLocationPermission()
+            HealthConnectAutoSendEffect()
             GlanceMapTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

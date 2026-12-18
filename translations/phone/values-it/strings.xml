@@ -3639,6 +3639,16 @@
     <string name="health_connect_data_speed">velocità</string>
     <string name="health_connect_data_step_cadence">cadenza dei passi («Passi» in Health Connect)</string>
     <string name="health_connect_data_power">potenza</string>
+    <string name="health_connect_auto_title">Invia automaticamente le nuove registrazioni</string>
+    <string name="health_connect_auto_details">Le registrazioni del telefono e dell’orologio che termini da ora in poi vengono inviate una volta salvate su questo telefono. Il percorso GPS è incluso se lo hai consentito. Se un’altra app registra la stessa attività, Health Connect potrebbe contarla due volte.</string>
+    <string name="health_connect_auto_question">Inviare automaticamente le nuove registrazioni?</string>
+    <string name="health_connect_auto_accept">Invia automaticamente</string>
+    <string name="health_connect_auto_decline">Non ora</string>
+    <string name="health_connect_auto_needs_access">Connetti prima Health Connect.</string>
+    <string name="health_connect_auto_paused">In pausa: Health Connect non è disponibile o non consente più l’accesso.</string>
+    <string name="health_connect_auto_pending">Registrazioni in attesa di invio: %1$d</string>
+    <string name="health_connect_auto_failed">Non è stato possibile inviare una registrazione a Health Connect. Puoi inviarla dai suoi dettagli.</string>
+    <string name="health_connect_auto_not_sent">L’ultima registrazione è stata inviata senza: %1$s. Health Connect non lo consente.</string>
     <string name="refuges_osm_category_climbing">Arrampicata</string>
     <string name="refuges_osm_category_free_flying_takeoff">Decolli (volo libero)</string>
     <string name="refuges_osm_category_free_flying_landing">Atterraggi (volo libero)</string>

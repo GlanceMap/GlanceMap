@@ -52,8 +52,9 @@ companion app writes these details of that activity to Health Connect on your
 phone, when the recording has them: title, activity type, time and pauses, GPS
 route with altitude, distance, elevation gain, active and total calories,
 heart rate, speed, cadence, and power. You can allow only some of them.
-GlanceMap sends an activity only when you ask, and does not read Health
-Connect data. Other apps can read what was written only if you allow them in
+GlanceMap sends an activity when you ask or, if you turn on automatic sending
+in its settings, each new recording once it is saved on the phone. It does not
+read Health Connect data. Other apps can read what was written only if you allow them in
 Health Connect; their own privacy policies apply. You can change access or
 delete this data in Health Connect.
 

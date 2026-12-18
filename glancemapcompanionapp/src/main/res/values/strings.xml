@@ -2213,6 +2213,16 @@
     <string name="health_connect_data_speed">speed</string>
     <string name="health_connect_data_step_cadence">step cadence (“Steps” in Health Connect)</string>
     <string name="health_connect_data_power">power</string>
+    <string name="health_connect_auto_title">Send new recordings automatically</string>
+    <string name="health_connect_auto_details">Phone and watch recordings you finish from now on are sent once they are saved on this phone. The GPS route is included if you allowed it. If another app records the same activity, Health Connect may count it twice.</string>
+    <string name="health_connect_auto_question">Send new recordings automatically?</string>
+    <string name="health_connect_auto_accept">Send automatically</string>
+    <string name="health_connect_auto_decline">Not now</string>
+    <string name="health_connect_auto_needs_access">Connect Health Connect first.</string>
+    <string name="health_connect_auto_paused">Paused: Health Connect is unavailable or no longer allows access.</string>
+    <string name="health_connect_auto_pending">Recordings waiting to be sent: %1$d</string>
+    <string name="health_connect_auto_failed">A recording could not be sent to Health Connect. You can send it from its details.</string>
+    <string name="health_connect_auto_not_sent">The last recording was sent without: %1$s. Health Connect does not allow it.</string>
     <string name="refuges_osm_category_climbing">Climbing</string>
     <string name="map_poi_climbing_boulder">Bouldering</string>
     <string name="map_poi_climbing_sport">Sport climbing</string>

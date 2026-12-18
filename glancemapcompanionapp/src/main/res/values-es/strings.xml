@@ -3864,6 +3864,16 @@
     <string name="health_connect_data_speed">velocidad</string>
     <string name="health_connect_data_step_cadence">cadencia de pasos («Pasos» en Health Connect)</string>
     <string name="health_connect_data_power">potencia</string>
+    <string name="health_connect_auto_title">Enviar grabaciones nuevas automáticamente</string>
+    <string name="health_connect_auto_details">Las grabaciones del teléfono y del reloj que termines a partir de ahora se envían cuando quedan guardadas en este teléfono. La ruta GPS se incluye si la has permitido. Si otra aplicación registra la misma actividad, Health Connect puede contarla dos veces.</string>
+    <string name="health_connect_auto_question">¿Enviar grabaciones nuevas automáticamente?</string>
+    <string name="health_connect_auto_accept">Enviar automáticamente</string>
+    <string name="health_connect_auto_decline">Ahora no</string>
+    <string name="health_connect_auto_needs_access">Conecta primero Health Connect.</string>
+    <string name="health_connect_auto_paused">En pausa: Health Connect no está disponible o ya no permite el acceso.</string>
+    <string name="health_connect_auto_pending">Grabaciones pendientes de envío: %1$d</string>
+    <string name="health_connect_auto_failed">No se pudo enviar una grabación a Health Connect. Puedes enviarla desde sus detalles.</string>
+    <string name="health_connect_auto_not_sent">La última grabación se envió sin: %1$s. Health Connect no lo permite.</string>
     <string name="refuges_osm_category_climbing">Escalada</string>
     <string name="refuges_osm_category_free_flying_takeoff">Despegues de parapente</string>
     <string name="refuges_osm_category_free_flying_landing">Aterrizajes de parapente</string>

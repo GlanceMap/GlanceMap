@@ -53,6 +53,25 @@ class RouteLibraryRecordingSaveTest {
         }
 
     @Test
+    fun aFailingStoredRecordingListenerDoesNotAffectTheSave() =
+        runBlocking {
+            val id = UUID.randomUUID().toString()
+            val heard = mutableListOf<Pair<String, Boolean>>()
+            StoredRecordingUpdates.setListener { routeId, fromWatch ->
+                heard += routeId to fromWatch
+                error("Health Connect is broken")
+            }
+            try {
+                val saved = RouteLibraryRepository(context).saveRecordedGpx("REC", gpx, id)
+                assertEquals(id, saved.routes.first().id)
+                assertEquals(listOf(id to false), heard)
+                assertEquals(listOf(id), RouteLibraryRepository(context).load().routes.map { it.id })
+            } finally {
+                StoredRecordingUpdates.setListener(null)
+            }
+        }
+
+    @Test
     fun interruptedIndexReplacementPreservesPreviouslySavedRecording() =
         runBlocking {
             val id = UUID.randomUUID().toString()

@@ -53,8 +53,8 @@ Repo-specific inference:
 
 ## Health Connect permissions to declare
 
-The companion only writes, and only when the user sends a recorded activity. It asks for no read permission. Google
-Play needs these in the Health apps declaration before a build with them can be released:
+The companion only writes: when the user sends a recorded activity, or, once the user turns on automatic sending, when
+a new recording is saved on the phone. It asks for no read permission and no background permission. Google Play needs these in the Health apps declaration before a build with them can be released:
 
 | Permission (`android.permission.health.`) | Why |
 |---|---|
