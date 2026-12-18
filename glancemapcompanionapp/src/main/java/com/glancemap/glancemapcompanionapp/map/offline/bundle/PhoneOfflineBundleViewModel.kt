@@ -108,7 +108,13 @@ internal class PhoneOfflineBundleViewModel(
             phoneMapDataSelection(map, existing, request.includeElevation, request.includeRouting, source)
         downloadClient.start(
             listOf(selection),
-            listOf(PhoneOfflineBundleRefreshForces(retryUnavailable = request.retryUnavailable)),
+            listOf(
+                PhoneOfflineBundleRefreshForces(
+                    forceDemTileIds = request.forceDemTileIds,
+                    forceRoutingFileNames = request.forceRoutingFileNames,
+                    retryUnavailable = request.retryUnavailable,
+                ),
+            ),
         )
         return true
     }

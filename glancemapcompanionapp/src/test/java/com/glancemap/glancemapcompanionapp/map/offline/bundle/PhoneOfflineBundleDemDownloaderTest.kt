@@ -22,6 +22,7 @@ class PhoneOfflineBundleDemDownloaderTest {
     private val checked = Collections.synchronizedList(mutableListOf<String>())
     private val requested = Collections.synchronizedList(mutableListOf<String>())
     private val unavailableTiles = PhoneOfflineUnavailableTiles(InMemorySharedPreferences())
+    private val records = PhoneOfflineRemoteFileRecords(InMemorySharedPreferences())
 
     @Test
     fun aRunChecksEachTileOnceEvenWhenTilesAreUnavailable() =
@@ -92,6 +93,8 @@ class PhoneOfflineBundleDemDownloaderTest {
             assertEquals(listOf("N45E007") + missingAtServer, requested)
             assertEquals(1, result.downloaded)
             assertEquals(USABLE, tile("N45E007").readText())
+            val request = PhoneOfflineRemoteFileRequest(source.remoteUrl("N45E007"), source.remoteFileName("N45E007"))
+            assertEquals("etag-N45E007", records.find(request, tile("N45E007"))?.entityTag)
             // The replacement was checked as a partial file; the installed tile is not decompressed again.
             assertEquals(present.size + 1, checked.size)
             assertEquals(present, downloader.availableDemFiles(tiles, source))
@@ -134,9 +137,11 @@ class PhoneOfflineBundleDemDownloaderTest {
             requested += tileId
             if (tileId !in serverHas) throw PhoneOfflineHttpException(404, url)
             temporary.writeText(serverContent)
+            PhoneOfflineRemoteFileMetadata(url, url.substringAfterLast('/'), "etag-$tileId", null, null)
         },
         checks = cache,
         unavailableTiles = unavailableTiles,
+        records = records,
         isUsable = { file, _ ->
             checked += file.name
             file.readText() == USABLE

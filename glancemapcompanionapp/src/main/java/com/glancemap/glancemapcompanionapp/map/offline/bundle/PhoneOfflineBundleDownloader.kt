@@ -46,7 +46,13 @@ internal class PhoneOfflineBundleDownloader(
     private val checks = PhoneOfflineDataCheckCache.shared(applicationContext)
     private val unavailableTiles = PhoneOfflineUnavailableTiles.create(applicationContext, bundleStore)
     private val demDownloader =
-        PhoneOfflineBundleDemDownloader(storage::elevationDirectory, http.demTransfer(), checks, unavailableTiles)
+        PhoneOfflineBundleDemDownloader(
+            storage::elevationDirectory,
+            http.demTransfer(),
+            checks,
+            unavailableTiles,
+            PhoneOfflineRemoteFileRecords.create(applicationContext),
+        )
     private val refugesImporter = RefugesGeoJsonPoiImporter(applicationContext)
 
     @Volatile
@@ -441,14 +447,14 @@ internal class PhoneOfflineBundleDownloader(
                 try {
                     downloadRouting(
                         bounds = bounds,
-                        forceRefresh = forces.forceRouting,
+                        forces = forces,
                         skipUnavailable = if (forces.forceRouting) emptySet() else unavailableRouting.toSet(),
                         onProgress =
                             phoneOfflineRoutingProgress(
                                 onProgress,
                                 routingExpected,
                                 availableRouting + unavailableRouting,
-                                forces.forceRouting,
+                                forces,
                             ),
                         onTileUnavailable = { tileName, statusCode ->
                             unavailableRouting =
@@ -718,33 +724,38 @@ internal class PhoneOfflineBundleDownloader(
 
     private suspend fun downloadRouting(
         bounds: BoundingBox,
-        forceRefresh: Boolean,
+        forces: PhoneOfflineBundleRefreshForces,
         skipUnavailable: Set<String>,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
         onTileUnavailable: (String, Int) -> Unit,
     ): RoutingTileDownloadResult {
         val bbox = bounds.asPhoneBbox()
+        val reportProgress = phoneOfflineRoutingProgressReporter(onProgress)
+        val reportUnavailable = { tileName: String, statusCode: Int ->
+            unavailableTiles.updateRouting(listOf(tileName), emptyList())
+            onTileUnavailable(tileName, statusCode)
+        }
+        if (!forces.forceRouting) {
+            // Files with a newer server copy are fetched one at a time; each old file stays until its
+            // replacement has been checked.
+            phoneRoutingFileBboxes(forces.forceRoutingFileNames).forEach { fileBbox ->
+                routingDownloader.downloadForBbox(
+                    bboxInput = fileBbox,
+                    reportProgress = reportProgress,
+                    forceRefresh = true,
+                    includeFileUris = false,
+                    onTileUnavailable = reportUnavailable,
+                )
+            }
+        }
         val result =
             routingDownloader.downloadForBbox(
                 bboxInput = bbox,
-                forceRefresh = forceRefresh,
+                forceRefresh = forces.forceRouting,
                 includeFileUris = false,
                 knownUnavailableTileNames = skipUnavailable,
-                onTileUnavailable = { tileName, statusCode ->
-                    unavailableTiles.updateRouting(listOf(tileName), emptyList())
-                    onTileUnavailable(tileName, statusCode)
-                },
-                reportProgress = { percent, status, detail ->
-                    onProgress(
-                        PhoneOfflineBundleProgress(
-                            phase = PhoneOfflineBundlePhase.DOWNLOADING_ROUTING,
-                            bytesDownloaded = percent.toLong(),
-                            totalBytes = null,
-                            detail = listOf(status, detail).filter(String::isNotBlank).joinToString(" · "),
-                            percent = percent.coerceIn(0, 100),
-                        ),
-                    )
-                },
+                onTileUnavailable = reportUnavailable,
+                reportProgress = reportProgress,
             )
         unavailableTiles.updateRouting(emptyList(), result.availableTileNames)
         return result

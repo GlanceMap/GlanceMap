@@ -35,6 +35,10 @@ internal data class PhoneMapDataRequest(
     val includeRouting: Boolean,
     /** Asks the servers again for files they did not have on earlier runs. */
     val retryUnavailable: Boolean = false,
+    /** Tiles to download again although they are on the phone: a newer server copy, or one that cannot be compared. */
+    val forceDemTileIds: Set<String> = emptySet(),
+    /** Routing files to download again, as for [forceDemTileIds]. */
+    val forceRoutingFileNames: Set<String> = emptySet(),
 )
 
 internal fun phoneMapDataSelection(

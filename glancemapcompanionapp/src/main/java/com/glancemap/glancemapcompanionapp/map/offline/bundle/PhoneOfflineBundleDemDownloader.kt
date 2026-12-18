@@ -29,13 +29,13 @@ internal data class PhoneOfflineDemDownloadResult(
     val newlyUnavailable: Int = 0,
 )
 
-/** Fetches one tile into a temporary file, resuming a partial one. */
+/** Fetches one tile into a temporary file, resuming a partial one, and returns what the server said about it. */
 internal fun interface PhoneOfflineDemTransfer {
     suspend fun download(
         url: String,
         temporary: File,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
-    )
+    ): PhoneOfflineRemoteFileMetadata?
 }
 
 private enum class PhoneOfflineDemTileOutcome { REUSED, DOWNLOADED, KNOWN_UNAVAILABLE, NEWLY_UNAVAILABLE }
@@ -52,6 +52,7 @@ internal class PhoneOfflineBundleDemDownloader(
     private val transfer: PhoneOfflineDemTransfer,
     private val checks: PhoneOfflineDataCheckCache,
     private val unavailableTiles: PhoneOfflineUnavailableTiles,
+    private val records: PhoneOfflineRemoteFileRecords? = null,
     private val isUsable: (File, String) -> Boolean = ::isUsablePhoneDemFile,
 ) {
     /** Tiles of [source] known to be missing on its server. */
@@ -179,13 +180,15 @@ internal class PhoneOfflineBundleDemDownloader(
         target.parentFile?.mkdirs()
         // A partial tile is kept and resumed, even when the completed tile is being replaced.
         val temporary = File(target.parentFile, ".${target.name}.part")
-        transfer.download(url, temporary) { progress -> onProgress(progress.copy(detail = target.name)) }
+        val metadata = transfer.download(url, temporary) { progress -> onProgress(progress.copy(detail = target.name)) }
         if (!isUsable(temporary, target.name)) {
             temporary.delete()
             downloadFailure(PhoneOfflineBundleFailure.STORAGE)
         }
         installPhoneDemFile(temporary, target)
         checks.recordUsable(target)
+        // "Check for updates" compares the server's copy with this record.
+        metadata?.let { records?.record(target, it) }
     }
 
     private fun isUsableTile(file: File): Boolean = file.isFile && checks.isUsable(file) { isUsable(it, it.name) }
@@ -246,11 +249,16 @@ internal fun phoneOfflineDemCheckingProgress(
 
 internal fun PhoneOfflineBundleHttpClient.demTransfer(): PhoneOfflineDemTransfer =
     PhoneOfflineDemTransfer { url, temporary, onProgress ->
+        var metadata: PhoneOfflineRemoteFileMetadata? = null
         downloadToTemporary(
             url = url,
             temporary = temporary,
             phase = PhoneOfflineBundlePhase.DOWNLOADING_DEM,
             resetPartial = false,
             onProgress = onProgress,
+            onResponseMetadata = { connection, totalBytes ->
+                metadata = connection.phoneOfflineRemoteMetadata(url, phoneOfflineRemoteFileName(url), totalBytes)
+            },
         )
+        metadata
     }

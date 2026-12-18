@@ -106,6 +106,13 @@ internal fun LibraryMapDataDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LibraryMapDataChoices(PhoneLibraryMapDataChoice(coverage, source, needs, request)) { request = it }
+                if (coverage?.hasDataOnPhone(source) == true) {
+                    LibraryMapDataUpdateSection(
+                        LibraryMapDataUpdateTarget(coverage.bounds, source, !state.offlineDataDownloadBusy) { update ->
+                            if (actions.onDownloadMapData(item.map, update)) onDismiss() else startFailed = true
+                        },
+                    )
+                }
                 if (!hasBounds) Text(stringResource(R.string.library_map_data_no_bounds))
                 if (state.offlineDataDownloadBusy || startFailed) Text(stringResource(R.string.library_map_data_busy))
             }

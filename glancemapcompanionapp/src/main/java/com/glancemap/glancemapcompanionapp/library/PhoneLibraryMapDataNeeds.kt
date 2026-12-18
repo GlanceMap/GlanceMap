@@ -43,6 +43,12 @@ internal enum class PhoneLibraryMapDataAction {
     DOWNLOAD,
 }
 
+/** Whether any file of the map is on the phone or known missing at a server, so "Check for updates" has work. */
+internal fun PhoneLibraryMapCoverage.hasDataOnPhone(source: PhoneOfflineDemSource): Boolean {
+    val elevation = elevationSources[source] ?: PhoneLibraryElevationSourceCoverage()
+    return elevation.inSourceFolder + elevation.unavailable + availableRoutingFiles + unavailableRoutingFiles > 0
+}
+
 internal fun PhoneLibraryMapCoverage.dataNeeds(source: PhoneOfflineDemSource): PhoneLibraryMapDataNeeds {
     val requiredElevation = requiredElevationTiles ?: 0
     val requiredRouting = requiredRoutingFiles ?: 0

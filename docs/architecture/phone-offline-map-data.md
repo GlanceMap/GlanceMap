@@ -55,6 +55,35 @@ nothing was downloaded, the notification says the data is up to date, and the ma
 nor re-reads the POI files (`bundleWithChangedFiles`). The Library scans again whenever a download stops being
 busy, so newly remembered unavailable files show at once.
 
+### Check for updates
+
+When some of a map's elevation tiles (selected source) or routing files are on the phone, or are known to be
+missing at a server, the dialog offers "Check for updates". It runs only when tapped, sends HEAD requests (four
+at a time, through its own HTTP client so Stop never touches a running download) and downloads nothing. Stop, or
+closing the dialog, cancels the check and disconnects its requests.
+
+Each answer is compared with `PhoneOfflineRemoteFileRecords` (preferences `phone_offline_remote_files`): the ETag,
+Last-Modified and length the server sent when the phone downloaded the file, kept per file URL so a tile shared by
+several maps has one record. A record only applies while the local file keeps the size and modification time it
+had when it was installed. Elevation downloads record it from now on; routing downloads go through
+`BRouterTileDownloader`, which does not expose response headers, so routing files have no record.
+
+A file without a record (routing, and tiles downloaded before records were kept) is compared by size and date:
+the phone stores the server's file unchanged, so a different length means a different file; the same length
+counts as current only when the server's Last-Modified is not later than the local file's modification time,
+which is when it was downloaded. Otherwise the file is unknown: the dialog says it cannot be compared and offers
+"Download them again", never a silent download or an "up to date" claim. A file found current this way keeps the
+server's answer as its record. Files the servers did not have are asked about again; one that is now available
+is downloaded with the updates.
+
+The results are: up to date; N files newer on the server or now available, with "Download updates"; files that
+cannot be compared; or "could not reach the server" when any request failed. "Download updates" starts the normal
+map data download with only those files forced (`forceDemTileIds`, `forceRoutingFileNames`). A forced tile or
+routing file is downloaded to a temporary file and fully checked before it replaces the old one, which stays
+usable until then. Routing files are refreshed one at a time through a one-file area, then the normal routing
+pass reuses every other file. The check logs `event=map_data_update_check` with counts per result and the
+duration only.
+
 The storage icon beside the "Offline maps" header opens the Offline data screen
 (areas, elevation and routing files), where shared files are imported and deleted.
 

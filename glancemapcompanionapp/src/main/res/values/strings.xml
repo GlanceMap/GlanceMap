@@ -2194,6 +2194,21 @@
     <string name="library_map_data_busy">Finish or cancel the current offline download first.</string>
     <string name="library_map_data_download">Download selected</string>
     <string name="library_map_data_already_on_phone">Everything selected is already on this phone.</string>
+    <string name="library_map_data_check_updates">Check for updates</string>
+    <string name="library_map_data_checking_updates">Asking the servers: %1$d of %2$d files</string>
+    <string name="library_map_data_stop_check">Stop</string>
+    <string name="library_map_data_up_to_date">The elevation and routing files on this phone are up to date.</string>
+    <string name="library_map_data_check_failed">Could not reach the server. Check the connection and try again.</string>
+    <plurals name="library_map_data_updates_found">
+        <item quantity="one">%1$d file is newer on the server or now available.</item>
+        <item quantity="other">%1$d files are newer on the server or now available.</item>
+    </plurals>
+    <string name="library_map_data_download_updates">Download updates</string>
+    <plurals name="library_map_data_updates_unknown">
+        <item quantity="one">%1$d file has no download record, so it cannot be compared with the server.</item>
+        <item quantity="other">%1$d files have no download record, so they cannot be compared with the server.</item>
+    </plurals>
+    <string name="library_map_data_download_unknown">Download them again</string>
     <plurals name="library_map_data_retry_unavailable">
         <item quantity="one">Ask again for %1$d file the server did not have</item>
         <item quantity="other">Ask again for %1$d files the server did not have</item>
