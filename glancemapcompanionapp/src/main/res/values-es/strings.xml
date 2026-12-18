@@ -651,6 +651,8 @@
     <string name="library_local_count">%1$d elementos guardados en este teléfono</string>
 
     <string name="library_map_coverage_available">disponible (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">disponible (%1$d/%2$d), %3$d no ofrecidos por el servidor</string>
+    <string name="library_map_coverage_unavailable">no ofrecido por el servidor</string>
 
     <string name="library_map_coverage_not_required">no necesario</string>
 
@@ -663,6 +665,18 @@
     <string name="library_map_data_busy">Termina o cancela primero la descarga sin conexión en curso.</string>
 
     <string name="library_map_data_download">Descargar selección</string>
+    <string name="library_map_data_already_on_phone">Todo lo seleccionado ya está en este teléfono.</string>
+    <string name="library_map_data_check_updates">Buscar actualizaciones</string>
+    <string name="library_map_data_checking_updates">Consultando los servidores: %1$d de %2$d archivos</string>
+    <string name="library_map_data_stop_check">Detener</string>
+    <string name="library_map_data_up_to_date">Los archivos de altitud y de cálculo de rutas de este teléfono están actualizados.</string>
+    <string name="library_map_data_check_failed">No se pudo conectar con el servidor. Comprueba la conexión e inténtalo de nuevo.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">%1$d archivo es más reciente en el servidor o ya está disponible.</item><item quantity="many">%1$d archivos son más recientes en el servidor o ya están disponibles.</item><item quantity="other">%1$d archivos son más recientes en el servidor o ya están disponibles.</item></plurals>
+    <string name="library_map_data_download_updates">Descargar actualizaciones</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">%1$d archivo no tiene registro de descarga, así que no se puede comparar con el servidor.</item><item quantity="many">%1$d archivos no tienen registro de descarga, así que no se pueden comparar con el servidor.</item><item quantity="other">%1$d archivos no tienen registro de descarga, así que no se pueden comparar con el servidor.</item></plurals>
+    <string name="library_map_data_download_unknown">Descargarlos de nuevo</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Volver a pedir %1$d archivo que el servidor no tenía</item><item quantity="many">Volver a pedir %1$d archivos que el servidor no tenía</item><item quantity="other">Volver a pedir %1$d archivos que el servidor no tenía</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">Hay %1$d tesela más en el teléfono, de otra fuente de altitud o de una importación.</item><item quantity="many">Hay %1$d teselas más en el teléfono, de otra fuente de altitud o de una importación.</item><item quantity="other">Hay %1$d teselas más en el teléfono, de otra fuente de altitud o de una importación.</item></plurals>
 
     <string name="library_map_data_no_bounds">No se ha podido leer la cobertura del mapa.</string>
 
@@ -1260,6 +1274,7 @@
     <string name="map_bundle_other_websites_hint">Estos sitios te dan un archivo de mapa. Añádelo en la Biblioteca con Importar mapa.</string>
 
     <string name="map_bundle_phase_downloading_dem">Descargando datos de altitud</string>
+    <string name="map_bundle_phase_checking">Comprobando archivos en este teléfono</string>
 
     <string name="map_bundle_phase_downloading_map">Descargando mapa</string>
 
@@ -1290,6 +1305,7 @@
     <string name="map_bundle_status_cancelled">Descarga cancelada.</string>
 
     <string name="map_bundle_status_complete">%1$s está instalado.</string>
+    <string name="map_bundle_status_already_on_phone">Todo lo disponible para %1$s ya estaba en este teléfono. No se descargó nada.</string>
 
     <string name="map_bundle_status_paused">Descarga en pausa. Se han conservado los archivos parciales.</string>
 
