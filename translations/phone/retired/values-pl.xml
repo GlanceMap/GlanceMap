@@ -82,4 +82,9 @@
     <string name="map_fullscreen_button_show">Pokaż przycisk pełnego ekranu na mapie</string>
     <string name="map_fullscreen_button_hide">Ukryj przycisk pełnego ekranu na mapie</string>
     <string name="phone_rec_dashboard_remove_metric">Usuń wskaźnik</string>
+    <string name="map_tools_maps_3d_elevation_colors">Kolory wysokości</string>
+    <string name="map_tools_maps_3d_elevation_colors_summary">Barwi teren 3D od niebieskiego dla najniższego widocznego miejsca do czerwonego dla najwyższego.</string>
+    <string name="map_tools_maps_3d_relief_strength">Intensywność rzeźby terenu: %1$d%%</string>
+    <string name="map_tools_maps_3d_relief_strength_off">Intensywność rzeźby terenu: wyłączona</string>
+    <string name="map_tools_maps_3d_relief_strength_summary">Cieniuje stoki od północnego zachodu, aby ułatwić odczytanie rzeźby terenu.</string>
 </resources>

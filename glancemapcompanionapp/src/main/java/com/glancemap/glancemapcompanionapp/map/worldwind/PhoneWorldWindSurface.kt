@@ -168,7 +168,6 @@ internal class PhoneWorldWindWindow(
     var pointer: PhoneWorldWindPointer? = null
 
     var reliefLayer: PhoneWorldWindReliefLayer? = null
-    val elevationColorsLayer = phoneWorldWindElevationColorsLayer()
 
     @Volatile private var touching = false
     private var tilting = false
@@ -605,7 +604,6 @@ internal fun PhoneWorldWindSurface(
                         view.reliefLayer = phoneWorldWindEnableRelief(view)
                         view.engine.layers.addLayer(prepared.imagery)
                         view.engine.layers.addLayer(phoneWorldWindSkyLayer())
-                        view.engine.layers.addLayer(view.elevationColorsLayer)
                         prepared.elevation?.let {
                             view.engine.globe.elevationModel
                                 .addCoverage(it.coverage)
@@ -673,12 +671,6 @@ private fun PhoneWorldWind3dSettingsEffects(
         relief.terrainLambert = strength
         relief.isEnabled = strength > 0f
         view.diagnostics.reliefStrengthChanged(settings.terrain3dReliefStrengthPercent)
-        WorldWind.requestRedraw()
-    }
-    LaunchedEffect(window, settings.terrain3dElevationColorsEnabled) {
-        val view = window ?: return@LaunchedEffect
-        view.elevationColorsLayer.isEnabled = settings.terrain3dElevationColorsEnabled
-        view.diagnostics.elevationColorsChanged(settings.terrain3dElevationColorsEnabled)
         WorldWind.requestRedraw()
     }
 }
