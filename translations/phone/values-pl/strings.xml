@@ -485,7 +485,7 @@
     <string name="hike_load_weather">Wczytaj pogodę na trasie</string>
 
 
-    <string name="hike_no_checkpoints">Dodaj punkty kontrolne z profilu wysokości, mapy lub POI.</string>
+    <string name="hike_no_checkpoints">Brak punktów kontrolnych. Dodaj je w zakładce Pieszo albo dotknij POI i wybierz Dodaj punkt kontrolny.</string>
 
     <string name="hike_pick_map_hint">Dotknij trasy, aby umieścić punkt kontrolny. Tam, gdzie trasa się nakłada, najpierw wybierz właściwy odcinek na profilu.</string>
 

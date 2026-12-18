@@ -980,7 +980,7 @@ Pourquoi cela serait utile :
     <string name="hike_pick_map_hint">Touchez l’itinéraire pour placer une étape. Si l’itinéraire se chevauche, sélectionnez d’abord la section voulue sur le profil.</string>
     <string name="hike_checkpoint_route_time">Les horaires suivent le GPX et n’incluent pas le détour vers un lieu proche.</string>
     <string name="hike_reuse_checkpoint">Utiliser ici</string>
-    <string name="hike_no_checkpoints">Ajoutez des étapes depuis le profil d’altitude, la carte ou un POI.</string>
+    <string name="hike_no_checkpoints">Aucune étape pour l’instant. Ajoutez-en dans Randonnée, ou touchez un POI et choisissez Ajouter une étape.</string>
     <string name="hike_date">Date (AAAA-MM-JJ)</string>
     <string name="hike_start_time">Heure de départ locale (HH:mm)</string>
     <string name="hike_time_zone">Fuseau horaire (facultatif)</string>

@@ -2072,7 +2072,7 @@
     <string name="hike_pick_map_hint">Tap the route to place a checkpoint. Select the desired section on the profile first where the route overlaps.</string>
     <string name="hike_checkpoint_route_time">Times follow the GPX, excluding any detour to a nearby place.</string>
     <string name="hike_reuse_checkpoint">Use here</string>
-    <string name="hike_no_checkpoints">Add checkpoints from the elevation profile, map, or a POI.</string>
+    <string name="hike_no_checkpoints">No checkpoints yet. Add them in Activity, or tap a POI and choose Add checkpoint.</string>
     <string name="hike_date">Date (YYYY-MM-DD)</string>
     <string name="hike_start_time">Local start time (HH:mm)</string>
     <string name="hike_time_zone">Time zone (optional)</string>
