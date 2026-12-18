@@ -499,7 +499,6 @@ internal fun mapToolsSettingsPanel(
                         onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_GPS)
                     },
                 )
-                HealthConnectSettingsRow()
                 MapToolsCompassAndWeatherRows(onOpenSettingsSection)
                 Text(
                     text = stringResource(R.string.map_tools_settings_library_heading),
@@ -524,6 +523,7 @@ internal fun mapToolsSettingsPanel(
                         onOpenBundleDownload()
                     },
                 )
+                HealthConnectSettingsRow()
                 MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_maintenance_heading),
                     summary = stringResource(R.string.phone_settings_advanced_general_summary),

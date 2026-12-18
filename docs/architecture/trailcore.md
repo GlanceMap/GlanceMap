@@ -76,9 +76,9 @@ updates the library without writing POIs. Reusing a night starts a checkpoint dr
 
 ## Health Connect activity sharing
 
-The phone companion offers Health Connect permissions in General settings and a send action in the details of a
-recorded activity, also one received from the watch. It only writes, and only when the user sends an activity. GPX
-files are not changed. The code is in the companion's `health` package.
+The phone companion offers Health Connect permissions in General settings, under Data & offline, and a send action in
+the details of a recorded activity, also one received from the watch. It only writes, and only when the user sends an
+activity. GPX files are not changed. The code is in the companion's `health` package.
 
 `parseHealthConnectActivity` reads the fields `TraceGpxEncoder` writes, and the totals are those of
 `RecordedActivityStatistics`, as the activity's details show them. Each is sent only when the recording has it:

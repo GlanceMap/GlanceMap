@@ -3621,7 +3621,7 @@
     <string name="health_connect_connected">Connesso · Tocca per gestire le autorizzazioni</string>
     <string name="health_connect_disconnected">Connettiti per condividere le attività registrate</string>
     <string name="health_connect_unavailable">Health Connect non è disponibile. Installalo o aggiornalo e riprova.</string>
-    <string name="health_connect_permission_required">Consenti l’accesso agli esercizi in Impostazioni generali → Health Connect, quindi riprova.</string>
+    <string name="health_connect_permission_required">Consenti l’accesso agli esercizi in Impostazioni generali → Dati e offline → Health Connect, quindi riprova.</string>
     <string name="health_connect_invalid_activity">Questa attività non contiene un percorso GPS valido con orari registrati.</string>
     <string name="health_connect_failed">Impossibile condividere l’attività. Riprova.</string>
     <string name="health_connect_sent">Attività condivisa con Health Connect.</string>
@@ -3629,7 +3629,7 @@
     <string name="health_connect_share_details">Invia ciò che contiene questa registrazione: tempo, pause, percorso GPS, distanza, dislivello positivo, calorie, frequenza cardiaca, velocità, cadenza e potenza.\n\nSe anche un’altra app ha registrato questa attività, Health Connect potrebbe contarla due volte. Altre app potrebbero collegare con linee le interruzioni della registrazione.\n\nUn nuovo invio aggiorna l’attività.</string>
     <string name="health_connect_sending">Invio in corso…</string>
     <string name="health_connect_partly_connected">Connesso · Alcuni dati non sono consentiti · Tocca per gestire</string>
-    <string name="health_connect_not_sent">Non inviato perché Health Connect non lo consente: %1$s.\n\nPer aggiungerlo, consentilo in Impostazioni generali → Health Connect e invia di nuovo l’attività.</string>
+    <string name="health_connect_not_sent">Non inviato perché Health Connect non lo consente: %1$s.\n\nPer aggiungerlo, consentilo in Impostazioni generali → Dati e offline → Health Connect e invia di nuovo l’attività.</string>
     <string name="health_connect_data_route">percorso GPS</string>
     <string name="health_connect_data_distance">distanza</string>
     <string name="health_connect_data_elevation">dislivello positivo</string>
