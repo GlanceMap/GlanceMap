@@ -103,7 +103,10 @@ temperatures at or below 0 °C ("in the wind"); a finish after sunset; and a fin
 left (`PhoneHikeWeatherAlerts.kt`). The route numbers' daylight left is counted to sunset from the finish, or from
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes inside the
 hiker's start window for up to three days from the already loaded forecasts and lists the best of each day
-(`PhoneHikeBestStart.kt`); it makes no request.
+(`PhoneHikeBestStart.kt`); it makes no request. The dialog searches once when it opens and again only when the
+timeline, the forecast, the time zone, the planned start's time of day or the preferences change
+(`PhoneHikeBestStartInputs` compares by value), never because the screen redraws or the clock ticks; the last list
+stays shown while a new search runs.
 
 **Best start preferences** (`PhoneHikeBestStartSettings.kt`, saved in `phone_hike_best_start`) live on a Best start
 page of the TBT settings (`MapToolFeatureSettingsSection.HIKE_BEST_START`, whose row sums them up, such as
