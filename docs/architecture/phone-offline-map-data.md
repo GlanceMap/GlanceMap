@@ -26,6 +26,35 @@ the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans
 a time: a refresh that supersedes a running scan stops it at the next file, and the next
 scan reuses the checks already made.
 
+### Data already on the phone
+
+The download dialog counts elevation the way the downloader does: only tiles in the selected elevation source's
+own folder (`elevation/<source id>/`) count towards that source, and the dialog's elevation line names the source.
+Tiles found only in another folder (another source or an import) are mentioned below it and still turn the badge
+green, but they do not stop the selected source from downloading its own copy. When nothing selected is missing,
+the dialog says everything is already on the phone and the download button stays off.
+
+Files a server answered 404 for are remembered in `PhoneOfflineUnavailableTiles` (preferences
+`phone_offline_unavailable_tiles`): per elevation source and for routing, shared by every map, including single
+maps that keep no bundle record. Installed bundles' own lists are read too. Remembered files are skipped on later
+runs and never keep a map looking incomplete: the badge reads "available (n/m), k not offered by the server". A
+file is forgotten once it is downloaded. When the selected kinds have remembered files, the dialog offers a switch
+to ask the servers for them again; it sends `PhoneOfflineBundleRefreshForces.retryUnavailable`.
+
+One download run decompresses each elevation tile at most once, and not at all when the shared check cache
+(`PhoneOfflineDataCheckCache.shared`, the same file the Library uses) already knows it. The run checks the tiles
+first, shown as "Checking files on this phone" with a percentage and no byte count, and the download step works
+from that result; a tile the server does not have no longer triggers a check of every tile. A downloaded tile is
+still fully checked as a `.part` file before it replaces anything, and a damaged tile is downloaded again. The
+download logs `event=dem_check` and `event=dem_complete` (counts and duration only: reused, downloaded, known and
+newly unavailable).
+
+`PhoneOfflineBundleFileChanges` compares the size and modification time of every installed map, POI, routing and
+elevation file between the start and the end of an operation. When nothing changed, the finished popup says
+nothing was downloaded, the notification says the data is up to date, and the map screen neither reloads the map
+nor re-reads the POI files (`bundleWithChangedFiles`). The Library scans again whenever a download stops being
+busy, so newly remembered unavailable files show at once.
+
 The storage icon beside the "Offline maps" header opens the Offline data screen
 (areas, elevation and routing files), where shared files are imported and deleted.
 
@@ -235,7 +264,9 @@ failure context and the update check. It delegates to:
   checks, and the open connections that a cancel disconnects;
 - `PhoneOfflineBundleArchiveInstaller`: map and POI archive download, saved-archive reuse,
   and streaming the one expected archive entry into the map or POI store;
-- `PhoneOfflineBundleDemDownloader`: elevation tile downloads and tiles the source does not
-  serve;
+- `PhoneOfflineBundleDemDownloader`: the run's single elevation check, tile downloads and tiles the source does
+  not serve;
+- `PhoneOfflineUnavailableTiles`: files the servers do not have, shared by all maps;
+- `PhoneOfflineBundleFileChanges`: whether an operation changed any installed file;
 - `PhoneOfflineBundleRemoteFiles.kt`: pure helpers for remote file requests, repair names,
   the update status and known-unavailable routing and elevation tiles.

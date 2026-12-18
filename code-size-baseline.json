@@ -33,10 +33,10 @@
     },
     "function": {
       "ComplexCondition": 11,
-      "CyclomaticComplexMethod": 154,
+      "CyclomaticComplexMethod": 153,
       "LargeClass": 15,
       "LongMethod": 179,
-      "LongParameterList": 178,
+      "LongParameterList": 177,
       "NestedBlockDepth": 24,
       "TooManyFunctions": 53
     }

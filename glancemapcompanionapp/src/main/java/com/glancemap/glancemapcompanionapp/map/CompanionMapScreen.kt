@@ -420,8 +420,8 @@ internal fun CompanionMapScreen(
     val mapLocationMessageSlot = remember { mutableStateOf<Int?>(null) }
     var mapLocationMessage by mapLocationMessageSlot
     var hasLocationPermission by remember(context) { mutableStateOf(context.hasPhoneMapLocationPermission()) }
-    val completedBundle =
-        (bundleUiState.download as? PhoneOfflineBundleDownloadState.Completed)?.bundle
+    // A run that changed no file leaves the displayed map and the POI files alone.
+    val completedBundle = bundleUiState.download.bundleWithChangedFiles()
     // The watch never fits GPX tracks at startup; startup GPX centering is owned by phoneMapStartCenterMemory.
     val hasFittedGpxOverlaySlot = rememberSaveable { mutableStateOf(true) }
     var hasFittedGpxOverlay by hasFittedGpxOverlaySlot

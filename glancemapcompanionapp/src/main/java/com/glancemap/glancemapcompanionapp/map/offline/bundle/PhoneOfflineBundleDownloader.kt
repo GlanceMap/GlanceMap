@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.brouter.BRouterTileDownloader
 import com.glancemap.glancemapcompanionapp.brouter.BRouterTileMath
 import com.glancemap.glancemapcompanionapp.brouter.RoutingTileDownloadResult
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
 import com.glancemap.glancemapcompanionapp.map.PHONE_LOCAL_MAP_AREA_PREFIX
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.offline.availablePhoneRoutingFiles
@@ -42,7 +43,10 @@ internal class PhoneOfflineBundleDownloader(
     private val storage = PhoneOfflineStorage(applicationContext)
     private val http = PhoneOfflineBundleHttpClient(applicationContext)
     private val archiveInstaller = PhoneOfflineBundleArchiveInstaller(applicationContext, mapStore, storage, http)
-    private val demDownloader = PhoneOfflineBundleDemDownloader(storage, http)
+    private val checks = PhoneOfflineDataCheckCache.shared(applicationContext)
+    private val unavailableTiles = PhoneOfflineUnavailableTiles.create(applicationContext, bundleStore)
+    private val demDownloader =
+        PhoneOfflineBundleDemDownloader(storage::elevationDirectory, http.demTransfer(), checks, unavailableTiles)
     private val refugesImporter = RefugesGeoJsonPoiImporter(applicationContext)
 
     @Volatile
@@ -108,6 +112,7 @@ internal class PhoneOfflineBundleDownloader(
             } finally {
                 activeRecovery = null
                 activeFailureContext = null
+                checks.save()
             }
         }
 
@@ -276,6 +281,7 @@ internal class PhoneOfflineBundleDownloader(
                     PhoneOfflineBundleProgress(
                         phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
                         detail = applicationContext.getString(R.string.offline_bundle_map_already_on_phone),
+                        checking = true,
                     ),
                 )
                 PhoneOfflineInstalledMap(it.displayName, reusedExisting = true)
@@ -315,6 +321,7 @@ internal class PhoneOfflineBundleDownloader(
                     PhoneOfflineBundleProgress(
                         phase = PhoneOfflineBundlePhase.DOWNLOADING_POI,
                         detail = applicationContext.getString(R.string.offline_bundle_poi_already_on_phone),
+                        checking = true,
                     ),
                 )
                 PhoneOfflineInstalledPoi(it.name, reusedExisting = true)
@@ -374,21 +381,22 @@ internal class PhoneOfflineBundleDownloader(
                 existing?.demSource ?: recovery?.demSource ?: selection.demSource
             }
         val availableRouting = availablePhoneRoutingFiles(routingExpected, storage.routingDirectory())
-        val availableDem = demDownloader.availableDemFiles(demExpected, demSource)
+        val availableDem = demDownloader.checkTiles(demExpected, demSource, onProgress)
         var unavailableRouting =
-            phoneOfflineKnownUnavailableRoutingFileNames(
-                existing = existing,
-                recovery = recovery,
-                expected = routingExpected,
-                available = availableRouting,
+            phoneOfflineSkippedUnavailable(
+                phoneOfflineKnownUnavailableRoutingFileNames(existing, recovery, routingExpected, availableRouting),
+                unavailableTiles.routing(),
+                routingExpected,
+                availableRouting,
+                forces.retryUnavailable,
             )
         var unavailableDem =
-            phoneOfflineKnownUnavailableDemTileIds(
-                existing = existing,
-                recovery = recovery,
-                source = demSource,
-                expected = demExpected,
-                available = availableDem,
+            phoneOfflineSkippedUnavailable(
+                phoneOfflineKnownUnavailableDemTileIds(existing, recovery, demSource, demExpected, availableDem),
+                demDownloader.knownUnavailable(demSource),
+                demExpected,
+                availableDem,
+                forces.retryUnavailable,
             )
         checkpoint(
             recoveryState.copy(
@@ -435,7 +443,13 @@ internal class PhoneOfflineBundleDownloader(
                         bounds = bounds,
                         forceRefresh = forces.forceRouting,
                         skipUnavailable = if (forces.forceRouting) emptySet() else unavailableRouting.toSet(),
-                        onProgress = onProgress,
+                        onProgress =
+                            phoneOfflineRoutingProgress(
+                                onProgress,
+                                routingExpected,
+                                availableRouting + unavailableRouting,
+                                forces.forceRouting,
+                            ),
                         onTileUnavailable = { tileName, statusCode ->
                             unavailableRouting =
                                 (unavailableRouting + tileName).distinct()
@@ -499,12 +513,16 @@ internal class PhoneOfflineBundleDownloader(
                 try {
                     demDownloader
                         .downloadDem(
-                            bounds = bounds,
-                            source = demSource,
-                            forceTileIds = forces.forceDemTileIds,
-                            skipUnavailable = unavailableDem.toSet(),
+                            request =
+                                PhoneOfflineDemRequest(
+                                    tileIds = phoneDemTileIdsForBounds(bounds),
+                                    source = demSource,
+                                    available = availableDem,
+                                    forceTileIds = forces.forceDemTileIds,
+                                    skipUnavailable = unavailableDem.toSet(),
+                                ),
                             onProgress = onProgress,
-                            onTileUnavailable = { tileId, statusCode ->
+                            onTileUnavailable = { tileId, statusCode, availableSoFar ->
                                 unavailableDem = (unavailableDem + tileId).distinct()
                                 remoteFilesByUrl[demSource.remoteUrl(tileId)] =
                                     phoneOfflineUnavailableRemoteFileMetadata(
@@ -515,8 +533,7 @@ internal class PhoneOfflineBundleDownloader(
                                 checkpoint(
                                     recoveryState.copy(
                                         downloadedRoutingFileNames = downloadedRoutingFileNames,
-                                        downloadedDemTileIds =
-                                            demDownloader.availableDemFiles(demExpected, demSource),
+                                        downloadedDemTileIds = availableSoFar,
                                         unavailableRoutingFileNames = unavailableRouting,
                                         unavailableDemTileIds = unavailableDem,
                                     ),
@@ -713,7 +730,10 @@ internal class PhoneOfflineBundleDownloader(
                 forceRefresh = forceRefresh,
                 includeFileUris = false,
                 knownUnavailableTileNames = skipUnavailable,
-                onTileUnavailable = onTileUnavailable,
+                onTileUnavailable = { tileName, statusCode ->
+                    unavailableTiles.updateRouting(listOf(tileName), emptyList())
+                    onTileUnavailable(tileName, statusCode)
+                },
                 reportProgress = { percent, status, detail ->
                     onProgress(
                         PhoneOfflineBundleProgress(
@@ -726,6 +746,7 @@ internal class PhoneOfflineBundleDownloader(
                     )
                 },
             )
+        unavailableTiles.updateRouting(emptyList(), result.availableTileNames)
         return result
     }
 }

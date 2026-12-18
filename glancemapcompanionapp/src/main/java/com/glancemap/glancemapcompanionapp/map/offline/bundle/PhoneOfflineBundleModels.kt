@@ -135,6 +135,8 @@ internal data class PhoneOfflineBundleRefreshForces(
     val forceRefugesInfo: Boolean = false,
     val forceRouting: Boolean = false,
     val forceDemTileIds: Set<String> = emptySet(),
+    /** Asks again for routing and elevation files the servers did not have on earlier runs. */
+    val retryUnavailable: Boolean = false,
 )
 
 internal fun PhoneOfflineBundleUpdateCheck.refreshForces(area: OamDownloadArea): PhoneOfflineBundleRefreshForces {
@@ -245,6 +247,8 @@ internal data class PhoneOfflineBundleProgress(
     val totalBytes: Long? = null,
     val detail: String = "",
     val percent: Int? = null,
+    /** Only files already on the phone are being looked at; nothing is downloaded. */
+    val checking: Boolean = false,
 )
 
 internal enum class PhoneOfflineBundleFailure {
@@ -413,6 +417,7 @@ internal class PhoneOfflineBundleOperationStore(
                             }
                         }
                     }.orEmpty(),
+            retryUnavailable = value.optBoolean("retry_unavailable", false),
         )
     }
 
@@ -431,6 +436,7 @@ internal class PhoneOfflineBundleOperationStore(
             put("force_refuges_info", forces.forceRefugesInfo)
             put("force_routing", forces.forceRouting)
             put("force_dem_tiles", JSONArray().apply { forces.forceDemTileIds.forEach(::put) })
+            put("retry_unavailable", forces.retryUnavailable)
         }
 
     private companion object {

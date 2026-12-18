@@ -29,6 +29,14 @@ internal fun phoneLocalMapArea(
         poiZipUrl = "",
     )
 
+/** What the Library's map data dialog asks to download. */
+internal data class PhoneMapDataRequest(
+    val includeElevation: Boolean,
+    val includeRouting: Boolean,
+    /** Asks the servers again for files they did not have on earlier runs. */
+    val retryUnavailable: Boolean = false,
+)
+
 internal fun phoneMapDataSelection(
     map: PhoneOfflineMap,
     existingBundle: PhoneInstalledBundle?,

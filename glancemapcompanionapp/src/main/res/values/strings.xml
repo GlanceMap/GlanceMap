@@ -145,6 +145,8 @@
     <string name="library_map_coverage_not_required">not required</string>
     <string name="library_map_coverage_partial">partial (%1$d/%2$d)</string>
     <string name="library_map_coverage_available">available (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">available (%1$d/%2$d), %3$d not offered by the server</string>
+    <string name="library_map_coverage_unavailable">not offered by the server</string>
     <string name="library_hidden_by_layers">Hidden by the Layers display setting</string>
     <string name="library_unavailable_on_map">Currently unavailable on the map</string>
     <string name="library_folder_gpx_summary">GPX from selected folder · %1$d points</string>
@@ -861,10 +863,12 @@
     <string name="map_bundle_phase_installing_poi">Installing POI database</string>
     <string name="map_bundle_phase_downloading_routing">Downloading routing packs</string>
     <string name="map_bundle_phase_downloading_dem">Downloading elevation</string>
+    <string name="map_bundle_phase_checking">Checking files on this phone</string>
     <string name="map_bundle_phase_downloading_refuges">Downloading Refuges.info POI</string>
     <string name="map_bundle_progress_known">%1$s of %2$s</string>
     <string name="map_bundle_progress_unknown">%1$s downloaded</string>
     <string name="map_bundle_status_complete">%1$s is installed.</string>
+    <string name="map_bundle_status_already_on_phone">Everything available for %1$s was already on this phone. Nothing was downloaded.</string>
     <string name="map_bundle_status_cancelled">Download cancelled.</string>
     <string name="map_bundle_status_paused">Download paused. Partial files were kept.</string>
     <string name="map_bundle_status_stopped">Download stopped. Partial files were kept.</string>
@@ -2189,4 +2193,13 @@
     <string name="library_map_data_no_bounds">The map coverage could not be read.</string>
     <string name="library_map_data_busy">Finish or cancel the current offline download first.</string>
     <string name="library_map_data_download">Download selected</string>
+    <string name="library_map_data_already_on_phone">Everything selected is already on this phone.</string>
+    <plurals name="library_map_data_retry_unavailable">
+        <item quantity="one">Ask again for %1$d file the server did not have</item>
+        <item quantity="other">Ask again for %1$d files the server did not have</item>
+    </plurals>
+    <plurals name="library_map_data_other_elevation">
+        <item quantity="one">%1$d more tile is on the phone from another elevation source or an import.</item>
+        <item quantity="other">%1$d more tiles are on the phone from another elevation source or an import.</item>
+    </plurals>
 </resources>

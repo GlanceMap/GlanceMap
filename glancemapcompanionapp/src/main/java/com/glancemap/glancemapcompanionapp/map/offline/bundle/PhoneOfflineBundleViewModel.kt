@@ -6,9 +6,12 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
+import com.glancemap.glancemapcompanionapp.map.PhoneMapDataRequest
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.phoneMapDataSelection
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -42,6 +45,8 @@ internal sealed interface PhoneOfflineBundleDownloadState {
 
     data class Completed(
         val bundle: PhoneInstalledBundle,
+        /** False when the run found everything already on the phone and changed no file. */
+        val filesChanged: Boolean = true,
     ) : PhoneOfflineBundleDownloadState
 
     data class Failed(
@@ -63,7 +68,7 @@ internal data class PhoneOfflineBundleUiState(
     val updateChecks: List<PhoneOfflineBundleUpdateCheck> = emptyList(),
     val selectedRefreshAreaIds: Set<String> = emptySet(),
     /** A bundle this screen saw downloading and then finish, until the screen has said so. */
-    val finishedInBackground: PhoneInstalledBundle? = null,
+    val finishedInBackground: PhoneOfflineBundleDownloadState.Completed? = null,
 )
 
 /** Keeps the temporary bundle dialog independent of the companion map renderer and storage UI. */
@@ -94,13 +99,17 @@ internal class PhoneOfflineBundleViewModel(
 
     fun startForMap(
         map: PhoneOfflineMap,
-        includeElevation: Boolean,
-        includeRouting: Boolean,
+        request: PhoneMapDataRequest,
         source: PhoneOfflineDemSource,
     ): Boolean {
-        if ((!includeElevation && !includeRouting) || downloadClient.hasSavedOperation()) return false
+        if ((!request.includeElevation && !request.includeRouting) || downloadClient.hasSavedOperation()) return false
         val existing = installed.list().firstOrNull { it.mapFileName == map.displayName }
-        downloadClient.start(phoneMapDataSelection(map, existing, includeElevation, includeRouting, source))
+        val selection =
+            phoneMapDataSelection(map, existing, request.includeElevation, request.includeRouting, source)
+        downloadClient.start(
+            listOf(selection),
+            listOf(PhoneOfflineBundleRefreshForces(retryUnavailable = request.retryUnavailable)),
+        )
         return true
     }
 
@@ -315,6 +324,8 @@ internal fun phoneOfflineBundleDependencies(application: Application): PhoneOffl
     val bundleStore = PhoneOfflineBundleStore(application)
     val mapStore = PhoneOfflineMapStore(application)
     val downloader = PhoneOfflineBundleDownloader(application, bundleStore = bundleStore)
+    val checks = PhoneOfflineDataCheckCache.shared(application)
+    val storage = PhoneOfflineStorage(application)
     return PhoneOfflineBundleDependencies(
         installed =
             PhoneOfflineBundleInstalled(
@@ -326,6 +337,7 @@ internal fun phoneOfflineBundleDependencies(application: Application): PhoneOffl
                         mapStore = mapStore,
                         bundle = bundle,
                         recovery = bundleStore.findRecovery(bundle.areaId),
+                        verifiedOfflineFiles = phoneOfflineBundleCachedDemChecks(storage, checks, bundle),
                     )
                 },
             ),
@@ -351,6 +363,17 @@ private fun PhoneInstalledBundle.toSelection(
         demSource = demSource,
         includeRefugesInfo = refugesInfoFileName != null,
     )
+
+/** The check cache's results for a bundle's elevation tiles, so refreshing statuses does not decompress them again. */
+private fun phoneOfflineBundleCachedDemChecks(
+    storage: PhoneOfflineStorage,
+    checks: PhoneOfflineDataCheckCache,
+    bundle: PhoneInstalledBundle,
+): Map<String, Boolean> =
+    bundle.downloadedDemTileIds
+        .map { tileId -> phoneOfflineDemFile(storage.elevationDirectory(), bundle.demSource, tileId) }
+        .filter(java.io.File::isFile)
+        .associate { file -> file.absolutePath to checks.isUsable(file) { isUsablePhoneDemFile(it) } }
 
 private fun Map<String, PhoneOfflineBundleHealth>.completeAreaIds(): Set<String> {
     val complete = filterValues { health -> health.isComplete }
