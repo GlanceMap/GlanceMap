@@ -50,6 +50,7 @@ internal data class PhoneMapToolPanelOwnerInputs(
     val onlineProvider: OnlineMapProvider,
     val selectOnline: (PhoneOnlineMapSource) -> Unit,
     val selectOffline: (PhoneOfflineMap) -> Unit,
+    val selectNoMap: () -> Unit = {},
 )
 
 internal data class PhoneMapToolPanelOwners(
@@ -77,6 +78,7 @@ internal fun phoneMapToolPanelOwners(inputs: PhoneMapToolPanelOwnerInputs): Phon
                         onValidationError = { inputs.offlineError.value = it },
                         selectOnline = inputs.selectOnline,
                         selectOffline = inputs.selectOffline,
+                        selectNoMap = inputs.selectNoMap,
                     ),
             ),
         poi =

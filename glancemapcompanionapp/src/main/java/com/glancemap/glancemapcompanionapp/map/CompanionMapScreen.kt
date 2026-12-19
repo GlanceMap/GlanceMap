@@ -226,7 +226,7 @@ internal fun CompanionMapScreen(
     }
     val mapUiStateSlot =
         rememberSaveable(stateSaver = phoneMapUiStateSaver) {
-            val initialState = PhoneMapUiState(toolPanel = mapSettingsPreferences.loadToolPanelSizing())
+            val initialState = phoneMapInitialUiState(mapSettingsPreferences, mapSourcePreferences)
             mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
         }
     var mapUiState by mapUiStateSlot
@@ -563,7 +563,6 @@ internal fun CompanionMapScreen(
             preferences = mapSourcePreferences,
         )
     val switchToOfflineMap: (PhoneOfflineMap) -> Unit = mapSources::switchToOffline
-    val activateOnlineMap: (PhoneOnlineMapSource, Boolean) -> Unit = mapSources::activateOnline
     val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = mapSources::selectOnline
     val switchToOnlineMap = { mapSources.switchToOnline(selectedOnlineSource) }
     PhoneMapCompassLifecycle(compassSensorSource, enabled = mapActive && !mapUiState.mapMode.isOffline)
@@ -849,7 +848,7 @@ internal fun CompanionMapScreen(
                 setError = { offlineMapError = it },
                 setMissing = { missingStartupOfflineMap = it },
                 switchToOffline = switchToOfflineMap,
-                activateOnline = { activateOnlineMap(selectedOnlineSource, false) },
+                activateOnline = { mapSources.activateOnline(selectedOnlineSource, false) },
             ),
         )
     }
@@ -1820,7 +1819,7 @@ internal fun CompanionMapScreen(
                 layersActive =
                     terrainPreview != null ||
                         mapSettings.hasActiveMapLayer(
-                            offlineBase = mapUiState.source is PhoneMapSource.Offline,
+                            offlineBase = mapUiState.source != PhoneMapSource.Online,
                             hasElevationData = hasElevationData,
                             comparisonActive = offlineComparisonActive || onlineComparisonActive,
                         ),
@@ -2304,6 +2303,7 @@ internal fun CompanionMapScreen(
                         onlineProvider = selectedOnlineProvider,
                         selectOnline = mapActions.onSelectOnline,
                         selectOffline = mapActions.onSelectOffline,
+                        selectNoMap = mapSources::switchToNoMap,
                     ),
                 )
             MapToolPanelContent(

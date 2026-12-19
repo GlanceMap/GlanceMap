@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreview
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerActions
@@ -87,16 +88,20 @@ internal fun MapToolsLayerPanel(
                 stringResource(R.string.map_layer_picker_map),
                 rowCallbacks(LayerMapRole.BASE),
             )
-            LayerCompareStartButton {
-                val default = layerDefaultComparison(state)
-                if (default == null) pickerRole = LayerMapRole.COMPARISON else selectComparison(default)
+            // No map has nothing to compare against.
+            if (state.base != PhoneMapSource.NoMap) {
+                LayerCompareStartButton {
+                    val default = layerDefaultComparison(state)
+                    if (default == null) pickerRole = LayerMapRole.COMPARISON else selectComparison(default)
+                }
             }
         } else {
             LayerCompareSection(state, actions, ::rowCallbacks)
         }
     }
     pickerRole?.let { role ->
-        LayerPickerSheetFor(state, role, rowCallbacks(role).onSelect) { pickerRole = null }
+        val onSelectNoMap = actions.onNoMapSelected.takeIf { layerPickerOffersNoMap(role) }
+        LayerPickerSheetFor(state, role, rowCallbacks(role).onSelect, onSelectNoMap) { pickerRole = null }
     }
     themeRole?.let { role ->
         LayerThemeSheetFor(state, role, actions) { themeRole = null }
@@ -123,18 +128,30 @@ private fun LayerPickerSheetFor(
     state: MapToolsLayerState,
     role: LayerMapRole,
     onSelect: (PhoneMapComparisonLayer) -> Unit,
+    /** Only the base picker offers No map. */
+    onSelectNoMap: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
     LayerMapPickerSheet(
         choices = layerMapChoices(state, role, limit = Int.MAX_VALUE).inOnlineSourceOrder(state.onlineSources),
         selected = layerSelected(state, role),
-        searchHint =
-            stringResource(
-                if (role == LayerMapRole.BASE) {
-                    R.string.map_layer_picker_search
-                } else {
-                    R.string.map_layer_picker_search_compare
-                },
+        header =
+            LayerMapPickerHeader(
+                searchHint =
+                    stringResource(
+                        if (role == LayerMapRole.BASE) {
+                            R.string.map_layer_picker_search
+                        } else {
+                            R.string.map_layer_picker_search_compare
+                        },
+                    ),
+                noMap =
+                    onSelectNoMap?.let { select ->
+                        LayerNoMapOption(selected = state.base == PhoneMapSource.NoMap) {
+                            onClose()
+                            select()
+                        }
+                    },
             ),
         onSelect = { layer ->
             onClose()
@@ -253,6 +270,8 @@ private fun LayerMapSlot(
                 ) {
                     if (selected is PhoneMapComparisonLayer.Online) {
                         PhoneOnlineMapPreview(selected.source, size = 32.dp)
+                    } else if (role == LayerMapRole.BASE && state.base == PhoneMapSource.NoMap) {
+                        LayerNoMapIcon(32.dp)
                     } else {
                         Icon(
                             Icons.Filled.Map,
@@ -305,23 +324,25 @@ private fun LayerMapSlotText(
     modifier: Modifier,
 ) {
     val offline = selected is PhoneMapComparisonLayer.Offline
+    val noMap = role == LayerMapRole.BASE && state.base == PhoneMapSource.NoMap
     Column(modifier) {
         Text(
-            selected?.let { comparisonLayerLabel(it) } ?: stringResource(R.string.map_layer_picker_none),
+            selected?.let { comparisonLayerLabel(it) }
+                ?: stringResource(if (noMap) R.string.map_layer_no_map else R.string.map_layer_picker_none),
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (selected != null) LayerMapKindTag(offline)
-            if (offline) {
+            if (offline || noMap) {
                 Text(
-                    layerThemeSummary(state, role),
+                    if (noMap) stringResource(R.string.map_layer_no_map_detail) else layerThemeSummary(state, role),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 6.dp),
+                    modifier = Modifier.padding(start = if (noMap) 0.dp else 6.dp),
                 )
             }
         }

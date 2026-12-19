@@ -54,7 +54,7 @@ class PhoneOfflineCompassUpdateTest {
     fun headingCannotHideSourceCameraLocationTrustOrOwnershipChanges() {
         val heading = state.copy(compassPresentation = phoneMapCompassPresentation(PhoneMapOrientation.HEADING_UP, 90f))
         listOf(
-            heading.copy(map = state.map.copy(contentRevision = "replacement")),
+            heading.copy(map = requireNotNull(state.map).copy(contentRevision = "replacement")),
             heading.copy(themeConfig = state.themeConfig.copy(styleId = "another-style")),
             heading.copy(mapSettings = state.mapSettings.copy(markerAnchor = PhoneMapMarkerAnchor.LOWER)),
             heading.copy(terrainDataVersion = 1L, hasTerrainData = true),

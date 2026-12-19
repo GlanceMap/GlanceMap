@@ -18,7 +18,6 @@ import okhttp3.Cache
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import java.io.Closeable
 import java.io.File
 import java.io.IOException
 
@@ -68,11 +67,11 @@ internal class PhoneWorldWindOnlineImagery(
     provider: OnlineMapProvider,
     diagnostics: PhoneWorldWindDiagnostics,
     activity: PhoneWorldWindActivity,
-) : Closeable {
+) : PhoneWorldWindMapImagery {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val retry = phoneWorldWindTileRetry(scope, diagnostics)
 
-    val layer: MercatorTiledImageLayer =
+    override val layer: MercatorTiledImageLayer =
         MercatorTiledImageLayer(
             provider.displayName,
             MercatorTiledImageLayer.buildTiledSurfaceImage(

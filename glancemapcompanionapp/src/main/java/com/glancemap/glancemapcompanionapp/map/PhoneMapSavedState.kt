@@ -14,6 +14,9 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSourcePreferences
+import com.glancemap.glancemapcompanionapp.map.settings.startupSource
 import com.glancemap.glancemapcompanionapp.map.tools.DEFAULT_MAP_TOOL_PANEL_FRACTION
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
@@ -26,6 +29,12 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.normalizedSizing
 import com.glancemap.trailcore.map.MapContentVisibility
 import java.io.File
+
+/** A fresh map screen: the saved panel size, and No map at once when chosen, so no online tile is fetched first. */
+internal fun phoneMapInitialUiState(
+    settings: PhoneMapSettingsPreferences,
+    source: PhoneMapSourcePreferences,
+): PhoneMapUiState = PhoneMapUiState(source = source.load().startupSource(), toolPanel = settings.loadToolPanelSizing())
 
 /** Save only presentation values and source identities; renderer handles and requests are transient. */
 internal val phoneMapUiStateSaver =
@@ -85,6 +94,7 @@ private fun savePhoneMapUiState(state: PhoneMapUiState): Map<String, Any?> {
     val offlineBase = (state.source as? PhoneMapSource.Offline)?.map
     val offlineComparison = (state.comparison.layer as? PhoneMapComparisonLayer.Offline)?.map
     return mapOf(
+        "baseNoMap" to (state.source == PhoneMapSource.NoMap),
         "basePath" to offlineBase?.selectionIdentity,
         "baseRevision" to offlineBase?.contentRevision,
         "comparisonPath" to offlineComparison?.selectionIdentity,
@@ -119,7 +129,7 @@ private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? 
                 .firstOrNull { it.name == values["comparisonOnline"] }
                 ?.takeIf(PhoneMapRendererCatalog::isOnlineSourceAvailable)
         PhoneMapUiState(
-            source = values.offlineMap("base")?.let(PhoneMapSource::Offline) ?: PhoneMapSource.Online,
+            source = values.baseSource(),
             comparison =
                 PhoneMapComparisonState(
                     layer =
@@ -158,6 +168,14 @@ private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? 
                 ).let { mode -> if (values["offlineMode"] == true) mode.toggleOfflineMode() else mode },
         )
     }.getOrNull()
+
+/** State saved before No map existed has no "baseNoMap" entry and restores as before. */
+private fun Map<String, Any?>.baseSource(): PhoneMapSource =
+    if (this["baseNoMap"] == true) {
+        PhoneMapSource.NoMap
+    } else {
+        offlineMap("base")?.let(PhoneMapSource::Offline) ?: PhoneMapSource.Online
+    }
 
 private fun Map<String, Any?>.offlineMap(prefix: String): PhoneOfflineMap? =
     (this["${prefix}Path"] as String?)?.let { path ->

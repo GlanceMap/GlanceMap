@@ -66,13 +66,18 @@ internal class PhoneMapsforgeRenderer(
     private val preparationMutex = Mutex()
     private var baseLayerPreparation: CoroutineJob? = null
     private val terrain = PhoneMapsforgeTerrainLayers(context, mapView, rendererId)
+    private val blankBase = PhoneMapsforgeBlankBase(mapView)
     private var destroyed = false
 
     val mapBounds: BoundingBox?
-        get() = currentBase?.bounds
+        get() = currentBase?.bounds ?: blankBase.bounds
 
     val currentBaseLayer: TileRendererLayer?
         get() = currentBase?.layer
+
+    /** The layer GPX tracks go above: the map's tile layer, or No map's empty layer. */
+    val overlayBaseLayer: Layer?
+        get() = currentBase?.layer ?: blankBase.layer
 
     /** Tells the base layer the map stopped rendering, so its fill timing does not span the pause. */
     fun onRenderPaused() {
@@ -80,25 +85,28 @@ internal class PhoneMapsforgeRenderer(
     }
 
     val isBaseLayerReady: Boolean
-        get() = currentBase != null && currentIdentity == requestedIdentity
+        get() = (currentBase != null || blankBase.isAttached) && currentIdentity == requestedIdentity
 
     val isPreparingBaseLayer: Boolean
         get() = baseLayerPreparation?.isActive == true
 
     val mapZoomLevelMin: Byte?
-        get() = currentBase?.mapFile?.mapFileInfo?.zoomLevelMin
+        get() = currentBase?.mapFile?.mapFileInfo?.zoomLevelMin ?: blankBase.zoomMin
 
     val mapZoomLevelMax: Byte?
-        get() = currentBase?.mapFile?.mapFileInfo?.zoomLevelMax
+        get() = currentBase?.mapFile?.mapFileInfo?.zoomLevelMax ?: blankBase.zoomMax
 
+    /** A null [map] is No map: an empty base on black, attached through the same queue as a map swap. */
     fun updateBaseLayer(
-        map: PhoneOfflineMap,
+        map: PhoneOfflineMap?,
         themeConfig: PhoneOfflineThemeConfig,
         initialCamera: PhoneMapCameraSnapshot,
     ) {
         if (destroyed) return
         val resolvedTheme = PhoneOfflineThemeCatalog.resolve(themeConfig)
-        val desired = PhoneMapsforgeBaseLayerIdentity(map.rendererIdentity, resolvedTheme)
+        val desired =
+            map?.let { PhoneMapsforgeBaseLayerIdentity(it.rendererIdentity, resolvedTheme) }
+                ?: PHONE_MAPSFORGE_NO_MAP_IDENTITY
         if (requestedIdentity == desired) {
             if (currentIdentity == desired && cacheReuseEventFor != desired) {
                 cacheReuseEventFor = desired
@@ -118,7 +126,17 @@ internal class PhoneMapsforgeRenderer(
             baseLayerPreparation =
                 scope.launch {
                     preparationMutex.withLock {
-                        prepareAndSwapBaseLayer(map, desired, initialCamera, change, tileSizePx)
+                        if (map != null) {
+                            prepareAndSwapBaseLayer(map, desired, initialCamera, change, tileSizePx)
+                        } else {
+                            mutateBaseLayerWhenIdle { layers ->
+                                clearCurrentBaseLayer(layers, reason = "no_map")
+                                blankBase.attach(layers, initialCamera)
+                                currentIdentity = desired
+                                onMapBoundsChanged(blankBase.bounds)
+                                forceRedraw()
+                            }
+                        }
                     }
                     onRuntimeChanged()
                 }
@@ -141,12 +159,13 @@ internal class PhoneMapsforgeRenderer(
     ) {
         if (destroyed) return
         terrain.request(settings, dataVersion, dataAvailable)
-        val base = currentBase ?: return
+        val base =
+            currentBase?.let { PhoneMapsforgeTerrainBase(it.sourceFile, it.bounds, it.layer) }
+                ?: blankBase.terrainBase
+                ?: return
         if (terrain.isApplied(base.sourceFile)) return
         PhoneMapLayerMutationCoordinator.mutateLayers(mapView, TERRAIN_LAYER_MUTATION_KEY) { layers ->
-            if (!destroyed && currentBase === base) {
-                terrain.apply(layers, PhoneMapsforgeTerrainBase(base.sourceFile, base.bounds, base.layer))
-            }
+            if (!destroyed && overlayBaseLayer === base.baseLayer) terrain.apply(layers, base)
         }
     }
 
@@ -516,6 +535,7 @@ internal class PhoneMapsforgeRenderer(
         reason: String,
     ) {
         terrain.clear(layers, reason)
+        blankBase.detach(layers)
         val previousBase = currentBase
         if (previousBase != null) {
             layers.remove(previousBase.layer)

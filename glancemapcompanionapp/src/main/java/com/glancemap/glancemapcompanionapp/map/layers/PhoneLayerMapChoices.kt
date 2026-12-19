@@ -45,6 +45,9 @@ internal fun layerDefaultComparison(state: MapToolsLayerState): PhoneMapComparis
     ).firstOrNull()
 }
 
+/** No map is a base-only choice: the base picker (A) offers it, the Compare picker (B) never does. */
+internal fun layerPickerOffersNoMap(role: LayerMapRole): Boolean = role == LayerMapRole.BASE
+
 internal fun layerSelected(
     state: MapToolsLayerState,
     role: LayerMapRole,

@@ -185,7 +185,7 @@ internal class PhoneOfflineMapsforgeView(
     private val overlayLayers =
         PhoneOfflineMapsforgeOverlayLayers(
             mapView = mapView,
-            baseLayer = renderer::currentBaseLayer,
+            baseLayer = renderer::overlayBaseLayer,
             onPoiSelected = { selected -> post { if (!disposed) callbacks.onPoiSelected(selected) } },
         )
     private val featureTapLayer =
@@ -842,11 +842,12 @@ internal class PhoneOfflineMapsforgeView(
         point: LatLong,
         toleranceMeters: Double,
     ) {
-        val state = latestState?.takeIf { it.isInteractive && renderer.isBaseLayerReady } ?: return
+        // No map (a null map) has no map features to identify.
+        val state = latestState?.takeIf { it.isInteractive && renderer.isBaseLayerReady && it.map != null } ?: return
         if (disposed || !renderActive || !state.mapSettings.offlineFeatureTapEnabled) return
         callbacks.onMapFeatureTap(
             PhoneOfflineMapFeatureQuery(
-                mapFile = state.map.file,
+                mapFile = requireNotNull(state.map).file,
                 point = PhoneMapCoordinate(point.latitude, point.longitude),
                 zoom = mapView.model.mapViewPosition.zoomLevel,
                 tileSizePx = mapView.model.displayModel.tileSize,

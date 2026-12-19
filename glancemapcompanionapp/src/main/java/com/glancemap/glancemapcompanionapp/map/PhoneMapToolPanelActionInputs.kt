@@ -79,6 +79,7 @@ internal fun phoneMapToolPanelActions(inputs: PhoneMapToolPanelActionInputs): Ma
         onDeletePoiSourceNow = { source -> inputs.deleteContent(PhoneMapManagedContent.Poi(source)) },
         onPoiSettingsChanged = inputs.poi::updateSettings,
         onLayerBaseMapChanged = inputs.layer::selectBase,
+        onLayerNoMapSelected = inputs.layer::selectNoMap,
         onBaseThemeChanged = inputs.changeBaseTheme,
         onComparisonThemeChanged = inputs.layer::changeComparisonTheme,
         onSwapComparison = inputs.layer::requestSwap,
@@ -121,6 +122,7 @@ internal data class PhoneMapLayerPanelDependencies(
     val onValidationError: (PhoneOfflineMapError) -> Unit,
     val selectOnline: (PhoneOnlineMapSource) -> Unit,
     val selectOffline: (PhoneOfflineMap) -> Unit,
+    val selectNoMap: () -> Unit = {},
 )
 
 internal class PhoneMapLayerPanelActions(
@@ -132,6 +134,10 @@ internal class PhoneMapLayerPanelActions(
             is PhoneMapComparisonLayer.Online -> dependencies.selectOnline(layer.source)
             is PhoneMapComparisonLayer.Offline -> dependencies.selectOffline(layer.map)
         }
+    }
+
+    fun selectNoMap() {
+        dependencies.selectNoMap()
     }
 
     fun changeComparisonTheme(config: PhoneOfflineThemeConfig) {

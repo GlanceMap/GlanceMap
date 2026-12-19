@@ -67,7 +67,7 @@ class PhoneOfflineComparisonUpdateTest {
             state.copy(mapSettings = state.mapSettings.copy(markerStyle = PhoneMapMarkerStyle.TRIANGLE)),
             state.copy(mapMode = state.mapMode.recenterOnLocation()),
             state.copy(gestureMapMode = state.gestureMapMode.recenterOnLocation()),
-            state.copy(map = state.map.copy(contentRevision = "replacement")),
+            state.copy(map = requireNotNull(state.map).copy(contentRevision = "replacement")),
         ).forEach { assertTrue(it.needsLocationUpdateFrom(state)) }
     }
 

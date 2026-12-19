@@ -118,6 +118,7 @@ internal fun MapToolPanelContent(
                                 onTransparencyChanged = actions.onComparisonTransparencyChanged,
                                 onMapSettingsChanged = actions.onLayerMapSettingsChanged,
                                 onBaseMapChanged = actions.onLayerBaseMapChanged,
+                                onNoMapSelected = actions.onLayerNoMapSelected,
                                 onSwap = actions.onSwapComparison,
                                 onBaseThemeChanged = actions.onBaseThemeChanged,
                                 onComparisonThemeChanged = actions.onComparisonThemeChanged,

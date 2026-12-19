@@ -1,17 +1,23 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -41,14 +47,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
@@ -64,17 +74,32 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolSearchField
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
+/** The No map button of the base picker: [selected] while No map is the base map. */
+internal data class LayerNoMapOption(
+    val selected: Boolean,
+    val onSelect: () -> Unit,
+)
+
+/**
+ * What sits above the tabs: the search and, at the end of its row, the No map button, only in the base picker
+ * (null in the Compare picker, which never offers it). [searchHint] names the side, since the sheet has no title.
+ */
+internal data class LayerMapPickerHeader(
+    val searchHint: String,
+    val noMap: LayerNoMapOption? = null,
+)
+
 /**
  * Every map that can fill one side, split into Offline and Online tabs so the two never mix. The search
  * sits above the tabs and looks in both: while it holds text, the tabs give way to an Offline and an
- * Online group of matches. [searchHint] names the side, since the sheet has no title.
+ * Online group of matches. No map, when offered, sits at the end of the search row, one tap from either tab.
  */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun LayerMapPickerSheet(
     choices: List<LayerMapChoice>,
     selected: PhoneMapComparisonLayer?,
-    searchHint: String,
+    header: LayerMapPickerHeader,
     onSelect: (PhoneMapComparisonLayer) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -97,8 +122,15 @@ internal fun LayerMapPickerSheet(
                 .testTag("layer-map-picker"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (choices.isNotEmpty()) {
-                MapToolSearchField(query, searchHint, "layer-picker-search") { query = it }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (choices.isNotEmpty()) {
+                    MapToolSearchField(query, header.searchHint, "layer-picker-search", Modifier.weight(1f)) {
+                        query = it
+                    }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                header.noMap?.let { LayerNoMapButton(it) }
             }
             if (query.isBlank()) {
                 LayerPickerTabs(tab, offline.size, online.size) { tab = it }
@@ -252,6 +284,53 @@ private fun LayerPickerList(
             )
         }
     }
+}
+
+/** No map: a small black square labelled under it, at the end of the search row; outlined in the accent when chosen. */
+@Composable
+private fun LayerNoMapButton(option: LayerNoMapOption) {
+    val label = stringResource(R.string.map_layer_no_map)
+    Column(
+        modifier =
+            Modifier
+                .padding(end = 16.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .selectable(selected = option.selected, role = Role.Button, onClick = option.onSelect)
+                .clearAndSetSemantics { contentDescription = label }
+                .padding(2.dp)
+                .testTag("layer-picker-no-map"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        LayerNoMapIcon(48.dp, selected = option.selected)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color =
+                if (option.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The No map icon: a black square, outlined so it shows on a dark theme too, in the accent when [selected]. */
+@Composable
+internal fun LayerNoMapIcon(
+    size: Dp,
+    selected: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .size(size)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black)
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) colors.primary else colors.outlineVariant,
+                RoundedCornerShape(6.dp),
+            ),
+    )
 }
 
 /** What the theme sheet changes: this map's theme, closing, and the installed custom themes. */

@@ -453,7 +453,8 @@ internal fun PhoneWorldWindSurface(
     LaunchedEffect(preview) {
         val map = preview.map
         val provider = preview.onlineProvider
-        if (map == null && (provider == null || provider.rasterTileUrlTemplate.isBlank())) {
+        // With no map and no provider (No map) the terrain gets a plain surface instead of imagery.
+        if (map == null && provider != null && provider.rasterTileUrlTemplate.isBlank()) {
             failure = true
             return@LaunchedEffect
         }
@@ -465,7 +466,7 @@ internal fun PhoneWorldWindSurface(
                     runCatching {
                         val diagnostics = PhoneWorldWindDiagnostics()
                         var offlineImagery: PhoneWorldWindMapsforgeLayer? = null
-                        var onlineImagery: PhoneWorldWindOnlineImagery? = null
+                        var onlineImagery: PhoneWorldWindMapImagery? = null
                         try {
                             offlineImagery =
                                 map?.let {
@@ -480,9 +481,9 @@ internal fun PhoneWorldWindSurface(
                                 }
                             if (map == null) {
                                 onlineImagery =
-                                    PhoneWorldWindOnlineImagery(
+                                    phoneWorldWindImageryWithoutMap(
                                         context.applicationContext,
-                                        requireNotNull(provider),
+                                        provider,
                                         diagnostics,
                                         activity,
                                     )
@@ -578,7 +579,8 @@ internal fun PhoneWorldWindSurface(
         view.poiLayer.update(live.pois, live.poiSettings, live.selectedPoint)
         WorldWind.requestRedraw()
     }
-    PhoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.map != null)
+    // A plain No map surface takes the stronger offline relief, since it has no shading of its own.
+    PhoneWorldWind3dSettingsEffects(window, live.mapSettings, offline = preview.onlineProvider == null)
     PhoneWorldWindCameraEffects(window, viewportReady, gestureActive, live) { commandId ->
         latestCallbacks.onCommandHandled(commandId)
     }

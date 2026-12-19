@@ -72,7 +72,10 @@ internal fun PhoneMapComparisonState.overlayAlpha(): Float =
     ).coerceIn(0f, 1f)
 
 internal fun PhoneMapUiState.swapComparison(baseOnlineSource: PhoneOnlineMapSource): PhoneMapUiState {
-    val upper = comparison.layer ?: return this
+    val upper = comparison.layer
+    // No map never holds a comparison layer, so there is nothing to swap with it.
+    val lower = source.asComparisonLayer(baseOnlineSource)
+    if (upper == null || lower == null) return this
     val newBase =
         when (upper) {
             is PhoneMapComparisonLayer.Online -> PhoneMapSource.Online
@@ -80,6 +83,6 @@ internal fun PhoneMapUiState.swapComparison(baseOnlineSource: PhoneOnlineMapSour
         }
     return nextComparisonSelectionRequest()
         .changeBaseSource(newBase)
-        .selectComparisonLayer(source.asComparisonLayer(baseOnlineSource))
+        .selectComparisonLayer(lower)
         .setComparisonTransparency(100f - comparison.transparencyPercent)
 }

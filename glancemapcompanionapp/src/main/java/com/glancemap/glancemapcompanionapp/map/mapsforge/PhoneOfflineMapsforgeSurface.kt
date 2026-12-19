@@ -70,7 +70,8 @@ internal data class PhoneOfflineMapsforgeCallbacks(
 )
 
 internal data class PhoneOfflineMapSurfaceState(
-    val map: PhoneOfflineMap,
+    /** Null for No map: a black base with only the overlays, no map file and no tiles. */
+    val map: PhoneOfflineMap?,
     val themeConfig: PhoneOfflineThemeConfig,
     val initialCamera: PhoneMapCameraSnapshot,
     val transparentBackground: Boolean = false,
@@ -105,7 +106,7 @@ internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: Phone
 
 internal fun PhoneOfflineMapSurfaceState.hasSameBaseRequestAs(other: PhoneOfflineMapSurfaceState?): Boolean =
     other != null &&
-        map.rendererIdentity == other.map.rendererIdentity &&
+        map?.rendererIdentity == other.map?.rendererIdentity &&
         themeConfig == other.themeConfig
 
 /** Bearing echoes are camera observations, not changes to tiles, overlays, or location. */

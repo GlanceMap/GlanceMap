@@ -250,6 +250,20 @@ class PhoneMapSavedStateTest {
         assertEquals(custom, switched.toolPanel)
     }
 
+    @Test
+    fun noMapSurvivesRecreationAndOlderSavedStateRestoresItsBaseAsBefore() {
+        val noMap = PhoneMapUiState(source = PhoneMapSource.NoMap)
+        assertEquals(noMap, phoneMapUiStateSaver.restore(save(phoneMapUiStateSaver, noMap)))
+
+        listOf(PhoneMapSource.Online, PhoneMapSource.Offline(offline)).forEach { source ->
+            val saved = (save(phoneMapUiStateSaver, PhoneMapUiState(source = source)) as List<*>).toMutableList()
+            val key = saved.indexOf("baseNoMap")
+            saved.removeAt(key + 1)
+            saved.removeAt(key)
+            assertEquals(source, phoneMapUiStateSaver.restore(saved)?.source)
+        }
+    }
+
     private fun <T> save(
         saver: Saver<T, Any>,
         state: T,

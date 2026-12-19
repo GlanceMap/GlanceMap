@@ -73,14 +73,19 @@ internal fun PhoneMapLegendPanel(
 internal fun phoneMapLegendViews(layer: MapToolsLayerState): List<PhoneMapLegendView> {
     val resources = LocalResources.current
     val base = layer.base.asComparisonLayer(layer.baseOnlineSource)
+    val baseLabel = stringResource(R.string.map_layer_base_source)
     val baseView =
-        legendView(
-            label = stringResource(R.string.map_layer_base_source),
-            layer = base,
-            sourceLabel = comparisonLayerLabel(base),
-            themeSummary = layer.baseThemeConfig.summary(resources::getString),
-            themeId = layer.baseThemeConfig.themeId,
-        )
+        if (base == null) {
+            PhoneMapLegendView(baseLabel, stringResource(R.string.map_layer_no_map), themeId = null)
+        } else {
+            legendView(
+                label = baseLabel,
+                layer = base,
+                sourceLabel = comparisonLayerLabel(base),
+                themeSummary = layer.baseThemeConfig.summary(resources::getString),
+                themeId = layer.baseThemeConfig.themeId,
+            )
+        }
     val comparisonLabel = stringResource(R.string.map_layer_comparison)
     val comparisonView =
         layer.comparison.layer?.let { comparison ->
