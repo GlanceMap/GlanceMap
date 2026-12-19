@@ -35,6 +35,13 @@ internal data class PhoneMapRouteRestoreEnvironment(
     ) -> PhoneMapRouteAnalysisRequestResult?,
 )
 
+/** What the route analyser card can do: close, start point B selection or drop point B. */
+internal data class PhoneMapRouteAnalysisCardActions(
+    val onDismiss: () -> Unit,
+    val onSelectPointB: () -> Unit,
+    val onRemovePointB: () -> Unit,
+)
+
 internal data class PhoneMapRouteAnalysisSlots(
     val saved: MutableState<PhoneMapRouteAnalysisSavedSelection?>,
     val analysis: MutableState<PhoneMapRouteAnalysis?>,

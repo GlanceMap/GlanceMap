@@ -95,7 +95,6 @@
     <string name="map_route_tools_create">"Crear ruta"</string>
     <string name="map_tools_gpx_settings_appearance_heading">"Aspecto del GPX"</string>
     <string name="map_tools_gpx_route_analyzer">"Analizador de rutas"</string>
-    <string name="map_route_analyzer_distance_header">"Dist."</string>
     <string name="map_route_analyzer_eta_header">"ETA"</string>
     <string name="map_tools_gpx_advanced_eta">"ETA avanzada"</string>
     <string name="map_tools_gpx_color_mode_solid">"Color uniforme"</string>
@@ -232,7 +231,6 @@
     <string name="transfer_notification_file_transfers">"Transferencias"</string>
     <string name="offline_bundle_repair_needed">"Reparación necesaria"</string>
     <string name="offline_bundle_update_available">"Actualización disponible"</string>
-    <string name="route_analysis_value_ft">"%1$d ft"</string>
     <string name="transfer_status_paused">"En pausa"</string>
     <string name="bundle_notification_downloading_offline_bundle">"Descargando paquete sin conexión"</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"No se pueden leer los límites del mapa para calcular rutas."</string>
@@ -1687,27 +1685,23 @@
 
     <string name="map_popup_value_meters">%1$d m</string>
 
-    <string name="map_route_analyzer_a_to_b">A → B</string>
 
-    <string name="map_route_analyzer_a_to_end">A → E</string>
 
-    <string name="map_route_analyzer_add_second_point">Añadir segundo punto (B)</string>
 
-    <string name="map_route_analyzer_ascent_header">↑</string>
 
-    <string name="map_route_analyzer_b_to_end">B → E</string>
 
-    <string name="map_route_analyzer_descent_header">↓</string>
 
-    <string name="map_route_analyzer_segment_header">Segmento</string>
 
     <string name="map_route_analyzer_select_point_b">Seleccionar punto B</string>
 
     <string name="map_route_analyzer_select_point_b_hint">Mantén pulsada la misma traza GPX para colocar el punto B.</string>
+    <string name="map_route_analyzer_start_mark">S</string>
+    <string name="map_route_analyzer_end_mark">E</string>
+    <string name="map_route_analyzer_add_point_b">Añadir punto B</string>
+    <string name="map_route_analyzer_remove_point_b">Quitar punto B</string>
+    <string name="map_route_analyzer_your_position">Tu posición</string>
 
-    <string name="map_route_analyzer_start_to_a">S → A</string>
 
-    <string name="map_route_analyzer_title">Analizador de rutas</string>
 
 
 
@@ -3209,7 +3203,6 @@
 
     <string name="route_library_the_gpx_route_could_not_be_found">No se ha podido encontrar la ruta GPX.</string>
 
-    <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
 
 
     <string name="route_library_weather">"El tiempo"</string>

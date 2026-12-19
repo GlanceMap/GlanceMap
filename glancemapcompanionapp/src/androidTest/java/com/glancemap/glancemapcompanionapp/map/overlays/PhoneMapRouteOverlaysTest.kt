@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -204,7 +205,7 @@ class PhoneMapRouteOverlaysTest {
             }
         }
         val context = compose.activity
-        compose.onNodeWithText(context.getString(R.string.map_route_analyzer_add_second_point)).performClick()
+        compose.onNodeWithContentDescription(context.getString(R.string.map_route_analyzer_add_point_b)).performClick()
         compose.onNodeWithText(context.getString(R.string.map_route_analyzer_select_point_b)).assertExists()
         compose.onNodeWithText(context.getString(R.string.common_action_cancel)).performClick()
         compose.runOnIdle {

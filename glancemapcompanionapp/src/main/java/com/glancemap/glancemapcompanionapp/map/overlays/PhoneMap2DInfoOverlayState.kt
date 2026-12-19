@@ -144,6 +144,7 @@ internal fun phoneMap2DInfoOverlayState(
                 analysis = slots.routeAnalysis.slots.analysis.value,
                 isMetric = slots.generalSettings.value.isMetric,
                 selectingPointB = slots.routeAnalysis.slots.selectingPointB.value,
+                location = inputs.location,
             ),
     )
 

@@ -97,7 +97,6 @@
     <string name="map_route_tools_create">"Route erstellen"</string>
     <string name="map_tools_gpx_settings_appearance_heading">"GPX-Darstellung"</string>
     <string name="map_tools_gpx_route_analyzer">"Routenanalyse"</string>
-    <string name="map_route_analyzer_distance_header">"Entf."</string>
     <string name="map_route_analyzer_eta_header">"ETA"</string>
     <string name="map_tools_gpx_advanced_eta">"Erweiterte ETA"</string>
     <string name="map_tools_gpx_color_mode_solid">"Einfarbig"</string>
@@ -234,7 +233,6 @@
     <string name="transfer_notification_file_transfers">"Dateiübertragungen"</string>
     <string name="offline_bundle_repair_needed">"Reparatur erforderlich"</string>
     <string name="offline_bundle_update_available">"Aktualisierung verfügbar"</string>
-    <string name="route_analysis_value_ft">"%1$d ft"</string>
     <string name="transfer_status_paused">"Pausiert"</string>
     <string name="bundle_notification_downloading_offline_bundle">"Offline-Paket wird geladen"</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Kartengrenzen zur Routenberechnung nicht lesbar."</string>
@@ -2881,31 +2879,24 @@
 
 
 
-    <string name="map_route_analyzer_a_to_b">A → B</string>
 
 
 
-    <string name="map_route_analyzer_a_to_end">A → E</string>
 
 
 
-    <string name="map_route_analyzer_add_second_point">Zweiten Punkt (B) hinzufügen</string>
 
 
 
-    <string name="map_route_analyzer_ascent_header">↑</string>
 
 
 
-    <string name="map_route_analyzer_b_to_end">B → E</string>
 
 
 
-    <string name="map_route_analyzer_descent_header">↓</string>
 
 
 
-    <string name="map_route_analyzer_segment_header">Segment</string>
 
 
 
@@ -2914,14 +2905,17 @@
 
 
     <string name="map_route_analyzer_select_point_b_hint">Drücke lange auf denselben GPX-Track, um Punkt B zu setzen.</string>
+    <string name="map_route_analyzer_start_mark">S</string>
+    <string name="map_route_analyzer_end_mark">E</string>
+    <string name="map_route_analyzer_add_point_b">Punkt B hinzufügen</string>
+    <string name="map_route_analyzer_remove_point_b">Punkt B entfernen</string>
+    <string name="map_route_analyzer_your_position">Deine Position</string>
 
 
 
-    <string name="map_route_analyzer_start_to_a">S → A</string>
 
 
 
-    <string name="map_route_analyzer_title">Routenanalyse</string>
 
 
 
@@ -5973,7 +5967,6 @@
 
 
 
-    <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
 
 
 

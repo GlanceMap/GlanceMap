@@ -98,4 +98,16 @@
     <string name="hike_replace_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Ta aktywność pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
     <string name="hike_replace_today">Ustaw jako dzisiejszą aktywność</string>
     <string name="trip_plan_today_2">"Dzisiaj"</string>
+    <string name="map_route_analyzer_title">Analizator trasy</string>
+    <string name="map_route_analyzer_add_second_point">Dodaj drugi punkt (B)</string>
+    <string name="map_route_analyzer_segment_header">Segment</string>
+    <string name="map_route_analyzer_distance_header">"Dyst."</string>
+    <string name="map_route_analyzer_ascent_header">↑</string>
+    <string name="map_route_analyzer_descent_header">↓</string>
+    <string name="map_route_analyzer_start_to_a">S → A</string>
+    <string name="map_route_analyzer_a_to_end">A → E</string>
+    <string name="map_route_analyzer_a_to_b">A → B</string>
+    <string name="map_route_analyzer_b_to_end">B → E</string>
+    <string name="route_analysis_value_ft">"%1$d ft"</string>
+    <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
 </resources>

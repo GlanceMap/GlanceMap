@@ -7,10 +7,13 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.map.PhoneMapContentDialogState
 import com.glancemap.glancemapcompanionapp.map.PhoneMapManagedContent
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisCardActions
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisPopup
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
+import com.glancemap.glancemapcompanionapp.map.routeanalysis.rememberPhoneMapRouteAnalysisYou
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteSavedMessage
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsViewModel
@@ -26,6 +29,8 @@ internal data class PhoneMapRouteOverlayState(
     val analysis: PhoneMapRouteAnalysis?,
     val isMetric: Boolean,
     val selectingPointB: Boolean,
+    /** The map location the Activity screen also follows; places you on the analysed track. */
+    val location: PhoneMapLocation? = null,
 )
 
 internal data class PhoneMapRouteOverlayActions(
@@ -33,6 +38,7 @@ internal data class PhoneMapRouteOverlayActions(
     val onOpenHike: ((PhoneMapGpxItem) -> Unit)?,
     val onDismissAnalysis: () -> Unit,
     val onSelectPointB: () -> Unit,
+    val onRemovePointB: () -> Unit = {},
 )
 
 internal fun phoneMapRouteOverlayActions(
@@ -55,6 +61,16 @@ internal fun phoneMapRouteOverlayActions(
             analysis.invalidate()
             analysis.slots.selectingPointB.value = true
         },
+        onRemovePointB = {
+            analysis.invalidate()
+            analysis.slots.analysis.value?.let { current ->
+                analysis.slots.analysis.value =
+                    current.copy(pointB = null, pointBPosition = null, aToB = null, bToEnd = null)
+            }
+            analysis.slots.saved.value?.let { saved ->
+                analysis.slots.saved.value = saved.copy(pointB = null, positionB = null)
+            }
+        },
     )
 
 @Composable
@@ -74,10 +90,15 @@ internal fun BoxScope.PhoneMapRouteOverlays(
     state.analysis?.let { analysis ->
         PhoneMapRouteAnalysisPopup(
             analysis = analysis,
+            you = rememberPhoneMapRouteAnalysisYou(analysis, state.gpxItems, state.location),
             isMetric = state.isMetric,
             selectingPointB = state.selectingPointB,
-            onDismiss = actions.onDismissAnalysis,
-            onSelectPointB = actions.onSelectPointB,
+            actions =
+                PhoneMapRouteAnalysisCardActions(
+                    onDismiss = actions.onDismissAnalysis,
+                    onSelectPointB = actions.onSelectPointB,
+                    onRemovePointB = actions.onRemovePointB,
+                ),
         )
     }
 }

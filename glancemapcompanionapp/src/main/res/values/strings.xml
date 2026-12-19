@@ -650,19 +650,14 @@
     <string name="map_tools_gpx_settings_folder_scan_failed">The GPX folder could not be scanned.</string>
     <string name="map_tools_gpx_settings_appearance_heading">GPX appearance</string>
     <string name="map_tools_gpx_route_analyzer">Route Analyzer</string>
-    <string name="map_route_analyzer_title">Route analyser</string>
     <string name="map_route_analyzer_select_point_b">Select point B</string>
     <string name="map_route_analyzer_select_point_b_hint">Long-press the same GPX track to place point B.</string>
-    <string name="map_route_analyzer_add_second_point">Add second point (B)</string>
-    <string name="map_route_analyzer_segment_header">Segment</string>
-    <string name="map_route_analyzer_distance_header">Dist</string>
-    <string name="map_route_analyzer_ascent_header">↑</string>
-    <string name="map_route_analyzer_descent_header">↓</string>
+    <string name="map_route_analyzer_start_mark">S</string>
+    <string name="map_route_analyzer_end_mark">E</string>
+    <string name="map_route_analyzer_add_point_b">Add point B</string>
+    <string name="map_route_analyzer_remove_point_b">Remove point B</string>
+    <string name="map_route_analyzer_your_position">Your position</string>
     <string name="map_route_analyzer_eta_header">ETA</string>
-    <string name="map_route_analyzer_start_to_a">S → A</string>
-    <string name="map_route_analyzer_a_to_end">A → E</string>
-    <string name="map_route_analyzer_a_to_b">A → B</string>
-    <string name="map_route_analyzer_b_to_end">B → E</string>
     <string name="map_tools_gpx_flat_speed">Flat speed</string>
     <string name="map_tools_gpx_advanced_eta">Advanced ETA</string>
     <string name="map_tools_gpx_uphill_rate">Uphill rate</string>
@@ -1398,7 +1393,6 @@
     <string name="route_library_choose">"Choose"</string>
     <string name="route_library_weather">"Weather"</string>
     <string name="route_library_1f_km">"%1$.1f km"</string>
-    <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
     <string name="trip_plan_plan_each_hiking_day_without_copying_gpx">"Plan each hiking day without copying GPX files"</string>
     <string name="trip_plan_try_again">"Try again"</string>
     <string name="trip_plan_days">"DAYS"</string>
@@ -1689,7 +1683,6 @@
     <string name="offline_bundle_brouter_routing">"BRouter routing"</string>
     <string name="offline_bundle_download_routing_packs_for_this_map">"Download routing packs for this map"</string>
     <string name="offline_bundle_download_refuges_and_mountain_poi_for_this">"Download refuges and mountain POI for this map"</string>
-    <string name="route_analysis_value_ft">"%1$d ft"</string>
 
     <!-- Remaining companion status and notification text -->
     <string name="transfer_status_verifying">"Verifying…"</string>
