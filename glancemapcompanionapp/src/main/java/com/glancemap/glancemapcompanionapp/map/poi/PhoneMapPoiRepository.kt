@@ -31,6 +31,7 @@ internal data class PhoneMapPoiQueryResult(
 /** Reads the companion's canonical locally-imported POI files without involving the watch. */
 internal class PhoneMapPoiRepository(
     private val poiDirectoryProvider: () -> File,
+    private val contentsCache: PhoneMapPoiFileContentsCache = PhoneMapPoiFileContentsCache.shared,
 ) : PhoneMapPoiFiles {
     constructor(directory: File) : this({ directory })
 
@@ -99,9 +100,15 @@ internal class PhoneMapPoiRepository(
         withContext(Dispatchers.IO) {
             val timing = PhoneMapPoiSourceReadTiming()
             val files = poiSourceFiles()
+            contentsCache.keepOnly(poiDirectoryProvider(), files)
             files
                 .map { file ->
-                    timing.file { readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing) }
+                    timing.file {
+                        // Only new or changed files are opened again; the others keep what was read last time.
+                        contentsCache
+                            .contents(file, timing::reused) { readPoiFileContents(it, timing) }
+                            .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
+                    }
                 }.also { timing.log(files.size) }
         }
 
@@ -114,7 +121,12 @@ internal class PhoneMapPoiRepository(
         withContext(Dispatchers.IO) {
             managedPoiFile(fileName)
                 .takeIf(File::isFile)
-                ?.let { readSource(it, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
+                ?.let { file ->
+                    val timing = PhoneMapPoiSourceReadTiming()
+                    contentsCache
+                        .refreshed(file) { readPoiFileContents(it, timing) }
+                        .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
+                }
         }
 
     override suspend fun poiCategoryIds(
@@ -264,18 +276,14 @@ private fun filedPois(
     return ids.associateWith { filed[it].orEmpty() }
 }
 
-private fun readSource(
+/** The parts of [file] that do not depend on the user's choices, and are kept while the file is unchanged. */
+private fun readPoiFileContents(
     file: File,
-    disabledSourceFileNames: Set<String>,
-    disabledCategoryIds: Map<String, Set<Int>>,
-    oneByOne: PhoneMapPoiOneByOne,
-    timing: PhoneMapPoiSourceReadTiming = PhoneMapPoiSourceReadTiming(),
-): PhoneMapPoiSource {
+    timing: PhoneMapPoiSourceReadTiming,
+): PhoneMapPoiFileContents {
     val isReadable = timing.validate { isPhoneMapPoiFileValid(file) }
-    return PhoneMapPoiSource(
-        fileName = file.name,
+    return PhoneMapPoiFileContents(
         isReadable = isReadable,
-        isEnabled = file.name !in disabledSourceFileNames,
         poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) },
         categories =
             timing.categories {
@@ -285,11 +293,27 @@ private fun readSource(
                     emptyList()
                 }
             },
+    )
+}
+
+/** [file]'s source with the user's current choices; the POIs switched one by one are always read again. */
+private fun PhoneMapPoiFileContents.toSource(
+    file: File,
+    disabledSourceFileNames: Set<String>,
+    disabledCategoryIds: Map<String, Set<Int>>,
+    oneByOne: PhoneMapPoiOneByOne,
+    timing: PhoneMapPoiSourceReadTiming,
+): PhoneMapPoiSource =
+    PhoneMapPoiSource(
+        fileName = file.name,
+        isReadable = isReadable,
+        isEnabled = file.name !in disabledSourceFileNames,
+        poiCount = poiCount,
+        categories = categories,
         disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
         hiddenPois = timing.filed { filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()) },
         shownPois = timing.filed { filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()) },
     )
-}
 
 private fun readPoiPointCount(file: File): Int? =
     runCatching {

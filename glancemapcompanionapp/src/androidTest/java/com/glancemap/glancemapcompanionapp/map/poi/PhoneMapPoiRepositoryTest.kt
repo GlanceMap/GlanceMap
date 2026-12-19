@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
@@ -7,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,4 +66,67 @@ class PhoneMapPoiRepositoryTest {
                 directory.deleteRecursively()
             }
         }
+
+    @Test
+    fun aSecondFullReadReusesUnchangedFilesAndRereadsAChangedOne() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val directory = Files.createTempDirectory(context.cacheDir.toPath(), "phone-poi-reuse").toFile()
+            try {
+                repeat(FILES) { index -> writeRegion(directory.resolve("region-$index.poi"), index, CATEGORIES) }
+                val repository = PhoneMapPoiRepository({ directory }, PhoneMapPoiFileContentsCache())
+                val hidden = mapOf("region-0.poi" to setOf(1))
+
+                val firstStarted = System.nanoTime()
+                val first = repository.sources(setOf("region-1.poi"), hidden)
+                val firstMs = phoneMapPoiElapsedMs(firstStarted)
+                val secondStarted = System.nanoTime()
+                val second = repository.sources(setOf("region-1.poi"), hidden)
+                val secondMs = phoneMapPoiElapsedMs(secondStarted)
+                Log.i(TAG, "files=$FILES first_read_ms=$firstMs second_read_ms=$secondMs")
+
+                assertEquals(first, second)
+                assertEquals(CATEGORIES, second.first().categories.size)
+                assertEquals(setOf(1), second.first().disabledCategoryIds)
+                assertEquals(false, second[1].isEnabled)
+                assertTrue("second read $secondMs ms, first $firstMs ms", secondMs < firstMs)
+
+                // Choices still apply to reused files, and a changed file is read again.
+                val shown = repository.sources(emptySet(), emptyMap())
+                assertEquals(true, shown[1].isEnabled)
+                assertEquals(emptySet<Int>(), shown.first().disabledCategoryIds)
+                writeRegion(directory.resolve("region-2.poi"), 2, CATEGORIES + 1)
+                val changed = repository.sources(emptySet(), emptyMap())
+                assertNotEquals(second[2].categories, changed[2].categories)
+                assertEquals(CATEGORIES + 1, changed[2].categories.size)
+                assertEquals(second[3].categories, changed[3].categories)
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    private fun writeRegion(
+        file: java.io.File,
+        region: Int,
+        categories: Int,
+    ) {
+        val points =
+            (0 until POINTS).map { index ->
+                PoiSqlitePoint(
+                    sourceId = index.toLong() + 1,
+                    lat = 45.0 + region * 0.1 + index * 0.0001,
+                    lon = 6.0 + index * 0.0001,
+                    categoryName = "Category ${index % categories}",
+                    tags = mapOf("name" to "Point $index"),
+                )
+            }
+        PoiSqliteCodec.write(file, points, PoiSqliteWriteOptions(comment = "fixture", writer = "test"))
+    }
+
+    private companion object {
+        const val TAG = "PhoneMapPoiReuse"
+        const val FILES = 10
+        const val CATEGORIES = 40
+        const val POINTS = 2_000
+    }
 }

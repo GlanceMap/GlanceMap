@@ -70,6 +70,12 @@ leaves the other markers on screen, so the new place appears without a rescan.
 Deleting a POI file, alone or with its Library folder, takes only that file out of the source list
 and its markers off the map (`deleteSource`); the other files are not re-read, which took several
 seconds with many region files, mostly reading their categories.
+A full re-read of the sources, which an import, a download, opening the Library or a new map screen still
+starts, opens only new or changed files: `PhoneMapPoiFileContentsCache` keeps each file's readability, POI
+count and categories while its path, size and modified time stay the same, for the whole process. The user's
+choices (shown files, hidden categories, POIs switched one by one) are applied again on every read.
+`refresh(changedFileName)` always reads that file again. On a Galaxy S8, reading ten region files' categories
+took 5 to 9 s each time.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
