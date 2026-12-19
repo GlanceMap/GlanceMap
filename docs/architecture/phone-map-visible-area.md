@@ -19,11 +19,17 @@ them; only the visible area changes.
   (`LocalPhoneMapVisibleArea`), computed with the same `mapToolPortraitPanelHeightPx` sizing its
   layout uses. The inset is zero with no panel, in full-panel mode, in a wide window's half-screen layout and when
   `PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED` is off.
-- In a wide window's half-screen layout, an open panel (split or full) publishes the width it covers as
+- In a wide window's half-screen layout, a split panel publishes the width it covers as
   `sideInsets` instead (`PhoneMapSideInsets`, physical left or right, so the right in a left-to-right
   layout). `mapToolHalfScreenCover` in `MapToolHalfScreen.kt` computes it with the map buttons' end
   padding. The renderers already fill the window, so nothing is extended or resized; only their centring
   moves. The side inset and the bottom inset are never both set.
+- A full panel in the half-screen layout takes its whole half, so the map surface, with the renderers and
+  every overlay, is resized to the start half beside it (`mapToolMapWidth`) and publishes no inset. Going
+  from split to full keeps the camera centre on screen: it was already the middle of the start half.
+- Beside a split panel, the overlays that mark the map centre follow the renderers' centre: the crosshair,
+  the live height and distance chips and the route builder's Undo / Add / Save row take the map buttons' end
+  padding (`LocalMapToolPanelEndInset`), and the live-distance line ends at `phoneMapVisibleCenterXPx`.
 - Renderers apply `Modifier.phoneMapFullHeightRenderer`, which extends them under the panel. It reads
   the inset at layout time, and renderers collect it with `snapshotFlow`, so a drag never recomposes
   the map screen.
@@ -63,9 +69,10 @@ every 120 ms) and keeps the user's zoom; a Hike camera request that frames the c
 Other targets (search, GPX framing, routes) keep the anchor placement. The 3D terrain renderer
 ignores the field and centres on the target.
 
-The 3D terrain renderer is not extended and still resizes with the visible area. In a wide window the
-panel lies over the end half of a map that keeps the whole window, so nothing resizes the renderer; the
-3D camera ignores the side inset and still centres on the middle of the window.
+The 3D terrain renderer is not extended and still resizes with the visible area. In a wide window a
+split panel lies over the end half of a map that keeps the whole window, so nothing resizes the renderer; the
+3D camera ignores the side inset and still centres on the middle of the window. Beside a full panel it
+resizes to the start half like the other renderers.
 
 ## Diagnostics
 
@@ -83,7 +90,8 @@ renderer size at the start and the end.
 
 Real-device validation is required: follow mode with the centre and lower marker anchors, compass
 rotation, pinch and double-tap in follow mode, point selection, GPX fitting, comparison maps and
-panel drags on both offline and online maps, and opening and closing a half-screen panel in a wide window.
+panel drags on both offline and online maps, and opening, resizing to full and closing a half-screen panel in a
+wide window.
 
 ## Phone map code organization
 

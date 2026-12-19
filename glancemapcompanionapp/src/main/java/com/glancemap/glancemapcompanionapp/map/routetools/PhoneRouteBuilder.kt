@@ -59,6 +59,7 @@ import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatColumn
 import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 // Building a route on the map: a small card at the top, three buttons at the bottom, options only on request.
@@ -203,6 +204,8 @@ private fun BoxScope.RouteBuilderControlsRow(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
+                // Beside a half-screen panel, so Add stays under the crosshair.
+                .padding(end = LocalMapToolPanelEndInset.current)
                 .padding(start = 12.dp, end = 12.dp, bottom = controlsBottom)
                 .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

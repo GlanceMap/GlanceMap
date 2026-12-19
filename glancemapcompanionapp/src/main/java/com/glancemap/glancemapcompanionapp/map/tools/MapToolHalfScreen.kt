@@ -14,7 +14,7 @@ import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 
 // Wide windows (an unfolded foldable, a tablet, a phone in landscape) keep the portrait bar and panel, in the end
 // half of the window: the bar sits at the bottom of that half and a panel rises above it exactly as in portrait.
-// The map fills the whole window behind them.
+// The map fills the whole window behind them, except beside a full panel, where it takes only the start half.
 
 /** Whether the bar and its panels take only the end half of the window. */
 @Composable
@@ -36,30 +36,52 @@ internal fun mapToolColumnWidth(
 internal val LocalMapToolPanelEndInset = staticCompositionLocalOf { 0.dp }
 
 /**
- * What an open half-screen panel covers of the map that fills the window: [endInset] keeps the map buttons beside
- * it, and [rendererSides] moves the renderers' centre into the half it leaves (see `PhoneMapVisibleArea`).
+ * What an open half-screen panel does to the map. A split panel lies over the map that fills the window:
+ * [endInset] keeps the map buttons beside it, and [rendererSides] moves the renderers' centre into the half it
+ * leaves (see `PhoneMapVisibleArea`). A full panel takes its whole half, so the map, with every overlay on it,
+ * stops at its edge instead ([mapBesidePanel]). With either open, the bar no longer lies over the map's bottom
+ * ([barBesideMap]).
  */
 @Immutable
 internal data class MapToolHalfScreenCover(
     val endInset: Dp = 0.dp,
     val rendererSides: PhoneMapSideInsets = PhoneMapSideInsets.NONE,
+    val mapBesidePanel: Boolean = false,
+    val barBesideMap: Boolean = false,
 )
 
-/** The cover of a panel open in the end half of a window [windowWidthPx] wide, or none when [panelOpen] is false. */
+/**
+ * The cover of a panel open in [panelMode] in the end half of a window [windowWidthPx] wide; none outside the
+ * [halfScreen] layout or when [panelMode] is null (no panel open).
+ */
 @Composable
 internal fun mapToolHalfScreenCover(
-    panelOpen: Boolean,
+    halfScreen: Boolean,
+    panelMode: MapToolPanelMode?,
     windowWidthPx: Int,
 ): MapToolHalfScreenCover {
-    if (!panelOpen) return MapToolHalfScreenCover()
     val coveredPx = mapToolColumnWidth(windowWidthPx, halfScreen = true)
     val endIsRight = LocalLayoutDirection.current == LayoutDirection.Ltr
-    return MapToolHalfScreenCover(
-        endInset = with(LocalDensity.current) { coveredPx.toDp() },
-        rendererSides =
-            if (endIsRight) PhoneMapSideInsets(rightPx = coveredPx) else PhoneMapSideInsets(leftPx = coveredPx),
-    )
+    val coveredDp = with(LocalDensity.current) { coveredPx.toDp() }
+    return when {
+        !halfScreen || panelMode == null || panelMode == MapToolPanelMode.CLOSED -> MapToolHalfScreenCover()
+        panelMode == MapToolPanelMode.EXPANDED -> MapToolHalfScreenCover(mapBesidePanel = true, barBesideMap = true)
+        else ->
+            MapToolHalfScreenCover(
+                endInset = coveredDp,
+                rendererSides =
+                    if (endIsRight) PhoneMapSideInsets(rightPx = coveredPx) else PhoneMapSideInsets(leftPx = coveredPx),
+                barBesideMap = true,
+            )
+    }
 }
+
+/** Width of the map in a window [windowWidth] wide: all of it, or what is left beside a [columnWidth] full panel. */
+internal fun mapToolMapWidth(
+    windowWidth: Int,
+    columnWidth: Int,
+    cover: MapToolHalfScreenCover,
+): Int = if (cover.mapBesidePanel) windowWidth - columnWidth else windowWidth
 
 /** Height the bottom bar covers under the centre of the map; a half-screen bar sits beside the centre. */
 @Composable

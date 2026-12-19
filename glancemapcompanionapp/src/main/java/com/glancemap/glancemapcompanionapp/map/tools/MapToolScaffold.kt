@@ -149,7 +149,7 @@ internal fun MapToolScaffold(
     val minPanelSize = with(LocalDensity.current) { (toolbarHeight + 48.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, 0)
     // Map buttons stay beside a half-screen panel; with none open they only clear the bar below them.
-    val halfScreenCover = mapToolHalfScreenCover(halfScreen && panelOpen, availableSize.width)
+    val halfScreenCover = mapToolHalfScreenCover(halfScreen, state.mode.takeIf { panelOpen }, availableSize.width)
     val panelEndInset = halfScreenCover.endInset
     val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
     val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
@@ -193,7 +193,7 @@ internal fun MapToolScaffold(
             CompositionLocalProvider(
                 LocalMapFullscreenActive provides !presentation.toolbarVisible,
                 LocalMapToolbarHeight provides
-                    if (presentation.toolbarVisible && panelEndInset == 0.dp) toolbarHeight else 0.dp,
+                    if (presentation.toolbarVisible && !halfScreenCover.barBesideMap) toolbarHeight else 0.dp,
                 LocalMapToolPanelEndInset provides panelEndInset,
                 LocalPhoneMapVisibleArea provides mapViewport,
                 LocalPhoneMapGuardedBounds provides actions.onGuardedBounds,
@@ -258,7 +258,8 @@ internal fun MapToolScaffold(
         val toolbar = measurables[2]
         val newDismissArea = measurables[3]
         val windowWidth = constraints.maxWidth
-        // The bar and panels' column: the whole window, or its end half beside a map that keeps its full size.
+        // The bar and panels' column: the whole window, or its end half over a map that keeps its full size
+        // (beside one that stops at a full panel).
         val width = mapToolColumnWidth(windowWidth, halfScreen)
         val columnStart = windowWidth - width
         val height = constraints.maxHeight
@@ -273,7 +274,8 @@ internal fun MapToolScaffold(
             } else {
                 height
             }
-        val mapPlaceable = map.measure(Constraints.fixed(windowWidth, if (halfScreen) height else mapHeight))
+        val mapWidth = mapToolMapWidth(windowWidth, width, halfScreenCover)
+        val mapPlaceable = map.measure(Constraints.fixed(mapWidth, if (halfScreen) height else mapHeight))
         // A full panel keeps the map at full size underneath; when docked it starts below the top bar.
         val panelTop =
             when {

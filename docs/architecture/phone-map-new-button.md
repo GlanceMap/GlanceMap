@@ -25,9 +25,11 @@ its accessibility name. The bar watches this one setting itself (`MapToolBarIcon
 In a wide window (600 dp or more: an unfolded foldable, a tablet, most phones in landscape) the bar and its
 panels are the portrait ones, kept to the end half of the window (`MapToolHalfScreen.kt`). The bar sits at the
 bottom of that half, a split panel rises under it with the same grips, and a full panel docks the bar at the
-very top of the half. The map keeps the whole window behind them. While a panel is open the map buttons and the Record card
-stay beside it (`LocalMapToolPanelEndInset`) and no longer clear the bar's height, and the map centres in the half
-the panel leaves (see `phone-map-visible-area.md`). Full pages still cover the whole window.
+very top of the half. The map keeps the whole window behind the bar and a split panel. While a split panel is
+open the map buttons and the Record card stay beside it (`LocalMapToolPanelEndInset`) and no longer clear the
+bar's height, and the map centres in the half the panel leaves (see `phone-map-visible-area.md`). A full panel
+takes its whole half, so the map stops at its edge: the map buttons, the live height and distance chips, place
+cards and every other overlay stay in the start half. Full pages still cover the whole window.
 
 The strip is a column of equal tiles. It is
 centred on the New button and sits above the bar, or below it while a full

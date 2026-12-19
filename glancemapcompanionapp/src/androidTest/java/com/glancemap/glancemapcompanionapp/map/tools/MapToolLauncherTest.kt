@@ -278,7 +278,7 @@ class MapToolLauncherTest {
     }
 
     @Test
-    fun wideWindowsKeepTheBarAndPanelInTheEndHalfOverTheWholeMap() {
+    fun wideWindowsKeepTheBarAndPanelInTheEndHalfAndTheMapBesideAFullPanel() {
         setContent(wide = true)
         val window = bounds("map")
         val bar = bounds("map-tool-toolbar")
@@ -306,12 +306,17 @@ class MapToolLauncherTest {
         // A full panel goes to the very top of its half, with the bar above it.
         assertEquals(window.top, bounds("map-tool-toolbar").top, 1f)
         assertEquals(bar.left, bounds("panel").left, 1f)
-        assertEquals(window, bounds("map"))
-        composeRule.runOnIdle { assertEquals(bar.width, visibleArea?.sideInsets?.rightPx?.toFloat() ?: 0f, 1f) }
+        // Beside a full panel the map, and every overlay on it, stops at the panel's edge.
+        val besidePanel = bounds("map")
+        assertEquals(window.left, besidePanel.left, 1f)
+        assertEquals(bar.left, besidePanel.right, 1f)
+        assertEquals(window.height, besidePanel.height, 1f)
+        composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
         click(R.string.map_navigation_hike)
         composeRule.onNodeWithText("Hike content").assertIsDisplayed()
         composeRule.runOnIdle { ui.value = ui.value.closeTool() }
         composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
+        assertEquals(window, bounds("map"))
     }
 
     @Test

@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterXPx
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
@@ -338,8 +340,10 @@ internal fun BoxScope.phoneMapLiveMetrics(
 private fun BoxScope.PhoneMapLiveDistanceGuide(position: PhoneMapLiveMetricsPosition) {
     val density = LocalDensity.current
     val reticleStroke = with(density) { 2.dp.toPx() }
+    val visibleArea = LocalPhoneMapVisibleArea.current
     Canvas(modifier = Modifier.fillMaxSize()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
+        // The crosshair: the middle of the map a half-screen panel leaves.
+        val center = Offset(phoneMapVisibleCenterXPx(size.width.toInt(), visibleArea.sideInsets), size.height / 2f)
         position.userScreenPoint?.let { userPoint ->
             drawLine(
                 color = Color(0xFF8B5CF6).copy(alpha = 0.9f),

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptPosition
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.ui.theme.TrailGreen40
 import com.glancemap.glancemapcompanionapp.weather.WeatherMapSelectionCard
 
@@ -92,6 +94,7 @@ internal fun BoxScope.PhoneMapPointerOverlay(
 /**
  * A fine cross with an open centre: four thin arms in dark slate over a white casing, and a small green
  * ring at the middle that leaves the exact point visible. The casing keeps it legible on light and dark maps.
+ * It marks the centre of the map a half-screen panel leaves, where the map centres.
  */
 @Composable
 private fun BoxScope.PhoneMapCrosshairPointer() {
@@ -100,6 +103,7 @@ private fun BoxScope.PhoneMapCrosshairPointer() {
         modifier =
             Modifier
                 .align(Alignment.Center)
+                .padding(end = LocalMapToolPanelEndInset.current)
                 .size(32.dp)
                 .semantics { contentDescription = description },
     ) {
