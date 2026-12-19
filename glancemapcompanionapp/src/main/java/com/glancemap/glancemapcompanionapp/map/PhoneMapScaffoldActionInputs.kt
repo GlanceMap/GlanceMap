@@ -38,6 +38,7 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         onGuardedBounds = inputs.onGuardedBounds,
         onOpenRecording = { inputs.ui.value = inputs.ui.value.selectTool(MapTool.REC) },
         onOpenGpxTools = inputs.onOpenGpxTools,
+        onOpenTrails = { inputs.ui.value = inputs.ui.value.openToolPage(MapTool.TRAILS, featureSettings = false) },
         onCycleSize = {
             val current = inputs.ui.value
             inputs.ui.value = current.copy(toolPanel = current.toolPanel.cycleSize())

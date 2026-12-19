@@ -1,200 +1,119 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import com.glancemap.trailcore.geo.GeoPoint
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
+import com.glancemap.trailcore.profile.TrailPoint
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class TrailDiscoveryRepositoryTest {
     private val query = TrailDiscoveryQuery(GeoPoint(46.0, 7.0))
+    private val provider = FakeTrailProvider()
+    private var now = 0L
 
     @Test
-    fun disabledSourcesAreNeverCalledAndOneFailedInstanceDoesNotLoseOtherResults() =
+    fun aRecentSearchIsReusedForFiveMinutes() =
         runTest {
-            var disabledCalls = 0
-            val good = fixtureProvider(TrailProvider.GEOTREK, "Park A") { listOf(trail("a")) }
-            val broken = fixtureProvider(TrailProvider.GEOTREK, "Park B") { throw IOException("fixture") }
-            val disabled =
-                fixtureProvider(TrailProvider.OPEN_STREET_MAP, "OSM") {
-                    disabledCalls++
-                    listOf(trail("disabled"))
-                }
-            val repository = TrailDiscoveryRepository(listOf(good, broken, disabled))
-            val reply = repository.discover(query, setOf(TrailProvider.GEOTREK))
-            assertEquals(listOf("a"), reply.trails.map { it.id })
-            assertEquals(
-                listOf(TrailSourceOutcome.SUCCESS, TrailSourceOutcome.FAILED),
-                reply.statuses.map { it.outcome },
-            )
-            assertEquals(0, disabledCalls)
-            assertTrue(repository.discover(query, emptySet()).trails.isEmpty())
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.found = listOf(FoundTrail(testTrail("a")))
+            repository.discover(query)
+            now += 299_000
+            repository.discover(query)
+            assertEquals(1, provider.searches.size)
+
+            now += 2_000
+            repository.discover(query)
+            assertEquals(2, provider.searches.size)
         }
 
     @Test
-    fun knownFailuresReachTheUiButUnexpectedExceptionDetailsStayPrivate() =
+    fun aSilentServiceEndsInATimeout() =
         runTest {
-            val busy =
-                fixtureProvider(TrailProvider.OPEN_STREET_MAP, "OSM") {
-                    throw TrailDiscoveryException(TrailDiscoveryFailure.SERVICE_UNAVAILABLE)
-                }
-            val unknown =
-                fixtureProvider(TrailProvider.GEOTREK, "Park") {
-                    throw IOException("Private transport diagnostics")
-                }
-            val reply = TrailDiscoveryRepository(listOf(busy, unknown)).discover(query, TrailProvider.entries.toSet())
-            assertEquals(
-                listOf(TrailSourceOutcome.FAILED, TrailSourceOutcome.FAILED),
-                reply.statuses.map { it.outcome },
-            )
-            assertEquals(listOf(TrailDiscoveryFailure.SERVICE_UNAVAILABLE, null), reply.statuses.map { it.failure })
-            assertTrue(reply.statuses.all { it.reason == null })
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDiscover = { awaitCancellation() }
+
+            val failure = runCatching { repository.discover(query) }.exceptionOrNull()
+
+            assertEquals(TrailDiscoveryFailure.TIMED_OUT, (failure as TrailDiscoveryException).failure)
         }
 
     @Test
-    fun missingDatatourismeCredentialsAreReportedAsUnavailable() =
+    fun openingATrailAlsoFillsItsRowAndARowNeverAsksForHeights() =
         runTest {
-            val repository =
-                TrailDiscoveryRepository(listOf(DatatourismePublishedTrailProvider("", TrailDiscoveryHttp())))
-            val reply = repository.discover(query, setOf(TrailProvider.DATATOURISME))
-            assertTrue(reply.trails.isEmpty())
-            assertEquals(TrailSourceOutcome.UNAVAILABLE, reply.statuses.single().outcome)
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            assertTrue(repository.detail(testTrail("a")).canSave)
+            assertTrue(repository.summary(testTrail("a"))!!.distanceMeters!! > 0.0)
+            assertEquals(listOf("a" to true), provider.details)
+
+            repository.summary(testTrail("b"))
+            repository.summary(testTrail("b"))
+            assertEquals(listOf("a" to true, "b" to false), provider.details)
         }
 
     @Test
-    fun cacheIsBoundedByTimeAndDoesNotReturnDisabledResults() =
+    fun aTrailWithoutHeightsIsAskedForAgain() =
         runTest {
-            var calls = 0
-            var now = 0L
-            val source =
-                fixtureProvider(TrailProvider.GEOTREK, "Park") {
-                    calls++
-                    listOf(trail("a"))
-                }
-            val repository = TrailDiscoveryRepository(listOf(source)) { now }
-            repeat(2) { repository.discover(query, setOf(TrailProvider.GEOTREK)) }
-            assertEquals(1, calls)
-            assertTrue(repository.discover(query, emptySet()).trails.isEmpty())
-            now = 300001L
-            repository.discover(query, setOf(TrailProvider.GEOTREK))
-            assertEquals(2, calls)
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDetail = { it.copy(geometry = flatLine(null), geometryComplete = true) }
+            repository.detail(testTrail("a"))
+            repository.detail(testTrail("a"))
+
+            assertEquals(2, provider.details.size)
         }
 
     @Test
-    fun obsoleteSearchCannotPublishAfterANewerSearchEvenWhenAdapterIgnoresCancellation() =
+    fun aRowThatCannotBeReadStaysShortButAHugeTrailIsRemembered() =
         runTest {
-            val oldReply = CompletableDeferred<TrailDiscoveryReply>()
-            val controller =
-                TrailDiscoveryController(backgroundScope) { request, _ ->
-                    if (request == query) {
-                        withContext(NonCancellable) { oldReply.await() }
-                    } else {
-                        TrailDiscoveryReply(listOf(trail("new")))
-                    }
-                }
-            controller.submit(query, setOf(TrailProvider.GEOTREK))
-            advanceTimeBy(351)
-            runCurrent()
-            controller.submit(query.copy(center = GeoPoint(47.0, 8.0)), setOf(TrailProvider.GEOTREK))
-            advanceTimeBy(351)
-            runCurrent()
-            assertEquals(
-                "new",
-                controller.state.value.reply.trails
-                    .single()
-                    .id,
-            )
-            oldReply.complete(TrailDiscoveryReply(listOf(trail("old"))))
-            runCurrent()
-            assertEquals(
-                "new",
-                controller.state.value.reply.trails
-                    .single()
-                    .id,
-            )
-            assertFalse(controller.state.value.loading)
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDetail = { throw IOException("fixture") }
+            assertNull(repository.summary(testTrail("a")))
+
+            provider.onDetail = { throw TrailDiscoveryException(TrailDiscoveryFailure.RESPONSE_TOO_LARGE) }
+            assertTrue(repository.summary(testTrail("b"))!!.tooLong)
+            repository.summary(testTrail("b"))
+            assertEquals(2, provider.details.size)
         }
 
-    @Test
-    fun rapidRequestsDebounceAndDisablingAllSourcesImmediatelyClearsResults() =
-        runTest {
-            var calls = 0
-            val controller =
-                TrailDiscoveryController(backgroundScope) { _, _ ->
-                    calls++
-                    TrailDiscoveryReply(listOf(trail("a")))
-                }
-            repeat(3) {
-                controller.submit(query, setOf(TrailProvider.GEOTREK))
-                advanceTimeBy(100)
-            }
-            advanceTimeBy(351)
-            runCurrent()
-            assertEquals(1, calls)
-            controller.submit(query, emptySet())
-            assertTrue(
-                controller.state.value.reply.trails
-                    .isEmpty(),
-            )
-            assertFalse(controller.state.value.loading)
-        }
+    private fun repository(io: CoroutineDispatcher) = TrailDiscoveryRepository(provider, io) { now }
+}
 
-    @Test
-    fun movingToAnotherAreaCancelsPendingDiscoveryWithoutStartingAnotherRequest() =
-        runTest {
-            var calls = 0
-            val pending = CompletableDeferred<TrailDiscoveryReply>()
-            val controller =
-                TrailDiscoveryController(backgroundScope) { _, _ ->
-                    calls++
-                    pending.await()
-                }
-            controller.submit(query, setOf(TrailProvider.GEOTREK))
-            advanceTimeBy(351)
-            runCurrent()
-            controller.onUserMapPan()
-            controller.cancelIfMoved(GeoPoint(47.0, 8.0))
-            assertFalse(controller.state.value.loading)
-            assertFalse(controller.state.value.searched)
-            assertEquals(1, calls)
-        }
-
-    @Test
-    fun programmaticTargetMoveDoesNotCancelSearchWhileCameraIsStaleOrArriving() =
-        runTest {
-            val pending = CompletableDeferred<TrailDiscoveryReply>()
-            val controller = TrailDiscoveryController(backgroundScope) { _, _ -> pending.await() }
-            val target = TrailDiscoveryQuery(GeoPoint(48.1367362, 11.5386586))
-            controller.submit(target, setOf(TrailProvider.WAYMARKED_TRAILS))
-            advanceTimeBy(601)
-            runCurrent()
-            controller.cancelIfMoved(GeoPoint(48.1567362, 11.5386586))
-            assertTrue(controller.state.value.loading)
-            controller.cancelIfMoved(target.center)
-            assertTrue(controller.state.value.loading)
-            pending.complete(TrailDiscoveryReply())
-            runCurrent()
-            assertTrue(controller.state.value.searched)
-        }
-
-    private fun trail(id: String) = PublishedTrail(id, id, emptyList())
-
-    private fun fixtureProvider(
-        source: TrailProvider,
-        label: String,
-        action: suspend () -> List<PublishedTrail>,
-    ) = object : PublishedTrailProvider {
-        override val provider = source
-        override val instanceLabel = label
-
-        override suspend fun discover(query: TrailDiscoveryQuery) = action()
+internal class FakeTrailProvider : PublishedTrailProvider {
+    val searches = mutableListOf<TrailDiscoveryQuery>()
+    val details = mutableListOf<Pair<String, Boolean>>()
+    var found = emptyList<FoundTrail>()
+    var complete = true
+    var onDiscover: suspend () -> Unit = {}
+    var onDetail: suspend (PublishedTrail) -> PublishedTrail = {
+        it.copy(geometry = flatLine(500.0), geometryComplete = true)
     }
+
+    override suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult {
+        searches += query
+        onDiscover()
+        return TrailSearchResult(found, complete)
+    }
+
+    override suspend fun detail(
+        trail: PublishedTrail,
+        heights: Boolean,
+    ): PublishedTrail {
+        details += trail.id to heights
+        return onDetail(trail)
+    }
+}
+
+internal fun testTrail(id: String): PublishedTrail {
+    val source = TrailSource("Waymarked Trails", "1", "https://example.org", "©", "ODbL")
+    return PublishedTrail(id, "Trail $id", source)
+}
+
+internal fun flatLine(height: Double?): List<TrailPoint> {
+    val line = listOf(GeoPoint(46.0, 7.0), GeoPoint(46.01, 7.0))
+    return line.map { TrailPoint(it, height) }
 }

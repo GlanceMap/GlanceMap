@@ -15,18 +15,17 @@ class PhoneMapPoiTapRoutingTest {
     @Test
     fun weatherAndCheckpointTakePriorityOverOtherTools() {
         handlePhoneMapPoiTap(poi, actions().copy(weatherSelection = { true }, checkpointPicking = { true }))
-        handlePhoneMapPoiTap(poi, actions().copy(checkpointPicking = { true }, discoveryPicking = { true }))
+        handlePhoneMapPoiTap(poi, actions().copy(checkpointPicking = { true }))
 
         assertEquals(listOf("weather:46.0:7.0:Place", "checkpoint:Place:poi/source/id"), events)
     }
 
     @Test
-    fun discoveryPoiCreationAndNormalSelectionAreExclusive() {
-        handlePhoneMapPoiTap(poi, actions().copy(discoveryPicking = { true }, poiCreation = { true }))
+    fun poiCreationAndNormalSelectionAreExclusive() {
         handlePhoneMapPoiTap(poi, actions().copy(poiCreation = { true }))
         handlePhoneMapPoiTap(poi, actions())
 
-        assertEquals(listOf("discovery:46.0:7.0", "create:46.0:7.0", "show:id"), events)
+        assertEquals(listOf("create:46.0:7.0", "show:id"), events)
     }
 
     @Test
@@ -49,13 +48,11 @@ class PhoneMapPoiTapRoutingTest {
             guarded = { false },
             weatherSelection = { false },
             checkpointPicking = { false },
-            discoveryPicking = { false },
             poiCreation = { false },
             selectWeather = { coordinate, label ->
                 events += "weather:${coordinate.latitude}:${coordinate.longitude}:$label"
             },
             selectCheckpoint = { _, label, id -> events += "checkpoint:$label:$id" },
-            selectDiscovery = { events += "discovery:${it.latitude}:${it.longitude}" },
             selectPoiPoint = { events += "create:${it.latitude}:${it.longitude}" },
             showPoi = { events += "show:${it.id}" },
         )

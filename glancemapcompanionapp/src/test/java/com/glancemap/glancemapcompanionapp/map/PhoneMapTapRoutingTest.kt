@@ -45,6 +45,15 @@ class PhoneMapTapRoutingTest {
     }
 
     @Test
+    fun aTrailUnderTheTapOpensBeforeACheckpointButAfterRouteTools() {
+        val actions = actions().copy(openTrailAt = { events.add("trail") })
+        handlePhoneMapTap(point, actions)
+        handlePhoneMapTap(point, actions.copy(routeToolsOpen = { true }))
+
+        assertEquals(listOf("clear", "checkpoint-hit", "trail", "clear", "checkpoint-hit", "route"), events)
+    }
+
+    @Test
     fun unmatchedTapFallsThroughToIdleHandling() {
         handlePhoneMapTap(point, actions().copy(checkpointAt = { null }))
 
@@ -78,13 +87,12 @@ class PhoneMapTapRoutingTest {
             },
             weatherSelection = { false },
             checkpointPicking = { false },
-            discoveryPicking = { false },
             measurementActive = { false },
             poiCreation = { false },
             routeToolsOpen = { false },
+            openTrailAt = { false },
             selectWeather = { events.add("weather") },
             selectCheckpointPoint = { events.add("checkpoint-pick") },
-            selectDiscoveryPoint = { events.add("discovery") },
             selectPoiPoint = { events.add("poi") },
             selectRoutePoint = { events.add("route") },
             selectCheckpoint = { events.add("checkpoint") },

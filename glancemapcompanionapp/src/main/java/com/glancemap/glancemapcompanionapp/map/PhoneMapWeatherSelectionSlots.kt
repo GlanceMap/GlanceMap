@@ -10,9 +10,6 @@ internal data class PhoneMapWeatherSelectionSlots(
     val toolbarHidden: MutableState<Boolean>,
     val searchOpen: MutableState<Boolean>,
     val fittedGpx: MutableState<Boolean>,
-    val discoveryPicking: MutableState<Boolean>,
-    val discoveryPending: MutableState<Boolean>,
-    val discoveryOpen: MutableState<Boolean>,
     val poiActive: MutableState<Boolean>,
     val poiPoint: MutableState<PhoneMapCoordinate?>,
     val poiDialog: MutableState<Boolean>,
@@ -32,9 +29,6 @@ internal fun enterPhoneMapWeatherSelection(
     slots.searchOpen.value = false
     cancelSearch()
     slots.fittedGpx.value = true
-    slots.discoveryPicking.value = false
-    slots.discoveryPending.value = false
-    slots.discoveryOpen.value = false
     slots.poiActive.value = false
     slots.poiPoint.value = null
     slots.poiDialog.value = false

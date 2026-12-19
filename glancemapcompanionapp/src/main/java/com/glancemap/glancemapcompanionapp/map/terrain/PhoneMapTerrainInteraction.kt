@@ -15,7 +15,6 @@ import com.glancemap.trailcore.geo.GeoPoint
 internal data class PhoneMapTerrainInteractionDependencies(
     val currentMapCamera: () -> PhoneMapCameraSnapshot,
     val location: GeoPoint?,
-    val onUserMapPan: () -> Unit,
     val poiCreationActive: () -> Boolean,
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
     /** While Pick point is on, a tap on the relief becomes the live-distance start, as on the 2D map. */
@@ -77,7 +76,6 @@ internal class PhoneMapTerrainInteraction(
     }
 
     private fun onUserPan() {
-        dependencies.onUserMapPan()
         ui.value =
             ui.value.copy(mapMode = ui.value.mapMode.detachFromLocation(dependencies.currentMapCamera().bearingDegrees))
     }

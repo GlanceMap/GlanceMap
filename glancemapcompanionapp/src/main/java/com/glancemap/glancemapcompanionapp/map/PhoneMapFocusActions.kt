@@ -32,6 +32,15 @@ internal class PhoneMapFocusActions(
                 .requestTrackTarget(target, zoom, bearingDegrees)
     }
 
+    /** Frames a trail found with Find trails, whose lines show whatever the GPX layer does. */
+    fun onTrailFit(
+        target: PhoneMapCoordinate,
+        zoom: Double,
+    ) {
+        claimCamera()
+        ui.value = ui.value.requestTrackTarget(target, zoom, bearingDegrees)
+    }
+
     /** Keeps a dragged Trip night in the middle of the visible map at the user's zoom. */
     fun onTripFollow(
         point: PhoneMapCoordinate,

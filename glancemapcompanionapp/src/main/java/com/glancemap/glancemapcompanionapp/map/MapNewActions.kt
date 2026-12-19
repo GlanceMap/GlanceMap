@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -116,7 +117,10 @@ internal fun MapNewBarItem(
     }
 }
 
-/** Equal tiles stacked on the New button's side: record, add a POI, build a route. Each one closes the strip. */
+/**
+ * Equal tiles stacked on the New button's side: record, add a POI, build a route, find trails. Each one closes the
+ * strip.
+ */
 @Composable
 internal fun MapNewActionStrip(
     panel: MapToolPanelState,
@@ -155,6 +159,9 @@ internal fun MapNewActionStrip(
             }
             MapNewTileCard(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
                 choose(actions.onOpenGpxTools)
+            }
+            MapNewTileCard(MapNewTile(R.string.trails_title, Icons.Filled.Signpost)) {
+                choose(actions.onOpenTrails)
             }
         }
     }
@@ -248,5 +255,5 @@ private const val CROSS_ROTATION_DEGREES = 45f
 
 private val MAP_NEW_STRIP_WIDTH = 92.dp
 
-/** Room the strip needs above the bar; with less it opens below. Three 52dp tiles, their gaps and the padding. */
-internal val mapNewStripHeight = 200.dp
+/** Room the strip needs above the bar; with less it opens below. Four 52dp tiles, their gaps and the padding. */
+internal val mapNewStripHeight = 258.dp

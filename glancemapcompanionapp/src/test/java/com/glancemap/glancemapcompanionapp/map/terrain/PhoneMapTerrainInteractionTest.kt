@@ -56,7 +56,6 @@ class PhoneMapTerrainInteractionTest {
         val fixture = Fixture()
         val initial = fixture.ui.value
         fixture.interaction.callbacks().onUserPan()
-        assertEquals(listOf("pan"), fixture.events)
         assertEquals(
             initial.mapMode.detachFromLocation(fixture.capturedCamera.bearingDegrees),
             fixture.ui.value.mapMode,
@@ -136,7 +135,6 @@ class PhoneMapTerrainInteractionTest {
                     PhoneMapTerrainInteractionDependencies(
                         currentMapCamera = { capturedCamera },
                         location = GeoPoint(46.0, 7.0),
-                        onUserMapPan = { events += "pan" },
                         poiCreationActive = { poiCreation },
                         selectPoiPoint = {
                             selectedPoint = it

@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.overlays.PHONE_MAP_FOUND_TRAIL_OVERLAY_PREFIX
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
@@ -12,8 +13,9 @@ internal const val PHONE_MAP_TRIP_OVERLAY_PREFIX = "trip/"
 /**
  * An S marker at each drawn track's first point and an E marker at its last, as on the watch. The live
  * recording is skipped, since its end moves with every fix, and so are overlays listed in [skippedIds]
- * (route tools draw their own A, B and destination markers) and the Trip tab's days. While those are drawn, a
- * saved track gets no marker where one of them starts or ends: the trip's own day files would hide its nights.
+ * (route tools draw their own A, B and destination markers), the Trip tab's days and the lines of listed
+ * trails. While the Trip tab's days are drawn, a saved track gets no marker where one of them starts or ends: the
+ * trip's own day files would hide its nights.
  */
 internal fun phoneMapGpxEndpointMarkers(
     overlays: List<PhoneMapGpxOverlay>,
@@ -28,6 +30,7 @@ internal fun phoneMapGpxEndpointMarkers(
 
     return tracks
         .filter { it.renderRevision == null && it.id !in skippedIds }
+        .filterNot { it.id.startsWith(PHONE_MAP_FOUND_TRAIL_OVERLAY_PREFIX) }
         .flatMap { track ->
             listOfNotNull(
                 track.firstPoint()?.endpoint(PhoneMapPointSelectionMarkerKind.TRACK_START),

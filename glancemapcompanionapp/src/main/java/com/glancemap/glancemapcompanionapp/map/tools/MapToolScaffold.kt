@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
@@ -86,6 +87,7 @@ internal data class MapToolScaffoldActions(
     val onAddPoi: () -> Unit,
     val onOpenRecording: () -> Unit,
     val onOpenGpxTools: () -> Unit,
+    val onOpenTrails: () -> Unit = {},
     val onCycleSize: () -> Unit,
     val onResize: (Float) -> Unit,
     val onResizeFinished: () -> Unit,
@@ -507,6 +509,7 @@ internal fun MapTool.icon(): ImageVector =
         MapTool.LAYER -> Icons.Filled.Layers
         MapTool.LIBRARY -> Icons.Filled.FolderOpen
         MapTool.HIKE -> Icons.Filled.Today
+        MapTool.TRAILS -> Icons.Filled.Signpost
         MapTool.SETTINGS -> Icons.Filled.Settings
     }
 
@@ -521,6 +524,7 @@ internal fun MapTool.titleResource(): Int =
         MapTool.LAYER -> R.string.map_tool_layer_title
         MapTool.LIBRARY -> R.string.library_title
         MapTool.HIKE -> R.string.map_navigation_hike
+        MapTool.TRAILS -> R.string.trails_title
         MapTool.SETTINGS -> R.string.map_tool_settings_title
     }
 
@@ -535,6 +539,7 @@ internal fun MapTool.titleResource(contentMode: MapToolContentMode): Int =
             MapTool.GPX_TOOLS,
             MapTool.LAYER,
             MapTool.LIBRARY,
+            MapTool.TRAILS,
             MapTool.SETTINGS,
             -> titleResource()
             MapTool.HIKE -> R.string.hike_settings_title
