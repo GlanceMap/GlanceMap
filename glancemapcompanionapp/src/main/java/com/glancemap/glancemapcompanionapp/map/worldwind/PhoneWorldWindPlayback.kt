@@ -103,15 +103,11 @@ internal class PhoneWorldWindFlyover(
 ) {
     val layer = RenderableLayer("Activity playback")
     private val marker =
-        Placemark(
-            Position(),
-            PlacemarkAttributes
-                .createWithImage(
-                    ImageSource.fromBitmap(
-                        createPhoneMapPointSelectionMarkerBitmap(PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION),
-                    ),
-                ).apply { isDepthTest = false },
-        ).apply { altitudeMode = AltitudeMode.CLAMP_TO_GROUND }
+        phoneWorldWindPlaybackMarker(
+            ImageSource.fromBitmap(
+                createPhoneMapPointSelectionMarkerBitmap(PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION),
+            ),
+        )
     private val lookAt = LookAt()
     private var rig: ActivityPlaybackRig? = null
     private var ground = 0.0
@@ -181,6 +177,20 @@ internal class PhoneWorldWindFlyover(
         return ActivityPlaybackRig(center, current.heading.inDegrees, current.range).also { rig = it }
     }
 }
+
+/**
+ * The flyover marker on the ground. WorldWind draws shapes from the farthest to the nearest, and measures a GPX
+ * track by its nearest point; the camera flies behind the marker over the played track, so that track was drawn after
+ * the marker and covered it. Always on top, the marker is drawn after every track.
+ */
+internal fun phoneWorldWindPlaybackMarker(image: ImageSource): Placemark =
+    Placemark(
+        Position(),
+        PlacemarkAttributes.createWithImage(image).apply { isDepthTest = false },
+    ).apply {
+        altitudeMode = AltitudeMode.CLAMP_TO_GROUND
+        isAlwaysOnTop = true
+    }
 
 private fun LookAt.isSameView(other: LookAt): Boolean {
     val isSamePlace =

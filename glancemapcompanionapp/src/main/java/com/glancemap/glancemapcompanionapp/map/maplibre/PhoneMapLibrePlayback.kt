@@ -22,6 +22,7 @@ import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
@@ -42,26 +43,53 @@ internal fun DriveOnlinePlayback(
         val activeMap = runtime.map ?: return@LaunchedEffect
         val playback = input?.controller ?: return@LaunchedEffect
         var marker: GeoJsonSource? = null
+        var restoreFades: () -> Unit = {}
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
             marker = style.playbackMarkerSource()
+            restoreFades = style.pausePlacementFades(runtime) { currentRuntime }
         }
         var isMoving = false
-        playback.drive { frame ->
-            val location = frame?.position?.location
-            marker?.showPlaybackMarker(location.takeIf { input.showsMarker })
-            val follows = input.movesCamera && frame?.isFollowing == true && location != null
-            if (follows && !isMoving) currentOnCameraInput()
-            isMoving = follows
-            if (follows) {
-                val target = LatLng(location.latitude, location.longitude)
-                val zoom = activeMap.cameraPosition.zoom
-                val center = activeMap.visibleCenterTarget(target, zoom, toolbarPx, currentRuntime.mapView)
-                activeMap.moveCamera(CameraUpdateFactory.newLatLng(center))
+        try {
+            playback.drive { frame ->
+                val location = frame?.position?.location
+                marker?.showPlaybackMarker(location.takeIf { input.showsMarker })
+                val follows = input.movesCamera && frame?.isFollowing == true && location != null
+                if (follows && !isMoving) currentOnCameraInput()
+                isMoving = follows
+                if (follows) {
+                    val target = LatLng(location.latitude, location.longitude)
+                    val zoom = activeMap.cameraPosition.zoom
+                    val center = activeMap.visibleCenterTarget(target, zoom, toolbarPx, currentRuntime.mapView)
+                    activeMap.moveCamera(CameraUpdateFactory.newLatLng(center))
+                }
+                false
             }
-            false
+        } finally {
+            restoreFades()
         }
     }
 }
+
+/**
+ * MapLibre keeps a symbol's fade only while it moves less than about 12 pixels between updates; farther, it takes it
+ * for a new one that waits for the next placement, up to 300 ms, and fades in. A flyover moving the marker faster
+ * than that, as on a long route, made it blink. While playback is open, labels appear at once instead of fading.
+ * Returns what puts the fades back, on this style only.
+ */
+private fun Style.pausePlacementFades(
+    runtime: MapRuntime,
+    latestRuntime: () -> MapRuntime,
+): () -> Unit {
+    val earlier = transition
+    transition = earlier.withoutPlacementFades()
+    return {
+        runtime.withCurrentLoadedStyle(latestRuntime) { _, _, current ->
+            if (current === this) current.transition = earlier
+        }
+    }
+}
+
+internal fun TransitionOptions.withoutPlacementFades(): TransitionOptions = TransitionOptions(duration, delay, false)
 
 /** Reports where a followed flyover left the camera when it pauses. Closing it restores the earlier view instead. */
 @Composable

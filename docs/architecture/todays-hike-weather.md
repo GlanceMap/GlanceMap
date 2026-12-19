@@ -33,6 +33,11 @@ or a search result pauses following, and Follow marker resumes it; zooming keeps
 camera, its place is not reported to the map screen, so the scale, the live pointer and the POIs of a new area
 update when it pauses. Two compared maps are the exception, because the second one follows the reported camera.
 The first Play detaches live-location following and auto-recenter waits until playback closes.
+On an online map the marker is a MapLibre symbol moved on every frame. MapLibre keeps a symbol's fade only while
+it moves less than about 12 pixels between updates; farther, it treats it as a new symbol that waits for the next
+placement, up to 300 ms, and fades in. So a flyover fast enough on screen, as on a long route, made the marker blink
+while a short route did not. While playback is open, placement fades are turned off for that style
+(`PhoneMapLibrePlayback.kt`), so labels appear at once instead of fading, and they are restored when it closes.
 
 The first Play opens 3D where the base map has it (`phoneMapSupports3d`: Mapsforge maps and online raster tiles). On
 MBTiles maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. A 3D chip switches
