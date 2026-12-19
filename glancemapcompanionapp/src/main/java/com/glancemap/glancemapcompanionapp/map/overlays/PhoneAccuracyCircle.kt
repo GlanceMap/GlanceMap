@@ -30,7 +30,7 @@ private const val ACCURACY_CIRCLE_SEGMENTS = 64
  */
 internal fun phoneLocationMarkerRadiusDp(style: PhoneMapMarkerStyle): Float =
     when (style) {
-        PhoneMapMarkerStyle.DOT -> DOT_MARKER_RADIUS_UNITS
+        PhoneMapMarkerStyle.DOT, PhoneMapMarkerStyle.DOT_ONLY -> DOT_MARKER_RADIUS_UNITS
         PhoneMapMarkerStyle.TRIANGLE -> TRIANGLE_MARKER_RADIUS_UNITS
     } * PHONE_LOCATION_MARKER_SCALE
 

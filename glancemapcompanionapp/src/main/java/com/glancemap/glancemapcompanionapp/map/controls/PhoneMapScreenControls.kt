@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterXPx
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapNorthIndicatorRotationDegrees
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapGuardedControl
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
@@ -68,6 +70,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapFullscreenActive
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 
 internal data class PhoneMapControlsState(
@@ -101,15 +104,16 @@ internal fun MapControls(
 ) {
     val mapSettings = state.mapSettings
     val fullscreen = !state.toolbarVisible
-    val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
+    val barClearance = mapToolBarClearance(if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp)
     // Beside a half-screen panel, so the end buttons and the centre button stay on the map it leaves.
     Box(modifier = Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
-        // With the toolbar hidden the centre button clears the navigation bar itself.
+        // With the toolbar hidden the centre button clears the navigation bar itself; beside a half-screen bar
+        // it sits at the bottom of the start half.
         val bottomCenter =
             Modifier
                 .align(Alignment.BottomCenter)
                 .then(if (fullscreen) Modifier.navigationBarsPadding() else Modifier)
-                .padding(bottom = toolbarHeight + 8.dp)
+                .padding(end = barClearance.end, bottom = barClearance.bottom + 8.dp)
         if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, fullscreen)) {
             FilledTonalIconButton(
                 onClick = actions.onOpenMenu,
@@ -350,8 +354,10 @@ internal fun BoxScope.phoneMapLiveMetrics(
 private fun BoxScope.PhoneMapLiveDistanceGuide(position: PhoneMapLiveMetricsPosition) {
     val density = LocalDensity.current
     val reticleStroke = with(density) { 2.dp.toPx() }
+    val visibleArea = LocalPhoneMapVisibleArea.current
     Canvas(modifier = Modifier.fillMaxSize()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
+        // The crosshair: the middle of the map a half-screen panel leaves.
+        val center = Offset(phoneMapVisibleCenterXPx(size.width.toInt(), visibleArea.sideInsets), size.height / 2f)
         position.userScreenPoint?.let { userPoint ->
             drawLine(
                 color = Color(0xFF8B5CF6).copy(alpha = 0.9f),

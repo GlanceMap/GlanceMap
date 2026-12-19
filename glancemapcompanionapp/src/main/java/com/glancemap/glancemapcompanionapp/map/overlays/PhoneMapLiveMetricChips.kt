@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**
@@ -85,7 +86,8 @@ internal fun BoxScope.PhoneMapLiveMetricChips(
     val topPx = phoneMapLiveChipsTopPx(restingTopPx, overlays.lowestBottomPx, with(density) { GAP.dp.toPx() })
     val top by animateDpAsState(targetValue = with(density) { topPx.toDp() }, label = "liveChipsTop")
     Column(
-        modifier = Modifier.align(Alignment.TopCenter).padding(top = top),
+        // Over the crosshair: centred in the map a half-screen panel leaves.
+        modifier = Modifier.align(Alignment.TopCenter).padding(top = top, end = LocalMapToolPanelEndInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -36,6 +36,8 @@ class NavigateViewModel(
     private val settingsRepository: SettingsRepository =
         SettingsRepositoryImpl.getInstance(application)
 
+    private val startupSavedCenterStore = StartupSavedCenterStore.getInstance(application)
+
     private val isPanning = MutableStateFlow(false)
 
     val navMode: StateFlow<NavMode> =
@@ -81,6 +83,7 @@ class NavigateViewModel(
         sourceEpoch: Long,
         sourceModeName: String? = null,
     ) {
+        startupSavedCenterStore.onAcceptedFix(latLong)
         _uiState.update { state ->
             state.copy(
                 lastKnownLocation = latLong,

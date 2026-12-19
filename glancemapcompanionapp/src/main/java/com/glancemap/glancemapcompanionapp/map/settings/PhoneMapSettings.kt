@@ -76,12 +76,16 @@ internal enum class PhoneMapMarkerStyle(
     val storageValue: String,
 ) {
     DOT("DOT"),
+
+    /** The dot without the compass direction cone. */
+    DOT_ONLY("DOT_ONLY"),
     TRIANGLE("TRIANGLE"),
     ;
 
     companion object {
         fun fromStorageValue(value: String?): PhoneMapMarkerStyle =
             when (value) {
+                DOT_ONLY.storageValue -> DOT_ONLY
                 TRIANGLE.storageValue -> TRIANGLE
                 else -> DOT
             }

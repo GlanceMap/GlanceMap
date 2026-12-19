@@ -233,6 +233,33 @@ their worker jobs, including cancellation cleanup/children, complete. Cleanup sk
 with a user message. Registration and each deletion share a short lock to prevent a new operation
 starting between the in-use check and unlink; directory traversal happens outside that lock.
 
+## ADB map import folder
+
+Maps can also come from a computer without the phone (GitHub issue #129). Installed maps live in the
+private `app_maps` folder, which `adb push` cannot reach and `run-as` only reaches on debuggable builds.
+Instead, the app owns an import folder in its external files directory:
+
+```bash
+adb push alps.map /sdcard/Android/data/com.glancemap.glancemapwearos/files/map-import/
+```
+
+`MapImportFolder` creates the folder and scans it each time `MainActivity` resumes, so the app must
+have been opened once before the first push. For each `.map` it:
+
+- skips it, keeping the pushed copy, when a map with that name is already installed (existing maps are
+  never replaced; delete the old one in the app first);
+- skips it, keeping the pushed copy, when Mapsforge cannot open it. Mapsforge rejects a file whose
+  header size differs from its length, so a push that is still running or was cut short waits for the
+  next resume;
+- skips it when the maps folder lacks room for the file plus a 64 MB margin;
+- otherwise copies it into `app_maps` through `MapRepositoryImpl.saveMapFileAtomic` with an exact-size
+  check (temporary file, then rename), deletes the pushed copy and requests the usual map sync.
+
+The import needs no storage permission or debuggable build. Verified on Android 14 (OnePlus OPWWE251):
+shell can write into the folder and the app can read, copy and delete the pushed file. `run-as` is
+blocked from that storage on Android 14, so it cannot be used to check this. Android 11 (Wear OS 3)
+is not yet verified.
+
 ## Contributor Rules
 
 - Keep `DataLayerListenerService.kt` orchestration-only. No protocol logic in service callbacks.

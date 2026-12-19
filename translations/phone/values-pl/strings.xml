@@ -2033,6 +2033,7 @@
     <string name="map_tools_maps_marker_style">Styl znacznika pozycji</string>
 
     <string name="map_tools_maps_marker_style_dot">Kropka + kierunek</string>
+    <string name="map_tools_maps_marker_style_dot_only">Kropka</string>
 
     <string name="map_tools_maps_north_indicator_compass_only">Tylko tryb kompasu</string>
 

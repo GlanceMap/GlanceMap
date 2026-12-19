@@ -567,6 +567,7 @@
     <string name="map_tools_maps_north_indicator_never">Never</string>
     <string name="map_tools_maps_marker_style">Location marker style</string>
     <string name="map_tools_maps_marker_style_dot">Dot + direction</string>
+    <string name="map_tools_maps_marker_style_dot_only">Dot</string>
     <string name="map_tools_maps_marker_style_triangle">Arrow</string>
     <string name="map_tools_maps_zoom_buttons">Zoom buttons</string>
     <string name="map_tools_maps_zoom_buttons_both">Show + and -</string>

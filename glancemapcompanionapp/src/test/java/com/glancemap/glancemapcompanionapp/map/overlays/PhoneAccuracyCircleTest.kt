@@ -77,6 +77,7 @@ class PhoneAccuracyCircleTest {
 
         assertEquals(7.344f, dot, 0.001f)
         assertTrue(triangle > dot)
+        assertEquals(dot, phoneLocationMarkerRadiusDp(PhoneMapMarkerStyle.DOT_ONLY), 0f)
     }
 
     @Test

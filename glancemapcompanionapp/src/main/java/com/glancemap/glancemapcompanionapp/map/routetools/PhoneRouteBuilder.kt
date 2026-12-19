@@ -59,7 +59,9 @@ import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatColumn
 import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.icon
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
 
 // Building a route on the map: a small card at the top, three buttons at the bottom, options only on request.
 
@@ -177,7 +179,8 @@ internal fun BoxScope.PhoneRouteBuilderControls(
 ) {
     val topCardBottomPx = LocalPhoneMapTopOverlays.current.lowestBottomPx
     val mapShortenedByPanel = LocalPhoneMapVisibleArea.current.panelBelow
-    val controlsBottom = toolbarHeight + ROUTE_BUILDER_ABOVE_MODE_BUTTON
+    val barClearance = mapToolBarClearance(toolbarHeight)
+    val controlsBottom = barClearance.bottom + ROUTE_BUILDER_ABOVE_MODE_BUTTON
     BoxWithConstraints(Modifier.matchParentSize()) {
         val fits =
             with(LocalDensity.current) {
@@ -189,13 +192,15 @@ internal fun BoxScope.PhoneRouteBuilderControls(
                     topCardBottomPx = topCardBottomPx,
                 )
             }
-        if (fits) RouteBuilderControlsRow(state, controlsBottom, actions)
+        val endInset = LocalMapToolPanelEndInset.current + barClearance.end
+        if (fits) RouteBuilderControlsRow(state, endInset, controlsBottom, actions)
     }
 }
 
 @Composable
 private fun BoxScope.RouteBuilderControlsRow(
     state: PhoneRouteToolsUiState,
+    endInset: Dp,
     controlsBottom: Dp,
     actions: PhoneRouteBuilderActions,
 ) {
@@ -203,6 +208,8 @@ private fun BoxScope.RouteBuilderControlsRow(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
+                // Beside a half-screen panel or bar, so Add stays above the centre button.
+                .padding(end = endInset)
                 .padding(start = 12.dp, end = 12.dp, bottom = controlsBottom)
                 .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

@@ -13,6 +13,17 @@ import org.junit.Test
 
 class PhoneMapSettingsTest {
     @Test
+    fun markerStylesRoundTripThroughStorage() {
+        PhoneMapMarkerStyle.entries.forEach { style ->
+            assertEquals(style, PhoneMapMarkerStyle.fromStorageValue(style.storageValue))
+        }
+        // Same stored value as the watch's dot-only style.
+        assertEquals("DOT_ONLY", PhoneMapMarkerStyle.DOT_ONLY.storageValue)
+        assertEquals(PhoneMapMarkerStyle.DOT, PhoneMapMarkerStyle.fromStorageValue(null))
+        assertEquals(PhoneMapMarkerStyle.DOT, PhoneMapMarkerStyle.fromStorageValue("UNKNOWN"))
+    }
+
+    @Test
     fun zoomButtonsModesRoundTripThroughStorage() {
         PhoneMapZoomButtonsMode.entries.forEach { mode ->
             assertEquals(mode, PhoneMapZoomButtonsMode.fromStorageValue(mode.storageValue))
