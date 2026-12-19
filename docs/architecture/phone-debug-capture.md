@@ -123,6 +123,17 @@ mode is off:
   requests in the same 5 s window, timed by an OkHttp interceptor. Tiles MapLibre cancels because the map moved on
   are counted as `cancelled`, not failed, and left out of the timings. MapLibre answers from its cache before OkHttp, so cache
   hits are not counted, and URLs are never logged (tile URLs can carry provider keys).
+- `[PhoneRelief] event=summary reason=periodic|stop|detached window_ms=… zoom=… zoom_min=… zoom_max=…
+  sample_step_px=… tiles_rendered=… tiles_empty=… tiles_failed=… render_ms=… render_max_ms=… cache_hits=…
+  cache_misses=… queued=… queue_full=… stale_skipped=… dem_misses=…`: the offline slope overlay
+  (`map/terrain/PhoneReliefOverlayDiagnostics.kt`), counted since the previous line. The relief worker writes
+  it after a tile once 10 s have passed, so a still map with every tile cached writes nothing until the next
+  tile, the end of the capture or the layer's removal (`detached`). `zoom` is the last drawn zoom; hold a zoom
+  for more than 10 s to get a line for it alone. `render_ms` is the worker's total time computing tiles in the
+  window, `tiles_empty` the tiles with no band (cached without a bitmap). `cache_hits` and `cache_misses` count
+  tile lookups per drawn frame, so a tile still being computed is a miss on every frame. `stale_skipped` counts
+  queued tiles of a zoom no longer drawn, dropped unread, and `dem_misses` the 1-degree DEM tiles opened
+  because the three-tile DEM cache did not hold them. Read it next to `[PhoneFrames] map=moving_offline`.
 - `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
   GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
   from start to saved and refreshed. Names are fixed tokens, never the item's name.

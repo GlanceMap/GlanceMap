@@ -20,12 +20,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
 
-private const val PHONE_RELIEF_MIN_ZOOM = 13
-private const val PHONE_RELIEF_MAX_VISIBLE_TILES = 20
-private const val PHONE_RELIEF_MAX_PENDING_JOBS = 32
-private const val PHONE_RELIEF_CACHE_ENTRIES = 24
-
-/** Watch-compatible slope-band relief, rendered asynchronously and only from cached bitmaps. */
+/**
+ * Watch-compatible slope-band relief, rendered asynchronously and only from cached bitmaps. Tiles with no
+ * band are cached without a bitmap, so a flat area is computed once rather than on every redraw.
+ */
 internal class PhoneReliefOverlayLayer(
     private val elevation: PhoneElevationRepository,
     private val opacityPercent: Int,
@@ -37,10 +35,19 @@ internal class PhoneReliefOverlayLayer(
                 priority = Thread.NORM_PRIORITY - 1
             }
         }
-    private val cache = LinkedHashMap<PhoneReliefTileKey, Bitmap>(PHONE_RELIEF_CACHE_ENTRIES, 0.75f, true)
+    private val cache =
+        LinkedHashMap<PhoneReliefTileKey, PhoneReliefTileResult>(PHONE_RELIEF_CACHE_ENTRIES, 0.75f, true)
     private val pending = mutableSetOf<PhoneReliefTileKey>()
+    private val diagnostics = PhoneReliefOverlayDiagnostics()
+    private val demAccess: (Boolean, PhoneDemTile?) -> Unit = { hit, _ -> diagnostics.demAccess(hit) }
 
     @Volatile private var destroyed = false
+
+    @Volatile private var drawnZoom = -1
+
+    init {
+        elevation.onTileAccess = demAccess
+    }
 
     override fun draw(
         boundingBox: BoundingBox,
@@ -49,29 +56,40 @@ internal class PhoneReliefOverlayLayer(
         topLeftPoint: Point,
         rotation: Rotation,
     ) {
-        if (destroyed || zoomLevel.toInt() < PHONE_RELIEF_MIN_ZOOM) return
+        if (destroyed || !phoneReliefVisibleAtZoom(zoomLevel.toInt())) return
         val tileSize = displayModel?.tileSize ?: return
+        drawnZoom = zoomLevel.toInt()
+        var hits = 0
+        var misses = 0
         phoneVisibleReliefTiles(boundingBox, zoomLevel, tileSize, topLeftPoint)
             .take(PHONE_RELIEF_MAX_VISIBLE_TILES)
             .forEach { tile ->
-                val bitmap = synchronized(cache) { cache[tile.key] }
-                if (bitmap != null && !bitmap.isDestroyed) {
-                    canvas.drawBitmap(bitmap, 0, 0, tileSize, tileSize, tile.left, tile.top, tile.right, tile.bottom)
+                val cached = synchronized(cache) { cache[tile.key] }
+                val bitmap = cached?.bitmap
+                if (cached != null && (bitmap == null || !bitmap.isDestroyed)) {
+                    hits += 1
+                    bitmap?.let {
+                        canvas.drawBitmap(it, 0, 0, tileSize, tileSize, tile.left, tile.top, tile.right, tile.bottom)
+                    }
                 } else {
+                    misses += 1
                     schedule(tile.key)
                 }
             }
+        diagnostics.drawn(zoomLevel.toInt(), hits, misses)
     }
 
     override fun onDestroy() {
         if (destroyed) return
         destroyed = true
         worker.shutdownNow()
+        if (elevation.onTileAccess === demAccess) elevation.onTileAccess = null
         synchronized(cache) {
-            cache.values.forEach { bitmap -> bitmap.decrementRefCount() }
+            cache.values.forEach { result -> result.bitmap?.decrementRefCount() }
             cache.clear()
             pending.clear()
         }
+        diagnostics.close()
         super.onDestroy()
     }
 
@@ -80,36 +98,49 @@ internal class PhoneReliefOverlayLayer(
             if (!pending.add(key)) return
             if (pending.size > PHONE_RELIEF_MAX_PENDING_JOBS) {
                 pending.remove(key)
+                diagnostics.queueFull()
                 return
             }
         }
-        worker.execute {
-            val result = runCatching { buildTile(key) }.getOrNull()
+        diagnostics.queued()
+        worker.execute { runJob(key) }
+    }
+
+    private fun runJob(key: PhoneReliefTileKey) {
+        // A pinch through several zooms queues each level; only the one on screen is worth computing.
+        if (key.zoom != drawnZoom) {
             synchronized(pending) { pending.remove(key) }
-            if (destroyed) {
-                result?.decrementRefCount()
-                return@execute
-            }
-            synchronized(cache) {
-                cache.remove(key)?.decrementRefCount()
-                if (result != null) {
-                    cache[key] = result
-                    while (cache.size > PHONE_RELIEF_CACHE_ENTRIES) {
-                        cache.remove(cache.keys.first())?.decrementRefCount()
-                    }
-                }
-            }
-            requestRedraw()
+            diagnostics.staleSkipped()
+            return
+        }
+        val started = System.nanoTime()
+        val result = runCatching { buildTile(key) }.getOrNull()
+        diagnostics.built(System.nanoTime() - started, result?.let { it.bitmap != null })
+        synchronized(pending) { pending.remove(key) }
+        when {
+            destroyed -> result?.bitmap?.decrementRefCount()
+            // A failed tile is not cached; the next draw asks for it again.
+            result != null -> store(key, result)
         }
     }
 
-    private fun buildTile(key: PhoneReliefTileKey): Bitmap? {
-        val step =
-            when {
-                key.zoom >= 17 -> 2
-                key.zoom >= 15 -> 4
-                else -> 8
+    private fun store(
+        key: PhoneReliefTileKey,
+        result: PhoneReliefTileResult,
+    ) {
+        synchronized(cache) {
+            cache.remove(key)?.bitmap?.decrementRefCount()
+            cache[key] = result
+            while (cache.size > PHONE_RELIEF_CACHE_ENTRIES) {
+                cache.remove(cache.keys.first())?.bitmap?.decrementRefCount()
             }
+        }
+        // A tile with no band changes nothing on screen, so it does not redraw the map.
+        if (result.bitmap != null) requestRedraw()
+    }
+
+    private fun buildTile(key: PhoneReliefTileKey): PhoneReliefTileResult {
+        val step = phoneReliefSampleStepPx(key.zoom)
         val mapSize = MercatorProjection.getMapSize(key.zoom.toByte(), key.tileSize)
         val pixels = IntArray(key.tileSize * key.tileSize)
         var colored = false
@@ -140,12 +171,17 @@ internal class PhoneReliefOverlayLayer(
             }
             y += step
         }
-        if (!colored) return null
+        if (!colored) return PhoneReliefTileResult(bitmap = null)
         val bitmap = AndroidGraphicFactory.INSTANCE.createBitmap(key.tileSize, key.tileSize, true)
         AndroidGraphicFactory.getBitmap(bitmap).setPixels(pixels, 0, key.tileSize, 0, 0, key.tileSize, key.tileSize)
-        return bitmap
+        return PhoneReliefTileResult(bitmap)
     }
 }
+
+/** A computed tile; no bitmap when no pixel reached the first slope band. */
+private class PhoneReliefTileResult(
+    val bitmap: Bitmap?,
+)
 
 private data class PhoneReliefTileKey(
     val zoom: Int,
