@@ -74,9 +74,14 @@ connects their actions to the existing dialog, hike and analysis state.
   drawn on this map (GPX tracks shown and its track switched on,
   `PhoneMapPlaceOverlayInputs.checkpointsAvailable`), the same rule as its flags, so it never
   adds a checkpoint to a route you cannot see.
-  Tapped offline map features and search results share the same Navigate and Save
+  Tapped offline map features, POIs and search results share the same Navigate and Save
   shortcuts (`phoneMapPlaceShortcuts`): Navigate routes from your location to the place
   (`PhoneMapNavigationTarget`), Save opens POI creation there with its name filled in.
+  A POI card offers Save only for a point in none of the POI files, such as a waypoint of
+  a GPX opened for preview (`PhoneMapPoi.canSaveAsUserPoi`); a POI from a file, your own
+  saved places included, would only be duplicated. The shortcuts sit in the card's
+  button row, which stays visible below the description whether it is collapsed or
+  expanded.
 - **Prompt:** an icon tile, a bold title and a hint, then a tonal primary action (Use
   pointer, Use map centre) and Cancel.
 - **Result:** label-over-value columns, or a bold title when there are no

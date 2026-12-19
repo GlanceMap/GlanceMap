@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.glancemapcompanionapp.gpxopen.isPhoneGpxOpenPoiSource
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 import com.glancemap.glancemapcompanionapp.refuges.POI_FULL_DESCRIPTION_TAG
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
@@ -92,6 +93,12 @@ private fun PoiSqlitePoint.hasValidLocation(): Boolean = lat.isValidLatitude() &
 private fun Double.isValidLatitude(): Boolean = isFinite() && this in -90.0..90.0
 
 private fun Double.isValidLongitude(): Boolean = isFinite() && this in -180.0..180.0
+
+/**
+ * Save copies a point into the user's own POIs. Only points in none of the POI files offer it,
+ * such as waypoints of a GPX opened for preview; saving a POI from a file would duplicate it.
+ */
+internal val PhoneMapPoi.canSaveAsUserPoi: Boolean get() = isPhoneGpxOpenPoiSource(sourceId)
 
 /** The id stored in the POI file, taken from the `source#id` map id. */
 internal fun PhoneMapPoi.storedId(): Long? = id.substringAfterLast('#', "").toLongOrNull()

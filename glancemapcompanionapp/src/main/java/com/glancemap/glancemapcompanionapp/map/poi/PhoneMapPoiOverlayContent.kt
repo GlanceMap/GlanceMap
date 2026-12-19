@@ -15,6 +15,8 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreStyleReplay
 import com.glancemap.glancemapcompanionapp.map.maplibre.poiIdAt
 import com.glancemap.glancemapcompanionapp.map.maplibre.recordStyleReplayPartApplied
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPois
+import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
+import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapViewportOrNull
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
@@ -116,7 +118,7 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     poi: PhoneMapPoi,
     isMetric: Boolean,
     onDismiss: () -> Unit,
-    onUseAsCheckpoint: (() -> Unit)? = null,
+    actions: OfflineFeatureActions = OfflineFeatureActions(),
 ) {
     val details = poi.details
     val expansion = rememberPhoneMapPoiCardExpansion(poi)
@@ -137,8 +139,9 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
         eyebrow = typeLabel,
         subtitle = details?.typeLabel,
         stats = stats,
+        actions = phoneMapPlaceShortcuts(onNavigate = actions.onNavigate, onSave = actions.onSavePoi),
         primaryAction =
-            onUseAsCheckpoint?.let { onUse ->
+            actions.onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
         content = expansion.parts.takeIf { it.isNotEmpty() }?.let { { PhoneMapPoiCardDescription(expansion) } },
