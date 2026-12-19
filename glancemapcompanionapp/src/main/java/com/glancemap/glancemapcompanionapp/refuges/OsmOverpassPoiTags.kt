@@ -29,14 +29,16 @@ private val OSM_OUTPUT_TAG_KEYS =
     )
 
 private const val CLIMBING_GRADE_PREFIX = "climbing:grade:"
+internal const val OSM_FREE_FLYING_TAKEOFF_CATEGORY_NAME = "Free flying takeoffs"
+internal const val OSM_FREE_FLYING_LANDING_CATEGORY_NAME = "Free flying landings"
 
 internal fun classifyOsmOverpassPoi(
     tags: Map<String, String>,
     selectedIds: Set<String>,
 ): String? =
     when (tags["free_flying:site"]?.lowercase(java.util.Locale.ROOT)) {
-        "takeoff" -> "Free flying takeoffs".takeIf { "free_flying_takeoff" in selectedIds }
-        "landing" -> "Free flying landings".takeIf { "free_flying_landing" in selectedIds }
+        "takeoff" -> OSM_FREE_FLYING_TAKEOFF_CATEGORY_NAME.takeIf { "free_flying_takeoff" in selectedIds }
+        "landing" -> OSM_FREE_FLYING_LANDING_CATEGORY_NAME.takeIf { "free_flying_landing" in selectedIds }
         else -> OSM_CLIMBING_CATEGORY_NAME.takeIf { isImportedClimbingSite(tags, selectedIds) }
     }
 

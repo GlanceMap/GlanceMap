@@ -20,7 +20,6 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.recordStyleReplayPartApp
 import com.glancemap.glancemapcompanionapp.map.maplibre.renderPois
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapViewportOrNull
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
@@ -122,7 +121,13 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     onUseAsCheckpoint: (() -> Unit)? = null,
 ) {
     val details = poi.details
-    val typeLabel = stringResource(poi.labelResource())
+    val kinds = poi.cardKinds()
+    val kindLabels =
+        listOfNotNull(
+            kinds.activity?.let { stringResource(it.label) },
+            kinds.type?.let { stringResource(it.labelResource()) },
+            kinds.category,
+        )
     val elevationLabel = stringResource(R.string.map_popup_stat_elevation)
     val sleepingPlacesLabel = stringResource(R.string.map_popup_stat_sleeping_places)
     val statusLabel = stringResource(R.string.map_popup_stat_status)
@@ -133,12 +138,15 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
             details?.sleepingPlaces?.let { PhoneMapPopupStat(sleepingPlacesLabel, it.toString()) },
             details?.state?.let { PhoneMapPopupStat(statusLabel, it) },
         )
-    PhoneMapPlaceCard(
-        title = poi.label ?: typeLabel,
+    PhoneMapPoiPlaceCard(
+        poi = poi,
+        texts =
+            PhoneMapPoiCardTexts(
+                title = poi.label ?: kindLabels.first(),
+                kinds = kindLabels.joinToString(" · "),
+                facts = stats.joinToString(" · ") { "${it.label} ${it.value}" }.takeIf(String::isNotEmpty),
+            ),
         onDismiss = onDismiss,
-        eyebrow = typeLabel,
-        subtitle = details?.typeLabel,
-        stats = stats,
         primaryAction =
             onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
@@ -174,11 +182,6 @@ internal fun phoneMapPopupElevation(
     }
 
 private const val METERS_TO_FEET = 3.28084
-
-private fun PhoneMapPoi.labelResource(): Int {
-    val climbing = icon == PhoneMapPoiIcon.CLIMBING
-    return if (climbing) R.string.refuges_osm_category_climbing else type.labelResource()
-}
 
 internal fun PoiType.labelResource(): Int =
     when (this) {

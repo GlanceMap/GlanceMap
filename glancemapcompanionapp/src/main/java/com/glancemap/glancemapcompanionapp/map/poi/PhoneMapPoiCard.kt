@@ -1,0 +1,86 @@
+package com.glancemap.glancemapcompanionapp.map.poi
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardStyle
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapFloatingCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupCloseButton
+import com.glancemap.glancemapcompanionapp.map.popups.phoneMapPlaceCardPlacement
+
+/**
+ * A place card like the others, with the map marker's own badge instead of a generic pin, and the facts on their
+ * own line instead of after the kinds on a single shortened one.
+ */
+@Composable
+internal fun BoxScope.PhoneMapPoiPlaceCard(
+    poi: PhoneMapPoi,
+    texts: PhoneMapPoiCardTexts,
+    onDismiss: () -> Unit,
+    primaryAction: PhoneMapPopupAction?,
+    content: (@Composable ColumnScope.() -> Unit)?,
+) {
+    PhoneMapFloatingCard(
+        alignment = Alignment.TopCenter,
+        modifier = Modifier.phoneMapPlaceCardPlacement().testTag("map-place-card"),
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 14),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PhoneMapPoiCardBadge(poi.icon)
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                Text(
+                    texts.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    texts.kinds,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            PhoneMapPopupCloseButton(onDismiss, stringResource(R.string.common_action_close), 32)
+        }
+        texts.facts?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("map-poi-card-facts"))
+        }
+        content?.invoke(this)
+        PhoneMapPlaceActionRow(emptyList(), primaryAction)
+    }
+}
+
+/** The same coloured badge the map draws for this POI. */
+@Composable
+private fun PhoneMapPoiCardBadge(icon: PhoneMapPoiIcon) {
+    val context = LocalContext.current
+    val sizePx = with(LocalDensity.current) { BADGE_SIZE.roundToPx() }
+    val badge = remember(icon, sizePx) { context.phoneMapPoiBadgeBitmap(icon, sizePx).asImageBitmap() }
+    Image(badge, contentDescription = null, modifier = Modifier.size(BADGE_SIZE).testTag("map-poi-card-badge"))
+}
+
+private val BADGE_SIZE = 32.dp

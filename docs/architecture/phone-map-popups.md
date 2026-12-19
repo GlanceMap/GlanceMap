@@ -35,6 +35,13 @@ Place, result and notice cards share the top, so a notice covers a place card un
 `PhoneMapPlaceCards.kt` presents selected POIs and offline map features, keeping POI priority
 when both selections exist. It also wires their dismissal, navigation, save and checkpoint actions
 to the map screen's existing state slots and presents the checkpoint callout after the place cards.
+A POI's place card (`PhoneMapPoiPlaceCard` in `map/poi/PhoneMapPoiCard.kt`) is placed and styled like
+`PhoneMapPlaceCard`, but shows the map marker's own badge instead of the generic pin, and its elevation,
+sleeping places and status on a line of their own that wraps; on one line with the kinds they were cut off. Its kinds
+line leads with the activity category the OSM download filed the place under (`PhoneMapPoiCardKinds.kt`): a
+free-flying takeoff also tagged as a viewpoint reads "Free-flying takeoffs · Viewpoint", and a climbing site reads
+"Climbing" alone, since its viewpoint type is only the bucket climbing is drawn in. Other POIs keep their type and
+category as before.
 `PhoneMapPopupEffects.kt` manages selection visibility, popup timeouts, pin cleanup on map source
 changes, and the delayed POI creation dialog using the screen's existing state slots.
 `PhoneMapCommonOverlays.kt` presents the shared controls, attribution, search, download, and GPX

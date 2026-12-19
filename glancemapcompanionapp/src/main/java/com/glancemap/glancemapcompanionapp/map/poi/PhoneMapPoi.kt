@@ -20,6 +20,8 @@ internal data class PhoneMapPoi(
     val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
     /** What a climbing or free flying site's OpenStreetMap tags say, for the card. */
     val notes: PhoneMapPoiNotes? = null,
+    /** The climbing or free flying category the place was filed under, which its card names first. */
+    val activity: PhoneMapPoiActivity? = null,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -77,7 +79,7 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
             details = PoiSemantics.details(tags = tags, categoryName = categoryName),
             icon = phoneMapPoiIcon(type, tags),
             notes = phoneMapPoiNotes(tags),
-        )
+        ).let { it.copy(activity = phoneMapPoiActivity(categoryName, tags, it.icon)) }
     } else {
         null
     }
