@@ -48,6 +48,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val onPoiSelected: (PhoneMapPoi) -> Unit,
 ) {
     private val gpxLayersById = mutableMapOf<String, MutableList<Polyline>>()
+    private val gpxArrowLayer =
+        PhoneOfflineGpxArrowLayer(mapView.resources.displayMetrics.density, mapView.model.mapViewPosition)
     private val poiMarkersById = mutableMapOf<String, PhoneOfflinePoiMarker>()
     private val poiMarkerBitmapCache =
         mutableMapOf<PhoneMapPoiMarkerAppearanceKey, Map<PhoneMapPoiIcon, AndroidBitmap>>()
@@ -132,6 +134,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             gpxLayersById.clear()
+            if (layers.contains(gpxArrowLayer)) layers.remove(gpxArrowLayer)
             routeAnalysisMarkers.values.forEach(layers::remove)
             routeAnalysisMarkers.clear()
             // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
@@ -188,7 +191,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb, segment.widthScale))
+                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb))
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -211,6 +214,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 pointsBeforeSegment += segment.points.size
             }
         }
+        gpxArrowLayer.sync(layers, gpxOverlays, gpxSettings, gpxLayersById.values)
     }
 
     private fun syncRouteAnalysisMarkers(
@@ -408,7 +412,6 @@ internal fun canAppendPhoneLiveGpxTail(
         previousOverlay?.renderRevision == overlay.renderBaseRevision &&
         appliedSettings == currentSettings &&
         currentSettings.colorMode == PhoneMapGpxColorMode.SOLID &&
-        !currentSettings.directionArrowsEnabled &&
         layerCountMatchesSegments
 
 /** Adds [layer] unless it is already drawn; a [live] recording goes above the other [tracks]. */
@@ -483,11 +486,10 @@ private class PhoneOfflinePoiMarker(
 private fun createTrackPaint(
     settings: PhoneMapGpxSettings,
     colorArgb: Int = settings.trackColorArgb,
-    widthScale: Float = 1f,
 ): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
         setColor(colorArgb.withAlphaPercent(settings.trackOpacityPercent))
-        setStrokeWidth(settings.trackWidth * widthScale)
+        setStrokeWidth(settings.trackWidth)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 

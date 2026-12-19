@@ -1,11 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_ARROW_MAX_WIDTH_DP
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxRenderSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteBounds
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.boundsOrNull
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxArrowStyle
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDirectionArrowRuns
 import com.glancemap.glancemapcompanionapp.map.gpx.toPhoneMapGpxRenderSegments
 import com.glancemap.trailcore.geo.GeoPoint
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -39,9 +42,13 @@ internal class MapLibreGpxFeatureCache {
         val overlay: PhoneMapGpxOverlay,
         val settings: PhoneMapGpxSettings,
         val features: List<Feature>,
+        val arrowFeatures: List<Feature>,
     )
 
     private var entries = emptyList<Entry>()
+
+    /** The direction-arrow runs of the overlays last passed to [features]. */
+    val arrowFeatures: List<Feature> get() = entries.flatMap { it.arrowFeatures }
 
     fun features(
         overlays: List<PhoneMapGpxOverlay>,
@@ -58,6 +65,9 @@ internal class MapLibreGpxFeatureCache {
                         overlay.segments.toPhoneMapGpxRenderSegments(effective).map { segment ->
                             segment.toGeoJsonFeature(effective, overlay.renderRevision != null)
                         },
+                        overlay.segments.phoneGpxDirectionArrowRuns(effective).map { points ->
+                            points.toArrowRunFeature(effective, overlay.renderRevision != null)
+                        },
                     )
             }
         return entries.flatMap { it.features }
@@ -69,7 +79,8 @@ internal fun Style.renderGpxOverlays(
     isVisible: Boolean,
     settings: PhoneMapGpxSettings,
 ) {
-    val features = featureCaches.getOrPut(this) { MapLibreGpxFeatureCache() }.features(overlays, settings)
+    val cache = featureCaches.getOrPut(this) { MapLibreGpxFeatureCache() }
+    val features = cache.features(overlays, settings)
     val featureCollection =
         FeatureCollection.fromFeatures(features)
     val source = getSourceAs<GeoJsonSource>(GPX_TRACK_SOURCE_ID)
@@ -100,6 +111,7 @@ internal fun Style.renderGpxOverlays(
             visibility(visibility),
         )
     }
+    renderGpxDirectionArrows(cache.arrowFeatures, isVisible, GPX_TRACK_LAYER_ID)
 }
 
 internal fun MapLibreMap.fitGpxTrackBounds(
@@ -134,8 +146,27 @@ private fun PhoneMapGpxRenderSegment.toGeoJsonFeature(
             ),
         ).also { feature ->
             feature.addStringProperty(GPX_TRACK_COLOR_PROPERTY, colorToMapLibre(colorArgb))
-            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth * widthScale)
+            feature.addNumberProperty(GPX_TRACK_WIDTH_PROPERTY, settings.trackWidth)
             feature.addNumberProperty(GPX_TRACK_OPACITY_PROPERTY, settings.trackOpacityPercent / 100f)
+        }
+
+/** One arrowed run in GPX order, so the map turns each chevron along increasing distance. */
+private fun List<GeoPoint>.toArrowRunFeature(
+    settings: PhoneMapGpxSettings,
+    isRecording: Boolean,
+): Feature =
+    Feature
+        .fromGeometry(
+            LineString.fromLngLats(
+                if (isRecording) mapLibreRecordingPointView(this) else map { point -> point.toMapLibrePoint() },
+            ),
+        ).also { feature ->
+            // MapLibre line widths are in dp, as is the arrow style.
+            feature.addNumberProperty(
+                GPX_ARROW_SIZE_PROPERTY,
+                phoneGpxArrowStyle(settings.trackWidth).widthDp / PHONE_GPX_ARROW_MAX_WIDTH_DP,
+            )
+            feature.addNumberProperty(GPX_ARROW_OPACITY_PROPERTY, settings.trackOpacityPercent / 100f)
         }
 
 private fun GeoPoint.toMapLibrePoint(): Point = renderedPoints.getOrPut(this) { Point.fromLngLat(longitude, latitude) }

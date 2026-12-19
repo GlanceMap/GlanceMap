@@ -63,6 +63,35 @@ activity, made in the app), so a route sorted into a preset automatically takes 
 folder's appearance, just as the Library shows it. Tracks without facts, such as
 files from a chosen GPX folder, follow saved placement only.
 
+## Direction arrows
+
+When a route's arrows are on (general GPX settings or its folder's appearance; trip
+stages follow the general setting, while the GPX open sheet and trip overview draw none),
+the map draws white chevrons with a thin dark outline centred on the coloured line, so
+they read on every track colour. They are drawn in screen space, not as map geometry
+(`map/gpx/PhoneGpxDirectionArrows.kt`), so they keep the same size at every zoom:
+
+- Size: the chevron is as wide as the line, from 7 dp on thin lines (where it is wider than
+  the line) to 13 dp, and half as deep along it (`phoneGpxArrowStyle`).
+- Spacing: by screen distance along each run between gaps, starting half a spacing in,
+  with no cap, so a long multi-day track has arrows to its end. A run too short on screen
+  to reach the first arrow has none. Gaps get no arrows.
+- Online (`MapLibreGpxArrows.kt`): a symbol layer just above the GPX lines with
+  `symbol-placement: line`, 90 dp `symbol-spacing` and `icon-rotation-alignment: map`.
+  Each run is one line feature in GPX order, so the chevron points along increasing
+  distance. The icon, source and layer are added again on each style load.
+- Offline (`PhoneOfflineGpxArrowLayer`): a Mapsforge layer just above the GPX lines.
+  Each run is projected once per rendered zoom level, points closer than 3 dp are merged
+  so zoomed-out GPS jitter does not turn the arrows, and runs off screen are skipped.
+  Arrows are placed every 64 dp of the rendered zoom level, which the map stretches up to
+  twice between levels, so they appear every 64 to 128 dp and stay still while pinching;
+  their size is counter-scaled to stay fixed. Offline lines are `trackWidth` pixels
+  wide (online, dp), so offline chevrons are sized from that.
+- 3D (WorldWind) draws no direction arrows.
+
+Arrows follow the track opacity. Because they no longer add line segments, a live
+recording with arrows on still extends its offline line in place.
+
 ## Open folder header
 
 An open folder's header row holds Back, the folder path, the Show all on map chip
