@@ -42,7 +42,10 @@ style URL. OpenFreeMap loads its vector style directly; raster providers retain
 the generated raster style. Credits for both displayed providers remain
 available when maps are compared. The active online provider credits also appear
 above the map search control; the renderer retains its own attribution control
-for any additional credits supplied by a style or terrain source.
+for any additional credits supplied by a style or terrain source. When the credits wrap onto
+more than one line, as with heat hotspots and sea marks both on a narrow phone,
+the top controls, the search with its scale bar and the overlay status move down
+by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them.
 
 The renderer captures the original basemap paint opacity before adding GPX,
 POIs, location and other app overlays. Comparison opacity multiplies those

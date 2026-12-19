@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
@@ -21,13 +22,15 @@ internal fun BoxScope.PhoneMapSearchOverlay(
     presentation: PhoneMapSearchControlState,
     actions: PhoneMapSearchActions,
     isVisible: Boolean,
+    /** Room taken by map credits that wrap onto more lines than one. */
+    topShift: Dp = 0.dp,
 ) {
     Column(
         modifier =
             Modifier
                 .align(Alignment.TopStart)
                 .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp + topShift),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PhoneMapSearchControl(
