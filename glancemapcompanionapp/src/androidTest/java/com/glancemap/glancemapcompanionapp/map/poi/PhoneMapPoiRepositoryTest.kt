@@ -50,13 +50,17 @@ class PhoneMapPoiRepositoryTest {
                 assertEquals(1, partial.failedSources)
                 assertEquals(PhoneMapPoiQueryDiagnosticOutcome.PARTIAL, phoneMapPoiQueryOutcome(partial, true))
 
-                val enabledOnly = repository.queryViewport(viewport, 180, setOf(healthy.name))
+                val enabledOnly = repository.queryViewport(viewport, 180, PhoneMapPoiViewportFilter(setOf(healthy.name)))
                 assertEquals(1, enabledOnly.pois.size)
                 assertEquals(0, enabledOnly.failedSources)
                 assertEquals(PhoneMapPoiQueryDiagnosticOutcome.COMPLETED, phoneMapPoiQueryOutcome(enabledOnly, true))
 
                 val empty =
-                    repository.queryViewport(viewport.copy(minLat = 47.0, maxLat = 48.0), 180, setOf(healthy.name))
+                    repository.queryViewport(
+                        viewport.copy(minLat = 47.0, maxLat = 48.0),
+                        180,
+                        PhoneMapPoiViewportFilter(setOf(healthy.name)),
+                    )
                 assertTrue(empty.pois.isEmpty())
                 assertEquals(0, empty.failedSources)
                 assertEquals(PhoneMapPoiQueryDiagnosticOutcome.COMPLETED, phoneMapPoiQueryOutcome(empty, true))

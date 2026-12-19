@@ -807,6 +807,7 @@
     <string name="library_share_route">Compartir</string>
 
     <string name="library_show_on_map">Mostrar %1$s en el mapa</string>
+    <string name="library_poi_show_from_far">Mostrar %1$s desde lejos</string>
 
     <string name="library_sort_ascent">Mayor ascenso primero</string>
 

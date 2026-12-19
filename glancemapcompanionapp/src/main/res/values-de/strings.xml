@@ -1148,6 +1148,7 @@
 
     <plurals name="library_selected_count"><item quantity="one">%1$d ausgewählt</item><item quantity="other">%1$d ausgewählt</item></plurals>
     <string name="library_show_on_map">%1$s auf der Karte anzeigen</string>
+    <string name="library_poi_show_from_far">%1$s auch aus der Ferne anzeigen</string>
 
 
 

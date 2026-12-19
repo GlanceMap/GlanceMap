@@ -143,6 +143,12 @@ mode is off:
   POI file-name lock to taking the file out of the list (`refresh_ms`); `sources_read` times a full re-read of
   every POI file, which a rename still does and a delete or a settings reset no longer does. Counts and durations
   only, never a file name.
+- `[PhoneMapPoi] event=poi_query_completed|partial|stale_result_rejected|cancelled|failed request=… results=…
+  duration_ms=… queried_sources=… failed_sources=… far=true|false`: one line per map POI viewport query.
+  `far=true` marks a query between zoom 7 and 10, which reads only the categories shown from far away and the
+  POIs switched on one by one, at most 60 markers; files with neither are not opened, so `queried_sources` can
+  be lower than the shown files. A failed query adds `category=query_error`, a partly failed one
+  `category=source_read_error`.
 
 ## Battery-only capture
 

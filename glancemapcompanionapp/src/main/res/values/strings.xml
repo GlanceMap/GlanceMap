@@ -138,6 +138,7 @@
     <string name="library_organization_load_error">Could not load Library folders. Your files are still available; folder changes are paused.</string>
     <string name="library_organization_save_error">Could not save this Library change. Your files have not been moved or deleted.</string>
     <string name="library_show_on_map">Show %1$s on map</string>
+    <string name="library_poi_show_from_far">Show %1$s from far away</string>
     <string name="library_use_map">Use %1$s as the map</string>
     <string name="library_use_online_map">Use online map</string>
     <string name="library_offline_maps">Offline maps</string>
