@@ -1356,6 +1356,8 @@ class MainActivity : ComponentActivity() {
         ambientState.onResume()
         ScreenStateDiagnostics.updateAppForeground(isForeground = true)
         logScreenTelemetry(event = "activity_resume")
+        // Picks up maps copied with `adb push` into the import folder (issue #129).
+        (application as GlanceMapWearApp).container.mapImportFolder.importPendingInBackground()
     }
 
     override fun onPause() {
