@@ -14,4 +14,6 @@
     <string name="activity_playback_gap">Brak zapisanej pozycji dla tego momentu</string>
     <string name="activity_playback_loading_3d">Ładowanie 3D…</string>
     <string name="activity_playback_no_3d">Tej mapy nie można wyświetlić w 3D, dlatego przelot pozostaje w 2D.</string>
+    <string name="activity_playback_outside_map">Ta mapa offline nie obejmuje tej trasy, więc przelot w 3D niczego by nie pokazał.</string>
+    <string name="activity_playback_use_online_map">Użyj mapy online</string>
 </resources>

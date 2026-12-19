@@ -20,6 +20,14 @@ class ActivityPlaybackControllerTest {
         var restored: ActivityPlaybackSavedView? = null
         var detached = 0
         var shownAt: GeoPoint? = null
+        var covered = true
+        var onlineAsked = 0
+
+        override fun covers(timeline: ActivityPlaybackTimeline) = covered
+
+        override fun useOnlineMap() {
+            onlineAsked++
+        }
 
         override fun save() = before
 
@@ -91,6 +99,51 @@ class ActivityPlaybackControllerTest {
         assertEquals(view.before, view.restored)
         assertNull(controller.run)
         assertFalse(controller.isLoading3d)
+    }
+
+    @Test
+    fun `an offline map without the track keeps the flyover in 2D and says so`() {
+        val view = attach(FakeView().apply { covered = false })
+        controller.play("a", timeline)
+
+        assertFalse(view.is3d)
+        assertFalse(controller.isLoading3d)
+        assertTrue(controller.isOutsideMap)
+        assertNotNull(controller.run)
+        controller.show(in3d = true)
+        assertFalse(view.is3d)
+        assertTrue(controller.isOutsideMap)
+
+        controller.close("a")
+        assertFalse(controller.isOutsideMap)
+    }
+
+    @Test
+    fun `switching to the online map opens 3D once it is shown`() {
+        val view = attach(FakeView().apply { covered = false })
+        controller.play("a", timeline)
+        controller.useOnlineMap()
+        assertEquals(1, view.onlineAsked)
+
+        controller.onMapChanged()
+        assertFalse("still the offline map", view.is3d)
+        view.covered = true
+        controller.onMapChanged()
+
+        assertTrue(view.is3d)
+        assertTrue(controller.isLoading3d)
+        assertFalse(controller.isOutsideMap)
+    }
+
+    @Test
+    fun `a map that covers the track is never asked to change`() {
+        val view = attach(FakeView())
+        controller.play("a", timeline)
+        controller.onMapChanged()
+
+        assertTrue(view.is3d)
+        assertFalse(controller.isOutsideMap)
+        assertEquals(0, view.onlineAsked)
     }
 
     @Test

@@ -14,4 +14,6 @@
     <string name="activity_playback_gap">Für diesen Zeitpunkt wurde keine Position aufgezeichnet</string>
     <string name="activity_playback_loading_3d">3D wird geladen…</string>
     <string name="activity_playback_no_3d">Diese Karte kann nicht in 3D angezeigt werden, daher bleibt der Rundflug in 2D.</string>
+    <string name="activity_playback_outside_map">Diese Offline-Karte deckt diesen Track nicht ab, daher würde der 3D-Rundflug nichts zeigen.</string>
+    <string name="activity_playback_use_online_map">Online-Karte verwenden</string>
 </resources>

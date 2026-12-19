@@ -14,4 +14,6 @@
     <string name="activity_playback_gap">Nessuna posizione registrata per questo momento</string>
     <string name="activity_playback_loading_3d">Caricamento 3D…</string>
     <string name="activity_playback_no_3d">Questa mappa non può essere mostrata in 3D, quindi il sorvolo resta in 2D.</string>
+    <string name="activity_playback_outside_map">Questa mappa offline non copre questa traccia, quindi il sorvolo in 3D non mostrerebbe nulla.</string>
+    <string name="activity_playback_use_online_map">Usa la mappa online</string>
 </resources>

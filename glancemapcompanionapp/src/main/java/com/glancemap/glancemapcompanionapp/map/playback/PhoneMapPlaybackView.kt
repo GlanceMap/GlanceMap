@@ -7,17 +7,23 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackMapArea
 import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackSavedView
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackTimeline
 import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackView
+import com.glancemap.glancemapcompanionapp.hike.passesThrough
+import com.glancemap.glancemapcompanionapp.library.readLibraryMapBounds
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewCurrentValues
@@ -27,6 +33,8 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PHONE_WORLDWIND_DEFAULT_TILT_DEGREES
 import com.glancemap.glancemapcompanionapp.map.worldwind.phoneWorldWindZoomForRange
 import com.glancemap.trailcore.geo.GeoPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The 3D view draws Mapsforge maps and online raster tiles; it has no renderer for MBTiles or online vector styles. */
 internal fun phoneMapSupports3d(
@@ -47,12 +55,25 @@ internal class PhoneMapPlaybackView(
     /** Both are replaced whenever the screen changes, so 3D opens with the map, theme and terrain shown now. */
     var current: PhoneMapTerrainPreviewCurrentValues,
     inputs: PhoneMapTerrainPreviewInputs,
+    private val showOnlineMap: () -> Unit = {},
 ) : ActivityPlaybackView {
     var inputs by mutableStateOf(inputs)
 
     override val is3d: Boolean get() = terrain.preview.value != null
 
     override val supports3d: Boolean get() = phoneMapSupports3d(inputs.source, inputs.onlineProvider)
+
+    /** The Mapsforge map last read and the area its header gives; null while it is read or when it is unknown. */
+    var offlineArea: Pair<PhoneOfflineMap, ActivityPlaybackMapArea?>? = null
+
+    /** Online maps and MBTiles are drawn as before; a Mapsforge map must have part of the track in its area. */
+    override fun covers(timeline: ActivityPlaybackTimeline): Boolean {
+        val map = (inputs.source as? PhoneMapSource.Offline)?.map?.takeUnless { it.isMbtiles }
+        val area = offlineArea?.takeIf { map != null && it.first == map }?.second
+        return area == null || timeline.passesThrough(area)
+    }
+
+    override fun useOnlineMap() = showOnlineMap()
 
     override fun save() = ActivityPlaybackSavedView(is3d, camera.value.camera, terrain.tilt[0], ui.value.mapMode)
 
@@ -144,6 +165,8 @@ internal data class PhoneMapPlaybackViewSlots(
     val ui: MutableState<PhoneMapUiState>,
     val camera: MutableState<PhoneMapCameraState>,
     val terrain: PhoneMapTerrainPanelSlots,
+    /** Returns to the online map, as its chip in the Maps panel does. */
+    val showOnlineMap: () -> Unit = {},
 )
 
 /** Connects Activity playback to the map screen while that is shown. */
@@ -157,8 +180,15 @@ internal fun PhoneMapPlaybackViewEffect(
 ) {
     if (playback == null) return
     val view =
-        remember(playback) { PhoneMapPlaybackView(slots.ui, slots.camera, slots.terrain, current, inputs) }
+        remember(playback) {
+            PhoneMapPlaybackView(slots.ui, slots.camera, slots.terrain, current, inputs, slots.showOnlineMap)
+        }
+    val offlineMap = (inputs.source as? PhoneMapSource.Offline)?.map?.takeUnless { it.isMbtiles }
+    val offlineArea by produceState<Pair<PhoneOfflineMap, ActivityPlaybackMapArea?>?>(null, offlineMap) {
+        value = offlineMap?.let { it to withContext(Dispatchers.IO) { phoneOfflineMapArea(it) } }
+    }
     SideEffect {
+        view.offlineArea = offlineArea
         view.inputs = inputs
         view.current = current
         playback.isRouteOnMap = isRouteOnMap
@@ -167,6 +197,7 @@ internal fun PhoneMapPlaybackViewEffect(
         playback.view = view
         onDispose { if (playback.view === view) playback.view = null }
     }
+    LaunchedEffect(view, inputs.source, offlineArea) { playback.onMapChanged() }
     val supports3d = view.supports3d
     LaunchedEffect(view, supports3d) {
         // The base map can be changed to one without 3D during playback, also while 3D is still loading.
@@ -183,3 +214,9 @@ internal fun PhoneMapPlaybackViewEffect(
         if (!mapMode.isOffline && mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION) playback.stopFollowing()
     }
 }
+
+/** The area in [map]'s header, or null when it cannot be read; reading it opens only the header. */
+private fun phoneOfflineMapArea(map: PhoneOfflineMap): ActivityPlaybackMapArea? =
+    readLibraryMapBounds(map)?.let {
+        ActivityPlaybackMapArea(it.minLatitude, it.minLongitude, it.maxLatitude, it.maxLongitude)
+    }

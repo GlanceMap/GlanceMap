@@ -1605,7 +1605,7 @@ internal fun CompanionMapScreen(
     PhoneMapPlaybackViewEffect(
         playback,
         hikeRouteOnMap,
-        PhoneMapPlaybackViewSlots(mapUiStateSlot, cameraStateSlot, terrainSlots),
+        PhoneMapPlaybackViewSlots(mapUiStateSlot, cameraStateSlot, terrainSlots, switchToOnlineMap),
         terrainPreviewInputs,
         terrainPreviewCurrent,
     )

@@ -14,4 +14,6 @@
     <string name="activity_playback_gap">No hay posición registrada para este momento</string>
     <string name="activity_playback_loading_3d">Cargando 3D…</string>
     <string name="activity_playback_no_3d">Este mapa no se puede mostrar en 3D, así que el sobrevuelo sigue en 2D.</string>
+    <string name="activity_playback_outside_map">Este mapa sin conexión no cubre este track, así que el sobrevuelo en 3D no mostraría nada.</string>
+    <string name="activity_playback_use_online_map">Usar mapa en línea</string>
 </resources>

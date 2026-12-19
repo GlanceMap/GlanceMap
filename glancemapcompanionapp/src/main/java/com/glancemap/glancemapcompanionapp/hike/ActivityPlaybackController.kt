@@ -26,6 +26,12 @@ internal interface ActivityPlaybackView {
     /** False when the base map cannot be drawn in 3D. */
     val supports3d: Boolean
 
+    /** False when the offline map shown has nothing along [timeline]'s track, so 3D there would stay empty. */
+    fun covers(timeline: ActivityPlaybackTimeline): Boolean = true
+
+    /** Shows the online map instead of an offline map that does not cover the track. */
+    fun useOnlineMap() = Unit
+
     fun save(): ActivityPlaybackSavedView
 
     fun show(
@@ -76,6 +82,10 @@ internal class ActivityPlaybackController(
     var isLoading3d by mutableStateOf(false)
         private set
 
+    /** The offline map shown does not cover the track, so 3D waits for the user to pick another map. */
+    var isOutsideMap by mutableStateOf(false)
+        private set
+
     /** 3D was tried and could not start on this phone or map. */
     var has3dFailed by mutableStateOf(false)
         private set
@@ -115,10 +125,27 @@ internal class ActivityPlaybackController(
 
     fun show(in3d: Boolean) {
         val shown = view ?: return
+        val timeline = run?.timeline
+        isOutsideMap = in3d && timeline != null && !shown.covers(timeline)
+        if (isOutsideMap) return
         isLoading3d = in3d && !shown.is3d
         if (in3d != shown.is3d) {
             val frame = frameAt(clock.now(), 0.0)
             shown.show(in3d, frame?.position?.location, frame?.flight?.rangeMeters ?: 0.0)
+        }
+    }
+
+    /** Opens the online map; 3D follows once it is shown, through [onMapChanged]. */
+    fun useOnlineMap() {
+        view?.useOnlineMap()
+    }
+
+    /** A map that covers the track replaces one that did not: 3D opens as it would have at the start. */
+    fun onMapChanged() {
+        val shown = view ?: return
+        if (isOutsideMap && run?.timeline?.let(shown::covers) == true) {
+            isOutsideMap = false
+            if (shown.supports3d) show(in3d = true)
         }
     }
 
@@ -146,6 +173,7 @@ internal class ActivityPlaybackController(
         isFollowing = true
         isLoading3d = false
         has3dFailed = false
+        isOutsideMap = false
         saved?.let { previous ->
             if (previous.is3d && view?.is3d == true) restoring3d = previous
             view?.restore(previous)

@@ -216,6 +216,20 @@ private fun ActivityPlaybackNotes(
             },
         )
     notes.forEach { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+    if (controller.isOutsideMap) ActivityPlaybackOutsideMap(controller::useOnlineMap)
+}
+
+/** Says why 3D did not open on an offline map that misses the track, and offers the online map. */
+@Composable
+private fun ActivityPlaybackOutsideMap(onUseOnlineMap: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.activity_playback_outside_map),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        TextButton(onClick = onUseOnlineMap) { Text(stringResource(R.string.activity_playback_use_online_map)) }
+    }
 }
 
 @Composable

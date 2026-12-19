@@ -14,4 +14,6 @@
     <string name="activity_playback_gap">No recorded position for this time</string>
     <string name="activity_playback_loading_3d">Loading 3D…</string>
     <string name="activity_playback_no_3d">This map cannot be shown in 3D, so the flyover stays in 2D.</string>
+    <string name="activity_playback_outside_map">This offline map does not cover this track, so the 3D flyover would show nothing.</string>
+    <string name="activity_playback_use_online_map">Use online map</string>
 </resources>
