@@ -49,6 +49,17 @@ internal fun MapLibreMap.commandTarget(
     return LatLng(center.latitude, center.longitude)
 }
 
+/** Where [this] command moves the camera: to [target] and [zoom], and to bearing 0 when it asks for north-up. */
+internal fun PhoneMapCameraCommand.cameraPosition(
+    current: CameraPosition,
+    target: LatLng,
+    zoom: Double,
+): CameraPosition {
+    val builder = CameraPosition.Builder(current).target(target).zoom(zoom)
+    if (northUp) builder.bearing(0.0)
+    return builder.build()
+}
+
 // MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.
 @Suppress("DEPRECATION")
 internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {

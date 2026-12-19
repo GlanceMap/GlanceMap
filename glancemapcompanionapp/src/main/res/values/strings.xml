@@ -573,6 +573,7 @@
     <string name="map_tools_maps_zoom_buttons_both">Show + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">Hide + and -</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">Hide + only</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">Hide - only</string>
     <string name="map_tools_maps_accuracy_circle">GPS accuracy circle</string>
     <string name="map_tools_maps_terrain_heading">Terrain and map display</string>
     <string name="map_tools_maps_live_elevation">Live elevation</string>
@@ -785,6 +786,7 @@
     <string name="map_mode_content_description">Map mode: %1$s</string>
     <string name="map_north_indicator_label">N</string>
     <string name="map_north_indicator_content_description">North indicator</string>
+    <string name="map_north_indicator_click_label">Turn map to north</string>
     <string name="map_source_online">Online</string>
     <string name="map_source_offline_label">Offline</string>
     <string name="map_source_offline">Offline: %1$s</string>

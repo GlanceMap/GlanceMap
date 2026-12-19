@@ -947,25 +947,18 @@ internal fun CompanionMapScreen(
     LaunchedEffect(mapSettings.distanceMeasurementEnabled) {
         if (!mapSettings.distanceMeasurementEnabled) distanceMeasurement = null
     }
-    LaunchedEffect(
-        mapActive,
-        mapUiState.mapMode,
-        mapSettings.autoRecenterEnabled,
-        mapSettings.autoRecenterDelaySeconds,
-    ) {
-        if (!mapActive) return@LaunchedEffect
-        if (!mapSettings.autoRecenterEnabled || !mapUiState.mapMode.canAutoRecenter) return@LaunchedEffect
-        delay(mapSettings.autoRecenterDelaySeconds * 1_000L)
-        if (mapUiState.mapMode.canAutoRecenter) {
-            mapUiState = mapUiState.copy(mapMode = mapUiState.mapMode.recenterOnLocation())
-            mapLocationMessage = null
-        }
+    PhoneMapAutoRecenterEffect(mapActive, mapUiState.mapMode, mapSettings) {
+        mapUiState = mapUiState.copy(mapMode = mapUiState.mapMode.recenterOnLocation())
+        mapLocationMessage = null
     }
 
+    val onFaceNorth = {
+        mapUiState = mapUiState.faceNorth()
+        cameraState = cameraState.copy(camera = cameraState.camera.forMapMode(mapUiState.mapMode))
+    }
     val onMapModePressed = {
         if (mapUiState.mapMode.isOffline) {
-            mapUiState = mapUiState.toggleMapOrientation()
-            cameraState = cameraState.copy(camera = cameraState.camera.forMapMode(mapUiState.mapMode))
+            onFaceNorth()
         } else if (mapUiState.mapMode.isDetachedFromLocation) {
             if (!hasLocationPermission) {
                 locationPermissionLauncher.launch(phoneMapLocationPermissions)
@@ -1760,6 +1753,7 @@ internal fun CompanionMapScreen(
             onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
+            onFaceNorth = onFaceNorth,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(

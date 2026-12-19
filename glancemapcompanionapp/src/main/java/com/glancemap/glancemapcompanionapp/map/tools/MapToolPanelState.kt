@@ -1,7 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
@@ -588,6 +590,23 @@ internal data class PhoneMapUiState(
     fun consumeCommand(id: Long): PhoneMapUiState = if (cameraCommand?.id == id) copy(cameraCommand = null) else this
 
     fun toggleMapOrientation(): PhoneMapUiState = copy(mapMode = mapMode.toggleOrientation())
+
+    /**
+     * The north indicator's tap. Online free mode leaves the camera where the user put it, so a turned free map
+     * also gets a north-up camera command; following and offline maps take the bearing from the mode.
+     */
+    fun faceNorth(): PhoneMapUiState {
+        val freeMapTurned =
+            !mapMode.isOffline &&
+                mapMode.follow == PhoneMapFollowMode.FREE &&
+                (mapMode.manualBearingDegrees != null || mapMode.orientation == PhoneMapOrientation.HEADING_UP)
+        val northMode = copy(mapMode = mapMode.faceNorth())
+        if (!freeMapTurned) return northMode
+        return northMode.copy(
+            cameraCommand = PhoneMapCameraCommand(id = nextCameraCommandId, northUp = true),
+            nextCameraCommandId = nextCameraCommandId + 1L,
+        )
+    }
 
     fun onMapBack(): PhoneMapUiState {
         val panelAfterBack = toolPanel.back()

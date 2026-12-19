@@ -249,4 +249,5 @@ private fun PhoneMapZoomButtonsMode.labelResource(): Int =
         PhoneMapZoomButtonsMode.BOTH -> R.string.map_tools_maps_zoom_buttons_both
         PhoneMapZoomButtonsMode.HIDE_BOTH -> R.string.map_tools_maps_zoom_buttons_hide_both
         PhoneMapZoomButtonsMode.HIDE_PLUS -> R.string.map_tools_maps_zoom_buttons_hide_plus
+        PhoneMapZoomButtonsMode.HIDE_MINUS -> R.string.map_tools_maps_zoom_buttons_hide_minus
     }

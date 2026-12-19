@@ -94,6 +94,7 @@ internal enum class PhoneMapZoomButtonsMode(
     BOTH("BOTH"),
     HIDE_BOTH("HIDE_BOTH"),
     HIDE_PLUS("HIDE_PLUS"),
+    HIDE_MINUS("HIDE_MINUS"),
     ;
 
     companion object {
@@ -101,6 +102,7 @@ internal enum class PhoneMapZoomButtonsMode(
             when (value) {
                 HIDE_BOTH.storageValue -> HIDE_BOTH
                 HIDE_PLUS.storageValue -> HIDE_PLUS
+                HIDE_MINUS.storageValue -> HIDE_MINUS
                 else -> BOTH
             }
     }

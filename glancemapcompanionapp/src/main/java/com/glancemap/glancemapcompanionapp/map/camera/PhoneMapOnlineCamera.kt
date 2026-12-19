@@ -19,6 +19,7 @@ import com.glancemap.glancemapcompanionapp.map.gestures.drive
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.applyPhoneMapMarkerAnchor
+import com.glancemap.glancemapcompanionapp.map.maplibre.cameraPosition
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
 import com.glancemap.glancemapcompanionapp.map.maplibre.commandTarget
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleBottomInsetPx
@@ -339,11 +340,11 @@ internal fun SynchronizeOnlineMapControls(
         currentOnCameraInput()
         val update =
             CameraUpdateFactory.newCameraPosition(
-                CameraPosition
-                    .Builder(activeMap.cameraPosition)
-                    .target(activeMap.commandTarget(pendingCommand, target, requestedZoom, runtime.mapView))
-                    .zoom(requestedZoom)
-                    .build(),
+                pendingCommand.cameraPosition(
+                    current = activeMap.cameraPosition,
+                    target = activeMap.commandTarget(pendingCommand, target, requestedZoom, runtime.mapView),
+                    zoom = requestedZoom,
+                ),
             )
         if (pendingCommand.instant) activeMap.moveCamera(update) else activeMap.animateCamera(update)
         currentOnCameraCommandHandled(pendingCommand.id)

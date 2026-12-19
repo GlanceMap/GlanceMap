@@ -76,22 +76,25 @@ private fun PhoneMapZoomPair(
     onZoomOut: () -> Unit,
     zoomHold: PhoneMapZoomHold?,
 ) {
-    if (settings.zoomButtonsMode != PhoneMapZoomButtonsMode.HIDE_PLUS) {
+    val mode = settings.zoomButtonsMode
+    if (mode != PhoneMapZoomButtonsMode.HIDE_PLUS) {
         PhoneMapZoomButton(
             onZoom = onZoomIn,
             imageVector = Icons.Filled.Add,
             contentDescription = stringResource(R.string.map_zoom_in_content_description),
             hold = zoomHold?.let { PhoneMapZoomButtonHold(it, direction = 1) },
         )
-        // Extra room between + and − so the pair is harder to mis-tap.
-        Spacer(Modifier.height(8.dp))
     }
-    PhoneMapZoomButton(
-        onZoom = onZoomOut,
-        imageVector = Icons.Filled.Remove,
-        contentDescription = stringResource(R.string.map_zoom_out_content_description),
-        hold = zoomHold?.let { PhoneMapZoomButtonHold(it, direction = -1) },
-    )
+    // Extra room between + and − so the pair is harder to mis-tap.
+    if (mode == PhoneMapZoomButtonsMode.BOTH) Spacer(Modifier.height(8.dp))
+    if (mode != PhoneMapZoomButtonsMode.HIDE_MINUS) {
+        PhoneMapZoomButton(
+            onZoom = onZoomOut,
+            imageVector = Icons.Filled.Remove,
+            contentDescription = stringResource(R.string.map_zoom_out_content_description),
+            hold = zoomHold?.let { PhoneMapZoomButtonHold(it, direction = -1) },
+        )
+    }
 }
 
 /** The hold a zoom button drives, and which way it zooms. */
