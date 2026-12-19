@@ -28,6 +28,21 @@ class PhoneMapPoiTest {
         }
     }
 
+    @Test
+    fun sourceFileNamesListsThePoiFilesWithoutNeedingToReadThem() {
+        val directory = Files.createTempDirectory("glancemap-phone-pois").toFile()
+        try {
+            listOf("jura.poi", "Alps.POI", "notes.txt").forEach { directory.resolve(it).writeText("not a database") }
+            directory.resolve("folder.poi").mkdir()
+
+            val names = runBlocking { PhoneMapPoiRepository(directory).sourceFileNames() }
+
+            assertEquals(listOf("Alps.POI", "jura.poi"), names)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun poiRenameRejectsFolderPaths() {
         phoneMapPoiFileName("folder/alps")

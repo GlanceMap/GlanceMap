@@ -50,6 +50,10 @@ leaves the other markers on screen, so the new place appears without a rescan.
 Deleting a POI file, alone or with its Library folder, takes only that file out of the source list
 and its markers off the map (`deleteSource`); the other files are not re-read, which took several
 seconds with many region files, mostly reading their categories.
+Settings' Reset to defaults reads no POI file either (`resetVisibility`): it lists the folder for the names,
+saves the new choices (every file hidden except `my-places.poi`, category and one-by-one choices cleared) and
+applies them to the loaded source list. A read still running is neither waited for nor repeated: any read takes
+the choices saved when it lands, not those it started with.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.
@@ -77,8 +81,16 @@ Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
 way becomes a POI file named after it, with each waypoint filed under its
 `<type>` (or Garmin `<sym>`) as its own category, so the file name never decides
-an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
-waypoint's own type decides its OSM tag before its free text. Re-importing a file
+an icon. `<cmt>` is read as the description when there is no `<desc>`, with the
+type that Refuges.info glues to its start removed, and the waypoint's own type
+decides its OSM tag before its free text. The `description` and
+`refuges_info:description` tags keep one line of at most 420 characters, as the watch
+reads them. When the text says more (line breaks or a longer text), the whole text, up
+to 4,000 characters, also goes in `glancemap:description`, with line breaks stored as
+U+2028 because POI tag data separates tags with line breaks
+(`PoiFullDescriptionTag.kt`). The phone's POI card shows that tag and falls back to
+the one-line description for files imported before it existed. The waypoint's
+`<link>` is kept as `website`. Re-importing a file
 replaces it and resets its switches, because its ids may have changed.
 
 POI settings › POI sources can also link a storage folder, like the map and GPX
@@ -101,6 +113,32 @@ required selections and when the busy spinner shows).
 The separate POI tools panel is no longer offered from the Library: its global
 switch is the Layers POI setting, and file visibility, rename and delete live in
 the Library.
+
+## Map zoom bands and Show from far away
+
+The map's POI query (`PhoneMapPoiRepository.queryViewport`, shared by the offline map, the online MapLibre
+map and the 3D WorldWind view, none of which has its own POI zoom gate) works in three bands, set in
+`PhoneMapPoiFarZoom.kt`:
+
+- zoom 10 and closer: every shown POI, up to 180 markers, as before;
+- zoom 7 to just under 10: only POIs in categories shown from far away plus POIs switched on one by one,
+  at most 60 markers. Hidden files and categories, and POIs hidden one by one, stay hidden. The far
+  categories are matched in SQL (`AND EXISTS … poi_category_map … category IN (…)`), and a file with no far
+  category and no POI switched on one by one is not opened;
+- below zoom 7: none.
+
+POIs are only stored one by one when switched against their category (on inside a hidden category), so a
+single POI of a shown category that is not far cannot be shown from far away on its own.
+
+Each category row has a "Show from far away" toggle (the terrain icon) that covers the category and its
+sub-categories. A category with no saved choice is far by default when its name, or a parent's, names a
+hut, refuge, shelter or summit (`isDefaultFarPoiCategoryName`): the OpenStreetMap import's "Alpine Huts"
+and "Peaks", Refuges.info's "cabane non gardée", "refuge gardé" and "sommet", Mapsforge tags such as
+`wilderness_hut` and `peak`, and common translations such as "Rifugio", "Berghütte" or "Gipfel". Gîtes,
+mountain buildings and water points are not. The choice is stored both ways, as `file#categoryId` entries in
+`far_categories_on` and `far_categories_off` beside the hidden categories, so it follows renames and deletes
+and Reset to defaults returns to the defaults by name. `PhoneMapPoiSource.farCategoryIds` holds the resolved
+set; `PhoneMapPoiFarCategoryControl` saves a change and has the view model re-apply it and re-query.
 
 ## OpenStreetMap import files
 

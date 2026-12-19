@@ -43,7 +43,7 @@ class PhoneLocationMarkerAppearanceTest {
             assertEquals(Color.TRANSPARENT, requireNotNull(options.foregroundTintColor()))
             assertEquals(Color.TRANSPARENT, requireNotNull(options.backgroundTintColor()))
             assertEquals(phoneLocationMarkerDrawable(style, compassRenderable = true), options.bearingDrawable())
-            assertEquals(0.25f, options.accuracyAlpha(), 0f)
+            assertEquals(0f, options.accuracyAlpha(), 0f)
 
             options = options.withPhoneLocationMarker(settings, compassRenderable = false)
             assertEquals(null, options.foregroundTintColor())

@@ -73,6 +73,7 @@
     <string name="map_tools_maps_zoom_buttons_both">"Mostra + e -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Nascondi + e -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Nascondi solo +"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Nascondi solo -"</string>
     <string name="map_tools_maps_accuracy_circle">"Circolo di precisione GPS"</string>
     <string name="map_tools_maps_hill_shading">"Ombreggiatura rilievi"</string>
     <string name="map_tools_maps_night_mode">"Modalità notturna"</string>
@@ -119,6 +120,7 @@
     <string name="map_zoom_out_content_description">"Riduci zoom"</string>
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Indicatore nord"</string>
+    <string name="map_north_indicator_click_label">"Ruota la mappa verso nord"</string>
     <string name="map_theme_selector_theme_label">"Tema"</string>
     <string name="map_theme_selector_style_label">"Stile"</string>
     <string name="map_theme_overlay_default">"Predefinito"</string>
@@ -557,7 +559,7 @@
     <string name="hike_load_weather">Carica il meteo del percorso</string>
 
 
-    <string name="hike_no_checkpoints">Aggiungi checkpoint dal profilo altimetrico, dalla mappa o da un POI.</string>
+    <string name="hike_no_checkpoints">Nessun checkpoint. Aggiungili in Escursione oppure tocca un POI e scegli Aggiungi checkpoint.</string>
 
     <string name="hike_pick_map_hint">Tocca il percorso per posizionare un checkpoint. Dove il percorso si sovrappone, seleziona prima la sezione desiderata sul profilo.</string>
 
@@ -565,11 +567,11 @@
 
     <string name="hike_profile_scroll_hint">Scorri il profilo per esplorare</string>
 
-    <string name="hike_replace_today">Imposta come attività di oggi</string>
+    <string name="hike_switch_active">Interrompi la guida</string>
 
-    <string name="hike_replace_today_message">La guida sul telefono segue l’attuale attività di oggi e si interromperà. Quell’attività resta aperta in una scheda. REC e la guida sull’orologio continuano separatamente.</string>
+    <string name="hike_switch_active_message">La guida sul telefono segue l’attuale attività in corso e si interromperà. Questa attività diventa l’attività in corso; l’altra resta aperta in una scheda. REC e la guida sull’orologio continuano separatamente.</string>
 
-    <string name="hike_replace_today_title">Interrompere la guida sul telefono?</string>
+    <string name="hike_switch_active_title">Interrompere la guida sul telefono?</string>
 
     <string name="hike_return_live">Torna alla posizione attuale</string>
 
@@ -589,7 +591,6 @@
 
     <string name="hike_times_estimated">I tempi di cammino usano le tue impostazioni di ritmo GPX. Le soste pianificate influiscono sugli orari di arrivo e sul meteo.</string>
 
-    <string name="hike_use_today">Imposta come attività di oggi</string>
 
     <string name="hike_weather_time_unavailable">Nessuna previsione disponibile per questo orario di arrivo.</string>
 
@@ -669,6 +670,8 @@
     <string name="library_local_count">"%1$d elementi memorizzati su questo telefono"</string>
 
     <string name="library_map_coverage_available">disponibile (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">disponibile (%1$d/%2$d), %3$d non offerti dal server</string>
+    <string name="library_map_coverage_unavailable">non offerta dal server</string>
 
     <string name="library_map_coverage_partial">parziale (%1$d/%2$d)</string>
 
@@ -677,6 +680,18 @@
     <string name="library_map_data_busy">Completa o annulla prima il download offline in corso.</string>
 
     <string name="library_map_data_download">Scarica selezionati</string>
+    <string name="library_map_data_already_on_phone">Tutto ciò che hai selezionato è già su questo telefono.</string>
+    <string name="library_map_data_check_updates">Cerca aggiornamenti</string>
+    <string name="library_map_data_checking_updates">Interrogazione dei server: %1$d di %2$d file</string>
+    <string name="library_map_data_stop_check">Ferma</string>
+    <string name="library_map_data_up_to_date">I file altimetrici e di calcolo percorsi su questo telefono sono aggiornati.</string>
+    <string name="library_map_data_check_failed">Impossibile raggiungere il server. Controlla la connessione e riprova.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">%1$d file è più recente sul server o ora disponibile.</item><item quantity="many">%1$d file sono più recenti sul server o ora disponibili.</item><item quantity="other">%1$d file sono più recenti sul server o ora disponibili.</item></plurals>
+    <string name="library_map_data_download_updates">Scarica aggiornamenti</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">%1$d file non ha una registrazione del download, quindi non può essere confrontato con il server.</item><item quantity="many">%1$d file non hanno una registrazione del download, quindi non possono essere confrontati con il server.</item><item quantity="other">%1$d file non hanno una registrazione del download, quindi non possono essere confrontati con il server.</item></plurals>
+    <string name="library_map_data_download_unknown">Scaricali di nuovo</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Richiedi di nuovo %1$d file che il server non aveva</item><item quantity="many">Richiedi di nuovo %1$d file che il server non aveva</item><item quantity="other">Richiedi di nuovo %1$d file che il server non aveva</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">C’è %1$d tessera in più sul telefono, da un’altra fonte altimetrica o da un’importazione.</item><item quantity="many">Ci sono %1$d tessere in più sul telefono, da un’altra fonte altimetrica o da un’importazione.</item><item quantity="other">Ci sono %1$d tessere in più sul telefono, da un’altra fonte altimetrica o da un’importazione.</item></plurals>
 
     <string name="library_map_data_no_bounds">Impossibile leggere la copertura della mappa.</string>
 
@@ -746,10 +761,10 @@
 
     <plurals name="library_selected_count"><item quantity="one">%1$d selezionato</item><item quantity="other">%1$d selezionati</item><item quantity="many">%1$d selezionati</item></plurals>
     <string name="library_show_on_map">Mostra %1$s sulla mappa</string>
+    <string name="library_poi_show_from_far">Mostra %1$s da lontano</string>
 
     <string name="library_title">"Biblioteca"</string>
 
-    <string name="library_use_for_hike">Usa per l’attività di oggi</string>
 
     <string name="library_use_map">Usa %1$s come mappa</string>
     <string name="live_hike_active_hike">"Escursione attiva"</string>
@@ -1201,6 +1216,7 @@
     <string name="map_bundle_other_websites_hint">Questi siti ti forniscono un file di mappa. Aggiungilo nella Biblioteca con Importa mappa.</string>
 
     <string name="map_bundle_phase_downloading_dem">Download dei dati altimetrici</string>
+    <string name="map_bundle_phase_checking">Controllo dei file su questo telefono</string>
 
     <string name="map_bundle_phase_downloading_map">Download della mappa</string>
 
@@ -1231,6 +1247,7 @@
     <string name="map_bundle_status_cancelled">Download annullato.</string>
 
     <string name="map_bundle_status_complete">%1$s è installato.</string>
+    <string name="map_bundle_status_already_on_phone">Tutto ciò che è disponibile per %1$s era già su questo telefono. Non è stato scaricato nulla.</string>
 
     <string name="map_bundle_status_paused">Download in pausa. I file parziali sono stati conservati.</string>
 
@@ -1601,6 +1618,9 @@
     <string name="map_popup_stat_sleeping_places">Posti letto</string>
 
     <string name="map_popup_stat_status">Stato</string>
+    <string name="map_popup_poi_expand">Mostra la descrizione completa</string>
+    <string name="map_popup_poi_collapse">Mostra meno</string>
+    <string name="map_popup_poi_source_link">Apri su %1$s</string>
 
     <string name="map_popup_value_feet">%1$d ft</string>
 
@@ -2161,7 +2181,6 @@
 
     <string name="menu_title">GlanceMap</string>
 
-    <string name="menu_today_hike">L’attività di oggi</string>
 
     <string name="menu_watch_enabled">Usa un orologio</string>
 
@@ -2294,7 +2313,6 @@
 
     <string name="trip_plan_today">" • OGGI"</string>
 
-    <string name="trip_plan_today_2">"Oggi"</string>
 
     <string name="trip_plan_try_again">Riprova</string>
 

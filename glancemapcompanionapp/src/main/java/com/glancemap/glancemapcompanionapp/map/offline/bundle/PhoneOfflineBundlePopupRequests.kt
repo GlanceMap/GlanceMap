@@ -59,9 +59,8 @@ internal fun PhoneOfflineBundleDownloadState.needsBackgroundButton(): Boolean =
 internal fun phoneOfflineBundleFinished(
     previous: PhoneOfflineBundleDownloadState,
     next: PhoneOfflineBundleDownloadState,
-): PhoneInstalledBundle? =
+): PhoneOfflineBundleDownloadState.Completed? =
     (next as? PhoneOfflineBundleDownloadState.Completed)
-        ?.bundle
         ?.takeIf { previous is PhoneOfflineBundleDownloadState.Downloading }
 
 /** Share of the current part already downloaded, or null while its size is unknown. */
@@ -104,7 +103,7 @@ internal fun PhoneOfflineBundleBackgroundEffects(
             Toast
                 .makeText(
                     context,
-                    resources.getString(R.string.map_bundle_status_complete, finished.areaLabel),
+                    resources.getString(finished.statusResource(), finished.bundle.areaLabel),
                     Toast.LENGTH_LONG,
                 ).show()
         }
@@ -163,3 +162,9 @@ internal fun BoxScope.PhoneOfflineBundleBackgroundButton(
 private val BUTTON_TOP = 76.dp
 private val RING_SIZE = 46.dp
 private const val PERCENT = 100f
+
+/** The bundle a finished download installed, when it changed any file on the phone. */
+internal fun PhoneOfflineBundleDownloadState.bundleWithChangedFiles(): PhoneInstalledBundle? {
+    val completed = this as? PhoneOfflineBundleDownloadState.Completed
+    return completed?.takeIf { it.filesChanged }?.bundle
+}

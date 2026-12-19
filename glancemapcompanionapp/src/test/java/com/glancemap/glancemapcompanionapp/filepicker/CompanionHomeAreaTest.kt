@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.filepicker
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CompanionHomeAreaTest {
@@ -20,5 +21,13 @@ class CompanionHomeAreaTest {
     fun onlySendToWatchAndLiveHikeNeedAWatch() {
         val watchAreas = CompanionHomeArea.entries.filter { it.requiresWatch }
         assertEquals(listOf(CompanionHomeArea.SEND_TO_WATCH, CompanionHomeArea.LIVE_HIKE), watchAreas)
+    }
+
+    @Test
+    fun findTrailsComesFirstInThePlanMenuAndOpensOnTheMap() {
+        val plan = companionMenuSections.first().areas
+
+        assertEquals(CompanionHomeArea.FIND_TRAILS, plan.first())
+        assertTrue(CompanionHomeArea.FIND_TRAILS.usesMapDestination())
     }
 }

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.glancemap.glancemapcompanionapp.map.PhoneMapDataRequest
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSettings
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassState
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
@@ -170,7 +171,7 @@ internal data class MapToolsMapsActions(
     val onCompassSettingsChanged: (PhoneCompassSettings) -> Unit,
     val onCalibrateCompass: () -> Unit,
     val onOfflineDataChanged: () -> Unit = {},
-    val onDownloadMapData: (PhoneOfflineMap, Boolean, Boolean) -> Boolean = { _, _, _ -> false },
+    val onDownloadMapData: (PhoneOfflineMap, PhoneMapDataRequest) -> Boolean = { _, _ -> false },
 )
 
 internal data class MapToolsLayerActions(

@@ -51,12 +51,9 @@ internal data class PhoneHikeCheckpointFolder(
     val checkpoints: List<PhoneHikeCheckpoint>,
 )
 
-/** Today's plan and the saved plans, grouped by route; routes without a checkpoint are left out. */
-internal fun phoneHikeCheckpointFolders(
-    todayPlan: PhoneHikePlan?,
-    plans: List<PhoneHikePlan>,
-): List<PhoneHikeCheckpointFolder> =
-    (listOfNotNull(todayPlan) + plans)
+/** The saved plans, grouped by route; routes without a checkpoint are left out. */
+internal fun phoneHikeCheckpointFolders(plans: List<PhoneHikePlan>): List<PhoneHikeCheckpointFolder> =
+    plans
         .groupBy { it.routeId }
         .map { (routeId, entries) ->
             val checkpoints =
@@ -79,7 +76,7 @@ internal fun PhoneHikeCheckpointLibrary(
     onOpenHike: () -> Unit,
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
-    val folders = phoneHikeCheckpointFolders(ui.data.todayPlan, ui.data.plans)
+    val folders = phoneHikeCheckpointFolders(ui.data.plans)
     var openRouteId by rememberSaveable { mutableStateOf<String?>(null) }
     val open = folders.firstOrNull { it.routeId == openRouteId }
     BackHandler(enabled = open != null) { openRouteId = null }

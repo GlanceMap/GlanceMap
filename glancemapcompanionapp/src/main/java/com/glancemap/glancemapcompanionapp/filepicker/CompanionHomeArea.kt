@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.material.icons.filled.SpatialTracking
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.WbCloudy
@@ -20,10 +21,10 @@ internal enum class CompanionHomeArea(
     val icon: ImageVector,
 ) {
     MAP(R.string.map_title, Icons.Filled.Map),
-    HOME(R.string.menu_today_hike, Icons.Filled.Today),
+    HOME(R.string.map_navigation_hike, Icons.Filled.Today),
     LIBRARY(R.string.library_title, Icons.Filled.FolderOpen),
     ROUTES(R.string.menu_routes, Icons.Filled.Route),
-    DISCOVER_ROUTES(R.string.discovery_title, Icons.Filled.Route),
+    FIND_TRAILS(R.string.trails_title, Icons.Filled.Signpost),
     SEND_TO_WATCH(R.string.transfer_title_send_to_watch, Icons.AutoMirrored.Filled.SendToMobile),
     LIVE_HIKE(R.string.menu_live_hike, Icons.Filled.SpatialTracking),
     TRIP_PLAN(R.string.menu_trip_plan, Icons.Filled.EditCalendar),
@@ -46,7 +47,7 @@ internal val companionMenuSections =
     listOf(
         CompanionMenuSection(
             R.string.menu_section_plan,
-            listOf(CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER),
+            listOf(CompanionHomeArea.FIND_TRAILS, CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER),
         ),
         CompanionMenuSection(R.string.menu_section_share, listOf(CompanionHomeArea.LIVE_TRACKING)),
     )

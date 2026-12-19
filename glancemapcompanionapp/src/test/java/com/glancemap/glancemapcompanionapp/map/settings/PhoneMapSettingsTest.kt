@@ -13,6 +13,15 @@ import org.junit.Test
 
 class PhoneMapSettingsTest {
     @Test
+    fun zoomButtonsModesRoundTripThroughStorage() {
+        PhoneMapZoomButtonsMode.entries.forEach { mode ->
+            assertEquals(mode, PhoneMapZoomButtonsMode.fromStorageValue(mode.storageValue))
+        }
+        assertEquals("HIDE_MINUS", PhoneMapZoomButtonsMode.HIDE_MINUS.storageValue)
+        assertEquals(PhoneMapZoomButtonsMode.BOTH, PhoneMapZoomButtonsMode.fromStorageValue(null))
+    }
+
+    @Test
     fun defaultsMirrorWatchMapDisplayAndZoomDefaults() {
         val settings = PhoneMapSettings()
 
@@ -82,13 +91,29 @@ class PhoneMapSettingsTest {
     @Test
     fun terrain3dOptionsUseDefaultsAndReliefStrengthIsClamped() {
         val settings = PhoneMapSettings()
-        assertFalse(settings.terrain3dElevationColorsEnabled)
         assertFalse(settings.terrain3dHikingThemeEnabled)
-        assertEquals(0, settings.terrain3dReliefStrengthPercent)
+        assertEquals(50, settings.terrain3dReliefStrengthPercent)
+        assertFalse(
+            "Elevation colours were removed from the 3D settings",
+            PhoneMapSettings::class.java.declaredFields.any { it.name.contains("ElevationColors", ignoreCase = true) },
+        )
         val tooStrong = PhoneMapSettings(terrain3dReliefStrengthPercent = 150).normalized()
         val negative = PhoneMapSettings(terrain3dReliefStrengthPercent = -5).normalized()
         assertEquals(100, tooStrong.terrain3dReliefStrengthPercent)
         assertEquals(0, negative.terrain3dReliefStrengthPercent)
+    }
+
+    @Test
+    fun reliefStrengthDefaultsToHalfUntilChosenAndKeepsAChosenValue() {
+        // Never saved: the new default.
+        assertEquals(50, phoneTerrain3dReliefPercent(stored = null, legacy = null))
+        // Saved under the current key, including off.
+        assertEquals(0, phoneTerrain3dReliefPercent(stored = 0, legacy = null))
+        assertEquals(80, phoneTerrain3dReliefPercent(stored = 80, legacy = 30))
+        assertEquals(0, phoneTerrain3dReliefPercent(stored = 0, legacy = 70))
+        // The first key always held 0 until the slider moved, so only a raised value is kept.
+        assertEquals(30, phoneTerrain3dReliefPercent(stored = null, legacy = 30))
+        assertEquals(50, phoneTerrain3dReliefPercent(stored = null, legacy = 0))
     }
 
     @Test

@@ -86,7 +86,6 @@ class TripListTest {
                     onAssignRoute = { _, _ -> },
                     onImportRoute = { _, _ -> },
                     onCreateRoute = {},
-                    onSetToday = {},
                     onChangeDay = { _, _ -> },
                     onMoveDay = { _, _ -> },
                     onRemoveDay = {},

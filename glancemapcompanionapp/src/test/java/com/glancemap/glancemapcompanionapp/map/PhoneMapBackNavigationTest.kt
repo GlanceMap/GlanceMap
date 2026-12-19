@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalys
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolSettingsPage
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearch
@@ -105,10 +106,38 @@ class PhoneMapBackNavigationTest {
         assertTrue(f.events.isEmpty())
     }
 
+    @Test
+    fun backFromMoreInfoGoesToTheTrailThenTheListThenTheMap() {
+        val f = Fixture()
+        f.trailOpen = true
+        f.slots.ui.value =
+            PhoneMapUiState().openToolPage(MapTool.TRAILS, featureSettings = false).expandTool()
+
+        f.back.onBack()
+        assertEquals(MapToolPanelMode.SPLIT, f.slots.ui.value.toolPanel.mode)
+        assertTrue(f.trailOpen)
+        f.back.onBack()
+        assertEquals(MapToolPanelMode.SPLIT, f.slots.ui.value.toolPanel.mode)
+        assertEquals(listOf("trail"), f.events)
+        f.back.onBack()
+        assertEquals(MapToolPanelMode.CLOSED, f.slots.ui.value.toolPanel.mode)
+    }
+
+    @Test
+    fun anotherToolsBackLeavesTheOpenTrailAlone() {
+        val f = Fixture()
+        f.trailOpen = true
+        f.slots.ui.value = PhoneMapUiState().openToolPage(MapTool.LIBRARY, featureSettings = false)
+        f.back.onBack()
+        assertTrue(f.trailOpen)
+        assertEquals(MapToolPanelMode.CLOSED, f.slots.ui.value.toolPanel.mode)
+    }
+
     private class Fixture(
         inputs: PhoneMapBackInputs = PhoneMapBackInputs(),
     ) {
         val events = mutableListOf<String>()
+        var trailOpen = false
         val analysis =
             PhoneMapRouteAnalysisState(
                 PhoneMapRouteAnalysisSlots(
@@ -124,8 +153,6 @@ class PhoneMapBackNavigationTest {
         val slots =
             PhoneMapBackSlots(
                 mutableStateOf(PhoneMapUiState()),
-                mutableStateOf(false),
-                mutableStateOf(false),
                 mutableStateOf(false),
                 mutableStateOf(null),
                 analysis,
@@ -144,6 +171,12 @@ class PhoneMapBackNavigationTest {
                     cancelCheckpoint = { events.add("checkpoint") },
                     cancelSearch = { events.add("search") },
                     closeRouteBuilder = { events.add("builder") },
+                    closeTrail = {
+                        trailOpen.also {
+                            if (it) events.add("trail")
+                            trailOpen = false
+                        }
+                    },
                     openMenu = { events.add("menu") },
                 ),
             )

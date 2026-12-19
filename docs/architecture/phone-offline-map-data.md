@@ -26,6 +26,64 @@ the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans
 a time: a refresh that supersedes a running scan stops it at the next file, and the next
 scan reuses the checks already made.
 
+### Data already on the phone
+
+The download dialog counts elevation the way the downloader does: only tiles in the selected elevation source's
+own folder (`elevation/<source id>/`) count towards that source, and the dialog's elevation line names the source.
+Tiles found only in another folder (another source or an import) are mentioned below it and still turn the badge
+green, but they do not stop the selected source from downloading its own copy. When nothing selected is missing,
+the dialog says everything is already on the phone and the download button stays off.
+
+Files a server answered 404 for are remembered in `PhoneOfflineUnavailableTiles` (preferences
+`phone_offline_unavailable_tiles`): per elevation source and for routing, shared by every map, including single
+maps that keep no bundle record. Installed bundles' own lists are read too. Remembered files are skipped on later
+runs and never keep a map looking incomplete: the badge reads "available (n/m), k not offered by the server". A
+file is forgotten once it is downloaded. When the selected kinds have remembered files, the dialog offers a switch
+to ask the servers for them again; it sends `PhoneOfflineBundleRefreshForces.retryUnavailable`.
+
+One download run decompresses each elevation tile at most once, and not at all when the shared check cache
+(`PhoneOfflineDataCheckCache.shared`, the same file the Library uses) already knows it. The run checks the tiles
+first, shown as "Checking files on this phone" with a percentage and no byte count, and the download step works
+from that result; a tile the server does not have no longer triggers a check of every tile. A downloaded tile is
+still fully checked as a `.part` file before it replaces anything, and a damaged tile is downloaded again. The
+download logs `event=dem_check` and `event=dem_complete` (counts and duration only: reused, downloaded, known and
+newly unavailable).
+
+`PhoneOfflineBundleFileChanges` compares the size and modification time of every installed map, POI, routing and
+elevation file between the start and the end of an operation. When nothing changed, the finished popup says
+nothing was downloaded, the notification says the data is up to date, and the map screen neither reloads the map
+nor re-reads the POI files (`bundleWithChangedFiles`). The Library scans again whenever a download stops being
+busy, so newly remembered unavailable files show at once.
+
+### Check for updates
+
+When some of a map's elevation tiles (selected source) or routing files are on the phone, or are known to be
+missing at a server, the dialog offers "Check for updates". It runs only when tapped, sends HEAD requests (four
+at a time, through its own HTTP client so Stop never touches a running download) and downloads nothing. Stop, or
+closing the dialog, cancels the check and disconnects its requests.
+
+Each answer is compared with `PhoneOfflineRemoteFileRecords` (preferences `phone_offline_remote_files`): the ETag,
+Last-Modified and length the server sent when the phone downloaded the file, kept per file URL so a tile shared by
+several maps has one record. A record only applies while the local file keeps the size and modification time it
+had when it was installed. Elevation downloads record it from now on; routing downloads go through
+`BRouterTileDownloader`, which does not expose response headers, so routing files have no record.
+
+A file without a record (routing, and tiles downloaded before records were kept) is compared by size and date:
+the phone stores the server's file unchanged, so a different length means a different file; the same length
+counts as current only when the server's Last-Modified is not later than the local file's modification time,
+which is when it was downloaded. Otherwise the file is unknown: the dialog says it cannot be compared and offers
+"Download them again", never a silent download or an "up to date" claim. A file found current this way keeps the
+server's answer as its record. Files the servers did not have are asked about again; one that is now available
+is downloaded with the updates.
+
+The results are: up to date; N files newer on the server or now available, with "Download updates"; files that
+cannot be compared; or "could not reach the server" when any request failed. "Download updates" starts the normal
+map data download with only those files forced (`forceDemTileIds`, `forceRoutingFileNames`). A forced tile or
+routing file is downloaded to a temporary file and fully checked before it replaces the old one, which stays
+usable until then. Routing files are refreshed one at a time through a one-file area, then the normal routing
+pass reuses every other file. The check logs `event=map_data_update_check` with counts per result and the
+duration only.
+
 The storage icon beside the "Offline maps" header opens the Offline data screen
 (areas, elevation and routing files), where shared files are imported and deleted.
 
@@ -202,6 +260,37 @@ the 5 most recently used where possible, until the total is at most 100 MiB. Ope
 buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
 policy.
 
+### Slope overlay
+
+`PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,
+one bitmap per map tile, computed on a single low-priority worker from the phone's DEM.
+The bands' thresholds, colours and opacity are the watch's and stay unchanged.
+
+Slopes show from zoom 11 (`PHONE_RELIEF_MIN_ZOOM`, about 4 km across the screen) and
+stay off below it, where a screen pixel is coarser than the DEM and the bands would be
+noise. The phone used the watch's zoom-13 limit until December 2026; the watch keeps it.
+
+A tile reads one slope sample per block of 8 px at zooms 11 to 14, 4 px at 15 and 16,
+and 2 px from 17 (`phoneReliefSampleStepPx`). Zooms 11 and 12 keep the zoom-13 step:
+a 512 px tile always costs 4,096 samples there, and a screen holds the same number of
+tiles at every zoom, so a screen of slopes at zoom 11 costs what one at zoom 13 does.
+Building zoom-11 tiles from cached zoom-13 tiles was ruled out: one zoom-11 tile covers
+16 zoom-13 tiles, so it would mean 16 times the work for every tile not already cached.
+A zoom-11 screen spans about half a degree, so it touches up to four 1-degree DEM
+tiles, against mostly one or two at zoom 13. The capture's `dem_misses` shows whether
+the three-tile DEM cache reloads tiles there.
+
+A 720x1336 view needs at most 16 tiles of 512 px in any rotation (see "Tiles per screen
+and render order"), within the cap of 20 drawn tiles (`PHONE_RELIEF_MAX_VISIBLE_TILES`).
+The cache keeps 24 tiles (`PHONE_RELIEF_CACHE_ENTRIES`). A 512 px ARGB tile is 1 MiB, so
+the cache holds at most 24 MiB of bitmaps, plus one tile's 1 MiB pixel array while the
+worker computes it; these limits did not change with the lower zoom. A tile with no
+pixel in the first band is cached without a bitmap, so a flat area or one with no DEM
+is computed once; before, it was computed again after every redraw and asked for
+another redraw. A queued tile of a zoom no longer on screen is dropped before it is
+computed, so a pinch through several zooms does not delay the tiles now shown.
+The `[PhoneRelief]` capture summary is described in `docs/architecture/phone-debug-capture.md`.
+
 ## Elevation cache
 
 Phone local elevation, 3D terrain, relief and Mapsforge hill shading reuse unpacked
@@ -235,7 +324,9 @@ failure context and the update check. It delegates to:
   checks, and the open connections that a cancel disconnects;
 - `PhoneOfflineBundleArchiveInstaller`: map and POI archive download, saved-archive reuse,
   and streaming the one expected archive entry into the map or POI store;
-- `PhoneOfflineBundleDemDownloader`: elevation tile downloads and tiles the source does not
-  serve;
+- `PhoneOfflineBundleDemDownloader`: the run's single elevation check, tile downloads and tiles the source does
+  not serve;
+- `PhoneOfflineUnavailableTiles`: files the servers do not have, shared by all maps;
+- `PhoneOfflineBundleFileChanges`: whether an operation changed any installed file;
 - `PhoneOfflineBundleRemoteFiles.kt`: pure helpers for remote file requests, repair names,
   the update status and known-unavailable routing and elevation tiles.

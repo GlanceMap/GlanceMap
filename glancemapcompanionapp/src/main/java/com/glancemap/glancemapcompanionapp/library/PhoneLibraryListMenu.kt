@@ -110,8 +110,8 @@ internal class PhoneLibraryHeaderMenuSlot {
 }
 
 /**
- * Every tab keeps its list menu, the POIs tab included while Checkpoints or a POI file is open; only
- * the offline bundles screen, which has its own controls, has none.
+ * Every tab keeps its list menu, the POIs tab included while Checkpoints or a POI file is open, and the
+ * Routes tab while Trips is shown; only the offline bundles screen, which has its own controls, has none.
  */
 internal fun libraryListMenuShown(filter: PhoneLibraryFilter): Boolean = filter != PhoneLibraryFilter.BUNDLES
 
@@ -167,8 +167,11 @@ internal fun LibraryListMenu(
                         HorizontalDivider()
                     }
                     LibraryAddMenuItems(adding, close)
-                    LibrarySelectionMenuItems(state, browser, close)
-                    LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                    // Selection, map visibility and order act on the route list, which Trips replaces.
+                    if (!state.tripsShown) {
+                        LibrarySelectionMenuItems(state, browser, close)
+                        LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
+                    }
                 }
                 PhoneLibraryFilter.POIS -> {
                     LibraryAddMenuItems(adding, close)
@@ -183,8 +186,10 @@ internal fun LibraryListMenu(
                         onClick = close(actions.onRefresh),
                     )
             }
-            HorizontalDivider()
-            LibrarySortMenuItem(state.filter, browser, onOpen = close { sorting = true })
+            if (!state.tripsShown) {
+                HorizontalDivider()
+                LibrarySortMenuItem(state.filter, browser, onOpen = close { sorting = true })
+            }
         }
         LibrarySortMenu(sorting, state.filter, browser) { sorting = false }
     }

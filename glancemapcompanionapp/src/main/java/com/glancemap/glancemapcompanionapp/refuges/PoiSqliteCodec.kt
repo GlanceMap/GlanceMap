@@ -272,20 +272,25 @@ internal object PoiSqliteCodec {
     )
 }
 
-/** Reads only the indexed map viewport so phone map refreshes do not scan whole POI files. */
+/**
+ * Reads only the indexed map viewport so phone map refreshes do not scan whole POI files. A non-empty
+ * [requiredCategoryIds] reads only POIs filed under one of them, as the far-zoom map does.
+ */
 internal fun readPoiSqliteViewport(
     file: File,
     viewport: PoiSqliteViewport,
     limit: Int,
     excludedCategoryIds: Set<Int> = emptySet(),
+    requiredCategoryIds: Set<Int> = emptySet(),
 ): List<PoiSqlitePoint> {
     if (!file.isReadablePoiFile() || limit <= 0 || !viewport.hasOrderedBounds()) {
         return emptyList()
     }
     val excluded = excludedCategoryIds.sorted()
+    val required = requiredCategoryIds.sorted()
     return readPoiSqlitePoints(
         file = file,
-        sql = viewportPoiSql(excluded.size),
+        sql = viewportPoiSql(excluded.size, required.size),
         selectionArgs =
             (
                 listOf(
@@ -293,7 +298,7 @@ internal fun readPoiSqliteViewport(
                     viewport.maxLat.toString(),
                     viewport.minLon.toString(),
                     viewport.maxLon.toString(),
-                ) + excluded.map(Int::toString) + limit.toString()
+                ) + excluded.map(Int::toString) + required.map(Int::toString) + limit.toString()
             ).toTypedArray(),
     )
 }
@@ -481,8 +486,14 @@ internal val VIEWPORT_POI_SQL =
     LIMIT ?
     """.trimIndent()
 
-/** Hidden categories are excluded in SQL, so they never use up the per-source viewport limit. */
-private fun viewportPoiSql(excludedCategoryCount: Int): String {
+/**
+ * Hidden categories are excluded in SQL, so they never use up the per-source viewport limit; required
+ * categories are matched in SQL too, through the `(id, category)` key, so far zoom reads no other POI.
+ */
+internal fun viewportPoiSql(
+    excludedCategoryCount: Int,
+    requiredCategoryCount: Int = 0,
+): String {
     val exclusion =
         if (excludedCategoryCount == 0) {
             ""
@@ -491,7 +502,15 @@ private fun viewportPoiSql(excludedCategoryCount: Int): String {
             "AND NOT EXISTS (SELECT 1 FROM poi_category_map hidden " +
                 "WHERE hidden.id = pi.id AND hidden.category IN ($placeholders))"
         }
-    return VIEWPORT_POI_SQL.format(exclusion)
+    val requirement =
+        if (requiredCategoryCount == 0) {
+            ""
+        } else {
+            val placeholders = List(requiredCategoryCount) { "?" }.joinToString(", ")
+            "AND EXISTS (SELECT 1 FROM poi_category_map far " +
+                "WHERE far.id = pi.id AND far.category IN ($placeholders))"
+        }
+    return VIEWPORT_POI_SQL.format(listOf(exclusion, requirement).filter(String::isNotEmpty).joinToString("\n"))
 }
 
 internal class PoiSqliteStreamingWriter(

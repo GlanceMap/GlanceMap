@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.popups
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -20,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointPlace
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiDetailsCard
+import com.glancemap.glancemapcompanionapp.map.poi.canSaveAsUserPoi
 import com.glancemap.glancemapcompanionapp.map.poi.labelResource
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -34,6 +36,8 @@ internal data class PhoneMapPlaceCardsState(
 
 internal data class PhoneMapPlaceCardsActions(
     val onDismissPoi: () -> Unit,
+    val onNavigatePoi: (PhoneMapNavigationTarget) -> Unit,
+    val onSavePoi: (PhoneMapPoi) -> Unit,
     val onDismissFeature: () -> Unit,
     val onNavigateFeature: (PhoneOfflineMapFeature) -> Unit,
     val onSaveFeature: (PhoneOfflineMapFeature) -> Unit,
@@ -114,6 +118,13 @@ internal fun phoneMapPlaceCardActions(
 ): PhoneMapPlaceCardsActions =
     PhoneMapPlaceCardsActions(
         onDismissPoi = { slots.selectedPoi.value = null },
+        // The same routing and POI creation as an offline map feature's Navigate and Save.
+        onNavigatePoi = navigate,
+        onSavePoi = { poi ->
+            slots.poiName.value = poi.label.orEmpty()
+            selectPoint(PhoneMapCoordinate(poi.location.latitude, poi.location.longitude))
+            slots.selectedPoi.value = null
+        },
         onDismissFeature = { slots.feature.value = null },
         onNavigateFeature = { feature -> navigate(feature.navigationTarget()) },
         onSaveFeature = { feature ->
@@ -137,22 +148,28 @@ internal fun BoxScope.PhoneMapPlaceCards(
     actions: PhoneMapPlaceCardsActions,
 ) {
     state.selectedPoi?.let { poi ->
+        val name = poi.label ?: stringResource(poi.type.labelResource())
         PhoneMapPoiDetailsCard(
             poi = poi,
             isMetric = state.isMetric,
             onDismiss = actions.onDismissPoi,
-            onUseAsCheckpoint =
-                state.hikeController?.takeIf { state.hikeAvailable }?.let { controller ->
-                    {
-                        controller.checkpointAt(
-                            poi.location,
-                            poi.label.orEmpty(),
-                            "poi/${poi.sourceId}/${poi.id}",
-                            requireOnRoute = false,
-                        )
-                        actions.onPoiCheckpointAdded()
-                    }
-                },
+            actions =
+                OfflineFeatureActions(
+                    onNavigate = { actions.onNavigatePoi(PhoneMapNavigationTarget(name, poi.location)) },
+                    onSavePoi = { actions.onSavePoi(poi) }.takeIf { poi.canSaveAsUserPoi },
+                    onUseAsCheckpoint =
+                        state.hikeController?.takeIf { state.hikeAvailable }?.let { controller ->
+                            {
+                                controller.checkpointAt(
+                                    poi.location,
+                                    poi.label.orEmpty(),
+                                    "poi/${poi.sourceId}/${poi.id}",
+                                    requireOnRoute = false,
+                                )
+                                actions.onPoiCheckpointAdded()
+                            }
+                        },
+                ),
         )
     }
     state.feature?.takeIf { state.selectedPoi == null }?.let { feature ->

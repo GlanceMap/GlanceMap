@@ -97,7 +97,7 @@ internal fun CompanionMapScreen(
     isVisible: Boolean = true,
     initialTool: MapTool? = null,
     initialToolSettings: Boolean = false,
-    initialDiscoveryRequest: Long? = null,
+    findTrailsRequest: Long? = null,
     weatherPointSelection: Boolean = false,
     onWeatherPointSelected: (PhoneMapCoordinate, String?) -> Unit = { _, _ -> },
     onCancelWeatherPoint: () -> Unit = {},
@@ -156,24 +156,7 @@ internal fun CompanionMapScreen(
     val recordingState by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
     val guidanceState by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
-    val discoveryViewModel: TrailDiscoveryViewModel = viewModel(factory = TrailDiscoveryViewModel.Factory)
-    val discoverySaveState by discoveryViewModel.saveState.collectAsStateWithLifecycle()
-    val discoveryMapSelection by discoveryViewModel.mapSelection.state.collectAsStateWithLifecycle()
-    val discoveryOpenSlot = rememberSaveable { mutableStateOf(initialDiscoveryRequest != null) }
-    val discoveryPickingPointSlot = rememberSaveable { mutableStateOf(false) }
-    val discoveryNearMePendingSlot = rememberSaveable { mutableStateOf(false) }
-    val discoveryState =
-        rememberPhoneMapDiscoveryState(discoveryOpenSlot, discoveryPickingPointSlot, discoveryNearMePendingSlot)
-    var discoveryOpen by discoveryOpenSlot
-    var discoveryPickingPoint by discoveryPickingPointSlot
-    var discoveryNearMePending by discoveryNearMePendingSlot
-    val discoverySearchPointSlot = discoveryState.searchPoint
-    var discoverySearchPoint by discoverySearchPointSlot
-    val discoveredPreviewSlot = discoveryState.preview
-    var discoveredPreview by discoveredPreviewSlot
-    LaunchedEffect(discoverySaveState.revision) {
-        if (discoverySaveState.revision > 0) onRouteSaved()
-    }
+    val findTrailsViewModel: FindTrailsViewModel = viewModel(factory = FindTrailsViewModel.Factory)
     val searchViewModel: PhoneMapSearchViewModel = viewModel(factory = PhoneMapSearchViewModel.Factory)
     val searchState by searchViewModel.controller.state.collectAsStateWithLifecycle()
     val onlinePlaceSearchEnabledSlot =
@@ -273,7 +256,6 @@ internal fun CompanionMapScreen(
             if (initialTool != null) mapUiState = mapUiState.openToolPage(initialTool, initialToolSettings)
         }
     }
-    PhoneMapDiscoveryEffects(discoveryState, mapUiStateSlot, initialDiscoveryRequest)
     LaunchedEffect(onlinePlaceSearchEnabled, poiSources) {
         searchViewModel.controller.setContext(onlinePlaceSearchEnabled, poiSources.enabledFileNames())
     }
@@ -420,8 +402,8 @@ internal fun CompanionMapScreen(
     val mapLocationMessageSlot = remember { mutableStateOf<Int?>(null) }
     var mapLocationMessage by mapLocationMessageSlot
     var hasLocationPermission by remember(context) { mutableStateOf(context.hasPhoneMapLocationPermission()) }
-    val completedBundle =
-        (bundleUiState.download as? PhoneOfflineBundleDownloadState.Completed)?.bundle
+    // A run that changed no file leaves the displayed map and the POI files alone.
+    val completedBundle = bundleUiState.download.bundleWithChangedFiles()
     // The watch never fits GPX tracks at startup; startup GPX centering is owned by phoneMapStartCenterMemory.
     val hasFittedGpxOverlaySlot = rememberSaveable { mutableStateOf(true) }
     var hasFittedGpxOverlay by hasFittedGpxOverlaySlot
@@ -478,11 +460,7 @@ internal fun CompanionMapScreen(
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
             phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
             listOfNotNull(
-                (
-                    searchSelection?.point ?: discoverySearchPoint?.takeIf {
-                        discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
-                    }
-                )?.let {
+                searchSelection?.point?.let {
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SEARCH, it)
                 },
                 tappedFeaturePin?.takeIf { selectedPoi == null }?.let { pin ->
@@ -508,7 +486,6 @@ internal fun CompanionMapScreen(
         routeToolsState.isMapBuilder() &&
             !weatherPointSelection &&
             !hikeUi.pickingCheckpoint &&
-            !discoveryPickingPoint &&
             !poiCreationActive &&
             !poiCreationDialogVisible &&
             poiCreationPoint == null
@@ -532,11 +509,8 @@ internal fun CompanionMapScreen(
                 customization = gpxCustomization,
                 settings = gpxSettings,
                 organization = libraryOrganization,
-                discoverySelection = discoveryMapSelection,
-                discoveredPreview =
-                    discoveredPreview.takeIf {
-                        discoveryOpen && mapUiState.toolPanel.activeTool == MapTool.GPX
-                    },
+                foundTrails =
+                    rememberFindTrailOverlays(findTrailsViewModel, mapUiState.toolPanel.showsFindTrails, gpxSettings),
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
                 tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
@@ -724,7 +698,6 @@ internal fun CompanionMapScreen(
                         !routeToolsState.isOpen &&
                         !weatherPointSelection &&
                         !hikeUi.pickingCheckpoint &&
-                        !discoveryPickingPoint &&
                         !poiCreationActive &&
                         !poiCreationDialogVisible &&
                         !searchOpen &&
@@ -776,10 +749,6 @@ internal fun CompanionMapScreen(
             contract = ActivityResultContracts.RequestMultiplePermissions(),
         ) { permissions ->
             hasLocationPermission = permissions.values.any { granted -> granted }
-            if (discoveryNearMePending && !hasLocationPermission) {
-                discoveryNearMePending = false
-                mapLocationMessage = R.string.discovery_location_permission
-            }
         }
 
     val startMap = (mapUiState.source as? PhoneMapSource.Offline)?.map
@@ -947,25 +916,18 @@ internal fun CompanionMapScreen(
     LaunchedEffect(mapSettings.distanceMeasurementEnabled) {
         if (!mapSettings.distanceMeasurementEnabled) distanceMeasurement = null
     }
-    LaunchedEffect(
-        mapActive,
-        mapUiState.mapMode,
-        mapSettings.autoRecenterEnabled,
-        mapSettings.autoRecenterDelaySeconds,
-    ) {
-        if (!mapActive) return@LaunchedEffect
-        if (!mapSettings.autoRecenterEnabled || !mapUiState.mapMode.canAutoRecenter) return@LaunchedEffect
-        delay(mapSettings.autoRecenterDelaySeconds * 1_000L)
-        if (mapUiState.mapMode.canAutoRecenter) {
-            mapUiState = mapUiState.copy(mapMode = mapUiState.mapMode.recenterOnLocation())
-            mapLocationMessage = null
-        }
+    PhoneMapAutoRecenterEffect(mapActive, mapUiState.mapMode, mapSettings) {
+        mapUiState = mapUiState.copy(mapMode = mapUiState.mapMode.recenterOnLocation())
+        mapLocationMessage = null
     }
 
+    val onFaceNorth = {
+        mapUiState = mapUiState.faceNorth()
+        cameraState = cameraState.copy(camera = cameraState.camera.forMapMode(mapUiState.mapMode))
+    }
     val onMapModePressed = {
         if (mapUiState.mapMode.isOffline) {
-            mapUiState = mapUiState.toggleMapOrientation()
-            cameraState = cameraState.copy(camera = cameraState.camera.forMapMode(mapUiState.mapMode))
+            onFaceNorth()
         } else if (mapUiState.mapMode.isDetachedFromLocation) {
             if (!hasLocationPermission) {
                 locationPermissionLauncher.launch(phoneMapLocationPermissions)
@@ -1201,8 +1163,6 @@ internal fun CompanionMapScreen(
         searchViewModel.controller.cancel()
         searchSelection = null
         distanceMeasurement = null
-        discoveryPickingPoint = false
-        discoveryNearMePending = false
         hikeController?.cancelCheckpoint()
         poiCreationActive = false
         poiCreationPoint = null
@@ -1217,37 +1177,6 @@ internal fun CompanionMapScreen(
         poiCreationDialogVisible = false
         poiCreationError = false
     }
-    val onSelectDiscoveryPoint: (PhoneMapCoordinate) -> Unit = { point ->
-        selectPhoneMapDiscoveryPoint(
-            point = point,
-            slots =
-                PhoneMapDiscoveryPointSlots(
-                    pickingPoint = discoveryPickingPointSlot,
-                    nearMePending = discoveryNearMePendingSlot,
-                    searchPoint = discoverySearchPointSlot,
-                    searchSelection = searchSelectionSlot,
-                    selectedPoi = selectedPoiSlot,
-                    hasFittedGpx = hasFittedGpxOverlaySlot,
-                    ui = mapUiStateSlot,
-                ),
-            submit = {
-                discoveryViewModel.controller.submit(
-                    TrailDiscoveryQuery(GeoPoint(it.latitude, it.longitude)),
-                    discoveryViewModel.settings.value.enabled,
-                )
-            },
-            bearing = { mapCamera.bearingDegrees },
-        )
-    }
-    LaunchedEffect(discoveryNearMePending, hasLocationPermission, mapLocation) {
-        if (discoveryNearMePending && hasLocationPermission) {
-            val nearby = discoveryCurrentLocationQuery(mapLocation, android.os.SystemClock.elapsedRealtime())
-            if (nearby != null) {
-                mapLocationMessage = null
-                onSelectDiscoveryPoint(PhoneMapCoordinate(nearby.center.latitude, nearby.center.longitude))
-            }
-        }
-    }
     LaunchedEffect(weatherPointSelection) {
         if (weatherPointSelection) {
             enterPhoneMapWeatherSelection(
@@ -1256,9 +1185,6 @@ internal fun CompanionMapScreen(
                         toolbarHidden = mapToolbarHiddenSlot,
                         searchOpen = searchOpenSlot,
                         fittedGpx = hasFittedGpxOverlaySlot,
-                        discoveryPicking = discoveryPickingPointSlot,
-                        discoveryPending = discoveryNearMePendingSlot,
-                        discoveryOpen = discoveryOpenSlot,
                         poiActive = poiCreationActiveSlot,
                         poiPoint = poiCreationPointSlot,
                         poiDialog = poiCreationDialogVisibleSlot,
@@ -1292,13 +1218,15 @@ internal fun CompanionMapScreen(
                 },
                 weatherSelection = { weatherPointSelection },
                 checkpointPicking = { hikeUi.pickingCheckpoint },
-                discoveryPicking = { discoveryPickingPoint },
                 measurementActive = { distanceMeasurement != null },
                 poiCreation = { poiCreationActive },
                 routeToolsOpen = { routeToolsState.isOpen },
+                openTrailAt = { tap ->
+                    val reach = mapCamera.groundResolutionMetersPerPixel?.let { it * checkpointTapTolerancePx }
+                    openPhoneMapTrailAt(tap, findTrailsViewModel, mapUiState.toolPanel, reach)
+                },
                 selectWeather = { onWeatherPointSelected(it, null) },
                 selectCheckpointPoint = checkpointPick::tap,
-                selectDiscoveryPoint = onSelectDiscoveryPoint,
                 selectPoiPoint = onSelectPoiPoint,
                 selectRoutePoint = onSelectRoutePoint,
                 selectCheckpoint = { checkpoint ->
@@ -1320,11 +1248,9 @@ internal fun CompanionMapScreen(
                 guarded = mapTapGuard::isLastTouchGuarded,
                 weatherSelection = { weatherPointSelection },
                 checkpointPicking = { hikeUi.pickingCheckpoint },
-                discoveryPicking = { discoveryPickingPoint },
                 poiCreation = { poiCreationActive },
                 selectWeather = onWeatherPointSelected,
                 selectCheckpoint = checkpointPick::pickPoi,
-                selectDiscovery = onSelectDiscoveryPoint,
                 selectPoiPoint = onSelectPoiPoint,
                 showPoi = { interactionState.showPoi(it, hikeUi.plan?.checkpoints.orEmpty()) },
             ),
@@ -1346,7 +1272,6 @@ internal fun CompanionMapScreen(
             PhoneMapLongPressActions(
                 weatherSelection = { weatherPointSelection },
                 checkpointPicking = { hikeUi.pickingCheckpoint },
-                discoveryPicking = { discoveryPickingPoint },
                 tripTakesPress = { press ->
                     // A moon is grabbed within the same finger reach as a checkpoint callout.
                     handlePhoneMapTripLongPress(
@@ -1360,7 +1285,6 @@ internal fun CompanionMapScreen(
                 routeAnalysisAvailable = routeAnalysisAvailable,
                 selectWeather = { onWeatherPointSelected(it, null) },
                 selectCheckpointPoint = { hikeController?.checkpointAt(GeoPoint(it.latitude, it.longitude)) },
-                selectDiscoveryPoint = onSelectDiscoveryPoint,
                 analyzeRoute = { press ->
                     startPhoneMapRouteAnalysis(
                         scope = coroutineScope,
@@ -1399,8 +1323,6 @@ internal fun CompanionMapScreen(
             slots =
                 PhoneMapBackSlots(
                     ui = mapUiStateSlot,
-                    discoveryPicking = discoveryPickingPointSlot,
-                    discoveryNearMe = discoveryNearMePendingSlot,
                     searchOpen = searchOpenSlot,
                     searchSelection = searchSelectionSlot,
                     analysis = routeAnalysisState,
@@ -1416,6 +1338,7 @@ internal fun CompanionMapScreen(
                     cancelCheckpoint = { hikeController?.cancelCheckpoint() },
                     cancelSearch = searchViewModel.controller::cancel,
                     closeRouteBuilder = { routeBuilder.close(routeToolsActions.onDismiss) },
+                    closeTrail = findTrailsViewModel::closeOpenTrail,
                     openMenu = onOpenMenu,
                 ),
         )
@@ -1576,6 +1499,12 @@ internal fun CompanionMapScreen(
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
         with(LocalDensity.current) { mapToolbarCoverHeight(mapToolbarVisible).roundToPx() }
+    PhoneMapFindTrailsEffects(
+        viewModel = findTrailsViewModel,
+        ui = mapUiStateSlot,
+        inputs = PhoneMapFindTrailsInputs(findTrailsRequest, mapActive, mapCamera, hikeMapViewport),
+        moveCamera = focusActions::onTrailFit,
+    )
     TripMapCameraEffects(tripLayer, hikeMapViewport, focusActions, hikeToolbarInsetPx)
     PhoneHikeMapEffects(
         controller = hikeController,
@@ -1669,10 +1598,7 @@ internal fun CompanionMapScreen(
                 poiSources = poiSources,
                 open = searchOpenSlot,
                 selection =
-                    PhoneMapDiscoveryPointSlots(
-                        pickingPoint = discoveryPickingPointSlot,
-                        nearMePending = discoveryNearMePendingSlot,
-                        searchPoint = discoverySearchPointSlot,
+                    PhoneMapSearchSelectionSlots(
                         searchSelection = searchSelectionSlot,
                         selectedPoi = selectedPoiSlot,
                         hasFittedGpx = hasFittedGpxOverlaySlot,
@@ -1682,8 +1608,6 @@ internal fun CompanionMapScreen(
                     PhoneMapSearchTargets(
                         weatherSelection = weatherPointSelection,
                         onWeatherPointSelected = onWeatherPointSelected,
-                        discoveryOpen = discoveryOpenSlot,
-                        discovery = discoveryViewModel,
                     ),
                 takeCamera = {
                     if (terrainPreview == null && comparisonOwnsFollowAndCommands) {
@@ -1760,6 +1684,7 @@ internal fun CompanionMapScreen(
             onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
+            onFaceNorth = onFaceNorth,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1879,7 +1804,6 @@ internal fun CompanionMapScreen(
                             PhoneMapTerrainInteractionDependencies(
                                 currentMapCamera = { mapCamera },
                                 location = worldWindLocation,
-                                onUserMapPan = discoveryViewModel.controller::onUserMapPan,
                                 poiCreationActive = { poiCreationActive },
                                 selectPoiPoint = onSelectPoiPoint,
                                 pickedStart = pickedStart,
@@ -1896,7 +1820,7 @@ internal fun CompanionMapScreen(
                                 PhoneWorldWindLiveState(
                                     tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
                                     trackColor = gpxOverlayState.settings.trackColorArgb,
-                                    location = worldWindLocation,
+                                    fix = locationState.terrainFix(),
                                     locationFresh = locationMarkerFresh,
                                     mode = mapUiState.mapMode,
                                     compassBearingDegrees = compassPresentation.mapBearingDegrees,
@@ -1988,7 +1912,6 @@ internal fun CompanionMapScreen(
                 phoneMapOnlineGestureActions(
                     ui = mapUiStateSlot,
                     gesture = onlineGestureStateSlot,
-                    onUserMapPan = discoveryViewModel.controller::onUserMapPan,
                 )
             val comparisonSnapshot =
                 PhoneMapComparisonCoordinatorSnapshot(
@@ -2326,33 +2249,24 @@ internal fun CompanionMapScreen(
                     )
                 },
                 libraryContent = libraryContent,
-                discoveryOpen = discoveryOpen,
-                discoveryContent = {
-                    PhoneMapDiscoveryPanel(
-                        viewModel = discoveryViewModel,
-                        camera = mapCamera,
-                        slots =
-                            PhoneMapDiscoveryPanelSlots(
-                                ui = mapUiStateSlot,
-                                open = discoveryOpenSlot,
-                                pickingPoint = discoveryPickingPointSlot,
-                                nearMePending = discoveryNearMePendingSlot,
-                                preview = discoveredPreviewSlot,
-                                hasFittedGpx = hasFittedGpxOverlaySlot,
-                            ),
-                        dependencies =
-                            PhoneMapDiscoveryPanelDependencies(
-                                currentCamera = { mapCamera },
-                                hasLocationPermission = { hasLocationPermission },
-                                requestLocationPermission = {
-                                    locationPermissionLauncher.launch(phoneMapLocationPermissions)
-                                },
-                                currentPointer = { mapPointerCoordinate },
-                                selectPoint = onSelectDiscoveryPoint,
+                trailsContent = {
+                    PhoneMapFindTrailsPanel(
+                        viewModel = findTrailsViewModel,
+                        ui = mapUiStateSlot,
+                        isMetric = generalSettings.isMetric,
+                        navigation = navigation,
+                        map =
+                            PhoneMapFindTrailsMapActions(
                                 searchPlace = {
                                     onlinePlaceSearchEnabled = true
                                     searchViewModel.controller.setContext(true, poiSources.enabledFileNames())
                                     searchOpen = true
+                                },
+                                zoomIn = {
+                                    focusActions.onTrailFit(
+                                        PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
+                                        mapCamera.trailSearchZoom(hikeMapViewport),
+                                    )
                                 },
                             ),
                     )

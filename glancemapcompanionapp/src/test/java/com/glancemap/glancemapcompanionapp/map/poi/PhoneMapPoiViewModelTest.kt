@@ -1,11 +1,16 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.poi.PoiType
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -167,6 +172,146 @@ class PhoneMapPoiViewModelTest {
             )
         }
 
+    @Test
+    fun aResetHidesEveryFileButMyPlacesWithoutReadingThem() =
+        runTest(dispatcher) {
+            val myPlaces = PhoneMapUserPoiStore.USER_POI_FILE_NAME
+            files.fileNames += myPlaces
+            visibility.setEnabled(myPlaces, false)
+            visibility.setCategoriesEnabled("alps.poi", setOf(7), false)
+            visibility.setPoisEnabled("alps.poi", setOf(20L), false)
+            visibility.setPoisShown("alps.poi", setOf(21L), true)
+            val viewModel = viewModel()
+            viewModel.onViewportChanged(viewport)
+            advanceUntilIdle()
+            val before = viewModel.uiState.value.sources
+            assertEquals(setOf(7), before.first().disabledCategoryIds)
+            assertEquals(setOf(20L), before.first().hiddenPois.keys)
+            assertEquals(setOf(21L), before.first().shownPois.keys)
+            files.queriedSources.clear()
+
+            viewModel.resetVisibility()
+            advanceUntilIdle()
+
+            assertEquals(1, files.sourcesReads)
+            assertEquals(0, files.sourceReads)
+            assertEquals(setOf("alps.poi", "jura.poi"), visibility.disabledFileNames())
+            assertEquals(
+                before.map {
+                    it.copy(
+                        isEnabled = it.fileName == myPlaces,
+                        disabledCategoryIds = emptySet(),
+                        hiddenPois = emptyMap(),
+                        shownPois = emptyMap(),
+                    )
+                },
+                viewModel.uiState.value.sources,
+            )
+            assertEquals(listOf(setOf(myPlaces)), files.queriedSources)
+        }
+
+    @Test
+    fun aResetClearsTheHiddenFilesMarkersAtOnce() =
+        runTest(dispatcher) {
+            files.markers =
+                listOf(
+                    PhoneMapPoi(
+                        id = "alps.poi#1",
+                        sourceId = "alps.poi",
+                        location = GeoPoint(45.5, 6.5),
+                        type = PoiType.WATER,
+                        label = null,
+                        details = null,
+                    ),
+                )
+            val viewModel = viewModel()
+            viewModel.onViewportChanged(viewport)
+            advanceUntilIdle()
+            assertEquals(files.markers, viewModel.uiState.value.pois)
+
+            viewModel.resetVisibility()
+
+            assertEquals(emptyList<PhoneMapPoi>(), viewModel.uiState.value.pois)
+        }
+
+    @Test
+    fun aResetDuringTheFirstReadDoesNotWaitAndTheReadTakesTheNewVisibility() =
+        runTest(dispatcher) {
+            visibility.setCategoriesEnabled("alps.poi", setOf(7), false)
+            visibility.setPoisEnabled("alps.poi", setOf(20L), false)
+            val read = CompletableDeferred<Unit>().also { files.sourcesGate = it }
+            val viewModel = viewModel()
+            runCurrent()
+
+            // Returns while the read is still held; it would deadlock here if it waited for it.
+            viewModel.resetVisibility()
+            assertEquals(setOf("alps.poi", "jura.poi"), visibility.disabledFileNames())
+            assertEquals(emptyList<PhoneMapPoiSource>(), viewModel.uiState.value.sources)
+
+            read.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(1, files.sourcesReads)
+            assertEquals(
+                listOf("alps.poi", "jura.poi").map { PhoneMapPoiSource(it, isReadable = true, isEnabled = false) },
+                viewModel.uiState.value.sources,
+            )
+        }
+
+    @Test
+    fun hutAndSummitCategoriesAreFarByDefaultAndTheSwitchIsSavedAndQueried() =
+        runTest(dispatcher) {
+            files.categories =
+                listOf(
+                    PoiSqliteCategory(1, "Alpine Huts", null, 4),
+                    PoiSqliteCategory(2, "Water", null, 9),
+                    PoiSqliteCategory(3, "Peaks", null, 2),
+                )
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            assertEquals(
+                setOf(1, 3),
+                viewModel.uiState.value.sources
+                    .first()
+                    .farCategoryIds,
+            )
+
+            viewModel.onViewportChanged(viewport.copy(zoom = 8.0))
+            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(2), true)
+            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(3), false)
+            advanceUntilIdle()
+
+            assertEquals(
+                setOf(1, 2),
+                viewModel.uiState.value.sources
+                    .first()
+                    .farCategoryIds,
+            )
+            assertEquals(
+                mapOf("alps.poi" to setOf(1, 2), "jura.poi" to setOf(1, 3)),
+                files.queriedFilters.last().farCategoryIds,
+            )
+            assertEquals(setOf(2), visibility.farCategories.choices().on["alps.poi"])
+            assertEquals(setOf(3), visibility.farCategories.choices().off["alps.poi"])
+        }
+
+    @Test
+    fun theQueryDiagnosticSaysWhetherItRanAtFarZoom() {
+        val line =
+            phoneMapPoiQueryDiagnosticLine(
+                PhoneMapPoiQueryDiagnosticOutcome.COMPLETED,
+                requestId = 4,
+                resultCount = 12,
+                durationMillis = 30,
+                sourceCounts = PhoneMapPoiQueryResult(queriedSources = 3, far = true),
+            )
+
+        assertEquals(
+            "event=poi_query_completed request=4 results=12 duration_ms=30 queried_sources=3 failed_sources=0 far=true",
+            line,
+        )
+    }
+
     private fun viewModel() =
         PhoneMapPoiViewModel(
             PhoneMapPoiDependencies(
@@ -183,18 +328,24 @@ class PhoneMapPoiViewModelTest {
         val fileNames = initialFileNames.toMutableList()
         var lastDisabled: Set<String>? = null
         var sourcesReads = 0
+        var sourceReads = 0
+        var sourcesGate: CompletableDeferred<Unit>? = null
+        var markers = emptyList<PhoneMapPoi>()
         val queriedSources = mutableListOf<Set<String>?>()
+        val queriedFilters = mutableListOf<PhoneMapPoiViewportFilter>()
+        var categories = emptyList<PoiSqliteCategory>()
 
         override suspend fun queryViewport(
             viewport: PhoneMapViewport,
             limit: Int,
-            enabledSourceFileNames: Set<String>?,
-            disabledCategoryIds: Map<String, Set<Int>>,
-            oneByOne: PhoneMapPoiOneByOne,
+            filter: PhoneMapPoiViewportFilter,
         ): PhoneMapPoiQueryResult {
-            queriedSources += enabledSourceFileNames
-            return PhoneMapPoiQueryResult(queriedSources = enabledSourceFileNames.orEmpty().size)
+            queriedSources += filter.enabledSourceFileNames
+            queriedFilters += filter
+            return PhoneMapPoiQueryResult(markers, queriedSources = filter.enabledSourceFileNames.orEmpty().size)
         }
+
+        override suspend fun sourceFileNames(): List<String> = fileNames.toList()
 
         override suspend fun sources(
             disabledSourceFileNames: Set<String>,
@@ -203,8 +354,17 @@ class PhoneMapPoiViewModelTest {
         ): List<PhoneMapPoiSource> {
             lastDisabled = disabledSourceFileNames
             sourcesReads += 1
+            sourcesGate?.await()
             return fileNames.map { name ->
-                PhoneMapPoiSource(name, isReadable = true, isEnabled = name !in disabledSourceFileNames)
+                PhoneMapPoiSource(
+                    name,
+                    isReadable = true,
+                    isEnabled = name !in disabledSourceFileNames,
+                    disabledCategoryIds = disabledCategoryIds[name].orEmpty(),
+                    hiddenPois = oneByOne.hidden[name].orEmpty().associateWith { emptySet() },
+                    shownPois = oneByOne.shown[name].orEmpty().associateWith { emptySet() },
+                    categories = categories,
+                )
             }
         }
 
@@ -213,10 +373,12 @@ class PhoneMapPoiViewModelTest {
             disabledSourceFileNames: Set<String>,
             disabledCategoryIds: Map<String, Set<Int>>,
             oneByOne: PhoneMapPoiOneByOne,
-        ): PhoneMapPoiSource? =
-            fileName.takeIf { it in fileNames }?.let { name ->
+        ): PhoneMapPoiSource? {
+            sourceReads += 1
+            return fileName.takeIf { it in fileNames }?.let { name ->
                 PhoneMapPoiSource(name, isReadable = true, isEnabled = name !in disabledSourceFileNames)
             }
+        }
 
         override suspend fun poiCategoryIds(
             fileName: String,

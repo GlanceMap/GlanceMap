@@ -48,14 +48,7 @@ internal fun PhoneLibraryScreen(
                 mapState.gpx.items,
             )
         }
-    LaunchedEffect(
-        mapState.maps.elevationFolderSync,
-        mapState.maps.routingFolderSync,
-        mapState.maps.offlineMapAvailability,
-        mapState.maps.offlineDataVersion,
-        mapState.maps.offlineMaps.map { it.rendererIdentity },
-        mapState.general.storageLocation,
-    ) { model.refresh() }
+    LibraryRefreshEffects(mapState, model::refresh)
     LibraryPanelContent(
         checkpointsContent = checkpointsContent,
         state =
@@ -199,7 +192,7 @@ internal fun LibraryPanelContent(
         )
     val listState = state.copy(items = visible)
     val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)
-    val menuState = listState.takeIf { !showTrips && libraryListMenuShown(it.filter) }
+    val menuState = listState.copy(tripsShown = showTrips).takeIf { libraryListMenuShown(it.filter) }
     PublishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
@@ -414,4 +407,21 @@ internal fun libraryCompactDuration(seconds: Double): String {
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return if (hours == 0) "$totalMinutes min" else "$hours h ${minutes.toString().padStart(2, '0')}"
+}
+
+/** Scans the phone again when offline data changes, and whenever an offline download stops. */
+@Composable
+private fun LibraryRefreshEffects(
+    mapState: MapToolsPanelState,
+    refresh: () -> Unit,
+) {
+    LaunchedEffect(
+        mapState.maps.elevationFolderSync,
+        mapState.maps.routingFolderSync,
+        mapState.maps.offlineMapAvailability,
+        mapState.maps.offlineDataVersion,
+        mapState.maps.offlineMaps.map { it.rendererIdentity },
+        mapState.general.storageLocation,
+    ) { refresh() }
+    LibraryOfflineDownloadFinishedEffect(mapState.maps.offlineDataDownloadBusy, refresh)
 }

@@ -209,7 +209,6 @@ class TripScreenTest {
                     onAssignRoute = { _, _ -> },
                     onImportRoute = { _, _ -> },
                     onCreateRoute = {},
-                    onSetToday = {},
                     onChangeDay = onChange,
                     onMoveDay = { _, _ -> },
                     onRemoveDay = {},

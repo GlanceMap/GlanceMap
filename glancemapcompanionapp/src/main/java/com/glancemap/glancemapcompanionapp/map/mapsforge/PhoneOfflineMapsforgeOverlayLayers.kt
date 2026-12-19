@@ -17,6 +17,8 @@ import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_LIN
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneAccuracyCircleRadiusMeters
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerRadiusDp
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiMarkerAppearanceKey
@@ -36,7 +38,6 @@ import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
-import org.mapsforge.map.layer.overlay.Circle
 import org.mapsforge.map.layer.overlay.Marker
 import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
@@ -48,6 +49,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val onPoiSelected: (PhoneMapPoi) -> Unit,
 ) {
     private val gpxLayersById = mutableMapOf<String, MutableList<Polyline>>()
+    private val gpxArrowLayer =
+        PhoneOfflineGpxArrowLayer(mapView.resources.displayMetrics.density, mapView.model.mapViewPosition)
     private val poiMarkersById = mutableMapOf<String, PhoneOfflinePoiMarker>()
     private val poiMarkerBitmapCache =
         mutableMapOf<PhoneMapPoiMarkerAppearanceKey, Map<PhoneMapPoiIcon, AndroidBitmap>>()
@@ -61,7 +64,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val pointSelectionMarkers = mutableListOf<Layer>()
     private val distanceMeasurementLines = mutableListOf<Polyline>()
     private val measurementPalette = mapView.resources.phoneMapMeasurementPalette()
-    private var locationAccuracyCircle: Circle? = null
+    private val density = mapView.resources.displayMetrics.density
+    private var locationAccuracyCircle: PhoneOfflineAccuracyCircle? = null
     private var appliedGpxOverlays: List<PhoneMapGpxOverlay> = emptyList()
     private var appliedGpxSettings = PhoneMapGpxSettings()
     private var appliedRouteAnalysis: PhoneMapRouteAnalysis? = null
@@ -132,6 +136,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             gpxLayersById.clear()
+            if (layers.contains(gpxArrowLayer)) layers.remove(gpxArrowLayer)
             routeAnalysisMarkers.values.forEach(layers::remove)
             routeAnalysisMarkers.clear()
             // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
@@ -181,14 +186,14 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             while (current.size < segments.size) {
-                current += Polyline(createTrackPaint(settings), AndroidGraphicFactory.INSTANCE)
+                current += Polyline(createTrackPaint(settings, density), AndroidGraphicFactory.INSTANCE)
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
                 val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb, segment.widthScale))
+                layer.setPaintStroke(createTrackPaint(settings, density, segment.colorArgb))
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -211,6 +216,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 pointsBeforeSegment += segment.points.size
             }
         }
+        gpxArrowLayer.sync(layers, gpxOverlays, gpxSettings, gpxLayersById.values)
     }
 
     private fun syncRouteAnalysisMarkers(
@@ -359,8 +365,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         mapSettings: PhoneMapSettings,
         location: PhoneMapLocation?,
     ) {
-        val accuracyMeters = location?.accuracyMeters?.takeIf { it.isFinite() && it > 0f }
-        if (!mapSettings.gpsAccuracyCircleEnabled || accuracyMeters == null) {
+        val accuracyMeters = phoneAccuracyCircleRadiusMeters(location?.accuracyMeters)
+        if (!mapSettings.gpsAccuracyCircleEnabled || location == null || accuracyMeters == null) {
             locationAccuracyCircle?.let { circle -> layers.remove(circle) }
             locationAccuracyCircle = null
             return
@@ -368,22 +374,16 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         val latLong = LatLong(location.latitude, location.longitude)
         val circle =
             locationAccuracyCircle
-                ?: Circle(
-                    latLong,
-                    accuracyMeters,
-                    AndroidGraphicFactory.INSTANCE.createPaint().apply {
-                        setColor(Color.argb(42, 25, 118, 210))
-                        setStyle(org.mapsforge.core.graphics.Style.FILL)
-                    },
-                    AndroidGraphicFactory.INSTANCE.createPaint().apply {
-                        setColor(Color.argb(160, 25, 118, 210))
-                        setStrokeWidth(2f)
-                        setStyle(org.mapsforge.core.graphics.Style.STROKE)
-                    },
+                ?: PhoneOfflineAccuracyCircle(
+                    latLong = latLong,
+                    radiusMeters = accuracyMeters,
+                    density = density,
+                    mapViewPosition = mapView.model.mapViewPosition,
                 ).also { created ->
                     locationAccuracyCircle = created
                     layers.add(created)
                 }
+        circle.markerRadiusPx = phoneLocationMarkerRadiusDp(mapSettings.markerStyle) * density
         circle.setLatLong(latLong)
         circle.setRadius(accuracyMeters)
     }
@@ -408,7 +408,6 @@ internal fun canAppendPhoneLiveGpxTail(
         previousOverlay?.renderRevision == overlay.renderBaseRevision &&
         appliedSettings == currentSettings &&
         currentSettings.colorMode == PhoneMapGpxColorMode.SOLID &&
-        !currentSettings.directionArrowsEnabled &&
         layerCountMatchesSegments
 
 /** Adds [layer] unless it is already drawn; a [live] recording goes above the other [tracks]. */
@@ -480,14 +479,15 @@ private class PhoneOfflinePoiMarker(
     }
 }
 
+/** [PhoneMapGpxSettings.trackWidth] is in dp, as on the online map, so the line is as wide on both. */
 private fun createTrackPaint(
     settings: PhoneMapGpxSettings,
+    density: Float,
     colorArgb: Int = settings.trackColorArgb,
-    widthScale: Float = 1f,
 ): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
         setColor(colorArgb.withAlphaPercent(settings.trackOpacityPercent))
-        setStrokeWidth(settings.trackWidth * widthScale)
+        setStrokeWidth(settings.trackWidth * density)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 

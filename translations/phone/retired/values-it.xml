@@ -78,4 +78,20 @@
     <string name="map_fullscreen_button_show">Mostra il pulsante schermo intero sulla mappa</string>
     <string name="map_fullscreen_button_hide">Nascondi il pulsante schermo intero sulla mappa</string>
     <string name="phone_rec_dashboard_remove_metric">Rimuovi metrica</string>
+    <string name="map_tools_maps_3d_elevation_colors">Colori altimetrici</string>
+    <string name="map_tools_maps_3d_elevation_colors_summary">Colora il terreno 3D dal blu per la zona visibile più bassa al rosso per la più alta.</string>
+    <string name="map_tools_maps_3d_relief_strength">Intensità del rilievo: %1$d%%</string>
+    <string name="map_tools_maps_3d_relief_strength_off">Intensità del rilievo: disattivata</string>
+    <string name="map_tools_maps_3d_relief_strength_summary">Ombreggia i pendii da nord-ovest per rendere più leggibile la forma del terreno.</string>
+    <string name="hike_open_as_today">Apri come attività di oggi…</string>
+    <string name="hike_today_badge">L’attività di oggi</string>
+    <string name="hike_close_today_title">Chiudere l’attività di oggi?</string>
+    <string name="hike_close_today_message">La guida sul telefono segue l’attività di oggi e si interromperà. Il suo piano viene conservato se riapri il percorso. REC e la guida sull’orologio continuano separatamente.</string>
+    <string name="library_use_for_hike">Usa per l’attività di oggi</string>
+    <string name="menu_today_hike">L’attività di oggi</string>
+    <string name="hike_use_today">Imposta come attività di oggi</string>
+    <string name="hike_replace_today_title">Interrompere la guida sul telefono?</string>
+    <string name="hike_replace_today_message">La guida sul telefono segue l’attuale attività di oggi e si interromperà. Quell’attività resta aperta in una scheda. REC e la guida sull’orologio continuano separatamente.</string>
+    <string name="hike_replace_today">Imposta come attività di oggi</string>
+    <string name="trip_plan_today_2">"Oggi"</string>
 </resources>

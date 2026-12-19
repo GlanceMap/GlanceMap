@@ -6,14 +6,15 @@ with or without recording or turn-by-turn.
 
 ## When a tap opens it
 
-Only a plain map tap with no tool active (no weather point, checkpoint picking, discovery,
+Only a plain map tap with no tool active (no weather point, checkpoint picking,
 distance measurement, POI creation or route tools) can open it, and only while the hike track
 and its flags are shown. The tap opens the nearest flag within 28 dp
 (`PHONE_MAP_CHECKPOINT_TAP_TOLERANCE`), converted to metres with the camera's ground
-resolution. A tap that opens a callout neither toggles the toolbar nor identifies an offline
+resolution. While Find trails is open, a trail under the tap opens
+instead. A tap that opens a callout neither toggles the toolbar nor identifies an offline
 map feature. Any other map tap, or a map source change, closes it.
 `PhoneMapInteractionRouting.kt` routes taps through the existing tool priority before opening a callout.
-It also routes POI taps through weather, checkpoint, discovery, and POI-creation selection before
+It also routes POI taps through weather, checkpoint, and POI-creation selection before
 opening the normal POI card; checkpoint selection keeps the POI's location, label, and source ID.
 While picking a checkpoint on the offline map, a plain tap waits for the map's feature lookup
 (`PhoneMapCheckpointPick`): a named point feature under the finger (summit, saddle, hut, viewpoint,

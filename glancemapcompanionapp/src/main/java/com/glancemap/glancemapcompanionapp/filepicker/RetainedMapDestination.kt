@@ -29,7 +29,7 @@ internal fun CompanionHomeArea.usesMapDestination(): Boolean =
         CompanionHomeArea.SETTINGS,
         CompanionHomeArea.HOME,
         CompanionHomeArea.ROUTES,
-        CompanionHomeArea.DISCOVER_ROUTES,
+        CompanionHomeArea.FIND_TRAILS,
         -> true
         else -> false
     }

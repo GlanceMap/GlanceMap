@@ -139,6 +139,8 @@ internal data class PhoneLibraryListState(
     val message: String? = null,
     val organization: PhoneLibraryOrganization = PhoneLibraryOrganization(),
     val searchOpen: Boolean = false,
+    /** The Routes tab is showing Trips, whose ⋮ keeps only the actions that do not act on the route list. */
+    val tripsShown: Boolean = false,
 )
 
 internal data class PhoneLibraryHeaderActions(
@@ -152,7 +154,6 @@ internal data class PhoneLibraryHeaderActions(
 internal data class PhoneLibraryActions(
     val onRefresh: () -> Unit,
     val onImportGpx: (Uri, Boolean, String?) -> Unit,
-    val onUseRoute: (String) -> Unit,
     val onOpenMapTools: (MapTool) -> Unit,
     val onOpenSettings: (MapTool) -> Unit,
     val onMapAction: (MapLibraryAction) -> Unit,
@@ -166,6 +167,8 @@ internal data class PhoneLibraryActions(
     val onMoveItem: (PhoneLibraryItem) -> Unit = {},
     val onSelectItem: (PhoneLibraryItem) -> Unit = {},
     val onPoiCategoriesVisible: (String, Set<Int>, Boolean) -> Unit = { _, _, _ -> },
+    /** A category's "Show from far away" switch, applied to it and its sub-categories. */
+    val onPoiCategoriesFar: (String, Set<Int>, Boolean) -> Unit = { _, _, _ -> },
     val loadCategoryPois: suspend (String, Set<Int>) -> List<PhoneMapPoi> = { _, _ -> emptyList() },
     val onPoiVisible: suspend (PhoneMapPoi, Boolean) -> Unit = { _, _ -> },
     val onRenameUserPoi: suspend (PhoneMapPoi, String) -> Unit = { _, _ -> },

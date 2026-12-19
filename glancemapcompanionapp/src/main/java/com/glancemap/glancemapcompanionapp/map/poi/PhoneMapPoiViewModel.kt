@@ -57,7 +57,7 @@ internal fun phoneMapPoiQueryDiagnosticLine(
     "event=poi_query_${outcome.value} request=$requestId results=${resultCount.coerceAtLeast(0)} " +
         "duration_ms=${durationMillis.coerceAtLeast(0L)} " +
         "queried_sources=${sourceCounts.queriedSources.coerceAtLeast(0)} " +
-        "failed_sources=${sourceCounts.failedSources.coerceAtLeast(0)}"
+        "failed_sources=${sourceCounts.failedSources.coerceAtLeast(0)} far=${sourceCounts.far}"
 
 private fun recordPhoneMapPoiQuery(
     outcome: PhoneMapPoiQueryDiagnosticOutcome,
@@ -76,12 +76,6 @@ private fun recordPhoneMapPoiQuery(
         )
     PhoneDebugCapture.log("PhoneMapPoi", category?.let { "$line category=$it" } ?: line)
 }
-
-private data class PhoneMapPoiQueryFilter(
-    val enabledSourceFileNames: Set<String>,
-    val disabledCategoryIds: Map<String, Set<Int>>,
-    val oneByOne: PhoneMapPoiOneByOne,
-)
 
 /**
  * Replaces, removes or adds the re-read source [fileName]. A new file, such as the first saved place, is
@@ -123,6 +117,13 @@ internal class PhoneMapPoiViewModel(
     private var requestId = 0L
     private var sourceRefreshGeneration = 0L
     private var queryJob: Job? = null
+
+    /** The Library's "Show from far away" switch; a change re-applies the saved choices and re-queries. */
+    val farCategories =
+        PhoneMapPoiFarCategoryControl(sourceVisibility.farCategories) {
+            _uiState.value = _uiState.value.copy(sources = _uiState.value.sources.withSavedVisibility())
+            if (poiVisible) currentViewport?.let(::query)
+        }
 
     init {
         refreshSources()
@@ -344,16 +345,38 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
+    /**
+     * Hides every POI file but the user's own places and forgets the category and one-by-one choices. Only the
+     * saved choices change, so no POI file is read: reading them all held a settings reset for seconds. A read
+     * still running keeps its generation, as its list is still needed, and takes the new choices as it lands.
+     */
     suspend fun resetVisibility() {
         val fileNames =
-            phoneMapPoiFilesHiddenByReset(
-                repository.sources().map(PhoneMapPoiSource::fileName) + sourceVisibility.disabledFileNames(),
-            )
-        sourceRefreshGeneration += 1
+            phoneMapPoiFilesHiddenByReset(repository.sourceFileNames() + sourceVisibility.disabledFileNames())
         queryJob?.cancel()
         requestId += 1
         sourceVisibility.resetVisibility(fileNames)
-        refreshSourcesNow()
+        val state = _uiState.value
+        _uiState.value = state.copy(pois = emptyList(), sources = state.sources.withSavedVisibility())
+        if (poiVisible) currentViewport?.let(::query)
+    }
+
+    /** The choices saved now, which may have changed since these sources were read, such as by a settings reset. */
+    private fun List<PhoneMapPoiSource>.withSavedVisibility(): List<PhoneMapPoiSource> {
+        val disabledFileNames = sourceVisibility.disabledFileNames()
+        val disabledCategoryIds = sourceVisibility.disabledCategoryIds()
+        val hidden = sourceVisibility.hiddenPoiIds()
+        val shown = sourceVisibility.shownPoiIds()
+        val far = sourceVisibility.farCategories.choices()
+        return map { source ->
+            source.copy(
+                isEnabled = source.fileName !in disabledFileNames,
+                disabledCategoryIds = disabledCategoryIds[source.fileName].orEmpty(),
+                hiddenPois = source.hiddenPois.filterKeys { it in hidden[source.fileName].orEmpty() },
+                shownPois = source.shownPois.filterKeys { it in shown[source.fileName].orEmpty() },
+                farCategoryIds = far.farCategoryIds(source),
+            )
+        }
     }
 
     private suspend fun refreshSourcesNow() {
@@ -367,7 +390,7 @@ internal class PhoneMapPoiViewModel(
                 PhoneMapPoiOneByOne(sourceVisibility.hiddenPoiIds(), sourceVisibility.shownPoiIds()),
             )
         if (generation != sourceRefreshGeneration) return
-        _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources)
+        _uiState.value = _uiState.value.copy(pois = emptyList(), sources = sources.withSavedVisibility())
         if (poiVisible) currentViewport?.let(::query)
     }
 
@@ -385,7 +408,7 @@ internal class PhoneMapPoiViewModel(
             )
         if (generation != sourceRefreshGeneration) return
         val state = _uiState.value
-        _uiState.value = state.copy(sources = state.sources.withSource(fileName, source))
+        _uiState.value = state.copy(sources = state.sources.withSource(fileName, source).withSavedVisibility())
         if (poiVisible) currentViewport?.let(::query)
     }
 
@@ -408,6 +431,10 @@ internal class PhoneMapPoiViewModel(
                         .filter { it.shownPois.isNotEmpty() }
                         .associate { it.fileName to it.shownPois.keys },
             )
+        val farCategoryIds =
+            _uiState.value.sources
+                .filter { it.farCategoryIds.isNotEmpty() }
+                .associate { it.fileName to it.farCategoryIds }
         if (enabledSourceFileNames.isEmpty()) {
             _uiState.value = _uiState.value.copy(pois = emptyList())
             return
@@ -416,7 +443,7 @@ internal class PhoneMapPoiViewModel(
             viewModelScope.launch {
                 executeQuery(
                     viewport,
-                    PhoneMapPoiQueryFilter(enabledSourceFileNames, disabledCategoryIds, oneByOne),
+                    PhoneMapPoiViewportFilter(enabledSourceFileNames, disabledCategoryIds, oneByOne, farCategoryIds),
                     expectedRequestId,
                 )
             }
@@ -424,20 +451,14 @@ internal class PhoneMapPoiViewModel(
 
     private suspend fun executeQuery(
         viewport: PhoneMapViewport,
-        filter: PhoneMapPoiQueryFilter,
+        filter: PhoneMapPoiViewportFilter,
         expectedRequestId: Long,
     ) {
         delay(QUERY_DEBOUNCE_MILLIS)
         val startedAtNanos = System.nanoTime()
         val queryResult =
             runCatching {
-                repository.queryViewport(
-                    viewport = viewport,
-                    limit = MAXIMUM_POI_RESULTS,
-                    enabledSourceFileNames = filter.enabledSourceFileNames,
-                    disabledCategoryIds = filter.disabledCategoryIds,
-                    oneByOne = filter.oneByOne,
-                )
+                repository.queryViewport(viewport = viewport, limit = MAXIMUM_POI_RESULTS, filter = filter)
             }
         val result =
             queryResult.getOrElse { failure ->
@@ -453,7 +474,7 @@ internal class PhoneMapPoiViewModel(
                 recordPhoneMapPoiQuery(
                     outcome,
                     expectedRequestId,
-                    PhoneMapPoiQueryResult(),
+                    PhoneMapPoiQueryResult(far = phoneMapPoiZoomBand(viewport.zoom) == PhoneMapPoiZoomBand.FAR),
                     startedAtNanos,
                     category = if (outcome == PhoneMapPoiQueryDiagnosticOutcome.FAILED) "query_error" else null,
                 )

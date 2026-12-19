@@ -440,7 +440,7 @@ private fun phoneOfflineBundleDialogContent(
     Column {
         when (state) {
             is PhoneOfflineBundleDownloadState.Downloading -> {
-                Text(stringResource(state.progress.phase.stringResource()))
+                Text(stringResource(state.progress.statusResource()))
                 if (state.progress.detail.isNotBlank()) Text(state.progress.detail)
                 BundleProgress(state.progress)
             }
@@ -455,7 +455,7 @@ private fun phoneOfflineBundleDialogContent(
                 BundleProgress(state.progress)
             }
             is PhoneOfflineBundleDownloadState.Completed -> {
-                Text(stringResource(R.string.map_bundle_status_complete, state.bundle.areaLabel))
+                Text(stringResource(state.statusResource(), state.bundle.areaLabel))
                 val unavailableCount =
                     state.bundle.unavailableRoutingFileNames.size +
                         state.bundle.unavailableDemTileIds.size
@@ -591,7 +591,10 @@ private fun BundleProgress(progress: PhoneOfflineBundleProgress) {
     }
     val current = Formatter.formatFileSize(context, progress.bytesDownloaded)
     val totalBytes = progress.totalBytes
-    if (totalBytes == null) {
+    if (progress.checking) {
+        // Only files on the phone are being looked at, so there are no bytes to count.
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    } else if (totalBytes == null) {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.map_bundle_progress_unknown, current))
     } else {
@@ -603,17 +606,6 @@ private fun BundleProgress(progress: PhoneOfflineBundleProgress) {
         Text(stringResource(R.string.map_bundle_progress_known, current, total))
     }
 }
-
-private fun PhoneOfflineBundlePhase.stringResource(): Int =
-    when (this) {
-        PhoneOfflineBundlePhase.DOWNLOADING_MAP -> R.string.map_bundle_phase_downloading_map
-        PhoneOfflineBundlePhase.INSTALLING_MAP -> R.string.map_bundle_phase_installing_map
-        PhoneOfflineBundlePhase.DOWNLOADING_POI -> R.string.map_bundle_phase_downloading_poi
-        PhoneOfflineBundlePhase.INSTALLING_POI -> R.string.map_bundle_phase_installing_poi
-        PhoneOfflineBundlePhase.DOWNLOADING_ROUTING -> R.string.map_bundle_phase_downloading_routing
-        PhoneOfflineBundlePhase.DOWNLOADING_DEM -> R.string.map_bundle_phase_downloading_dem
-        PhoneOfflineBundlePhase.DOWNLOADING_REFUGES -> R.string.map_bundle_phase_downloading_refuges
-    }
 
 private fun PhoneOfflineBundleFailure.stringResource(): Int =
     when (this) {

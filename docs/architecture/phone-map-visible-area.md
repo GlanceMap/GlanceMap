@@ -52,8 +52,8 @@ map looks exactly as if it had been resized to the visible area:
   update re-applies the bearing and notifies the position observers.
 - MapLibre: the camera padding gets a bottom inset equal to the covered height, and a left or right
   inset equal to a half-screen panel's width; the lower marker's top padding is computed from the
-  visible height. The follow-mode gesture focal point already derives from that padding. The
-  live-metrics centre and GPX fitting use the visible area.
+  visible height. The gesture focal point (always in follow mode, only during a pinch while
+  browsing) derives from that padding. The live-metrics centre and GPX fitting use the visible area.
 - Base and comparison renderers share the same visible area.
 
 ## Visible-centre camera commands

@@ -16,11 +16,11 @@ class PhoneHikeMapTest {
                 checkpoints = listOf(checkpoint(1, .5)),
             )
         val ui =
-            PhoneHikeUiState(data = PhoneHikeWorkspaceData(todayId = model.route.id, todayPlan = plan), model = model)
+            PhoneHikeUiState(data = PhoneHikeWorkspaceData().updatePlan(plan).activate(model.route.id), model = model)
         val markers = phoneHikeMapMarkers(ui)
         assertEquals(2, markers.size)
         assertEquals(PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION, markers.last().kind)
-        val live = phoneHikeMapMarkers(ui.copy(data = ui.data.copy(todayPlan = plan.copy(inspecting = false))))
+        val live = phoneHikeMapMarkers(ui.copy(data = ui.data.updatePlan(plan.copy(inspecting = false))))
         assertEquals(listOf(PhoneMapPointSelectionMarkerKind.CHECKPOINT), live.map { it.kind })
         assertEquals(plan, ui.plan)
     }
@@ -31,7 +31,7 @@ class PhoneHikeMapTest {
         // Stored out of route order; the badge numbers follow the route.
         val plan = PhoneHikePlan(model.route.id, checkpoints = listOf(checkpoint(1, .5), checkpoint(0, .5)))
         val ui =
-            PhoneHikeUiState(data = PhoneHikeWorkspaceData(todayId = model.route.id, todayPlan = plan), model = model)
+            PhoneHikeUiState(data = PhoneHikeWorkspaceData().updatePlan(plan).activate(model.route.id), model = model)
 
         val markers = phoneHikeMapMarkers(ui)
 
@@ -121,7 +121,7 @@ class PhoneHikeMapTest {
     private fun todayUi(inspecting: Boolean = false): PhoneHikeUiState {
         val model = PhoneHikeRouteModel(hikeRoute())
         val plan = PhoneHikePlan(model.route.id, cursorFraction = .75, inspecting = inspecting)
-        val data = PhoneHikeWorkspaceData(todayId = model.route.id, todayPlan = plan)
+        val data = PhoneHikeWorkspaceData().updatePlan(plan).activate(model.route.id)
         return PhoneHikeUiState(data = data, model = model)
     }
 }

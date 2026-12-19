@@ -15,6 +15,7 @@ import com.google.android.gms.location.Priority
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
 
 internal data class PhoneMapLocation(
     val latitude: Double,
@@ -46,10 +47,20 @@ internal data class PhoneMapLocationCallbackCounts(
     val rejectedInactiveSubscription: Int = 0,
     val rejectedInvalidTimestamp: Int = 0,
     val rejectedOlderFix: Int = 0,
+    /** The accuracy of each accepted fix that had one, for the summary's median and maximum. */
+    val acceptedAccuracyMeters: List<Float> = emptyList(),
 ) {
-    fun record(reason: PhoneMapLocationUpdateReason): PhoneMapLocationCallbackCounts =
+    fun record(
+        reason: PhoneMapLocationUpdateReason,
+        accuracyMeters: Float? = null,
+    ): PhoneMapLocationCallbackCounts =
         when (reason) {
-            PhoneMapLocationUpdateReason.ACCEPTED -> copy(accepted = accepted + 1)
+            PhoneMapLocationUpdateReason.ACCEPTED ->
+                copy(
+                    accepted = accepted + 1,
+                    acceptedAccuracyMeters =
+                        acceptedAccuracyMeters + listOfNotNull(accuracyMeters?.takeIf { it.isFinite() && it >= 0f }),
+                )
             PhoneMapLocationUpdateReason.INACTIVE_SUBSCRIPTION ->
                 copy(rejectedInactiveSubscription = rejectedInactiveSubscription + 1)
             PhoneMapLocationUpdateReason.INVALID_TIMESTAMP ->
@@ -66,7 +77,23 @@ internal data class PhoneMapLocationCallbackCounts(
     ): String =
         "event=location_callback_summary generation=$generation window_ms=${windowMillis.coerceAtLeast(0L)} " +
             "accepted=$accepted rejected_inactive_subscription=$rejectedInactiveSubscription " +
-            "rejected_invalid_timestamp=$rejectedInvalidTimestamp rejected_older_fix=$rejectedOlderFix"
+            "rejected_invalid_timestamp=$rejectedInvalidTimestamp rejected_older_fix=$rejectedOlderFix " +
+            phoneMapLocationAccuracyTokens(acceptedAccuracyMeters)
+}
+
+/** Counts and metres only: how many accepted fixes had an accuracy, and their median and largest value. */
+internal fun phoneMapLocationAccuracyTokens(accuracyMeters: List<Float>): String {
+    if (accuracyMeters.isEmpty()) return "acc_samples=0 acc_median_m=none acc_max_m=none"
+    val sorted = accuracyMeters.sorted()
+    val middle = sorted.size / 2
+    val median = if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2f
+    return String.format(
+        Locale.ROOT,
+        "acc_samples=%d acc_median_m=%.1f acc_max_m=%.1f",
+        sorted.size,
+        median,
+        sorted.last(),
+    )
 }
 
 internal fun PhoneMapLocation.toAndroidLocationMetadata(): PhoneMapLocationAndroidMetadata =
@@ -203,7 +230,7 @@ internal class PhoneMapLocationSource(
                     },
             )
         val reason = subscription.updateReason(generation, fix)
-        recordCallback(reason)
+        recordCallback(reason, fix.accuracyMeters)
         subscription = subscription.update(generation, fix)
         _location.value = subscription.latestLocation
     }
@@ -226,10 +253,13 @@ internal class PhoneMapLocationSource(
         callbackWindowStartedAtMs = null
     }
 
-    private fun recordCallback(reason: PhoneMapLocationUpdateReason) {
+    private fun recordCallback(
+        reason: PhoneMapLocationUpdateReason,
+        accuracyMeters: Float?,
+    ) {
         val nowMillis = monotonicMillis()
         if (callbackWindowStartedAtMs == null) callbackWindowStartedAtMs = nowMillis
-        callbackCounts = callbackCounts.record(reason)
+        callbackCounts = callbackCounts.record(reason, accuracyMeters)
         if (nowMillis - requireNotNull(callbackWindowStartedAtMs) >= CALLBACK_SUMMARY_INTERVAL_MILLIS) {
             flushCallbackSummary(nowMillis)
         }

@@ -46,5 +46,6 @@ internal fun LocationComponentOptions.withPhoneLocationMarker(
         .trackingAnimationDurationMultiplier(0f)
         // The map uses immediate compass updates; a second SDK animation makes the cone lag behind it.
         .compassAnimationEnabled(false)
-        .accuracyAlpha(if (settings.gpsAccuracyCircleEnabled) 0.25f else 0f)
+        // The accuracy circle is drawn by SynchronizeOnlineAccuracyCircle, with the offline map's outline.
+        .accuracyAlpha(0f)
         .build()

@@ -81,6 +81,7 @@ internal fun MapToolFeatureSettingsContent(
         MapTool.HIKE -> PhoneHikeSettingsPages(section, actions.onFeatureSettingsSection)
         MapTool.GPX_TOOLS,
         MapTool.LIBRARY,
+        MapTool.TRAILS,
         -> Unit
         MapTool.SETTINGS ->
             mapToolsSettingsPanel(

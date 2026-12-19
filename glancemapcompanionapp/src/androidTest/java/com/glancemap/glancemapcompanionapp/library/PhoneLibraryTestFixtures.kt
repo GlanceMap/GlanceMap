@@ -147,12 +147,12 @@ internal fun libraryTestActions(
 ) = PhoneLibraryActions(
     onRefresh = {},
     onImportGpx = { _, _, _ -> },
-    onUseRoute = {},
     onOpenMapTools = {},
     onOpenSettings = onSettings,
     onMapAction = {},
     onSendGpx = {},
     onFilterChanged = onFilter,
+    onOpenGpxInNewHikeTab = {},
 )
 
 internal fun libraryTestRoute() =

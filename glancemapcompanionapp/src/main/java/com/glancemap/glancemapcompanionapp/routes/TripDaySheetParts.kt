@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -35,14 +34,13 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * The end of the day sheet: the note's first line, when there is one, then Notes, Open in Activity and Today's
- * activity, then Send day to Watch on a hiking day with its GPX while the watch is used.
+ * The end of the day sheet: the note's first line, when there is one, then Notes and Open in Activity, then Send
+ * day to Watch on a hiking day with its GPX while the watch is used; sending also makes the day the Active activity.
  */
 @Composable
 internal fun TripSheetBottom(
     day: TripPlanDay,
     hasRoute: Boolean,
-    selected: Boolean,
     actions: TripDaySheetActions,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -75,12 +73,6 @@ internal fun TripSheetBottom(
                     MapTool.HIKE.icon(),
                     stringResource(R.string.day_sheet_open_activity),
                     actions.onOpenHike,
-                )
-                TripSheetAction(
-                    Icons.Default.Star,
-                    stringResource(if (selected) R.string.trip_plan_today_2 else R.string.hike_today_badge),
-                    actions.onSetToday,
-                    enabled = !selected,
                 )
             }
         }

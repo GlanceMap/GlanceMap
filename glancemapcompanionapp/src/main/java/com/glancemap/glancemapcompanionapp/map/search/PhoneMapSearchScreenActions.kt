@@ -1,23 +1,27 @@
 package com.glancemap.glancemapcompanionapp.map.search
 
 import androidx.compose.runtime.MutableState
-import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryQuery
-import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryViewModel
-import com.glancemap.glancemapcompanionapp.map.PhoneMapDiscoveryPointSlots
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.enabledFileNames
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
-import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
-/** Where a chosen search result goes: the weather point being picked, or the open route discovery. */
+/** What a chosen search result changes on the map. */
+internal data class PhoneMapSearchSelectionSlots(
+    val searchSelection: MutableState<PhoneMapSearchResult?>,
+    val selectedPoi: MutableState<PhoneMapPoi?>,
+    val hasFittedGpx: MutableState<Boolean>,
+    val ui: MutableState<PhoneMapUiState>,
+)
+
+/** Where a chosen search result goes instead of its own card: the weather point being picked. */
 internal data class PhoneMapSearchTargets(
     val weatherSelection: Boolean,
     val onWeatherPointSelected: (PhoneMapCoordinate, String?) -> Unit,
-    val discoveryOpen: MutableState<Boolean>,
-    val discovery: TrailDiscoveryViewModel,
 )
 
 internal data class PhoneMapSearchInputs(
@@ -27,7 +31,7 @@ internal data class PhoneMapSearchInputs(
     val onlineEnabled: MutableState<Boolean>,
     val poiSources: List<PhoneMapPoiSource>,
     val open: MutableState<Boolean>,
-    val selection: PhoneMapDiscoveryPointSlots,
+    val selection: PhoneMapSearchSelectionSlots,
     val targets: PhoneMapSearchTargets,
     /** Gives the camera to the renderer that follows commands before the map moves to a result. */
     val takeCamera: () -> Unit,
@@ -64,19 +68,10 @@ private fun PhoneMapSearchInputs.selectResult(result: PhoneMapSearchResult) {
     controller.cancel()
     open.value = false
     slots.selectedPoi.value = null
-    slots.searchSelection.value = result
-    val ui = slots.ui.value
-    if (targets.weatherSelection) {
-        targets.onWeatherPointSelected(result.point, result.label)
-    } else if (targets.discoveryOpen.value && ui.toolPanel.activeTool == MapTool.GPX) {
-        slots.pickingPoint.value = false
-        slots.nearMePending.value = false
-        slots.searchPoint.value = result.point
-        targets.discovery.controller.submit(
-            TrailDiscoveryQuery(GeoPoint(result.point.latitude, result.point.longitude)),
-            targets.discovery.settings.value.enabled,
-        )
-    }
+    // Find trails lists the trails around the place, so the place's own card would only cover them.
+    val findingTrails = slots.ui.value.toolPanel.activeTool == MapTool.TRAILS
+    slots.searchSelection.value = result.takeUnless { findingTrails }
+    if (targets.weatherSelection) targets.onWeatherPointSelected(result.point, result.label)
     slots.hasFittedGpx.value = true
     takeCamera()
     slots.ui.value = slots.ui.value.requestSearchTarget(result.point, camera.bearingDegrees)

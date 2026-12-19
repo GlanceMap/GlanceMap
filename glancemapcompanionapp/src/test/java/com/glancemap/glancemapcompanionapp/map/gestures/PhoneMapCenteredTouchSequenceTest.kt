@@ -29,13 +29,51 @@ class PhoneMapCenteredTouchSequenceTest {
     }
 
     @Test
-    fun freePinchDoesNotLockTranslation() {
+    fun offlineFreePinchDoesNotLockTranslation() {
         val touch = PhoneMapCenteredTouchSequence()
         val mode = PhoneMapMode(follow = PhoneMapFollowMode.FREE)
         touch.onTouch(MotionEvent.ACTION_DOWN, 1, mode)
         touch.onTouch(MotionEvent.ACTION_POINTER_DOWN, 2, mode)
         touch.onTouch(MotionEvent.ACTION_MOVE, 2, mode)
         assertFalse(touch.isLocked)
+    }
+
+    @Test
+    fun onlineBrowsingPinchLocksTranslationUntilANewTouch() {
+        val touch = PhoneMapCenteredTouchSequence(locksWhileBrowsing = true)
+        val mode = PhoneMapMode(follow = PhoneMapFollowMode.FREE)
+        touch.onTouch(MotionEvent.ACTION_DOWN, 1, mode)
+        touch.onTouch(MotionEvent.ACTION_MOVE, 1, mode)
+        assertFalse("A one-finger pan stays free", touch.isLocked)
+        touch.onTouch(MotionEvent.ACTION_POINTER_DOWN, 2, mode)
+        assertTrue(touch.isLocked)
+        touch.onTouch(MotionEvent.ACTION_POINTER_UP, 2, mode)
+        touch.onTouch(MotionEvent.ACTION_MOVE, 1, mode)
+        assertTrue("The finger left after a pinch does not pan", touch.isLocked)
+        touch.onTouch(MotionEvent.ACTION_UP, 1, mode)
+        assertFalse(touch.isLocked)
+        touch.onTouch(MotionEvent.ACTION_DOWN, 1, mode)
+        touch.onTouch(MotionEvent.ACTION_MOVE, 1, mode)
+        assertFalse("A new one-finger pan works again", touch.isLocked)
+    }
+
+    @Test
+    fun onlineFollowPinchStillLocks() {
+        val touch = PhoneMapCenteredTouchSequence(locksWhileBrowsing = true)
+        touch.onTouch(MotionEvent.ACTION_DOWN, 1, PhoneMapMode())
+        touch.onTouch(MotionEvent.ACTION_POINTER_DOWN, 2, PhoneMapMode())
+        assertTrue(touch.isLocked)
+    }
+
+    @Test
+    fun pinchesUseTheVisibleCentreButBrowsingDoubleTapsKeepTheirPoint() {
+        val follow = PhoneMapMode()
+        val browse = PhoneMapMode(follow = PhoneMapFollowMode.FREE)
+        assertTrue(phoneMapUsesCenteredFocalPoint(follow, centeredPinch = false))
+        assertTrue(phoneMapUsesCenteredFocalPoint(follow, centeredPinch = true))
+        assertTrue(phoneMapUsesCenteredFocalPoint(browse, centeredPinch = true))
+        assertFalse(phoneMapUsesCenteredFocalPoint(browse, centeredPinch = false))
+        assertTrue(phoneMapUsesCenteredFocalPoint(browse.withManualBearing(90f), centeredPinch = true))
     }
 
     @Test

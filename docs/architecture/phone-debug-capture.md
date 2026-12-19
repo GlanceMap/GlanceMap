@@ -64,6 +64,14 @@ result=added|already_in_library`.
 BRouter tile lines give the step (`step=3/12`) instead of the tile name. Overpass server status text is
 kept because it describes the server, not the user.
 
+## Map location summary
+
+While a capture runs, the 2D map's location source (`PhoneMapLocationSource`) logs one line every 30 seconds with fixes, when its location request stops, and when the capture ends:
+
+`[PhoneMapLocation] event=location_callback_summary generation=… window_ms=… accepted=… rejected_inactive_subscription=… rejected_invalid_timestamp=… rejected_older_fix=… acc_samples=… acc_median_m=… acc_max_m=…`
+
+`acc_samples` counts the accepted fixes in the window that reported an accuracy; `acc_median_m` and `acc_max_m` are their median and largest accuracy in metres, to one decimal, or `none` when no accepted fix had one. They show how large the GPS accuracy circle should have been. The line has counts and metres only, never coordinates.
+
 ## Weather timing
 
 Every forecast request through `WeatherForecastRepository` (route, location and trip weather) logs one
@@ -123,6 +131,17 @@ mode is off:
   requests in the same 5 s window, timed by an OkHttp interceptor. Tiles MapLibre cancels because the map moved on
   are counted as `cancelled`, not failed, and left out of the timings. MapLibre answers from its cache before OkHttp, so cache
   hits are not counted, and URLs are never logged (tile URLs can carry provider keys).
+- `[PhoneRelief] event=summary reason=periodic|stop|detached window_ms=… zoom=… zoom_min=… zoom_max=…
+  sample_step_px=… tiles_rendered=… tiles_empty=… tiles_failed=… render_ms=… render_max_ms=… cache_hits=…
+  cache_misses=… queued=… queue_full=… stale_skipped=… dem_misses=…`: the offline slope overlay
+  (`map/terrain/PhoneReliefOverlayDiagnostics.kt`), counted since the previous line. The relief worker writes
+  it after a tile once 10 s have passed, so a still map with every tile cached writes nothing until the next
+  tile, the end of the capture or the layer's removal (`detached`). `zoom` is the last drawn zoom; hold a zoom
+  for more than 10 s to get a line for it alone. `render_ms` is the worker's total time computing tiles in the
+  window, `tiles_empty` the tiles with no band (cached without a bitmap). `cache_hits` and `cache_misses` count
+  tile lookups per drawn frame, so a tile still being computed is a miss on every frame. `stale_skipped` counts
+  queued tiles of a zoom no longer drawn, dropped unread, and `dem_misses` the 1-degree DEM tiles opened
+  because the three-tile DEM cache did not hold them. Read it next to `[PhoneFrames] map=moving_offline`.
 - `[PhoneAction] event=action name=… duration_ms=… result=ok|failed|cancelled`: rename and delete of maps,
   GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
   from start to saved and refreshed. Names are fixed tokens, never the item's name.
@@ -130,7 +149,14 @@ mode is off:
   visibility_ms=… refresh_ms=…` and `event=sources_read files=… duration_ms=… validate_ms=… count_ms=…
   categories_ms=… filed_ms=… slowest_file_ms=…`: where a POI file delete spends its time, from waiting for the
   POI file-name lock to taking the file out of the list (`refresh_ms`); `sources_read` times a full re-read of
-  every POI file, which a rename still does and a delete no longer does. Counts and durations only, never a file name.
+  every POI file, which a rename still does and a delete or a settings reset no longer does. Counts and durations
+  only, never a file name.
+- `[PhoneMapPoi] event=poi_query_completed|partial|stale_result_rejected|cancelled|failed request=… results=…
+  duration_ms=… queried_sources=… failed_sources=… far=true|false`: one line per map POI viewport query.
+  `far=true` marks a query between zoom 7 and 10, which reads only the categories shown from far away and the
+  POIs switched on one by one, at most 60 markers; files with neither are not opened, so `queried_sources` can
+  be lower than the shown files. A failed query adds `category=query_error`, a partly failed one
+  `category=source_read_error`.
 
 ## Battery-only capture
 

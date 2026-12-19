@@ -36,19 +36,20 @@ import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenHostActions
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenViewModel
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenWatch
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenPois
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeActivationDialog
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxPickerHost
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeHeaderAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapToggle
-import com.glancemap.glancemapcompanionapp.hike.PhoneHikeStartAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayInputs
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayTab
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeWatchTarget
-import com.glancemap.glancemapcompanionapp.hike.phoneHikeGuidanceDraft
 import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeGpxPickState
+import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeStart
 import com.glancemap.glancemapcompanionapp.hike.uri
 import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
@@ -124,9 +125,6 @@ internal fun FilePickerScreen(
     val fileSaveTextResources = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val hikeController: PhoneHikeViewModel = composeViewModel(factory = PhoneHikeViewModel.Factory)
-    val hikeSeed by remember(hikeController) {
-        hikeController.state.map { it.ready to it.data.todayId }.distinctUntilChanged()
-    }.collectAsState(initial = false to null)
 
     val uiState by viewModel.uiState.collectAsState()
     val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsState()
@@ -145,11 +143,6 @@ internal fun FilePickerScreen(
     val tripMap = rememberTripMapState()
     val tripLayer = rememberTripMapLayer(tripMap, tripTabId, tripPlanUiState)
     val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
-    LaunchedEffect(hikeSeed, routeLibraryUiState.selectedRouteId, tripPlanUiState.selectedDay?.day?.id) {
-        routeLibraryUiState.selectedRouteId?.takeIf { hikeSeed.first && hikeSeed.second == null }?.let { id ->
-            hikeController.seedToday(id, tripPlanUiState.selectedDay?.takeIf { it.route.id == id })
-        }
-    }
     val lastTransferGpx =
         remember(uiState.selectedFileUris, uiState.selectedFileDisplayNames) {
             uiState.selectedFileUris
@@ -179,7 +172,7 @@ internal fun FilePickerScreen(
         // Keeps the watch receivers in step with the saved choice, e.g. after a backup restore.
         withContext(Dispatchers.IO) { PhoneWatchUsage.applyWatchListeners(context, PhoneWatchUsage.isEnabled(context)) }
     }
-    var discoveryMenuRequest by rememberSaveable { mutableStateOf(0L) }
+    var findTrailsRequest by rememberSaveable { mutableStateOf(0L) }
     var pendingTripRouteDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var tripPendingRouteId by rememberSaveable { mutableStateOf<String?>(null) }
     // "Create GPX" on a new trip: the route drawn on the map is then used for its hiking days.
@@ -188,6 +181,7 @@ internal fun FilePickerScreen(
     var tripPlanShowList by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val guidanceStart = rememberPhoneGuidanceStart(phoneGuidanceState)
+    val hikeStart = rememberPhoneHikeStart(hikeController, guidanceStart, phoneGuidanceState)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     WatchRecRequestEffect(
         isActive = {
@@ -353,7 +347,7 @@ internal fun FilePickerScreen(
             }
 
             CompanionHomeArea.LIBRARY,
-            CompanionHomeArea.DISCOVER_ROUTES,
+            CompanionHomeArea.FIND_TRAILS,
             CompanionHomeArea.HOME,
             CompanionHomeArea.LIVE_HIKE,
             CompanionHomeArea.MAP,
@@ -449,7 +443,7 @@ internal fun FilePickerScreen(
                 CompanionMenuActions(
                     onNavigate = { area ->
                         libraryMapTool = null
-                        if (area == CompanionHomeArea.DISCOVER_ROUTES) discoveryMenuRequest += 1L
+                        if (area == CompanionHomeArea.FIND_TRAILS) findTrailsRequest += 1L
                         if (area == CompanionHomeArea.SETTINGS) {
                             contentSettingsTool = MapTool.SETTINGS
                             settingsReturnToGeneral = false
@@ -604,13 +598,13 @@ internal fun FilePickerScreen(
                                 when (activeHomeArea) {
                                     CompanionHomeArea.SETTINGS -> contentSettingsTool
                                     CompanionHomeArea.LIBRARY -> MapTool.LIBRARY
-                                    CompanionHomeArea.DISCOVER_ROUTES -> MapTool.GPX
+                                    CompanionHomeArea.FIND_TRAILS -> MapTool.TRAILS
                                     CompanionHomeArea.HOME, CompanionHomeArea.ROUTES -> MapTool.HIKE
                                     else -> libraryMapTool
                                 },
                             hikeController = hikeController,
-                            initialDiscoveryRequest =
-                                discoveryMenuRequest.takeIf { activeHomeArea == CompanionHomeArea.DISCOVER_ROUTES },
+                            findTrailsRequest =
+                                findTrailsRequest.takeIf { activeHomeArea == CompanionHomeArea.FIND_TRAILS },
                             initialToolSettings =
                                 activeHomeArea == CompanionHomeArea.SETTINGS &&
                                     contentSettingsTool != MapTool.SETTINGS,
@@ -670,10 +664,7 @@ internal fun FilePickerScreen(
                                 }
                                 PhoneHikeTodayTab(
                                     hikeController = hikeController,
-                                    start =
-                                        PhoneHikeStartAction(guidanceStart.startingKey) { route ->
-                                            guidanceStart.launch(route.trackId, { phoneHikeGuidanceDraft(route) }) {}
-                                        },
+                                    start = hikeStart,
                                     inputs =
                                         PhoneHikeTodayInputs(
                                             libraryState = routeLibraryUiState,
@@ -736,6 +727,14 @@ internal fun FilePickerScreen(
                                         settingsReturnToGeneral = true
                                     },
                                     onOpenLegendGuide = { dialogs.openGuide(QuickGuideMode.MAP_LEGEND) },
+                                    onOpenRoute = { routeId ->
+                                        val route = routeLibraryUiState.routes.firstOrNull { it.id == routeId }
+                                        route?.let { hikeController.openNewTab(PhoneLibraryItem.Gpx(it)) }
+                                        route != null
+                                    },
+                                    onSendRoute =
+                                        { routeId: String -> sendHikeRouteToWatch(PhoneHikeWatchTarget(routeId, null)) }
+                                            .takeIf { watchEnabled },
                                 ),
                         )
                     }
@@ -752,7 +751,7 @@ internal fun FilePickerScreen(
                                     CompanionHomeArea.SETTINGS,
                                     CompanionHomeArea.HOME,
                                     CompanionHomeArea.ROUTES,
-                                    CompanionHomeArea.DISCOVER_ROUTES,
+                                    CompanionHomeArea.FIND_TRAILS,
                                 )
                             ) {
                                 Modifier
@@ -802,13 +801,6 @@ internal fun FilePickerScreen(
                                 libraryMapTool = MapTool.GPX_TOOLS
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
-                            onSetToday = { dayUi ->
-                                hikeController.setTripDay(dayUi)
-                                libraryMapTool = MapTool.HIKE
-                                tripPlanViewModel.selectDay(dayUi.day.id)
-                                routeLibraryViewModel.selectRoute(dayUi.route.id)
-                                activeHomeArea = CompanionHomeArea.MAP
-                            },
                             onChangeDay = tripPlanViewModel::changeDay,
                             onMoveDay = tripPlanViewModel::moveDay,
                             onRemoveDay = tripPlanViewModel::removeDay,
@@ -855,10 +847,18 @@ internal fun FilePickerScreen(
                                 libraryMapTool = MapTool.HIKE
                                 activeHomeArea = CompanionHomeArea.MAP
                             },
-                            // Same as the Activity's Send to Watch on that day: the day is cut from its GPX first.
+                            // Same as the Activity's Send to Watch on that day: the day is cut from its GPX first,
+                            // and becomes the Active activity.
                             onSendDayToWatch =
                                 if (watchEnabled) {
-                                    { day -> day.routeId?.let { sendHikeRouteToWatch(PhoneHikeWatchTarget(it, day)) } }
+                                    { day ->
+                                        day.routeId?.let { routeId ->
+                                            sendHikeRouteToWatch(PhoneHikeWatchTarget(routeId, day))
+                                            routeLibraryUiState.routes
+                                                .firstOrNull { it.id == routeId }
+                                                ?.let { hikeController.activateTripDay(day, it) }
+                                        }
+                                    }
                                 } else {
                                     null
                                 },
@@ -909,7 +909,7 @@ internal fun FilePickerScreen(
                     CompanionHomeArea.SETTINGS,
                     CompanionHomeArea.HOME,
                     CompanionHomeArea.ROUTES,
-                    CompanionHomeArea.DISCOVER_ROUTES,
+                    CompanionHomeArea.FIND_TRAILS,
                     -> Unit
 
                     CompanionHomeArea.SEND_TO_WATCH -> {
@@ -936,6 +936,7 @@ internal fun FilePickerScreen(
                     }
                 }
 
+                PhoneHikeActivationDialog(hikeController)
                 CompanionDialogsHost(
                     dialogs = dialogs,
                     viewModel = viewModel,

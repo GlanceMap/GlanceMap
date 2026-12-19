@@ -23,6 +23,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,11 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.PhoneMapDataRequest
+import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 
@@ -43,6 +47,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsState
 @Composable
 internal fun LibraryMapDataBadges(
     item: PhoneLibraryItem.OfflineMap,
+    source: PhoneOfflineDemSource,
     enabled: Boolean,
     onOpen: () -> Unit,
 ) {
@@ -55,6 +60,7 @@ internal fun LibraryMapDataBadges(
                 coverage?.requiredElevationTiles,
                 coverage?.availableElevationTiles ?: 0,
                 "library-map-data-elevation-${item.key}",
+                coverage?.elevationSources?.get(source)?.unavailableNowhereElse ?: 0,
             ),
             enabled,
             onOpen,
@@ -66,6 +72,7 @@ internal fun LibraryMapDataBadges(
                 coverage?.requiredRoutingFiles,
                 coverage?.availableRoutingFiles ?: 0,
                 "library-map-data-routing-${item.key}",
+                coverage?.unavailableRoutingFiles ?: 0,
             ),
             enabled,
             onOpen,
@@ -81,36 +88,43 @@ internal fun LibraryMapDataDialog(
     onDismiss: () -> Unit,
 ) {
     val coverage = item.coverage
-    var elevation by remember(item.key, coverage) {
-        mutableStateOf(coverage?.requiredElevationTiles?.let { it > coverage.availableElevationTiles } == true)
-    }
-    var routing by remember(item.key, coverage) {
-        mutableStateOf(coverage?.requiredRoutingFiles?.let { it > coverage.availableRoutingFiles } == true)
+    val source = state.settings.demSource
+    val needs = remember(coverage, source) { coverage?.dataNeeds(source) ?: PhoneLibraryMapDataNeeds() }
+    var request by remember(item.key, coverage, source) {
+        mutableStateOf(
+            PhoneMapDataRequest(
+                includeElevation = needs.elevationIncomplete && needs.missingElevation > 0,
+                includeRouting = needs.routingIncomplete,
+            ),
+        )
     }
     var startFailed by remember(item.key) { mutableStateOf(false) }
+    val hasBounds = coverage?.bounds != null
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.library_map_data_title, item.title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LibraryMapCoverageLabels(coverage)
-                MapDataSwitch(stringResource(R.string.library_offline_elevation), elevation, "elevation") {
-                    elevation =
-                        it
+                LibraryMapDataChoices(PhoneLibraryMapDataChoice(coverage, source, needs, request)) { request = it }
+                if (coverage?.hasDataOnPhone(source) == true) {
+                    LibraryMapDataUpdateSection(
+                        LibraryMapDataUpdateTarget(coverage.bounds, source, !state.offlineDataDownloadBusy) { update ->
+                            if (actions.onDownloadMapData(item.map, update)) onDismiss() else startFailed = true
+                        },
+                    )
                 }
-                MapDataSwitch(stringResource(R.string.library_map_data_brouter), routing, "routing") { routing = it }
-                Text(stringResource(R.string.library_map_data_shared), style = MaterialTheme.typography.bodySmall)
-                if (coverage?.bounds == null) Text(stringResource(R.string.library_map_data_no_bounds))
+                if (!hasBounds) Text(stringResource(R.string.library_map_data_no_bounds))
                 if (state.offlineDataDownloadBusy || startFailed) Text(stringResource(R.string.library_map_data_busy))
             }
         },
         confirmButton = {
             TextButton(
-                enabled = (elevation || routing) && coverage?.bounds != null && !state.offlineDataDownloadBusy,
+                enabled =
+                    needs.action(request) == PhoneLibraryMapDataAction.DOWNLOAD &&
+                        hasBounds &&
+                        !state.offlineDataDownloadBusy,
                 modifier = Modifier.testTag("library-map-data-start"),
-                onClick = {
-                    if (actions.onDownloadMapData(item.map, elevation, routing)) onDismiss() else startFailed = true
-                },
+                onClick = { if (actions.onDownloadMapData(item.map, request)) onDismiss() else startFailed = true },
             ) { Text(stringResource(R.string.library_map_data_download)) }
         },
         dismissButton = {
@@ -119,12 +133,52 @@ internal fun LibraryMapDataDialog(
     )
 }
 
+private data class PhoneLibraryMapDataChoice(
+    val coverage: PhoneLibraryMapCoverage?,
+    val source: PhoneOfflineDemSource,
+    val needs: PhoneLibraryMapDataNeeds,
+    val request: PhoneMapDataRequest,
+)
+
+@Composable
+private fun LibraryMapDataChoices(
+    choice: PhoneLibraryMapDataChoice,
+    onChange: (PhoneMapDataRequest) -> Unit,
+) {
+    val request = choice.request
+    val needs = choice.needs
+    LibraryMapCoverageLabels(choice.coverage, choice.source)
+    MapDataSwitch(stringResource(R.string.library_offline_elevation), request.includeElevation, "elevation") {
+        onChange(request.copy(includeElevation = it))
+    }
+    MapDataSwitch(stringResource(R.string.library_map_data_brouter), request.includeRouting, "routing") {
+        onChange(request.copy(includeRouting = it))
+    }
+    val unavailable = needs.unavailableSelected(request)
+    if (unavailable > 0) {
+        MapDataSwitch(
+            pluralStringResource(R.plurals.library_map_data_retry_unavailable, unavailable, unavailable),
+            request.retryUnavailable,
+            "retry",
+        ) { onChange(request.copy(retryUnavailable = it)) }
+    }
+    if (choice.coverage?.bounds != null && needs.action(request) == PhoneLibraryMapDataAction.ALREADY_ON_PHONE) {
+        Text(
+            stringResource(R.string.library_map_data_already_on_phone),
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("library-map-data-already"),
+        )
+    }
+    Text(stringResource(R.string.library_map_data_shared), style = MaterialTheme.typography.bodySmall)
+}
+
 private data class PhoneLibraryMapDataBadge(
     @StringRes val label: Int,
     val icon: ImageVector,
     val required: Int?,
     val available: Int,
     val tag: String,
+    val unavailable: Int = 0,
 )
 
 // The symbol carries the status so it never depends on colour alone.
@@ -135,6 +189,7 @@ private fun PhoneLibraryMapDataStatus.icon(): ImageVector =
         PhoneLibraryMapDataStatus.MISSING -> Icons.Filled.Download
         PhoneLibraryMapDataStatus.NOT_REQUIRED -> Icons.Filled.Remove
         PhoneLibraryMapDataStatus.UNKNOWN -> Icons.Filled.QuestionMark
+        PhoneLibraryMapDataStatus.UNAVAILABLE -> Icons.Filled.Remove
     }
 
 @Composable
@@ -143,7 +198,8 @@ private fun MapDataBadge(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val description = libraryMapCoverageText(badge.label, badge.required, badge.available)
+    val description =
+        libraryMapCoverageText(stringResource(badge.label), badge.required, badge.available, badge.unavailable)
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -158,7 +214,7 @@ private fun MapDataBadge(
         ) {
             Icon(badge.icon, contentDescription = null, modifier = Modifier.size(16.dp))
             Icon(
-                phoneLibraryMapDataStatus(badge.required, badge.available).icon(),
+                phoneLibraryMapDataStatus(badge.required, badge.available, badge.unavailable).icon(),
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
             )
@@ -176,5 +232,21 @@ private fun MapDataSwitch(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag("library-map-data-$tag"))
+    }
+}
+
+/**
+ * Scans again when an offline download stops being busy. A run that changed no file does not bump the offline
+ * data version, yet it may have learned which files the servers do not have.
+ */
+@Composable
+internal fun LibraryOfflineDownloadFinishedEffect(
+    busy: Boolean,
+    onFinished: () -> Unit,
+) {
+    var wasBusy by remember { mutableStateOf(busy) }
+    LaunchedEffect(busy) {
+        if (wasBusy && !busy) onFinished()
+        wasBusy = busy
     }
 }

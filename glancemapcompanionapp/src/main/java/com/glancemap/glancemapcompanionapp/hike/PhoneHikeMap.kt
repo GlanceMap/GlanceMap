@@ -87,7 +87,7 @@ private fun phoneHikeRouteCameraAction(
     val inspecting = ui.plan?.inspecting == true
     val hikerAlreadyShown =
         !inspecting &&
-            ((!ui.data.previewSelected && guidanceFollowsModel) || (followingLocation && ui.currentPosition != null))
+            ((ui.data.activeSelected && guidanceFollowsModel) || (followingLocation && ui.currentPosition != null))
     val point =
         (ui.cursor.takeIf { inspecting } ?: ui.currentPosition ?: ui.model?.atDistance(0.0))
             ?.takeUnless { ui.model == null || hikerAlreadyShown }

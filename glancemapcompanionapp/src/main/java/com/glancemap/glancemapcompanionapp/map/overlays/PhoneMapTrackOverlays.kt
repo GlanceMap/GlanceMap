@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.discovery.PublishedTrail
-import com.glancemap.glancemapcompanionapp.discovery.TrailMapSelectionState
 import com.glancemap.glancemapcompanionapp.gpxopen.PhoneGpxOpenFile
 import com.glancemap.glancemapcompanionapp.gpxopen.phoneGpxOpenOverlays
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeRouteModel
@@ -14,11 +12,9 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.enabledOverlays
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneRecordingOverlay
-import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.withAppearance
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 
@@ -29,8 +25,8 @@ internal data class PhoneMapTrackOverlayInputs(
     val customization: PhoneGpxCustomizationState,
     val settings: PhoneMapGpxSettings,
     val organization: PhoneLibraryOrganization,
-    val discoverySelection: TrailMapSelectionState,
-    val discoveredPreview: PublishedTrail?,
+    /** The lines of Find trails; shown even while the tracks layer is off. */
+    val foundTrails: List<PhoneMapGpxOverlay>,
     val recording: PhoneRecordingUiState,
     val hike: PhoneHikeRouteModel?,
     val tripOverlays: List<PhoneMapGpxOverlay>?,
@@ -61,17 +57,12 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
         remember(savedGeometry, inputs.customization, inputs.settings, inputs.organization) {
             savedGeometry.withAppearance(inputs.items, inputs.customization, inputs.settings, inputs.organization)
         }
-    val discoveryOverlay = rememberDiscoveredPreview(inputs.discoveredPreview)
-    val discoveryOverlays =
-        remember(inputs.discoverySelection, discoveryOverlay) {
-            discoveryMapOverlays(inputs.discoverySelection.visibleTrails, discoveryOverlay)
-        }
     val openedOverlays =
         remember(inputs.openedFiles, inputs.settings) { phoneGpxOpenOverlays(inputs.openedFiles, inputs.settings) }
-    val temporaryOverlays = remember(discoveryOverlays, openedOverlays) { discoveryOverlays + openedOverlays }
+    val temporaryOverlays = remember(inputs.foundTrails, openedOverlays) { inputs.foundTrails + openedOverlays }
     val fitSegments =
-        remember(savedGeometry, discoveryOverlay) {
-            discoveryOverlay?.segments ?: savedGeometry.flatMap { it.segments }
+        remember(savedGeometry) {
+            savedGeometry.flatMap { it.segments }
         }
     val recordingOverlay =
         remember(
@@ -125,17 +116,5 @@ internal fun List<PhoneMapGpxOverlay>.withDirectionArrows(enabled: Boolean): Lis
             overlay
         } else {
             overlay.copy(settings = settings.copy(directionArrowsEnabled = enabled))
-        }
-    }
-
-@Composable
-private fun rememberDiscoveredPreview(trail: PublishedTrail?): PhoneMapGpxOverlay? =
-    remember(trail) {
-        trail?.let {
-            PhoneMapGpxOverlay(
-                "discovery/${it.id}",
-                it.title,
-                PhoneMapGpxTrack(it.id, it.geometry).toRouteSegments(),
-            )
         }
     }

@@ -13,9 +13,21 @@ internal data class PhoneHikeCheckpointDraft(
     val isBreak: Boolean = false,
 )
 
-/** A close waiting for confirmation because phone guidance follows Today's hike; a null [routeId] closes all tabs. */
+/**
+ * A close waiting for confirmation because phone guidance follows the Active activity; a null [routeId] closes all
+ * tabs.
+ */
 internal data class PhoneHikePendingClose(
     val routeId: String?,
+)
+
+/**
+ * Making [routeId] the Active activity waits for "Stop phone guidance?" because guidance follows another route;
+ * [startGuidance] starts phone guidance on it once the old session has stopped.
+ */
+internal data class PhoneHikePendingActive(
+    val routeId: String,
+    val startGuidance: Boolean = false,
 )
 
 /** The state [PhoneHikeViewModel] exposes to the Hike panel and the map. */
@@ -27,7 +39,9 @@ internal data class PhoneHikeUiState(
     val weatherLoading: Boolean = false,
     val weather: List<PhoneHikeWeatherSample> = emptyList(),
     val message: Int? = null,
-    val pendingTodayId: String? = null,
+    val pendingActive: PhoneHikePendingActive? = null,
+    /** After a confirmed switch: phone guidance starts on this route once the old session has stopped. */
+    val guidanceStartRequest: String? = null,
     val pendingClose: PhoneHikePendingClose? = null,
     val checkpointDraft: PhoneHikeCheckpointDraft? = null,
     val pickingCheckpoint: Boolean = false,
@@ -46,9 +60,6 @@ internal data class PhoneHikeUiState(
     val plan: PhoneHikePlan? get() = data.selectedPlan
     val cursor: PhoneHikePosition? get() = plan?.let { model?.position(it.cursorSegmentIndex, it.cursorFraction) }
 }
-
-/** Today's hike is seeded once, after loading, and only while the user has not chosen one. */
-internal fun PhoneHikeUiState.canSeedToday(): Boolean = ready && data.todayId == null && !data.todayChosen && !loading
 
 /** The map's own fallback when it knows no GPS interval yet. */
 internal const val PHONE_HIKE_DEFAULT_GPS_INTERVAL_MILLIS = 10_000L

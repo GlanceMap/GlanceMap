@@ -98,8 +98,6 @@ internal class PhoneWorldWindDiagnostics : Closeable {
     val moveToFrameDropped = AtomicInteger()
 
     @Volatile private var reliefStrengthPercent: Int? = null
-
-    @Volatile private var elevationColors: Boolean? = null
     private val firstImage = AtomicBoolean()
     private val firstElevation = AtomicBoolean()
     private var summaryProvider: () -> String = { "" }
@@ -174,12 +172,6 @@ internal class PhoneWorldWindDiagnostics : Closeable {
         if (reliefStrengthPercent == percent) return
         reliefStrengthPercent = percent
         event("settings_3d", "relief_percent=$percent")
-    }
-
-    fun elevationColorsChanged(enabled: Boolean) {
-        if (elevationColors == enabled) return
-        elevationColors = enabled
-        event("settings_3d", "elevation_colors=$enabled")
     }
 
     fun elevationIncomplete() {
@@ -257,7 +249,7 @@ internal class PhoneWorldWindDiagnostics : Closeable {
                 "tile_retries_fired=${tileRetriesFired.get()} camera_reanchors=${cameraReanchors.get()} " +
                 "${renderFrames.summary("render")} ${glFrames.summary("gl")} " +
                 "${moveToFrame.summary("move_to_frame")} move_to_frame_dropped=${moveToFrameDropped.get()} " +
-                "relief_percent=$reliefStrengthPercent elevation_colors=$elevationColors " +
+                "relief_percent=$reliefStrengthPercent " +
                 "heap_used=${runtime.totalMemory() - runtime.freeMemory()} ${summaryProvider()}",
         )
     }

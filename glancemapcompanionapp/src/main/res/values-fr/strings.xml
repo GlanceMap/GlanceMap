@@ -299,6 +299,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_zoom_buttons_both">"Afficher + et -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_both">"Masquer + et -"</string>
     <string name="map_tools_maps_zoom_buttons_hide_plus">"Masquer + seulement"</string>
+    <string name="map_tools_maps_zoom_buttons_hide_minus">"Masquer - seulement"</string>
     <string name="map_tools_maps_accuracy_circle">"Cercle de précision GPS"</string>
     <string name="map_tools_maps_hill_shading">"Ombrage du relief"</string>
     <string name="map_tools_maps_night_mode">"Mode nuit"</string>
@@ -345,6 +346,7 @@ Pourquoi cela serait utile :
     <string name="map_zoom_out_content_description">"Zoom arrière"</string>
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Indicateur du nord"</string>
+    <string name="map_north_indicator_click_label">"Orienter la carte vers le nord"</string>
     <string name="map_theme_selector_theme_label">"Thème"</string>
     <string name="map_theme_selector_style_label">"Style"</string>
     <string name="map_theme_overlay_default">"Par défaut"</string>
@@ -740,9 +742,12 @@ Pourquoi cela serait utile :
     <string name="library_organization_load_error">Impossible de charger les dossiers de la bibliothèque. Vos fichiers restent disponibles ; les modifications de dossiers sont suspendues.</string>
     <string name="library_organization_save_error">Impossible d’enregistrer cette modification de la bibliothèque. Vos fichiers n’ont pas été déplacés ni supprimés.</string>
     <string name="library_show_on_map">Afficher %1$s sur la carte</string>
+    <string name="library_poi_show_from_far">Afficher %1$s de loin</string>
     <string name="library_use_map">Utiliser %1$s comme carte</string>
     <string name="library_map_coverage_partial">partielle (%1$d/%2$d)</string>
     <string name="library_map_coverage_available">disponible (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">disponible (%1$d/%2$d), %3$d non proposés par le serveur</string>
+    <string name="library_map_coverage_unavailable">non proposée par le serveur</string>
     <string name="library_hidden_by_layers">Masqué par le réglage d’affichage des couches</string>
     <string name="library_folder_gpx_summary">GPX du dossier sélectionné · %1$d points</string>
     <string name="library_folder_gpx_description">Ce GPX provient du dossier sélectionné. Ouvrez les outils GPX pour analyser ou gérer le fichier.</string>
@@ -761,13 +766,11 @@ Pourquoi cela serait utile :
     <string name="library_received_description">Ce GPX est déjà stocké sur le téléphone. Ajoutez-le à votre bibliothèque comme itinéraire, puis classez-le dans un dossier si nécessaire.</string>
     <string name="library_poi_unreadable">Collection de POI · Impossible de lire ce fichier</string>
     <string name="library_offline_summary">Carte hors ligne · %1$s</string>
-    <string name="library_use_for_hike">Utiliser pour l’activité du jour</string>
     <string name="library_open_gpx_tools">Ouvrir les outils GPX</string>
     <string name="library_open_map">Ouvrir la carte hors ligne</string>
     <string name="library_load_error">Impossible de charger les fichiers locaux de la bibliothèque. Essayez d’actualiser.</string>
     <string name="library_map_open_error">Impossible d’ouvrir cette carte hors ligne. Vérifiez que le fichier est toujours disponible et valide.</string>
     <string name="menu_title">GlanceMap</string>
-    <string name="menu_today_hike">Activité du jour</string>
     <string name="library_import_from_storage">Importer un GPX depuis le stockage</string>
     <string name="menu_live_hike_sync">Recevoir de la montre</string>
     <string name="menu_watch_enabled">Utiliser une montre</string>
@@ -798,6 +801,18 @@ Pourquoi cela serait utile :
     <string name="library_map_data_no_bounds">Impossible de lire la couverture de la carte.</string>
     <string name="library_map_data_busy">Terminez ou annulez d’abord le téléchargement hors ligne en cours.</string>
     <string name="library_map_data_download">Télécharger les éléments sélectionnés</string>
+    <string name="library_map_data_already_on_phone">Tout ce qui est sélectionné est déjà sur ce téléphone.</string>
+    <string name="library_map_data_check_updates">Rechercher des mises à jour</string>
+    <string name="library_map_data_checking_updates">Interrogation des serveurs : %1$d sur %2$d fichiers</string>
+    <string name="library_map_data_stop_check">Arrêter</string>
+    <string name="library_map_data_up_to_date">Les fichiers d’altitude et d’itinéraires de ce téléphone sont à jour.</string>
+    <string name="library_map_data_check_failed">Impossible de joindre le serveur. Vérifiez la connexion et réessayez.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">%1$d fichier est plus récent sur le serveur ou désormais disponible.</item><item quantity="many">%1$d fichiers sont plus récents sur le serveur ou désormais disponibles.</item><item quantity="other">%1$d fichiers sont plus récents sur le serveur ou désormais disponibles.</item></plurals>
+    <string name="library_map_data_download_updates">Télécharger les mises à jour</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">%1$d fichier n’a pas d’historique de téléchargement et ne peut donc pas être comparé au serveur.</item><item quantity="many">%1$d fichiers n’ont pas d’historique de téléchargement et ne peuvent donc pas être comparés au serveur.</item><item quantity="other">%1$d fichiers n’ont pas d’historique de téléchargement et ne peuvent donc pas être comparés au serveur.</item></plurals>
+    <string name="library_map_data_download_unknown">Les télécharger à nouveau</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Redemander %1$d fichier que le serveur n’avait pas</item><item quantity="many">Redemander %1$d fichiers que le serveur n’avait pas</item><item quantity="other">Redemander %1$d fichiers que le serveur n’avait pas</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">%1$d tuile de plus est sur le téléphone, issue d’une autre source d’altitude ou d’une importation.</item><item quantity="many">%1$d tuiles de plus sont sur le téléphone, issues d’une autre source d’altitude ou d’une importation.</item><item quantity="other">%1$d tuiles de plus sont sur le téléphone, issues d’une autre source d’altitude ou d’une importation.</item></plurals>
     <string name="trip_plan_plan_each_hiking_day_without_copying_gpx">Planifiez chaque journée de randonnée sans copier les fichiers GPX</string>
     <string name="trip_plan_try_again">Réessayer</string>
     <string name="trip_plan_days">JOURS</string>
@@ -810,7 +825,6 @@ Pourquoi cela serait utile :
     <string name="trip_plan_overnight_value">Nuit : %1$s</string>
     <string name="trip_plan_view_journey">Voir le parcours</string>
     <string name="trip_plan_edit_day">Modifier le jour</string>
-    <string name="trip_plan_today_2">Aujourd’hui</string>
     <string name="trip_plan_move_up">Déplacer vers le haut</string>
     <string name="trip_plan_move_down">Déplacer vers le bas</string>
     <string name="trip_plan_remove">Supprimer</string>
@@ -980,7 +994,7 @@ Pourquoi cela serait utile :
     <string name="hike_pick_map_hint">Touchez l’itinéraire pour placer une étape. Si l’itinéraire se chevauche, sélectionnez d’abord la section voulue sur le profil.</string>
     <string name="hike_checkpoint_route_time">Les horaires suivent le GPX et n’incluent pas le détour vers un lieu proche.</string>
     <string name="hike_reuse_checkpoint">Utiliser ici</string>
-    <string name="hike_no_checkpoints">Ajoutez des étapes depuis le profil d’altitude, la carte ou un POI.</string>
+    <string name="hike_no_checkpoints">Aucune étape pour l’instant. Ajoutez-en dans Randonnée, ou touchez un POI et choisissez Ajouter une étape.</string>
     <string name="hike_date">Date (AAAA-MM-JJ)</string>
     <string name="hike_start_time">Heure de départ locale (HH:mm)</string>
     <string name="hike_time_zone">Fuseau horaire (facultatif)</string>
@@ -989,10 +1003,9 @@ Pourquoi cela serait utile :
     <string name="hike_return_live">Revenir à la position en direct</string>
     <string name="hike_profile_scroll_hint">Faites glisser le profil pour explorer l’itinéraire</string>
     <string name="hike_elevation_unavailable">Altitude indisponible</string>
-    <string name="hike_use_today">Utiliser comme activité du jour</string>
-    <string name="hike_replace_today_title">Arrêter le guidage du téléphone ?</string>
-    <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
-    <string name="hike_replace_today">Utiliser comme activité du jour</string>
+    <string name="hike_switch_active_title">Arrêter le guidage du téléphone ?</string>
+    <string name="hike_switch_active_message">Le guidage du téléphone suit l’activité en cours actuelle et s’arrêtera. Cette activité devient l’activité en cours ; l’autre reste ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_switch_active">Arrêter le guidage</string>
     <string name="hike_choose_route">Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir une.</string>
     <string name="hike_route_details">Actions et détails de l’itinéraire</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
@@ -1341,10 +1354,12 @@ Pourquoi cela serait utile :
     <string name="map_bundle_phase_installing_poi">Installation de la base de données des POI</string>
     <string name="map_bundle_phase_downloading_routing">Téléchargement des packs d’itinéraires</string>
     <string name="map_bundle_phase_downloading_dem">Téléchargement des données d’altitude</string>
+    <string name="map_bundle_phase_checking">Vérification des fichiers sur ce téléphone</string>
     <string name="map_bundle_phase_downloading_refuges">Téléchargement des POI de Refuges.info</string>
     <string name="map_bundle_progress_known">%1$s sur %2$s</string>
     <string name="map_bundle_progress_unknown">%1$s téléchargés</string>
     <string name="map_bundle_status_complete">%1$s est installé.</string>
+    <string name="map_bundle_status_already_on_phone">Tout ce qui est disponible pour %1$s était déjà sur ce téléphone. Rien n’a été téléchargé.</string>
     <string name="map_bundle_status_cancelled">Téléchargement annulé.</string>
     <string name="map_bundle_status_paused">Téléchargement en pause. Les fichiers partiels ont été conservés.</string>
     <string name="map_bundle_status_stopped">Téléchargement arrêté. Les fichiers partiels ont été conservés.</string>
@@ -1372,6 +1387,9 @@ Pourquoi cela serait utile :
     <string name="map_popup_stat_elevation">Altitude</string>
     <string name="map_popup_stat_sleeping_places">Couchages</string>
     <string name="map_popup_stat_status">État</string>
+    <string name="map_popup_poi_expand">Afficher toute la description</string>
+    <string name="map_popup_poi_collapse">Afficher moins</string>
+    <string name="map_popup_poi_source_link">Ouvrir sur %1$s</string>
     <string name="map_popup_stat_distance">Distance</string>
     <string name="map_popup_stat_elevation_a">Altitude A</string>
     <string name="map_popup_stat_elevation_b">Altitude B</string>

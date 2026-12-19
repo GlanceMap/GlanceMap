@@ -22,15 +22,16 @@ class PhoneHikeStoreTest {
             PhoneHikePlan(route.id, "2026-10-15", "08:00", "Europe/Paris", 1, .25, true, listOf(checkpoint(1, .5, 15)))
         val data =
             PhoneHikeWorkspaceData()
-                .updatePlan(plan)
+                .updatePlan(plan.copy(inspecting = false))
                 .updatePlan(plan.copy(routeId = other.id))
-                .useForToday(route.id)
+                .activate(route.id)
                 .openTab(other.id, "Another trail")
         store.save(data)
         val recreated = PhoneHikeStore(folder)
         assertEquals(data, recreated.load())
         assertEquals(route, recreated.loadRoute(route.id))
-        assertFalse(requireNotNull(recreated.load().todayPlan).inspecting)
+        assertEquals(route.id, recreated.load().activeId)
+        assertFalse(recreated.load().plan(route.id).inspecting)
         assertTrue(requireNotNull(recreated.load().selectedPlan).inspecting)
         assertTrue(folder.listFiles().orEmpty().none { it.name.endsWith(".tmp") })
     }
@@ -79,7 +80,7 @@ class PhoneHikeStoreTest {
         assertNull(loaded.previewId)
         assertEquals(listOf(route.id), loaded.openRouteIds)
         assertEquals(route.id, loaded.selectedId)
-        assertFalse(loaded.todayChosen)
+        assertNull(loaded.activeId)
     }
 
     @Test
@@ -96,9 +97,9 @@ class PhoneHikeStoreTest {
         val folder = temporary.newFolder()
         val store = PhoneHikeStore(folder)
         val route = hikeRoute()
-        val original = PhoneHikeWorkspaceData().useForToday(route.id)
+        val original = PhoneHikeWorkspaceData().activate(route.id)
         store.save(original)
-        val invalid = original.copy(todayPlan = PhoneHikePlan(route.id, cursorFraction = Double.NaN))
+        val invalid = original.updatePlan(PhoneHikePlan(route.id, cursorFraction = Double.NaN))
         assertTrue(runCatching { store.save(invalid) }.isFailure)
         assertEquals(original, store.load())
         assertTrue(folder.listFiles().orEmpty().none { it.name.endsWith(".tmp") })

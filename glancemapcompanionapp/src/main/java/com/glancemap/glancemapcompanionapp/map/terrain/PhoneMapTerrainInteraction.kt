@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.runtime.MutableState
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
@@ -14,18 +15,17 @@ import com.glancemap.trailcore.geo.GeoPoint
 internal data class PhoneMapTerrainInteractionDependencies(
     val currentMapCamera: () -> PhoneMapCameraSnapshot,
     val location: GeoPoint?,
-    val onUserMapPan: () -> Unit,
     val poiCreationActive: () -> Boolean,
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
     /** While Pick point is on, a tap on the relief becomes the live-distance start, as on the 2D map. */
     val pickedStart: PhoneMapPickedStartState? = null,
 )
 
-/** The GPS position the 3D view draws and follows: none without permission. */
-internal fun MapLocationState.terrainLocation(): GeoPoint? {
-    val shown = location?.takeIf { hasPermission } ?: return null
-    return GeoPoint(shown.latitude, shown.longitude)
-}
+/** The GPS fix the 3D view draws and follows: none without permission. */
+internal fun MapLocationState.terrainFix(): PhoneMapLocation? = location?.takeIf { hasPermission }
+
+/** The position of [terrainFix]. */
+internal fun MapLocationState.terrainLocation(): GeoPoint? = terrainFix()?.let { GeoPoint(it.latitude, it.longitude) }
 
 internal class PhoneMapTerrainInteraction(
     private val terrain: PhoneMapTerrainPanelSlots,
@@ -76,7 +76,6 @@ internal class PhoneMapTerrainInteraction(
     }
 
     private fun onUserPan() {
-        dependencies.onUserMapPan()
         ui.value =
             ui.value.copy(mapMode = ui.value.mapMode.detachFromLocation(dependencies.currentMapCamera().bearingDegrees))
     }

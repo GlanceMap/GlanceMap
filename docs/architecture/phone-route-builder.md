@@ -43,8 +43,7 @@ without coordinates or server text.
 The card's gear opens GPX creation in the bottom panel, under the route that stays on the map
 (`openGpxCreationSettings`). The view model listens to both stores, so each change routes the draft again at
 once. Back from that page returns to the map and the unfinished route (`MapToolPanelState.openedOnSection`).
-The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX` panel without route
-discovery leads there.
+The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX` panel leads there.
 
 ## Draft lifetime
 

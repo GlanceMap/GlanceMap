@@ -153,4 +153,14 @@ class PhoneWorldWindCameraTest {
         assertEquals(50.0, result.tilt.inDegrees, 0.0001)
         assertEquals(25.0, result.heading.inDegrees, 0.0001)
     }
+
+    @Test
+    fun northUpCommandZeroesHeadingAndKeepsCenterZoomAndTilt() {
+        val result = phoneWorldWindCommandCamera(camera(), PhoneMapCameraCommand(3, northUp = true), 400.0)
+        assertEquals(0.0, result.heading.inDegrees, 0.0001)
+        assertEquals(50.0, result.tilt.inDegrees, 0.0001)
+        assertEquals(46.0, result.position.latitude.inDegrees, 0.0001)
+        assertEquals(11.0, result.position.longitude.inDegrees, 0.0001)
+        assertEquals(camera().range, result.range, 0.5)
+    }
 }

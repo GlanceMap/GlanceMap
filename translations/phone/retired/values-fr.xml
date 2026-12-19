@@ -82,4 +82,20 @@
     <string name="map_fullscreen_button_show">Afficher le bouton plein écran sur la carte</string>
     <string name="map_fullscreen_button_hide">Masquer le bouton plein écran sur la carte</string>
     <string name="phone_rec_dashboard_remove_metric">Retirer la mesure</string>
+    <string name="map_tools_maps_3d_elevation_colors">"Couleurs d’altitude"</string>
+    <string name="map_tools_maps_3d_elevation_colors_summary">"Colore le terrain 3D en bleu pour la zone visible la plus basse et en rouge pour la plus haute."</string>
+    <string name="map_tools_maps_3d_relief_strength">"Intensité du relief : %1$d%%"</string>
+    <string name="map_tools_maps_3d_relief_strength_off">"Intensité du relief : désactivée"</string>
+    <string name="map_tools_maps_3d_relief_strength_summary">"Ombrage les pentes depuis le nord-ouest pour rendre le relief plus lisible."</string>
+    <string name="hike_open_as_today">Ouvrir comme activité du jour…</string>
+    <string name="hike_today_badge">Activité du jour</string>
+    <string name="hike_close_today_title">Fermer l’activité du jour ?</string>
+    <string name="hike_close_today_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. REC et le guidage de la montre continueront séparément.</string>
+    <string name="library_use_for_hike">Utiliser pour l’activité du jour</string>
+    <string name="menu_today_hike">Activité du jour</string>
+    <string name="hike_use_today">Utiliser comme activité du jour</string>
+    <string name="hike_replace_today_title">Arrêter le guidage du téléphone ?</string>
+    <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_replace_today">Utiliser comme activité du jour</string>
+    <string name="trip_plan_today_2">Aujourd’hui</string>
 </resources>

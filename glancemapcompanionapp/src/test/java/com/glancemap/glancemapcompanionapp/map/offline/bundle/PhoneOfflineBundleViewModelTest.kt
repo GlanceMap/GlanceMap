@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
+import com.glancemap.glancemapcompanionapp.map.PhoneMapDataRequest
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import kotlinx.coroutines.Dispatchers
@@ -51,9 +52,9 @@ class PhoneOfflineBundleViewModelTest {
         val viewModel = viewModel()
         val map = PhoneOfflineMap(File("alps.map"), contentRevision = "1")
 
-        assertFalse(viewModel.startForMap(map, false, false, PhoneOfflineDemSource.DEFAULT))
+        assertFalse(viewModel.startForMap(map, PhoneMapDataRequest(false, false), PhoneOfflineDemSource.DEFAULT))
         downloads.savedOperation = true
-        assertFalse(viewModel.startForMap(map, true, false, PhoneOfflineDemSource.DEFAULT))
+        assertFalse(viewModel.startForMap(map, PhoneMapDataRequest(true, false), PhoneOfflineDemSource.DEFAULT))
         assertTrue(downloads.started.isEmpty())
     }
 

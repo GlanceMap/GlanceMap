@@ -15,6 +15,9 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
     )
 
+    /** Each category's "Show from far away" switch, kept in the same store. */
+    val farCategories = PhoneMapPoiFarCategoryPreferences(preferences)
+
     fun disabledFileNames(): Set<String> = preferences.getStringSet(KEY_DISABLED_FILE_NAMES, emptySet()).orEmpty()
 
     fun resetVisibility(fileNames: Set<String>) {
@@ -25,6 +28,7 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
             .remove(KEY_HIDDEN_POIS)
             .remove(KEY_SHOWN_POIS)
             .apply()
+        farCategories.clear()
     }
 
     fun setEnabled(
@@ -99,6 +103,7 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
             .putStringSet(KEY_HIDDEN_POIS, preferences.renamedPoiEntries(KEY_HIDDEN_POIS, oldSafeName, newSafeName))
             .putStringSet(KEY_SHOWN_POIS, preferences.renamedPoiEntries(KEY_SHOWN_POIS, oldSafeName, newSafeName))
             .apply()
+        farCategories.rename(oldSafeName, newSafeName)
     }
 
     fun remove(fileName: String) {
@@ -115,6 +120,7 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
             .putStringSet(KEY_HIDDEN_POIS, preferences.remainingPoiEntries(KEY_HIDDEN_POIS, safeName))
             .putStringSet(KEY_SHOWN_POIS, preferences.remainingPoiEntries(KEY_SHOWN_POIS, safeName))
             .apply()
+        farCategories.remove(safeName)
     }
 
     private companion object {
@@ -126,12 +132,12 @@ internal class PhoneMapPoiSourceVisibilityPreferences(
     }
 }
 
-private fun categoryEntry(
+internal fun categoryEntry(
     fileName: String,
     categoryId: Int,
 ): String = "$fileName#$categoryId"
 
-private fun parseCategoryEntry(entry: String): Pair<String, Int>? {
+internal fun parseCategoryEntry(entry: String): Pair<String, Int>? {
     val separator = entry.lastIndexOf('#')
     val id = entry.substring(separator + 1).toIntOrNull()
     return if (separator > 0 && id != null) entry.substring(0, separator) to id else null

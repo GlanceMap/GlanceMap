@@ -73,7 +73,6 @@ internal fun TripPlanScreen(
     onAssignRoute: (String, TripRouteSource) -> Unit,
     onImportRoute: (String, Uri) -> Unit,
     onCreateRoute: (String) -> Unit,
-    onSetToday: (TripPlanDayUi) -> Unit,
     onChangeDay: (String, (TripPlanDay) -> TripPlanDayUpdate) -> Unit,
     onMoveDay: (String, Int) -> Unit,
     onRemoveDay: (String) -> Unit,
@@ -312,7 +311,6 @@ internal fun TripPlanScreen(
                     routeDay = routeDay,
                     weather = uiState.weatherFor(day),
                     weatherLocation = uiState.restLocations[day.id],
-                    selected = day.id == uiState.selectedDayId,
                 ),
             people = trip.people,
             restDayKcal = uiState.restDayKcal,
@@ -327,10 +325,6 @@ internal fun TripPlanScreen(
                         onOpenOnMap?.invoke(trip, day.id)
                     },
                     onLoadWeather = { force -> onLoadDayWeather(day.id, force) },
-                    onSetToday = {
-                        sheetDayId = null
-                        routeDay?.let(onSetToday)
-                    },
                     onOpenHike = {
                         sheetDayId = null
                         routeDay?.let(onOpenDayHike)

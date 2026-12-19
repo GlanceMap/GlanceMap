@@ -29,7 +29,7 @@ class PhoneOfflineBundleBackgroundTest {
 
     @Test
     fun `a download seen running and then finished is announced once`() {
-        assertEquals(bundle, phoneOfflineBundleFinished(running, completed))
+        assertEquals(completed, phoneOfflineBundleFinished(running, completed))
     }
 
     @Test

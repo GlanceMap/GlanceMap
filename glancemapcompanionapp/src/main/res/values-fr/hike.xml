@@ -57,13 +57,12 @@
     <string name="hike_pace_kmh">%1$.1f km/h</string>
     <string name="hike_pace_mph">%1$.1f mph</string>
     <string name="hike_tabs_menu">Ouvrir ou fermer les activités</string>
-    <string name="hike_open_as_today">Ouvrir comme activité du jour…</string>
     <string name="hike_open_new_tab">Ouvrir dans un nouvel onglet…</string>
     <string name="hike_close_all_tabs">Fermer tous les onglets</string>
     <string name="hike_no_tabs">Aucune activité ouverte</string>
-    <string name="hike_close_today_title">Fermer l’activité du jour ?</string>
-    <string name="hike_close_today_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. REC et le guidage de la montre continueront séparément.</string>
-    <string name="hike_close_all_message">Le guidage du téléphone suit l’activité du jour et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_close_active_title">Fermer l’activité en cours ?</string>
+    <string name="hike_close_active_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_close_all_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_bubble_rain_amount">Pluie %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Il ne reste que %1$d min de jour à l’arrivée (coucher du soleil à %2$s)</string>
     <string name="hike_start_handle">Départ %1$s</string>
@@ -105,7 +104,7 @@
         <item quantity="other">%1$d avertissements</item>
     </plurals>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
-    <string name="hike_today_badge">Activité du jour</string>
+    <string name="hike_active_badge">Activité en cours</string>
     <string name="hike_settings_title">Paramètres TBT</string>
     <string name="hike_plan_trip">Planifier en séjour</string>
     <string name="hike_plan_trip_name">Nom</string>

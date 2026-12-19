@@ -91,19 +91,19 @@ internal data class PhoneHikePreviewTab(
 )
 
 internal data class PhoneHikeWorkspaceData(
-    val todayId: String? = null,
+    /**
+     * The Active activity: the open tab phone guidance last started on, or last sent to the watch. At most one,
+     * always among [previewTabs]. Missing in older workspace files, where it reads as null.
+     */
+    val activeId: String? = null,
     val previewId: String? = null,
+    /** True while a route tab is selected; it stays set under the Trip tab so closing that tab returns to it. */
     val previewSelected: Boolean = false,
+    /** Every open route tab, in the order it was opened; the Active one is shown first ([openRouteIds]). */
     val previewTabs: List<PhoneHikePreviewTab> = emptyList(),
     val selectedPreviewTabId: String? = null,
     val plans: List<PhoneHikePlan> = emptyList(),
-    val todayPlan: PhoneHikePlan? = null,
     val routeTitles: Map<String, String> = emptyMap(),
-    /**
-     * True once Today's hike was chosen or closed on purpose, so the Library selection no longer
-     * seeds it automatically. Missing in older workspace files, where it reads as false.
-     */
-    val todayChosen: Boolean = false,
     /** The trip open as the Trip tab. Missing in older workspace files, where it reads as null. */
     val tripId: String? = null,
     val tripTitle: String? = null,
@@ -111,44 +111,25 @@ internal data class PhoneHikeWorkspaceData(
     val tripSelected: Boolean = false,
     /** The trip days among the routes, by route id. Missing in older workspace files. */
     val tabDays: Map<String, PhoneHikeTabDay> = emptyMap(),
+    /** Older versions' Today's activity, folded into the tabs on load ([migratedToday]); null afterwards. */
+    val todayId: String? = null,
+    /** Older versions' plan for [todayId], folded into [plans] on load; null afterwards. */
+    val todayPlan: PhoneHikePlan? = null,
 ) {
-    /** Legacy [previewId] is folded into the tab list on load; it is always null afterwards. */
+    /** Legacy [previewId] and [todayId] are folded into the tab list on load; both are null afterwards. */
     val selectedId: String?
-        get() =
-            when {
-                tripSelected -> null
-                previewSelected -> selectedPreviewTabId ?: previewId
-                else -> todayId
-            }
-    val selectedPlan: PhoneHikePlan? get() =
-        selectedId?.let {
-            if (previewSelected) {
-                plan(
-                    it,
-                )
-            } else {
-                todayPlan ?: plan(it)
-            }
-        }
+        get() = selectedPreviewTabId.takeIf { previewSelected && !tripSelected }
+    val selectedPlan: PhoneHikePlan? get() = selectedId?.let(::plan)
 
-    fun selectPreviewTab(routeId: String): PhoneHikeWorkspaceData =
+    /** True while the selected tab is the Active activity. */
+    val activeSelected: Boolean get() = activeId != null && selectedId == activeId
+
+    fun selectTab(routeId: String): PhoneHikeWorkspaceData =
         if (previewTabs.any { it.routeId == routeId }) {
             copy(previewSelected = true, selectedPreviewTabId = routeId, tripSelected = false)
         } else {
             this
         }
-
-    fun useForToday(routeId: String): PhoneHikeWorkspaceData {
-        val incoming = plan(routeId).copy(inspecting = false)
-        val archived = todayPlan?.takeIf { it.routeId != routeId }?.let(::updatePlan) ?: this
-        return archived.copy(
-            todayId = routeId,
-            previewSelected = false,
-            selectedPreviewTabId = null,
-            todayPlan = incoming,
-            tripSelected = false,
-        )
-    }
 
     fun plan(routeId: String): PhoneHikePlan = plans.firstOrNull { it.routeId == routeId } ?: PhoneHikePlan(routeId)
 
@@ -157,15 +138,6 @@ internal data class PhoneHikeWorkspaceData(
             plans =
                 plans.filterNot { it.routeId == plan.routeId } + plan,
         )
-
-    fun updateSelectedPlan(plan: PhoneHikePlan): PhoneHikeWorkspaceData =
-        if (!previewSelected &&
-            todayId == plan.routeId
-        ) {
-            copy(todayPlan = plan)
-        } else {
-            updatePlan(plan)
-        }
 }
 
 internal data class PhoneHikePosition(

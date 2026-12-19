@@ -22,6 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationRe
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapViewportTelemetry
 import com.glancemap.glancemapcompanionapp.map.diagnostics.orientationDiagnosticSample
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapCenteredTouchSequence
+import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapUserRotationEcho
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneTwoFingerTapDetector
 import com.glancemap.glancemapcompanionapp.map.gestures.cancelPhoneMapLongPress
 import com.glancemap.glancemapcompanionapp.map.gestures.cancelPhoneMapNativeGesture
@@ -99,6 +100,7 @@ internal class PhoneOfflineMapsforgeView(
     private val tapObserver = PhoneMapsforgeTapObserver(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
     private val rotationGestureTracker = PhoneMapsforgeRotationGestureTracker()
     private val centeredTouch = PhoneMapCenteredTouchSequence()
+    private val rotationEcho = PhoneMapUserRotationEcho()
     private val longPressDetector =
         phoneMapLongPressDetector(context) { x, y ->
             if (disposed) return@phoneMapLongPressDetector
@@ -139,6 +141,7 @@ internal class PhoneOfflineMapsforgeView(
             context = context,
             onRotationStart = {
                 twoFingerTapDetector.cancelPendingMeasurement("rotation")
+                // The bearing the state already shows, so it is not tracked as a pending user rotation.
                 publishUserCameraInput { callbacks.onUserRotation(currentMapBearing()) }
             },
             onRotation = { delta ->
@@ -321,6 +324,7 @@ internal class PhoneOfflineMapsforgeView(
                 rotationDetector.cancelPhoneMapRotation()
             }
             if (wasRotating && !rotationDetector.rotateGestureDetector.isInProgress) {
+                publishFinalUserRotation()
                 // Apply any deferred camera request once the fingers release rotation.
                 latestState?.let(::render)
             }
@@ -565,8 +569,10 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     private fun applyCompassPresentation(requested: PhoneMapCompassPresentation) {
+        // Consume the user's own rotation reports that this state has shown, even during the gesture.
+        val lagsBehindUserRotation = rotationEcho.isStale(requested.mapBearingDegrees)
         val presentation =
-            if (rotationDetector.rotateGestureDetector.isInProgress) {
+            if (rotationDetector.rotateGestureDetector.isInProgress || lagsBehindUserRotation) {
                 requested.withMapBearing(currentMapBearing())
             } else {
                 requested
@@ -584,7 +590,12 @@ internal class PhoneOfflineMapsforgeView(
 
     @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     private fun applyCameraOverride(camera: PhoneMapCameraSnapshot?) {
-        val target = camera?.forMapMode(latestState?.gestureMapMode ?: currentMapMode) ?: return
+        val target =
+            camera?.forMapMode(latestState?.gestureMapMode ?: currentMapMode)?.let { requested ->
+                // A camera copied from this map before its last user rotation keeps the bearing the fingers left.
+                val lagsBehindUserRotation = rotationEcho.wouldBeStale(requested.bearingDegrees)
+                if (lagsBehindUserRotation) requested.copy(bearingDegrees = currentMapBearing()) else requested
+            } ?: return
         if (centeredTouch.isLocked || rotationDetector.rotateGestureDetector.isInProgress) return
         val model = mapView.model
         val mapsforgeTileSizePx = model.displayModel.tileSize.toDouble()
@@ -706,6 +717,7 @@ internal class PhoneOfflineMapsforgeView(
         if (targetZoom != position.zoom) {
             position.setZoom(targetZoom, false)
         }
+        if (command.northUp) applyMapBearing(0f)
         lastHandledCameraCommandId = command.id
         post { if (!disposed) callbacks.onCameraCommandHandled(command.id) }
     }
@@ -936,7 +948,21 @@ internal class PhoneOfflineMapsforgeView(
                 reportUserRotation =
                     !applyingProgrammaticRotation && latestState?.gestureMapMode?.allowsManualRotation != false,
             ) ?: return
+        publishUserRotation(bearing)
+    }
+
+    /** The bearing is taken now: the map has already turned, while the screen state gets it later. */
+    private fun publishUserRotation(bearing: Float) {
+        rotationEcho.onUserBearingReported(bearing)
         publishUserCameraInput { callbacks.onUserRotation(bearing) }
+    }
+
+    /** Reports the bearing the fingers left, which can be up to the sync tolerance past the last report. */
+    private fun publishFinalUserRotation() {
+        val bearing = currentMapBearing()
+        if (latestState?.gestureMapMode?.allowsManualRotation != false && rotationEcho.needsFinalReport(bearing)) {
+            publishUserRotation(bearing)
+        }
     }
 
     private fun publishUserCameraInput(onInput: () -> Unit = {}) {
