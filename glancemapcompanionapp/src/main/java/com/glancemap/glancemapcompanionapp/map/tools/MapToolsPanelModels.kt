@@ -179,6 +179,8 @@ internal data class MapToolsLayerActions(
     val onTransparencyChanged: (Float) -> Unit,
     val onMapSettingsChanged: (PhoneMapSettings) -> Unit,
     val onBaseMapChanged: (PhoneMapComparisonLayer) -> Unit = {},
+    /** The base map becomes No map; only the base slot (A) offers it. */
+    val onNoMapSelected: () -> Unit = {},
     val onSwap: () -> Unit = {},
     val onBaseThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
     val onComparisonThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
@@ -209,6 +211,7 @@ internal data class MapToolsPanelActions(
     val onGeneralSettingsChanged: (PhoneGeneralSettings) -> Unit,
     val onOpenBundleDownload: () -> Unit,
     val onLayerBaseMapChanged: (PhoneMapComparisonLayer) -> Unit = {},
+    val onLayerNoMapSelected: () -> Unit = {},
     val onSwapComparison: () -> Unit = {},
     val onBaseThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
     val onComparisonThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},

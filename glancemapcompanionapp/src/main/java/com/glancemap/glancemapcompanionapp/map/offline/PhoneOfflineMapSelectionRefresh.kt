@@ -13,7 +13,7 @@ internal fun PhoneMapUiState.refreshOfflineMapSelections(offlineMaps: List<Phone
     if (offlineMaps == null) return this
     val refreshedSource =
         when (val selectedSource = source) {
-            PhoneMapSource.Online -> selectedSource
+            PhoneMapSource.Online, PhoneMapSource.NoMap -> selectedSource
             is PhoneMapSource.Offline -> selectedSource.copy(map = selectedSource.map.refreshedFrom(offlineMaps))
         }
     var refreshedState = changeBaseSource(refreshedSource)

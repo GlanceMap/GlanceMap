@@ -40,12 +40,11 @@ import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
 import org.mapsforge.map.layer.overlay.Marker
 import org.mapsforge.map.layer.overlay.Polyline
-import org.mapsforge.map.layer.renderer.TileRendererLayer
 
 /** Keeps semantic GPX and POI overlays above the persistent base renderer layer. */
 internal class PhoneOfflineMapsforgeOverlayLayers(
     private val mapView: MapView,
-    private val baseLayer: () -> TileRendererLayer?,
+    private val baseLayer: () -> Layer?,
     private val onPoiSelected: (PhoneMapPoi) -> Unit,
 ) {
     private val gpxLayersById = mutableMapOf<String, MutableList<Polyline>>()

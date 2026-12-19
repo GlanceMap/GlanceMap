@@ -28,20 +28,20 @@ import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
 import java.io.File
 
-/** The base layer the terrain layers are drawn over. */
+/** The base layer the terrain layers are drawn over; No map has no [sourceFile], so it gets no hillshade. */
 internal data class PhoneMapsforgeTerrainBase(
-    val sourceFile: File,
+    val sourceFile: File?,
     val bounds: BoundingBox,
     val baseLayer: Layer,
 )
 
 internal fun phoneMapsforgeTerrainKey(
-    sourceFile: File,
+    sourceFile: File?,
     settings: PhoneMapSettings,
     dataVersion: Long,
     dataAvailable: Boolean,
 ): String =
-    "${sourceFile.absolutePath}|$dataVersion|$dataAvailable|" +
+    "${sourceFile?.absolutePath ?: "no-map"}|$dataVersion|$dataAvailable|" +
         "${settings.hillShadingEnabled}|${settings.reliefOverlayEnabled}|" +
         PHONE_RELIEF_OVERLAY_OPACITY_PERCENT
 
@@ -79,9 +79,9 @@ internal class PhoneMapsforgeTerrainLayers(
     }
 
     /** True when the requested terrain is already attached over [sourceFile]. */
-    fun isApplied(sourceFile: File): Boolean = activeKey == requestedKey(sourceFile)
+    fun isApplied(sourceFile: File?): Boolean = activeKey == requestedKey(sourceFile)
 
-    private fun requestedKey(sourceFile: File): String =
+    private fun requestedKey(sourceFile: File?): String =
         phoneMapsforgeTerrainKey(
             sourceFile = sourceFile,
             settings = requestedSettings,
@@ -107,7 +107,8 @@ internal class PhoneMapsforgeTerrainLayers(
             return
         }
         // A map without DEM tiles skips the relief overlay and the redraw as well.
-        if (requestedSettings.hillShadingEnabled && !attachHillshadeLayer(layers, base)) return
+        val hillshadeSource = base.sourceFile.takeIf { requestedSettings.hillShadingEnabled }
+        if (hillshadeSource != null && !attachHillshadeLayer(layers, base, hillshadeSource)) return
         if (requestedSettings.reliefOverlayEnabled) attachReliefOverlay(layers, base.baseLayer)
         PhoneMapLayerMutationCoordinator.redrawLayersSafely(mapView)
     }
@@ -146,6 +147,7 @@ internal class PhoneMapsforgeTerrainLayers(
     private fun attachHillshadeLayer(
         layers: Layers,
         base: PhoneMapsforgeTerrainBase,
+        sourceFile: File,
     ): Boolean {
         var terrainMapFile: MapFile? = null
         var terrainCache: TileCache? = null
@@ -160,11 +162,11 @@ internal class PhoneMapsforgeTerrainLayers(
                 return false
             }
             terrainConfig = phoneHillshadeRenderConfig(demFolder)
-            terrainMapFile = MapFile(base.sourceFile)
+            terrainMapFile = MapFile(sourceFile)
             terrainCache =
                 AndroidUtil.createExternalStorageTileCache(
                     context,
-                    hillshadeCacheId(base.sourceFile, availableDemFiles),
+                    hillshadeCacheId(sourceFile, availableDemFiles),
                     16,
                     mapView.model.displayModel.tileSize,
                     true,

@@ -17,7 +17,8 @@ internal data class PhoneMap2DRendererState(
 
 internal data class PhoneMap2DRendererSlots(
     val onlineBase: @Composable () -> Unit,
-    val offlineBase: @Composable (PhoneOfflineMap) -> Unit,
+    /** A null map is No map: the same offline surface, kept across the switch, with no map file. */
+    val offlineBase: @Composable (PhoneOfflineMap?) -> Unit,
     val onlineComparison: @Composable (PhoneMapComparisonLayer.Online, Boolean) -> Unit,
     val offlineComparison: @Composable (PhoneMapComparisonLayer.Offline) -> Unit,
 )
@@ -35,8 +36,8 @@ internal fun PhoneMap2DRendererLayers(
                 slots.onlineBase()
                 state.onlineComparison?.let { slots.onlineComparison(it, true) }
             }
-            is PhoneMapSource.Offline -> {
-                slots.offlineBase(source.map)
+            is PhoneMapSource.Offline, PhoneMapSource.NoMap -> {
+                slots.offlineBase((source as? PhoneMapSource.Offline)?.map)
                 state.onlineComparison?.let { slots.onlineComparison(it, false) }
             }
         }

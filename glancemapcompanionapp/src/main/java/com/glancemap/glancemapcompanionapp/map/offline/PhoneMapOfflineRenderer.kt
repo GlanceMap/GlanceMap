@@ -27,7 +27,7 @@ internal data class PhoneMapOfflineRendererPresentation(
 )
 
 internal fun phoneMapOfflineBaseRendererPresentation(
-    map: PhoneOfflineMap,
+    map: PhoneOfflineMap?,
     inputs: PhoneMapOfflineRendererInputs,
 ): PhoneMapOfflineRendererPresentation {
     val visible = inputs.visible && inputs.surfaceInputs.handover.baseVisible

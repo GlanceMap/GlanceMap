@@ -256,7 +256,8 @@ internal fun BoxScope.PhoneMap2DComparisonOverlay(
 ) {
     val comparisonBase = ui.value.source.asComparisonLayer(inputs.selectedOnlineSource)
     PhoneLayerRecentMapsEffect(comparisonBase, ui.value.comparison.layer)
-    if (!inputs.routeBuilderVisible) {
+    // No map (a null base) never has a comparison layer, so it never has a blend bar.
+    if (!inputs.routeBuilderVisible && comparisonBase != null) {
         PhoneMapComparisonBlendOverlay(
             PhoneMapComparisonBlendInput(
                 base = comparisonBase,

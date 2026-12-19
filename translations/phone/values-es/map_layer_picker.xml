@@ -19,4 +19,6 @@
     <string name="map_layer_picker_search_compare">Buscar mapas de comparación</string>
     <string name="map_layer_picker_group_offline">Sin conexión</string>
     <string name="map_layer_picker_group_online">En línea</string>
+    <string name="map_layer_no_map">Sin mapa</string>
+    <string name="map_layer_no_map_detail">Solo tus trazas, POI y posición</string>
 </resources>

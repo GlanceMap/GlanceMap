@@ -365,12 +365,13 @@ internal data class PhoneMapComparisonState(
         base: PhoneMapSource,
         offlineMaps: List<PhoneOfflineMap>,
     ): Boolean =
+        // No map has nothing to compare against, so choosing it turns Compare off.
         when (val selectedLayer = layer) {
             null -> true
             is PhoneMapComparisonLayer.Online ->
                 base is PhoneMapSource.Online || base is PhoneMapSource.Offline
             is PhoneMapComparisonLayer.Offline ->
-                selectedLayer.map in offlineMaps
+                base != PhoneMapSource.NoMap && selectedLayer.map in offlineMaps
         }
 }
 

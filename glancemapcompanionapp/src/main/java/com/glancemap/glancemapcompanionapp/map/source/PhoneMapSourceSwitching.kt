@@ -37,6 +37,18 @@ internal class PhoneMapSourceSwitching(
     fun switchToOffline(selectedMap: PhoneOfflineMap) {
         slots.ui.value = slots.ui.value.nextComparisonSelectionRequest()
         slots.preference.value = preferences.saveOffline(selectedMap)
+        switchToOfflineRenderer(PhoneMapSource.Offline(selectedMap))
+    }
+
+    /** Shows No map; Compare turns off, since No map is never compared. */
+    fun switchToNoMap() {
+        slots.ui.value = slots.ui.value.nextComparisonSelectionRequest()
+        slots.preference.value = preferences.saveNoMap()
+        switchToOfflineRenderer(PhoneMapSource.NoMap)
+    }
+
+    /** No map draws on the offline renderer, so it takes over the camera exactly like an offline map. */
+    private fun switchToOfflineRenderer(source: PhoneMapSource) {
         slots.missingStartupMap.value = false
         val camera = slots.camera.value
         if (camera.publisher == PhoneMapCameraRenderer.BASE) {
@@ -49,7 +61,7 @@ internal class PhoneMapSourceSwitching(
         slots.runtime.value = slots.runtime.value.invalidate()
         slots.ui.value =
             slots.ui.value
-                .changeBaseSource(PhoneMapSource.Offline(selectedMap))
+                .changeBaseSource(source)
                 .clearUnavailableComparison(slots.offlineMaps.value)
         slots.offlineError.value = null
         slots.locationMessage.value = null

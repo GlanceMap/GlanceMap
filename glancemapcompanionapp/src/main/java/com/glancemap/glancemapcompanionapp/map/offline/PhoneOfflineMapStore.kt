@@ -61,6 +61,11 @@ internal sealed interface PhoneMapSource {
     ) : PhoneMapSource {
         override val mode: MapMode = MapMode.OFFLINE
     }
+
+    /** No base map: the offline renderer draws only the user's own overlays on black, with no map file or tiles. */
+    data object NoMap : PhoneMapSource {
+        override val mode: MapMode = MapMode.OFFLINE
+    }
 }
 
 /** A small renderer-neutral camera bridge for temporary online/offline switching. */

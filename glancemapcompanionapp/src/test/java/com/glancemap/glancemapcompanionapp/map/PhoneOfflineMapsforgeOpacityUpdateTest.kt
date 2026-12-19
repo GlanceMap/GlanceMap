@@ -56,7 +56,7 @@ class PhoneOfflineMapsforgeOpacityUpdateTest {
     fun sourceAndThemeChangesMustRunTheFullUpdateEvenWhileDraggingOpacity() {
         val faded = state.copy(baseLayerOpacity = 0.5f)
         listOf(
-            faded.copy(map = state.map.copy(contentRevision = "replacement")),
+            faded.copy(map = requireNotNull(state.map).copy(contentRevision = "replacement")),
             faded.copy(themeConfig = state.themeConfig.copy(styleId = "another-style")),
             faded.copy(mapSettings = state.mapSettings.copy(markerAnchor = PhoneMapMarkerAnchor.LOWER)),
             faded.copy(terrainDataVersion = 1L, hasTerrainData = true),

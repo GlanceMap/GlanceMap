@@ -53,7 +53,8 @@ The legend button opens the **Map legend** inside the Layers panel, as a Layers 
 base map and, while comparing, the comparison map with their offline themes and links; Back returns to Layers.
 Its guide icon opens the Map legend quick guide (`MapNavigationActions.onOpenLegendGuide`).
 3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
-   with another theme; otherwise on the most recent other map.
+   with another theme; otherwise on the most recent other map. The button is hidden while the base
+   is No map.
 
 While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
 **B · Compare with** row, swap and clear. Clearing keeps the last blend value.
@@ -72,6 +73,10 @@ shows whenever there is at least one map and looks in both tabs: while it holds 
 hide and the matches show in an Offline group, then an Online group, with a clear button in the
 pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
 With no offline maps the Offline tab points to the Library, which stays the place to add maps.
+The A picker ends the search row with a small **No map** button (a 48 dp black square with "No map"
+under it, outlined in the accent colour while No map is the base map), so it is one tap from either
+tab and the search keeps most of the width; the B picker never offers it. The A slot then reads
+"No map" with "Only your tracks, POIs and position" under it. See "No map" below.
 While the sheet is at half height its list stops above the system navigation bar (see "Bottom
 sheets" in `phone-app-structure.md`).
 
@@ -83,6 +88,37 @@ the user's location. The tile is downloaded the first time that preview is shown
 under `files/online-map-previews/` and never refreshed unless the provider's tile address
 changes. A failed download shows the globe and is retried the next time the app starts.
 OpenFreeMap is a vector style without tiles, so it keeps the globe.
+
+## No map
+
+No map is a third kind of base map besides offline and online: a plain black map with only the user's
+own data. It is useful where no map exists, to save battery during a long guidance, or to see only one's
+own tracks. It lives in this picker, not in the Library.
+
+- **State.** `PhoneMapSource.NoMap` beside `Online` and `Offline`. `PhoneMapSourceSwitching.switchToNoMap`
+  takes over the camera exactly like a switch to an offline map. No map is never a comparison layer
+  (`asComparisonLayer` returns null), so `PhoneMapComparisonState.isAvailableFor` clears B and choosing No
+  map while comparing turns Compare off.
+- **Saved choice.** `PhoneMapSourcePreferences` stores the mode as a `mode` string (`ONLINE`, `OFFLINE`,
+  `NO_MAP`) and keeps writing the older `offline` flag, true only for `OFFLINE`. Values saved before No map
+  have no `mode` and are read from that flag. No map keeps the last offline map's name, and is not
+  recorded among the recent maps, so the map used before stays first and switching back is one tap.
+  `phoneMapInitialUiState` starts the map screen on No map at once, so no online tile is requested before
+  the offline maps are discovered; the saved instance state stores it as `baseNoMap`. Deleting the last
+  offline map leaves No map chosen.
+- **Rendering.** The offline (Mapsforge) surface draws No map with a null map
+  (`PhoneOfflineMapSurfaceState.map`), so switching between an offline map and No map keeps the same view.
+  `PhoneMapsforgeBlankBase` puts an empty layer in the base layer's place, sets the frame buffer
+  background to `#000000`, allows zoom levels 0–22 (the map settings' scale limits still apply) and
+  reports the whole Web Mercator world as the map bounds, so follow and centring always work and the
+  "outside this offline map" notice never shows. It opens no map file, renders no tiles and keeps no tile
+  cache; no online tile is requested. GPX tracks and arrows, POIs, the accuracy circle, the marker and
+  cone, measure, the route builder, checkpoints and guidance are the usual offline overlays. The slopes
+  overlay reads only elevation data and is offered on No map; the hillshade layer needs a map file, so it
+  is not drawn. Map feature taps have nothing to identify. With no map credits the attribution line
+  hides itself.
+- **3D.** The terrain view drapes a plain dark surface (`PhoneWorldWindPlainImagery`, `#404040`) and
+  uses the stronger offline relief, so the relief shading alone shows the terrain.
 
 ## Blend on the map
 
@@ -141,7 +177,7 @@ sheet. Base and comparison themes stay independent.
   A changed default order is applied once to the saved order (`SHORTCUT_ORDER_VERSION`); hidden ones stay hidden;
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
   the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
-  comparison maps whenever they change, wherever they were chosen.
+  comparison maps whenever they change, wherever they were chosen; No map is never recorded.
 
 One app-wide `PhoneLayerPreferencesHolder` backs both the panel and the map overlay.
 

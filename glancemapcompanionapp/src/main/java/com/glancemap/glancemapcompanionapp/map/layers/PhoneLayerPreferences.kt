@@ -230,11 +230,12 @@ internal fun rememberPhoneLayerPreferences(): PhoneLayerPreferencesHolder {
 /** Keeps the Layers panel's quick-switch row on the maps used last, wherever they were chosen. */
 @Composable
 internal fun PhoneLayerRecentMapsEffect(
-    base: PhoneMapComparisonLayer,
+    base: PhoneMapComparisonLayer?,
     comparison: PhoneMapComparisonLayer?,
 ) {
     val holder = rememberPhoneLayerPreferences()
-    LaunchedEffect(holder, base.recentMapKey(), comparison?.recentMapKey()) {
+    // No map (a null base) is not recorded, so the map used before it stays first in the quick-switch row.
+    LaunchedEffect(holder, base?.recentMapKey(), comparison?.recentMapKey()) {
         holder.recordRecent(listOfNotNull(comparison, base))
     }
 }

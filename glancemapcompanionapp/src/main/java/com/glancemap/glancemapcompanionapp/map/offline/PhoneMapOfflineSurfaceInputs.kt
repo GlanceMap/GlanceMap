@@ -44,8 +44,9 @@ internal data class PhoneMapOfflineSurfaceInputs(
     val hasElevationData: Boolean,
 )
 
+/** A null [map] is No map: the same surface and overlays with no map file. */
 internal fun phoneMapOfflineBaseSurfaceState(
-    map: PhoneOfflineMap,
+    map: PhoneOfflineMap?,
     theme: PhoneOfflineThemeConfig,
     inputs: PhoneMapOfflineSurfaceInputs,
 ): PhoneOfflineMapSurfaceState {

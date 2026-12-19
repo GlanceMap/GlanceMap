@@ -140,6 +140,8 @@ private fun layerMapFeatureSpecs(
 ): List<LayerShortcutSpec> {
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
+    // Slopes come from elevation data, so they work over No map as well.
+    val offlineRenderer = state.base != PhoneMapSource.Online
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
     val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
     val slopeAvailable = state.hasElevationData
@@ -161,7 +163,7 @@ private fun layerMapFeatureSpecs(
             Icons.Filled.Landscape,
             checked = slopeAvailable && settings.reliefOverlayEnabled,
             enabled = slopeAvailable,
-            shown = offlineBase,
+            shown = offlineRenderer,
         ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TILT,
@@ -324,10 +326,12 @@ internal fun comparisonLayerLabel(layer: PhoneMapComparisonLayer): String =
         is PhoneMapComparisonLayer.Offline -> phoneOfflineMapFriendlyName(layer.map.displayName)
     }
 
-internal fun PhoneMapSource.asComparisonLayer(onlineSource: PhoneOnlineMapSource): PhoneMapComparisonLayer =
+/** Null for No map, which is a base-only choice and never a comparison layer or a recent map. */
+internal fun PhoneMapSource.asComparisonLayer(onlineSource: PhoneOnlineMapSource): PhoneMapComparisonLayer? =
     when (this) {
         PhoneMapSource.Online -> PhoneMapComparisonLayer.Online(onlineSource)
         is PhoneMapSource.Offline -> PhoneMapComparisonLayer.Offline(map)
+        PhoneMapSource.NoMap -> null
     }
 
 internal fun PhoneOfflineThemeConfig.summary(text: (Int) -> String): String {
