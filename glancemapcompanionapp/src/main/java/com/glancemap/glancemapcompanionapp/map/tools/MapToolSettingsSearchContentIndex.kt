@@ -19,11 +19,7 @@ internal fun mapSettingsEntries(): List<MapToolSettingsSearchEntry> =
         searchPage(
             page = MapToolSettingsPage(MapTool.MAPS, Section.MAP_3D),
             summary = listOf(R.string.map_tools_maps_settings_3d_summary, R.string.map_tools_maps_3d_hiking_theme),
-            settings =
-                listOf(
-                    searchSetting(R.string.map_tools_maps_3d_elevation_colors),
-                    searchSetting(R.string.map_tools_maps_3d_relief_strength),
-                ),
+            settings = listOf(searchSetting(R.string.map_tools_maps_3d_relief_title)),
         ) +
         searchPage(
             page = MapToolSettingsPage(MapTool.MAPS, Section.MAP_DISPLAY),

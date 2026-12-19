@@ -78,4 +78,9 @@
     <string name="map_fullscreen_button_show">Mostra il pulsante schermo intero sulla mappa</string>
     <string name="map_fullscreen_button_hide">Nascondi il pulsante schermo intero sulla mappa</string>
     <string name="phone_rec_dashboard_remove_metric">Rimuovi metrica</string>
+    <string name="map_tools_maps_3d_elevation_colors">Colori altimetrici</string>
+    <string name="map_tools_maps_3d_elevation_colors_summary">Colora il terreno 3D dal blu per la zona visibile più bassa al rosso per la più alta.</string>
+    <string name="map_tools_maps_3d_relief_strength">Intensità del rilievo: %1$d%%</string>
+    <string name="map_tools_maps_3d_relief_strength_off">Intensità del rilievo: disattivata</string>
+    <string name="map_tools_maps_3d_relief_strength_summary">Ombreggia i pendii da nord-ovest per rendere più leggibile la forma del terreno.</string>
 </resources>

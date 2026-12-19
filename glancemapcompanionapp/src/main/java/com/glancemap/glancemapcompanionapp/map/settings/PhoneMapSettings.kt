@@ -163,9 +163,8 @@ internal data class PhoneMapSettings(
     val nightModeEnabled: Boolean = false,
     val northReferenceMode: PhoneMapNorthReferenceMode = PhoneMapNorthReferenceMode.TRUE,
     val demSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
-    val terrain3dElevationColorsEnabled: Boolean = false,
     val terrain3dHikingThemeEnabled: Boolean = false,
-    val terrain3dReliefStrengthPercent: Int = 0,
+    val terrain3dReliefStrengthPercent: Int = DEFAULT_PHONE_TERRAIN_3D_RELIEF_PERCENT,
     val hiddenOnlineSources: Set<PhoneOnlineMapSource> = emptySet(),
     val onlineSourceOrder: List<PhoneOnlineMapSource> = PhoneOnlineMapSource.entries,
 ) {
@@ -311,9 +310,8 @@ internal class PhoneMapSettingsPreferences(
                     PhoneOfflineDemSource.fromId(
                         preferences.getString(KEY_DEM_SOURCE, PhoneOfflineDemSource.DEFAULT.id),
                     ),
-                terrain3dElevationColorsEnabled = preferences.getBoolean(KEY_TERRAIN_3D_ELEVATION_COLORS, false),
                 terrain3dHikingThemeEnabled = preferences.getBoolean(KEY_TERRAIN_3D_HIKING_THEME, false),
-                terrain3dReliefStrengthPercent = preferences.getInt(KEY_TERRAIN_3D_RELIEF_STRENGTH, 0),
+                terrain3dReliefStrengthPercent = preferences.reliefPercent(KEY_RELIEF_V2, KEY_RELIEF_V1),
                 hiddenOnlineSources =
                     PhoneOnlineMapSource.entries.filterTo(mutableSetOf()) { source ->
                         source.name in hiddenOnlineSourceNames
@@ -370,9 +368,8 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_NIGHT_MODE_ENABLED, normalized.nightModeEnabled)
             .putString(KEY_NORTH_REFERENCE_MODE, normalized.northReferenceMode.storageValue)
             .putString(KEY_DEM_SOURCE, normalized.demSource.id)
-            .putBoolean(KEY_TERRAIN_3D_ELEVATION_COLORS, normalized.terrain3dElevationColorsEnabled)
             .putBoolean(KEY_TERRAIN_3D_HIKING_THEME, normalized.terrain3dHikingThemeEnabled)
-            .putInt(KEY_TERRAIN_3D_RELIEF_STRENGTH, normalized.terrain3dReliefStrengthPercent)
+            .putInt(KEY_RELIEF_V2, normalized.terrain3dReliefStrengthPercent)
             .putStringSet(KEY_HIDDEN_ONLINE_SOURCES, normalized.hiddenOnlineSources.map { it.name }.toSet())
             .putString(KEY_ONLINE_SOURCE_ORDER, normalized.onlineSourceOrder.joinToString(",") { it.name })
             .apply()
@@ -427,9 +424,11 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_NIGHT_MODE_ENABLED = "night_mode_enabled"
         const val KEY_NORTH_REFERENCE_MODE = "north_reference_mode"
         const val KEY_DEM_SOURCE = "dem_source"
-        const val KEY_TERRAIN_3D_ELEVATION_COLORS = "terrain_3d_elevation_colors"
         const val KEY_TERRAIN_3D_HIKING_THEME = "terrain_3d_hiking_theme"
-        const val KEY_TERRAIN_3D_RELIEF_STRENGTH = "terrain_3d_relief_strength_percent"
+
+        // A new key: relief became on by default; the previous value is migrated on load.
+        const val KEY_RELIEF_V2 = "terrain_3d_relief_strength_percent_v2"
+        const val KEY_RELIEF_V1 = "terrain_3d_relief_strength_percent"
         const val KEY_HIDDEN_ONLINE_SOURCES = "hidden_online_sources"
         const val KEY_ONLINE_SOURCE_ORDER = "online_source_order"
 
@@ -446,9 +445,33 @@ internal class PhoneMapSettingsPreferences(
                 "zoom_max_scale_meters",
                 "relief_overlay_opacity_percent",
                 "plan_ign_v2_hidden_default_applied",
+                // 3D elevation colours were removed.
+                "terrain_3d_elevation_colors",
+                KEY_RELIEF_V1,
             )
     }
 }
+
+private fun SharedPreferences.reliefPercent(
+    key: String,
+    legacyKey: String,
+): Int {
+    fun stored(name: String): Int? = if (contains(name)) getInt(name, 0) else null
+    return phoneTerrain3dReliefPercent(stored = stored(key), legacy = stored(legacyKey))
+}
+
+/** 3D relief shading starts at half strength; 50% matches the shading used before the setting existed. */
+internal const val DEFAULT_PHONE_TERRAIN_3D_RELIEF_PERCENT = 50
+
+/**
+ * The saved relief strength, or the default when none was saved. The first key was written on every load with a
+ * default of 0, so its 0 cannot tell "turned off" from "never touched" and takes the new default; any other value
+ * was chosen on the slider and is kept.
+ */
+internal fun phoneTerrain3dReliefPercent(
+    stored: Int?,
+    legacy: Int?,
+): Int = stored ?: legacy?.takeIf { it > 0 } ?: DEFAULT_PHONE_TERRAIN_3D_RELIEF_PERCENT
 
 internal const val DEFAULT_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS = 5
 

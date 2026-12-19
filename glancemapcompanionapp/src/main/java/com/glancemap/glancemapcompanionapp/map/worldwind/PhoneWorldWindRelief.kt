@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import earth.worldwind.geom.Vec3
 import earth.worldwind.layer.atmosphere.AtmosphereLayer
-import earth.worldwind.layer.heatmap.ElevationHeatmapLayer
 import earth.worldwind.layer.shadow.ShadowLayer
 import earth.worldwind.render.RenderContext
 import kotlin.math.cos
@@ -57,7 +56,6 @@ internal fun phoneWorldWindSkyLayer(): AtmosphereLayer =
 /** Satellite and other online imagery already carries natural shading, so it gets a lighter maximum. */
 private const val PHONE_WORLDWIND_MAX_OFFLINE_RELIEF = 0.56f
 private const val PHONE_WORLDWIND_MAX_ONLINE_RELIEF = 0.24f
-private const val PHONE_WORLDWIND_ELEVATION_COLORS_OPACITY = 0.45f
 
 /** 50% reproduces the fixed relief used before the setting existed: 0.28 offline and 0.12 online. */
 internal fun phoneWorldWindReliefStrength(
@@ -67,10 +65,3 @@ internal fun phoneWorldWindReliefStrength(
     val maximum = if (offline) PHONE_WORLDWIND_MAX_OFFLINE_RELIEF else PHONE_WORLDWIND_MAX_ONLINE_RELIEF
     return maximum * percent.coerceIn(0, 100) / 100f
 }
-
-/** Colours span the lowest to highest loaded terrain in view, so the scale adapts as the camera moves. */
-internal fun phoneWorldWindElevationColorsLayer(): ElevationHeatmapLayer =
-    ElevationHeatmapLayer().apply {
-        opacity = PHONE_WORLDWIND_ELEVATION_COLORS_OPACITY
-        isEnabled = false
-    }
