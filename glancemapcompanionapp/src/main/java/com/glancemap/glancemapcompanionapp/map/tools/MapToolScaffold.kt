@@ -520,7 +520,7 @@ internal fun MapTool.titleResource(): Int =
         MapTool.MAPS -> R.string.map_tool_maps_title
         MapTool.LAYER -> R.string.map_tool_layer_title
         MapTool.LIBRARY -> R.string.library_title
-        MapTool.HIKE -> R.string.menu_today_hike
+        MapTool.HIKE -> R.string.map_navigation_hike
         MapTool.SETTINGS -> R.string.map_tool_settings_title
     }
 

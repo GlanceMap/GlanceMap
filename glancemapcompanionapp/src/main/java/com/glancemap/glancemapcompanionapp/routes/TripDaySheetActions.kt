@@ -12,7 +12,6 @@ data class TripDaySheetActions(
     val onDetails: () -> Unit,
     val onChangeArrival: () -> Unit,
     val onLoadWeather: (Boolean) -> Unit,
-    val onSetToday: () -> Unit,
     /** Opens the day in the map's Hike panel, with its elevation profile and weather along the route. */
     val onOpenHike: () -> Unit,
     val onRemove: () -> Unit,
@@ -36,7 +35,6 @@ internal data class TripDaySheetPage(
     val routeDay: TripPlanDayUi?,
     val weather: TripDayWeatherUiState?,
     val weatherLocation: WeatherForecastLocation?,
-    val selected: Boolean,
 )
 
 /** Whether the day has a place to forecast: its GPX section, or for a day off the place it is spent. */

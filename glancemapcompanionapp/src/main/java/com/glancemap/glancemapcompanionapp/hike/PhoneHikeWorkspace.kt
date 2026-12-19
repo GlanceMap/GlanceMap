@@ -78,7 +78,7 @@ internal fun PhoneHikeWorkspace(
         }
     val selected = if (plan?.inspecting == true) ui.cursor else current ?: model?.atDistance(0.0)
     val live =
-        !ui.data.previewSelected &&
+        ui.data.activeSelected &&
             guidanceMatches &&
             !guidance.paused &&
             guidance.message == PhoneGuidanceMessage.ACTIVE
@@ -340,7 +340,7 @@ internal fun PhoneHikeWorkspace(
                 zone = zone,
                 onAttribution = { runCatching { uriHandler.openUri("https://open-meteo.com/") } },
             )
-            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            if (ui.data.activeSelected) PhoneGuidancePanel()
             PhoneHikeBottomActions(routeActions, phoneHikeTripRoute(model, timeline, departure, zone, metric))
             footer()
             if (bestStartOpen) {
@@ -351,7 +351,7 @@ internal fun PhoneHikeWorkspace(
             }
         } else if (!ui.loading) {
             PhoneHikeEmptyState(routeActions.onPlanMultiDayHike)
-            if (!ui.data.previewSelected) PhoneGuidancePanel()
+            if (ui.data.activeSelected) PhoneGuidancePanel()
             footer()
         }
     }
@@ -375,14 +375,14 @@ internal fun PhoneHikeWorkspace(
     ui.pendingClose?.let { pending ->
         AlertDialog(
             onDismissRequest = controller::dismissClose,
-            title = { Text(stringResource(R.string.hike_close_today_title)) },
+            title = { Text(stringResource(R.string.hike_close_active_title)) },
             text = {
                 Text(
                     stringResource(
                         if (pending.routeId == null) {
                             R.string.hike_close_all_message
                         } else {
-                            R.string.hike_close_today_message
+                            R.string.hike_close_active_message
                         },
                     ),
                 )
@@ -394,23 +394,6 @@ internal fun PhoneHikeWorkspace(
             },
             dismissButton = {
                 TextButton(onClick = controller::dismissClose) { Text(stringResource(R.string.common_action_cancel)) }
-            },
-        )
-    }
-    if (ui.pendingTodayId != null) {
-        AlertDialog(
-            onDismissRequest = controller::dismissPromotion,
-            title = { Text(stringResource(R.string.hike_replace_today_title)) },
-            text = { Text(stringResource(R.string.hike_replace_today_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { controller.confirmPromotion() },
-                ) { Text(stringResource(R.string.hike_replace_today)) }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = controller::dismissPromotion,
-                ) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }

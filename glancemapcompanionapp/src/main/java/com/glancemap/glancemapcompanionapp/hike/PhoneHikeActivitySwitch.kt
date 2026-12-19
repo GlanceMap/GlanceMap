@@ -20,7 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 
 /**
  * The end of the activity header: an icon showing whether the times are paced for a hike or a ride; a tap
- * switches to the other. Make this Today's activity lives in the tab row's three-dot menu.
+ * switches to the other.
  */
 @Composable
 internal fun PhoneHikeActivitySwitch(

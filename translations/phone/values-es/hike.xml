@@ -76,13 +76,13 @@
 
     <string name="hike_climb">+%1$s</string>
 
-    <string name="hike_close_all_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
+    <string name="hike_close_all_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
 
     <string name="hike_close_all_tabs">Cerrar todas las pestañas</string>
 
-    <string name="hike_close_today_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Su plan se conserva si vuelves a abrir la ruta. REC y el guiado del reloj continúan por separado.</string>
+    <string name="hike_close_active_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Su plan se conserva si vuelves a abrir la ruta. REC y el guiado del reloj continúan por separado.</string>
 
-    <string name="hike_close_today_title">¿Cerrar la actividad de hoy?</string>
+    <string name="hike_close_active_title">¿Cerrar la actividad en curso?</string>
 
     <string name="hike_compare_hint">Marca dos paradas para ver la distancia y el tiempo de marcha entre ellas.</string>
 
@@ -120,7 +120,6 @@
 
     <string name="hike_now">Ahora</string>
 
-    <string name="hike_open_as_today">Abrir como actividad de hoy…</string>
 
     <string name="hike_open_new_tab">Abrir en una pestaña nueva…</string>
 
@@ -180,7 +179,7 @@
 
     <string name="hike_today">Hoy</string>
 
-    <string name="hike_today_badge">Actividad de hoy</string>
+    <string name="hike_active_badge">Actividad en curso</string>
 
     <string name="hike_tomorrow">Mañana</string>
 

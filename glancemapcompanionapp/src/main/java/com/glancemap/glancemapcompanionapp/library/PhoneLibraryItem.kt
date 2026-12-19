@@ -154,7 +154,6 @@ internal data class PhoneLibraryHeaderActions(
 internal data class PhoneLibraryActions(
     val onRefresh: () -> Unit,
     val onImportGpx: (Uri, Boolean, String?) -> Unit,
-    val onUseRoute: (String) -> Unit,
     val onOpenMapTools: (MapTool) -> Unit,
     val onOpenSettings: (MapTool) -> Unit,
     val onMapAction: (MapLibraryAction) -> Unit,

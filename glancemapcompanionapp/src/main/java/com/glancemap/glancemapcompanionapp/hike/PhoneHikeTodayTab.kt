@@ -59,7 +59,10 @@ internal fun PhoneHikeTodayTab(
     PhoneHikeWorkspace(
         hikeController,
         start,
-        todayHikeRouteActions(sources, inputs, callbacks, onPlanMultiDayHike) { source, request ->
+        todayHikeRouteActions(sources, inputs, callbacks.sendingActivates(hikeController), onPlanMultiDayHike) {
+            source,
+            request,
+            ->
             planningTrip = true
             callbacks.onPlanTrip(source, request, hike.plan?.startTime)
         },
@@ -75,6 +78,23 @@ internal fun PhoneHikeTodayTab(
         }
     }
 }
+
+/** Sending the open activity to the watch also makes it the Active activity. */
+private fun PhoneHikeTabCallbacks.sendingActivates(hikeController: PhoneHikeViewModel): PhoneHikeTabCallbacks =
+    PhoneHikeTabCallbacks(
+        onSendRoute = { target ->
+            hikeController.requestActivate()
+            onSendRoute(target)
+        },
+        onSendFile = { file ->
+            hikeController.requestActivate()
+            onSendFile(file)
+        },
+        onPlanTrip = onPlanTrip,
+        onTripOverview = onTripOverview,
+        onTripDayDone = onTripDayDone,
+        onReopenTripDay = onReopenTripDay,
+    )
 
 /** The open trip day's tab follows the trip, and a tab saved before tabs knew their day gets its name. */
 @Composable

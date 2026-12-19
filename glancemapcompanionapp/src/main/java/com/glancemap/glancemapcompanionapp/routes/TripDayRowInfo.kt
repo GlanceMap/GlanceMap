@@ -20,7 +20,7 @@ internal data class TripDayRowInfo(
 
 /**
  * True when the day is planned for [date]; the overview then tints its row, marks it Today and adds its planned
- * start and arrival. Today's activity (★) plays no part, and a day without a date is never today.
+ * start and arrival. The Active activity plays no part, and a day without a date is never today.
  */
 internal fun TripPlanDay.isDatedOn(date: LocalDate): Boolean {
     val planned = plannedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }

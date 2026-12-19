@@ -765,13 +765,11 @@ Pourquoi cela serait utile :
     <string name="library_received_description">Ce GPX est déjà stocké sur le téléphone. Ajoutez-le à votre bibliothèque comme itinéraire, puis classez-le dans un dossier si nécessaire.</string>
     <string name="library_poi_unreadable">Collection de POI · Impossible de lire ce fichier</string>
     <string name="library_offline_summary">Carte hors ligne · %1$s</string>
-    <string name="library_use_for_hike">Utiliser pour l’activité du jour</string>
     <string name="library_open_gpx_tools">Ouvrir les outils GPX</string>
     <string name="library_open_map">Ouvrir la carte hors ligne</string>
     <string name="library_load_error">Impossible de charger les fichiers locaux de la bibliothèque. Essayez d’actualiser.</string>
     <string name="library_map_open_error">Impossible d’ouvrir cette carte hors ligne. Vérifiez que le fichier est toujours disponible et valide.</string>
     <string name="menu_title">GlanceMap</string>
-    <string name="menu_today_hike">Activité du jour</string>
     <string name="library_import_from_storage">Importer un GPX depuis le stockage</string>
     <string name="menu_live_hike_sync">Recevoir de la montre</string>
     <string name="menu_watch_enabled">Utiliser une montre</string>
@@ -826,7 +824,6 @@ Pourquoi cela serait utile :
     <string name="trip_plan_overnight_value">Nuit : %1$s</string>
     <string name="trip_plan_view_journey">Voir le parcours</string>
     <string name="trip_plan_edit_day">Modifier le jour</string>
-    <string name="trip_plan_today_2">Aujourd’hui</string>
     <string name="trip_plan_move_up">Déplacer vers le haut</string>
     <string name="trip_plan_move_down">Déplacer vers le bas</string>
     <string name="trip_plan_remove">Supprimer</string>
@@ -1005,10 +1002,9 @@ Pourquoi cela serait utile :
     <string name="hike_return_live">Revenir à la position en direct</string>
     <string name="hike_profile_scroll_hint">Faites glisser le profil pour explorer l’itinéraire</string>
     <string name="hike_elevation_unavailable">Altitude indisponible</string>
-    <string name="hike_use_today">Utiliser comme activité du jour</string>
-    <string name="hike_replace_today_title">Arrêter le guidage du téléphone ?</string>
-    <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
-    <string name="hike_replace_today">Utiliser comme activité du jour</string>
+    <string name="hike_switch_active_title">Arrêter le guidage du téléphone ?</string>
+    <string name="hike_switch_active_message">Le guidage du téléphone suit l’activité en cours actuelle et s’arrêtera. Cette activité devient l’activité en cours ; l’autre reste ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_switch_active">Arrêter le guidage</string>
     <string name="hike_choose_route">Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir une.</string>
     <string name="hike_route_details">Actions et détails de l’itinéraire</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>

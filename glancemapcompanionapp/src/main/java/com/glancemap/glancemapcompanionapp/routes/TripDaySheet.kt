@@ -167,7 +167,7 @@ private fun TripDaySheetContent(
         )
         TripNightTiles(day, actions)
         HorizontalDivider()
-        TripSheetBottom(day, routeDay != null, page.selected, actions)
+        TripSheetBottom(day, routeDay != null, actions)
     }
 }
 

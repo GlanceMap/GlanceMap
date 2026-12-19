@@ -210,7 +210,7 @@ HTTP client, provider DTO or settings code was added to `:trailcore`; watch beha
 **Download for offline** produces escaped GPX 1.1 with every source URL, attribution, licence, ID, publisher and
 update date and the route description in metadata/track description. It uses `RouteLibraryRepository.saveGpxRoute`, the
 shared generated/discovered GPX parsing, profile, index and selection flow. It triggers the
-existing library refresh callback so Route Library and Today's Hike can use the result normally.
+existing library refresh callback so Route Library and the Activity can use the result normally.
 Persisted route geometry remains exclusively in Route Library. Existing GPX exports retain the embedded attribution.
 A stable published-trail ID in the Library index makes retries idempotent, including when the
 Library save succeeds but the details write fails.

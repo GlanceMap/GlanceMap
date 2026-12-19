@@ -144,7 +144,7 @@ class RouteLibraryRepository(
 
     /**
      * Adds a GPX opened from another app or picked for a trip; [select] false keeps the selection, so the track
-     * stays hidden and the Activity does not take it as Today's hike.
+     * stays hidden and the Activity does not open it.
      */
     internal suspend fun importOpenedRoute(
         uri: Uri,

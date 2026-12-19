@@ -108,10 +108,10 @@ class TripOverviewSummaryTest {
     }
 
     @Test
-    fun `the row marked Today follows the calendar date, not Today's activity`() {
+    fun `the row marked Today follows the calendar date, not the selected day`() {
         val today = date(2026, 12, 7)
         val dated = TripPlanDay("dated", 2, plannedDate = "2026-12-07")
-        // The ★ day is only Today's activity; on another date it is not marked.
+        // The trip's selected day is not marked unless it is dated today.
         val starred = TripPlanDay("starred", 1, plannedDate = "2026-12-06")
         val days = listOf(starred, dated)
         assertEquals(listOf("dated"), days.filter { it.isDatedOn(today) }.map(TripPlanDay::id))

@@ -21,7 +21,6 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
-import com.glancemap.glancemapcompanionapp.routes.TripPlanDayUi
 import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
@@ -119,7 +118,7 @@ internal class PhoneHikeViewModel(
                         ),
                         session.reversed,
                     )
-                    if (state.value.data.todayId != id) updateData(state.value.data.makeToday(id))
+                    if (state.value.data.activeId != id) updateData(state.value.data.activate(id))
                     showSelected()
                 }
             }
@@ -129,44 +128,34 @@ internal class PhoneHikeViewModel(
     fun reload() =
         viewModelScope.launch {
             guarded {
-                val data = withContext(deps.dispatchers.io) { store.load() }
+                val data =
+                    withContext(deps.dispatchers.io) {
+                        val loaded = store.load()
+                        // Read only for an older workspace with Today's activity; see migratedToday.
+                        val guided = loaded.todayId?.let { phoneHikeGuidedRouteId(deps.routes.loadGuidanceDraft()) }
+                        loaded.migratedToday(guided)
+                    }
                 mutableState.value = state.value.copy(data = data, ready = true, loading = false)
                 showSelected()
             }
         }
 
-    fun seedToday(
-        routeId: String,
-        day: TripPlanDayUi? = null,
-    ) {
-        if (!state.value.canSeedToday()) return
-        viewModelScope.launch {
-            guarded {
-                val route = libraryRoute(routeId)
-                if (route != null &&
-                    state.value.data.todayId == null
-                ) {
-                    prepare(PhoneLibraryItem.Gpx(route), day?.day, today = true)
-                }
-            }
-        }
-    }
+    /** A map GPX opened for analysis goes into its own tab without touching the Active activity. */
+    fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, activate = false)
 
-    /** A GPX tapped in the Library becomes Today's hike; the previous one stays open as a tab. */
-    fun openFromLibrary(item: PhoneLibraryItem) = prepare(item, null, today = true)
+    fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, activate = false)
 
-    /** A map GPX opened for analysis goes into its own tab without touching Today's hike. */
-    fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, today = false)
-
-    fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, today = false)
-
-    fun setTripDay(day: TripPlanDayUi) = prepare(PhoneLibraryItem.Gpx(day.route), day.day, today = true)
-
-    /** Opens a trip stage in its own tab, cut to its GPX section, without changing Today's hike. */
+    /** Opens a trip stage in its own tab, cut to its GPX section, without changing the Active activity. */
     fun openTripDay(
         day: TripPlanDay,
         route: RouteLibraryRoute,
-    ) = prepare(PhoneLibraryItem.Gpx(route), day, today = false)
+    ) = prepare(PhoneLibraryItem.Gpx(route), day, activate = false)
+
+    /** A trip day sent to the watch from its day sheet: opened cut to its section and made the Active activity. */
+    fun activateTripDay(
+        day: TripPlanDay,
+        route: RouteLibraryRoute,
+    ) = prepare(PhoneLibraryItem.Gpx(route), day, activate = true)
 
     /** Keeps [routeId]'s tab named after [day] when the trip renames, renumbers or moves it. */
     fun nameTripDayTab(
@@ -177,18 +166,10 @@ internal class PhoneHikeViewModel(
         if (state.value.ready && data != state.value.data) updateData(data)
     }
 
-    fun useLibraryRoute(routeId: String) =
-        viewModelScope.launch {
-            guarded {
-                val route = libraryRoute(routeId)
-                if (route != null) prepare(PhoneLibraryItem.Gpx(route), null, today = true)
-            }
-        }
-
     private fun prepare(
         item: PhoneLibraryItem,
         day: TripPlanDay?,
-        today: Boolean,
+        activate: Boolean,
     ) {
         if (!state.value.ready) return
         val token = ++generation
@@ -218,7 +199,7 @@ internal class PhoneHikeViewModel(
                 val data = state.value.data
                 updateData(data.withTabDay(route.id, day?.tabDay()).openTab(route.id, route.title))
                 mutableState.value = state.value.copy(revealOnMap = true)
-                // A trip day brings its planned date and start, whether it opens as Today's hike or in a tab.
+                // A trip day brings its planned date and start, whether it is made Active or only opened.
                 // Its checkpoints and breaks stay; a day with no start time keeps the one set here. Any other
                 // route, recordings included, starts now unless it already has a start today or later.
                 val plan = data.plan(route.id)
@@ -233,7 +214,7 @@ internal class PhoneHikeViewModel(
                     }
                 if (openedPlan != plan) updatePlan(openedPlan)
                 showSelected(frameCamera = true)
-                if (today && token == generation) requestUseForToday()
+                if (activate && token == generation) requestActivate()
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
             }
         }
@@ -258,11 +239,6 @@ internal class PhoneHikeViewModel(
         require(points.size >= 2)
         val title = if (day == null) item.title else day.name ?: item.title
         return defaultDraft(item.key, title, points, day?.startDistanceMeters ?: 0.0)
-    }
-
-    private suspend fun libraryRoute(routeId: String): RouteLibraryRoute? {
-        val routes = withContext(deps.dispatchers.io) { deps.routes.loadLibraryRoutes() }
-        return routes.firstOrNull { it.id == routeId }
     }
 
     private fun etaConfigFor(profile: PhoneActivityProfile): TrailGuidanceEtaConfig {
@@ -320,22 +296,14 @@ internal class PhoneHikeViewModel(
             )
     }
 
-    fun selectToday() {
-        val data = state.value.data.selectToday()
-        if (data == state.value.data) {
-            // The tab is already selected: tapping its title again centres the map on the GPX start.
-            val request = PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.START)
-            mutableState.value = state.value.copy(revealOnMap = true, cameraRequest = request)
-            return
-        }
-        ++generation
-        updateData(data)
-        mutableState.value = state.value.copy(revealOnMap = true)
-        viewModelScope.launch { guarded { showSelected(frameCamera = true) } }
+    /** Selects the Active activity's tab, as after starting guidance from the Library. */
+    fun selectActive() {
+        val active = state.value.data.activeId ?: return
+        selectTab(active)
     }
 
-    fun selectPreviewTab(routeId: String) {
-        val data = state.value.data.selectPreviewTab(routeId)
+    fun selectTab(routeId: String) {
+        val data = state.value.data.selectTab(routeId)
         if (data == state.value.data) {
             // The tab is already selected: tapping its title again centres the map on the GPX start.
             val request = PhoneHikeCameraRequest(++cameraToken, PhoneHikeCameraTarget.START)
@@ -367,9 +335,9 @@ internal class PhoneHikeViewModel(
         viewModelScope.launch { guarded { showSelected() } }
     }
 
-    /** Closes a tab; closing Today's hike while phone guidance follows it asks first. */
+    /** Closes a tab; closing the Active activity while phone guidance follows it asks first. */
     fun requestCloseTab(routeId: String) {
-        if (routeId == state.value.data.todayId && todayGuided()) {
+        if (routeId == state.value.data.activeId && activeGuided()) {
             mutableState.value = state.value.copy(pendingClose = PhoneHikePendingClose(routeId))
         } else {
             closeTab(routeId)
@@ -377,7 +345,7 @@ internal class PhoneHikeViewModel(
     }
 
     fun requestCloseAllTabs() {
-        if (todayGuided()) {
+        if (activeGuided()) {
             mutableState.value = state.value.copy(pendingClose = PhoneHikePendingClose(null))
         } else {
             closeTabs(state.value.data.closeAllTabs())
@@ -393,7 +361,7 @@ internal class PhoneHikeViewModel(
             guarded {
                 val pending = state.value.pendingClose ?: return@guarded
                 mutableState.value = state.value.copy(pendingClose = null)
-                if (todayGuided()) {
+                if (activeGuided()) {
                     deps.stopGuidance()
                     withTimeout(10_000L) { PhoneGuidanceSessionStore.state.first { it.session == null } }
                 }
@@ -401,8 +369,8 @@ internal class PhoneHikeViewModel(
             }
         }
 
-    private fun todayGuided(): Boolean =
-        state.value.data.todayId
+    private fun activeGuided(): Boolean =
+        state.value.data.activeId
             ?.let { models[it] }
             ?.let(::matchesGuidance) == true
 
@@ -422,39 +390,46 @@ internal class PhoneHikeViewModel(
     }
 
     /**
-     * Makes the selected tab Today's hike. Nothing is lost (the previous Today's hike stays open in a tab), so this
-     * only asks first when phone guidance is following another route and would stop.
+     * Makes the selected tab the Active activity, as sending it to the watch does, or with [startGuidance] starts
+     * phone guidance on it. Only when phone guidance follows another route does this ask first, since it would stop.
      */
-    fun requestUseForToday() {
+    fun requestActivate(startGuidance: Boolean = false) {
         val data = state.value.data
         val id = data.selectedId ?: return
-        if (id == data.todayId) return
-        if (PhoneGuidanceSessionStore.state.value.session != null && !matchesGuidance(state.value.model)) {
-            mutableState.value = state.value.copy(pendingTodayId = id)
-        } else {
-            promote(id)
+        val running = PhoneGuidanceSessionStore.state.value.session != null
+        when {
+            phoneHikeActivationNeedsStop(data, id, running, matchesGuidance(state.value.model), startGuidance) ->
+                mutableState.value = state.value.copy(pendingActive = PhoneHikePendingActive(id, startGuidance))
+            id != data.activeId -> promote(id)
         }
     }
 
-    fun dismissPromotion() {
-        mutableState.value = state.value.copy(pendingTodayId = null)
+    fun dismissActivation() {
+        mutableState.value = state.value.copy(pendingActive = null)
     }
 
-    fun confirmPromotion() =
+    fun confirmActivation() =
         viewModelScope.launch {
             guarded {
-                val id = state.value.pendingTodayId ?: return@guarded
-                if (PhoneGuidanceSessionStore.state.value.session != null && !matchesGuidance(models[id])) {
+                val pending = state.value.pendingActive ?: return@guarded
+                val guided = matchesGuidance(models[pending.routeId])
+                if (PhoneGuidanceSessionStore.state.value.session != null && !guided) {
                     deps.stopGuidance()
                     withTimeout(10_000L) { PhoneGuidanceSessionStore.state.first { it.session == null } }
                 }
-                promote(id)
+                promote(pending.routeId)
+                if (pending.startGuidance) mutableState.value = state.value.copy(guidanceStartRequest = pending.routeId)
             }
         }
 
+    /** Phone guidance was started for [guidanceStartRequest]; the host calls this before starting it. */
+    fun consumeGuidanceStart() {
+        mutableState.value = state.value.copy(guidanceStartRequest = null)
+    }
+
     private fun promote(id: String) {
-        updateData(state.value.data.makeToday(id))
-        mutableState.value = state.value.copy(pendingTodayId = null)
+        updateData(state.value.data.activate(id))
+        mutableState.value = state.value.copy(pendingActive = null)
         viewModelScope.launch { guarded { showSelected() } }
     }
 
@@ -478,11 +453,8 @@ internal class PhoneHikeViewModel(
         if (token != selectionGeneration || id != state.value.data.selectedId) return
         if (id != null && model != null) models[id] = model
         val retained =
-            listOfNotNull(state.value.data.todayId, state.value.data.previewId)
-                .plus(
-                    state.value.data.previewTabs
-                        .map(PhoneHikePreviewTab::routeId),
-                ).toSet()
+            state.value.data.openRouteIds
+                .toSet()
         models.keys.retainAll(retained)
         forecasts.keys.retainAll(retained)
         mutableState.value =
@@ -501,7 +473,7 @@ internal class PhoneHikeViewModel(
                         null
                     },
                 checkpointDraft = null,
-                pendingTodayId = null,
+                pendingActive = null,
                 pickingCheckpoint = false,
                 currentPosition = null,
                 cursorPlannedSeconds = null,
@@ -753,7 +725,7 @@ internal class PhoneHikeViewModel(
         val opened = state.value.data.openTab(routeId, state.value.data.tabTitle(routeId))
         val plan = opened.selectedPlan ?: opened.plan(routeId)
         updateData(
-            opened.updateSelectedPlan(
+            opened.updatePlan(
                 plan.copy(
                     cursorSegmentIndex = checkpoint.segmentIndex,
                     cursorFraction = checkpoint.fraction,
@@ -900,7 +872,7 @@ internal class PhoneHikeViewModel(
         plan: PhoneHikePlan,
         debounce: Boolean = false,
     ) {
-        updateData(state.value.data.updateSelectedPlan(plan), debounce)
+        updateData(state.value.data.updatePlan(plan), debounce)
     }
 
     private fun updateData(

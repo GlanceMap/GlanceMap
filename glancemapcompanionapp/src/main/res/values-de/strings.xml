@@ -779,15 +779,15 @@
 
 
 
-    <string name="hike_replace_today">Als heutige Aktivität festlegen</string>
+    <string name="hike_switch_active">Führung beenden</string>
 
 
 
-    <string name="hike_replace_today_message">Die Führung auf dem Telefon folgt der aktuellen heutigen Aktivität und wird beendet. Diese Aktivität bleibt in einem Tab geöffnet. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_switch_active_message">Die Führung auf dem Telefon folgt der bisherigen aktuellen Aktivität und wird beendet. Diese Aktivität wird zur aktuellen Aktivität; die andere bleibt in einem Tab geöffnet. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
 
 
 
-    <string name="hike_replace_today_title">Führung auf dem Telefon beenden?</string>
+    <string name="hike_switch_active_title">Führung auf dem Telefon beenden?</string>
 
 
 
@@ -827,7 +827,6 @@
 
 
 
-    <string name="hike_use_today">Als heutige Aktivität festlegen</string>
 
 
 
@@ -1156,7 +1155,6 @@
 
 
 
-    <string name="library_use_for_hike">Für die heutige Aktivität verwenden</string>
 
 
 
@@ -4028,7 +4026,6 @@
 
 
 
-    <string name="menu_today_hike">Die heutige Aktivität</string>
 
 
 
@@ -4297,7 +4294,6 @@
 
 
 
-    <string name="trip_plan_today_2">"Heute"</string>
 
 
 

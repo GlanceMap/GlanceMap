@@ -19,9 +19,9 @@ internal fun phoneHikeStartState(
     when {
         action == null || guided -> PhoneHikeStartState.HIDDEN
         action.startingKey == route.trackId -> PhoneHikeStartState.STARTING
+        // Running on another route, Start stays: it asks to stop that guidance first (rememberPhoneHikeStart).
         action.startingKey != null ||
-            guidance.session != null ||
-            guidance.message == PhoneGuidanceMessage.LOADING -> PhoneHikeStartState.BUSY
+            (guidance.session == null && guidance.message == PhoneGuidanceMessage.LOADING) -> PhoneHikeStartState.BUSY
         else -> PhoneHikeStartState.READY
     }
 

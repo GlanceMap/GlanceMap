@@ -79,13 +79,13 @@
 
     <string name="hike_climb">+ %1$s</string>
 
-    <string name="hike_close_all_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_close_all_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
 
     <string name="hike_close_all_tabs">Zamknij wszystkie karty</string>
 
-    <string name="hike_close_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Jej plan zostanie zachowany, jeśli ponownie otworzysz trasę. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_close_active_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Jej plan zostanie zachowany, jeśli ponownie otworzysz trasę. REC i prowadzenie na zegarku działają niezależnie.</string>
 
-    <string name="hike_close_today_title">Zamknąć dzisiejszą aktywność?</string>
+    <string name="hike_close_active_title">Zamknąć bieżącą aktywność?</string>
 
     <string name="hike_compare_hint">Zaznacz dwa postoje, aby zobaczyć odległość i czas marszu między nimi.</string>
 
@@ -123,7 +123,6 @@
 
     <string name="hike_now">Teraz</string>
 
-    <string name="hike_open_as_today">Otwórz jako dzisiejszą aktywność…</string>
 
     <string name="hike_open_new_tab">Otwórz w nowej karcie…</string>
 
@@ -183,7 +182,7 @@
 
     <string name="hike_today">Dzisiaj</string>
 
-    <string name="hike_today_badge">Dzisiejsza aktywność</string>
+    <string name="hike_active_badge">Bieżąca aktywność</string>
 
     <string name="hike_tomorrow">Jutro</string>
 

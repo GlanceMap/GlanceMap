@@ -87,4 +87,15 @@
     <string name="map_tools_maps_3d_relief_strength">Intensywność rzeźby terenu: %1$d%%</string>
     <string name="map_tools_maps_3d_relief_strength_off">Intensywność rzeźby terenu: wyłączona</string>
     <string name="map_tools_maps_3d_relief_strength_summary">Cieniuje stoki od północnego zachodu, aby ułatwić odczytanie rzeźby terenu.</string>
+    <string name="hike_open_as_today">Otwórz jako dzisiejszą aktywność…</string>
+    <string name="hike_today_badge">Dzisiejsza aktywność</string>
+    <string name="hike_close_today_title">Zamknąć dzisiejszą aktywność?</string>
+    <string name="hike_close_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Jej plan zostanie zachowany, jeśli ponownie otworzysz trasę. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="library_use_for_hike">Użyj do dzisiejszej aktywności</string>
+    <string name="menu_today_hike">Dzisiejsza aktywność</string>
+    <string name="hike_use_today">Ustaw jako dzisiejszą aktywność</string>
+    <string name="hike_replace_today_title">Zatrzymać prowadzenie w telefonie?</string>
+    <string name="hike_replace_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Ta aktywność pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_replace_today">Ustaw jako dzisiejszą aktywność</string>
+    <string name="trip_plan_today_2">"Dzisiaj"</string>
 </resources>

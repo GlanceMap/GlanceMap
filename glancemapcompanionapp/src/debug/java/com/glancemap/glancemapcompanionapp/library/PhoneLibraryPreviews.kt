@@ -265,7 +265,6 @@ private fun previewLibraryActions() =
     PhoneLibraryActions(
         onRefresh = {},
         onImportGpx = { _, _, _ -> },
-        onUseRoute = {},
         onOpenMapTools = {},
         onOpenSettings = {},
         onMapAction = {},
