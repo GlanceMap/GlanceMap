@@ -48,7 +48,7 @@ internal fun phoneWorldWindGpxLayer(
                         } else {
                             Color().set(PHONE_LOCATION_MARKER_HISTORICAL_ARGB)
                         }
-                    imageScale = 14.0
+                    imageScale = PHONE_WORLDWIND_LOCATION_MARKER_SIZE_PX.toDouble()
                 }
             addRenderable(
                 Placemark(Position.fromDegrees(point.latitude, point.longitude, 5.0), marker).apply {
@@ -57,3 +57,6 @@ internal fun phoneWorldWindGpxLayer(
             )
         }
     }
+
+/** The 3D location marker is a plain square of this many screen pixels. */
+internal const val PHONE_WORLDWIND_LOCATION_MARKER_SIZE_PX = 14f

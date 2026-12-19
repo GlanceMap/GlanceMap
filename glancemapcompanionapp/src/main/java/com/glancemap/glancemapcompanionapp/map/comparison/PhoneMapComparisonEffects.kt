@@ -23,6 +23,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapViewLifecycle
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreComparisonOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayState
+import com.glancemap.glancemapcompanionapp.map.maplibre.SynchronizeOnlineAccuracyCircle
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
@@ -247,6 +248,12 @@ internal fun PhoneMapComparisonEffects(
         ownsLocationFollow = state.ownsLocationFollow,
         rendererRole = PhoneMapCameraRenderer.COMPARISON,
         onCameraInput = actions.onCameraInput,
+    )
+    SynchronizeOnlineAccuracyCircle(
+        runtime = state.runtime,
+        locationState = state.location,
+        mapSettings = state.mapSettings,
+        showLocationMarker = state.showOverlays,
     )
     PhoneMapLibreComparisonOverlays(
         state = state.overlays,

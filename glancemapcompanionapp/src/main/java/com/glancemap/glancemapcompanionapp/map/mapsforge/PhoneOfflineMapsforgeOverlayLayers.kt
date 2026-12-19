@@ -17,6 +17,8 @@ import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_LIN
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneAccuracyCircleRadiusMeters
+import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerRadiusDp
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiMarkerAppearanceKey
@@ -36,7 +38,6 @@ import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
-import org.mapsforge.map.layer.overlay.Circle
 import org.mapsforge.map.layer.overlay.Marker
 import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
@@ -61,7 +62,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val pointSelectionMarkers = mutableListOf<Layer>()
     private val distanceMeasurementLines = mutableListOf<Polyline>()
     private val measurementPalette = mapView.resources.phoneMapMeasurementPalette()
-    private var locationAccuracyCircle: Circle? = null
+    private val density = mapView.resources.displayMetrics.density
+    private var locationAccuracyCircle: PhoneOfflineAccuracyCircle? = null
     private var appliedGpxOverlays: List<PhoneMapGpxOverlay> = emptyList()
     private var appliedGpxSettings = PhoneMapGpxSettings()
     private var appliedRouteAnalysis: PhoneMapRouteAnalysis? = null
@@ -359,8 +361,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         mapSettings: PhoneMapSettings,
         location: PhoneMapLocation?,
     ) {
-        val accuracyMeters = location?.accuracyMeters?.takeIf { it.isFinite() && it > 0f }
-        if (!mapSettings.gpsAccuracyCircleEnabled || accuracyMeters == null) {
+        val accuracyMeters = phoneAccuracyCircleRadiusMeters(location?.accuracyMeters)
+        if (!mapSettings.gpsAccuracyCircleEnabled || location == null || accuracyMeters == null) {
             locationAccuracyCircle?.let { circle -> layers.remove(circle) }
             locationAccuracyCircle = null
             return
@@ -368,22 +370,16 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         val latLong = LatLong(location.latitude, location.longitude)
         val circle =
             locationAccuracyCircle
-                ?: Circle(
-                    latLong,
-                    accuracyMeters,
-                    AndroidGraphicFactory.INSTANCE.createPaint().apply {
-                        setColor(Color.argb(42, 25, 118, 210))
-                        setStyle(org.mapsforge.core.graphics.Style.FILL)
-                    },
-                    AndroidGraphicFactory.INSTANCE.createPaint().apply {
-                        setColor(Color.argb(160, 25, 118, 210))
-                        setStrokeWidth(2f)
-                        setStyle(org.mapsforge.core.graphics.Style.STROKE)
-                    },
+                ?: PhoneOfflineAccuracyCircle(
+                    latLong = latLong,
+                    radiusMeters = accuracyMeters,
+                    density = density,
+                    mapViewPosition = mapView.model.mapViewPosition,
                 ).also { created ->
                     locationAccuracyCircle = created
                     layers.add(created)
                 }
+        circle.markerRadiusPx = phoneLocationMarkerRadiusDp(mapSettings.markerStyle) * density
         circle.setLatLong(latLong)
         circle.setRadius(accuracyMeters)
     }

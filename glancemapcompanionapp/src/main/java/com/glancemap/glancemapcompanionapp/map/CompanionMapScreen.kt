@@ -1890,7 +1890,7 @@ internal fun CompanionMapScreen(
                                 PhoneWorldWindLiveState(
                                     tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
                                     trackColor = gpxOverlayState.settings.trackColorArgb,
-                                    location = worldWindLocation,
+                                    fix = locationState.terrainFix(),
                                     locationFresh = locationMarkerFresh,
                                     mode = mapUiState.mapMode,
                                     compassBearingDegrees = compassPresentation.mapBearingDegrees,

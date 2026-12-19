@@ -37,6 +37,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegr
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
@@ -352,7 +353,8 @@ internal data class PhoneWorldWindPreview(
 internal data class PhoneWorldWindLiveState(
     val tracks: List<PhoneMapRouteSegment>,
     val trackColor: Int,
-    val location: GeoPoint?,
+    /** The shown fix, none without permission; its accuracy sizes the accuracy circle. */
+    val fix: PhoneMapLocation?,
     val locationFresh: Boolean,
     val mode: PhoneMapMode,
     val compassBearingDegrees: Float,
@@ -364,7 +366,9 @@ internal data class PhoneWorldWindLiveState(
     /** The point chosen for a new POI, marked until it is saved or dismissed. */
     val selectedPoint: PhoneMapCoordinate? = null,
     val measure: PhoneMapMeasureInput? = null,
-)
+) {
+    val location: GeoPoint? = fix?.let { GeoPoint(it.latitude, it.longitude) }
+}
 
 internal data class PhoneWorldWindCallbacks(
     val onCameraChanged: (PhoneMapCameraSnapshot, Double) -> Unit,
@@ -686,6 +690,7 @@ private fun PhoneWorldWindOverlayEffects(
         view.tracksLayer.addAllRenderables(phoneWorldWindGpxLayer(live.tracks, live.trackColor, null))
         WorldWind.requestRedraw()
     }
+    PhoneWorldWindAccuracyCircleEffect(window, live)
     LaunchedEffect(window, live.location, live.locationFresh) {
         val view = window ?: return@LaunchedEffect
         view.positionLayer.clearRenderables()
