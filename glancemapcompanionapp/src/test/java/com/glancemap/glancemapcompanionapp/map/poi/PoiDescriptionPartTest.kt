@@ -132,5 +132,12 @@ class PoiDescriptionPartTest {
         assertNull(storedPoint(mapOf("name" to "Hut")).toPhoneMapPoi("alps.poi")?.description)
     }
 
-    private fun storedPoint(tags: Map<String, String>) = PoiSqlitePoint(sourceId = 1L, lat = 45.0, lon = 6.0, categoryName = "Huts", tags = tags)
+    private fun storedPoint(tags: Map<String, String>) =
+        PoiSqlitePoint(
+            sourceId = 1L,
+            lat = 45.0,
+            lon = 6.0,
+            categoryName = "Huts",
+            tags = tags,
+        )
 }
