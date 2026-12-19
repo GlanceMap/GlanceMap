@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolBarEndCover
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
@@ -125,6 +127,37 @@ class PhoneMapControlsIntegrationTest {
         composeRule.onNodeWithTag("map-fullscreen-button").performClick()
         composeRule.runOnIdle { assertTrue(hidden.value) }
         assertEquals(button, composeRule.onNodeWithTag("map-fullscreen-button").getUnclippedBoundsInRoot())
+    }
+
+    @Test
+    fun theCentreButtonSitsAtTheBottomOfTheStartHalfBesideAHalfScreenBar() {
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.consumeWindowInsets(WindowInsets.systemBars).size(320.dp, 400.dp).testTag("map")) {
+                    // A 56 dp bar over the bottom of the 160 dp end half, with no panel open.
+                    CompositionLocalProvider(
+                        LocalMapToolbarHeight provides 56.dp,
+                        LocalMapToolBarEndCover provides 160.dp,
+                    ) {
+                        MapControls(controlsState().copy(showModeControl = true), controlsActions())
+                    }
+                }
+            }
+        }
+        val status =
+            composeRule.activity.getString(
+                if (PhoneMapSettings().autoRecenterEnabled) {
+                    R.string.map_auto_center_enabled
+                } else {
+                    R.string.map_auto_center_disabled
+                },
+            )
+        val map = composeRule.onNodeWithTag("map").getUnclippedBoundsInRoot()
+        val button = composeRule.onNode(hasStateDescription(status)).getUnclippedBoundsInRoot()
+        // Centred in the start half, and at the bottom instead of above the bar.
+        assertEquals((map.left + 80.dp).value, ((button.left + button.right) / 2).value, 1f)
+        assertTrue("${button.bottom} is at the bottom of ${map.bottom}", button.bottom > map.bottom - 40.dp)
+        assertTrue("${button.bottom} is inside ${map.bottom}", button.bottom <= map.bottom)
     }
 
     private fun controlsState(

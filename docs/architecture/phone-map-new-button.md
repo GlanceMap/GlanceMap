@@ -25,7 +25,10 @@ its accessibility name. The bar watches this one setting itself (`MapToolBarIcon
 In a wide window (600 dp or more: an unfolded foldable, a tablet, most phones in landscape) the bar and its
 panels are the portrait ones, kept to the end half of the window (`MapToolHalfScreen.kt`). The bar sits at the
 bottom of that half, a split panel rises under it with the same grips, and a full panel docks the bar at the
-very top of the half. The map keeps the whole window behind the bar and a split panel. While a split panel is
+very top of the half. The map keeps the whole window behind the bar and a split panel. With no panel open the
+bottom-centre controls (the centre button and the row around it, the route builder's Undo / Add / Save row and the
+comparison slider) sit at the bottom of the start half, beside the bar (`LocalMapToolBarEndCover`,
+`mapToolBarClearance`), so the centre button stays put when a panel opens. While a split panel is
 open the map buttons and the Record card stay beside it (`LocalMapToolPanelEndInset`) and no longer clear the
 bar's height, and the map centres in the half the panel leaves (see `phone-map-visible-area.md`). A full panel
 takes its whole half, so the map stops at its edge: the map buttons, the live height and distance chips, place

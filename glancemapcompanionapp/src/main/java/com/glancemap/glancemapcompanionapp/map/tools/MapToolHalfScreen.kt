@@ -36,11 +36,39 @@ internal fun mapToolColumnWidth(
 internal val LocalMapToolPanelEndInset = staticCompositionLocalOf { 0.dp }
 
 /**
+ * How much of the map's bottom edge, at its end, a half-screen bar covers with no panel open. The bottom-centre
+ * controls (the centre button, the rows around it, the route builder's row and the comparison slider) move
+ * beside it, into the start half, instead of rising above it. Zero when no bar lies there.
+ */
+internal val LocalMapToolBarEndCover = staticCompositionLocalOf { 0.dp }
+
+/** Room a bottom-centred control leaves for the bar: [end] beside it, or [bottom] above it. */
+@Immutable
+internal data class MapToolBarClearance(
+    val end: Dp,
+    val bottom: Dp,
+)
+
+/**
+ * Clearance for a bottom-centred control from a bar [toolbarHeight] high: above it in portrait, beside it when
+ * a half-screen bar lies at the bottom of the end half.
+ */
+@Composable
+internal fun mapToolBarClearance(toolbarHeight: Dp): MapToolBarClearance {
+    val besideBar = LocalMapToolBarEndCover.current
+    return if (besideBar > 0.dp) {
+        MapToolBarClearance(end = besideBar, bottom = 0.dp)
+    } else {
+        MapToolBarClearance(end = 0.dp, bottom = toolbarHeight)
+    }
+}
+
+/**
  * What an open half-screen panel does to the map. A split panel lies over the map that fills the window:
  * [endInset] keeps the map buttons beside it, and [rendererSides] moves the renderers' centre into the half it
  * leaves (see `PhoneMapVisibleArea`). A full panel takes its whole half, so the map, with every overlay on it,
  * stops at its edge instead ([mapBesidePanel]). With either open, the bar no longer lies over the map's bottom
- * ([barBesideMap]).
+ * ([barBesideMap]). With none open, a visible bar covers the bottom of the end half ([barEndCover]).
  */
 @Immutable
 internal data class MapToolHalfScreenCover(
@@ -48,23 +76,27 @@ internal data class MapToolHalfScreenCover(
     val rendererSides: PhoneMapSideInsets = PhoneMapSideInsets.NONE,
     val mapBesidePanel: Boolean = false,
     val barBesideMap: Boolean = false,
+    val barEndCover: Dp = 0.dp,
 )
 
 /**
- * The cover of a panel open in [panelMode] in the end half of a window [windowWidthPx] wide; none outside the
- * [halfScreen] layout or when [panelMode] is null (no panel open).
+ * The cover of a panel open in [panelMode] in the end half of a window [windowWidthPx] wide, or of the bar alone
+ * when [panelMode] is null (no panel open) and [toolbarVisible]; none outside the [halfScreen] layout.
  */
 @Composable
 internal fun mapToolHalfScreenCover(
     halfScreen: Boolean,
     panelMode: MapToolPanelMode?,
+    toolbarVisible: Boolean,
     windowWidthPx: Int,
 ): MapToolHalfScreenCover {
     val coveredPx = mapToolColumnWidth(windowWidthPx, halfScreen = true)
     val endIsRight = LocalLayoutDirection.current == LayoutDirection.Ltr
     val coveredDp = with(LocalDensity.current) { coveredPx.toDp() }
     return when {
-        !halfScreen || panelMode == null || panelMode == MapToolPanelMode.CLOSED -> MapToolHalfScreenCover()
+        !halfScreen -> MapToolHalfScreenCover()
+        panelMode == null || panelMode == MapToolPanelMode.CLOSED ->
+            MapToolHalfScreenCover(barEndCover = if (toolbarVisible) coveredDp else 0.dp)
         panelMode == MapToolPanelMode.EXPANDED -> MapToolHalfScreenCover(mapBesidePanel = true, barBesideMap = true)
         else ->
             MapToolHalfScreenCover(

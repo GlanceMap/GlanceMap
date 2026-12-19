@@ -70,6 +70,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapZoomButtonsMode
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapFullscreenActive
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 
 internal data class PhoneMapControlsState(
@@ -103,15 +104,16 @@ internal fun MapControls(
 ) {
     val mapSettings = state.mapSettings
     val fullscreen = !state.toolbarVisible
-    val toolbarHeight = if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp
+    val barClearance = mapToolBarClearance(if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp)
     // Beside a half-screen panel, so the end buttons and the centre button stay on the map it leaves.
     Box(modifier = Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
-        // With the toolbar hidden the centre button clears the navigation bar itself.
+        // With the toolbar hidden the centre button clears the navigation bar itself; beside a half-screen bar
+        // it sits at the bottom of the start half.
         val bottomCenter =
             Modifier
                 .align(Alignment.BottomCenter)
                 .then(if (fullscreen) Modifier.navigationBarsPadding() else Modifier)
-                .padding(bottom = toolbarHeight + 8.dp)
+                .padding(end = barClearance.end, bottom = barClearance.bottom + 8.dp)
         if (mapSettings.showsInFullscreen(PhoneFullscreenControl.MENU, fullscreen)) {
             FilledTonalIconButton(
                 onClick = actions.onOpenMenu,

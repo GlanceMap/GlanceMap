@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
@@ -49,6 +50,7 @@ class MapToolLauncherTest {
     private val opened = mutableListOf<String>()
     private var mapTaps = 0
     private var visibleArea: PhoneMapVisibleArea? = null
+    private var barEndCover: Dp = 0.dp
     private val originalRecording = PhoneRecordingSessionStore.state.value
     private val toolbarVisible = mutableStateOf(true)
     private val libraryFilter = mutableStateOf(PhoneLibraryFilter.GPX)
@@ -286,6 +288,10 @@ class MapToolLauncherTest {
         assertEquals(window.right, bar.right, 1f)
         assertEquals(window.bottom, bar.bottom, 1f)
         composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
+        // With no panel the bottom-centre controls move beside the bar, into the start half.
+        // The wide window halves the density, like setContent does.
+        val density = composeRule.density.density / 2f
+        composeRule.runOnIdle { assertEquals(bar.width, barEndCover.value * density, 1f) }
 
         click(R.string.library_title)
         // The map keeps its size; the panel rises under the bar in the end half, as in portrait.
@@ -295,6 +301,7 @@ class MapToolLauncherTest {
             assertEquals(bar.width, visibleArea?.sideInsets?.rightPx?.toFloat() ?: 0f, 1f)
             assertEquals(0, visibleArea?.sideInsets?.leftPx)
             assertEquals(0, visibleArea?.bottomInsetPx)
+            assertEquals(0.dp, barEndCover)
         }
         val panel = bounds("panel")
         assertEquals(bar.left, panel.left, 1f)
@@ -317,6 +324,7 @@ class MapToolLauncherTest {
         composeRule.runOnIdle { ui.value = ui.value.closeTool() }
         composeRule.runOnIdle { assertEquals(PhoneMapSideInsets.NONE, visibleArea?.sideInsets) }
         assertEquals(window, bounds("map"))
+        composeRule.runOnIdle { assertEquals(bar.width, barEndCover.value * density, 1f) }
     }
 
     @Test
@@ -403,6 +411,7 @@ class MapToolLauncherTest {
                         ),
                     mapContent = {
                         visibleArea = LocalPhoneMapVisibleArea.current
+                        barEndCover = LocalMapToolBarEndCover.current
                         Box(
                             Modifier
                                 .fillMaxSize()

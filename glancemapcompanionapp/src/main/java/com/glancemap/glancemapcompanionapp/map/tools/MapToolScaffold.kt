@@ -150,8 +150,14 @@ internal fun MapToolScaffold(
     val launcherHeight = with(LocalDensity.current) { toolbarHeight.roundToPx() }
     val minPanelSize = with(LocalDensity.current) { (toolbarHeight + 48.dp).roundToPx() }
     val fractionRange = mapToolPanelFractionRange(axisSize, minPanelSize, 0)
-    // Map buttons stay beside a half-screen panel; with none open they only clear the bar below them.
-    val halfScreenCover = mapToolHalfScreenCover(halfScreen, state.mode.takeIf { panelOpen }, availableSize.width)
+    // Map buttons stay beside a half-screen panel; with none open the bottom-centre ones stay beside the bar.
+    val halfScreenCover =
+        mapToolHalfScreenCover(
+            halfScreen = halfScreen,
+            panelMode = state.mode.takeIf { panelOpen },
+            toolbarVisible = presentation.toolbarVisible,
+            windowWidthPx = availableSize.width,
+        )
     val panelEndInset = halfScreenCover.endInset
     val mapAboveBarPx = availableSize.height * (1f - state.normalizedSizing().splitFraction.coerceIn(fractionRange))
     val newStripHeightPx = with(LocalDensity.current) { mapNewStripHeight.toPx() }
@@ -197,6 +203,7 @@ internal fun MapToolScaffold(
                 LocalMapToolbarHeight provides
                     if (presentation.toolbarVisible && !halfScreenCover.barBesideMap) toolbarHeight else 0.dp,
                 LocalMapToolPanelEndInset provides panelEndInset,
+                LocalMapToolBarEndCover provides halfScreenCover.barEndCover,
                 LocalPhoneMapVisibleArea provides mapViewport,
                 LocalPhoneMapGuardedBounds provides actions.onGuardedBounds,
             ) {
@@ -320,7 +327,7 @@ private fun MapToolMapSurface(
 ) {
     MapToolPerformanceScreen(presentation.panel)
     var guidanceQuickControlExpanded by remember { mutableStateOf(false) }
-    val toolbarHeight = LocalMapToolbarHeight.current
+    val barClearance = mapToolBarClearance(LocalMapToolbarHeight.current)
     Column(modifier = modifier) {
         Box(
             modifier =
@@ -331,8 +338,8 @@ private fun MapToolMapSurface(
             mapContent()
             MapToolRecordingStartCard(actions.recordingStart, actions.onOpenRecordingSettings)
             if (!presentation.fullScreenPage) {
-                // Beside a half-screen panel, so its centre lines up with the map buttons' centre.
-                Box(Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
+                // Beside a half-screen panel or bar, so its centre lines up with the centre button's.
+                Box(Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current + barClearance.end)) {
                     Row(
                         modifier =
                             Modifier
@@ -346,7 +353,7 @@ private fun MapToolMapSurface(
                                     } else {
                                         Modifier
                                     },
-                                ).padding(bottom = toolbarHeight + 8.dp),
+                                ).padding(bottom = barClearance.bottom + 8.dp),
                         verticalAlignment = Alignment.Bottom,
                     ) {
                         Box(modifier = Modifier.weight(1f).padding(start = 8.dp)) {

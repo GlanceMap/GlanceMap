@@ -53,11 +53,13 @@ import com.glancemap.glancemapcompanionapp.map.layers.styleLabel
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolbarHeight
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.map.tools.icon
+import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
 
 /** What the on-map blend control shows for an active comparison. */
 internal data class PhoneMapComparisonBlendState(
@@ -92,7 +94,9 @@ internal fun BoxScope.PhoneMapComparisonBlendBar(
     toolbarVisible: Boolean,
     actions: PhoneMapComparisonBlendActions,
 ) {
-    val toolbarHeight = if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp
+    val barClearance = mapToolBarClearance(if (toolbarVisible) LocalMapToolbarHeight.current else 0.dp)
+    // Beside a half-screen panel or bar, centred on the map they leave.
+    val endInset = LocalMapToolPanelEndInset.current + barClearance.end
     val visibleArea = LocalPhoneMapVisibleArea.current
     DisposableEffect(visibleArea) { onDispose { visibleArea.blendBarHeightPx = 0 } }
     // The round buttons reserve a 48 dp touch target around their 40 dp circle, so 8 dp of
@@ -101,11 +105,12 @@ internal fun BoxScope.PhoneMapComparisonBlendBar(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
+                .padding(end = endInset)
                 .widthIn(max = 420.dp)
                 .fillMaxWidth()
                 // Full screen's bottom buttons clear the navigation bar, so the slider above them does too.
                 .then(if (toolbarVisible) Modifier else Modifier.navigationBarsPadding())
-                .padding(start = 8.dp, end = 8.dp, bottom = toolbarHeight + blendBarBottomClearance)
+                .padding(start = 8.dp, end = 8.dp, bottom = barClearance.bottom + blendBarBottomClearance)
                 .then(phoneMapGuardedBounds(PhoneMapGuardedControl.COMPARISON))
                 .onSizeChanged { visibleArea.blendBarHeightPx = it.height },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
