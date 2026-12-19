@@ -80,13 +80,15 @@ class StartupSavedCenterTest {
     @Test
     fun smallMovesAreNotPersisted() {
         // About 11 m north.
-        assertFalse(shouldPersistStartupCenter(previous = saved, next = LatLong(saved.latitude + 0.0001, saved.longitude)))
+        val next = LatLong(saved.latitude + 0.0001, saved.longitude)
+        assertFalse(shouldPersistStartupCenter(previous = saved, next = next))
     }
 
     @Test
     fun movesBeyondThresholdArePersisted() {
         // About 33 m north.
-        assertTrue(shouldPersistStartupCenter(previous = saved, next = LatLong(saved.latitude + 0.0003, saved.longitude)))
+        val next = LatLong(saved.latitude + 0.0003, saved.longitude)
+        assertTrue(shouldPersistStartupCenter(previous = saved, next = next))
     }
 
     @Test
