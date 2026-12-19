@@ -74,4 +74,15 @@
     <string name="map_fullscreen_button_show">Vollbildtaste auf der Karte anzeigen</string>
     <string name="map_fullscreen_button_hide">Vollbildtaste auf der Karte ausblenden</string>
     <string name="phone_rec_dashboard_remove_metric">Messwert entfernen</string>
+    <string name="hike_open_as_today">Als heutige Aktivität öffnen…</string>
+    <string name="hike_today_badge">Die heutige Aktivität</string>
+    <string name="hike_close_today_title">Heutige Aktivität schließen?</string>
+    <string name="hike_close_today_message">Die Führung auf dem Telefon folgt der heutigen Aktivität und wird beendet. Ihr Plan bleibt erhalten, wenn du die Route wieder öffnest. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="library_use_for_hike">Für die heutige Aktivität verwenden</string>
+    <string name="menu_today_hike">Die heutige Aktivität</string>
+    <string name="hike_use_today">Als heutige Aktivität festlegen</string>
+    <string name="hike_replace_today_title">Führung auf dem Telefon beenden?</string>
+    <string name="hike_replace_today_message">Die Führung auf dem Telefon folgt der aktuellen heutigen Aktivität und wird beendet. Diese Aktivität bleibt in einem Tab geöffnet. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_replace_today">Als heutige Aktivität festlegen</string>
+    <string name="trip_plan_today_2">"Heute"</string>
 </resources>

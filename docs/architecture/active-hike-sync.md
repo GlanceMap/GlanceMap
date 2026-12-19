@@ -151,10 +151,11 @@ route by ID and can optionally bound it by start and end route distances. This s
 separate GPX for every day and multiple days drawn from one long GPX, without copying the original
 route files.
 
-- Selecting **Today's activity** in the day sheet selects the corresponding route in the companion
-  library and opens that day as Today's activity, so its Send to Watch button sends that day. The
-  day sheet's own **Send day to Watch** (shown while the watch is used) sends the same cut of the
-  GPX directly, through the same path as the Activity's button.
+- The day sheet's **Open in Activity** opens that day, cut to its GPX section, as a normal tab, so
+  its Send to Watch button sends that day. The day sheet's own **Send day to Watch** (shown while
+  the watch is used) sends the same cut of the GPX directly, through the same path as the
+  Activity's button, and makes that day the Active activity (asking first only when phone guidance
+  follows another route). The sheet no longer has a Today's activity button.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
 - The trip's **Split GPX by** preference is used when loading one GPX for the whole trip.
@@ -163,7 +164,7 @@ route files.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
   preserves the current stops until the hiker chooses to rebalance.
 - The New trip popup can load one GPX (from the Library or phone storage, saved to the Library
-  on pick without becoming its selected route, so the Activity does not also open it as Today's hike). Its days counter sits beside Start and End and starts at about seven hours of walking a
+  on pick without becoming its selected route, so the Activity does not also open it). Its days counter sits beside Start and End and starts at about seven hours of walking a
   day; **Split equally by** (Time / Distance / Climb) shows only once a GPX is loaded, at the bottom of
   the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
   no notes field; editing the trip offers "Add notes". Create saves
@@ -216,7 +217,7 @@ route files.
   shows a name the hiker gave the day, "Day off", a route still to choose, or the GPX's title only
   when the day uses another GPX than the trip's main one (the GPX shared by most hiking days). A
   day name that is only a GPX timestamp (such as "26 11:20") is ignored. The row of the day dated
-  today (local date; not Today's activity ★) is tinted, has a **Today** chip and adds its planned
+  today (local date; not the Active activity) is tinted, has a **Today** chip and adds its planned
   start → arrival; with no day dated today, no row is marked. Tapping a row opens a bottom
   sheet for meals, lodging, booking, start time and day actions.
 - Only days off can be reordered: long-press and drag one between hiking days (screen readers get
@@ -236,14 +237,14 @@ route files.
   a day then moves the camera to that day as before. The hike workspace
   stores only the trip ID, its title and whether the tab is selected; while it is selected no
   single route is selected, so the single-route overlay, plan and guidance camera stay out of the
-  way. Today's activity and phone guidance are not changed by opening or closing it.
+  way. The Active activity and phone guidance are not changed by opening or closing it.
 - The Trip tab's content comes from the Trip Plan state: one coloured map overlay per hiking
   day (its GPX section, at most 1,500 points), its stops, day chips and
   the whole trip's elevation profile. The map shows one S at the trip's start, a moon with the day's number
   at each night ("2–3" when a day off follows at the same place) and one E at the finish. A day that starts
   300 m or more from the previous finish keeps its own S. The selected day's line shows a name the hiker
   gave, "Day off" or a route still to choose, never the GPX's name. Picking a day moves the map camera once. **Open Day N** opens
-  that day in its own hike tab, cut to its GPX section, without making it Today's activity.
+  that day in its own hike tab, cut to its GPX section, without making it the Active activity.
   **Move nights** opens the existing stage planner.
 - On the trip profile, a night shared by two linked stages of the same GPX can be dragged sideways.
   The drop snaps to 50 m, keeps both days at least 500 m long, and saves on release through the
@@ -358,7 +359,7 @@ route files.
   chosen, is one row with its type, place and booking; its pencil reopens the five one-tap tiles
   (bivouac, refuge, campsite, other, none) with the place's name typed in place (saved shortly after
   typing stops) and, for bookable places, the booking. The bottom shows the note's first line, then
-  Notes, Open in Activity and Today's activity, then Send day to Watch.
+  Notes and Open in Activity, then Send day to Watch.
 - Planned meals (Pack, Provided) and the chosen night tile use `primaryContainer`, the trip header's green,
   with its on-container content colour; unplanned meals and the other night tiles stay neutral
   (`surfaceContainerHigh`). Both follow the dark theme.

@@ -493,11 +493,11 @@
 
     <string name="hike_profile_scroll_hint">Przesuń profil, aby go przejrzeć</string>
 
-    <string name="hike_replace_today">Ustaw jako dzisiejszą aktywność</string>
+    <string name="hike_switch_active">Zatrzymaj prowadzenie</string>
 
-    <string name="hike_replace_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Ta aktywność pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_switch_active_message">Prowadzenie w telefonie podąża za dotychczasową bieżącą aktywnością i zostanie zatrzymane. Ta aktywność stanie się bieżącą aktywnością; poprzednia pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
 
-    <string name="hike_replace_today_title">Zatrzymać prowadzenie w telefonie?</string>
+    <string name="hike_switch_active_title">Zatrzymać prowadzenie w telefonie?</string>
 
     <string name="hike_return_live">Wróć do bieżącej pozycji</string>
 
@@ -517,7 +517,6 @@
 
     <string name="hike_times_estimated">Czasy marszu korzystają z Twoich ustawień tempa GPX. Planowane postoje wpływają na czas przybycia i pogodę.</string>
 
-    <string name="hike_use_today">Ustaw jako dzisiejszą aktywność</string>
 
     <string name="hike_weather_time_unavailable">Brak prognozy na tę godzinę przybycia.</string>
 
@@ -804,7 +803,6 @@
 
     <string name="library_unavailable_on_map">Obecnie niedostępne na mapie</string>
 
-    <string name="library_use_for_hike">Użyj do dzisiejszej aktywności</string>
 
     <string name="library_use_map">Użyj %1$s jako mapy</string>
 
@@ -2235,7 +2233,6 @@
 
     <string name="menu_title">GlanceMap</string>
 
-    <string name="menu_today_hike">Dzisiejsza aktywność</string>
 
     <string name="menu_watch_enabled">Użyj zegarka</string>
 
@@ -2368,7 +2365,6 @@
 
     <string name="trip_plan_today">" • DZIŚ"</string>
 
-    <string name="trip_plan_today_2">"Dzisiaj"</string>
 
     <string name="trip_plan_try_again">Spróbuj ponownie</string>
 

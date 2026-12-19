@@ -187,7 +187,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
         watchSync = inputs.watchSync,
         trips = trips,
         onPreviewGpx = { item ->
-            hikeController.openFromLibrary(item)
+            hikeController.openNewTab(item)
             mapActions.onOpenTool(MapTool.HIKE)
         },
         onOpenGpxInNewHikeTab = { item ->
@@ -210,11 +210,6 @@ private fun PhoneLibraryPanelScope.libraryActions(
             withContext(Dispatchers.IO) {
                 runCatching { routeLibraryViewModel.contentUriFor(id) }.getOrNull()
             }
-        },
-        onUseRoute = { id ->
-            hikeController.useLibraryRoute(id)
-            routeLibraryViewModel.selectRoute(id)
-            mapActions.onOpenTool(MapTool.HIKE)
         },
         onOpenMapTools = mapActions.onOpenTool,
         onOpenSettings = mapActions.onFeatureSettings,
@@ -255,7 +250,7 @@ private fun PhoneLibraryActions.withGuidance(
                         routeLibraryViewModel = inputs.routeLibraryViewModel,
                     )
                 }) {
-                    inputs.hikeController.selectToday()
+                    inputs.hikeController.selectActive()
                     scope.mapActions.onOpenTool(MapTool.HIKE)
                 }
             if (started && item is PhoneLibraryItem.Gpx) inputs.routeLibraryViewModel.selectRoute(item.route.id)

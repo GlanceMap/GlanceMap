@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**
  * The details of any GPX, planned or recorded: the summary line, Hike | Bike, its main action, the other actions two
@@ -70,7 +70,7 @@ private fun LibraryDetailsNote(
     Text(stringResource(text), style = MaterialTheme.typography.bodySmall)
 }
 
-/** Use for today's activity for a Library GPX, Import for a received one; a folder GPX has none. */
+/** Open in activity screen for a Library GPX, Import for a received one; a folder GPX has none. */
 @Composable
 private fun LibraryGpxMainAction(
     item: PhoneLibraryItem,
@@ -79,8 +79,10 @@ private fun LibraryGpxMainAction(
 ) {
     val (icon, label, onClick) =
         when (item) {
-            is PhoneLibraryItem.Gpx ->
-                Triple(Icons.Filled.Star, R.string.library_use_for_hike) { actions.onUseRoute(item.route.id) }
+            is PhoneLibraryItem.Gpx -> {
+                val open = actions.onOpenGpxInNewHikeTab ?: return
+                Triple(MapTool.HIKE.icon(), R.string.library_open_in_activity) { open(item) }
+            }
             is PhoneLibraryItem.ReceivedGpx ->
                 Triple(Icons.Filled.FileDownload, R.string.library_import_route) {
                     actions.onImportGpx(Uri.fromFile(item.file), false, item.exportId)

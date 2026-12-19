@@ -101,7 +101,7 @@ leaves it and turns that filter on.
 ## Route menu
 
 Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
-summary line, a Hike | Bike switch, the main action (Use for today's activity; Import for a GPX
+summary line, a Hike | Bike switch, the main action (Open in activity screen; Import for a GPX
 received from the watch; none for a folder GPX), then Send to watch, Preview on map, GPX appearance
 and GPX tools two to a row, each only where it applies. A recording adds its full statistics under a
 divider, so it can be used like any other GPX.
@@ -123,10 +123,10 @@ The other Library ⋯ menus follow the same groups with the same dividers, endin
 tab has Rename, then Delete.
 
 Open in activity screen opens the route on the activity (hike) screen in its own plain tab, like a long press
-on the row (`PhoneHikeViewModel.openNewTab`): Today's activity is left as it is, and a route that is already open
+on the row (`PhoneHikeViewModel.openNewTab`): the Active activity is left as it is, and a route that is already open
 switches to its tab. It does not start turn-by-turn; the activity screen's own button starts guidance later.
-The details' Preview on map still opens the route as Today's hike (`openFromLibrary`), and Navigate still starts
-guidance as Today's activity.
+The details' Preview on map opens it the same way, and Navigate starts guidance, which makes the route the Active
+activity.
 
 Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
 it first among its smaller actions. It is offered for every GPX that has a file to

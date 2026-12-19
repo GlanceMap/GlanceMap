@@ -494,11 +494,11 @@
 
     <string name="hike_profile_scroll_hint">Desliza el perfil para explorar</string>
 
-    <string name="hike_replace_today">Convertir en actividad de hoy</string>
+    <string name="hike_switch_active">Detener el guiado</string>
 
-    <string name="hike_replace_today_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Esa actividad permanece abierta en una pestaña. REC y el guiado del reloj continúan por separado.</string>
+    <string name="hike_switch_active_message">El guiado del teléfono sigue la actividad en curso actual y se detendrá. Esta actividad pasa a ser la actividad en curso; la otra permanece abierta en una pestaña. REC y el guiado del reloj continúan por separado.</string>
 
-    <string name="hike_replace_today_title">¿Detener el guiado del teléfono?</string>
+    <string name="hike_switch_active_title">¿Detener el guiado del teléfono?</string>
 
     <string name="hike_return_live">Volver a la posición en vivo</string>
 
@@ -518,7 +518,6 @@
 
     <string name="hike_times_estimated">Los tiempos de marcha usan tus ajustes de ritmo GPX. Las paradas previstas afectan a las horas de llegada y al tiempo.</string>
 
-    <string name="hike_use_today">Convertir en la actividad de hoy</string>
 
     <string name="hike_weather_time_unavailable">No hay previsión para esta hora de llegada.</string>
 
@@ -806,7 +805,6 @@
 
     <string name="library_unavailable_on_map">No disponible en el mapa en este momento</string>
 
-    <string name="library_use_for_hike">Usar para la actividad de hoy</string>
 
     <string name="library_use_map">Usar %1$s como mapa</string>
 
@@ -2236,7 +2234,6 @@
 
     <string name="menu_title">GlanceMap</string>
 
-    <string name="menu_today_hike">Actividad de hoy</string>
 
     <string name="menu_watch_enabled">Usar un reloj</string>
 
@@ -2369,7 +2366,6 @@
 
     <string name="trip_plan_today">" • HOY"</string>
 
-    <string name="trip_plan_today_2">"Hoy"</string>
 
     <string name="trip_plan_try_again">Reintentar</string>
 

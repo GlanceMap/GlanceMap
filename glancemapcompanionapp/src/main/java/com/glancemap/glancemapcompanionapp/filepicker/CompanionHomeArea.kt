@@ -20,7 +20,7 @@ internal enum class CompanionHomeArea(
     val icon: ImageVector,
 ) {
     MAP(R.string.map_title, Icons.Filled.Map),
-    HOME(R.string.menu_today_hike, Icons.Filled.Today),
+    HOME(R.string.map_navigation_hike, Icons.Filled.Today),
     LIBRARY(R.string.library_title, Icons.Filled.FolderOpen),
     ROUTES(R.string.menu_routes, Icons.Filled.Route),
     DISCOVER_ROUTES(R.string.discovery_title, Icons.Filled.Route),

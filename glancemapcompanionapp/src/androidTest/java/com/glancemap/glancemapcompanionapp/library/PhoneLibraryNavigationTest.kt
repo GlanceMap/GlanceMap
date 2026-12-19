@@ -115,7 +115,6 @@ class PhoneLibraryNavigationTest {
     ) = PhoneLibraryActions(
         onRefresh = {},
         onImportGpx = { _, _, _ -> },
-        onUseRoute = {},
         onOpenMapTools = {},
         onOpenSettings = onSettings,
         onMapAction = onAdd,

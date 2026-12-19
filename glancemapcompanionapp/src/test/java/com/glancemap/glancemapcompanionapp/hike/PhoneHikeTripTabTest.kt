@@ -8,12 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneHikeTripTabTest {
-    private val today = "a".repeat(64)
+    private val active = "a".repeat(64)
     private val preview = "b".repeat(64)
     private val workspace =
         PhoneHikeWorkspaceData(
-            todayId = today,
-            previewTabs = listOf(PhoneHikePreviewTab(preview, "Ridge")),
+            activeId = active,
+            previewTabs = listOf(PhoneHikePreviewTab(preview, "Ridge"), PhoneHikePreviewTab(active, "Lake")),
             previewSelected = true,
             selectedPreviewTabId = preview,
         )
@@ -27,25 +27,25 @@ class PhoneHikeTripTabTest {
         assertNull(opened.selectedId)
         assertNull(opened.selectedPlan)
         // Route tabs stay open underneath.
-        assertEquals(listOf(today, preview), opened.openRouteIds)
+        assertEquals(listOf(active, preview), opened.openRouteIds)
     }
 
     @Test
     fun selectingAnyRouteTabLeavesTheTripOpenButUnselected() {
         val opened = workspace.openTrip("trip", "Croatie")
 
-        val onPreview = opened.selectPreviewTab(preview)
-        val onToday = opened.selectToday()
+        val onPreview = opened.selectTab(preview)
+        val onActive = opened.selectTab(active)
         val newTab = opened.openTab("c".repeat(64), "Lake")
-        val newToday = opened.makeToday(preview)
+        val newActive = opened.activate(preview)
 
-        listOf(onPreview, onToday, newTab, newToday).forEach { data ->
+        listOf(onPreview, onActive, newTab, newActive).forEach { data ->
             assertFalse(data.tripSelected)
             assertEquals("trip", data.tripId)
         }
         assertEquals(preview, onPreview.selectedId)
-        assertEquals(today, onToday.selectedId)
-        assertTrue(onToday.selectTrip().tripSelected)
+        assertEquals(active, onActive.selectedId)
+        assertTrue(onActive.selectTrip().tripSelected)
     }
 
     @Test
@@ -62,7 +62,7 @@ class PhoneHikeTripTabTest {
 
         assertTrue(closed.tripSelected)
         assertNull(closed.selectedId)
-        assertEquals(listOf(today), closed.openRouteIds)
+        assertEquals(listOf(active), closed.openRouteIds)
     }
 
     @Test
@@ -76,12 +76,12 @@ class PhoneHikeTripTabTest {
 
     @Test
     fun olderWorkspaceFilesWithoutTripFieldsReadAsNoTrip() {
-        val legacyJson = """{"todayId":"$today","previewSelected":false,"previewTabs":[],"plans":[]}"""
+        val legacyJson = """{"todayId":"$active","previewSelected":false,"previewTabs":[],"plans":[]}"""
 
-        val restored = Gson().fromJson(legacyJson, PhoneHikeWorkspaceData::class.java)
+        val restored = Gson().fromJson(legacyJson, PhoneHikeWorkspaceData::class.java).migratedToday(null)
 
         assertNull(restored.tripId)
         assertFalse(restored.tripSelected)
-        assertEquals(today, restored.selectedId)
+        assertEquals(active, restored.selectedId)
     }
 }

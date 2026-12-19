@@ -74,7 +74,7 @@ keep the same keys, so they run at the same moments as before.
 Pages read flows with `collectAsStateWithLifecycle()`, which stops collecting while the app is in the
 background. A few places keep `collectAsState()` because an effect does work when the value changes and
 must not miss a change made while the app is in the background: the map host (`CompanionMapScreen`), the
-app shell (`FilePickerScreen`: seeding today's hike, refreshing POIs after an import, bringing the map
+app shell (`FilePickerScreen`: refreshing POIs after an import, bringing the map
 forward for a bundle request) and `LiveTrackingScreen` (clearing the plan draft once tracking stops).
 Before moving one of them over, check every effect its value reaches, including in child composables.
 

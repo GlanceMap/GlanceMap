@@ -1,6 +1,6 @@
-# Today's Hike: planned weather along the route
+# Activity: planned weather along the route
 
-Today's Hike uses the route's saved guidance ETA configuration and TrailCore's cumulative
+The Activity screen (once called Today's Hike) uses the route's saved guidance ETA configuration and TrailCore's cumulative
 walking-time projection. A checkpoint's arrival is before its own stop; a stop before the finish
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
@@ -144,15 +144,27 @@ line and the long "estimate needs a fresh position" note.
 
 ## Tabs
 
-Open activities are tabs in the panel's first row; Today's activity is starred and first. A Library tap makes
-the route Today's activity and the previous one stays open as a tab; "+" chooses Today's activity or a new tab,
-or imports a GPX. The three-dot menu after it, placed like the Library's list menu, always shows. It holds Make this
-Today's activity on a previewed route; on the Trip tab, Show GPX and checkpoints, which hides or shows the trip's own
+Open activities are tabs in the panel's first row. Every route opens as a plain tab (Library tap, Open in activity
+screen, "+", a trip day's Open in Activity); "+" opens a Library GPX in a new tab or imports a GPX. There is no manual
+"Today's activity" any more: one tab at most is the **Active activity**, set automatically
+(`PhoneHikeActiveActivity.kt`) when phone guidance starts on it (from the Activity, the Library or the map: the
+guidance session is matched to its tab) or when it is sent to the watch from the Activity or a trip day sheet. The
+Active tab is shown first, with a small green navigation arrow (Material `Navigation`, primary colour, read out as
+"Active activity"); the other tabs keep their order, and nothing is marked when no activity is Active. The phone
+guidance panel and the live camera follow the Active tab only. Making another activity Active while phone guidance
+follows a different route asks "Stop phone guidance?" first (`PhoneHikeActivationDialog`, shown by the app shell so
+the Trip screen asks too); Start on that tab asks the same and starts once the old session has ended. Sending to the
+watch never waits: only the Active switch does. The three-dot menu after it, placed like the Library's list menu,
+always shows. It holds, on the Trip tab, Show GPX and checkpoints, which hides or shows the trip's own
 map layer (its stage lines, start and night markers), since the Library's Hide all does not reach it
 (`TripMapState.shownOnMap`). The Layers GPX switch also hides that layer, lines and markers alike; and Close all tabs, disabled while no route tab is open.
-Every tab can close, Today's included (confirmed only while phone guidance follows it). Closing never
-deletes a plan. At most six tabs stay open. The old single "Route preview" slot is folded into the tab
-list when a saved workspace loads (`PhoneHikeTabs.kt`).
+Every tab can close, the Active one included (confirmed only while phone guidance follows it), which leaves no
+Active activity. Closing never deletes a plan. At most six tabs stay open; the oldest one that is neither selected nor
+Active closes first. The old single "Route preview" slot is folded into the tab list when a saved workspace loads
+(`PhoneHikeTabs.kt`). A workspace saved with an older version's Today's activity (`todayId`, `todayPlan`) is migrated
+on load (`migratedToday`): that route becomes the first tab, selected if it was, with its plan kept among the others;
+it becomes the Active activity only if the saved phone-guidance draft shows guidance was following it
+(`phoneHikeGuidedRouteId`), otherwise it is a normal tab.
 
 A tab is named by its GPX, except a trip day's: "Day 1 · 8 Dec", or "Day 1" and the name the hiker gave the day
 (`PhoneHikeTripDayTab.kt`). The day is saved with the workspace (`tabDays`) when the day opens, and follows the trip

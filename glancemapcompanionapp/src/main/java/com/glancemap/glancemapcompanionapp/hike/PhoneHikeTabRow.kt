@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Visibility
@@ -51,10 +51,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * The Hike panel's first row: one tab per open hike (Today's hike first, starred), each closable, a "+" menu
- * that decides whether a route opens as Today's hike or in a new tab, and a three-dot menu, always shown in
- * the same place as the Library's list menu: Make this Today's activity on a previewed route, the open trip's
- * GPX and checkpoints on the map, and Close all tabs.
+ * The Hike panel's first row: one tab per open activity (the Active one first, marked with a green navigation
+ * arrow), each closable, a "+" menu that opens a route in a new tab or imports one, and a three-dot menu, always
+ * shown in the same place as the Library's list menu: the open trip's GPX and checkpoints on the map, and Close
+ * all tabs.
  */
 @Composable
 internal fun PhoneHikeTabRow(
@@ -95,7 +95,7 @@ internal fun PhoneHikeTabRow(
                 if (tripTitle != null) {
                     item(key = "trip") {
                         HikeTab(
-                            TabInfo(tripTitle, today = false, selected = data.tripSelected, trip = true),
+                            TabInfo(tripTitle, active = false, selected = data.tripSelected, trip = true),
                             onSelect = controller::selectTrip,
                             onClose = controller::closeTrip,
                             tag = "hike-trip-tab",
@@ -103,12 +103,12 @@ internal fun PhoneHikeTabRow(
                     }
                 }
                 items(ids, key = { it }) { id ->
-                    val today = id == data.todayId
+                    val active = id == data.activeId
                     HikeTab(
-                        TabInfo(phoneHikeTabLabel(data, id), today, id == data.selectedId),
-                        onSelect = { if (today) controller.selectToday() else controller.selectPreviewTab(id) },
+                        TabInfo(phoneHikeTabLabel(data, id), active, id == data.selectedId),
+                        onSelect = { controller.selectTab(id) },
                         onClose = { controller.requestCloseTab(id) },
-                        tag = if (today) "hike-today-tab" else "hike-route-tab-$id",
+                        tag = if (active) "hike-active-tab" else "hike-route-tab-$id",
                     )
                 }
             }
@@ -120,7 +120,7 @@ internal fun PhoneHikeTabRow(
 
 private data class TabInfo(
     val title: String,
-    val today: Boolean,
+    val active: Boolean,
     val selected: Boolean,
     val trip: Boolean = false,
 )
@@ -140,13 +140,13 @@ private fun HikeTab(
         },
         leadingIcon =
             when {
-                info.today -> {
+                info.active -> {
                     {
                         Icon(
-                            Icons.Default.Star,
-                            stringResource(R.string.hike_today_badge),
+                            Icons.Default.Navigation,
+                            stringResource(R.string.hike_active_badge),
                             Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.tertiary,
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -189,11 +189,6 @@ private fun AddMenu(actions: PhoneHikeTabActions) {
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.hike_open_as_today)) },
-                leadingIcon = { Icon(Icons.Default.Star, null) },
-                onClick = { choose(actions.onOpenAsToday) },
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.hike_open_new_tab)) },
                 leadingIcon = { Icon(Icons.Default.Tab, null) },
                 onClick = { choose(actions.onOpenNewTab) },
@@ -217,8 +212,6 @@ private fun TabOptionsMenu(
     val ui by controller.state.collectAsStateWithLifecycle()
     TabOptionsMenu(
         TabOptions(
-            makeToday = ui.ready.takeIf { ui.data.previewSelected },
-            onMakeToday = controller::requestUseForToday,
             tripOnMap = tripOnMap,
             canCloseAll = ui.data.openRouteIds.isNotEmpty(),
             onCloseAll = controller::requestCloseAllTabs,
@@ -227,9 +220,6 @@ private fun TabOptionsMenu(
 }
 
 private class TabOptions(
-    /** Set while the tab only previews a route: making it Today's activity; disabled until it is ready. */
-    val makeToday: Boolean?,
-    val onMakeToday: () -> Unit,
     val tripOnMap: PhoneHikeMapToggle?,
     val canCloseAll: Boolean,
     val onCloseAll: () -> Unit,
@@ -248,15 +238,6 @@ private fun TabOptionsMenu(options: TabOptions) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.hike_tabs_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.makeToday?.let { enabled ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.hike_use_today)) },
-                    leadingIcon = { Icon(Icons.Default.Star, null) },
-                    enabled = enabled,
-                    onClick = { choose(options.onMakeToday) },
-                    modifier = Modifier.testTag("hike-make-today"),
-                )
-            }
             options.tripOnMap?.let { toggle ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.hike_trip_on_map)) },
@@ -271,7 +252,7 @@ private fun TabOptionsMenu(options: TabOptions) {
                         },
                 )
             }
-            if (options.makeToday != null || options.tripOnMap != null) HorizontalDivider()
+            if (options.tripOnMap != null) HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.hike_close_all_tabs), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Default.ClearAll, null, tint = MaterialTheme.colorScheme.error) },

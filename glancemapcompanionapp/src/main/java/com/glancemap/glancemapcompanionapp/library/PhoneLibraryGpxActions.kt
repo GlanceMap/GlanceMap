@@ -168,7 +168,7 @@ internal fun PhoneLibraryItem.watchGpxFile(): PhoneHikeGpxFile? {
 internal fun PhoneLibraryItem.canSendToWatch(): Boolean = this is PhoneLibraryItem.Gpx || watchGpxFile() != null
 
 /**
- * Opens the route in its own activity tab (or switches to it when it is already open) without changing Today's
+ * Opens the route in its own activity tab (or switches to it when it is already open) without changing the Active
  * activity; turn-by-turn starts from that screen's own button.
  */
 @Composable

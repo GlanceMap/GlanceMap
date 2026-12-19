@@ -18,7 +18,7 @@ class PhoneHikeWeatherTest {
         val ui = PhoneHikeUiState(weather = listOf(PhoneHikeWeatherSample(0, .5, forecast, false)))
         assertEquals(ZoneId.of("Europe/Paris"), ui.routeZone())
         val plan = PhoneHikePlan("route", zoneId = "America/New_York")
-        val explicit = ui.copy(data = PhoneHikeWorkspaceData(todayId = "route", todayPlan = plan))
+        val explicit = ui.copy(data = PhoneHikeWorkspaceData().updatePlan(plan).activate("route"))
         assertEquals(ZoneId.of("America/New_York"), explicit.routeZone())
     }
 
