@@ -486,7 +486,7 @@
     <string name="hike_load_weather">Cargar el tiempo en la ruta</string>
 
 
-    <string name="hike_no_checkpoints">Añade puntos de control desde el perfil de altitud, el mapa o un POI.</string>
+    <string name="hike_no_checkpoints">Aún no hay puntos de control. Añádelos en Senderismo o toca un POI y elige Añadir punto de control.</string>
 
     <string name="hike_pick_map_hint">Toca la ruta para colocar un punto de control. Donde la ruta se superpone, selecciona primero el tramo deseado en el perfil.</string>
 

@@ -558,7 +558,7 @@
     <string name="hike_load_weather">Carica il meteo del percorso</string>
 
 
-    <string name="hike_no_checkpoints">Aggiungi checkpoint dal profilo altimetrico, dalla mappa o da un POI.</string>
+    <string name="hike_no_checkpoints">Nessun checkpoint. Aggiungili in Escursione oppure tocca un POI e scegli Aggiungi checkpoint.</string>
 
     <string name="hike_pick_map_hint">Tocca il percorso per posizionare un checkpoint. Dove il percorso si sovrappone, seleziona prima la sezione desiderata sul profilo.</string>
 
