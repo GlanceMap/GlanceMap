@@ -7,10 +7,8 @@ import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
 
-/**
- * The GPS accuracy circle shared by the online, offline and 3D maps. It is drawn only when it reaches past the
- * location marker, so a visible circle always means "the position could be off by this much".
- */
+// The GPS accuracy circle shared by the online, offline and 3D maps. It is drawn only when it reaches past the
+// location marker, so a visible circle always means "the position could be off by this much".
 
 /** The offline map's blue fill and outline, used on every map. */
 internal const val PHONE_ACCURACY_CIRCLE_FILL_ARGB: Int = 0x2A1976D2
@@ -40,8 +38,7 @@ private const val DOT_MARKER_RADIUS_UNITS = 8.64f
 private const val TRIANGLE_MARKER_RADIUS_UNITS = 15.5f
 
 /** A usable accuracy radius, or null when the fix has none. */
-internal fun phoneAccuracyCircleRadiusMeters(accuracyMeters: Float?): Float? =
-    accuracyMeters?.takeIf { it.isFinite() && it > 0f }
+internal fun phoneAccuracyCircleRadiusMeters(accuracy: Float?): Float? = accuracy?.takeIf { it.isFinite() && it > 0f }
 
 /** Ground metres per screen pixel on a Web Mercator map whose world is [worldSizePx] wide at zoom 0. */
 internal fun phoneMapMetersPerPixel(
@@ -56,9 +53,9 @@ internal fun phoneAccuracyCircleVisible(
     metersPerPixel: Double,
     markerRadiusPx: Float,
 ): Boolean {
-    val radius = phoneAccuracyCircleRadiusMeters(accuracyMeters) ?: return false
-    if (!metersPerPixel.isFinite() || metersPerPixel <= 0.0) return false
-    return radius / metersPerPixel > markerRadiusPx
+    val radius = phoneAccuracyCircleRadiusMeters(accuracyMeters)
+    val usableScale = metersPerPixel.isFinite() && metersPerPixel > 0.0
+    return radius != null && usableScale && radius / metersPerPixel > markerRadiusPx
 }
 
 /**
