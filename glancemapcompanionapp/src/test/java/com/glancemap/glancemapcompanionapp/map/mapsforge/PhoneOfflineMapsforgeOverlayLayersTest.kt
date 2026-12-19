@@ -53,8 +53,12 @@ class PhoneOfflineMapsforgeOverlayLayersTest {
         assertFalse(canAppend(appliedSettings = solid.copy(trackWidth = solid.trackWidth + 1f)))
         val elevation = solid.copy(colorMode = PhoneMapGpxColorMode.ELEVATION)
         assertFalse(canAppend(appliedSettings = elevation, currentSettings = elevation))
+    }
+
+    @Test
+    fun directionArrowsDrawnOnTheirOwnLayerKeepTheLiveTailAppend() {
         val arrows = solid.copy(directionArrowsEnabled = true)
-        assertFalse(canAppend(appliedSettings = arrows, currentSettings = arrows))
+        assertTrue(canAppend(appliedSettings = arrows, currentSettings = arrows))
     }
 
     @Test
