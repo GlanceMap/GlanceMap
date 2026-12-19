@@ -1973,6 +1973,7 @@
     <string name="map_tools_maps_marker_style">Stile dell’indicatore di posizione</string>
 
     <string name="map_tools_maps_marker_style_dot">Punto + direzione</string>
+    <string name="map_tools_maps_marker_style_dot_only">Punto</string>
 
     <string name="map_tools_maps_north_indicator_compass_only">Solo modalità bussola</string>
 

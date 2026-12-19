@@ -18,6 +18,7 @@ internal fun phoneLocationMarkerDrawable(
 ): Int =
     when {
         style == PhoneMapMarkerStyle.TRIANGLE -> R.drawable.map_location_marker_triangle
+        style == PhoneMapMarkerStyle.DOT_ONLY -> R.drawable.map_location_marker_dot
         compassRenderable -> R.drawable.map_location_marker_dot_compass
         else -> R.drawable.map_location_marker_dot
     }

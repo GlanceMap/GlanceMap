@@ -1176,6 +1176,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_north_indicator_north_up_only">Mode nord en haut uniquement</string>
     <string name="map_tools_maps_marker_style">Style du marqueur de localisation</string>
     <string name="map_tools_maps_marker_style_dot">Point + direction</string>
+    <string name="map_tools_maps_marker_style_dot_only">Point</string>
     <string name="map_tools_maps_terrain_heading">Relief et affichage de la carte</string>
     <string name="map_tools_maps_live_elevation">Altitude en direct</string>
     <string name="map_tools_maps_live_distance">Distance en direct depuis le centre de la carte</string>

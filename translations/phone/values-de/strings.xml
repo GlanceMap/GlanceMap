@@ -3599,6 +3599,7 @@
 
 
     <string name="map_tools_maps_marker_style_dot">Punkt + Richtung</string>
+    <string name="map_tools_maps_marker_style_dot_only">Punkt</string>
 
 
 

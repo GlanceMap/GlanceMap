@@ -241,6 +241,7 @@ private fun PhoneMapNorthIndicatorMode.labelResource(): Int =
 private fun PhoneMapMarkerStyle.labelResource(): Int =
     when (this) {
         PhoneMapMarkerStyle.DOT -> R.string.map_tools_maps_marker_style_dot
+        PhoneMapMarkerStyle.DOT_ONLY -> R.string.map_tools_maps_marker_style_dot_only
         PhoneMapMarkerStyle.TRIANGLE -> R.string.map_tools_maps_marker_style_triangle
     }
 
