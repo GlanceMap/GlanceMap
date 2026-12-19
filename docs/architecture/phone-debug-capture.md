@@ -134,6 +134,24 @@ mode is off:
   `reused` counts the files whose size and modified time had not changed, so they were not opened again. Counts and
   durations only, never a file name.
 
+## Live overlays
+
+`map/conditions/PhoneOverlayDiagnostics.kt` logs short `[PhoneOverlay]` events for rain radar, heat hotspots and
+sea marks:
+
+- `event=layer_on|layer_off layer=radar|hotspots|seamarks` when an overlay is switched;
+- `event=feed_read layer=… duration_ms=… result=image|none` and `event=feed_failed layer=… duration_ms=… error=…`
+  for the radar's and hotspots' list of images, with the exception type only;
+- `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
+- `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
+  out of or back into the mainland US, the only area the radar covers;
+- `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
+  the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
+  host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an
+  offline map are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
+
+No line carries a position, a place or a URL: the overlays' request URLs hold the map area.
+
 ## Battery-only capture
 
 The capture dialog's Battery only switch, above Compass trace, matches the watch's battery benchmark. It is

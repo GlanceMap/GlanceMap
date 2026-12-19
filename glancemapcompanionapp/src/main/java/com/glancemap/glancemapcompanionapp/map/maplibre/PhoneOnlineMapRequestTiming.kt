@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
+import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneOverlayTileTiming
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
@@ -23,12 +25,21 @@ internal object PhoneOnlineMapRequestTiming : Interceptor {
                 // MapLibre cancels tiles it no longer needs while the map moves; those are not failures.
                 val cancelled = chain.call().isCanceled()
                 PhonePerformanceTelemetry.recordOnlineRequest(durationMs, !cancelled, bytes = 0L, cancelled)
+                if (!cancelled) {
+                    val host = chain.request().url.host
+                    PhoneOverlayTileTiming.record(host, durationMs, captureErrorClass(error), startedAt)
+                }
                 throw error
             }
-        PhonePerformanceTelemetry.recordOnlineRequest(
-            durationMs = SystemClock.elapsedRealtime() - startedAt,
-            failed = !response.isSuccessful && response.code != HTTP_NOT_MODIFIED,
-            bytes = response.body.contentLength(),
+        val durationMs = SystemClock.elapsedRealtime() - startedAt
+        val failed = !response.isSuccessful && response.code != HTTP_NOT_MODIFIED
+        PhonePerformanceTelemetry.recordOnlineRequest(durationMs, failed, bytes = response.body.contentLength())
+        // Rain radar, heat hotspot and sea mark tiles are also summed up on their own, by host only.
+        PhoneOverlayTileTiming.record(
+            chain.request().url.host,
+            durationMs,
+            failure = if (failed) "http_${response.code}" else null,
+            nowMs = startedAt,
         )
         return response
     }

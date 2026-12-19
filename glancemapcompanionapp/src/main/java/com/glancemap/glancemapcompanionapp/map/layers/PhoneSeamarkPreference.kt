@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneOverlayDiagnostics
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneOverlayKind
 
 internal const val PHONE_SEAMARK_TILE_URL = "https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png"
 internal const val PHONE_SEAMARK_ATTRIBUTION =
@@ -26,6 +28,7 @@ internal class PhoneSeamarkPreference(
         private set
 
     fun update(value: Boolean) {
+        if (value != enabled) PhoneOverlayDiagnostics.layer(PhoneOverlayKind.SEAMARKS, on = value)
         enabled = value
         preferences.edit().putBoolean("enabled", value).apply()
     }

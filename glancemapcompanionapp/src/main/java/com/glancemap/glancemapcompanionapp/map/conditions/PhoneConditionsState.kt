@@ -69,6 +69,9 @@ internal object PhoneConditionsState {
 
     fun select(value: PhoneConditionsLayer) {
         if (layer == value) return
+        layer.overlayKind?.let { PhoneOverlayDiagnostics.layer(it, on = false) }
+        value.overlayKind?.let { PhoneOverlayDiagnostics.layer(it, on = true) }
+        if (value == PhoneConditionsLayer.RADAR && !radarInView) PhoneOverlayDiagnostics.radarCoverage(inside = false)
         image = null
         failed = false
         layer = value
@@ -78,6 +81,7 @@ internal object PhoneConditionsState {
         next: PhoneConditionsImage?,
         lastRequestFailed: Boolean = false,
     ) {
+        if (next != null && next != image) PhoneOverlayDiagnostics.imageShown(next, Instant.now())
         image = next
         failed = lastRequestFailed
     }
@@ -88,7 +92,9 @@ internal object PhoneConditionsState {
     }
 
     fun updateView(view: PhoneMapViewport) {
-        radarInView = radarCovers(view)
+        val inView = radarCovers(view)
+        if (inView != radarInView && layer == PhoneConditionsLayer.RADAR) PhoneOverlayDiagnostics.radarCoverage(inView)
+        radarInView = inView
     }
 }
 
@@ -105,7 +111,7 @@ private object PhoneConditionsFeeds {
 
     val radar =
         PhoneConditionsFeed(RADAR_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
-            read("${NOAA_RADAR_URL}service=WMS&version=1.3.0&request=GetCapabilities") { xml ->
+            read(PhoneOverlayKind.RADAR, "${NOAA_RADAR_URL}service=WMS&version=1.3.0&request=GetCapabilities") { xml ->
                 usableNoaaRadarFrame(parseNoaaRadarFrame(xml), Instant.now())
             }
         }
@@ -113,19 +119,27 @@ private object PhoneConditionsFeeds {
     val hotspots =
         PhoneConditionsFeed(HOTSPOT_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
             val today = LocalDate.now(ZoneOffset.UTC)
-            read("$NASA_DOMAINS_URL${today.plusDays(1)}") { xml -> parseNasaHotspotDay(xml, today) }
+            read(PhoneOverlayKind.HOTSPOTS, "$NASA_DOMAINS_URL${today.plusDays(1)}") { xml ->
+                parseNasaHotspotDay(xml, today)
+            }
         }
 
     private suspend fun <T> read(
+        kind: PhoneOverlayKind,
         url: String,
         parse: (String) -> T?,
-    ): T? =
-        try {
+    ): T? {
+        val startedAt = SystemClock.elapsedRealtime()
+        return try {
             val xml = http.read(Request.Builder().url(url).build())
-            withContext(Dispatchers.Default) { parse(xml) }
-        } catch (_: IOException) {
+            withContext(Dispatchers.Default) { parse(xml) }.also {
+                PhoneOverlayDiagnostics.feedRead(kind, SystemClock.elapsedRealtime() - startedAt, found = it != null)
+            }
+        } catch (error: IOException) {
+            PhoneOverlayDiagnostics.feedFailed(kind, SystemClock.elapsedRealtime() - startedAt, error)
             null
         }
+    }
 }
 
 /** Asks the providers only while the map is visible, online and shows an area the chosen overlay covers. */
