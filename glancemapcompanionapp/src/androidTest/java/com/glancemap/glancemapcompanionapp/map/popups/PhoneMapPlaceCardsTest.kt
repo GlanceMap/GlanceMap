@@ -107,6 +107,8 @@ class PhoneMapPlaceCardsTest {
                     actions =
                         PhoneMapPlaceCardsActions(
                             onDismissPoi = { selectedPoi = null },
+                            onNavigatePoi = {},
+                            onSavePoi = {},
                             onDismissFeature = {},
                             onNavigateFeature = {},
                             onSaveFeature = {},

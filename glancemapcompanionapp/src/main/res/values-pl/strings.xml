@@ -1681,6 +1681,9 @@
     <string name="map_popup_stat_sleeping_places">Miejsca noclegowe</string>
 
     <string name="map_popup_stat_status">Stan</string>
+    <string name="map_popup_poi_expand">Pokaż pełny opis</string>
+    <string name="map_popup_poi_collapse">Pokaż mniej</string>
+    <string name="map_popup_poi_source_link">Otwórz w serwisie %1$s</string>
 
     <string name="map_popup_value_feet">%1$d ft</string>
 

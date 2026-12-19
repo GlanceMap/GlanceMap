@@ -81,8 +81,16 @@ Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
 way becomes a POI file named after it, with each waypoint filed under its
 `<type>` (or Garmin `<sym>`) as its own category, so the file name never decides
-an icon. `<cmt>` is read as the description when there is no `<desc>`, and the
-waypoint's own type decides its OSM tag before its free text. Re-importing a file
+an icon. `<cmt>` is read as the description when there is no `<desc>`, with the
+type that Refuges.info glues to its start removed, and the waypoint's own type
+decides its OSM tag before its free text. The `description` and
+`refuges_info:description` tags keep one line of at most 420 characters, as the watch
+reads them. When the text says more (line breaks or a longer text), the whole text, up
+to 4,000 characters, also goes in `glancemap:description`, with line breaks stored as
+U+2028 because POI tag data separates tags with line breaks
+(`PoiFullDescriptionTag.kt`). The phone's POI card shows that tag and falls back to
+the one-line description for files imported before it existed. The waypoint's
+`<link>` is kept as `website`. Re-importing a file
 replaces it and resets its switches, because its ids may have changed.
 
 POI settings › POI sources can also link a storage folder, like the map and GPX

@@ -1621,6 +1621,9 @@
     <string name="map_popup_stat_sleeping_places">Posti letto</string>
 
     <string name="map_popup_stat_status">Stato</string>
+    <string name="map_popup_poi_expand">Mostra la descrizione completa</string>
+    <string name="map_popup_poi_collapse">Mostra meno</string>
+    <string name="map_popup_poi_source_link">Apri su %1$s</string>
 
     <string name="map_popup_value_feet">%1$d ft</string>
 

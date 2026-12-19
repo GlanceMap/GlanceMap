@@ -46,6 +46,9 @@ internal fun phoneGpxOpenOverlays(
         )
     }
 
+/** Whether a map POI is a waypoint of a GPX opened for preview, which is in none of the POI files. */
+internal fun isPhoneGpxOpenPoiSource(sourceId: String): Boolean = sourceId.startsWith(OPENED_ID_PREFIX)
+
 internal fun phoneGpxOpenPois(files: List<PhoneGpxOpenFile>): List<PhoneMapPoi> =
     files.filterNot(PhoneGpxOpenFile::hasTrack).flatMap { file ->
         file.waypoints.mapIndexed { index, waypoint ->

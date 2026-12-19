@@ -1680,6 +1680,9 @@
     <string name="map_popup_stat_sleeping_places">Plazas para dormir</string>
 
     <string name="map_popup_stat_status">Estado</string>
+    <string name="map_popup_poi_expand">Mostrar la descripción completa</string>
+    <string name="map_popup_poi_collapse">Mostrar menos</string>
+    <string name="map_popup_poi_source_link">Abrir en %1$s</string>
 
     <string name="map_popup_value_feet">%1$d pies</string>
 
