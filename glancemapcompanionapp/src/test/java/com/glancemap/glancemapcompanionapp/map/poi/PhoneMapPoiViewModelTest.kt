@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiType
@@ -257,6 +258,60 @@ class PhoneMapPoiViewModelTest {
             )
         }
 
+    @Test
+    fun hutAndSummitCategoriesAreFarByDefaultAndTheSwitchIsSavedAndQueried() =
+        runTest(dispatcher) {
+            files.categories =
+                listOf(
+                    PoiSqliteCategory(1, "Alpine Huts", null, 4),
+                    PoiSqliteCategory(2, "Water", null, 9),
+                    PoiSqliteCategory(3, "Peaks", null, 2),
+                )
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            assertEquals(
+                setOf(1, 3),
+                viewModel.uiState.value.sources
+                    .first()
+                    .farCategoryIds,
+            )
+
+            viewModel.onViewportChanged(viewport.copy(zoom = 8.0))
+            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(2), true)
+            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(3), false)
+            advanceUntilIdle()
+
+            assertEquals(
+                setOf(1, 2),
+                viewModel.uiState.value.sources
+                    .first()
+                    .farCategoryIds,
+            )
+            assertEquals(
+                mapOf("alps.poi" to setOf(1, 2), "jura.poi" to setOf(1, 3)),
+                files.queriedFilters.last().farCategoryIds,
+            )
+            assertEquals(setOf(2), visibility.farCategories.choices().on["alps.poi"])
+            assertEquals(setOf(3), visibility.farCategories.choices().off["alps.poi"])
+        }
+
+    @Test
+    fun theQueryDiagnosticSaysWhetherItRanAtFarZoom() {
+        val line =
+            phoneMapPoiQueryDiagnosticLine(
+                PhoneMapPoiQueryDiagnosticOutcome.COMPLETED,
+                requestId = 4,
+                resultCount = 12,
+                durationMillis = 30,
+                sourceCounts = PhoneMapPoiQueryResult(queriedSources = 3, far = true),
+            )
+
+        assertEquals(
+            "event=poi_query_completed request=4 results=12 duration_ms=30 queried_sources=3 failed_sources=0 far=true",
+            line,
+        )
+    }
+
     private fun viewModel() =
         PhoneMapPoiViewModel(
             PhoneMapPoiDependencies(
@@ -277,16 +332,17 @@ class PhoneMapPoiViewModelTest {
         var sourcesGate: CompletableDeferred<Unit>? = null
         var markers = emptyList<PhoneMapPoi>()
         val queriedSources = mutableListOf<Set<String>?>()
+        val queriedFilters = mutableListOf<PhoneMapPoiViewportFilter>()
+        var categories = emptyList<PoiSqliteCategory>()
 
         override suspend fun queryViewport(
             viewport: PhoneMapViewport,
             limit: Int,
-            enabledSourceFileNames: Set<String>?,
-            disabledCategoryIds: Map<String, Set<Int>>,
-            oneByOne: PhoneMapPoiOneByOne,
+            filter: PhoneMapPoiViewportFilter,
         ): PhoneMapPoiQueryResult {
-            queriedSources += enabledSourceFileNames
-            return PhoneMapPoiQueryResult(markers, queriedSources = enabledSourceFileNames.orEmpty().size)
+            queriedSources += filter.enabledSourceFileNames
+            queriedFilters += filter
+            return PhoneMapPoiQueryResult(markers, queriedSources = filter.enabledSourceFileNames.orEmpty().size)
         }
 
         override suspend fun sourceFileNames(): List<String> = fileNames.toList()
@@ -307,6 +363,7 @@ class PhoneMapPoiViewModelTest {
                     disabledCategoryIds = disabledCategoryIds[name].orEmpty(),
                     hiddenPois = oneByOne.hidden[name].orEmpty().associateWith { emptySet() },
                     shownPois = oneByOne.shown[name].orEmpty().associateWith { emptySet() },
+                    categories = categories,
                 )
             }
         }

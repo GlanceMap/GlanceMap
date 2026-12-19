@@ -739,6 +739,7 @@ Pourquoi cela serait utile :
     <string name="library_organization_load_error">Impossible de charger les dossiers de la bibliothèque. Vos fichiers restent disponibles ; les modifications de dossiers sont suspendues.</string>
     <string name="library_organization_save_error">Impossible d’enregistrer cette modification de la bibliothèque. Vos fichiers n’ont pas été déplacés ni supprimés.</string>
     <string name="library_show_on_map">Afficher %1$s sur la carte</string>
+    <string name="library_poi_show_from_far">Afficher %1$s de loin</string>
     <string name="library_use_map">Utiliser %1$s comme carte</string>
     <string name="library_map_coverage_partial">partielle (%1$d/%2$d)</string>
     <string name="library_map_coverage_available">disponible (%1$d/%2$d)</string>

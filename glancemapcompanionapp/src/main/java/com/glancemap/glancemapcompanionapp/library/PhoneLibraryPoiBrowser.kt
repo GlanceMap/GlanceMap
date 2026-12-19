@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -262,8 +264,38 @@ private fun LibraryPoiCategoryRow(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            LibraryPoiFarToggle(source, category, actions)
             Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
         }
+    }
+}
+
+/**
+ * The category's "Show from far away" switch: on, its POIs also show between zoom 7 and 10, where the
+ * map otherwise shows none. It covers the category and its sub-categories, like the visibility switch.
+ */
+@Composable
+private fun LibraryPoiFarToggle(
+    source: PhoneMapPoiSource,
+    category: PoiSqliteCategory,
+    actions: PhoneLibraryActions,
+) {
+    val tree = source.categoryTree(category.id)
+    val far = source.farCategoryIds.containsAll(tree)
+    val description = stringResource(R.string.library_poi_show_from_far, category.name)
+    IconToggleButton(
+        checked = far,
+        onCheckedChange = { actions.onPoiCategoriesFar(source.fileName, tree, it) },
+        modifier =
+            Modifier
+                .testTag("library-poi-category-far-${category.id}")
+                .semantics { contentDescription = description },
+    ) {
+        Icon(
+            if (far) Icons.Filled.Terrain else Icons.Outlined.Terrain,
+            contentDescription = null,
+            tint = if (far) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

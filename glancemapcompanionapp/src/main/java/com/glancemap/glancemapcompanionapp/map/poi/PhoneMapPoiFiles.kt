@@ -5,9 +5,7 @@ internal interface PhoneMapPoiFiles {
     suspend fun queryViewport(
         viewport: PhoneMapViewport,
         limit: Int,
-        enabledSourceFileNames: Set<String>? = null,
-        disabledCategoryIds: Map<String, Set<Int>> = emptyMap(),
-        oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
+        filter: PhoneMapPoiViewportFilter = PhoneMapPoiViewportFilter(),
     ): PhoneMapPoiQueryResult
 
     /** The POI files' names from the folder listing alone, without opening any of them. */

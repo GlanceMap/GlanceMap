@@ -106,6 +106,32 @@ The separate POI tools panel is no longer offered from the Library: its global
 switch is the Layers POI setting, and file visibility, rename and delete live in
 the Library.
 
+## Map zoom bands and Show from far away
+
+The map's POI query (`PhoneMapPoiRepository.queryViewport`, shared by the offline map, the online MapLibre
+map and the 3D WorldWind view, none of which has its own POI zoom gate) works in three bands, set in
+`PhoneMapPoiFarZoom.kt`:
+
+- zoom 10 and closer: every shown POI, up to 180 markers, as before;
+- zoom 7 to just under 10: only POIs in categories shown from far away plus POIs switched on one by one,
+  at most 60 markers. Hidden files and categories, and POIs hidden one by one, stay hidden. The far
+  categories are matched in SQL (`AND EXISTS … poi_category_map … category IN (…)`), and a file with no far
+  category and no POI switched on one by one is not opened;
+- below zoom 7: none.
+
+POIs are only stored one by one when switched against their category (on inside a hidden category), so a
+single POI of a shown category that is not far cannot be shown from far away on its own.
+
+Each category row has a "Show from far away" toggle (the terrain icon) that covers the category and its
+sub-categories. A category with no saved choice is far by default when its name, or a parent's, names a
+hut, refuge, shelter or summit (`isDefaultFarPoiCategoryName`): the OpenStreetMap import's "Alpine Huts"
+and "Peaks", Refuges.info's "cabane non gardée", "refuge gardé" and "sommet", Mapsforge tags such as
+`wilderness_hut` and `peak`, and common translations such as "Rifugio", "Berghütte" or "Gipfel". Gîtes,
+mountain buildings and water points are not. The choice is stored both ways, as `file#categoryId` entries in
+`far_categories_on` and `far_categories_off` beside the hidden categories, so it follows renames and deletes
+and Reset to defaults returns to the defaults by name. `PhoneMapPoiSource.farCategoryIds` holds the resolved
+set; `PhoneMapPoiFarCategoryControl` saves a change and has the view model re-apply it and re-query.
+
 ## OpenStreetMap import files
 
 `OsmOverpassPoiImporter` runs the Overpass POI import: the count preflight, the tile plan,

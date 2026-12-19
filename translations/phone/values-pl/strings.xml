@@ -789,6 +789,7 @@
     <string name="library_share_route">Udostępnij</string>
 
     <string name="library_show_on_map">Pokaż %1$s na mapie</string>
+    <string name="library_poi_show_from_far">Pokaż %1$s z daleka</string>
 
     <string name="library_sort_ascent">Od największego podejścia</string>
 

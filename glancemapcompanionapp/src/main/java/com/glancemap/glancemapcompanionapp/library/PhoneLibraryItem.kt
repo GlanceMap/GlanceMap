@@ -166,6 +166,8 @@ internal data class PhoneLibraryActions(
     val onMoveItem: (PhoneLibraryItem) -> Unit = {},
     val onSelectItem: (PhoneLibraryItem) -> Unit = {},
     val onPoiCategoriesVisible: (String, Set<Int>, Boolean) -> Unit = { _, _, _ -> },
+    /** A category's "Show from far away" switch, applied to it and its sub-categories. */
+    val onPoiCategoriesFar: (String, Set<Int>, Boolean) -> Unit = { _, _, _ -> },
     val loadCategoryPois: suspend (String, Set<Int>) -> List<PhoneMapPoi> = { _, _ -> emptyList() },
     val onPoiVisible: suspend (PhoneMapPoi, Boolean) -> Unit = { _, _ -> },
     val onRenameUserPoi: suspend (PhoneMapPoi, String) -> Unit = { _, _ -> },
