@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleOperationStatus
@@ -26,10 +25,7 @@ internal object PhoneOfflineBundleDownloadRuntime {
         if (mutableState.value !is PhoneOfflineBundleDownloadState.Idle) return
         operation?.currentSelection()?.let { selection ->
             val progress =
-                PhoneOfflineBundleProgress(
-                    phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
-                    detail = context.getString(R.string.bundle_notification_preparing_value, selection.area.region),
-                )
+                context.phoneOfflineBundlePreparingProgress(selection.area.region)
             mutableState.value =
                 when (operation.status) {
                     PhoneOfflineBundleOperationStatus.RUNNING ->

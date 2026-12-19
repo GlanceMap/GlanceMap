@@ -742,6 +742,8 @@ Pourquoi cela serait utile :
     <string name="library_use_map">Utiliser %1$s comme carte</string>
     <string name="library_map_coverage_partial">partielle (%1$d/%2$d)</string>
     <string name="library_map_coverage_available">disponible (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">disponible (%1$d/%2$d), %3$d non proposés par le serveur</string>
+    <string name="library_map_coverage_unavailable">non proposée par le serveur</string>
     <string name="library_hidden_by_layers">Masqué par le réglage d’affichage des couches</string>
     <string name="library_folder_gpx_summary">GPX du dossier sélectionné · %1$d points</string>
     <string name="library_folder_gpx_description">Ce GPX provient du dossier sélectionné. Ouvrez les outils GPX pour analyser ou gérer le fichier.</string>
@@ -797,6 +799,18 @@ Pourquoi cela serait utile :
     <string name="library_map_data_no_bounds">Impossible de lire la couverture de la carte.</string>
     <string name="library_map_data_busy">Terminez ou annulez d’abord le téléchargement hors ligne en cours.</string>
     <string name="library_map_data_download">Télécharger les éléments sélectionnés</string>
+    <string name="library_map_data_already_on_phone">Tout ce qui est sélectionné est déjà sur ce téléphone.</string>
+    <string name="library_map_data_check_updates">Rechercher des mises à jour</string>
+    <string name="library_map_data_checking_updates">Interrogation des serveurs : %1$d sur %2$d fichiers</string>
+    <string name="library_map_data_stop_check">Arrêter</string>
+    <string name="library_map_data_up_to_date">Les fichiers d’altitude et d’itinéraires de ce téléphone sont à jour.</string>
+    <string name="library_map_data_check_failed">Impossible de joindre le serveur. Vérifiez la connexion et réessayez.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">%1$d fichier est plus récent sur le serveur ou désormais disponible.</item><item quantity="many">%1$d fichiers sont plus récents sur le serveur ou désormais disponibles.</item><item quantity="other">%1$d fichiers sont plus récents sur le serveur ou désormais disponibles.</item></plurals>
+    <string name="library_map_data_download_updates">Télécharger les mises à jour</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">%1$d fichier n’a pas d’historique de téléchargement et ne peut donc pas être comparé au serveur.</item><item quantity="many">%1$d fichiers n’ont pas d’historique de téléchargement et ne peuvent donc pas être comparés au serveur.</item><item quantity="other">%1$d fichiers n’ont pas d’historique de téléchargement et ne peuvent donc pas être comparés au serveur.</item></plurals>
+    <string name="library_map_data_download_unknown">Les télécharger à nouveau</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Redemander %1$d fichier que le serveur n’avait pas</item><item quantity="many">Redemander %1$d fichiers que le serveur n’avait pas</item><item quantity="other">Redemander %1$d fichiers que le serveur n’avait pas</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">%1$d tuile de plus est sur le téléphone, issue d’une autre source d’altitude ou d’une importation.</item><item quantity="many">%1$d tuiles de plus sont sur le téléphone, issues d’une autre source d’altitude ou d’une importation.</item><item quantity="other">%1$d tuiles de plus sont sur le téléphone, issues d’une autre source d’altitude ou d’une importation.</item></plurals>
     <string name="trip_plan_plan_each_hiking_day_without_copying_gpx">Planifiez chaque journée de randonnée sans copier les fichiers GPX</string>
     <string name="trip_plan_try_again">Réessayer</string>
     <string name="trip_plan_days">JOURS</string>
@@ -1340,10 +1354,12 @@ Pourquoi cela serait utile :
     <string name="map_bundle_phase_installing_poi">Installation de la base de données des POI</string>
     <string name="map_bundle_phase_downloading_routing">Téléchargement des packs d’itinéraires</string>
     <string name="map_bundle_phase_downloading_dem">Téléchargement des données d’altitude</string>
+    <string name="map_bundle_phase_checking">Vérification des fichiers sur ce téléphone</string>
     <string name="map_bundle_phase_downloading_refuges">Téléchargement des POI de Refuges.info</string>
     <string name="map_bundle_progress_known">%1$s sur %2$s</string>
     <string name="map_bundle_progress_unknown">%1$s téléchargés</string>
     <string name="map_bundle_status_complete">%1$s est installé.</string>
+    <string name="map_bundle_status_already_on_phone">Tout ce qui est disponible pour %1$s était déjà sur ce téléphone. Rien n’a été téléchargé.</string>
     <string name="map_bundle_status_cancelled">Téléchargement annulé.</string>
     <string name="map_bundle_status_paused">Téléchargement en pause. Les fichiers partiels ont été conservés.</string>
     <string name="map_bundle_status_stopped">Téléchargement arrêté. Les fichiers partiels ont été conservés.</string>

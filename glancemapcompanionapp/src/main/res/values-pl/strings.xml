@@ -650,6 +650,8 @@
     <string name="library_local_count">Elementy zapisane na tym telefonie: %1$d</string>
 
     <string name="library_map_coverage_available">dostępne (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">dostępne (%1$d/%2$d), niedostępne na serwerze: %3$d</string>
+    <string name="library_map_coverage_unavailable">niedostępne na serwerze</string>
 
     <string name="library_map_coverage_not_required">niewymagane</string>
 
@@ -662,6 +664,18 @@
     <string name="library_map_data_busy">Najpierw zakończ lub anuluj bieżące pobieranie offline.</string>
 
     <string name="library_map_data_download">Pobierz wybrane</string>
+    <string name="library_map_data_already_on_phone">Wszystko, co wybrano, jest już na tym telefonie.</string>
+    <string name="library_map_data_check_updates">Sprawdź aktualizacje</string>
+    <string name="library_map_data_checking_updates">Odpytywanie serwerów: %1$d z %2$d plików</string>
+    <string name="library_map_data_stop_check">Zatrzymaj</string>
+    <string name="library_map_data_up_to_date">Pliki wysokości i wyznaczania tras na tym telefonie są aktualne.</string>
+    <string name="library_map_data_check_failed">Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="few">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="many">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="other">Pliki nowsze na serwerze lub już dostępne: %1$d.</item></plurals>
+    <string name="library_map_data_download_updates">Pobierz aktualizacje</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">Pliki bez zapisu pobierania, których nie można porównać z serwerem: %1$d.</item><item quantity="few">Pliki bez zapisu pobierania, których nie można porównać z serwerem: %1$d.</item><item quantity="many">Pliki bez zapisu pobierania, których nie można porównać z serwerem: %1$d.</item><item quantity="other">Pliki bez zapisu pobierania, których nie można porównać z serwerem: %1$d.</item></plurals>
+    <string name="library_map_data_download_unknown">Pobierz je ponownie</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Zapytaj ponownie o pliki, których serwer nie miał (%1$d)</item><item quantity="few">Zapytaj ponownie o pliki, których serwer nie miał (%1$d)</item><item quantity="many">Zapytaj ponownie o pliki, których serwer nie miał (%1$d)</item><item quantity="other">Zapytaj ponownie o pliki, których serwer nie miał (%1$d)</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">Dodatkowe kafelki na telefonie z innego źródła wysokości lub importu: %1$d.</item><item quantity="few">Dodatkowe kafelki na telefonie z innego źródła wysokości lub importu: %1$d.</item><item quantity="many">Dodatkowe kafelki na telefonie z innego źródła wysokości lub importu: %1$d.</item><item quantity="other">Dodatkowe kafelki na telefonie z innego źródła wysokości lub importu: %1$d.</item></plurals>
 
     <string name="library_map_data_no_bounds">Nie udało się odczytać zasięgu mapy.</string>
 
@@ -1259,6 +1273,7 @@
     <string name="map_bundle_other_websites_hint">Te strony udostępniają plik mapy. Dodaj go w bibliotece za pomocą opcji Importuj mapę.</string>
 
     <string name="map_bundle_phase_downloading_dem">Pobieranie danych wysokości</string>
+    <string name="map_bundle_phase_checking">Sprawdzanie plików na tym telefonie</string>
 
     <string name="map_bundle_phase_downloading_map">Pobieranie mapy</string>
 
@@ -1289,6 +1304,7 @@
     <string name="map_bundle_status_cancelled">Pobieranie anulowane.</string>
 
     <string name="map_bundle_status_complete">Zainstalowano: %1$s.</string>
+    <string name="map_bundle_status_already_on_phone">Wszystkie dostępne dane dla: %1$s były już na tym telefonie. Niczego nie pobrano.</string>
 
     <string name="map_bundle_status_paused">Pobieranie wstrzymane. Częściowo pobrane pliki zostały zachowane.</string>
 

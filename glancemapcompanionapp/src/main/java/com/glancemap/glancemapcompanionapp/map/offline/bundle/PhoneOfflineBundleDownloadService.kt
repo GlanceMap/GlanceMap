@@ -35,6 +35,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleSelection
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStore
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.refreshForces
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
     private lateinit var operationStore: PhoneOfflineBundleOperationStore
     private lateinit var bundleStore: PhoneOfflineBundleStore
     private lateinit var downloader: PhoneOfflineBundleDownloader
+    private lateinit var storage: PhoneOfflineStorage
     private lateinit var notificationManager: NotificationManager
     private var operationJob: Job? = null
     private var stopRequest: StopRequest? = null
@@ -65,6 +67,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         operationStore = PhoneOfflineBundleOperationStore(applicationContext)
         bundleStore = PhoneOfflineBundleStore(applicationContext)
         downloader = PhoneOfflineBundleDownloader(applicationContext, bundleStore = bundleStore)
+        storage = PhoneOfflineStorage(applicationContext)
         notificationManager = getSystemService(NotificationManager::class.java)
         ensureNotificationChannel()
     }
@@ -156,10 +159,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         stopRequest = null
         terminalStop = false
         val initialProgress =
-            PhoneOfflineBundleProgress(
-                phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
-                detail = this.getString(R.string.bundle_notification_preparing_value, selection.area.region),
-            )
+            phoneOfflineBundlePreparingProgress(selection.area.region)
         if (!startForegroundFor(selection.area.region, initialProgress)) {
             handleFailure(operation, selection.area.id, PhoneOfflineBundleFailure.STORAGE)
             return
@@ -174,15 +174,13 @@ internal class PhoneOfflineBundleDownloadService : Service() {
     private suspend fun runOperation(initialOperation: PhoneOfflineBundleOperation) {
         var operation = initialOperation
         var completedBundle: PhoneInstalledBundle? = null
+        PhoneOfflineBundleFileChanges.begin(storage.bundleFileRoots())
         try {
             for (index in initialOperation.nextSelectionIndex until initialOperation.selections.size) {
                 val selection = initialOperation.selections[index]
                 val area = selection.area
                 val initialProgress =
-                    PhoneOfflineBundleProgress(
-                        phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
-                        detail = this.getString(R.string.bundle_notification_preparing_value, area.region),
-                    )
+                    phoneOfflineBundlePreparingProgress(area.region)
                 PhoneOfflineBundleDownloadRuntime.publish(
                     PhoneOfflineBundleDownloadState.Downloading(area.id, initialProgress),
                 )
@@ -235,13 +233,14 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         completed: PhoneInstalledBundle?,
     ) {
         val lastBundle = completed ?: selections.lastOrNull()?.let { selection -> bundleStore.find(selection.area.id) }
+        val filesChanged = PhoneOfflineBundleFileChanges.finish(storage.bundleFileRoots())
         operationStore.clear()
         PhoneOfflineBundleDownloadRuntime.publish(
-            lastBundle?.let(PhoneOfflineBundleDownloadState::Completed)
+            lastBundle?.let { PhoneOfflineBundleDownloadState.Completed(it, filesChanged) }
                 ?: PhoneOfflineBundleDownloadState.Idle,
         )
         showTerminalNotification(
-            title = this.getString(R.string.bundle_notification_offline_bundle_download_complete),
+            title = this.getString(completedNotificationTitle(filesChanged)),
             detail = selections.lastOrNull()?.area?.region ?: this.getString(R.string.bundle_notification_bundle_ready),
             includeResumeAction = false,
         )
@@ -419,7 +418,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
             NotificationCompat
                 .Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-                .setContentTitle(this.getString(R.string.bundle_notification_downloading_offline_bundle))
+                .setContentTitle(this.getString(progress.notificationTitleResource()))
                 .setContentText("$areaLabel · ${progress.detail.ifBlank { phaseLabel(this, progress.phase) }}")
                 .setContentIntent(contentIntent())
                 .setOngoing(true)
@@ -621,10 +620,7 @@ internal fun PhoneOfflineBundleOperation.asInitialState(context: Context): Phone
         currentSelection()
             ?: return PhoneOfflineBundleDownloadState.Idle
     val progress =
-        PhoneOfflineBundleProgress(
-            phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
-            detail = context.getString(R.string.bundle_notification_preparing_value, selection.area.region),
-        )
+        context.phoneOfflineBundlePreparingProgress(selection.area.region)
     return when (status) {
         PhoneOfflineBundleOperationStatus.RUNNING ->
             PhoneOfflineBundleDownloadState.Downloading(selection.area.id, progress)
@@ -640,6 +636,13 @@ internal fun PhoneOfflineBundleOperation.canResumeSameOperation(
     nextSelectionIndex < this.selections.size &&
         this.selections == selections &&
         selections.indices.all { index -> forcesFor(index) == refreshForces[index] }
+
+private fun completedNotificationTitle(filesChanged: Boolean): Int =
+    if (filesChanged) {
+        R.string.bundle_notification_offline_bundle_download_complete
+    } else {
+        R.string.offline_bundle_up_to_date
+    }
 
 internal fun PhoneOfflineBundleDownloadState.isRunning(): Boolean = this is PhoneOfflineBundleDownloadState.Downloading
 

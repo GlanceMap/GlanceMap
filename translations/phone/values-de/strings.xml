@@ -980,6 +980,8 @@
 
 
     <string name="library_map_coverage_available">verfügbar (%1$d/%2$d)</string>
+    <string name="library_map_coverage_available_unoffered">verfügbar (%1$d/%2$d), %3$d vom Server nicht angeboten</string>
+    <string name="library_map_coverage_unavailable">vom Server nicht angeboten</string>
 
 
 
@@ -996,6 +998,18 @@
 
 
     <string name="library_map_data_download">Auswahl herunterladen</string>
+    <string name="library_map_data_already_on_phone">Alles Ausgewählte ist bereits auf diesem Telefon.</string>
+    <string name="library_map_data_check_updates">Nach Updates suchen</string>
+    <string name="library_map_data_checking_updates">Server werden abgefragt: %1$d von %2$d Dateien</string>
+    <string name="library_map_data_stop_check">Stopp</string>
+    <string name="library_map_data_up_to_date">Die Dateien für Höhe und Routenberechnung auf diesem Telefon sind aktuell.</string>
+    <string name="library_map_data_check_failed">Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
+    <plurals name="library_map_data_updates_found"><item quantity="one">%1$d Datei ist auf dem Server neuer oder jetzt verfügbar.</item><item quantity="other">%1$d Dateien sind auf dem Server neuer oder jetzt verfügbar.</item></plurals>
+    <string name="library_map_data_download_updates">Updates herunterladen</string>
+    <plurals name="library_map_data_updates_unknown"><item quantity="one">%1$d Datei hat keinen Download-Eintrag und kann daher nicht mit dem Server verglichen werden.</item><item quantity="other">%1$d Dateien haben keinen Download-Eintrag und können daher nicht mit dem Server verglichen werden.</item></plurals>
+    <string name="library_map_data_download_unknown">Erneut herunterladen</string>
+    <plurals name="library_map_data_retry_unavailable"><item quantity="one">Erneut nach %1$d Datei fragen, die der Server nicht hatte</item><item quantity="other">Erneut nach %1$d Dateien fragen, die der Server nicht hatte</item></plurals>
+    <plurals name="library_map_data_other_elevation"><item quantity="one">%1$d weitere Kachel auf dem Telefon stammt aus einer anderen Höhenquelle oder einem Import.</item><item quantity="other">%1$d weitere Kacheln auf dem Telefon stammen aus einer anderen Höhenquelle oder einem Import.</item></plurals>
 
 
 
@@ -2052,6 +2066,7 @@
 
 
     <string name="map_bundle_phase_downloading_dem">Höhendaten werden heruntergeladen</string>
+    <string name="map_bundle_phase_checking">Dateien auf diesem Telefon werden geprüft</string>
 
 
 
@@ -2112,6 +2127,7 @@
 
 
     <string name="map_bundle_status_complete">%1$s ist installiert.</string>
+    <string name="map_bundle_status_already_on_phone">Alles Verfügbare für %1$s war bereits auf diesem Telefon. Es wurde nichts heruntergeladen.</string>
 
 
 

@@ -154,10 +154,9 @@ internal fun phoneMapToolsMapsActions(inputs: PhoneMapMapsPanelInputs): MapTools
 
 private fun PhoneMapMapsPanelInputs.startMapDownload(
     map: PhoneOfflineMap,
-    elevation: Boolean,
-    routing: Boolean,
+    request: PhoneMapDataRequest,
 ): Boolean {
-    val started = bundles.startForMap(map, elevation, routing, slots.mapSettings.value.demSource)
+    val started = bundles.startForMap(map, request, slots.mapSettings.value.demSource)
     if (started) slots.showBundleDownload.value = true
     return started
 }

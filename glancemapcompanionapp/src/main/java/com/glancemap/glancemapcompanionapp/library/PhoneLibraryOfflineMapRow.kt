@@ -63,7 +63,7 @@ internal fun LibraryOfflineMapRow(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                LibraryMapDataBadges(item, row.enabled) { dataOpen = true }
+                LibraryMapDataBadges(item, state.maps.settings.demSource, row.enabled) { dataOpen = true }
             }
         }
         LibraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }

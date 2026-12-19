@@ -48,14 +48,7 @@ internal fun PhoneLibraryScreen(
                 mapState.gpx.items,
             )
         }
-    LaunchedEffect(
-        mapState.maps.elevationFolderSync,
-        mapState.maps.routingFolderSync,
-        mapState.maps.offlineMapAvailability,
-        mapState.maps.offlineDataVersion,
-        mapState.maps.offlineMaps.map { it.rendererIdentity },
-        mapState.general.storageLocation,
-    ) { model.refresh() }
+    LibraryRefreshEffects(mapState, model::refresh)
     LibraryPanelContent(
         checkpointsContent = checkpointsContent,
         state =
@@ -414,4 +407,21 @@ internal fun libraryCompactDuration(seconds: Double): String {
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return if (hours == 0) "$totalMinutes min" else "$hours h ${minutes.toString().padStart(2, '0')}"
+}
+
+/** Scans the phone again when offline data changes, and whenever an offline download stops. */
+@Composable
+private fun LibraryRefreshEffects(
+    mapState: MapToolsPanelState,
+    refresh: () -> Unit,
+) {
+    LaunchedEffect(
+        mapState.maps.elevationFolderSync,
+        mapState.maps.routingFolderSync,
+        mapState.maps.offlineMapAvailability,
+        mapState.maps.offlineDataVersion,
+        mapState.maps.offlineMaps.map { it.rendererIdentity },
+        mapState.general.storageLocation,
+    ) { refresh() }
+    LibraryOfflineDownloadFinishedEffect(mapState.maps.offlineDataDownloadBusy, refresh)
 }

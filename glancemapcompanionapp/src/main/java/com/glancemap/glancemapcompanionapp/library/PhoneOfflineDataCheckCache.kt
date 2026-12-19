@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
@@ -30,20 +31,28 @@ internal class PhoneOfflineDataCheckCache(
     private var entries: MutableMap<String, Entry>? = null
     private var dirty = false
 
-    @Synchronized
+    /**
+     * The cached result while the file keeps its size and modification time, otherwise [check]'s. The check runs
+     * outside the lock, so the Library scan and a download can check different files at the same time.
+     */
     fun isUsable(
         dataFile: File,
         check: (File) -> Boolean,
     ): Boolean {
-        val loaded = loaded()
         val size = dataFile.length()
         val modified = dataFile.lastModified()
-        val known = loaded[dataFile.absolutePath]
-        if (known != null && known.sizeBytes == size && known.modifiedMillis == modified) return known.usable
+        synchronized(this) {
+            val known = loaded()[dataFile.absolutePath]
+            if (known != null && known.sizeBytes == size && known.modifiedMillis == modified) return known.usable
+        }
         val usable = check(dataFile)
-        loaded[dataFile.absolutePath] = Entry(size, modified, usable)
-        dirty = true
+        record(dataFile, Entry(size, modified, usable))
         return usable
+    }
+
+    /** Records a file that has just passed the full check under another name, such as a download moved in place. */
+    fun recordUsable(dataFile: File) {
+        record(dataFile, Entry(dataFile.length(), dataFile.lastModified(), usable = true))
     }
 
     /**
@@ -73,8 +82,9 @@ internal class PhoneOfflineDataCheckCache(
         }
     }
 
+    /** Whether a check result is cached for the file as it is now (same size and modification time). */
     @Synchronized
-    private fun isKnown(dataFile: File): Boolean {
+    fun isKnown(dataFile: File): Boolean {
         val known = loaded()[dataFile.absolutePath]
         return known != null && known.sizeBytes == dataFile.length() && known.modifiedMillis == dataFile.lastModified()
     }
@@ -106,6 +116,20 @@ internal class PhoneOfflineDataCheckCache(
     }
 
     private fun loaded(): MutableMap<String, Entry> = entries ?: read().also { entries = it }
+
+    companion object {
+        private const val FILE_NAME = "phone-offline-data-checks.json"
+
+        @Volatile
+        private var shared: PhoneOfflineDataCheckCache? = null
+
+        /** One cache per process, so the Library and the download service reuse each other's checks. */
+        fun shared(context: Context): PhoneOfflineDataCheckCache =
+            shared ?: synchronized(this) {
+                shared ?: PhoneOfflineDataCheckCache(File(context.applicationContext.noBackupFilesDir, FILE_NAME))
+                    .also { shared = it }
+            }
+    }
 
     private fun read(): MutableMap<String, Entry> {
         val type = object : TypeToken<Map<String, Entry>>() {}.type
