@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.compass.shortestPhoneHeadingDelta
-import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import org.junit.Assert.assertEquals
@@ -95,11 +94,10 @@ class PhoneOnlineCenteredGesturesTest {
                 )
                 gesture =
                     MapGestureSequence(view, centerX = 0.3f, centerY = 0.3f) {
-                        if (mode.follow == PhoneMapFollowMode.FOLLOW_LOCATION) {
-                            val point = map.projection.toScreenLocation(gps)
-                            assertEquals("GPS X stays fixed throughout the gesture", view.width / 2f, point.x, 1f)
-                            assertEquals("GPS Y stays fixed throughout the gesture", (view.height + top) / 2f, point.y, 1f)
-                        }
+                        // Following or browsing, an off-centre pinch keeps the visible centre in place.
+                        val point = map.projection.toScreenLocation(gps)
+                        assertEquals("Centre X stays fixed throughout the gesture", view.width / 2f, point.x, 1f)
+                        assertEquals("Centre Y stays fixed throughout the gesture", (view.height + top) / 2f, point.y, 1f)
                     }
                 gesture.start()
                 gesture.pinch(1.4f)
