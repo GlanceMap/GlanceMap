@@ -150,5 +150,6 @@ class PhoneMapControlsIntegrationTest {
         onZoomOut = onZoomOut,
         onCycleMapMode = {},
         onToggleAutoRecenter = {},
+        onFaceNorth = {},
     )
 }
