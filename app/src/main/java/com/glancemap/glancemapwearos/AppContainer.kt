@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import com.glancemap.glancemapwearos.core.maps.MapImportFolder
 import com.glancemap.glancemapwearos.core.maps.theme.validateExternalRenderTheme
 import com.glancemap.glancemapwearos.core.routing.BRouterRoutePlanner
 import com.glancemap.glancemapwearos.core.routing.RoutePlanner
@@ -75,6 +76,15 @@ class AppContainer(
 
     val mapRepository: MapRepositoryImpl by lazy {
         MapRepositoryImpl(applicationContext)
+    }
+
+    internal val mapImportFolder: MapImportFolder by lazy {
+        MapImportFolder(
+            context = applicationContext,
+            mapRepository = mapRepository,
+            syncManager = syncManager,
+            scope = coroutineScope,
+        )
     }
 
     val poiRepository: PoiRepository by lazy {
