@@ -139,6 +139,8 @@ internal data class PhoneLibraryListState(
     val message: String? = null,
     val organization: PhoneLibraryOrganization = PhoneLibraryOrganization(),
     val searchOpen: Boolean = false,
+    /** The Routes tab is showing Trips, whose ⋮ keeps only the actions that do not act on the route list. */
+    val tripsShown: Boolean = false,
 )
 
 internal data class PhoneLibraryHeaderActions(

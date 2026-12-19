@@ -199,7 +199,7 @@ internal fun LibraryPanelContent(
         )
     val listState = state.copy(items = visible)
     val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)
-    val menuState = listState.takeIf { !showTrips && libraryListMenuShown(it.filter) }
+    val menuState = listState.copy(tripsShown = showTrips).takeIf { libraryListMenuShown(it.filter) }
     PublishLibraryListMenu(menuState, mapState, mapActions, actions, browser)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
