@@ -35,6 +35,28 @@ internal class ActivityPlayback private constructor(
 
     fun positionAt(time: Long): GeoPoint? = placeAt(time)?.location
 
+    /** How far along the GPX's points the recording is at [time], as a fractional index, also across a gap. */
+    fun pointAt(time: Long): Double {
+        val found = samples.binarySearchBy(time) { it.time }
+        if (found >= 0) return samples[found].index.toDouble()
+        val next = (-found - 1).coerceIn(1, samples.lastIndex)
+        val before = samples[next - 1]
+        val after = samples[next]
+        val fraction = ((time - before.time).toDouble() / (after.time - before.time)).coerceIn(0.0, 1.0)
+        return before.index + (after.index - before.index) * fraction
+    }
+
+    /** When the recording passed the fractional GPX point [point]: the inverse of [pointAt]. */
+    fun timeAt(point: Double): Long {
+        val found = samples.binarySearchBy(point) { it.index.toDouble() }
+        if (found >= 0) return samples[found].time
+        val next = (-found - 1).coerceIn(1, samples.lastIndex)
+        val before = samples[next - 1]
+        val after = samples[next]
+        val fraction = ((point - before.index) / (after.index - before.index)).coerceIn(0.0, 1.0)
+        return before.time + ((after.time - before.time) * fraction).toLong()
+    }
+
     /** Null where nothing was recorded. */
     fun placeAt(time: Long): ActivityPlaybackPlace? {
         val index = samples.binarySearchBy(time) { it.time }

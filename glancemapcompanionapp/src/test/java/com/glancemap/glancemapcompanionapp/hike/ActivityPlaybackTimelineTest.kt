@@ -5,6 +5,7 @@ import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -107,5 +108,48 @@ class ActivityPlaybackTimelineTest {
             val onTrack = requireNotNull(timeline.locationAt(position.distanceMeters))
             assertEquals(0.0, haversineDistanceMeters(position.location, onTrack), 0.5)
         }
+    }
+
+    @Test
+    fun `a recording is placed on the planned graph by the distance it reached, both ways`() {
+        listOf(false, true).forEach { reversed ->
+            val model = PhoneHikeRouteModel(hikeRoute(points(1_000, 61_000, 121_000, 181_000, 241_000)), reversed)
+            val planned = PhoneHikeTimeline(model, PhoneHikePlan(model.route.id))
+            val timeline = activityPlaybackTimeline(model, planned, null)
+            val quarter = model.totalDistanceMeters / 4
+            val modelMeters = if (reversed) model.totalDistanceMeters - quarter else quarter
+            val expected = planned.secondsAt(requireNotNull(model.atDistance(modelMeters)))
+
+            assertEquals(expected, timeline.plannedSecondsAt(60_000), 1.0)
+            assertEquals(60_000.0, timeline.elapsedAtPlannedSeconds(expected).toDouble(), 1_000.0)
+        }
+    }
+
+    @Test
+    fun `across a recording gap the graph cursor waits where the gap is, and seeking there lands on its edge`() {
+        val points =
+            points(1_000, 61_000, 121_000, 181_000).mapIndexed { index, point ->
+                point.copy(startsNewSegment = index == 2)
+            }
+        val model = PhoneHikeRouteModel(hikeRoute(points))
+        val planned = PhoneHikeTimeline(model, PhoneHikePlan(model.route.id))
+        val timeline = activityPlaybackTimeline(model, planned, null)
+        val before = timeline.plannedSecondsAt(60_000)
+        val after = timeline.plannedSecondsAt(120_000)
+
+        // The plan joins the segments, so the gap has no length on its graph.
+        assertNull(timeline.positionAt(90_000))
+        assertEquals(before, timeline.plannedSecondsAt(90_000), 1.0)
+        assertEquals(before, after, 1.0)
+        assertNotNull(timeline.positionAt(timeline.elapsedAtPlannedSeconds(before)))
+    }
+
+    @Test
+    fun `an estimate is on the graph at its own planned times`() {
+        val model = PhoneHikeRouteModel(hikeRoute())
+        val timeline = timeline(model)
+
+        assertEquals(1_234.5, timeline.plannedSecondsAt(1_234_500), 1e-9)
+        assertEquals(1_234_500L, timeline.elapsedAtPlannedSeconds(1_234.5))
     }
 }

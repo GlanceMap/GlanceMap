@@ -36,27 +36,27 @@ class ActivityPlaybackClockTest {
         clock.setLength(30)
         clock.play()
         clock.start()
-        pass(15.0)
-        clock.setLength(120)
-        assertEquals(0.5, progress(), 1e-6)
-        pass(30.0)
+        pass(7.5)
+        clock.setLength(15)
+        assertEquals(0.25, progress(), 1e-6)
+        pass(7.5)
         assertEquals(0.75, progress(), 1e-6)
     }
 
     @Test
     fun `time held in the background or while loading is not flown`() {
-        clock.setLength(60)
+        clock.setLength(30)
         clock.play()
         pass(20.0)
         assertEquals(0.0, progress(), 0.0)
         clock.start()
-        pass(15.0)
+        pass(7.5)
         clock.hold()
         pass(100.0)
         assertEquals(0.25, progress(), 1e-6)
         assertTrue(clock.isPlaying)
         clock.start()
-        pass(15.0)
+        pass(7.5)
         assertEquals(0.5, progress(), 1e-6)
     }
 
@@ -68,8 +68,19 @@ class ActivityPlaybackClockTest {
         clock.start()
         clock.seek(0.4)
         assertTrue(clock.isRunning)
-        pass(6.0)
+        pass(1.5)
         assertEquals(0.5, progress(), 1e-6)
+    }
+
+    @Test
+    fun `a flyover lasts 15 s unless 30 s is chosen, also after a length no longer offered`() {
+        assertEquals(15, clock.state.lengthSeconds)
+        clock.setLength(30)
+        assertEquals(30, clock.state.lengthSeconds)
+        listOf(60, 120).forEach { earlier ->
+            clock.setLength(earlier)
+            assertEquals(15, clock.state.lengthSeconds)
+        }
     }
 
     @Test

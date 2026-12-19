@@ -4,19 +4,17 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,7 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -51,15 +52,18 @@ internal data class ActivityPlaybackPlan(
     val departure: Instant?,
 )
 
-/** The flyover's controls: one Play button, then everything else once it is open. Leaving them closes it. */
+/**
+ * The flyover on the Activity panel: Play in the header beside Navigate, then, once it is open, its controls under the
+ * profile and the graph's cursor at the marker. Leaving the panel closes it.
+ */
 @Composable
-internal fun ActivityPlaybackSection(
+internal fun rememberActivityPlayback(
     controller: ActivityPlaybackController,
     plan: ActivityPlaybackPlan,
     zone: ZoneId,
-) {
+): PhoneHikePlayback {
     val routeId = plan.model.route.id
-    key(routeId) {
+    return key(routeId) {
         // Made on the first Play: a long route takes a moment, and most visits never play it.
         val timeline = remember(plan) { lazy { activityPlaybackTimeline(plan.model, plan.timeline, plan.departure) } }
         val activity = LocalActivity.current
@@ -70,18 +74,65 @@ internal fun ActivityPlaybackSection(
             onDispose { if (activity?.isChangingConfigurations != true) controller.close(routeId) }
         }
         val run = controller.run?.takeIf { it.routeId == routeId }
-        if (run == null) {
-            TextButton(onClick = { controller.play(routeId, timeline.value) }) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.activity_playback_open))
+        val graph = remember(controller, run) { run?.let(controller::graphPlayback) }
+        // The header's one button opens playback, then pauses and resumes it.
+        val play: @Composable () -> Unit = {
+            val playing = run != null && controller.clock.isPlaying
+            ActivityPlaybackPlayButton(if (run == null) null else playing) {
+                when {
+                    playing -> controller.clock.pause()
+                    run != null -> controller.play(run.routeId, run.timeline)
+                    else -> controller.play(routeId, timeline.value)
+                }
             }
-        } else {
-            ActivityPlaybackRunEffects(controller)
-            ActivityPlaybackProgress(controller, run.timeline, zone)
-            ActivityPlaybackButtons(controller, run)
-            ActivityPlaybackNotes(controller, plan.model, run.timeline)
         }
+        if (run == null) {
+            PhoneHikePlayback(play = play)
+        } else {
+            PhoneHikePlayback(
+                play = play,
+                panel = {
+                    ActivityPlaybackRunEffects(controller)
+                    ActivityPlaybackProgress(controller, run.timeline, zone)
+                    ActivityPlaybackButtons(controller, run)
+                    ActivityPlaybackNotes(controller, plan.model, run.timeline)
+                },
+                graph = graph,
+            )
+        }
+    }
+}
+
+/**
+ * The same tonal icon button as Navigate, which it sits left of: Play while playback is closed or paused, Pause while
+ * it plays. [playing] is null while playback is closed.
+ */
+@Composable
+internal fun ActivityPlaybackPlayButton(
+    playing: Boolean?,
+    onClick: () -> Unit,
+) {
+    val description =
+        stringResource(
+            when (playing) {
+                null -> R.string.activity_playback_open
+                true -> R.string.activity_playback_pause
+                false -> R.string.activity_playback_play
+            },
+        )
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .size(PHONE_HIKE_START_WIDTH)
+                .testTag("hike-play-activity")
+                .semantics { contentDescription = description },
+    ) {
+        Icon(
+            if (playing == true) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -117,7 +168,7 @@ private fun ActivityPlaybackRunEffects(controller: ActivityPlaybackController) {
     }
 }
 
-/** The slider and the times. Only this part changes while playback moves. */
+/** The times; the profile graph above is the slider. Only this part and the graph change while playback moves. */
 @Composable
 private fun ActivityPlaybackProgress(
     controller: ActivityPlaybackController,
@@ -136,11 +187,6 @@ private fun ActivityPlaybackProgress(
         ).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
-    Slider(
-        value = clock.shownProgress.toFloat().coerceIn(0f, 1f),
-        onValueChange = { clock.seek(it.toDouble()) },
-        modifier = Modifier.fillMaxWidth(),
-    )
     if (timeline.positionAt(elapsed) == null) {
         Text(stringResource(R.string.activity_playback_gap), style = MaterialTheme.typography.bodySmall)
     }
@@ -158,16 +204,6 @@ private fun ActivityPlaybackButtons(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = { if (clock.isPlaying) clock.pause() else controller.play(run.routeId, run.timeline) },
-            ) {
-                Icon(
-                    if (clock.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    stringResource(
-                        if (clock.isPlaying) R.string.activity_playback_pause else R.string.activity_playback_play,
-                    ),
-                )
-            }
             ACTIVITY_PLAYBACK_LENGTHS_SECONDS.forEach { seconds ->
                 FilterChip(
                     selected = clock.state.lengthSeconds == seconds,
@@ -233,12 +269,7 @@ private fun ActivityPlaybackOutsideMap(onUseOnlineMap: () -> Unit) {
 }
 
 @Composable
-private fun playbackLength(seconds: Int): String =
-    if (seconds < 60) {
-        stringResource(R.string.activity_playback_length_seconds, seconds)
-    } else {
-        stringResource(R.string.activity_playback_length_minutes, seconds / 60)
-    }
+private fun playbackLength(seconds: Int): String = stringResource(R.string.activity_playback_length_seconds, seconds)
 
 private fun playbackDuration(millis: Long): String {
     val seconds = millis / 1_000L

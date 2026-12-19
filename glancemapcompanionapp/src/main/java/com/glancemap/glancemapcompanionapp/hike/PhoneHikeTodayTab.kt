@@ -65,12 +65,12 @@ internal fun PhoneHikeTodayTab(
         },
         playback = { timeline ->
             hike.model?.let { model ->
-                ActivityPlaybackSection(
+                rememberActivityPlayback(
                     hikeController.playback,
                     ActivityPlaybackPlan(model, timeline, hike.plan?.departureInstant(hike.routeZone())),
                     hike.routeZone(),
                 )
-            }
+            } ?: PhoneHikePlayback()
         },
     ) {
         if (libraryState.isImporting) LinearProgressIndicator(Modifier.fillMaxWidth())

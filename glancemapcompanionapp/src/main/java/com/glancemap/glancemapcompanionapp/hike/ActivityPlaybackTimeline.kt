@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import com.glancemap.trailcore.geo.GeoPoint
 import java.time.Instant
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** How many places the planned timeline is sampled at; a 30-second flyover at 60 frames a second shows 1,800. */
 private const val PLANNED_SAMPLE_COUNT = 2_000
@@ -29,6 +31,15 @@ internal interface ActivityPlaybackTimeline {
 
     /** The track at a distance in the direction played, for looking ahead. */
     fun locationAt(distanceMeters: Double): GeoPoint?
+
+    /**
+     * Where playback is on the activity's profile graph, as a planned time; also across a recording gap. An estimate
+     * plays the plan's own times, which the graph shows.
+     */
+    fun plannedSecondsAt(elapsedMillis: Long): Double = elapsedMillis / 1_000.0
+
+    /** The playback time at a planned time on the graph, so tapping the graph seeks there. */
+    fun elapsedAtPlannedSeconds(plannedSeconds: Double): Long = (plannedSeconds * 1_000.0).toLong()
 }
 
 /**
@@ -42,7 +53,7 @@ internal fun activityPlaybackTimeline(
 ): ActivityPlaybackTimeline {
     val recorded = ActivityPlayback.create(model.route.points)?.takeIf { it.covers(model.route.points.size) }
     return if (recorded != null) {
-        RecordedPlaybackTimeline(recorded, model)
+        RecordedPlaybackTimeline(recorded, model, planned)
     } else {
         PlannedPlaybackTimeline(model, planned, departure)
     }
@@ -52,6 +63,7 @@ internal fun activityPlaybackTimeline(
 private class RecordedPlaybackTimeline(
     private val playback: ActivityPlayback,
     private val model: PhoneHikeRouteModel,
+    private val planned: PhoneHikeTimeline,
 ) : ActivityPlaybackTimeline {
     override val durationMillis: Long get() = playback.durationMillis
     override val start: Instant = Instant.ofEpochMilli(playback.startMillis)
@@ -68,6 +80,24 @@ private class RecordedPlaybackTimeline(
         val modelDistance = if (model.reversed) totalDistanceMeters - distanceMeters else distanceMeters
         return model.atDistance(modelDistance)?.coordinate
     }
+
+    /** The graph is planned, so a recorded time goes through the distance it reached. */
+    override fun plannedSecondsAt(elapsedMillis: Long): Double {
+        val point = playback.pointAt(playback.startMillis + elapsedMillis)
+        val from = floor(point).toInt()
+        val to = ceil(point).toInt()
+        val meters = modelMetersOf(from) + (modelMetersOf(to) - modelMetersOf(from)) * (point - from)
+        return model.atDistance(meters)?.let(planned::secondsAt) ?: 0.0
+    }
+
+    override fun elapsedAtPlannedSeconds(plannedSeconds: Double): Long {
+        val modelIndex = model.distances.fractionalIndexOf(planned.atSeconds(plannedSeconds).distanceMeters)
+        val point = if (model.reversed) model.distances.lastIndex - modelIndex else modelIndex
+        return playback.timeAt(point) - playback.startMillis
+    }
+
+    /** How far along the plan, which may walk the GPX the other way, its point [index] is. */
+    private fun modelMetersOf(index: Int): Double = if (model.reversed) model.distances[model.distances.lastIndex - index] else model.distances[index]
 
     private fun distanceOf(index: Int): Double =
         if (model.reversed) {
@@ -128,4 +158,15 @@ private class PlannedPlaybackTimeline(
             }
         }
     }
+}
+
+/** Where [value] falls in these ascending distances, as a fractional index; the first of equal ones. */
+internal fun List<Double>.fractionalIndexOf(value: Double): Double {
+    val found = binarySearch(value)
+    if (found >= 0) return found.toDouble()
+    val next = (-found - 1).coerceIn(1, lastIndex)
+    val before = this[next - 1]
+    val after = this[next]
+    val fraction = if (after > before) ((value - before) / (after - before)).coerceIn(0.0, 1.0) else 0.0
+    return next - 1 + fraction
 }

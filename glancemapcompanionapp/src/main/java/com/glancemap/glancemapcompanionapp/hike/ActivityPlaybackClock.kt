@@ -7,9 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /** How long a whole flyover can take, in seconds, whatever the length of the route. */
-internal val ACTIVITY_PLAYBACK_LENGTHS_SECONDS = listOf(30, 60, 120)
+internal val ACTIVITY_PLAYBACK_LENGTHS_SECONDS = listOf(15, 30)
 
-private const val DEFAULT_LENGTH_SECONDS = 60
+private const val DEFAULT_LENGTH_SECONDS = 15
 private const val NANOS_PER_SECOND = 1_000_000_000.0
 
 /** Progress from 0 to 1 at one moment. Null [sinceNanos] means it stands still. */
@@ -67,10 +67,11 @@ internal class ActivityPlaybackClock(
 
     fun seek(progress: Double) = moveTo(progress.coerceIn(0.0, 1.0))
 
-    /** Keeps the place on the route; only the speed from here on changes. */
+    /** Keeps the place on the route; only the speed from here on changes. A length no longer offered is 15 s. */
     fun setLength(seconds: Int) {
         moveTo(progressAt(now()))
-        state = state.copy(lengthSeconds = seconds)
+        val offered = seconds.takeIf { it in ACTIVITY_PLAYBACK_LENGTHS_SECONDS } ?: DEFAULT_LENGTH_SECONDS
+        state = state.copy(lengthSeconds = offered)
     }
 
     /** Brings the panel up to date, and stops at the end. */

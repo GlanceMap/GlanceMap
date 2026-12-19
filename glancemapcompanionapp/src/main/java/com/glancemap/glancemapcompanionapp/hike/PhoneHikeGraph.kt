@@ -77,6 +77,8 @@ internal data class PhoneHikeGraphInputs(
     val lookup: PhoneHikeForecastLookup? = null,
     /** The freezing-level line, its label and markers; off unless the Weather setting turns it on. */
     val freezingLevel: Boolean = false,
+    /** Set while playback is open: the cursor is its marker, and moving the cursor seeks. */
+    val playback: PhoneHikeGraphPlayback? = null,
 ) {
     /** The planned time at which the sun sets, when that is during the activity. */
     val sunsetSeconds: Double?
@@ -132,6 +134,16 @@ private class GraphColors(
  */
 @Composable
 internal fun PhoneHikeGraph(
+    inputs: PhoneHikeGraphInputs,
+    onInspect: (Double) -> Unit,
+) {
+    // Read here, so only the graph follows playback ten times a second.
+    val playback = inputs.playback
+    PhoneHikeGraphContent(inputs.withPlaybackCursor(), playback?.let { it::seek } ?: onInspect)
+}
+
+@Composable
+private fun PhoneHikeGraphContent(
     inputs: PhoneHikeGraphInputs,
     onInspect: (Double) -> Unit,
 ) {

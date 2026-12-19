@@ -2,8 +2,11 @@
 
 ## Activity playback (flyover)
 
-The Activity panel plays any GPX, from a Play button under the elevation profile. `activityPlaybackTimeline` picks
-the times:
+The Activity panel plays any GPX from a round Play button in the header row, left of Navigate and in its style. It
+shows whenever the activity is open, also when Navigate is hidden during guidance and on a trip day, and becomes Pause
+while playback plays. `rememberActivityPlayback` owns it and gives the panel one `PhoneHikePlayback`: that button, the
+controls under the profile ([15 s] [30 s] [3D] [Follow marker] … [×]) and the profile graph's link.
+`activityPlaybackTimeline` picks the times, and is built on the first Play:
 
 - **Recorded**, when at least half of the track's points have usable times. These are the longest run of strictly
   increasing times, so a repeated, backwards or far-off time skips that point instead of disabling the recording.
@@ -17,14 +20,22 @@ the times:
   `PhoneHikeTimeline.atSeconds()` searches in 40 steps per call, so `PlannedPlaybackTimeline` samples `secondsAt`
   at 2,000 distances when playback opens and looks frames up in that table. At a stop the marker waits.
 
-The flyover lasts 30 seconds, 1 minute (the default) or 2 minutes, whatever the activity's own duration. Play,
+The flyover lasts 15 seconds (the default) or 30 seconds, whatever the activity's own duration; a length no longer
+offered, such as an earlier 1 or 2 minutes, is 15 seconds. Play,
 pause, seek and length do not affect recording, guidance or the planned timeline. Playback holds while the app is in
 the background or 3D is loading, and closes with its button or the Activity panel; rotation keeps its position. The
 screen stays on while it plays. Its date and time use the phone clock setting and the route's time zone.
 
 `ActivityPlaybackController`, owned by `PhoneHikeViewModel`, holds what is playing. Its clock state changes only on
 play, pause, seek or a new length; each map works out its own position every display frame in `drive`, so the map
-screen is not recomposed. The panel's slider and times update ten times a second. The 2D drivers are
+screen is not recomposed. The times under the profile and the profile graph update ten times a second.
+
+The profile graph is the slider. While playback is open its purple cursor is the marker, as a planned time
+(`PhoneHikeGraphPlayback`): an estimate's own times, or for a recording the planned time at the distance it reached,
+also across a gap. Tapping or dragging the graph seeks there, playing or paused, so the cursor and the marker share one
+clock and a frame never moves a cursor being dragged. Seeking into a recording gap shows the gap note, as before. Only
+the graph reads the clock, so the rest of the panel is not recomposed. The cursor card above the graph still describes
+the inspected place. With playback closed, the graph inspects planned times as before. The 2D drivers are
 `DriveOnlinePlayback` (MapLibre, so also MBTiles maps) and `DriveOfflinePlayback` (Mapsforge); the 3D one is described in
 [experimental-phone-worldwind-3d.md](experimental-phone-worldwind-3d.md).
 

@@ -4,7 +4,6 @@
     <string name="activity_playback_play">Abspielen</string>
     <string name="activity_playback_pause">Pause</string>
     <string name="activity_playback_length_seconds">%1$d s</string>
-    <string name="activity_playback_length_minutes">%1$d min</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_follow">Marker folgen</string>
     <string name="activity_playback_estimated">Geschätzt</string>

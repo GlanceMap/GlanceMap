@@ -42,8 +42,8 @@ internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
     routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
-    /** Sits right below the elevation profile. */
-    playback: @Composable (PhoneHikeTimeline) -> Unit = {},
+    /** Play in the header, the playback controls right below the elevation profile, and its graph cursor. */
+    playback: @Composable (PhoneHikeTimeline) -> PhoneHikePlayback = { PhoneHikePlayback() },
     footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -101,6 +101,7 @@ internal fun PhoneHikeWorkspace(
         if (model != null && plan != null && selected != null) {
             val timeline =
                 remember(model, plan.checkpoints) { phoneHikeTimed("timeline") { PhoneHikeTimeline(model, plan) } }
+            val flyover = playback(timeline)
             val savedDeparture = plan.departureInstant(zone)
             var shiftSeconds by remember(plan.routeId) { mutableStateOf<Double?>(null) }
             val departure =
@@ -194,6 +195,7 @@ internal fun PhoneHikeWorkspace(
                     onStart = { start?.onStart?.invoke(model.route) },
                     onAllDays = routeActions.tripDay?.onOverview,
                 ),
+                flyover.play,
             ) {
                 PhoneHikeActivitySwitch(
                     activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
@@ -228,6 +230,7 @@ internal fun PhoneHikeWorkspace(
                     lookup = lookup,
                     // Read on every recomposition (each second), so the Weather setting applies on return.
                     freezingLevel = WeatherSourcePreferences(context).freezingLevelOnGraphs,
+                    playback = flyover.graph,
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
@@ -251,7 +254,7 @@ internal fun PhoneHikeWorkspace(
                     }
                 }
             }
-            playback(timeline)
+            flyover.panel()
             PhoneHikeStatsLine(
                 phoneHikeHeaderStats(model, metric, sun?.daylightLeft),
             )
