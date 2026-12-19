@@ -186,14 +186,14 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             while (current.size < segments.size) {
-                current += Polyline(createTrackPaint(settings), AndroidGraphicFactory.INSTANCE)
+                current += Polyline(createTrackPaint(settings, density), AndroidGraphicFactory.INSTANCE)
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
                 val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, segment.colorArgb))
+                layer.setPaintStroke(createTrackPaint(settings, density, segment.colorArgb))
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -479,13 +479,15 @@ private class PhoneOfflinePoiMarker(
     }
 }
 
+/** [PhoneMapGpxSettings.trackWidth] is in dp, as on the online map, so the line is as wide on both. */
 private fun createTrackPaint(
     settings: PhoneMapGpxSettings,
+    density: Float,
     colorArgb: Int = settings.trackColorArgb,
 ): org.mapsforge.core.graphics.Paint =
     AndroidGraphicFactory.INSTANCE.createPaint().apply {
         setColor(colorArgb.withAlphaPercent(settings.trackOpacityPercent))
-        setStrokeWidth(settings.trackWidth)
+        setStrokeWidth(settings.trackWidth * density)
         setStyle(org.mapsforge.core.graphics.Style.STROKE)
     }
 

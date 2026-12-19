@@ -85,8 +85,9 @@ they read on every track colour. They are drawn in screen space, not as map geom
   so zoomed-out GPS jitter does not turn the arrows, and runs off screen are skipped.
   Arrows are placed every 64 dp of the rendered zoom level, which the map stretches up to
   twice between levels, so they appear every 64 to 128 dp and stay still while pinching;
-  their size is counter-scaled to stay fixed. Offline lines are `trackWidth` pixels
-  wide (online, dp), so offline chevrons are sized from that.
+  their size is counter-scaled to stay fixed. `trackWidth` is in dp on both maps, so a
+  track and its chevrons are as wide offline as online (offline lines used to be drawn
+  `trackWidth` pixels wide, about half as thick on the Galaxy S8).
 - 3D (WorldWind) draws no direction arrows.
 
 Arrows follow the track opacity. Because they no longer add line segments, a live

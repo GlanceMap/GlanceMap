@@ -53,8 +53,7 @@ internal class PhoneOfflineGpxArrowLayer(
         val next =
             overlays.flatMap { overlay ->
                 val settings = overlay.settings ?: gpxSettings
-                // Offline lines are drawn trackWidth pixels wide.
-                val style = phoneGpxArrowStyle(settings.trackWidth / density)
+                val style = phoneGpxArrowStyle(settings.trackWidth)
                 val alpha = phoneGpxArrowAlpha(settings.trackOpacityPercent)
                 overlay.segments.phoneGpxDirectionArrowRuns(settings).map { points ->
                     previous.firstOrNull { run -> run.matches(points, style, alpha) }
