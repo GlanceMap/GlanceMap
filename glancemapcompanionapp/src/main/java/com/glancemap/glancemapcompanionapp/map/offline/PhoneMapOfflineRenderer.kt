@@ -60,8 +60,10 @@ internal fun PhoneMapOfflineRenderer(
     presentation: PhoneMapOfflineRendererPresentation,
     compassSource: PhoneCompassSensorSource,
 ) {
-    if (presentation.state.map.isMbtiles) {
-        MbtilesRenderer(presentation, compassSource)
+    // No map has no file, so it always takes the Mapsforge surface below.
+    val mbtilesMap = presentation.state.map?.takeIf { it.isMbtiles }
+    if (mbtilesMap != null) {
+        MbtilesRenderer(presentation, mbtilesMap, compassSource)
         return
     }
     OfflineMapSurface(

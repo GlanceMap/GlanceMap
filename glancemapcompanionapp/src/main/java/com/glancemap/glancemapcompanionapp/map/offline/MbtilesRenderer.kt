@@ -46,11 +46,11 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun MbtilesRenderer(
     presentation: PhoneMapOfflineRendererPresentation,
+    map: PhoneOfflineMap,
     compassSource: PhoneCompassSensorSource,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val map = presentation.state.map
     var prepared by remember(map.rendererIdentity) { mutableStateOf<PreparedMbtiles?>(null) }
     val callbacks by rememberUpdatedState(presentation.callbacks)
     DisposableEffect(map.rendererIdentity, context.cacheDir) {
@@ -89,12 +89,13 @@ internal fun MbtilesRenderer(
             prepared = null
         }
     }
-    prepared?.let { MbtilesMapContent(presentation, compassSource, it) }
+    prepared?.let { MbtilesMapContent(presentation, map, compassSource, it) }
 }
 
 @Composable
 private fun MbtilesMapContent(
     presentation: PhoneMapOfflineRendererPresentation,
+    map: PhoneOfflineMap,
     compassSource: PhoneCompassSensorSource,
     prepared: PreparedMbtiles,
 ) {
@@ -106,10 +107,10 @@ private fun MbtilesMapContent(
         remember(prepared) {
             OnlineMapProvider(
                 id = "local-mbtiles",
-                displayName = state.map.displayName,
+                displayName = map.displayName,
                 attribution =
                     listOfNotNull(
-                        prepared.attribution?.takeIf(String::isNotBlank) ?: state.map.displayName,
+                        prepared.attribution?.takeIf(String::isNotBlank) ?: map.displayName,
                         prepared.styleCredit,
                     ).joinToString(" | "),
                 styleUrl =
