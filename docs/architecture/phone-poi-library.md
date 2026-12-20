@@ -154,3 +154,9 @@ writer. Its pure parts live beside it in the `refuges` package:
   messages;
 - `OsmOverpassRequests.kt`: tile splitting, count and status parsing, and failure
   summaries.
+
+`importBundleArea` is the offline bundle's entry point: it writes the chosen categories for a map's whole
+area into a file the bundle names, without the preflight cap or area limit of the import dialog, and leaves
+installing the file to the bundle's POI stage (see `phone-offline-map-data.md`, "POI source"). The file it
+builds is an ordinary POI file in the POI folder, listed in the Library like the OpenAndroMaps file it
+replaces.

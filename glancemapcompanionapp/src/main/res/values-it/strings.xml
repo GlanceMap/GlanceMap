@@ -1177,6 +1177,10 @@
     <string name="map_bundle_area_sizes">%1$s mappa · %2$s POI</string>
 
     <string name="map_bundle_content_map">Mappa offline (.map)</string>
+    <string name="map_bundle_poi_source_all">Tutti (OpenAndroMaps)</string>
+    <string name="map_bundle_poi_source_osm">Scegli (OSM)</string>
+    <string name="map_bundle_poi_osm_fetched_on">POI di OpenStreetMap scaricati il %1$s</string>
+    <string name="offline_bundle_maps_must_be_installed_before_osm_poi">La mappa deve essere installata prima di scaricare i POI da OpenStreetMap.</string>
 
     <string name="map_bundle_content_title">Contenuto del pacchetto</string>
 
