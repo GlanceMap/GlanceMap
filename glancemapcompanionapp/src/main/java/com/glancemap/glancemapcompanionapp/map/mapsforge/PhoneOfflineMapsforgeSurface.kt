@@ -26,7 +26,6 @@ import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentati
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationTelemetry
-import com.glancemap.glancemapcompanionapp.map.diagnostics.orientationDiagnosticSample
 import com.glancemap.glancemapcompanionapp.map.diagnostics.setPhoneMapSurfaceVisible
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.gestures.drive

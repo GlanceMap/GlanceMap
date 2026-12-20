@@ -16,6 +16,12 @@ ending. This note explains how to read a capture whose process ended while it ra
   map bearing (`reason=map`) moved 15° or more since the last line, at most two a second, and otherwise as a
   `reason=summary` every 10 seconds. Every line carries all angles, errors and sample ages. Before, any 1°
   change logged a line every 0.5 s and these lines filled about 40% of a capture.
+- On an online (MapLibre) map, the marker's compass bearing is read from the location source only while
+  MapLibre is not drawing a frame (`PhoneMapLibreMarkerReader`). That read waits on the UI thread for MapLibre's
+  render thread, and a heavy style such as Open Waters: Seamap can keep that thread in one frame for 10 seconds
+  or more on an older phone, which used to freeze the whole screen during a capture. While a frame is being
+  drawn, the line repeats the last reading and `markerAgeMs` gives its age; `markerObservation=render_busy`
+  means no reading has been taken yet.
 - On the next launch within an hour, the capture resumes and logs
   `[PhoneDebugCapture] event=resumed_after_process_end gap_ms=…`. `gap_ms` is measured from the file's last
   write, not from the last line, so the process ended about `gap_ms` before the resume line. The export then
