@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Lancer le survol</string>
+    <string name="activity_playback_play">Lire</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_estimated">Estimé</string>
+    <string name="activity_playback_reopen">Cet onglet n\'a plus les heures enregistrées, elles sont donc estimées. Rouvrez le GPX depuis la bibliothèque pour lire les heures enregistrées.</string>
+    <string name="activity_playback_gap">Aucune position enregistrée à cet instant</string>
+    <string name="activity_playback_loading_3d">Chargement de la 3D…</string>
+    <string name="activity_playback_no_3d">Cette carte ne peut pas être affichée en 3D, le survol reste donc en 2D.</string>
+    <string name="activity_playback_outside_map">Cette carte hors ligne ne couvre pas cette trace, le survol en 3D n’afficherait donc rien.</string>
+    <string name="activity_playback_use_online_map">Utiliser la carte en ligne</string>
+</resources>

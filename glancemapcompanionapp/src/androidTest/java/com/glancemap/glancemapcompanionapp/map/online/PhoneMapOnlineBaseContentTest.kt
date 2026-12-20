@@ -88,6 +88,7 @@ class PhoneMapOnlineBaseContentTest {
                     gestures = PhoneMapOnlineGestureActions({ false }, { _, _ -> }, {}, {}),
                     zoomHold = PhoneMapZoomHold(),
                     currentCameraState = { PhoneMapCameraState(defaultPhoneMapCamera) },
+                    playback = null,
                 )
             PhoneMapOnlineBaseContent(
                 inputs = inputs,

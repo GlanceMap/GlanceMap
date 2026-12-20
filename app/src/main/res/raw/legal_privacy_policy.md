@@ -1,6 +1,6 @@
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and its Android companion app, distributed under the GlanceMap name and package `com.glancemap.glancemapwearos`.
 
@@ -27,6 +27,10 @@ We do not require you to create an account to use the app. We do not sell your p
 - Files you choose to import, open, generate, store, transfer, or export, including `.gpx`, `.map`, `.poi`, `.rd5`, and diagnostics files.
 - Used to display maps, routes, points of interest, routing data, transfers between phone and watch, and optional diagnostics exports.
 - These files may contain personal or sensitive information depending on what you place in them.
+
+### Health Connect activity sharing
+
+If you allow it in Health Connect and choose to send a recorded activity, the companion app writes these details of that activity to Health Connect on your phone, when the recording has them: title, activity type, time and pauses, GPS route with altitude, distance, elevation gain, active and total calories, heart rate, speed, cadence, and power. You can allow only some of them. GlanceMap sends an activity when you ask or, if you turn on automatic sending in its settings, each new recording once it is saved on the phone. It does not read Health Connect data. Other apps can read what was written only if you allow them in Health Connect; their own privacy policies apply. You can change access or delete this data in Health Connect.
 
 ### 3. Device, app, and connection information
 
@@ -56,6 +60,10 @@ When you request online POI, routing, elevation, map-picker previews, or similar
 
 When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can use a point on a GPX route, a location selected on the map or through place search, or explicitly choose your current phone location. Current location requests ask for foreground location permission and use a single recent fix; they do not enable background tracking or recording. Weather is requested only after you choose to load, select, or refresh it. Current location acquisition stops when you leave the weather page or the app goes into the background.
 
+When you turn on the Sea marks overlay in the companion app, the map requests sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off until you turn it on, and stops requesting tiles when you turn it off. When you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols are requested from Open Waters and VersaTiles for the viewed area. Neither service receives your tracks or recorded location.
+
+When you turn on Rain radar or Heat hotspots on the companion map, the app requests radar images from NOAA/NWS or hotspot images from NASA GIBS. These requests include the viewed map area and the image time or UTC day. The app also asks each service for its latest image time, without a map position. Rain radar makes no requests while the map shows no part of its US coverage area. The requests stop when you turn the overlay off, hide the map, switch to an offline or 3D map, or leave the app. Neither service receives your tracks or recorded location. The overlays are not offered as offline downloads, but recently viewed images may remain in the map's cache.
+
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
 
 With online place/address search enabled, place searches use Photon, including searches that start by themselves when you pause while typing at least three characters. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the typed or submitted text and map-centre coordinates to bias results; IGN receives the typed or submitted address and postcode. When online search is on, the companion also sends the forecast point, rounded to about 100 m, to Photon once to name the town or area shown beside the coordinates; the name is saved with the forecast on the phone. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
@@ -74,6 +82,10 @@ Providers used by the current app configuration include:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (online hillshade)
+- `tiles.openseamap.org` (optional sea marks overlay)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
+- `opengeo.ncep.noaa.gov` (optional rain radar)
+- `gibs.earthdata.nasa.gov` (optional heat hotspots)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

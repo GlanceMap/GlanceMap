@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.isAerialImagery
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
@@ -16,12 +17,17 @@ internal enum class LayerMapRole(
     COMPARISON("comparison"),
 }
 
-/** One entry in the map picker; [detail] is the theme of the selected offline map, else empty. */
+/** One entry in the map picker; [detail] is a warning or the selected offline map's theme, else empty. */
 internal data class LayerMapChoice(
     val layer: PhoneMapComparisonLayer,
     val label: String,
     val detail: String = "",
 )
+
+private fun PhoneMapComparisonLayer.isNauticalMap(): Boolean {
+    val online = this as? PhoneMapComparisonLayer.Online
+    return online?.source == PhoneOnlineMapSource.OPEN_WATERS_SEAMAP
+}
 
 /** Preserve offline ordering while presenting online maps in the user's settings order. */
 internal fun List<LayerMapChoice>.inOnlineSourceOrder(sources: List<PhoneOnlineMapSource>): List<LayerMapChoice> =
@@ -35,8 +41,10 @@ internal fun List<LayerMapChoice>.inOnlineSourceOrder(sources: List<PhoneOnlineM
 /** Compare starts on the same offline map with another theme, else on the most recent other map. */
 internal fun layerDefaultComparison(state: MapToolsLayerState): PhoneMapComparisonLayer? {
     val base = state.base.asComparisonLayer(state.baseOnlineSource)
-    if (base is PhoneMapComparisonLayer.Offline) return base
-    val options = comparisonLayerOptions(state.base, state.baseOnlineSource, state.offlineMaps, state.onlineSources)
+    if (base is PhoneMapComparisonLayer.Offline && !base.map.isMbtiles) return base
+    val options =
+        comparisonLayerOptions(state.base, state.baseOnlineSource, state.offlineMaps, state.onlineSources)
+            .filterNot { it == base }
     return phoneLayerQuickMaps(
         recentMapKeys = state.layerPreferences.recentMapKeys,
         offlineMaps = options.filterIsInstance<PhoneMapComparisonLayer.Offline>().map { it.map },
@@ -75,6 +83,8 @@ internal fun layerMapChoices(
     val selected = layerSelected(state, role)
     val sameMapLabel = stringResource(R.string.map_layer_same_map_theme)
     val themeSummary = layerThemeSummary(state, role)
+    val imageryDetail = stringResource(R.string.map_layer_picker_imagery_date_unknown)
+    val notForNavigation = stringResource(R.string.map_layer_picker_not_for_navigation)
     val layers =
         if (role == LayerMapRole.BASE) {
             phoneLayerQuickMaps(
@@ -88,7 +98,7 @@ internal fun layerMapChoices(
             val options =
                 comparisonLayerOptions(state.base, state.baseOnlineSource, state.offlineMaps, state.onlineSources)
                     .filterNot { it == base }
-            listOfNotNull(base as? PhoneMapComparisonLayer.Offline) +
+            listOfNotNull((base as? PhoneMapComparisonLayer.Offline)?.takeUnless { it.map.isMbtiles }) +
                 phoneLayerQuickMaps(
                     recentMapKeys = state.layerPreferences.recentMapKeys,
                     offlineMaps = options.filterIsInstance<PhoneMapComparisonLayer.Offline>().map { it.map },
@@ -102,7 +112,14 @@ internal fun layerMapChoices(
         LayerMapChoice(
             layer = layer,
             label = if (sameMap) sameMapLabel else comparisonLayerLabel(layer),
-            detail = if (layer == selected && layer is PhoneMapComparisonLayer.Offline) themeSummary else "",
+            detail =
+                when {
+                    layer.isNauticalMap() -> notForNavigation
+                    layer == selected && layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles ->
+                        themeSummary
+                    layer is PhoneMapComparisonLayer.Online && layer.source.isAerialImagery() -> imageryDetail
+                    else -> ""
+                },
         )
     }
 }
@@ -125,7 +142,7 @@ private fun String.removeSuffix(
     ignoreCase: Boolean,
 ): String = if (endsWith(suffix, ignoreCase)) dropLast(suffix.length) else this
 
-private val OFFLINE_MAP_NAME_SUFFIXES = listOf(".map", ".osm", "_oam", "-oam", ".oam")
+private val OFFLINE_MAP_NAME_SUFFIXES = listOf(".map", ".mbtiles", ".osm", "_oam", "-oam", ".oam")
 private val CAMEL_CASE_BOUNDARY = Regex("([a-z])([A-Z])")
 private val REPEATED_SPACES = Regex("\\s+")
 

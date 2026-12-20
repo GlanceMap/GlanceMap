@@ -286,7 +286,7 @@ internal fun BoxScope.PhoneMapComparisonBlendOverlay(
 ) {
     val layer = input.comparison.layer ?: return
     // Two themes of one offline map are told apart by theme, everything else by map name.
-    val sameMap = layer is PhoneMapComparisonLayer.Offline && layer == input.base
+    val sameMap = layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles && layer == input.base
     PhoneMapComparisonBlendBar(
         state =
             PhoneMapComparisonBlendState(
@@ -314,13 +314,17 @@ private fun comparisonBlendLabel(
     if (layer is PhoneMapComparisonLayer.Online) {
         return PhoneMapComparisonBlendLabel(comparisonLayerLabel(layer), stringResource(R.string.map_layer_online))
     }
-    val theme = PhoneOfflineThemeCatalog.themeFor(themeConfig.themeId)
-    return if (sameMap) {
-        PhoneMapComparisonBlendLabel(
-            theme.label,
-            theme.styleLabel(themeConfig.styleId, resources::getString).orEmpty(),
-        )
+    return if (layer is PhoneMapComparisonLayer.Offline && layer.map.isMbtiles) {
+        PhoneMapComparisonBlendLabel(comparisonLayerLabel(layer), stringResource(R.string.map_layer_group_offline))
     } else {
-        PhoneMapComparisonBlendLabel(comparisonLayerLabel(layer), theme.label)
+        val theme = PhoneOfflineThemeCatalog.themeFor(themeConfig.themeId)
+        if (sameMap) {
+            PhoneMapComparisonBlendLabel(
+                theme.label,
+                theme.styleLabel(themeConfig.styleId, resources::getString).orEmpty(),
+            )
+        } else {
+            PhoneMapComparisonBlendLabel(comparisonLayerLabel(layer), theme.label)
+        }
     }
 }

@@ -2,11 +2,13 @@ package com.glancemap.glancemapcompanionapp
 
 import android.app.Application
 import android.content.res.Configuration
+import com.glancemap.glancemapcompanionapp.health.HealthConnectAutoSend
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneExternalHeartRate
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.routes.StoredRecordingUpdates
 
 class PhoneGlanceMapApp : Application() {
     override fun onCreate() {
@@ -19,6 +21,10 @@ class PhoneGlanceMapApp : Application() {
         PhoneGeneralSettingsPreferences(this).load()
         // Follows the recording session so a linked heart-rate strap connects while REC runs.
         PhoneExternalHeartRate.initialize(this)
+        // Here, so a recording that arrives from the watch while the app is closed is noticed too.
+        StoredRecordingUpdates.setListener { routeId, fromWatch ->
+            HealthConnectAutoSend.get(this).onRecordingStored(routeId, fromWatch)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

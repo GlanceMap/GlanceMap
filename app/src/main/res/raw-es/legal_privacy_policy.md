@@ -1,6 +1,6 @@
 # Política de privacidad de GlanceMap
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-17
 
 Esta política se aplica a GlanceMap, incluida la app Wear OS del reloj y su app complementaria Android, distribuidas con el nombre GlanceMap y el paquete `com.glancemap.glancemapwearos`.
 
@@ -28,6 +28,10 @@ No exigimos crear una cuenta para usar la app. No vendemos tus datos personales.
 - Se usan para mostrar mapas, rutas, POI y datos de rutas, transferir entre teléfono y reloj y exportar diagnósticos opcionales.
 - Estos archivos pueden contener información personal o sensible según su contenido.
 
+### Compartir actividades con Health Connect
+
+Si lo permites en Health Connect y decides enviar una actividad grabada, la app del teléfono escribe en Health Connect, en tu teléfono, estos datos de esa actividad cuando la grabación los contiene: título, tipo de actividad, tiempo y pausas, ruta GPS con altitud, distancia, desnivel positivo, calorías activas y totales, frecuencia cardíaca, velocidad, cadencia y potencia. Puedes permitir solo algunos. GlanceMap envía una actividad cuando tú lo pides o, si activas el envío automático en sus ajustes, cada grabación nueva en cuanto se guarda en el teléfono. No lee datos de Health Connect. Otras apps solo pueden leer lo escrito si lo permites en Health Connect; se aplican sus propias políticas de privacidad. Puedes cambiar el acceso o eliminar estos datos en Health Connect.
+
 ### 3. Información de dispositivo, app y conexión
 
 - Versión de app, modelo de dispositivo, versión Android/Wear OS, estado de notificaciones y permisos de ubicación, Bluetooth y notificaciones; estado de Bluetooth, Wi-Fi y red; relojes cercanos, estado de transferencias, identificadores de relojes seleccionados y metadatos locales como nombres y tamaños de archivos.
@@ -54,6 +58,10 @@ Los datos pueden salir de tu dispositivo en estas situaciones:
 
 Al solicitar POI, rutas, altitud, vistas previas de mapas o datos similares en línea, la app envía al proveedor elegido lo necesario para atender la solicitud: por ejemplo, el área geográfica seleccionada (cuadro delimitador), nombres de teselas de rutas, coordenadas de teselas del mapa o archivos solicitados.
 
+Cuando activas la capa Balizas en la aplicación complementaria, el mapa solicita a OpenSeaMap las teselas de balizas marítimas de la zona visible. La capa está desactivada hasta que la activas y deja de solicitar teselas cuando la desactivas. Cuando eliges el mapa Open Waters: Seamap, su estilo, teselas, fuentes y símbolos se solicitan a Open Waters y VersaTiles para la zona visible. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada.
+
+Cuando activas Radar de lluvia o Focos de calor en el mapa de la aplicación complementaria, la aplicación solicita imágenes de radar a NOAA/NWS o imágenes de focos de calor a NASA GIBS. Estas solicitudes incluyen la zona del mapa que se ve y la hora de la imagen o el día UTC. La aplicación también pregunta a cada servicio la hora de su última imagen, sin posición en el mapa. El radar de lluvia no envía solicitudes mientras el mapa no muestre ninguna parte de su zona de cobertura en EE. UU. Las solicitudes terminan cuando desactivas la capa, ocultas el mapa, cambias a un mapa sin conexión o 3D, o sales de la aplicación. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada. Estas capas no se ofrecen como descarga sin conexión, pero las imágenes vistas hace poco pueden quedar en la caché del mapa.
+
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
 Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coordenada elegida para la previsión y, si procede, la elevación de la ruta. Puedes elegir un punto GPX, un lugar del mapa o de la búsqueda, o la ubicación actual del teléfono. Esta última usa una única ubicación reciente tras conceder permiso en primer plano; no activa el seguimiento en segundo plano ni la grabación. El tiempo solo se solicita cuando decides cargarlo, seleccionarlo o actualizarlo. La obtención de la ubicación se detiene al salir de la página del tiempo o al pasar la app a segundo plano. Las previsiones se guardan de forma limitada en el almacenamiento privado de la app para su uso sin conexión.
@@ -73,6 +81,10 @@ Proveedores usados por la configuración actual de la app:
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (sombreado en línea)
+- `tiles.openseamap.org` (capa opcional de balizas marítimas)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
+- `opengeo.ncep.noaa.gov` (radar de lluvia opcional)
+- `gibs.earthdata.nasa.gov` (focos de calor opcionales)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

@@ -42,6 +42,11 @@ internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
     routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
+    /**
+     * Play at the left of the start strip, the playback time under the profile, its controls under the strip, and its
+     * graph cursor.
+     */
+    playback: @Composable (PhoneHikeTimeline) -> PhoneHikePlayback = { PhoneHikePlayback() },
     footer: @Composable () -> Unit = {},
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
@@ -99,6 +104,7 @@ internal fun PhoneHikeWorkspace(
         if (model != null && plan != null && selected != null) {
             val timeline =
                 remember(model, plan.checkpoints) { phoneHikeTimed("timeline") { PhoneHikeTimeline(model, plan) } }
+            val flyover = playback(timeline)
             val savedDeparture = plan.departureInstant(zone)
             var shiftSeconds by remember(plan.routeId) { mutableStateOf<Double?>(null) }
             val departure =
@@ -131,6 +137,9 @@ internal fun PhoneHikeWorkspace(
                         if (ui.weather.isEmpty()) null else phoneHikeWeatherSummary(timeline, lookup, departure, zone)
                     }
                 }
+            // Apart from the weather: these also show, marked as estimated, before any forecast is loaded.
+            val sun =
+                remember(timeline, lookup, departure, zone) { phoneHikeSunTimes(timeline, lookup, departure, zone) }
             val weatherChart =
                 remember(timeline, lookup, departure, zone, ui.weather) {
                     phoneHikeTimed("weather_chart") {
@@ -156,7 +165,6 @@ internal fun PhoneHikeWorkspace(
                     selected.elevationMeters?.let { hikeElevation(it, metric) },
                 ).joinToString(" · ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
-            val sunset = summary?.sunset
             val issue =
                 phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
             val headerInfo =
@@ -219,11 +227,12 @@ internal fun PhoneHikeWorkspace(
                     bands,
                     weatherChart,
                     hourMarks,
-                    sunset,
+                    sun,
                     // A single route and a trip day alike zoom out over the forecast loaded around the walk.
                     lookup = lookup,
                     // Read on every recomposition (each second), so the Weather setting applies on return.
                     freezingLevel = WeatherSourcePreferences(context).freezingLevelOnGraphs,
+                    playback = flyover.graph,
                 ),
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
@@ -247,8 +256,9 @@ internal fun PhoneHikeWorkspace(
                     }
                 }
             }
+            flyover.panel()
             PhoneHikeStatsLine(
-                phoneHikeHeaderStats(model, metric, phoneHikeDaylightMinutes(finish, summary?.sunrise, sunset)),
+                phoneHikeHeaderStats(model, metric, sun?.daylightLeft),
             )
             if (savedDeparture != null && departure != null && finish != null) {
                 PhoneHikeStartHandle(
@@ -275,9 +285,14 @@ internal fun PhoneHikeWorkspace(
                             },
                         ),
                     onBestStart = { bestStartOpen = true }.takeIf { ui.weather.isNotEmpty() },
+                    play = flyover.play,
                 )
+            } else {
+                // No start strip without a departure; Play keeps its place at the left of that row.
+                flyover.play()
             }
-            PhoneHikeWeatherAlertsRow(summary, zone, distance = { meters -> hikeDistance(meters, metric) })
+            flyover.controls()
+            PhoneHikeWeatherAlertsRow(summary, sun, zone, distance = { meters -> hikeDistance(meters, metric) })
             if (ui.pickingCheckpoint) {
                 Text(stringResource(R.string.hike_pick_map_hint), style = MaterialTheme.typography.bodySmall)
                 TextButton(
@@ -326,7 +341,7 @@ internal fun PhoneHikeWorkspace(
                                     listOf(model.route.title, shareStats),
                                     departure,
                                     finish,
-                                    sunset,
+                                    sun,
                                     stops,
                                     zone,
                                 ),

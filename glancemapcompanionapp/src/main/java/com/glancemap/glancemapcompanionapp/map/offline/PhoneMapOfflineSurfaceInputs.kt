@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline
 
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonHandover
@@ -11,6 +12,8 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.GpxOverlayState
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapLocationState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.playback.basePlayback
+import com.glancemap.glancemapcompanionapp.map.playback.comparisonPlayback
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -42,6 +45,7 @@ internal data class PhoneMapOfflineSurfaceInputs(
     val comparisonOpacity: Float,
     val terrainDataVersion: Long,
     val hasElevationData: Boolean,
+    val playback: ActivityPlaybackController? = null,
 )
 
 internal fun phoneMapOfflineBaseSurfaceState(
@@ -69,6 +73,7 @@ internal fun phoneMapOfflineBaseSurfaceState(
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
         pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        playback = inputs.basePlayback(),
         distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
         pois =
             if (showOverlays) {
@@ -121,6 +126,7 @@ internal fun phoneMapOfflineComparisonSurfaceState(
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
         pointSelectionMarkers = inputs.pointSelectionMarkers.takeIf { showOverlays }.orEmpty(),
+        playback = inputs.comparisonPlayback(),
         distanceMeasurement = inputs.distanceMeasurement.takeIf { showOverlays },
         pois =
             if (showOverlays) {

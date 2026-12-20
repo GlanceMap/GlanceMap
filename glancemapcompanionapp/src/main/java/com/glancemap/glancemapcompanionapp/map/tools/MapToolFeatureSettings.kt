@@ -46,6 +46,7 @@ internal fun MapToolFeatureSettingsSection.titleResource(tool: MapTool): Int =
         MapToolFeatureSettingsSection.GENERAL_GPS -> R.string.map_tools_settings_gps_title
         MapToolFeatureSettingsSection.GENERAL_COMPASS -> R.string.map_tools_maps_compass_heading
         MapToolFeatureSettingsSection.GENERAL_WEATHER -> R.string.menu_route_weather
+        MapToolFeatureSettingsSection.GENERAL_HEALTH_CONNECT -> R.string.health_connect_title
         MapToolFeatureSettingsSection.GENERAL_SEARCH -> R.string.settings_search
         MapToolFeatureSettingsSection.ROOT -> tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)
     }

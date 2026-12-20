@@ -72,7 +72,14 @@ class PrivacyPolicyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         PhoneAppLanguageSettings.applyLegacy(this)
         super.onCreate(savedInstanceState)
-        val document = intent.toLegalDocumentOrNull()
+        val document =
+            if (intent.action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
+                intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE
+            ) {
+                COMPANION_CREDITS_AND_LEGAL_DOCUMENTS.first()
+            } else {
+                intent.toLegalDocumentOrNull()
+            }
         title = document?.let { getString(it.documentTitleResId) } ?: getString(R.string.settings_credits_legal_title)
 
         setContent {

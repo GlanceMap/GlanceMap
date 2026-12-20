@@ -137,6 +137,15 @@ private fun dataSettingsEntries(): List<MapToolSettingsSearchEntry> =
         ),
     ) +
         searchPage(
+            page = general(Section.GENERAL_HEALTH_CONNECT),
+            summary = listOf(R.string.health_connect_settings_summary),
+            settings =
+                listOf(
+                    searchSetting(R.string.health_connect_access_title),
+                    searchSetting(R.string.health_connect_auto_title, listOf(R.string.health_connect_auto_details)),
+                ),
+        ) +
+        searchPage(
             page = general(Section.GENERAL_ADVANCED),
             summary =
                 listOf(

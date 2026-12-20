@@ -74,6 +74,77 @@ review shows as "Night N" until it is reviewed. Checkpoint coordinates come from
 used by the Trip map. Reviewing an edited stay, moving a stage finish, or deleting a trip
 updates the library without writing POIs. Reusing a night starts a checkpoint draft in the open hike.
 
+## Health Connect activity sharing
+
+The phone companion has a Health Connect page in General settings, under Data & offline, and a send action in
+the details of a recorded activity, also one received from the watch. It only writes: when the user sends an activity,
+or when automatic sending is on (see below). GPX files are not changed. The code is in the companion's `health`
+package.
+
+`parseHealthConnectActivity` reads the fields `TraceGpxEncoder` writes, and the totals are those of
+`RecordedActivityStatistics`, as the activity's details show them. Each is sent only when the recording has it:
+
+| Data | Record | Permission |
+|---|---|---|
+| Workout, title, pauses | `ExerciseSessionRecord` with `PAUSE` segments | Exercise, the only required one |
+| GPS route with altitude | `ExerciseRoute` in the session | Exercise route |
+| Distance, elevation gain | `DistanceRecord`, `ElevationGainedRecord` | Their own |
+| Active and total calories | `ActiveCaloriesBurnedRecord`, `TotalCaloriesBurnedRecord` | Their own |
+| Heart rate, speed, power | `HeartRateRecord`, `SpeedRecord`, `PowerRecord` series | Their own |
+| Cadence, walking | `StepsCadenceRecord` series | Steps |
+| Cadence, `BIKE` profile | `CyclingPedalingCadenceRecord` series | Exercise |
+
+`cadenceSpm` holds steps a minute, except on a bike: there the watch takes cadence only from a paired sensor, whose
+value is crank turns a minute. Step count, descent, pressure and GPS diagnostics are not sent. A total of zero counts
+as not recorded.
+
+- **Time.** The session runs from the first usable point to one millisecond after the last, so that the route lies
+  inside it. Points without a valid place or time are skipped, and so are repeated and backwards times, as in GPX
+  playback: the longest run of increasing times is kept. A file where those are more than half is refused.
+- **Pauses.** `MANUAL_PAUSE` and `AUTO_PAUSE` mark the time since the previous point as a pause. `GPS_GAP` and the
+  other reasons do not. Health Connect has no mark for a break in the track, so other apps may draw a line across it.
+- **Permissions.** Data the user does not allow is left out, and the app lists it after sending.
+- **Sending again.** Each record has an identifier made from the recorded times and places plus its kind, so it is
+  updated rather than added. Allowing more data and sending again adds the missing records. A changed track is a new
+  activity.
+- **Limits.** Health Connect refuses large records and requests. Series are split into records of 10,000 samples, and
+  a route over 15,000 points is thinned evenly; nothing else is.
+
+### Automatic sending
+
+The Health Connect page (`HealthConnectSettingsPage`, opened from the Health Connect row of General settings) shows
+the connection row, which connects or opens Health Connect's own permissions, and **Send new recordings
+automatically** below it. The switch is off by default and can be turned on once exercise access is allowed. Right after the first connection the app asks once; any answer but yes leaves it off.
+`HealthConnectAutoSend` owns the switch and the pending sends, which `HealthConnectAutoSendStore` keeps in
+SharedPreferences as Library ids with their tries, never activity data.
+
+- **What.** A phone recording when `RouteLibraryRepository.saveRecordedGpx` has stored it, and a watch recording when
+  `importWatchRoute` has added it or the user imports a received copy that was kept for a manual import. The
+  repository reports this through `StoredRecordingUpdates` after the save is complete; the listener, set in
+  `PhoneGlanceMapApp`, only adds the id and schedules the send, and cannot fail the save. Planned routes, imported
+  GPX, GPX-folder files and routes from the watch are not recordings there, so they are never sent.
+- **Only new ones.** Turning the switch on starts from that moment and clears what was pending, also when it was on
+  before. A phone recording is new because it was saved while the switch was on. A watch recording can arrive late,
+  so its last recorded time must be after the switch was turned on; a watch file without usable times is skipped.
+  Recordings with less than a minute of active time are skipped.
+- **Sending.** A unique, appended WorkManager task sends with the same records as the send action, so a later send
+  of the same recording, by hand or after a repeated save, updates it, also after a rename. Health Connect's
+  documentation restricts only reading in the background and suggests WorkManager for writing later, so no
+  background permission is asked for; a write refused in the background waits for the app to open. If a send fails:
+  the app retries pending sends when it opens, at most once every 10 minutes. After 5 tries, a try cut short by the
+  app ending included, the recording is dropped with one message. Missing access, an unavailable Health Connect or
+  an unreadable Library do not use up tries, and the setting shows that it is paused; a send waiting for 30 days is
+  dropped. A deleted recording is dropped quietly, and at most 50 sends wait.
+- **Messages.** Success is silent. The setting lists what the last recording had that was not allowed. Turning the
+  switch off, or Reset to defaults, clears the pending sends.
+- **Diagnostics.** With diagnostics capture on, `HealthConnect` lines log started, sent with the record count and the
+  number of data types not allowed, skipped with the reason, failed with the error type, retried and gave up, for
+  manual (`trigger=manual`) and automatic sends. They hold no values, places, times, file names or titles. Capture
+  only runs in a process the app's screen started, so a send while the app is closed may not be logged.
+
+`docs/GOOGLE_PLAY_RELEASE_PRIVACY_CHECKLIST.md` lists the permissions to declare. Real-device validation is required
+before release.
+
 ## Ownership Rules
 
 - Add reusable geometry, GPX analysis, ETA, guidance, and trail-intelligence calculations here.

@@ -169,7 +169,7 @@ internal fun PhoneHikeStatsLine(stats: List<PhoneHikeStat>) {
 internal fun phoneHikeHeaderStats(
     model: PhoneHikeRouteModel,
     metric: Boolean,
-    daylightMinutes: Long?,
+    daylight: PhoneHikeDaylight?,
 ): List<PhoneHikeStat> {
     val end = model.atDistance(model.totalDistanceMeters)
     val distance = hikeDistance(model.totalDistanceMeters, metric)
@@ -189,8 +189,17 @@ internal fun phoneHikeHeaderStats(
                 stringResource(R.string.hike_stat_descent, it),
             )
         },
-        daylightMinutes?.takeIf { it > 0 }?.let { hikeDuration(it * 60.0) }?.let {
-            PhoneHikeStat(Icons.Default.WbTwilight, it, stringResource(R.string.hike_daylight_left, it))
+        daylight?.let { left ->
+            val duration = hikeDuration(left.minutes * 60.0)
+            if (left.isEstimated) {
+                PhoneHikeStat(
+                    Icons.Default.WbTwilight,
+                    stringResource(R.string.hike_estimated_short, duration),
+                    stringResource(R.string.hike_daylight_left_estimated, duration),
+                )
+            } else {
+                PhoneHikeStat(Icons.Default.WbTwilight, duration, stringResource(R.string.hike_daylight_left, duration))
+            }
         },
     )
 }

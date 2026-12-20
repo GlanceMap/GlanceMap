@@ -27,6 +27,7 @@ internal enum class PhoneOnlineMapSource {
     SWISS_IMAGE,
     USGS_TOPO,
     USGS_IMAGERY,
+    OPEN_WATERS_SEAMAP,
 
     ;
 
@@ -35,6 +36,17 @@ internal enum class PhoneOnlineMapSource {
         fun fromStorageValue(value: String?): PhoneOnlineMapSource = entries.firstOrNull { source -> source.name == value } ?: OPEN_TOPO
     }
 }
+
+internal fun PhoneOnlineMapSource.isAerialImagery(): Boolean =
+    when (this) {
+        PhoneOnlineMapSource.SATELLITE,
+        PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+        PhoneOnlineMapSource.SWISS_IMAGE,
+        PhoneOnlineMapSource.USGS_IMAGERY,
+        PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
+        -> true
+        else -> false
+    }
 
 /** An online dataset supplied as raster tiles or a complete vector style. */
 internal data class OnlineMapProvider(
@@ -185,6 +197,16 @@ internal object PhoneMapRendererCatalog {
             styleUrl = "https://tiles.openfreemap.org/styles/liberty",
         )
 
+    private val openWatersSeamapProvider =
+        OnlineMapProvider(
+            id = "open_waters_seamap",
+            displayName = "Open Waters: Seamap",
+            attribution =
+                "<a href=\"https://openwaters.io/charts/seamap/\">© Open Waters: Seamap</a> | " +
+                    "$OPEN_STREET_MAP_ATTRIBUTION | Not for navigational use",
+            styleUrl = "https://tiles.openwaters.io/seamap/style.json",
+        )
+
     private val ignOrthophotoProvider =
         OnlineMapProvider(
             id = "ign_orthophoto",
@@ -308,6 +330,7 @@ internal object PhoneMapRendererCatalog {
             PhoneOnlineMapSource.TRACESTRACK_TOPO to tracestrackTopoProvider,
             PhoneOnlineMapSource.SATELLITE to mapTilerSatelliteProvider,
             PhoneOnlineMapSource.OPEN_FREE_MAP to openFreeMapProvider,
+            PhoneOnlineMapSource.OPEN_WATERS_SEAMAP to openWatersSeamapProvider,
             PhoneOnlineMapSource.IGN_ORTHOPHOTO to ignOrthophotoProvider,
             PhoneOnlineMapSource.SWISS_TOPO to swissTopoProvider,
             PhoneOnlineMapSource.SWISS_IMAGE to swissImageProvider,

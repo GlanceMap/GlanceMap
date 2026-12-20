@@ -272,22 +272,28 @@ internal object PoiSqliteCodec {
     )
 }
 
+/** Which categories a viewport read leaves out, and, when not empty, the only ones it reads. */
+internal data class PoiSqliteCategoryFilter(
+    val excluded: Set<Int> = emptySet(),
+    val required: Set<Int> = emptySet(),
+)
+
 /**
  * Reads only the indexed map viewport so phone map refreshes do not scan whole POI files. A non-empty
- * [requiredCategoryIds] reads only POIs filed under one of them, as the far-zoom map does.
+ * [PoiSqliteCategoryFilter.required] reads only POIs filed under one of them, as the far-zoom map does.
  */
 internal fun readPoiSqliteViewport(
     file: File,
     viewport: PoiSqliteViewport,
     limit: Int,
-    excludedCategoryIds: Set<Int> = emptySet(),
-    requiredCategoryIds: Set<Int> = emptySet(),
+    categories: PoiSqliteCategoryFilter = PoiSqliteCategoryFilter(),
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     if (!file.isReadablePoiFile() || limit <= 0 || !viewport.hasOrderedBounds()) {
         return emptyList()
     }
-    val excluded = excludedCategoryIds.sorted()
-    val required = requiredCategoryIds.sorted()
+    val excluded = categories.excluded.sorted()
+    val required = categories.required.sorted()
     return readPoiSqlitePoints(
         file = file,
         sql = viewportPoiSql(excluded.size, required.size),
@@ -300,6 +306,7 @@ internal fun readPoiSqliteViewport(
                     viewport.maxLon.toString(),
                 ) + excluded.map(Int::toString) + required.map(Int::toString) + limit.toString()
             ).toTypedArray(),
+        cancellation = cancellation,
     )
 }
 
@@ -329,17 +336,23 @@ internal fun isReadablePoiSqliteFile(file: File): Boolean {
     }.getOrDefault(false)
 }
 
+/**
+ * Reads the points [sql] selects. Cancelling [cancellation] interrupts SQLite mid-query with
+ * [android.os.OperationCanceledException], so a superseded viewport read stops instead of running to the end.
+ */
 internal fun readPoiSqlitePoints(
     file: File,
     sql: String,
     selectionArgs: Array<String>,
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
     try {
-        return db.rawQuery(sql, selectionArgs).use { cursor ->
+        return db.rawQuery(sql, selectionArgs, cancellation).use { cursor ->
             val indices = PoiSqliteColumnIndices(cursor)
             buildList {
                 while (cursor.moveToNext()) {
+                    cancellation?.throwIfCanceled()
                     indices.pointOrNull(cursor)?.let(::add)
                 }
             }

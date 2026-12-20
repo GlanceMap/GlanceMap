@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import com.glancemap.glancemapcompanionapp.routes.ProfileEdgeAutoScrollEffect
 import com.glancemap.glancemapcompanionapp.routes.TripProfileWindow
 import com.glancemap.glancemapcompanionapp.routes.profileZoomActions
@@ -52,9 +51,7 @@ import com.glancemap.glancemapcompanionapp.ui.theme.nightShade
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
-private val graphClock: DateTimeFormatter get() = PhoneClockFormat.time
 private val LivePositionColor = Color(0xFF0284C7)
 private val CursorColor = Color(0xFF7C3AED)
 
@@ -73,14 +70,25 @@ internal data class PhoneHikeGraphInputs(
     val bands: List<PhoneHikeWeatherBand>,
     val weather: PhoneHikeWeatherChart? = null,
     val marks: List<PhoneHikeHourMark> = emptyList(),
-    val sunset: Instant? = null,
+    val sun: PhoneHikeSunTimes? = null,
     /** Text of the bubble at the cursor, one entry per line. */
     val cursorLines: List<String> = emptyList(),
     /** The loaded forecasts, read around the walk when the graph zooms out past it. */
     val lookup: PhoneHikeForecastLookup? = null,
     /** The freezing-level line, its label and markers; off unless the Weather setting turns it on. */
     val freezingLevel: Boolean = false,
-)
+    /** Set while playback is open: the cursor is its marker, and moving the cursor seeks. */
+    val playback: PhoneHikeGraphPlayback? = null,
+) {
+    /** The planned time at which the sun sets, when that is during the activity. */
+    val sunsetSeconds: Double?
+        get() {
+            val start = departure
+            val sunset = sun?.sunset
+            if (start == null || sunset == null) return null
+            return (sunset.epochSecond - start.epochSecond).toDouble().takeIf { it > 0.0 && it < timeline.totalSeconds }
+        }
+}
 
 private class GraphPaints(
     density: Float,
@@ -129,6 +137,16 @@ internal fun PhoneHikeGraph(
     inputs: PhoneHikeGraphInputs,
     onInspect: (Double) -> Unit,
 ) {
+    // Read here, so only the graph follows playback ten times a second.
+    val playback = inputs.playback
+    PhoneHikeGraphContent(inputs.withPlaybackCursor(), playback?.let { it::seek } ?: onInspect)
+}
+
+@Composable
+private fun PhoneHikeGraphContent(
+    inputs: PhoneHikeGraphInputs,
+    onInspect: (Double) -> Unit,
+) {
     val timeline = inputs.timeline
     val latestInspect by rememberUpdatedState(onInspect)
     val profileDescription = stringResource(R.string.hike_profile_description)
@@ -143,6 +161,7 @@ internal fun PhoneHikeGraph(
         }
     val zoom = rememberPhoneHikeGraphZoom(axis)
     val totalLabel = hikeDistance(inputs.model.totalDistanceMeters, inputs.metric)
+    val sunsetLabel = phoneHikeSunsetLabel(inputs.sun, inputs.zone)
     val colors = GraphColors(MaterialTheme.colorScheme)
     val zoomLabels = profileZoomLabels()
     zoom.onInspect = { latestInspect(it) }
@@ -172,7 +191,7 @@ internal fun PhoneHikeGraph(
         Canvas(Modifier.fillMaxSize().clipToBounds()) {
             val shape = GraphShape(runs, elevations, checkpoints, checkpointLabels)
             val shown = inputs.visibleIn(zoom.window, axis, around)
-            val view = GraphView(zoom.window, axis, totalLabel)
+            val view = GraphView(zoom.window, axis, totalLabel, sunsetLabel)
             drawGraph(shown, shape.visibleIn(zoom.window), colors, view)
         }
         PhoneHikeGraphFitButton(zoom, fitPlace())
@@ -201,11 +220,13 @@ internal class GraphShape(
     val checkpointLabels: List<String>,
 )
 
-/** What part of the distance axis shows, how it maps to time, and the route's total as the last distance label. */
+/** What part of the distance axis shows, how it maps to time, and the labels that need the app's language. */
 private class GraphView(
     val window: TripProfileWindow,
     val axis: PhoneHikeGraphAxis,
+    /** The route's total, as the last distance label. */
     val totalLabel: String,
+    val sunsetLabel: String?,
 )
 
 private fun DrawScope.drawGraph(
@@ -237,7 +258,7 @@ private fun DrawScope.drawGraph(
         ).apply { x = { seconds -> xAt(view.axis.metersAt(seconds)) } }
     clipRect(left = frame.left, right = frame.right) {
         drawPhoneHikeSky(inputs.bands, inputs.weather, frame, colors.night)
-        drawPhoneHikeSunsetLine(inputs.departure, inputs.sunset, timeline.totalSeconds, frame, SunsetColor)
+        drawPhoneHikeSunsetLine(inputs.sunsetSeconds, frame, SunsetColor, inputs.sun?.isSunsetEstimated == true)
         drawProfile(shape.runs, frame, colors.profile)
     }
     drawLine(colors.label.copy(alpha = .5f), Offset(frame.left, plotBottom), Offset(frame.right, plotBottom))
@@ -395,24 +416,19 @@ private fun DrawScope.drawBottomAxis(
     val range = window.startMeters..window.endMeters
     val ticks = phoneHikeDistanceTicks(range, view.axis.totalMeters, inputs.metric, view.totalLabel)
     val taken = drawPhoneHikeDistanceAxis(ticks, frame, baseline, paints.label, tickColor)
-    val sunsetSeconds =
-        inputs.departure?.let { departure ->
-            inputs.sunset?.let { (it.epochSecond - departure.epochSecond).toDouble() }
-        }
-    val x = sunsetSeconds?.takeIf { it > 0.0 && it < view.axis.totalSeconds }?.let(frame.x)
-    if (x != null && x in frame.left..frame.right) drawSunsetLabel(inputs, x, baseline, taken, paints)
+    val x = inputs.sunsetSeconds?.let(frame.x)
+    val text = view.sunsetLabel
+    if (text != null && x != null && x in frame.left..frame.right) drawSunsetLabel(text, x, baseline, taken, paints)
 }
 
 /** The sunset time in orange under its line, unless a distance label is there. */
 private fun DrawScope.drawSunsetLabel(
-    inputs: PhoneHikeGraphInputs,
+    text: String,
     x: Float,
     baseline: Float,
     taken: List<ClosedFloatingPointRange<Float>>,
     paints: GraphPaints,
 ) {
-    val sunset = inputs.sunset ?: return
-    val text = sunset.atZone(inputs.zone).format(graphClock)
     val width = 12.dp.toPx() + paints.label.measureText(text)
     val left = PHONE_HIKE_GRAPH_INSET_DP.dp.toPx()
     val start = (x - width / 2f).coerceIn(left, (size.width - left - width).coerceAtLeast(left))

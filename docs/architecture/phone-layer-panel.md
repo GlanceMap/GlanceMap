@@ -38,7 +38,20 @@ From top to bottom (`PhoneLayerPanel.kt`):
    finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
    press was dropped about 20 ms in, so a measurement could only be started on the online map.
    Measure works the same in the 3D terrain view; see `experimental-phone-worldwind-3d.md`.
-2. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
+2. **Overlays** (`PhoneLayerOverlays.kt`): a titled row of tiles for online layers drawn over
+   the map, which scrolls sideways when it outgrows the panel. Tiles share the shortcuts' look
+   (`LayerTile`) and width. There are three: **Sea marks** (OpenSeaMap), **Rain radar** and
+   **Heat hotspots**. Only one of the last two can be on, and Sea marks can stay on with either;
+   they need an online base map, and Rain radar also a view of the mainland US. A tile is a
+   `LayerOverlaySpec`; a new overlay adds a spec to `LayerOverlays`, and a new reason for being
+   unavailable adds a `LayerOverlayBlock`. Without internet or in the 3D view a tile is greyed
+   out and shown as off, and tapping it shows the reason under the row. Accessibility services
+   get the same disabled state, with the reason as the state description. The saved choice does
+   not change, so the overlay returns by itself. While Sea marks is on, the line under the row
+   says it is not for navigation, and the live overlays say that an empty map does not mean
+   dry or safe. Their data, refresh and status line are described in
+   `live-conditions-investigation.md`; their choice lasts until the app closes.
+3. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
    **Online** pill and, for an offline map, its theme. The row has two separate tap
    targets: the map part opens the map picker sheet (`layerMapPickerSheet`), and an
    offline map's **Theme** button, set apart by a divider at the row's end, opens the
@@ -52,13 +65,22 @@ The legend button opens the **Map legend** inside the Layers panel, as a Layers 
 (`MapToolFeatureSettingsSection.MAP_LEGEND`, `PhoneMapLegendPanel`), so the map stays in view. It lists the
 base map and, while comparing, the comparison map with their offline themes and links; Back returns to Layers.
 Its guide icon opens the Map legend quick guide (`MapNavigationActions.onOpenLegendGuide`).
-3. **Compare two maps**: starts comparison. On an offline base it starts on the same map
+4. **Compare two maps**: starts comparison. On an offline base it starts on the same map
    with another theme; otherwise on the most recent other map.
 
 While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
 **B · Compare with** row, swap and clear. Clearing keeps the last blend value.
 
 ## Map picker
+
+Raster MBTiles appear under Offline. They are images with a fixed look, so their rows do not
+show the Mapsforge theme button or offer "same map, different theme"; comparison starts with
+another available map instead. The Mapsforge slope and WorldWind 3D controls do not apply to
+an MBTiles base. Map attribution still follows the visible base and comparison maps.
+
+Satellite and aerial entries say that their imagery date is unavailable and that
+the source is online. The catalog does not obtain an acquisition date, and an
+incidental tile cache hit does not establish offline coverage.
 
 Tapping a map row opens a sheet with no title: a compact search pill on top, then two tabs,
 **Offline n** and **Online n**, so offline and online maps never share a list. The search hint

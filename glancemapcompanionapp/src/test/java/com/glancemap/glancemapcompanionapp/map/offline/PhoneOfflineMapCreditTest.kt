@@ -43,4 +43,22 @@ class PhoneOfflineMapCreditTest {
             phoneOfflineMapAttribution("Maps & data <b>\"OAM\"</b>"),
         )
     }
+
+    @Test
+    fun mbtilesCreditsFollowTheFileRevision() {
+        MbtilesCredits.values.value = emptyMap()
+        try {
+            MbtilesCredits.record("map:revision-one", "<a href=\"https://example.invalid\">Map maker</a>")
+            assertNull(MbtilesCredits.values.value["map:revision-two"])
+            assertTrue(
+                MbtilesCredits.values.value
+                    .getValue("map:revision-one")
+                    .contains("Map maker"),
+            )
+            MbtilesCredits.record("map:revision-one", null)
+            assertNull(MbtilesCredits.values.value["map:revision-one"])
+        } finally {
+            MbtilesCredits.values.value = emptyMap()
+        }
+    }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.health.HealthConnectAutoSend
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeBestStartPreferences
 import com.glancemap.glancemapcompanionapp.layout.CompanionPortraitLockPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_SETTINGS_PREFERENCES_NAME
@@ -139,6 +140,7 @@ private fun resetPhoneSettings(context: Context) {
     // Stores that also hold history (recent maps, seen hints) reset only their settings.
     PhoneHikeBestStartPreferences(context).reset()
     PhoneLayerPreferences(context).resetShortcuts()
+    HealthConnectAutoSend.get(context).setEnabled(false)
     PhoneRecordingSettingsState.publish(PhoneRecordingSettingsPreferences(context).load())
     PhoneRecordingDashboardChanges.invalidate()
     PhoneGuidanceDashboardChanges.invalidate()

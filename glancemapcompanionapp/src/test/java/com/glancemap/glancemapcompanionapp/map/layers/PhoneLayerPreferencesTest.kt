@@ -1,8 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -134,8 +138,25 @@ class PhoneLayerPreferencesTest {
         assertEquals("Cape Verde", phoneOfflineMapFriendlyName("CapeVerde_oam.osm.map"))
         assertEquals("Bosnia-Herzegovina", phoneOfflineMapFriendlyName("Bosnia-Herzegovina_oam.osm.map"))
         assertEquals("my alps 2024", phoneOfflineMapFriendlyName("my_alps_2024.MAP"))
+        assertEquals("my alps", phoneOfflineMapFriendlyName("my_alps.mbtiles"))
         assertEquals("alps", phoneOfflineMapFriendlyName("alps"))
         assertEquals(".map", phoneOfflineMapFriendlyName(".map"))
+    }
+
+    @Test
+    fun mbtilesComparisonDefaultsToAnotherMapRatherThanAnUnavailableTheme() {
+        val map = PhoneOfflineMap(File("/maps/alps.mbtiles"))
+        val state =
+            MapToolsLayerState(
+                base = PhoneMapSource.Offline(map),
+                baseOnlineSource = topo,
+                offlineMaps = listOf(map),
+                onlineSources = listOf(topo),
+                comparison = PhoneMapComparisonState(),
+                hasElevationData = false,
+                mapSettings = PhoneMapSettings(),
+            )
+        assertEquals(PhoneMapComparisonLayer.Online(topo), layerDefaultComparison(state))
     }
 
     @Test

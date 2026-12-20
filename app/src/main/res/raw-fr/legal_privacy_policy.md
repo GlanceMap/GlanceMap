@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-12-16
+Dernière mise à jour : 2026-12-17
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 
@@ -27,6 +27,10 @@ Aucun compte n’est requis. Nous ne vendons pas vos données personnelles. Nous
 - Fichiers que vous choisissez d’importer, ouvrir, générer, stocker, transférer ou exporter, notamment `.gpx`, `.map`, `.poi`, `.rd5` et les fichiers de diagnostic.
 - Utilisés pour afficher les cartes, itinéraires, points d’intérêt et données de calcul, effectuer les transferts téléphone/montre et les exports facultatifs de diagnostic.
 - Ces fichiers peuvent contenir des informations personnelles ou sensibles selon ce que vous y placez.
+
+### Partage d’activités avec Health Connect
+
+Si vous l’autorisez dans Health Connect et choisissez d’envoyer une activité enregistrée, l’appli compagnon écrit dans Health Connect, sur votre téléphone, les données suivantes de cette activité lorsque l’enregistrement les contient : titre, type d’activité, temps et pauses, parcours GPS avec altitude, distance, dénivelé positif, calories actives et totales, fréquence cardiaque, vitesse, cadence et puissance. Vous pouvez n’en autoriser que certaines. GlanceMap envoie une activité quand vous le demandez ou, si vous activez l’envoi automatique dans ses réglages, chaque nouvel enregistrement dès qu’il est sauvegardé sur le téléphone. GlanceMap ne lit pas les données de Health Connect. Les autres applis ne peuvent lire ces données que si vous les y autorisez dans Health Connect ; leurs propres politiques de confidentialité s’appliquent. Vous pouvez modifier les accès ou supprimer ces données dans Health Connect.
 
 ### 3. Informations sur l’appareil, l’appli et les connexions
 
@@ -56,6 +60,10 @@ Lorsque vous demandez des POI en ligne, des données d’itinéraire ou d’alti
 
 Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
 
+Lorsque vous activez la superposition Balisage dans l’application compagnon, la carte demande à OpenSeaMap les tuiles de balisage maritime de la zone affichée. La superposition est désactivée tant que vous ne l’activez pas et cesse de demander des tuiles lorsque vous la désactivez. Lorsque vous choisissez la carte Open Waters: Seamap, son style, ses tuiles, ses polices et ses symboles sont demandés à Open Waters et VersaTiles pour la zone affichée. Aucun de ces services ne reçoit vos traces ni votre position enregistrée.
+
+Lorsque vous activez Radar de pluie ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS ou des images de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée et l’heure de l’image ou le jour UTC. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre aucune partie de sa zone de couverture aux États-Unis. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à une carte hors ligne ou 3D, ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
+
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
 Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon, y compris celles qui démarrent d’elles-mêmes lorsque vous marquez une pause après avoir saisi au moins trois caractères. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte saisi ou envoyé et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal saisis ou envoyés. Lorsque la recherche en ligne est activée, le compagnon envoie aussi une fois à Photon le point de prévision, arrondi à environ 100 m, pour nommer la localité ou la zone affichée à côté des coordonnées ; ce nom est enregistré avec la prévision sur le téléphone. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
@@ -73,6 +81,10 @@ La configuration actuelle utilise notamment :
 - `overpass-api.de`
 - `tile.openstreetmap.org`
 - `tiles.mapterhorn.com` (ombrage en ligne)
+- `tiles.openseamap.org` (superposition facultative du balisage maritime)
+- `tiles.openwaters.io`, `tiles.versatiles.org` (carte Open Waters: Seamap)
+- `opengeo.ncep.noaa.gov` (radar de pluie facultatif)
+- `gibs.earthdata.nasa.gov` (points chauds facultatifs)
 - `brouter.de`
 - `download.mapsforge.org`
 - `arkluz.com`

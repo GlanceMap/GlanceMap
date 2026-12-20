@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
@@ -183,12 +184,24 @@ internal class PhoneWorldWindWindow(
     /** The first finger movement not yet shown on screen, so a resting finger is never counted as a slow frame. */
     private val pendingMoveNanos = AtomicLong()
 
-    private fun groundElevation(at: LookAt) = engine.globe.getElevation(at.position.latitude, at.position.longitude)
+    /** Activity playback flying the camera; the window then leaves the camera's height and reports to it. */
+    var flyover: PhoneWorldWindFlyover? = null
+    val isTouched: Boolean get() = touching
 
     fun applyCamera(lookAt: LookAt) {
         placeView(lookAt)
         currentLookAt.copy(lookAt)
         anchoredGround = groundElevation(lookAt)
+    }
+
+    /** Like [applyCamera], at a [ground] height that the flyover smooths itself. */
+    fun flyCamera(
+        lookAt: LookAt,
+        ground: Double,
+    ) {
+        currentLookAt.copy(lookAt)
+        placeView(currentLookAt)
+        placeCameraAboveGround(ground)
     }
 
     /** Coordinates are rounded: the capture needs to compare cameras, not record an exact position. */
@@ -210,6 +223,7 @@ internal class PhoneWorldWindWindow(
         val started = System.nanoTime()
         super.renderFrame(frame)
         diagnostics.renderFrames.record(System.nanoTime() - started)
+        if (flyover?.isMoving == true) return
         if (!frame.isPickMode) pointer?.onFrame(currentLookAt)
         if (touching || currentLookAt.altitudeMode != AltitudeMode.CLAMP_TO_GROUND) return
         val anchored = anchoredGround
@@ -366,6 +380,7 @@ internal data class PhoneWorldWindLiveState(
     /** The point chosen for a new POI, marked until it is saved or dismissed. */
     val selectedPoint: PhoneMapCoordinate? = null,
     val measure: PhoneMapMeasureInput? = null,
+    val playback: ActivityPlaybackController? = null,
 ) {
     val location: GeoPoint? = fix?.let { GeoPoint(it.latitude, it.longitude) }
 }
@@ -572,6 +587,11 @@ internal fun PhoneWorldWindSurface(
     }
     PhoneWorldWindOverlayEffects(window, live)
     PhoneWorldWindMeasureEffects(window, live.measure)
+    PhoneWorldWindPlaybackEffect(
+        window,
+        live.playback,
+        PhoneWorldWindPlaybackReadiness(viewportReady, firstFrame, progress.complete, failure),
+    )
     PhoneWorldWindPointerEffect(window, callbacks.onPointerGround, live)
     LaunchedEffect(window, live.pois, live.poiSettings, live.selectedPoint) {
         val view = window ?: return@LaunchedEffect
@@ -764,7 +784,7 @@ private fun PhoneWorldWindCameraEffects(
     }
 }
 
-private fun phoneWorldWindSetCamera(
+internal fun phoneWorldWindSetCamera(
     window: PhoneWorldWindWindow,
     camera: PhoneMapCameraSnapshot,
     tilt: Double,

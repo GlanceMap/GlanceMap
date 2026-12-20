@@ -34,6 +34,7 @@ internal class PhoneMapTerrainPanelActions(
     private val dependencies: PhoneMapTerrainPanelDependencies,
 ) {
     fun togglePreview() {
+        if (slots.preview.value == null && dependencies.baseOfflineMap()?.isMbtiles == true) return
         slots.requested.value = slots.preview.value == null
         if (slots.preview.value != null) {
             slots.preview.value = null

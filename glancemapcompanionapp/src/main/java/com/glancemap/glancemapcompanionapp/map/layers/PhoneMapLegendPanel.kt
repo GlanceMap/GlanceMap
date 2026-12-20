@@ -102,7 +102,7 @@ private fun legendView(
     themeSummary: String,
     themeId: String,
 ): PhoneMapLegendView {
-    val offline = layer is PhoneMapComparisonLayer.Offline
+    val offline = layer is PhoneMapComparisonLayer.Offline && !layer.map.isMbtiles
     return PhoneMapLegendView(
         label = label,
         sourceLabel = if (offline) themeSummary else sourceLabel,

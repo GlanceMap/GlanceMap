@@ -23,6 +23,9 @@ class PhoneHikeMapTest {
         val live = phoneHikeMapMarkers(ui.copy(data = ui.data.updatePlan(plan.copy(inspecting = false))))
         assertEquals(listOf(PhoneMapPointSelectionMarkerKind.CHECKPOINT), live.map { it.kind })
         assertEquals(plan, ui.plan)
+        // Activity playback draws its own marker, so the inspection one steps aside.
+        val playing = phoneHikeMapMarkers(ui, showInspection = false)
+        assertEquals(listOf(PhoneMapPointSelectionMarkerKind.CHECKPOINT), playing.map { it.kind })
     }
 
     @Test

@@ -55,6 +55,17 @@ class PhoneMapTerrainPanelActionsTest {
         assertNull(preview.onlineProvider)
     }
 
+    @Test
+    fun mbtilesDoesNotOpenMapsforgeOnlyTerrain() {
+        val fixture = Fixture()
+        val map = PhoneOfflineMap(File("offline.mbtiles"))
+        fixture.ui.value = fixture.ui.value.copy(source = PhoneMapSource.Offline(map))
+        fixture.offlineMap = map
+        fixture.actions.togglePreview()
+        assertNull(fixture.preview.value)
+        assertFalse(fixture.requested.value)
+    }
+
     private class Fixture {
         val preview = mutableStateOf<PhoneWorldWindPreview?>(null)
         val requested = mutableStateOf(false)

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineUserPan
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineUserRotation
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineUserScale
@@ -18,11 +19,14 @@ internal data class PhoneMapOnlineGestureActions(
 internal fun phoneMapOnlineGestureActions(
     ui: MutableState<PhoneMapUiState>,
     gesture: MutableState<PhoneOnlineGestureState>,
+    playback: ActivityPlaybackController? = null,
 ): PhoneMapOnlineGestureActions =
     PhoneMapOnlineGestureActions(
         shouldSuppressPan = { gesture.value.shouldSuppressPan(ui.value.mapMode.follow) },
         onGestureActiveChanged = { type, active -> gesture.value = gesture.value.withActive(type, active) },
         onUserPan = { bearing ->
+            // A pinch also moves the map, but only a drag means looking at something else.
+            if (!gesture.value.isScaleOrRotateActive) playback?.stopFollowing()
             ui.value = ui.value.copy(mapMode = ui.value.mapMode.detachFromLocation(bearing))
         },
         onUserRotation = { bearing ->

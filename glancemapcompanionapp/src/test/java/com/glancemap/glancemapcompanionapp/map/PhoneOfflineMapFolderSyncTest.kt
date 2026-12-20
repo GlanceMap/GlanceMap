@@ -4,8 +4,10 @@ import com.glancemap.glancemapcompanionapp.map.comparison.closed
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapFolderSyncResult
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapImportDiagnostics
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapImportResult
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapValidation
+import com.glancemap.glancemapcompanionapp.map.offline.isPhoneOfflineMapDocumentCandidate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -18,6 +20,26 @@ import java.io.InputStream
 import java.nio.file.Files
 
 class PhoneOfflineMapFolderSyncTest {
+    @Test
+    fun zipArchivesAreNeverReadAsMaps() {
+        withMapStore { directory, store ->
+            var opened = 0
+            val open = {
+                opened += 1
+                "archive".byteInputStream()
+            }
+            assertFalse(isPhoneOfflineMapDocumentCandidate("backup.zip", isFile = true))
+            assertEquals(PhoneOfflineMapError.FILE_NOT_MAP, store.synchronizeFolderMap("backup.zip", open).error)
+            val direct = store.import("backup.ZIP", open()) as PhoneOfflineMapImportResult.Failure
+            assertEquals(PhoneOfflineMapError.FILE_NOT_MAP, direct.error)
+            assertEquals(1, opened)
+            assertTrue(directory.listFiles().orEmpty().isEmpty())
+
+            File(directory, "stored.zip").writeText("archive")
+            assertTrue(store.discover().isEmpty())
+        }
+    }
+
     @Test
     fun sameSizeAndTimestampChangeImportsANewCopyThenReusesThatCopy() {
         withMapStore { directory, store ->

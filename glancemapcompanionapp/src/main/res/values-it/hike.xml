@@ -13,12 +13,14 @@
     <string name="hike_add_checkpoint_here">Checkpoint sul cursore</string>
 
     <string name="hike_alert_after_sunset">Termina dopo il tramonto (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Termina dopo il tramonto stimato (%1$s)</string>
 
     <string name="hike_alert_cold">Nel vento sembrano %1$s · %2$s · %3$s</string>
 
     <string name="hike_alert_gusts">Raffiche fino a %1$s, equilibrio precario sui tratti esposti · %2$s · %3$s</string>
 
     <string name="hike_alert_low_daylight">Solo %1$d min di luce rimasti all’arrivo (tramonto %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Solo circa %1$d min di luce rimasti all’arrivo (tramonto stimato %2$s)</string>
 
     <string name="hike_alert_wet">%1$s probabile %2$s–%3$s · %4$s–%5$s</string>
     <string name="hike_alert_wet_possible">%1$s possibile %2$s–%3$s · %4$s–%5$s</string>
@@ -95,6 +97,9 @@
     <string name="hike_condition_cloudy">Nuvoloso / nebbia</string>
 
     <string name="hike_daylight_left">Ancora %1$s di luce</string>
+    <string name="hike_daylight_left_estimated">Ancora circa %1$s di luce, stima</string>
+    <string name="hike_estimated_short">stim. %1$s</string>
+    <string name="hike_sunset_estimate">Tramonto stimato %1$s, con orizzonte piatto; il terreno può anticipare il buio</string>
 
     <string name="hike_depart_chip">Partenza %1$s</string>
 
@@ -144,6 +149,7 @@
     <string name="hike_share_stop">%1$s %2$s</string>
 
     <string name="hike_share_sunset">Tramonto %1$s</string>
+    <string name="hike_share_sunset_estimated">Tramonto stimato %1$s</string>
 
     <string name="hike_share_times">Partenza %1$s · Arrivo %2$s</string>
 

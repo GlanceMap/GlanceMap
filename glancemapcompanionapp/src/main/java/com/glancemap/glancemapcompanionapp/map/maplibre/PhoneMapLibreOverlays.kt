@@ -170,7 +170,10 @@ internal fun SynchronizePointSelectionOverlay(
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, markers) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, view, style ->
-            style.renderPointSelectionMarkers(markers, view.resources.phoneMapMeasurementPalette())
+            style.renderPointSelectionMarkers(
+                markers = markers,
+                measurementPalette = view.resources.phoneMapMeasurementPalette(),
+            )
             currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.SELECTION)
         }
     }

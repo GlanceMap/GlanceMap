@@ -60,6 +60,7 @@ private val settingsSectionHelp: Map<MapToolFeatureSettingsSection, Int> =
         MapToolFeatureSettingsSection.GENERAL_GPS to R.string.settings_help_gps,
         MapToolFeatureSettingsSection.GENERAL_COMPASS to R.string.settings_help_compass,
         MapToolFeatureSettingsSection.GENERAL_WEATHER to R.string.settings_help_weather,
+        MapToolFeatureSettingsSection.GENERAL_HEALTH_CONNECT to R.string.settings_help_health_connect,
     )
 
 /** A tool's own settings page (the ROOT section), by the tool whose settings it shows. */

@@ -140,7 +140,13 @@ class RouteLibraryRepository(
         uri: Uri,
         isRecording: Boolean,
         sourceExportId: String?,
-    ): RouteLibraryUiState = importRoute(uri, displayNameFor(uri), isRecording, sourceExportId)
+    ): RouteLibraryUiState =
+        importRoute(uri, displayNameFor(uri), isRecording, sourceExportId).also { imported ->
+            // A source export is a file received from the watch that was kept for a manual import.
+            if (isRecording && sourceExportId != null) {
+                StoredRecordingUpdates.notifyStored(imported.routes.first().id, fromWatch = true)
+            }
+        }
 
     /**
      * Adds a GPX opened from another app or picked for a trip; [select] false keeps the selection, so the track
@@ -236,7 +242,12 @@ class RouteLibraryRepository(
                         sourceExportId = watchRouteExportId(sha256),
                     )
                 WatchRouteImport.Added(state.routes.first { it.id == destination.nameWithoutExtension })
-            }.also { RouteLibraryUpdates.notifyChanged() }
+            }.also { imported ->
+                RouteLibraryUpdates.notifyChanged()
+                if (imported is WatchRouteImport.Added && imported.route.isRecording) {
+                    StoredRecordingUpdates.notifyStored(imported.route.id, fromWatch = true)
+                }
+            }
 
     suspend fun saveGeneratedRoute(
         output: BRouterRouteOutput,
@@ -352,7 +363,10 @@ class RouteLibraryRepository(
                         parsed = parsed,
                         displayName = displayName,
                         isRecording = true,
-                    )
+                    ).also {
+                        // Stored and indexed. The listener only notes the id, and cannot fail this save.
+                        StoredRecordingUpdates.notifyStored(id, fromWatch = false)
+                    }
                 } catch (error: Exception) {
                     if (!alreadyFinalized) destination.delete()
                     throw error

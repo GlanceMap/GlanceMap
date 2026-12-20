@@ -15,7 +15,41 @@ private val OSM_OUTPUT_TAG_KEYS =
         "shop",
         "ele",
         "capacity",
+        "free_flying:site",
+        "free_flying:paragliding",
+        "free_flying:official",
+        "access",
+        "sport",
+        "climbing",
+        "climbing:routes",
+        "climbing:boulder",
+        "climbing:sport",
+        "climbing:trad",
+        "climbing:multipitch",
     )
+
+private const val CLIMBING_GRADE_PREFIX = "climbing:grade:"
+internal const val OSM_FREE_FLYING_TAKEOFF_CATEGORY_NAME = "Free flying takeoffs"
+internal const val OSM_FREE_FLYING_LANDING_CATEGORY_NAME = "Free flying landings"
+
+internal fun classifyOsmOverpassPoi(
+    tags: Map<String, String>,
+    selectedIds: Set<String>,
+): String? =
+    when (tags["free_flying:site"]?.lowercase(java.util.Locale.ROOT)) {
+        "takeoff" -> OSM_FREE_FLYING_TAKEOFF_CATEGORY_NAME.takeIf { "free_flying_takeoff" in selectedIds }
+        "landing" -> OSM_FREE_FLYING_LANDING_CATEGORY_NAME.takeIf { "free_flying_landing" in selectedIds }
+        else -> OSM_CLIMBING_CATEGORY_NAME.takeIf { isImportedClimbingSite(tags, selectedIds) }
+    }
+
+/** A climbed summit stays with the peaks when those are imported too. */
+private fun isImportedClimbingSite(
+    tags: Map<String, String>,
+    selectedIds: Set<String>,
+): Boolean {
+    val keptAsPeak = "peaks" in selectedIds && tags["natural"] in setOf("peak", "volcano")
+    return "climbing" in selectedIds && !keptAsPeak && isOsmClimbingSite(tags)
+}
 
 /** Tags written to the POI file: name, whitelisted OSM keys, website, description, source and OSM id. */
 internal fun buildOsmOverpassOutputTags(
@@ -28,7 +62,8 @@ internal fun buildOsmOverpassOutputTags(
     val name = rawTags["name"]?.trim().orEmpty()
     out["name"] = if (name.isNotBlank()) name else "OSM $categoryName"
 
-    OSM_OUTPUT_TAG_KEYS.forEach { key ->
+    val climbingGrades = rawTags.keys.filter { it.startsWith(CLIMBING_GRADE_PREFIX) }.sorted()
+    (OSM_OUTPUT_TAG_KEYS + climbingGrades).forEach { key ->
         rawTags[key]?.trim()?.takeIf { it.isNotBlank() }?.let { out[key] = it }
     }
 

@@ -1,13 +1,18 @@
 package com.glancemap.glancemapcompanionapp.hike
 
 import android.graphics.Paint
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import java.text.NumberFormat
-import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.ceil
 
 /** A label on the graph's distance axis, at [meters] along the route. */
@@ -92,17 +97,28 @@ internal fun DrawScope.drawPhoneHikeDistanceAxis(
     return taken
 }
 
-/** A full-height line at sunset when it falls during the activity, so the switch to night stands out. */
+/**
+ * A full-height line at sunset when it falls during the activity, so the switch to night stands out. A calculated
+ * sunset is dashed.
+ */
 internal fun DrawScope.drawPhoneHikeSunsetLine(
-    departure: Instant?,
-    sunset: Instant?,
-    totalSeconds: Double,
+    seconds: Double?,
     frame: PhoneHikeChartFrame,
     color: Color,
+    isEstimated: Boolean,
 ) {
-    if (departure == null || sunset == null) return
-    val seconds = (sunset.epochSecond - departure.epochSecond).toDouble()
-    if (seconds <= 0.0 || seconds >= totalSeconds) return
+    if (seconds == null) return
     val x = frame.x(seconds)
-    drawLine(color, Offset(x, 0f), Offset(x, frame.bottom), 2.dp.toPx())
+    val dash = floatArrayOf(6.dp.toPx(), 4.dp.toPx()).takeIf { isEstimated }?.let(PathEffect::dashPathEffect)
+    drawLine(color, Offset(x, 0f), Offset(x, frame.bottom), 2.dp.toPx(), pathEffect = dash)
+}
+
+/** The sunset time under its line, marked when it is calculated. */
+@Composable
+internal fun phoneHikeSunsetLabel(
+    sun: PhoneHikeSunTimes?,
+    zone: ZoneId,
+): String? {
+    val time = sun?.sunset?.atZone(zone)?.format(PhoneClockFormat.time) ?: return null
+    return if (sun.isSunsetEstimated) stringResource(R.string.hike_estimated_short, time) else time
 }
