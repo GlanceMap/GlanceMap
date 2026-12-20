@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,6 +78,34 @@ internal fun BoxScope.PhoneMapPoiPlaceCard(
         PhoneMapPlaceActionRow(emptyList(), primaryAction)
     }
 }
+
+/** Where the shown POI sits among the POIs at the same place, and how to step to the others. */
+internal data class PhoneMapPoiStackPosition(
+    val index: Int,
+    val count: Int,
+    val onPrevious: () -> Unit,
+    val onNext: () -> Unit,
+)
+
+/** "‹ 1 of 3 ›": the POIs at this place hide each other on the map, so the card steps through them. */
+@Composable
+internal fun PhoneMapPoiStackStepper(stack: PhoneMapPoiStackPosition) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("map-poi-stack")) {
+        IconButton(onClick = stack.onPrevious, modifier = Modifier.size(STEPPER_BUTTON_SIZE)) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.map_poi_stack_previous))
+        }
+        Text(
+            stringResource(R.string.map_poi_stack_position, stack.index + 1, stack.count),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        IconButton(onClick = stack.onNext, modifier = Modifier.size(STEPPER_BUTTON_SIZE)) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.map_poi_stack_next))
+        }
+    }
+}
+
+private val STEPPER_BUTTON_SIZE = 36.dp
 
 /** The same coloured badge the map draws for this POI. */
 @Composable

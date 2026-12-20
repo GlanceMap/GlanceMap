@@ -11,13 +11,30 @@ import com.caverock.androidsvg.PreserveAspectRatio
 import com.caverock.androidsvg.SVG
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
+/** A stack's marker, with its count drawn on it, gets its own image id per count. */
 internal fun PhoneMapPoiIcon.phoneMapPoiMarkerImageId(
     settings: PhoneMapPoiSettings,
+    stackBadgeText: String? = null,
 ): String =
     "companion-poi-${settings.markerStyle.storageValue.lowercase()}-" +
-        "${settings.iconSize.storageValue.lowercase()}-$name"
+        "${settings.iconSize.storageValue.lowercase()}-$name" +
+        stackBadgeText?.let { "-stack-$it" }.orEmpty()
 
+/**
+ * The map marker for [icon]. With [stackBadgeText] the marker gets a small count in its top right corner, drawn into
+ * the bitmap rather than as map text, since some offline themes have no font. The bitmap grows by the same margin
+ * on every side so its centre, where the POI is, stays the same.
+ */
 internal fun Context.phoneMapPoiMarkerBitmap(
+    icon: PhoneMapPoiIcon,
+    settings: PhoneMapPoiSettings,
+    stackBadgeText: String? = null,
+): Bitmap {
+    val marker = phoneMapPoiPlainMarkerBitmap(icon, settings)
+    return stackBadgeText?.let { text -> marker.withPhoneMapPoiStackBadge(text) } ?: marker
+}
+
+private fun Context.phoneMapPoiPlainMarkerBitmap(
     icon: PhoneMapPoiIcon,
     settings: PhoneMapPoiSettings,
 ): Bitmap =
@@ -170,3 +187,52 @@ private fun drawPhoneMapPoiLabel(
     val metrics = paint.fontMetrics
     canvas.drawText(label, center, center - (metrics.ascent + metrics.descent) / 2f, paint)
 }
+
+private fun Bitmap.withPhoneMapPoiStackBadge(text: String): Bitmap {
+    val markerSize = width
+    val margin = (markerSize * STACK_BADGE_MARGIN_RATIO).toInt().coerceAtLeast(1)
+    val size = markerSize + 2 * margin
+    val badged = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(badged)
+    canvas.drawBitmap(this, margin.toFloat(), margin.toFloat(), null)
+    recycle()
+    val textPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textAlign = Paint.Align.CENTER
+            textSize = markerSize * STACK_BADGE_TEXT_RATIO
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+    val height = textPaint.textSize * STACK_BADGE_HEIGHT_RATIO
+    val width = maxOf(height, textPaint.measureText(text) + height * STACK_BADGE_SIDE_PADDING_RATIO)
+    val outline = maxOf(1f, height * STACK_BADGE_OUTLINE_RATIO)
+    val bubble = RectF(size - width - outline, outline, size - outline, outline + height)
+    canvas.drawRoundRect(
+        bubble,
+        height / 2f,
+        height / 2f,
+        Paint(Paint.ANTI_ALIAS_FLAG).apply { color = STACK_BADGE_FILL },
+    )
+    canvas.drawRoundRect(
+        bubble,
+        height / 2f,
+        height / 2f,
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = outline
+        },
+    )
+    val metrics = textPaint.fontMetrics
+    canvas.drawText(text, bubble.centerX(), bubble.centerY() - (metrics.ascent + metrics.descent) / 2f, textPaint)
+    return badged
+}
+
+private const val STACK_BADGE_MARGIN_RATIO = 0.3f
+private const val STACK_BADGE_TEXT_RATIO = 0.42f
+private const val STACK_BADGE_HEIGHT_RATIO = 1.35f
+private const val STACK_BADGE_SIDE_PADDING_RATIO = 0.6f
+private const val STACK_BADGE_OUTLINE_RATIO = 0.1f
+
+// Dark slate, as Color.rgb(31, 41, 55); a constant so this file loads in unit tests without Android.
+private const val STACK_BADGE_FILL = 0xFF1F2937.toInt()
