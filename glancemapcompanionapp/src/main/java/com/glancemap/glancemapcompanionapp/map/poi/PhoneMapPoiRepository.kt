@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
@@ -15,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -45,51 +48,57 @@ internal class PhoneMapPoiRepository(
         oneByOne: PhoneMapPoiOneByOne,
     ): PhoneMapPoiQueryResult =
         withContext(Dispatchers.IO) {
-            if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) return@withContext PhoneMapPoiQueryResult()
-            val sources =
-                poiSourceFiles().filter { source ->
-                    enabledSourceFileNames == null || source.name in enabledSourceFileNames
+            withSqliteCancellation { cancellation ->
+                if (viewport.zoom < MINIMUM_POI_ZOOM || limit <= 0) {
+                    return@withSqliteCancellation PhoneMapPoiQueryResult()
                 }
-            if (sources.isEmpty()) return@withContext PhoneMapPoiQueryResult()
-
-            val pois = mutableListOf<PhoneMapPoi>()
-            var queriedSources = 0
-            var failedSources = 0
-            val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, limit / sources.size)
-            for (source in sources) {
-                // A superseded query stops here instead of reading every remaining file before it is discarded.
-                ensureActive()
-                val remaining = limit - pois.size
-                if (remaining <= 0) break
-                queriedSources += 1
-                val sourceLimit = min(perSourceLimit, remaining)
-                val points =
-                    runCatching {
-                        readSourceViewport(
-                            source,
-                            PoiSqliteViewport(
-                                minLat = viewport.minLat,
-                                maxLat = viewport.maxLat,
-                                minLon = viewport.minLon,
-                                maxLon = viewport.maxLon,
-                            ),
-                            sourceLimit,
-                            PhoneMapPoiSourceFilter(
-                                excludedCategoryIds = disabledCategoryIds[source.name].orEmpty(),
-                                hidden = oneByOne.hidden[source.name].orEmpty(),
-                                shown = oneByOne.shown[source.name].orEmpty(),
-                            ),
-                        )
-                    }.getOrElse { failure ->
-                        if (failure is CancellationException) throw failure
-                        failedSources += 1
-                        emptyList()
+                val sources =
+                    poiSourceFiles().filter { source ->
+                        enabledSourceFileNames == null || source.name in enabledSourceFileNames
                     }
-                points.mapNotNullTo(pois) { point ->
-                    point.toPhoneMapPoi(sourceKey = source.name)
+                if (sources.isEmpty()) return@withSqliteCancellation PhoneMapPoiQueryResult()
+
+                val pois = mutableListOf<PhoneMapPoi>()
+                var queriedSources = 0
+                var failedSources = 0
+                val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, limit / sources.size)
+                for (source in sources) {
+                    // A superseded query stops here instead of reading every remaining file before it is discarded.
+                    ensureActive()
+                    val remaining = limit - pois.size
+                    if (remaining <= 0) break
+                    queriedSources += 1
+                    val sourceLimit = min(perSourceLimit, remaining)
+                    val points =
+                        runCatching {
+                            readSourceViewport(
+                                source,
+                                PoiSqliteViewport(
+                                    minLat = viewport.minLat,
+                                    maxLat = viewport.maxLat,
+                                    minLon = viewport.minLon,
+                                    maxLon = viewport.maxLon,
+                                ),
+                                sourceLimit,
+                                PhoneMapPoiSourceFilter(
+                                    excludedCategoryIds = disabledCategoryIds[source.name].orEmpty(),
+                                    hidden = oneByOne.hidden[source.name].orEmpty(),
+                                    shown = oneByOne.shown[source.name].orEmpty(),
+                                ),
+                                cancellation,
+                            )
+                        }.getOrElse { failure ->
+                            if (failure is CancellationException) throw failure
+                            if (failure is OperationCanceledException) throw failure
+                            failedSources += 1
+                            emptyList()
+                        }
+                    points.mapNotNullTo(pois) { point ->
+                        point.toPhoneMapPoi(sourceKey = source.name)
+                    }
                 }
+                PhoneMapPoiQueryResult(pois, queriedSources, failedSources)
             }
-            PhoneMapPoiQueryResult(pois, queriedSources, failedSources)
         }
 
     override suspend fun sources(
@@ -248,8 +257,9 @@ private fun readSourceViewport(
     bounds: PoiSqliteViewport,
     limit: Int,
     filter: PhoneMapPoiSourceFilter,
+    cancellation: CancellationSignal,
 ): List<PoiSqlitePoint> {
-    val shownInside = readPoiSqliteViewportByIds(source, bounds, filter.shown, limit)
+    val shownInside = readPoiSqliteViewportByIds(source, bounds, filter.shown, limit, cancellation)
     val shownIds = shownInside.mapNotNullTo(mutableSetOf()) { it.sourceId }
     val others =
         readPoiSqliteViewport(
@@ -257,6 +267,7 @@ private fun readSourceViewport(
             viewport = bounds,
             limit = limit + filter.hidden.size,
             excludedCategoryIds = filter.excludedCategoryIds,
+            cancellation = cancellation,
         ).filterNot { it.sourceId in filter.hidden || it.sourceId in shownIds }
     return (shownInside + others).take(limit)
 }
@@ -330,3 +341,15 @@ private fun readPoiPointCount(file: File): Int? =
             database.close()
         }
     }.getOrNull()
+
+/**
+ * Runs the blocking SQLite [block] on the calling thread and cancels its [CancellationSignal] as soon as the
+ * coroutine is cancelled. Without it a superseded viewport query kept reading the current file for seconds
+ * after a pan replaced it, competing with the query that replaced it.
+ */
+internal suspend fun <T> withSqliteCancellation(block: (CancellationSignal) -> T): T =
+    suspendCancellableCoroutine { continuation ->
+        val cancellation = CancellationSignal()
+        continuation.invokeOnCancellation { cancellation.cancel() }
+        continuation.resumeWith(runCatching { block(cancellation) })
+    }

@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.refuges
 
 import android.database.sqlite.SQLiteDatabase
+import android.os.CancellationSignal
 import java.io.File
 
 /** One row of a Mapsforge POI file's category tree with the POIs filed directly under it. */
@@ -122,6 +123,7 @@ internal fun readPoiSqliteViewportByIds(
     viewport: PoiSqliteViewport,
     poiIds: Set<Long>,
     limit: Int,
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     val ordered = viewport.minLat <= viewport.maxLat && viewport.minLon <= viewport.maxLon
     val readable = ordered && file.isFile
@@ -136,6 +138,7 @@ internal fun readPoiSqliteViewportByIds(
                 file = file,
                 sql = VIEWPORT_POI_SQL.format("AND pi.id IN ($placeholders)"),
                 selectionArgs = (bounds + chunk.map(Long::toString) + limit.toString()).toTypedArray(),
+                cancellation = cancellation,
             )
         }.take(limit)
 }

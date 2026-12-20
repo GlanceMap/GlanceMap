@@ -278,6 +278,7 @@ internal fun readPoiSqliteViewport(
     viewport: PoiSqliteViewport,
     limit: Int,
     excludedCategoryIds: Set<Int> = emptySet(),
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     if (!file.isReadablePoiFile() || limit <= 0 || !viewport.hasOrderedBounds()) {
         return emptyList()
@@ -295,6 +296,7 @@ internal fun readPoiSqliteViewport(
                     viewport.maxLon.toString(),
                 ) + excluded.map(Int::toString) + limit.toString()
             ).toTypedArray(),
+        cancellation = cancellation,
     )
 }
 
@@ -324,17 +326,23 @@ internal fun isReadablePoiSqliteFile(file: File): Boolean {
     }.getOrDefault(false)
 }
 
+/**
+ * Reads the points [sql] selects. Cancelling [cancellation] interrupts SQLite mid-query with
+ * [android.os.OperationCanceledException], so a superseded viewport read stops instead of running to the end.
+ */
 internal fun readPoiSqlitePoints(
     file: File,
     sql: String,
     selectionArgs: Array<String>,
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
     try {
-        return db.rawQuery(sql, selectionArgs).use { cursor ->
+        return db.rawQuery(sql, selectionArgs, cancellation).use { cursor ->
             val indices = PoiSqliteColumnIndices(cursor)
             buildList {
                 while (cursor.moveToNext()) {
+                    cancellation?.throwIfCanceled()
                     indices.pointOrNull(cursor)?.let(::add)
                 }
             }
