@@ -189,6 +189,8 @@ internal data class PhoneLibraryActions(
     val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },
     val onDeleteRoute: suspend (String) -> Unit = {},
     val trips: PhoneLibraryTrips? = null,
+    /** Snap to trails for a recording, with its folder and Hike/Bike type as the Library shows them. */
+    val onSnapToTrails: ((PhoneLibraryItem, PhoneLibraryEntryOrganization) -> Unit)? = null,
 )
 
 internal fun phoneLibraryItems(

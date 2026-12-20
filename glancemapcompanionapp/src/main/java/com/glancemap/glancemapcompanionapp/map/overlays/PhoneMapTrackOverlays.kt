@@ -25,8 +25,8 @@ internal data class PhoneMapTrackOverlayInputs(
     val customization: PhoneGpxCustomizationState,
     val settings: PhoneMapGpxSettings,
     val organization: PhoneLibraryOrganization,
-    /** The lines of Find trails; shown even while the tracks layer is off. */
-    val foundTrails: List<PhoneMapGpxOverlay>,
+    /** Find trails' lines and the Snap to trails preview; shown even while the tracks layer is off. */
+    val previewLines: List<PhoneMapGpxOverlay>,
     val recording: PhoneRecordingUiState,
     val hike: PhoneHikeRouteModel?,
     val tripOverlays: List<PhoneMapGpxOverlay>?,
@@ -59,7 +59,7 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
         }
     val openedOverlays =
         remember(inputs.openedFiles, inputs.settings) { phoneGpxOpenOverlays(inputs.openedFiles, inputs.settings) }
-    val temporaryOverlays = remember(inputs.foundTrails, openedOverlays) { inputs.foundTrails + openedOverlays }
+    val temporaryOverlays = remember(inputs.previewLines, openedOverlays) { inputs.previewLines + openedOverlays }
     val fitSegments =
         remember(savedGeometry) {
             savedGeometry.flatMap { it.segments }

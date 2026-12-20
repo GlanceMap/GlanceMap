@@ -60,6 +60,7 @@ internal fun LibraryGpxDetails(
     LibraryActivitySetting(item, organization, actions.organization)
     LibraryGpxMainAction(item, actions, onDismiss)
     LibraryGpxActionGrid(libraryGpxSecondaryActions(item, actions, onDismiss))
+    LibrarySnapToTrailsButton(item, organization, actions, onDismiss)
     LibraryRecordedStatistics(item)
 }
 

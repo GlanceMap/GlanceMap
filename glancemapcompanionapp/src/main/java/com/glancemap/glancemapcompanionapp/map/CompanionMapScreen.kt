@@ -509,8 +509,8 @@ internal fun CompanionMapScreen(
                 customization = gpxCustomization,
                 settings = gpxSettings,
                 organization = libraryOrganization,
-                foundTrails =
-                    rememberFindTrailOverlays(findTrailsViewModel, mapUiState.toolPanel.showsFindTrails, gpxSettings),
+                previewLines =
+                    rememberMapPreviewLines(findTrailsViewModel, mapUiState.toolPanel.showsFindTrails, gpxSettings),
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
                 tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
@@ -1498,8 +1498,8 @@ internal fun CompanionMapScreen(
     // The tool bar sits over the bottom of the visible map, so a centred Hike cursor stays above it.
     val hikeToolbarInsetPx =
         with(LocalDensity.current) { mapToolbarCoverHeight(mapToolbarVisible).roundToPx() }
-    PhoneMapFindTrailsEffects(
-        viewModel = findTrailsViewModel,
+    PhoneMapPreviewEffects(
+        findTrails = findTrailsViewModel,
         ui = mapUiStateSlot,
         inputs = PhoneMapFindTrailsInputs(findTrailsRequest, mapActive, mapCamera, hikeMapViewport),
         moveCamera = focusActions::onTrailFit,
