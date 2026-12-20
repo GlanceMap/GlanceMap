@@ -330,3 +330,59 @@ failure context and the update check. It delegates to:
 - `PhoneOfflineBundleFileChanges`: whether an operation changed any installed file;
 - `PhoneOfflineBundleRemoteFiles.kt`: pure helpers for remote file requests, repair names,
   the update status and known-unavailable routing and elevation tiles.
+- `PhoneOfflineBundlePoiStage`: the POI stage, described below.
+
+### POI source
+
+The Bundle contents page's POI switch has a two-way choice under it, shown while POI is on:
+**All (OpenAndroMaps)**, the default and the only behaviour before the choice existed, or
+**Choose (OSM)**, with a chip per OpenStreetMap import category (`OsmPoiImportCategories.kt`:
+huts, water, toilets, food, parking, peaks, camping, viewpoints), starting from the Essentials set
+(huts, water, peaks). The last chip left on cannot be turned off. Refuges.info stays its own switch.
+
+The choice (`PhoneOfflineBundlePoiSource`) travels with the selection, the saved operation
+(`poi_source` in `phone_oam_download_operation`), the recovery checkpoint and the bundle record
+(`<area>.poi_source`, stored as `oam` or `osm:huts,water,peaks`, and `<area>.poi_fetched_at`). Bundles
+and recoveries saved before the choice existed have no key and read as OpenAndroMaps. Reopening the
+contents page for an installed bundle shows its saved choice until the user changes it; a paused
+download shows the paused choice.
+
+The stage (`PhoneOfflineBundlePoiStage`) first looks for a file to reuse, counting a recorded file only
+when it was made from the same choice: with OpenAndroMaps that is the earlier candidate list unchanged;
+with OpenStreetMap only the bundle's or the interrupted run's `<region>-osm.poi`, and only for the same
+categories. Otherwise:
+
+- **OpenAndroMaps** downloads and installs `<area>-poi.zip` exactly as before (saved-archive reuse,
+  resume, integrity checks).
+- **OpenStreetMap** never downloads the zip. It needs the installed map, whose bounds it gives to
+  `OsmOverpassPoiImporter.importBundleArea`. That entry point takes an area of any size: it skips the
+  import's count preflight and 10,000-POI cap and the import's 5 x 4 degree limit, and cuts the area
+  into the import's own tiles (`splitBboxForOverpass`: at most 2 x 1.5 degrees and 3 square degrees
+  each), fetched one after another. Each tile keeps the import's three attempts with backoff, waits for
+  the free slot Overpass announces on 429 and timeout answers, and when a tile still fails with a
+  timeout, a busy or server error, or an answer over 8 MB, cuts it in four (halving both sides), up to
+  four times (`OsmOverpassRetryPolicy`, `splitBboxForOverpassOverflow`). Progress shows as "Downloading POI" with the importer's
+  percentage and status. The file is written as `.<region>-osm.poi.part` in the POI folder, checked to
+  be a readable POI database, then renamed over `<region>-osm.poi` in one step, so the map reads either
+  the old file or the new one. A failure, Stop or Pause deletes the temporary file and keeps the
+  installed one. A resumed run starts the POI build again from the first tile: a half-written SQLite
+  file is never kept. A failure shows the importer's message; it counts as a network failure when a
+  network error caused it, otherwise as an unusable POI file (for example when the chosen categories
+  have no POI in the area).
+
+Switching between OpenAndroMaps and OpenStreetMap on an installed bundle fetches only the POI: the map,
+routing, elevation and Refuges.info files are reused, and `PhoneOfflineBundleFileChanges` sees only the
+POI change, so the map screen re-reads POIs without reloading the map. Once the bundle record names the
+new file, the previous source's file is deleted so the map does not show both. Changing only the OSM
+categories rebuilds and replaces `<region>-osm.poi` in place.
+
+### Bundle updates and the POI source
+
+With OpenAndroMaps nothing changed: the update check compares the POI zip's server metadata. An
+OpenStreetMap file has no server copy with a date, so the check does not ask about the zip and instead
+lists the POI file as changed once it was built 30 days ago or more
+(`PHONE_OSM_POI_REFRESH_AFTER_MILLIS`), or when no build time is known; the bundle then shows "Update
+available" and is preselected. An OpenStreetMap bundle can be switched on in the update list even when
+up to date, and its row shows when its POIs were fetched. Updating such a bundle always builds its POI
+file again from the same area and categories (`refreshForces`), replacing it atomically as above. A
+missing OpenStreetMap file counts as a repair of that file.

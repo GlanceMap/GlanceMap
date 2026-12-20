@@ -58,6 +58,13 @@ internal class PhoneOfflineBundleStore(
         )
         editor.putLong(key(bundle.areaId, "installed_at"), bundle.installedAtMillis)
         editor.putString(key(bundle.areaId, "remote_files"), bundle.remoteFiles.toJson())
+        editor.putString(key(bundle.areaId, "poi_source"), bundle.poiSource.encode())
+        val poiFetchedAt = bundle.poiFetchedAtMillis
+        if (poiFetchedAt != null) {
+            editor.putLong(key(bundle.areaId, "poi_fetched_at"), poiFetchedAt)
+        } else {
+            editor.remove(key(bundle.areaId, "poi_fetched_at"))
+        }
         editor.apply()
     }
 
@@ -106,6 +113,7 @@ internal class PhoneOfflineBundleStore(
         editor.putBoolean(recoveryKey(recovery.areaId, "include_dem"), recovery.includeDem)
         editor.putBoolean(recoveryKey(recovery.areaId, "include_refuges"), recovery.includeRefugesInfo)
         editor.putString(recoveryKey(recovery.areaId, "dem_source"), recovery.demSource.id)
+        editor.putString(recoveryKey(recovery.areaId, "poi_source"), recovery.poiSource.encode())
         editor.putString(recoveryKey(recovery.areaId, "phase"), recovery.phase.name)
         editor.putString(recoveryKey(recovery.areaId, "map"), recovery.mapFileName)
         editor.putString(recoveryKey(recovery.areaId, "poi"), recovery.poiFileName)
@@ -148,6 +156,7 @@ internal class PhoneOfflineBundleStore(
             .remove(recoveryKey(areaId, "include_dem"))
             .remove(recoveryKey(areaId, "include_refuges"))
             .remove(recoveryKey(areaId, "dem_source"))
+            .remove(recoveryKey(areaId, "poi_source"))
             .remove(recoveryKey(areaId, "phase"))
             .remove(recoveryKey(areaId, "map"))
             .remove(recoveryKey(areaId, "poi"))
@@ -197,6 +206,9 @@ internal class PhoneOfflineBundleStore(
                     preferences.getString(key(areaId, "routing_unavailable"), null).toFileNames(".rd5"),
                 unavailableDemTileIds =
                     preferences.getString(key(areaId, "dem_unavailable"), null).toTileIds(),
+                poiSource = decodePhoneOfflineBundlePoiSource(preferences.getString(key(areaId, "poi_source"), null)),
+                poiFetchedAtMillis =
+                    preferences.getLong(key(areaId, "poi_fetched_at"), 0L).takeIf { it > 0L },
             )
         }
     }
@@ -218,6 +230,8 @@ internal class PhoneOfflineBundleStore(
             includeDem = preferences.getBoolean(recoveryKey(areaId, "include_dem"), false),
             includeRefugesInfo = preferences.getBoolean(recoveryKey(areaId, "include_refuges"), false),
             demSource = PhoneOfflineDemSource.fromId(preferences.getString(recoveryKey(areaId, "dem_source"), null)),
+            poiSource =
+                decodePhoneOfflineBundlePoiSource(preferences.getString(recoveryKey(areaId, "poi_source"), null)),
             phase = phase,
             mapFileName = preferences.getString(recoveryKey(areaId, "map"), null)?.safeMapFileName(),
             poiFileName = preferences.getString(recoveryKey(areaId, "poi"), null)?.safePoiFileName(),

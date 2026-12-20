@@ -95,39 +95,12 @@ class OsmOverpassPoiImporter(
                     buildPoiCountPreflightMessage(estimate.total),
                 )
                 val summary =
-                    try {
-                        PoiSqliteCodec
-                            .openStreamingWriter(
-                                file = outputFile,
-                                options =
-                                    PoiSqliteWriteOptions(
-                                        comment = "Data source: openstreetmap.org (Overpass API)",
-                                        writer = "glancemap-osm-importer-2",
-                                        extraMetadata =
-                                            linkedMapOf(
-                                                "osm_bbox_query" to bbox.asRefugesQueryParam(),
-                                                "osm_category_ids" to selectedCategories.joinToString(",") { it.id },
-                                            ),
-                                    ),
-                            ).use { writer ->
-                                val importedCount =
-                                    importTilesIntoWriter(
-                                        bbox = bbox,
-                                        selectedCategories = selectedCategories,
-                                        writer = writer,
-                                        reportProgress = reportProgress,
-                                    )
-                                if (importedCount == 0) {
-                                    error("No OpenStreetMap points found in this area.")
-                                }
-                                throwIfCancellationRequested()
-                                reportProgress?.invoke(94, "Finalizing OSM POI…")
-                                writer.finish()
-                            }
-                    } catch (error: Throwable) {
-                        runCatching { outputFile.delete() }
-                        throw error
-                    }
+                    writeTilesToPoiFile(
+                        bbox = bbox,
+                        selectedCategories = selectedCategories,
+                        outputFile = outputFile,
+                        reportProgress = reportProgress,
+                    )
 
                 throwIfCancellationRequested()
                 val uri =
@@ -169,6 +142,84 @@ class OsmOverpassPoiImporter(
                 activeConnection = null
                 cancelRequested = false
             }
+        }
+
+    /**
+     * Builds the POI file of an offline bundle into [outputFile]. Unlike [importFromBbox], the area may be any
+     * size and there is no count preflight or count cap: the area is cut into the same tiles as an import
+     * (`splitBboxForOverpass`), and each tile still retries, waits for an Overpass slot and splits itself in
+     * smaller parts when Overpass refuses it ([OsmOverpassRetryPolicy]). A failed or cancelled run deletes
+     * [outputFile]; the caller writes to a temporary name and moves the file into place itself.
+     */
+    internal suspend fun importBundleArea(
+        bbox: BBox,
+        outputFile: File,
+        selectedCategoryIds: Set<String>,
+        reportProgress: ((percent: Int, status: String) -> Unit)?,
+    ): PoiSqliteWriteSummary =
+        withContext(Dispatchers.IO) {
+            cancelRequested = false
+            val startedAtMs = SystemClock.elapsedRealtime()
+            try {
+                val selectedCategories = resolveOsmPoiImportCategories(selectedCategoryIds)
+                require(selectedCategories.isNotEmpty()) { "Select at least one OSM category." }
+                PhoneDownloadDiagnostics.log(
+                    "OSM",
+                    "Bundle start bbox=${captureBboxSize(bbox.asRefugesQueryParam())} " +
+                        "categories=${selectedCategories.joinToString(",") { it.id }}",
+                )
+                writeTilesToPoiFile(bbox, selectedCategories, outputFile, reportProgress).also { summary ->
+                    PhoneDownloadDiagnostics.log(
+                        "OSM",
+                        "Bundle complete points=${summary.pointCount} categories=${summary.categoryCount} " +
+                            "durationMs=${SystemClock.elapsedRealtime() - startedAtMs}",
+                    )
+                }
+            } finally {
+                activeConnection?.disconnect()
+                activeConnection = null
+                cancelRequested = false
+            }
+        }
+
+    private suspend fun writeTilesToPoiFile(
+        bbox: BBox,
+        selectedCategories: List<OsmPoiImportCategory>,
+        outputFile: File,
+        reportProgress: ((percent: Int, status: String) -> Unit)?,
+    ): PoiSqliteWriteSummary =
+        try {
+            PoiSqliteCodec
+                .openStreamingWriter(
+                    file = outputFile,
+                    options =
+                        PoiSqliteWriteOptions(
+                            comment = "Data source: openstreetmap.org (Overpass API)",
+                            writer = "glancemap-osm-importer-2",
+                            extraMetadata =
+                                linkedMapOf(
+                                    "osm_bbox_query" to bbox.asRefugesQueryParam(),
+                                    "osm_category_ids" to selectedCategories.joinToString(",") { it.id },
+                                ),
+                        ),
+                ).use { writer ->
+                    val importedCount =
+                        importTilesIntoWriter(
+                            bbox = bbox,
+                            selectedCategories = selectedCategories,
+                            writer = writer,
+                            reportProgress = reportProgress,
+                        )
+                    if (importedCount == 0) {
+                        error("No OpenStreetMap points found in this area.")
+                    }
+                    throwIfCancellationRequested()
+                    reportProgress?.invoke(94, "Finalizing OSM POI…")
+                    writer.finish()
+                }
+        } catch (error: Throwable) {
+            runCatching { outputFile.delete() }
+            throw error
         }
 
     private suspend fun importTilesIntoWriter(

@@ -20,7 +20,8 @@ internal fun buildPhoneOfflineRemoteFileRequestsForBundle(
         if (bundle.mapFileName.isNotBlank() && area.mapZipUrl.isNotBlank()) {
             add(PhoneOfflineRemoteFileRequest(area.mapZipUrl, phoneOfflineRemoteFileName(area.mapZipUrl)))
         }
-        if (bundle.poiFileName.isNotBlank() && area.poiZipUrl.isNotBlank()) {
+        // An OpenStreetMap POI file has no server copy to compare; its refresh follows its age instead.
+        if (bundle.poiFileName.isNotBlank() && area.poiZipUrl.isNotBlank() && !bundle.poiSource.isOsm) {
             add(PhoneOfflineRemoteFileRequest(area.poiZipUrl, phoneOfflineRemoteFileName(area.poiZipUrl)))
         }
         bundle.routingFileNames.forEach { fileName ->
@@ -48,6 +49,8 @@ internal fun phoneOfflineBundleRepairRemoteFileNames(
             when {
                 fileName == "map" || fileName.startsWith("map/") ->
                     phoneOfflineRemoteFileName(area.mapZipUrl)
+                (fileName == "poi" || fileName.startsWith("poi/")) && bundle.poiSource.isOsm ->
+                    File(bundle.poiFileName).name
                 fileName == "poi" || fileName.startsWith("poi/") ->
                     phoneOfflineRemoteFileName(area.poiZipUrl)
                 fileName == "refuges.info" ->

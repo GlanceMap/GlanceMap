@@ -1897,6 +1897,10 @@ Pourquoi cela serait utile :
     <string name="storage_migration_a_previous_data_move_can_be_resumed">Un déplacement de données précédent peut être repris.</string>
     <string name="storage_migration_active_data_operations_did_not_stop_in">Les opérations de données actives ne se sont pas arrêtées à temps.</string>
     <string name="map_bundle_content_map">Carte hors ligne (.map)</string>
+    <string name="map_bundle_poi_source_all">Tous (OpenAndroMaps)</string>
+    <string name="map_bundle_poi_source_osm">Choisir (OSM)</string>
+    <string name="map_bundle_poi_osm_fetched_on">POI OpenStreetMap récupérés le %1$s</string>
+    <string name="offline_bundle_maps_must_be_installed_before_osm_poi">La carte doit être installée avant de récupérer les POI d’OpenStreetMap.</string>
     <string name="storage_label_internal_storage_glancemap">Stockage interne / GlanceMap</string>
     <string name="storage_label_sd_card_glancemap">Carte SD / GlanceMap</string>
     <string name="diagnostics_no_saved_phone_recording_available">Aucun enregistrement sauvegardé du téléphone disponible</string>

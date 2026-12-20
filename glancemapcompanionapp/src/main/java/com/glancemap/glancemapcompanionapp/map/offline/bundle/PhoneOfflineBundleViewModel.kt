@@ -348,7 +348,9 @@ internal fun phoneOfflineBundleDependencies(application: Application): PhoneOffl
                 },
             ),
         downloads = PhoneOfflineBundleDownloadClient(application),
-        checkUpdates = downloader::checkBundleUpdates,
+        checkUpdates = { bundle ->
+            downloader.checkBundleUpdates(bundle).withOsmPoiRefresh(System.currentTimeMillis())
+        },
     )
 }
 
@@ -368,6 +370,7 @@ private fun PhoneInstalledBundle.toSelection(
         includeDem = demTileIds.isNotEmpty(),
         demSource = demSource,
         includeRefugesInfo = refugesInfoFileName != null,
+        poiSource = poiSource,
     )
 
 /** The check cache's results for a bundle's elevation tiles, so refreshing statuses does not decompress them again. */

@@ -64,6 +64,7 @@ internal data class PhoneOfflineBundleSelection(
     val demSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
     val includeRefugesInfo: Boolean = false,
     val localMapFileName: String? = null,
+    val poiSource: PhoneOfflineBundlePoiSource = PhoneOfflineBundlePoiSource.ALL,
 ) {
     val canDownload: Boolean
         get() = includeMap || includePoi || includeRouting || includeDem || includeRefugesInfo
@@ -111,6 +112,9 @@ internal data class PhoneInstalledBundle(
     val remoteFiles: List<PhoneOfflineRemoteFileMetadata> = emptyList(),
     val unavailableRoutingFileNames: List<String> = emptyList(),
     val unavailableDemTileIds: List<String> = emptyList(),
+    val poiSource: PhoneOfflineBundlePoiSource = PhoneOfflineBundlePoiSource.ALL,
+    /** When an OpenStreetMap POI file was last built; null for OpenAndroMaps. */
+    val poiFetchedAtMillis: Long? = null,
 )
 
 internal enum class PhoneOfflineBundleUpdateStatus {
@@ -146,7 +150,9 @@ internal fun PhoneOfflineBundleUpdateCheck.refreshForces(area: OamDownloadArea):
     val forceUnknown = status == PhoneOfflineBundleUpdateStatus.UNKNOWN
     return PhoneOfflineBundleRefreshForces(
         forceMap = forceUnknown || phoneOfflineRemoteFileName(area.mapZipUrl) in changedNames,
-        forcePoi = forceUnknown || phoneOfflineRemoteFileName(area.poiZipUrl) in changedNames,
+        // An OpenStreetMap POI has no server date to compare: updating the bundle always builds it again.
+        forcePoi =
+            bundle.poiSource.isOsm || forceUnknown || phoneOfflineRemoteFileName(area.poiZipUrl) in changedNames,
         forceRefugesInfo =
             forceUnknown || bundle.refugesInfoFileName?.let { File(it).name in changedNames } == true,
         forceRouting = forceUnknown || bundle.routingFileNames.any { File(it).name in changedNames },
@@ -231,6 +237,7 @@ internal data class PhoneOfflineBundleRecovery(
     val updatedAtMillis: Long = System.currentTimeMillis(),
     val unavailableRoutingFileNames: List<String> = emptyList(),
     val unavailableDemTileIds: List<String> = emptyList(),
+    val poiSource: PhoneOfflineBundlePoiSource = PhoneOfflineBundlePoiSource.ALL,
 )
 
 internal enum class PhoneOfflineBundlePhase {
@@ -399,6 +406,7 @@ internal class PhoneOfflineBundleOperationStore(
             demSource = PhoneOfflineDemSource.fromId(value.optString("dem_source")),
             includeRefugesInfo = value.optBoolean("include_refuges_info", false),
             localMapFileName = localMapFileName,
+            poiSource = decodePhoneOfflineBundlePoiSource(value.optString("poi_source").takeIf(String::isNotBlank)),
         )
     }
 
@@ -443,6 +451,7 @@ internal class PhoneOfflineBundleOperationStore(
             put("dem_source", demSource.id)
             put("include_refuges_info", includeRefugesInfo)
             localMapFileName?.let { put("local_map_filename", it) }
+            put("poi_source", poiSource.encode())
             put("force_map", forces.forceMap)
             put("force_poi", forces.forcePoi)
             put("force_refuges_info", forces.forceRefugesInfo)

@@ -54,6 +54,7 @@ internal class PhoneOfflineBundleDownloader(
             PhoneOfflineRemoteFileRecords.create(applicationContext),
         )
     private val refugesImporter = RefugesGeoJsonPoiImporter(applicationContext)
+    private val poiStage = PhoneOfflineBundlePoiStage(applicationContext, archiveInstaller)
 
     @Volatile
     private var activeRecovery: PhoneOfflineBundleRecovery? = null
@@ -126,6 +127,7 @@ internal class PhoneOfflineBundleDownloader(
         http.cancelActiveConnections()
         routingDownloader.cancelActiveDownload()
         refugesImporter.cancelActiveDownload()
+        poiStage.cancelActiveImport()
     }
 
     @Suppress(
@@ -242,23 +244,7 @@ internal class PhoneOfflineBundleDownloader(
                     findValidAsset = mapStore::findValidBundleMap,
                 )
             }
-        val existingPoi =
-            if (forces.forcePoi && selection.includePoi) {
-                null
-            } else {
-                resolvePhoneOfflineBundleLocalAsset(
-                    candidateFileNames =
-                        phoneOfflineBundlePoiCandidateFileNames(
-                            area = area,
-                            completedFileName = existing?.poiFileName,
-                            recoveryFileName = recovery?.poiFileName,
-                        ),
-                    findValidAsset = { fileName ->
-                        File(phoneMapPoiStorageDirectory(applicationContext), fileName)
-                            .takeIf(::isPhoneMapPoiFileValid)
-                    },
-                )
-            }
+        val existingPoi = poiStage.findReusable(selection, forces, existing, recovery)
         var recoveryState =
             PhoneOfflineBundleRecovery(
                 areaId = area.id,
@@ -269,6 +255,7 @@ internal class PhoneOfflineBundleDownloader(
                 includeDem = selection.includeDem,
                 includeRefugesInfo = selection.includeRefugesInfo,
                 demSource = selection.demSource,
+                poiSource = selection.effectivePoiSource(existing),
                 phase = PhoneOfflineBundlePhase.DOWNLOADING_MAP,
                 mapFileName = existingMap?.displayName,
                 poiFileName = existingPoi?.name,
@@ -332,23 +319,26 @@ internal class PhoneOfflineBundleDownloader(
                 )
                 PhoneOfflineInstalledPoi(it.name, reusedExisting = true)
             }
-                ?: if (selection.includePoi) {
-                    setFailureContext(
-                        phase = PhoneOfflineBundlePhase.DOWNLOADING_POI,
-                        component = PhoneOfflineBundleComponent.POI,
-                        fileName = phoneOfflineRemoteFileName(area.poiZipUrl),
-                    )
-                    archiveInstaller.downloadAndInstallPoi(
-                        url = area.poiZipUrl,
-                        areaId = area.id,
-                        replaceExisting = forces.forcePoi,
-                        expectedArchiveSize = remoteFilesByUrl[area.poiZipUrl]?.contentLengthBytes,
-                        onResponseMetadata = { metadata -> remoteFilesByUrl[metadata.url] = metadata },
-                        onProgress = onProgress,
-                    )
-                } else {
-                    null
-                }
+                ?: poiStage.download(
+                    request =
+                        PhoneOfflineBundlePoiRequest(
+                            selection = selection,
+                            replaceExisting = forces.forcePoi,
+                            expectedArchiveSize = remoteFilesByUrl[area.poiZipUrl]?.contentLengthBytes,
+                            previous = existing,
+                            mapBounds = { mapFileName?.let(::mapBounds) },
+                        ),
+                    failureContext = { fileName, detail ->
+                        setFailureContext(
+                            phase = PhoneOfflineBundlePhase.DOWNLOADING_POI,
+                            component = PhoneOfflineBundleComponent.POI,
+                            fileName = fileName,
+                            detail = detail,
+                        )
+                    },
+                    onResponseMetadata = { metadata -> remoteFilesByUrl[metadata.url] = metadata },
+                    onProgress = onProgress,
+                )
         val poiFileName = poiResult?.fileName
         checkpoint(
             recoveryState.copy(
@@ -639,6 +629,10 @@ internal class PhoneOfflineBundleDownloader(
                 existing?.refugesInfoFileName
             }
 
+        val poiRecord =
+            phoneOfflineBundlePoiRecord(selection, existing, poiResult, System.currentTimeMillis()) { fileName ->
+                File(phoneMapPoiStorageDirectory(applicationContext), fileName).lastModified()
+            }
         val bundle =
             PhoneInstalledBundle(
                 areaId = area.id,
@@ -655,9 +649,12 @@ internal class PhoneOfflineBundleDownloader(
                 remoteFiles = remoteFilesByUrl.values.sortedBy { it.url },
                 unavailableRoutingFileNames = unavailableRouting,
                 unavailableDemTileIds = unavailableDem,
+                poiSource = poiRecord.source,
+                poiFetchedAtMillis = poiRecord.fetchedAtMillis,
             )
         val completedBundle = bundle.copy(integrity = phoneOfflineBundleIntegrity(applicationContext, bundle))
         if (!area.id.startsWith(PHONE_LOCAL_MAP_AREA_PREFIX)) bundleStore.upsert(completedBundle)
+        poiStage.removeReplacedPoi(existing, completedBundle)
         bundleStore.clearRecovery(area.id)
         return PhoneOfflineBundleOutcome.Success(
             bundle = completedBundle,

@@ -88,6 +88,12 @@ internal fun PhoneOfflineBundleDialog(
             pausedSelection?.demSource ?: initialDemSource,
         )
     }
+    val poiSourceState = rememberPhoneOfflineBundlePoiSourceState(optionKey, editingPaused)
+    val poiSource =
+        poiSourceState.current(
+            paused = pausedSelection?.poiSource,
+            saved = uiState.installedBundles.firstOrNull { it.areaId == selectedAreaId }?.poiSource,
+        )
     var showingBundleContent by remember { mutableStateOf(PhoneOfflineBundleContentsRequest.consume()) }
 
     fun savePausedOptions() {
@@ -100,6 +106,7 @@ internal fun PhoneOfflineBundleDialog(
                     includeDem = includeDem,
                     includeRefugesInfo = includeRefugesInfo,
                     demSource = demSource,
+                    poiSource = poiSourceState.chosen ?: pausedSelection.poiSource,
                 ),
             )
         }
@@ -141,9 +148,10 @@ internal fun PhoneOfflineBundleDialog(
                 includeMap = it
                 savePausedOptions()
             },
-            includePoi = includePoi,
-            onIncludePoiChanged = {
-                includePoi = it
+            poi = PhoneOfflineBundlePoiChoice(includePoi, poiSource),
+            onPoiChanged = {
+                includePoi = it.include
+                poiSourceState.chosen = it.source
                 savePausedOptions()
             },
             includeRouting = includeRouting,
@@ -279,6 +287,7 @@ internal fun PhoneOfflineBundleDialog(
                                             includeDem = includeDem,
                                             demSource = demSource,
                                             includeRefugesInfo = includeRefugesInfo,
+                                            poiSource = poiSource,
                                         ),
                                     )
                                 }
@@ -327,8 +336,8 @@ private fun PhoneOfflineBundleContentScreen(
     allowMapAndPoi: Boolean,
     includeMap: Boolean,
     onIncludeMapChanged: (Boolean) -> Unit,
-    includePoi: Boolean,
-    onIncludePoiChanged: (Boolean) -> Unit,
+    poi: PhoneOfflineBundlePoiChoice,
+    onPoiChanged: (PhoneOfflineBundlePoiChoice) -> Unit,
     includeRouting: Boolean,
     onIncludeRoutingChanged: (Boolean) -> Unit,
     includeDem: Boolean,
@@ -354,8 +363,8 @@ private fun PhoneOfflineBundleContentScreen(
                 allowMapAndPoi = allowMapAndPoi,
                 includeMap = includeMap,
                 onIncludeMapChanged = onIncludeMapChanged,
-                includePoi = includePoi,
-                onIncludePoiChanged = onIncludePoiChanged,
+                poi = poi,
+                onPoiChanged = onPoiChanged,
                 includeRouting = includeRouting,
                 onIncludeRoutingChanged = onIncludeRoutingChanged,
                 includeDem = includeDem,
@@ -385,10 +394,15 @@ private fun PhoneOfflineBundleRefreshResults(
         Text(stringResource(R.string.map_bundle_refresh_results))
         LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
             items(checks, key = { it.bundle.areaId }) { check ->
-                val selectable = check.status != PhoneOfflineBundleUpdateStatus.UP_TO_DATE
+                val selectable = check.canRefresh()
                 ListItem(
                     headlineContent = { Text(check.bundle.areaLabel) },
-                    supportingContent = { Text(check.status.refreshLabel()) },
+                    supportingContent = {
+                        Column {
+                            Text(check.status.refreshLabel())
+                            PhoneOfflineBundleOsmPoiFetchedLine(check.bundle)
+                        }
+                    },
                     trailingContent = {
                         Switch(
                             checked = check.bundle.areaId in selectedAreaIds,
@@ -507,8 +521,8 @@ private fun bundleOptions(
     allowMapAndPoi: Boolean,
     includeMap: Boolean,
     onIncludeMapChanged: (Boolean) -> Unit,
-    includePoi: Boolean,
-    onIncludePoiChanged: (Boolean) -> Unit,
+    poi: PhoneOfflineBundlePoiChoice,
+    onPoiChanged: (PhoneOfflineBundlePoiChoice) -> Unit,
     includeRouting: Boolean,
     onIncludeRoutingChanged: (Boolean) -> Unit,
     includeDem: Boolean,
@@ -525,10 +539,7 @@ private fun bundleOptions(
                 headlineContent = { Text(textResources.getString(R.string.map_bundle_content_map)) },
                 trailingContent = { Switch(checked = includeMap, onCheckedChange = onIncludeMapChanged) },
             )
-            ListItem(
-                headlineContent = { Text(textResources.getString(R.string.transfer_download_poi_label)) },
-                trailingContent = { Switch(checked = includePoi, onCheckedChange = onIncludePoiChanged) },
-            )
+            PhoneOfflineBundlePoiOption(poi = poi, onPoiChanged = onPoiChanged)
         }
         if (allowMapAndPoi && !includeMap && (includeRouting || includeDem || includeRefugesInfo)) {
             Text(stringResource(R.string.offline_bundle_maps_must_be_installed_before_routing_elevation))

@@ -1990,6 +1990,10 @@
 
 
     <string name="map_bundle_content_map">Offline-Karte (.map)</string>
+    <string name="map_bundle_poi_source_all">Alle (OpenAndroMaps)</string>
+    <string name="map_bundle_poi_source_osm">Auswahl (OSM)</string>
+    <string name="map_bundle_poi_osm_fetched_on">OpenStreetMap-POIs geladen am %1$s</string>
+    <string name="offline_bundle_maps_must_be_installed_before_osm_poi">Die Karte muss installiert sein, bevor POIs von OpenStreetMap geladen werden.</string>
 
 
 
