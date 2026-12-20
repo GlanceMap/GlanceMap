@@ -1,18 +1,27 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions
+import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class PhoneMapPoiRepositoryTest {
@@ -105,6 +114,43 @@ class PhoneMapPoiRepositoryTest {
             }
         }
 
+    @Test
+    fun aCancelledSignalStopsTheViewportRead() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = Files.createTempDirectory(context.cacheDir.toPath(), "phone-poi-cancel").toFile()
+        try {
+            val file = directory.resolve("region-0.poi")
+            writeRegion(file, 0, CATEGORIES)
+            val viewport = PoiSqliteViewport(minLat = 44.0, maxLat = 46.0, minLon = 5.0, maxLon = 7.0)
+            assertEquals(20, readPoiSqliteViewport(file, viewport, limit = 20).size)
+
+            val cancellation = CancellationSignal().apply { cancel() }
+            val read = runCatching { readPoiSqliteViewport(file, viewport, 20, cancellation = cancellation) }
+            assertTrue(read.exceptionOrNull() is OperationCanceledException)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun cancellingTheQueryCoroutineCancelsItsSqliteSignal() =
+        runBlocking {
+            val started = CountDownLatch(1)
+            val query =
+                launch(Dispatchers.IO) {
+                    withSqliteCancellation { cancellation ->
+                        started.countDown()
+                        // Stands in for a long SQLite read, which the signal interrupts the same way.
+                        while (!cancellation.isCanceled) Thread.sleep(POLL_MS)
+                        cancellation.throwIfCanceled()
+                    }
+                }
+            assertTrue(started.await(WAIT_SECONDS, TimeUnit.SECONDS))
+            query.cancel()
+            withTimeout(STOP_TIMEOUT_MS) { query.join() }
+            assertTrue(query.isCancelled)
+        }
+
     private fun writeRegion(
         file: java.io.File,
         region: Int,
@@ -128,5 +174,8 @@ class PhoneMapPoiRepositoryTest {
         const val FILES = 10
         const val CATEGORIES = 40
         const val POINTS = 2_000
+        const val POLL_MS = 5L
+        const val WAIT_SECONDS = 5L
+        const val STOP_TIMEOUT_MS = 2_000L
     }
 }
