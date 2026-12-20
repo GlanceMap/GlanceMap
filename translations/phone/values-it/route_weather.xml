@@ -17,6 +17,15 @@
     <string name="route_weather_morning">Mattina</string>
 
     <string name="route_weather_night">Notte</string>
+    <string name="route_weather_part_clear">Sereno</string>
+    <string name="route_weather_part_some_cloud">Variabile</string>
+    <string name="route_weather_part_cloudy">Coperto</string>
+    <string name="route_weather_part_fog">Nebbia</string>
+    <string name="route_weather_part_drizzle">Pioviggine</string>
+    <string name="route_weather_part_rain">Pioggia</string>
+    <string name="route_weather_part_showers">Rovesci</string>
+    <string name="route_weather_part_snow">Neve</string>
+    <string name="route_weather_part_storm">Temporale</string>
 
     <string name="route_weather_no_hours">Nessun altro dato orario per questo giorno. Prova ad aggiornare le previsioni.</string>
 

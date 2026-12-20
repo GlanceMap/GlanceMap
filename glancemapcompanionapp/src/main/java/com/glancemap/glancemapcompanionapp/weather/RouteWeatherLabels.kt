@@ -30,6 +30,7 @@ internal fun weatherConditionLabel(code: Int?): String = weatherConditionText(Lo
 internal fun WeatherConditionIcon(
     code: Int?,
     modifier: Modifier = Modifier,
+    contentDescription: String? = weatherConditionLabel(code),
 ) {
     val icon =
         when (code) {
@@ -43,7 +44,7 @@ internal fun WeatherConditionIcon(
             95, 96, 99 -> Icons.Default.Thunderstorm
             else -> Icons.AutoMirrored.Filled.HelpOutline
         }
-    Icon(icon, weatherConditionLabel(code), modifier, tint = MaterialTheme.colorScheme.primary)
+    Icon(icon, contentDescription, modifier, tint = MaterialTheme.colorScheme.primary)
 }
 
 internal fun weatherNumber(

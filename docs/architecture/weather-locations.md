@@ -152,7 +152,10 @@ The page is kept to what matters outdoors, in this order:
    is storm risk, else snowfall from 1 cm, else rain from 1 mm, else "Dry", then gusts from
    40 km/h. Tapping a day opens morning, afternoon, evening and night (06–12, 12–18, 18–24,
    00–06 of the next day), each with its most severe WMO code, temperature range and highest
-   rain chance. Parts without hourly data are omitted.
+   rain chance. Parts without hourly data are omitted. Under each part's icon a one-line short
+   condition word (`route_weather_part_*`, grouped like the icons; rain showers keep their own
+   word) names it, so drizzle dots are not mistaken for snow; screen readers get the full
+   condition name instead.
 
 The request adds wind direction, UV, CAPE, low cloud, snow depth, snowfall and the 700 hPa
 height, temperature and wind to the hourly data, wind direction to current conditions, and

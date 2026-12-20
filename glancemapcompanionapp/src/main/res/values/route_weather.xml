@@ -32,6 +32,15 @@
     <string name="route_weather_afternoon">Afternoon</string>
     <string name="route_weather_evening">Evening</string>
     <string name="route_weather_night">Night</string>
+    <string name="route_weather_part_clear">Clear</string>
+    <string name="route_weather_part_some_cloud">Some cloud</string>
+    <string name="route_weather_part_cloudy">Cloudy</string>
+    <string name="route_weather_part_fog">Fog</string>
+    <string name="route_weather_part_drizzle">Drizzle</string>
+    <string name="route_weather_part_rain">Rain</string>
+    <string name="route_weather_part_showers">Showers</string>
+    <string name="route_weather_part_snow">Snow</string>
+    <string name="route_weather_part_storm">Storm</string>
     <string name="weather_source_here">Here</string>
     <string name="weather_source_map">Map</string>
     <string name="weather_source_search">Search</string>

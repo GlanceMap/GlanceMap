@@ -17,6 +17,15 @@
     <string name="route_weather_morning">Mañana</string>
 
     <string name="route_weather_night">Noche</string>
+    <string name="route_weather_part_clear">Despejado</string>
+    <string name="route_weather_part_some_cloud">Poco nuboso</string>
+    <string name="route_weather_part_cloudy">Cubierto</string>
+    <string name="route_weather_part_fog">Niebla</string>
+    <string name="route_weather_part_drizzle">Llovizna</string>
+    <string name="route_weather_part_rain">Lluvia</string>
+    <string name="route_weather_part_showers">Chubascos</string>
+    <string name="route_weather_part_snow">Nieve</string>
+    <string name="route_weather_part_storm">Tormenta</string>
 
     <string name="route_weather_no_hours">No hay más datos por horas para este día. Prueba a actualizar la previsión.</string>
 

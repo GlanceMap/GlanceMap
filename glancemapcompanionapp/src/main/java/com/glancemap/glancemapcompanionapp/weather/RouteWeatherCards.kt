@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -128,13 +129,47 @@ private fun WeatherDayParts(parts: List<WeatherDayPart>) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                WeatherConditionIcon(part.weatherCode, Modifier.size(20.dp))
+                WeatherConditionIcon(part.weatherCode, Modifier.size(20.dp), contentDescription = null)
+                WeatherPartCondition(part.weatherCode)
                 Text(weatherTemperatureRange(part), style = MaterialTheme.typography.bodyMedium)
                 WeatherNotableRain(part.rainChancePercent)
             }
         }
     }
 }
+
+/**
+ * The period's condition in one short word under its icon, so drizzle dots are not read as snow. The visible word
+ * comes from a short set that fits a quarter-width column on one line; screen readers get the full condition name.
+ */
+@Composable
+private fun WeatherPartCondition(code: Int?) {
+    val fullName = weatherConditionLabel(code)
+    Text(
+        code?.let(::weatherPartConditionRes)?.let { stringResource(it) } ?: "—",
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp).semantics { contentDescription = fullName },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** Short names grouped like [WeatherConditionIcon]'s icons; rain showers keep their own word. */
+internal fun weatherPartConditionRes(code: Int): Int? =
+    when (code) {
+        0, 1 -> R.string.route_weather_part_clear
+        2 -> R.string.route_weather_part_some_cloud
+        3 -> R.string.route_weather_part_cloudy
+        45, 48 -> R.string.route_weather_part_fog
+        51, 53, 55, 56, 57 -> R.string.route_weather_part_drizzle
+        61, 63, 65, 66, 67 -> R.string.route_weather_part_rain
+        80, 81, 82 -> R.string.route_weather_part_showers
+        71, 73, 75, 77, 85, 86 -> R.string.route_weather_part_snow
+        95, 96, 99 -> R.string.route_weather_part_storm
+        else -> null
+    }
 
 /** Rain chance in the accent colour, or an empty line of the same height when it is not notable. */
 @Composable

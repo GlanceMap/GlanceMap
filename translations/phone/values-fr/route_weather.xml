@@ -26,6 +26,15 @@
     <string name="route_weather_afternoon">"Après-midi"</string>
     <string name="route_weather_evening">"Soir"</string>
     <string name="route_weather_night">"Nuit"</string>
+    <string name="route_weather_part_clear">Dégagé</string>
+    <string name="route_weather_part_some_cloud">Peu nuageux</string>
+    <string name="route_weather_part_cloudy">Couvert</string>
+    <string name="route_weather_part_fog">Brouillard</string>
+    <string name="route_weather_part_drizzle">Bruine</string>
+    <string name="route_weather_part_rain">Pluie</string>
+    <string name="route_weather_part_showers">Averses</string>
+    <string name="route_weather_part_snow">Neige</string>
+    <string name="route_weather_part_storm">Orage</string>
     <string name="weather_source_here">"Ici"</string>
     <string name="weather_source_map">"Carte"</string>
     <string name="route_weather_history">Historique</string>
