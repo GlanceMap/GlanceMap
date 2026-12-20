@@ -1277,6 +1277,7 @@ Pourquoi cela serait utile :
     <string name="map_source_rescan_map_folder">Analyser à nouveau le dossier de cartes</string>
     <string name="map_source_clear_map_folder">Effacer le dossier de cartes</string>
     <string name="map_source_loading_offline_maps">Chargement des cartes hors ligne…</string>
+    <string name="map_loading_slow">Chargement de la carte…</string>
     <string name="map_source_no_offline_maps">Aucune carte hors ligne locale disponible.</string>
     <string name="map_offline_map_missing">La carte hors ligne sélectionnée n’est plus disponible.</string>
     <string name="map_offline_preferred_map_missing">Votre carte hors ligne préférée n’est plus disponible. La carte en ligne est affichée à la place. Réimportez la carte ou choisissez-en une autre.</string>

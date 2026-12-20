@@ -1785,6 +1785,7 @@
     <string name="map_source_import_local_map">Scegli un file di mappa locale</string>
 
     <string name="map_source_loading_offline_maps">Caricamento delle mappe offline…</string>
+    <string name="map_loading_slow">Caricamento della mappa…</string>
 
     <string name="map_source_map_folder_selected">Cartella mappe selezionata</string>
 

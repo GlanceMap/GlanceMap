@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.PointF
 import android.view.MotionEvent
 import android.view.View
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -152,37 +153,44 @@ private fun MapSurfaceAndroidView(
     key(surfaceMode) {
         var createdView by remember { mutableStateOf<MapView?>(null) }
         PhoneMapLibreVisibleAreaEffects(createdView, viewport)
-        AndroidView(
-            factory = { viewContext ->
-                createMapView(
-                    context = viewContext,
-                    initialCamera = initialCamera,
-                    onlineSource = style.source,
-                    onlineProvider = style.provider,
-                    additionalAttribution = style.additionalAttribution,
-                    surfaceMode = surfaceMode,
-                    distanceMeasurement = { latest.value.distanceMeasurement },
-                    isMeasurementEnabled = { latest.value.isMeasurementEnabled() },
-                    mapMode = { latest.value.mapMode },
-                    callbacks = callbacks,
-                ).apply {
-                    setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
-                    isEnabled = isInteractive
-                    isClickable = isInteractive
-                    isLongClickable = isInteractive
-                    createdView = this
-                }
-            },
-            update = { mapView ->
-                mapView.updateMapSurface(
-                    isVisible = isVisible,
-                    isInteractive = isInteractive,
-                    style = style,
-                    initialCamera = initialCamera,
-                )
-            },
-            modifier = modifier.phoneMapFullHeightRenderer(viewport),
-        )
+        // The box keeps the renderer's constraints (propagateMinConstraints) and adds the slow-load indicator above it.
+        Box(modifier = modifier, propagateMinConstraints = true) {
+            AndroidView(
+                factory = { viewContext ->
+                    createMapView(
+                        context = viewContext,
+                        initialCamera = initialCamera,
+                        onlineSource = style.source,
+                        onlineProvider = style.provider,
+                        additionalAttribution = style.additionalAttribution,
+                        surfaceMode = surfaceMode,
+                        distanceMeasurement = { latest.value.distanceMeasurement },
+                        isMeasurementEnabled = { latest.value.isMeasurementEnabled() },
+                        mapMode = { latest.value.mapMode },
+                        callbacks = callbacks,
+                    ).apply {
+                        setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
+                        isEnabled = isInteractive
+                        isClickable = isInteractive
+                        isLongClickable = isInteractive
+                        createdView = this
+                    }
+                },
+                update = { mapView ->
+                    mapView.updateMapSurface(
+                        isVisible = isVisible,
+                        isInteractive = isInteractive,
+                        style = style,
+                        initialCamera = initialCamera,
+                    )
+                },
+                modifier = Modifier.phoneMapFullHeightRenderer(viewport),
+            )
+            PhoneMapLibreSlowLoadIndicator(
+                mapView = createdView,
+                enabled = isVisible && surfaceMode == PhoneMapLibreSurfaceMode.PRIMARY,
+            )
+        }
     }
 }
 

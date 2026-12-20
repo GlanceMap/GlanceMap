@@ -1845,6 +1845,7 @@
     <string name="map_source_import_local_map">Elegir un archivo de mapa local</string>
 
     <string name="map_source_loading_offline_maps">Cargando mapas sin conexión…</string>
+    <string name="map_loading_slow">Cargando mapa…</string>
 
     <string name="map_source_map_folder_selected">Carpeta de mapas seleccionada</string>
 

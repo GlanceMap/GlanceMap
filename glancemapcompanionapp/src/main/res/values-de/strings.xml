@@ -3217,6 +3217,7 @@
 
 
     <string name="map_source_loading_offline_maps">Offline-Karten werden geladen…</string>
+    <string name="map_loading_slow">Karte wird geladen…</string>
 
 
 

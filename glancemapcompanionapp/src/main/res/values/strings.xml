@@ -795,6 +795,7 @@
     <string name="map_source_rescan_map_folder">Rescan map folder</string>
     <string name="map_source_clear_map_folder">Clear map folder</string>
     <string name="map_source_loading_offline_maps">Loading offline maps…</string>
+    <string name="map_loading_slow">Loading map…</string>
     <string name="map_source_no_offline_maps">No local offline maps are available.</string>
     <string name="map_offline_map_missing">The selected offline map is no longer available.</string>
     <string name="map_offline_preferred_map_missing">Your preferred offline map is no longer available. Showing the online map instead. Import the map again or choose another map.</string>

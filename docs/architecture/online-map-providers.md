@@ -53,6 +53,14 @@ original paint values or expressions, rather than accumulating opacity changes
 or fading app overlays. This supports the vector basemap as a comparison layer
 without replacing the existing overlay ownership logic.
 
+A heavy style can take MapLibre a long time to draw: on a Galaxy S8 Active, Open Waters: Seamap
+(389 layers, relief and depth shading) kept MapLibre's render thread inside one frame for 10 seconds
+or more each time it loaded, while the rest of the screen kept running. The main MapLibre surface
+therefore shows "Loading map…" in the middle of the visible map (`PhoneMapLibreSlowLoadIndicator`)
+once a style has been loading for a second without a fully drawn map, or one frame has been drawing
+for a second. A style load stops counting after 60 seconds, so a source that never finishes
+(no network) does not leave the indicator up. Comparison and hidden surfaces show none.
+
 ## Mapterhorn hillshade
 
 The existing online hillshade control now uses Mapterhorn's 512-pixel,
