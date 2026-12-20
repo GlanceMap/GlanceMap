@@ -5,10 +5,7 @@
     <string name="activity_playback_pause">Pausa</string>
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
-    <string name="activity_playback_follow">Segui il marcatore</string>
     <string name="activity_playback_estimated">Stimato</string>
-    <string name="activity_playback_estimate_explanation">Questo GPX non ha orari registrati utilizzabili. Il sorvolo usa tempi stimati in base ad attività, andatura, terreno e soste previste.</string>
-    <string name="activity_playback_explanation">Il sorvolo va dal primo all\'ultimo punto con orario, pause comprese. Le posizioni tra i punti sono stime; il marcatore scompare se mancano dati o in caso di lunghi intervalli.</string>
     <string name="activity_playback_reopen">Questa scheda non ha più gli orari registrati, quindi sono stimati. Riapri il GPX dalla libreria per riprodurre quelli registrati.</string>
     <string name="activity_playback_gap">Nessuna posizione registrata per questo momento</string>
     <string name="activity_playback_loading_3d">Caricamento 3D…</string>

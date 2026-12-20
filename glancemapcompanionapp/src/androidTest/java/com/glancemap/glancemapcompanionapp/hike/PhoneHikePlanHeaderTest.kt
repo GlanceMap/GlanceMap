@@ -15,7 +15,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -32,7 +31,6 @@ class PhoneHikePlanHeaderTest {
         showTripDay("Dec 21, 08:00")
 
         composeRule.onNodeWithTag("hike-trip-back").assertWidthIsEqualTo(32.dp)
-        composeRule.onNodeWithTag("hike-play-activity").assertWidthIsEqualTo(40.dp)
         composeRule.onNodeWithTag("hike-start-guidance").assertWidthIsEqualTo(40.dp)
         composeRule.onNodeWithTag("hike-activity-switch").assertWidthIsEqualTo(44.dp)
         val row = composeRule.onNodeWithTag("row").getUnclippedBoundsInRoot()
@@ -42,13 +40,10 @@ class PhoneHikePlanHeaderTest {
     }
 
     @Test
-    fun playSitsLeftOfNavigate() {
+    fun theHeaderNoLongerCarriesPlay() {
         showTripDay("08:00")
 
-        val play = composeRule.onNodeWithTag("hike-play-activity").getUnclippedBoundsInRoot()
-        val navigate = composeRule.onNodeWithTag("hike-start-guidance").getUnclippedBoundsInRoot()
-        assertTrue(play.right <= navigate.left)
-        assertEquals(play.top, navigate.top)
+        composeRule.onNodeWithTag("hike-play-activity").assertDoesNotExist()
         assertTimesAreWhole()
     }
 
@@ -82,7 +77,6 @@ class PhoneHikePlanHeaderTest {
                             start = PhoneHikeStartState.READY,
                         ),
                         PhoneHikeHeaderActions({}, {}, {}, onAllDays = {}),
-                        play = { ActivityPlaybackPlayButton(null) {} },
                     ) { PhoneHikeActivitySwitch(PhoneActivityProfile.HIKE, "", {}) }
                 }
             }

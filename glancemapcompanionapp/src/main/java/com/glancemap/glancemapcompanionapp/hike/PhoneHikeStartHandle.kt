@@ -57,13 +57,14 @@ private const val HANDLE_STEP_SECONDS = 15.0 * 60.0
  * The one place that moves the planned start: slide the handle left for earlier or right for later, or tap the
  * arrows for quarter-hour steps. The graph above only inspects. [label] shows the start (and arrival while
  * sliding); the new start is saved through [shift] when the finger lifts. [onBestStart], once a forecast is loaded,
- * puts Find best start at the end of the same row.
+ * puts Find best start at the end of the same row, and [play] puts the flyover's Play at its start, opposite it.
  */
 @Composable
 internal fun PhoneHikeStartHandle(
     label: String,
     shift: PhoneHikeStartShift,
     onBestStart: (() -> Unit)? = null,
+    play: @Composable () -> Unit = {},
 ) {
     val latest by rememberUpdatedState(shift)
     val haptics = LocalHapticFeedback.current
@@ -75,6 +76,7 @@ internal fun PhoneHikeStartHandle(
         latest.onEnd(true)
     }
     Row(Modifier.fillMaxWidth().testTag("hike-start-handle"), verticalAlignment = Alignment.CenterVertically) {
+        play()
         StepButton(EARLIER_ICON, R.string.hike_start_earlier) { step(-HANDLE_STEP_SECONDS) }
         val description = stringResource(R.string.hike_start_handle_description)
         Box(

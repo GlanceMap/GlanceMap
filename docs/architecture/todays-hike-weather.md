@@ -2,10 +2,13 @@
 
 ## Activity playback (flyover)
 
-The Activity panel plays any GPX from a round Play button in the header row, left of Navigate and in its style. It
-shows whenever the activity is open, also when Navigate is hidden during guidance and on a trip day, and becomes Pause
-while playback plays. `rememberActivityPlayback` owns it and gives the panel one `PhoneHikePlayback`: that button, the
-controls under the profile ([15 s] [30 s] [3D] [Follow marker] … [×]) and the profile graph's link.
+The Activity panel plays any GPX from a Play icon at the left end of the start strip (`< [Start 22:24] > ✨`), in the
+style of Find best start (✨) at its right end. It shows whenever the activity is open, also during guidance and on a
+trip day; with no departure set there is no start strip, and Play sits alone on that row. It becomes Pause while
+playback plays. `rememberActivityPlayback` owns it and gives the panel one `PhoneHikePlayback`: that button, the
+time under the profile, one row of controls under the start strip (`[15 s | 30 s] [3D] … [×]`) and the profile graph's
+link. The panel adds no explanation text; it shows a note only when the user can act on it: 3D loading or missing, a
+map that misses the track, or recorded times lost from an old tab.
 `activityPlaybackTimeline` picks the times, and is built on the first Play:
 
 - **Recorded**, when at least half of the track's points have usable times. These are the longest run of strictly
@@ -13,8 +16,8 @@ controls under the profile ([15 s] [30 s] [3D] [Follow marker] … [×]) and the
   Positions are interpolated only between consecutive usable points in one GPX segment no more than five minutes
   apart, taking the short path across the antimeridian. The marker is hidden between segments, across untimed or
   invalid points, across recorded segment-start reasons (including joined pauses), and across longer intervals. A
-  pause is not always identified in a GPX, so the panel says that positions between samples are estimates. A
-  recording runs in its recorded direction, also when the plan is reversed.
+  pause is not always identified in a GPX, so positions between samples are estimates. A recording runs in its
+  recorded direction, also when the plan is reversed.
 - **Estimated** otherwise: the planned timeline, with the activity profile, pace, terrain and planned stops. The
   panel labels it "Estimated". It shows a clock time only when a departure is set, and elapsed time otherwise.
   `PhoneHikeTimeline.atSeconds()` searches in 40 steps per call, so `PlannedPlaybackTimeline` samples `secondsAt`
@@ -40,7 +43,9 @@ the inspected place. With playback closed, the graph inspects planned times as b
 [experimental-phone-worldwind-3d.md](experimental-phone-worldwind-3d.md).
 
 The camera keeps the marker in the middle of the visible map above the panel. Dragging the map, the location button
-or a search result pauses following, and Follow marker resumes it; zooming keeps following. While playback moves the
+or a search result pauses the flyover as well as following (`stopFollowing`), so the marker never runs off a map the
+user is looking around; zooming keeps following. There is no follow button: Play resumes and brings the camera back to
+the marker, and so does a tap or drag on the profile graph, which leaves playback paused. While playback moves the
 camera, its place is not reported to the map screen, so the scale, the live pointer and the POIs of a new area
 update when it pauses. Two compared maps are the exception, because the second one follows the reported camera.
 The first Play detaches live-location following and auto-recenter waits until playback closes.
@@ -50,9 +55,9 @@ placement, up to 300 ms, and fades in. So a flyover fast enough on screen, as on
 while a short route did not. While playback is open, placement fades are turned off for that style
 (`PhoneMapLibrePlayback.kt`), so labels appear at once instead of fading, and they are restored when it closes.
 
-The first Play opens 3D where the base map has it (`phoneMapSupports3d`: Mapsforge maps and online raster tiles). On
-MBTiles maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. A 3D chip switches
-during playback. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
+The flyover opens in 2D. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps and online
+raster tiles), opens 3D at the marker and switches back during playback; later Plays keep the view chosen. On MBTiles
+maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
 unless the location button was pressed meanwhile: the map then stays on the location.
 
 The companion GPX parser retains point times and playback-only discontinuities without changing track

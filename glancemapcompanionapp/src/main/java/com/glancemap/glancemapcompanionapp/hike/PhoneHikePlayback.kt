@@ -12,10 +12,12 @@ internal interface PhoneHikeGraphPlayback {
 
 /** What playback puts on the Activity panel, from the one that owns it. */
 internal class PhoneHikePlayback(
-    /** In the header, left of Navigate. */
+    /** At the left of the start strip, opposite Find best start; alone on that row while no departure is set. */
     val play: @Composable () -> Unit = {},
-    /** Under the profile, while playback is open. */
+    /** Under the profile, while playback is open: where and when the marker is. */
     val panel: @Composable () -> Unit = {},
+    /** Under the start strip, while playback is open: length, 3D and Close, with any note that needs the user. */
+    val controls: @Composable () -> Unit = {},
     /** Null while playback is closed: the graph then inspects planned times as before. */
     val graph: PhoneHikeGraphPlayback? = null,
 )
@@ -33,6 +35,8 @@ internal fun ActivityPlaybackController.graphPlayback(run: ActivityPlaybackRun):
             val duration = run.timeline.durationMillis
             val elapsed = run.timeline.elapsedAtPlannedSeconds(plannedSeconds)
             if (duration > 0) clock.seek(elapsed.toDouble() / duration)
+            // Seeking shows the marker where it went, also after the map was dragged away from it.
+            if (!isFollowing) follow()
         }
     }
 

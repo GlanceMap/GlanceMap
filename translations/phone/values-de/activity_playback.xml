@@ -5,10 +5,7 @@
     <string name="activity_playback_pause">Pause</string>
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
-    <string name="activity_playback_follow">Marker folgen</string>
     <string name="activity_playback_estimated">Geschätzt</string>
-    <string name="activity_playback_estimate_explanation">Dieses GPX hat keine verwendbaren aufgezeichneten Zeiten. Der Rundflug nutzt Zeiten, die aus Aktivität, Tempo, Gelände und geplanten Pausen geschätzt werden.</string>
-    <string name="activity_playback_explanation">Der Rundflug reicht vom ersten bis zum letzten Punkt mit Zeitangabe, einschließlich Pausen. Positionen zwischen den Messpunkten sind geschätzt; bei fehlenden Daten und langen Lücken verschwindet der Marker.</string>
     <string name="activity_playback_reopen">Dieser Tab enthält die aufgezeichneten Zeiten nicht mehr, daher sind sie geschätzt. Öffne das GPX erneut aus der Bibliothek, um die aufgezeichneten abzuspielen.</string>
     <string name="activity_playback_gap">Für diesen Zeitpunkt wurde keine Position aufgezeichnet</string>
     <string name="activity_playback_loading_3d">3D wird geladen…</string>

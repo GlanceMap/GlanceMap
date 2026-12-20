@@ -42,7 +42,10 @@ internal fun PhoneHikeWorkspace(
     controller: PhoneHikeViewModel,
     start: PhoneHikeStartAction? = null,
     routeActions: PhoneHikeRouteActions = PhoneHikeRouteActions(),
-    /** Play in the header, the playback controls right below the elevation profile, and its graph cursor. */
+    /**
+     * Play at the left of the start strip, the playback time under the profile, its controls under the strip, and its
+     * graph cursor.
+     */
     playback: @Composable (PhoneHikeTimeline) -> PhoneHikePlayback = { PhoneHikePlayback() },
     footer: @Composable () -> Unit = {},
 ) {
@@ -195,7 +198,6 @@ internal fun PhoneHikeWorkspace(
                     onStart = { start?.onStart?.invoke(model.route) },
                     onAllDays = routeActions.tripDay?.onOverview,
                 ),
-                flyover.play,
             ) {
                 PhoneHikeActivitySwitch(
                     activity = PhoneActivityProfile.fromStorageValue(model.route.etaConfig.activityProfile),
@@ -283,8 +285,13 @@ internal fun PhoneHikeWorkspace(
                             },
                         ),
                     onBestStart = { bestStartOpen = true }.takeIf { ui.weather.isNotEmpty() },
+                    play = flyover.play,
                 )
+            } else {
+                // No start strip without a departure; Play keeps its place at the left of that row.
+                flyover.play()
             }
+            flyover.controls()
             PhoneHikeWeatherAlertsRow(summary, sun, zone, distance = { meters -> hikeDistance(meters, metric) })
             if (ui.pickingCheckpoint) {
                 Text(stringResource(R.string.hike_pick_map_hint), style = MaterialTheme.typography.bodySmall)
