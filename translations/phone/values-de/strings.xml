@@ -2657,7 +2657,7 @@
 
 
 
-    <string name="map_offline_map_file_not_map">Die ausgewählte Datei ist keine .map-Datei.</string>
+    <string name="map_offline_map_file_not_map">Wähle eine .map- oder .mbtiles-Datei.</string>
 
 
 
@@ -2673,7 +2673,8 @@
 
 
 
-    <string name="map_offline_map_invalid">Diese Datei ist keine gültige Mapsforge-Karte.</string>
+    <string name="map_offline_map_invalid">GlanceMap kann diese Karte nicht öffnen. Unterstützt werden Mapsforge-Dateien (.map) und .mbtiles-Dateien mit PNG-, JPEG- oder WebP-Bildern oder Vektorkacheln.</string>
+
 
 
 
@@ -2879,6 +2880,9 @@
 
 
     <string name="map_popup_value_meters">%1$d m2</string>
+    <string name="map_poi_stack_position">%1$d von %2$d</string>
+    <string name="map_poi_stack_previous">Vorheriger Ort hier</string>
+    <string name="map_poi_stack_next">Nächster Ort hier</string>
 
 
 
@@ -3207,7 +3211,7 @@
 
 
 
-    <string name="map_source_import_local_map">Lokale .map-Datei wählen</string>
+    <string name="map_source_import_local_map">Lokale Kartendatei wählen</string>
 
 
 
@@ -6938,4 +6942,61 @@
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s geprüft</string>
     <string name="library_poi_delete_failed">"Dieser POI konnte nicht gelöscht werden. Er ist wieder in der Liste."</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Verbunden · Tippen, um Berechtigungen zu verwalten</string>
+    <string name="health_connect_disconnected">Verbinden, um aufgezeichnete Aktivitäten zu teilen</string>
+    <string name="health_connect_unavailable">Health Connect ist nicht verfügbar. Bitte installieren oder aktualisieren und erneut versuchen.</string>
+    <string name="health_connect_permission_required">Erlaube den Zugriff auf Trainings unter Allgemeine Einstellungen → Daten &amp; Offline → Health Connect und versuche es erneut.</string>
+    <string name="health_connect_invalid_activity">Diese Aktivität enthält keine gültige GPS-Route mit Zeitangaben.</string>
+    <string name="health_connect_failed">Die Aktivität konnte nicht geteilt werden. Bitte versuche es erneut.</string>
+    <string name="health_connect_sent">Aktivität mit Health Connect geteilt.</string>
+    <string name="health_connect_send">An Health Connect senden</string>
+    <string name="health_connect_share_details">Sendet, was diese Aufzeichnung enthält: Zeit, Pausen, GPS-Route, Distanz, Höhengewinn, Kalorien, Herzfrequenz, Geschwindigkeit, Schritt- oder Trittfrequenz und Leistung.\n\nWenn eine andere App diese Aktivität ebenfalls aufgezeichnet hat, zählt Health Connect sie möglicherweise doppelt. Andere Apps können Aufzeichnungslücken mit Linien verbinden.\n\nErneutes Senden aktualisiert die Aktivität.</string>
+    <string name="health_connect_sending">Wird gesendet…</string>
+    <string name="health_connect_partly_connected">Verbunden · Einige Daten sind nicht erlaubt · Tippen zum Verwalten</string>
+    <string name="health_connect_not_sent">Nicht gesendet, weil Health Connect es nicht erlaubt: %1$s.\n\nErlaube es unter Allgemeine Einstellungen → Daten &amp; Offline → Health Connect und sende die Aktivität erneut, um es zu ergänzen.</string>
+    <string name="health_connect_data_route">GPS-Route</string>
+    <string name="health_connect_data_distance">Distanz</string>
+    <string name="health_connect_data_elevation">Höhengewinn</string>
+    <string name="health_connect_data_active_calories">aktive Kalorien</string>
+    <string name="health_connect_data_total_calories">Gesamtkalorien</string>
+    <string name="health_connect_data_heart_rate">Herzfrequenz</string>
+    <string name="health_connect_data_speed">Geschwindigkeit</string>
+    <string name="health_connect_data_step_cadence">Schrittfrequenz („Schritte“ in Health Connect)</string>
+    <string name="health_connect_data_power">Leistung</string>
+    <string name="health_connect_auto_title">Neue Aufzeichnungen automatisch senden</string>
+    <string name="health_connect_auto_details">Aufzeichnungen von Telefon und Uhr, die du ab jetzt beendest, werden gesendet, sobald sie auf diesem Telefon gespeichert sind. Die GPS-Route ist dabei, wenn du sie erlaubt hast. Wenn eine andere App dieselbe Aktivität aufzeichnet, zählt Health Connect sie möglicherweise doppelt.</string>
+    <string name="health_connect_auto_question">Neue Aufzeichnungen automatisch senden?</string>
+    <string name="health_connect_auto_accept">Automatisch senden</string>
+    <string name="health_connect_auto_decline">Nicht jetzt</string>
+    <string name="health_connect_auto_needs_access">Verbinde zuerst Health Connect.</string>
+    <string name="health_connect_auto_paused">Pausiert: Health Connect ist nicht verfügbar oder erlaubt den Zugriff nicht mehr.</string>
+    <string name="health_connect_auto_pending">Aufzeichnungen, die noch gesendet werden: %1$d</string>
+    <string name="health_connect_auto_failed">Eine Aufzeichnung konnte nicht an Health Connect gesendet werden. Du kannst sie in ihren Details senden.</string>
+    <string name="health_connect_auto_not_sent">Die letzte Aufzeichnung wurde ohne Folgendes gesendet: %1$s. Health Connect erlaubt es nicht.</string>
+    <string name="health_connect_settings_summary">Verbindung, Berechtigungen und automatisches Senden</string>
+    <string name="health_connect_access_title">Verbindung und Berechtigungen</string>
+    <string name="refuges_osm_category_climbing">Klettern</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Startplätze (Gleitschirm)</string>
+    <string name="refuges_osm_category_free_flying_landing">Landeplätze (Gleitschirm)</string>
+    <string name="map_poi_climbing_boulder">Bouldern</string>
+    <string name="map_poi_climbing_sport">Sportklettern</string>
+    <string name="map_poi_climbing_trad">Trad-Klettern</string>
+    <string name="map_poi_climbing_multipitch">Mehrseillängen</string>
+    <string name="map_poi_climbing_grade">Schwierigkeit %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Schwierigkeit %1$s bis %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Routen: %1$s</string>
+    <string name="map_poi_climbing_reminder">Aus OpenStreetMap. Prüfe örtliche Zugangsregeln und Sperrungen.</string>
+    <string name="map_poi_flying_paragliding_yes">Als Gleitschirmgelände eingetragen</string>
+    <string name="map_poi_flying_paragliding_no">Als nicht für Gleitschirme eingetragen</string>
+    <string name="map_poi_flying_official_yes">Als offizielles Gelände eingetragen</string>
+    <string name="map_poi_flying_official_no">Als inoffiziell eingetragen</string>
+    <string name="map_poi_flying_reminder">Aus OpenStreetMap. Ein eingetragenes Gelände bedeutet nicht, dass Fliegen erlaubt ist. Prüfe die örtlichen Regeln.</string>
+    <string name="map_poi_access_public">Zugang: öffentlich</string>
+    <string name="map_poi_access_closed">Zugang: für die Öffentlichkeit gesperrt</string>
+    <string name="map_poi_access_private">Zugang: privat</string>
+    <string name="map_poi_access_permissive">Zugang: vom Eigentümer geduldet</string>
+    <string name="map_poi_access_permit">Zugang: Genehmigung erforderlich</string>
+    <string name="map_poi_access_customers">Zugang: nur für Kunden</string>
+    <string name="map_poi_access_restricted">Zugang: eingeschränkt</string>
 </resources>

@@ -1,5 +1,25 @@
 # Phone POI library
 
+The OSM import has a **Climbing** category (`OsmClimbingSites.kt`) and separate free-flying
+takeoff and landing categories. Imported sites are offline snapshots of community data.
+
+Climbing selects `climbing=crag|area|boulder|sector`, plus `sport=climbing` places with no
+`climbing` tag: in a check of four areas on 2026-12-17, many crags had only the latter.
+Single routes (`route`, `route_bottom`, `route_top`) are left out, because a busy area has
+hundreds, and so are gyms, sports centres, buildings, shops, cafés and huts. The query and
+`isOsmClimbingSite` apply the same rules. A climbed summit stays a peak when Peaks is
+imported too. These places get their own icon.
+
+The same check found, with these rules, 81 places around Fontainebleau, 68 around Chamonix,
+108 on Kalymnos and 244 in part of the Frankenjura, nearly all named. Grades were tagged on
+48 places in the Frankenjura, 2 around Chamonix and none in the other two.
+
+The POI card (`PhoneMapPoiNotes.kt`) puts the recorded climbing styles, grades, route count,
+access and free-flying tags into words, never as raw tags. It always adds that the data is
+from OpenStreetMap and that local rules must be checked: a mapped point does not establish
+access, and a mapped flying site does not mean that flying is allowed. The map credits
+OpenStreetMap while its imported POIs are visible.
+
 The Library's POIs tab follows the watch: files are grouped as My creation
 (`my-places.poi`), GPX waypoints (`*__waypoints.poi`) and POI files, and a file
 opens like a folder onto its category tree, read from the Mapsforge
@@ -54,6 +74,12 @@ Settings' Reset to defaults reads no POI file either (`resetVisibility`): it lis
 saves the new choices (every file hidden except `my-places.poi`, category and one-by-one choices cleared) and
 applies them to the loaded source list. A read still running is neither waited for nor repeated: any read takes
 the choices saved when it lands, not those it started with.
+A full re-read of the sources, which an import, a download, opening the Library or a new map screen still
+starts, opens only new or changed files: `PhoneMapPoiFileContentsCache` keeps each file's readability, POI
+count and categories while its path, size and modified time stay the same, for the whole process. The user's
+choices (shown files, hidden categories, POIs switched one by one) are applied again on every read.
+`refresh(changedFileName)` always reads that file again. On a Galaxy S8, reading ten region files' categories
+took 5 to 9 s each time.
 
 My creation is always listed at the top of the tab, with an empty row that
 opens Add POI, unless a search, a folder or a section chip narrows the list.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_conditions_radar">Radar de pluie</string>
+    <string name="map_conditions_hotspots">Points chauds</string>
+    <string name="map_conditions_radar_note">États-Unis seulement. Une carte vide ne veut pas dire qu’il fait sec.</string>
+    <string name="map_conditions_hotspots_note">Ce n’est pas une alerte incendie. Une carte vide ne veut pas dire que la zone est sûre.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · États-Unis seulement</string>
+    <string name="map_conditions_hotspots_line">Points chauds %1$s · jour UTC</string>
+    <string name="map_conditions_line_map">%1$s : carte 2D en ligne nécessaire</string>
+    <string name="map_conditions_line_offline">%1$s : pas d’internet</string>
+    <string name="map_conditions_line_coverage">%1$s : États-Unis seulement, rien ici</string>
+    <string name="map_conditions_line_loading">%1$s : chargement</string>
+    <string name="map_conditions_line_unavailable">%1$s : indisponible, nouvel essai en cours</string>
+    <string name="map_conditions_radar_time">Image de %1$s, à votre heure locale.</string>
+    <string name="map_conditions_radar_source">Pluie et neige vues par les radars du service météo américain (NWS, NOAA). Seule la partie continentale des États-Unis est couverte.</string>
+    <string name="map_conditions_radar_warning">L’image peut être en retard ou incomplète, et des parties peuvent ne pas se charger. Une carte vide ne veut pas dire qu’il fait sec.</string>
+    <string name="map_conditions_hotspots_day">Jour du satellite : %1$s. C’est un jour UTC, qui peut commencer et finir à une autre date chez vous.</string>
+    <string name="map_conditions_hotspots_source">Chaleur vue par le satellite NOAA-20, images fournies par la NASA : Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Il passe quelques fois par jour et ne couvre pas les régions polaires.</string>
+    <string name="map_conditions_hotspots_warning">Des points chauds peuvent arriver en retard ou manquer, et la chaleur n’est pas toujours un incendie. Ils ne montrent pas les limites d’un feu et ne sont pas une alerte. Une carte vide ne veut pas dire que la zone est sûre.</string>
+    <string name="map_conditions_where">Affiché sur les cartes 2D en ligne. Une carte comparée peut le recouvrir.</string>
+    <string name="map_conditions_turn_off">Désactiver</string>
+</resources>

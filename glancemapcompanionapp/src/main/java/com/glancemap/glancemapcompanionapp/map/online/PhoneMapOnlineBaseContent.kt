@@ -12,6 +12,8 @@ import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeComparisonOnlin
 import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeOnlineMapControls
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
+import com.glancemap.glancemapcompanionapp.map.conditions.MaintainPhoneConditions
+import com.glancemap.glancemapcompanionapp.map.conditions.SynchronizePhoneConditions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestures
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
@@ -27,6 +29,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreOverlayStat
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibrePrimaryOverlays
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderErrorState
 import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRendererRole
+import com.glancemap.glancemapcompanionapp.map.maplibre.PublishOnlineCameraAfterPlayback
 import com.glancemap.glancemapcompanionapp.map.maplibre.SynchronizeOnlineAccuracyCircle
 import com.glancemap.glancemapcompanionapp.map.maplibre.synchronizeOnlineMapPresentation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
@@ -34,6 +37,9 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPositi
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineCallbackActions
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapOfflineSurfaceInputs
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
+import com.glancemap.glancemapcompanionapp.map.playback.basePlayback
+import com.glancemap.glancemapcompanionapp.map.playback.zooming
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiSelection
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
@@ -107,6 +113,7 @@ internal fun phoneMapOnlineBaseOverlayState(
         poiSettings = live.poiSettings,
         selectionMarkers = common.pointSelectionMarkers,
         measurement = live.measurement,
+        playback = common.basePlayback(),
     )
 
 @Composable
@@ -116,6 +123,7 @@ internal fun PhoneMapOnlineBaseRenderer(
     callbacks: PhoneMapOfflineCallbackActions,
 ) {
     val common = presentation.common
+    MaintainPhoneConditions(visible = presentation.visible)
     PhoneMapOnlineBaseContent(
         inputs = phoneMapOnlineBaseInputs(presentation, slots),
         actions =
@@ -206,6 +214,7 @@ private fun phoneMapOnlineBaseInputs(
         gestures = presentation.gestures,
         zoomHold = presentation.zoomHold,
         currentCameraState = { slots.camera.value },
+        playback = common.basePlayback(),
     )
 }
 
@@ -234,6 +243,7 @@ internal data class PhoneMapOnlineBaseInputs(
     val gestures: PhoneMapOnlineGestureActions,
     val zoomHold: PhoneMapZoomHold,
     val currentCameraState: () -> PhoneMapCameraState,
+    val playback: PhoneMapPlaybackInput?,
 )
 
 internal data class PhoneMapOnlineBaseActions(
@@ -254,6 +264,7 @@ internal fun PhoneMapOnlineBaseContent(
     surface: @Composable () -> Unit,
 ) {
     MapViewLifecycle(inputs.mapView(), actions.onMapViewDestroyed)
+    SynchronizePhoneConditions(inputs.runtime)
     synchronizeOnlineMapPresentation(
         runtime = inputs.runtime,
         locationState = inputs.locationState,
@@ -283,7 +294,10 @@ internal fun PhoneMapOnlineBaseContent(
         // Loaded POIs remain visible during a storage move, but their files must not be queried.
         ObservePoiViewport(
             runtime = inputs.runtime,
-            isVisible = inputs.currentMapUiState().contentVisibility.pois && !inputs.storageMoveActive,
+            isVisible =
+                inputs.currentMapUiState().contentVisibility.pois &&
+                    !inputs.storageMoveActive &&
+                    inputs.playback?.hidesCamera != true,
             onViewportChanged = actions.onViewportChanged,
         )
         ObservePoiSelection(
@@ -304,14 +318,16 @@ private fun PhoneMapOnlineBaseCameraAndSurface(
 ) {
     ObserveOnlineCamera(
         runtime = inputs.runtime,
-        onCameraChanged = actions.onCameraChanged,
+        onCameraChanged = { camera -> if (inputs.playback?.hidesCamera != true) actions.onCameraChanged(camera) },
         onUserCameraInput = actions.onCameraInput,
         userInputEnabled = !inputs.comparisonOwnsCamera,
     )
+    PublishOnlineCameraAfterPlayback(inputs.runtime, inputs.playback, actions.onCameraChanged)
     ObserveOnlineLiveMapPosition(
         runtime = inputs.runtime,
         enabled =
             !inputs.comparisonOwnsOverlays &&
+                inputs.playback?.hidesCamera != true &&
                 (
                     inputs.currentMapSettings().livePointerEnabled ||
                         inputs.routePointSelectionPhase != null ||
@@ -324,7 +340,7 @@ private fun PhoneMapOnlineBaseCameraAndSurface(
     PhoneMapOnlineGestures(inputs.runtime, enabled = !inputs.comparisonOwnsCamera, actions = inputs.gestures)
     SynchronizeOnlineMapControls(
         runtime = inputs.runtime,
-        command = inputs.currentMapUiState().cameraCommand,
+        command = inputs.playback.zooming(inputs.currentMapUiState().cameraCommand),
         mapSettings = inputs.currentMapSettings(),
         onCameraCommandHandled = actions.onCameraCommandHandled,
         onCameraInput = actions.onCameraInput,

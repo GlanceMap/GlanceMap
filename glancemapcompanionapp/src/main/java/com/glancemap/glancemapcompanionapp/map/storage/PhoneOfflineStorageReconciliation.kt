@@ -134,7 +134,8 @@ internal fun phoneOfflineStorageAssetKind(relativePath: String): PhoneOfflineSto
     val normalized = relativePath.replace('\\', '/')
     val fileName = File(normalized).name
     return when {
-        normalized.startsWith("maps/") && fileName.endsWith(".map", ignoreCase = true) ->
+        normalized.startsWith("maps/") &&
+            listOf(".map", ".mbtiles").any { fileName.endsWith(it, ignoreCase = true) } ->
             PhoneOfflineStorageAssetKind.MAP
         normalized.startsWith("refuges-poi/") && fileName.endsWith(".poi", ignoreCase = true) ->
             PhoneOfflineStorageAssetKind.POI

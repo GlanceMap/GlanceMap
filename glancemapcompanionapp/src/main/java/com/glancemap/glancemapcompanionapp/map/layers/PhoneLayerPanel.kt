@@ -81,6 +81,7 @@ internal fun MapToolsLayerPanel(
             onSettings = actions.onMapSettingsChanged,
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
+        LayerOverlays(state)
         if (state.comparison.layer == null) {
             LayerMapSlot(
                 state,
@@ -248,7 +249,6 @@ private fun LayerMapSlot(
 ) {
     val selected = layerSelected(state, role)
     val colors = MaterialTheme.colorScheme
-    val offline = selected is PhoneMapComparisonLayer.Offline
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
         Surface(
@@ -282,7 +282,9 @@ private fun LayerMapSlot(
                     }
                     LayerMapSlotText(state, role, selected, Modifier.weight(1f).padding(start = 12.dp))
                 }
-                if (offline) LayerThemeButton(role, callbacks.onOpenTheme)
+                if (selected is PhoneMapComparisonLayer.Offline && !selected.map.isMbtiles) {
+                    LayerThemeButton(role, callbacks.onOpenTheme)
+                }
             }
         }
     }
@@ -335,7 +337,8 @@ private fun LayerMapSlotText(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (selected != null) LayerMapKindTag(offline)
-            if (offline || noMap) {
+            val themedOffline = selected is PhoneMapComparisonLayer.Offline && !selected.map.isMbtiles
+            if (themedOffline || noMap) {
                 Text(
                     if (noMap) stringResource(R.string.map_layer_no_map_detail) else layerThemeSummary(state, role),
                     style = MaterialTheme.typography.labelMedium,
@@ -376,6 +379,7 @@ private fun layerComparisonSelector(
     return { layer ->
         val sameMapSameTheme =
             layer is PhoneMapComparisonLayer.Offline &&
+                !layer.map.isMbtiles &&
                 layer == base &&
                 state.baseThemeConfig == state.comparisonThemeConfig
         if (sameMapSameTheme) {

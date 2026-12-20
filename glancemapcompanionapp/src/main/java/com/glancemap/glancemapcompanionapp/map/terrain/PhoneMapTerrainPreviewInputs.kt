@@ -51,6 +51,11 @@ internal fun refreshPhoneMapTerrainPreview(
     slots: PhoneMapTerrainPanelSlots,
     current: PhoneMapTerrainPreviewCurrentValues,
 ) {
+    if ((inputs.source as? PhoneMapSource.Offline)?.map?.isMbtiles == true) {
+        slots.requested.value = false
+        slots.preview.value = null
+        return
+    }
     if (slots.requested.value) {
         val center = slots.center[0]
         slots.preview.value =

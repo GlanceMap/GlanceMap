@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonBaseGpxSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -22,6 +23,7 @@ internal data class PhoneMapLibreOverlayState(
     val poiSettings: PhoneMapPoiSettings,
     val selectionMarkers: List<PhoneMapPointSelectionMarker>,
     val measurement: PhoneMapDistanceMeasurement?,
+    val playback: PhoneMapPlaybackInput? = null,
 )
 
 @Composable
@@ -29,6 +31,7 @@ internal fun PhoneMapLibrePrimaryOverlays(
     state: PhoneMapLibreOverlayState,
     fitCallbacks: GpxFitCallbacks,
 ) {
+    SynchronizePhoneSeamarks(state.runtime)
     SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState =
@@ -67,6 +70,7 @@ internal fun PhoneMapLibrePrimaryOverlays(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
     )
+    DriveOnlinePlayback(state.runtime, state.playback, fitCallbacks.onCameraInput)
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },
@@ -80,6 +84,7 @@ internal fun PhoneMapLibreComparisonOverlays(
     fitCallbacks: GpxFitCallbacks,
     rasterOpacity: Float,
 ) {
+    SynchronizePhoneSeamarks(state.runtime)
     SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState = state.gpx.copy(isVisible = state.gpx.isVisible && state.overlaysVisible),
@@ -102,6 +107,7 @@ internal fun PhoneMapLibreComparisonOverlays(
         runtime = state.runtime,
         markers = state.selectionMarkers.takeIf { state.overlaysVisible }.orEmpty(),
     )
+    DriveOnlinePlayback(state.runtime, state.playback, fitCallbacks.onCameraInput)
     SynchronizeDistanceMeasurementOverlay(
         runtime = state.runtime,
         measurement = state.measurement.takeIf { state.overlaysVisible },

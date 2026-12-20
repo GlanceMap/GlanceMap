@@ -19,7 +19,6 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapViewportOrNull
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
 import com.glancemap.glancemapcompanionapp.map.recording.elevationLabel
@@ -119,10 +118,16 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     isMetric: Boolean,
     onDismiss: () -> Unit,
     actions: OfflineFeatureActions = OfflineFeatureActions(),
+    stack: PhoneMapPoiStackPosition? = null,
 ) {
     val details = poi.details
-    val expansion = rememberPhoneMapPoiCardExpansion(poi)
-    val typeLabel = stringResource(poi.type.labelResource())
+    val kinds = poi.cardKinds()
+    val kindLabels =
+        listOfNotNull(
+            kinds.activity?.let { stringResource(it.label) },
+            kinds.type?.let { stringResource(it.labelResource()) },
+            kinds.category,
+        )
     val elevationLabel = stringResource(R.string.map_popup_stat_elevation)
     val sleepingPlacesLabel = stringResource(R.string.map_popup_stat_sleeping_places)
     val statusLabel = stringResource(R.string.map_popup_stat_status)
@@ -133,19 +138,24 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
             details?.sleepingPlaces?.let { PhoneMapPopupStat(sleepingPlacesLabel, it.toString()) },
             details?.state?.let { PhoneMapPopupStat(statusLabel, it) },
         )
-    PhoneMapPlaceCard(
-        title = poi.label ?: typeLabel,
+    PhoneMapPoiPlaceCard(
+        poi = poi,
+        texts =
+            PhoneMapPoiCardTexts(
+                title = poi.label ?: kindLabels.first(),
+                kinds = kindLabels.joinToString(" · "),
+                facts = stats.joinToString(" · ") { "${it.label} ${it.value}" }.takeIf(String::isNotEmpty),
+            ),
         onDismiss = onDismiss,
-        eyebrow = typeLabel,
-        subtitle = details?.typeLabel,
-        stats = stats,
-        actions = phoneMapPlaceShortcuts(onNavigate = actions.onNavigate, onSave = actions.onSavePoi),
-        primaryAction =
-            actions.onUseAsCheckpoint?.let { onUse ->
-                PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
-            },
-        content = expansion.parts.takeIf { it.isNotEmpty() }?.let { { PhoneMapPoiCardDescription(expansion) } },
-        modifier = phoneMapPoiCardModifier(expansion),
+        actions =
+            PhoneMapPoiCardActions(
+                shortcuts = phoneMapPlaceShortcuts(onNavigate = actions.onNavigate, onSave = actions.onSavePoi),
+                primary =
+                    actions.onUseAsCheckpoint?.let { onUse ->
+                        PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
+                    },
+            ),
+        stack = stack,
     )
 }
 

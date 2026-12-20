@@ -17,6 +17,8 @@ data class TrailPoint(
     val startsNewSegment: Boolean = false,
     val guidanceHint: TrailGuidanceHint? = null,
     val hasTimestamp: Boolean = false,
+    val timestampMillis: Long? = null,
+    val hasPlaybackDiscontinuity: Boolean = false,
 ) {
     init {
         require(elevationMeters == null || elevationMeters.isFinite()) {

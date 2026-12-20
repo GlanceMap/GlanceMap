@@ -63,7 +63,9 @@ internal fun LibraryOfflineMapRow(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                LibraryMapDataBadges(item, state.maps.settings.demSource, row.enabled) { dataOpen = true }
+                if (!item.map.isMbtiles) {
+                    LibraryMapDataBadges(item, state.maps.settings.demSource, row.enabled) { dataOpen = true }
+                }
             }
         }
         LibraryOfflineMapMenu(row, item, actions, onDetails) { dataOpen = true }
@@ -83,14 +85,14 @@ private fun LibraryOfflineMapMenu(
     // Grouped like the route menu: use, then change, then Delete last in the error colour.
     val groups =
         listOf(
-            listOf(
+            listOfNotNull(
                 PhoneLibraryMenuEntry(R.string.library_map_details, Icons.Filled.Info, "details", onDetails),
                 PhoneLibraryMenuEntry(
                     R.string.library_map_download_data,
                     Icons.Filled.Download,
                     "data",
                     onDownloadData,
-                ),
+                ).takeUnless { item.map.isMbtiles },
             ),
             listOf(
                 PhoneLibraryMenuEntry(R.string.map_content_action_rename, Icons.Filled.Edit, "rename") {

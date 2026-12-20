@@ -1576,7 +1576,7 @@
 
     <string name="map_offline_map_copy_failed">Nie udało się dodać lokalnej mapy.</string>
 
-    <string name="map_offline_map_file_not_map">Wybrany plik nie jest plikiem .map.</string>
+    <string name="map_offline_map_file_not_map">Wybierz plik .map lub .mbtiles.</string>
 
     <string name="map_offline_map_file_not_readable">Nie udało się otworzyć wybranej mapy.</string>
 
@@ -1584,7 +1584,8 @@
 
     <string name="map_offline_map_folder_scan_failed">Nie udało się przeskanować folderu map.</string>
 
-    <string name="map_offline_map_invalid">Ten plik nie jest prawidłową mapą Mapsforge.</string>
+    <string name="map_offline_map_invalid">GlanceMap nie może otworzyć tej mapy. Obsługuje pliki Mapsforge .map oraz pliki .mbtiles z obrazami PNG, JPEG lub WebP albo z kafelkami wektorowymi.</string>
+
 
     <string name="map_offline_map_missing">Wybrana mapa offline nie jest już dostępna.</string>
 
@@ -1688,6 +1689,9 @@
     <string name="map_popup_value_feet">%1$d ft</string>
 
     <string name="map_popup_value_meters">%1$d m</string>
+    <string name="map_poi_stack_position">%1$d z %2$d</string>
+    <string name="map_poi_stack_previous">Poprzednie miejsce tutaj</string>
+    <string name="map_poi_stack_next">Następne miejsce tutaj</string>
 
 
 
@@ -1838,7 +1842,7 @@
 
     <string name="map_source_download_offline_bundle">Pobierz obszar OpenAndroMaps</string>
 
-    <string name="map_source_import_local_map">Wybierz lokalny plik .map</string>
+    <string name="map_source_import_local_map">Wybierz lokalny plik mapy</string>
 
     <string name="map_source_loading_offline_maps">Wczytywanie map offline…</string>
 
@@ -3857,4 +3861,61 @@
     <string-array name="whats_new_1_0_4_watch">
         <item>Poprawiono pobieranie danych wysokości (DEM) dla niektórych obszarów.</item>
     </string-array>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_connected">Połączono · Dotknij, aby zarządzać uprawnieniami</string>
+    <string name="health_connect_disconnected">Połącz, aby udostępniać zapisane aktywności</string>
+    <string name="health_connect_unavailable">Health Connect jest niedostępny. Zainstaluj go lub zaktualizuj i spróbuj ponownie.</string>
+    <string name="health_connect_permission_required">Zezwól na dostęp do ćwiczeń w Ustawienia ogólne → Dane i offline → Health Connect, a następnie spróbuj ponownie.</string>
+    <string name="health_connect_invalid_activity">Ta aktywność nie zawiera prawidłowej trasy GPS ze znacznikami czasu.</string>
+    <string name="health_connect_failed">Nie udało się udostępnić aktywności. Spróbuj ponownie.</string>
+    <string name="health_connect_sent">Udostępniono aktywność w Health Connect.</string>
+    <string name="health_connect_send">Wyślij do Health Connect</string>
+    <string name="health_connect_share_details">Wysyła to, co zawiera to nagranie: czas, pauzy, trasę GPS, dystans, sumę podejść, kalorie, tętno, prędkość, kadencję i moc.\n\nJeśli inna aplikacja także zapisała tę aktywność, Health Connect może policzyć ją dwa razy. Inne aplikacje mogą łączyć liniami przerwy w nagraniu.\n\nPonowne wysłanie aktualizuje aktywność.</string>
+    <string name="health_connect_sending">Wysyłanie…</string>
+    <string name="health_connect_partly_connected">Połączono · Niektóre dane nie są dozwolone · Dotknij, aby zarządzać</string>
+    <string name="health_connect_not_sent">Nie wysłano, ponieważ Health Connect na to nie zezwala: %1$s.\n\nAby to dodać, zezwól na to w Ustawienia ogólne → Dane i offline → Health Connect i wyślij aktywność ponownie.</string>
+    <string name="health_connect_data_route">trasa GPS</string>
+    <string name="health_connect_data_distance">dystans</string>
+    <string name="health_connect_data_elevation">suma podejść</string>
+    <string name="health_connect_data_active_calories">kalorie aktywne</string>
+    <string name="health_connect_data_total_calories">kalorie całkowite</string>
+    <string name="health_connect_data_heart_rate">tętno</string>
+    <string name="health_connect_data_speed">prędkość</string>
+    <string name="health_connect_data_step_cadence">kadencja kroków („Kroki” w Health Connect)</string>
+    <string name="health_connect_data_power">moc</string>
+    <string name="health_connect_auto_title">Wysyłaj nowe nagrania automatycznie</string>
+    <string name="health_connect_auto_details">Nagrania z telefonu i zegarka, które zakończysz od teraz, są wysyłane po zapisaniu na tym telefonie. Trasa GPS jest dołączana, jeśli na to zezwolono. Jeśli inna aplikacja zapisuje tę samą aktywność, Health Connect może policzyć ją dwa razy.</string>
+    <string name="health_connect_auto_question">Wysyłać nowe nagrania automatycznie?</string>
+    <string name="health_connect_auto_accept">Wysyłaj automatycznie</string>
+    <string name="health_connect_auto_decline">Nie teraz</string>
+    <string name="health_connect_auto_needs_access">Najpierw połącz Health Connect.</string>
+    <string name="health_connect_auto_paused">Wstrzymano: usługa Health Connect jest niedostępna lub nie zezwala już na dostęp.</string>
+    <string name="health_connect_auto_pending">Nagrania oczekujące na wysłanie: %1$d</string>
+    <string name="health_connect_auto_failed">Nie udało się wysłać nagrania do Health Connect. Możesz je wysłać z jego szczegółów.</string>
+    <string name="health_connect_auto_not_sent">Ostatnie nagranie wysłano bez: %1$s. Health Connect na to nie zezwala.</string>
+    <string name="health_connect_settings_summary">Połączenie, uprawnienia i automatyczne wysyłanie</string>
+    <string name="health_connect_access_title">Połączenie i uprawnienia</string>
+    <string name="refuges_osm_category_climbing">Wspinaczka</string>
+    <string name="refuges_osm_category_free_flying_takeoff">Startowiska paralotniowe</string>
+    <string name="refuges_osm_category_free_flying_landing">Lądowiska paralotniowe</string>
+    <string name="map_poi_climbing_boulder">Bouldering</string>
+    <string name="map_poi_climbing_sport">Wspinaczka sportowa</string>
+    <string name="map_poi_climbing_trad">Wspinaczka tradycyjna</string>
+    <string name="map_poi_climbing_multipitch">Wielowyciągowe</string>
+    <string name="map_poi_climbing_grade">Trudność %1$s (%2$s)</string>
+    <string name="map_poi_climbing_grade_range">Trudność od %1$s do %2$s (%3$s)</string>
+    <string name="map_poi_climbing_routes">Drogi: %1$s</string>
+    <string name="map_poi_climbing_reminder">Dane z OpenStreetMap. Sprawdź lokalne zasady dostępu i zakazy.</string>
+    <string name="map_poi_flying_paragliding_yes">Oznaczone jako miejsce dla paralotni</string>
+    <string name="map_poi_flying_paragliding_no">Oznaczone jako nie dla paralotni</string>
+    <string name="map_poi_flying_official_yes">Oznaczone jako miejsce oficjalne</string>
+    <string name="map_poi_flying_official_no">Oznaczone jako nieoficjalne</string>
+    <string name="map_poi_flying_reminder">Dane z OpenStreetMap. Miejsce na mapie nie oznacza, że latanie jest dozwolone. Sprawdź lokalne przepisy.</string>
+    <string name="map_poi_access_public">Dostęp: publiczny</string>
+    <string name="map_poi_access_closed">Dostęp: zamknięty dla publiczności</string>
+    <string name="map_poi_access_private">Dostęp: prywatny</string>
+    <string name="map_poi_access_permissive">Dostęp: tolerowany przez właściciela</string>
+    <string name="map_poi_access_permit">Dostęp: wymagane zezwolenie</string>
+    <string name="map_poi_access_customers">Dostęp: tylko dla klientów</string>
+    <string name="map_poi_access_restricted">Dostęp: ograniczony</string>
 </resources>

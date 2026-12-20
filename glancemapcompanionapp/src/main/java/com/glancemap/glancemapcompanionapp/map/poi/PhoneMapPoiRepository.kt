@@ -2,8 +2,11 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategoryFilter
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.isReadablePoiSqliteFile
@@ -33,6 +36,7 @@ internal data class PhoneMapPoiQueryResult(
 /** Reads the companion's canonical locally-imported POI files without involving the watch. */
 internal class PhoneMapPoiRepository(
     private val poiDirectoryProvider: () -> File,
+    private val contentsCache: PhoneMapPoiFileContentsCache = PhoneMapPoiFileContentsCache.shared,
 ) : PhoneMapPoiFiles {
     constructor(directory: File) : this({ directory })
 
@@ -44,55 +48,59 @@ internal class PhoneMapPoiRepository(
         filter: PhoneMapPoiViewportFilter,
     ): PhoneMapPoiQueryResult =
         withContext(Dispatchers.IO) {
-            val band = phoneMapPoiZoomBand(viewport.zoom)
-            val far = band == PhoneMapPoiZoomBand.FAR
-            val bandLimit = band.resultLimit(limit)
-            if (bandLimit <= 0) return@withContext PhoneMapPoiQueryResult(far = far)
-            val enabledSourceFileNames = filter.enabledSourceFileNames
-            // At far zoom a file with no far category and no POI switched on one by one is not even opened.
-            val sources =
-                poiSourceFiles(poiDirectoryProvider()).mapNotNull { source ->
-                    filter
-                        .sourceFilter(source.name, band)
-                        ?.takeIf { enabledSourceFileNames == null || source.name in enabledSourceFileNames }
-                        ?.let { source to it }
-                }
-            if (sources.isEmpty()) return@withContext PhoneMapPoiQueryResult(far = far)
-
-            val pois = mutableListOf<PhoneMapPoi>()
-            var queriedSources = 0
-            var failedSources = 0
-            val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, bandLimit / sources.size)
-            for ((source, sourceFilter) in sources) {
-                // A superseded query stops here instead of reading every remaining file before it is discarded.
-                ensureActive()
-                val remaining = bandLimit - pois.size
-                if (remaining <= 0) break
-                queriedSources += 1
-                val sourceLimit = min(perSourceLimit, remaining)
-                val points =
-                    runCatching {
-                        readSourceViewport(
-                            source,
-                            PoiSqliteViewport(
-                                minLat = viewport.minLat,
-                                maxLat = viewport.maxLat,
-                                minLon = viewport.minLon,
-                                maxLon = viewport.maxLon,
-                            ),
-                            sourceLimit,
-                            sourceFilter,
-                        )
-                    }.getOrElse { failure ->
-                        if (failure is CancellationException) throw failure
-                        failedSources += 1
-                        emptyList()
+            withSqliteCancellation { cancellation ->
+                val band = phoneMapPoiZoomBand(viewport.zoom)
+                val far = band == PhoneMapPoiZoomBand.FAR
+                val bandLimit = band.resultLimit(limit)
+                if (bandLimit <= 0) return@withSqliteCancellation PhoneMapPoiQueryResult(far = far)
+                val enabledSourceFileNames = filter.enabledSourceFileNames
+                // At far zoom a file with no far category and no POI switched on one by one is not even opened.
+                val sources =
+                    poiSourceFiles(poiDirectoryProvider()).mapNotNull { source ->
+                        filter
+                            .sourceFilter(source.name, band)
+                            ?.takeIf { enabledSourceFileNames == null || source.name in enabledSourceFileNames }
+                            ?.let { source to it }
                     }
-                points.mapNotNullTo(pois) { point ->
-                    point.toPhoneMapPoi(sourceKey = source.name)
+                if (sources.isEmpty()) return@withSqliteCancellation PhoneMapPoiQueryResult(far = far)
+
+                val pois = mutableListOf<PhoneMapPoi>()
+                var queriedSources = 0
+                var failedSources = 0
+                val perSourceLimit = max(MINIMUM_PER_SOURCE_LIMIT, bandLimit / sources.size)
+                for ((source, sourceFilter) in sources) {
+                    // A superseded query stops here instead of reading every remaining file before it is discarded.
+                    ensureActive()
+                    val remaining = bandLimit - pois.size
+                    if (remaining <= 0) break
+                    queriedSources += 1
+                    val sourceLimit = min(perSourceLimit, remaining)
+                    val points =
+                        runCatching {
+                            readSourceViewport(
+                                source,
+                                PoiSqliteViewport(
+                                    minLat = viewport.minLat,
+                                    maxLat = viewport.maxLat,
+                                    minLon = viewport.minLon,
+                                    maxLon = viewport.maxLon,
+                                ),
+                                sourceLimit,
+                                sourceFilter,
+                                cancellation,
+                            )
+                        }.getOrElse { failure ->
+                            if (failure is CancellationException) throw failure
+                            if (failure is OperationCanceledException) throw failure
+                            failedSources += 1
+                            emptyList()
+                        }
+                    points.mapNotNullTo(pois) { point ->
+                        point.toPhoneMapPoi(sourceKey = source.name)
+                    }
                 }
+                PhoneMapPoiQueryResult(pois, queriedSources, failedSources, far)
             }
-            PhoneMapPoiQueryResult(pois, queriedSources, failedSources, far)
         }
 
     override suspend fun sourceFileNames(): List<String> {
@@ -107,10 +115,17 @@ internal class PhoneMapPoiRepository(
     ): List<PhoneMapPoiSource> =
         withContext(Dispatchers.IO) {
             val timing = PhoneMapPoiSourceReadTiming()
-            val files = poiSourceFiles(poiDirectoryProvider())
+            val directory = poiDirectoryProvider()
+            val files = poiSourceFiles(directory)
+            contentsCache.keepOnly(directory, files)
             files
                 .map { file ->
-                    timing.file { readSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing) }
+                    timing.file {
+                        // Only new or changed files are opened again; the others keep what was read last time.
+                        contentsCache
+                            .contents(file, timing::reused) { readPoiFileContents(it, timing) }
+                            .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
+                    }
                 }.also { timing.log(files.size) }
         }
 
@@ -123,7 +138,12 @@ internal class PhoneMapPoiRepository(
         withContext(Dispatchers.IO) {
             managedPoiFile(fileName)
                 .takeIf(File::isFile)
-                ?.let { readSource(it, disabledSourceFileNames, disabledCategoryIds, oneByOne) }
+                ?.let { file ->
+                    val timing = PhoneMapPoiSourceReadTiming()
+                    contentsCache
+                        .refreshed(file) { readPoiFileContents(it, timing) }
+                        .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
+                }
         }
 
     override suspend fun poiCategoryIds(
@@ -240,8 +260,9 @@ private fun readSourceViewport(
     bounds: PoiSqliteViewport,
     limit: Int,
     filter: PhoneMapPoiSourceFilter,
+    cancellation: CancellationSignal,
 ): List<PoiSqlitePoint> {
-    val shownInside = readPoiSqliteViewportByIds(source, bounds, filter.shown, limit)
+    val shownInside = readPoiSqliteViewportByIds(source, bounds, filter.shown, limit, cancellation)
     val shownIds = shownInside.mapNotNullTo(mutableSetOf()) { it.sourceId }
     val required = filter.requiredCategoryIds
     val others =
@@ -252,8 +273,8 @@ private fun readSourceViewport(
                 file = source,
                 viewport = bounds,
                 limit = limit + filter.hidden.size,
-                excludedCategoryIds = filter.excludedCategoryIds,
-                requiredCategoryIds = required.orEmpty(),
+                categories = PoiSqliteCategoryFilter(filter.excludedCategoryIds, required.orEmpty()),
+                cancellation = cancellation,
             ).filterNot { it.sourceId in filter.hidden || it.sourceId in shownIds }
         }
     return (shownInside + others).take(limit)
@@ -274,18 +295,14 @@ private fun filedPois(
     return ids.associateWith { filed[it].orEmpty() }
 }
 
-private fun readSource(
+/** The parts of [file] that do not depend on the user's choices, and are kept while the file is unchanged. */
+private fun readPoiFileContents(
     file: File,
-    disabledSourceFileNames: Set<String>,
-    disabledCategoryIds: Map<String, Set<Int>>,
-    oneByOne: PhoneMapPoiOneByOne,
-    timing: PhoneMapPoiSourceReadTiming = PhoneMapPoiSourceReadTiming(),
-): PhoneMapPoiSource {
+    timing: PhoneMapPoiSourceReadTiming,
+): PhoneMapPoiFileContents {
     val isReadable = timing.validate { isPhoneMapPoiFileValid(file) }
-    return PhoneMapPoiSource(
-        fileName = file.name,
+    return PhoneMapPoiFileContents(
         isReadable = isReadable,
-        isEnabled = file.name !in disabledSourceFileNames,
         poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) },
         categories =
             timing.categories {
@@ -295,11 +312,27 @@ private fun readSource(
                     emptyList()
                 }
             },
+    )
+}
+
+/** [file]'s source with the user's current choices; the POIs switched one by one are always read again. */
+private fun PhoneMapPoiFileContents.toSource(
+    file: File,
+    disabledSourceFileNames: Set<String>,
+    disabledCategoryIds: Map<String, Set<Int>>,
+    oneByOne: PhoneMapPoiOneByOne,
+    timing: PhoneMapPoiSourceReadTiming,
+): PhoneMapPoiSource =
+    PhoneMapPoiSource(
+        fileName = file.name,
+        isReadable = isReadable,
+        isEnabled = file.name !in disabledSourceFileNames,
+        poiCount = poiCount,
+        categories = categories,
         disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
         hiddenPois = timing.filed { filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()) },
         shownPois = timing.filed { filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()) },
     )
-}
 
 private fun readPoiPointCount(file: File): Int? =
     runCatching {

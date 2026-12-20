@@ -40,6 +40,8 @@ Repo-specific inference:
 - Watch app requests location permissions for foreground navigation features.
 - Companion app requests Bluetooth and notification permissions for watch discovery and transfer UX, and location permissions for the map, recording, guidance, weather at the current position, and Live Tracking.
 - Third-party network requests exist for user-requested POI, routing, terrain downloads, and route weather. Route weather sends a GPX-derived coordinate and optional GPX elevation to Open-Meteo only when the user chooses to load or refresh a forecast in the foreground; it does not use the phone's live location. The returned forecast and fetch time are retained only in bounded, app-private companion storage for offline use.
+- The optional Rain radar and Heat hotspots overlays send the viewed map tile bounds to NOAA/NWS or NASA GIBS, and ask each service for its latest image time. One of them can be on at a time, on an online 2D base map only. Both are off until the user selects them, and neither is available as an offline download.
+- The optional Sea marks overlay sends the viewed map tile coordinates to OpenSeaMap, and the optional Open Waters: Seamap map sends them to Open Waters and VersaTiles. Both are off until the user selects them, and neither is available as an offline download.
 - Optional companion Live Tracking sends location, participant/group settings, optional emails, optional GPX route, and optional comments to Arkluz when the user starts or updates a tracking session.
 - User-initiated diagnostics export exists and may include device, crash, transfer, and location-related troubleshooting details.
 - Firebase release setup documentation exists, but `google-services.json` was not found in either app module in the checked-in repo state.
@@ -48,6 +50,26 @@ Repo-specific inference:
 
 - Watch app: `Settings` -> `Licenses` -> `Privacy Policy`
 - Companion app: main screen -> `6. Help & Privacy` -> `Privacy policy`
+
+## Health Connect permissions to declare
+
+The companion only writes: when the user sends a recorded activity, or, once the user turns on automatic sending, when
+a new recording is saved on the phone. It asks for no read permission and no background permission. Google Play needs these in the Health apps declaration before a build with them can be released:
+
+| Permission (`android.permission.health.`) | Why |
+|---|---|
+| `WRITE_EXERCISE` | The recorded workout: type, title, start, end, pauses, and pedalling cadence on a bike. Required. |
+| `WRITE_EXERCISE_ROUTE` | The recorded GPS route of that workout. |
+| `WRITE_DISTANCE` | The distance recorded. |
+| `WRITE_ELEVATION_GAINED` | The elevation gain recorded. |
+| `WRITE_ACTIVE_CALORIES_BURNED` | The active calories GlanceMap estimated for the recording. |
+| `WRITE_TOTAL_CALORIES_BURNED` | The total calories GlanceMap estimated for the recording. |
+| `WRITE_HEART_RATE` | Heart rate recorded from the watch or a chest strap. |
+| `WRITE_SPEED` | Speed at each recorded point. |
+| `WRITE_STEPS` | Walking cadence in steps a minute, which Health Connect keeps under Steps. No step count is written. |
+| `WRITE_POWER` | Power recorded from a connected sensor. |
+
+All but `WRITE_EXERCISE` are optional for the user.
 
 ## Release-time checks
 

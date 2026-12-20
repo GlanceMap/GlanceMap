@@ -43,7 +43,8 @@ internal fun phoneOfflineMapFailureCategory(
             PhoneOfflineMapFailureCategory.UNSUPPORTED_SOURCE
         error == PhoneOfflineMapError.MISSING || error == PhoneOfflineMapError.FILE_NOT_READABLE ->
             PhoneOfflineMapFailureCategory.SOURCE_UNAVAILABLE
-        error == PhoneOfflineMapError.INVALID -> PhoneOfflineMapFailureCategory.MAP_VALIDATION
+        error == PhoneOfflineMapError.INVALID ->
+            PhoneOfflineMapFailureCategory.MAP_VALIDATION
         error == PhoneOfflineMapError.FOLDER_SCAN_FAILED -> PhoneOfflineMapFailureCategory.FOLDER_SCAN
         error == PhoneOfflineMapError.COPY_FAILED -> PhoneOfflineMapFailureCategory.COPY_OR_STORAGE
         else -> PhoneOfflineMapFailureCategory.OTHER

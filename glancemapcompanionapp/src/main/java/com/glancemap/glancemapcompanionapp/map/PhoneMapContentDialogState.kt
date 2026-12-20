@@ -61,7 +61,8 @@ internal fun PhoneMapManagedContent.gpxFolderFileOrNull(): PhoneMapManagedConten
 
 private fun PhoneMapManagedContent.renameValue(): String =
     when (this) {
-        is PhoneMapManagedContent.OfflineMap -> map.displayName.removeKnownExtension(".map")
+        is PhoneMapManagedContent.OfflineMap ->
+            map.displayName.removeKnownExtension(if (map.isMbtiles) ".mbtiles" else ".map")
         is PhoneMapManagedContent.Gpx -> item.displayName.removeKnownExtension(".gpx")
         is PhoneMapManagedContent.Poi -> source.fileName.removeKnownExtension(".poi")
     }

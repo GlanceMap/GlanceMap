@@ -23,6 +23,10 @@ internal data class PhoneMapPoi(
     val icon: PhoneMapPoiIcon = type.defaultPhoneMapPoiIcon,
     /** The text the card shows: the whole imported text with line breaks, else the short one-line description. */
     val description: String? = details?.shortDescription,
+    /** What a climbing or free flying site's OpenStreetMap tags say, for the card. */
+    val notes: PhoneMapPoiNotes? = null,
+    /** The climbing or free flying category the place was filed under, which its card names first. */
+    val activity: PhoneMapPoiActivity? = null,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -84,7 +88,8 @@ internal fun PoiSqlitePoint.toPhoneMapPoi(sourceKey: String): PhoneMapPoi? {
             icon = phoneMapPoiIcon(type, tags),
             // Files imported before the full-text tag existed show their one-line description.
             description = decodePoiFullDescription(tags[POI_FULL_DESCRIPTION_TAG]) ?: details?.shortDescription,
-        )
+            notes = phoneMapPoiNotes(tags),
+        ).let { it.copy(activity = phoneMapPoiActivity(categoryName, tags, it.icon)) }
     } else {
         null
     }

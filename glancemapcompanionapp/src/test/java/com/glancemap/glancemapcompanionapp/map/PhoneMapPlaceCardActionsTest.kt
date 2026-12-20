@@ -5,8 +5,10 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureKind
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureType
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCardSlots
 import com.glancemap.glancemapcompanionapp.map.popups.phoneMapPlaceCardActions
+import com.glancemap.glancemapcompanionapp.map.popups.position
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
@@ -78,5 +80,39 @@ class PhoneMapPlaceCardActionsTest {
         identified.value = feature
         actions.onDismissFeature()
         assertNull(identified.value)
+    }
+
+    @Test
+    fun stackArrowsShowTheOtherPoisAtThePlaceAndWrapRound() {
+        val spring = poi.copy(id = "spring", label = "Spring")
+        val shelter = poi.copy(id = "shelter", label = "Shelter")
+        val selected = mutableStateOf<PhoneMapPoi?>(spring)
+        val identified = mutableStateOf<PhoneOfflineMapFeature?>(null)
+        val actions =
+            phoneMapPlaceCardActions(
+                PhoneMapPlaceCardSlots(selected, identified, mutableStateOf(""), mutableStateOf(PhoneMapUiState())),
+                navigate = {},
+                selectPoint = {},
+            )
+        val stack = listOf(spring, shelter, poi).phoneMapPoiStacks().single()
+
+        // Ids sort poi, shelter, spring.
+        val last = requireNotNull(stack.position(requireNotNull(selected.value), actions.onSelectPoi))
+        assertEquals(2 to 3, last.index to last.count)
+        last.onPrevious()
+        assertEquals(shelter, selected.value)
+        last.onNext()
+        assertEquals(poi, selected.value)
+        val first = requireNotNull(stack.position(poi, actions.onSelectPoi))
+        assertEquals(0, first.index)
+        first.onNext()
+        assertEquals(shelter, selected.value)
+    }
+
+    @Test
+    fun aLonePoiHasNoStackPosition() {
+        val stack = listOf(poi).phoneMapPoiStacks().single()
+
+        assertNull(stack.position(poi) {})
     }
 }

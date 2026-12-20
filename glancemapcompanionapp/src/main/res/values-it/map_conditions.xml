@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_conditions_radar">Radar pioggia</string>
+    <string name="map_conditions_hotspots">Punti di calore</string>
+    <string name="map_conditions_radar_note">Solo USA. Una mappa vuota non significa che sia asciutto.</string>
+    <string name="map_conditions_hotspots_note">Non è un allarme incendio. Una mappa vuota non significa che sia sicuro.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · solo USA</string>
+    <string name="map_conditions_hotspots_line">Punti di calore %1$s · giorno UTC</string>
+    <string name="map_conditions_line_map">%1$s: serve una mappa 2D online</string>
+    <string name="map_conditions_line_offline">%1$s: nessuna connessione</string>
+    <string name="map_conditions_line_coverage">%1$s: solo USA, niente qui</string>
+    <string name="map_conditions_line_loading">%1$s: caricamento</string>
+    <string name="map_conditions_line_unavailable">%1$s: non disponibile ora, nuovo tentativo in corso</string>
+    <string name="map_conditions_radar_time">Immagine delle %1$s, ora locale.</string>
+    <string name="map_conditions_radar_source">Pioggia e neve viste dai radar del servizio meteo degli Stati Uniti (NWS, NOAA). Copre solo gli Stati Uniti continentali.</string>
+    <string name="map_conditions_radar_warning">L’immagine può essere in ritardo o incompleta e alcune parti potrebbero non caricarsi. Una mappa vuota non significa che sia asciutto.</string>
+    <string name="map_conditions_hotspots_day">Giorno del satellite: %1$s. È un giorno UTC, quindi da te può iniziare e finire in un’altra data.</string>
+    <string name="map_conditions_hotspots_source">Calore rilevato dal satellite NOAA-20, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Passa poche volte al giorno e non copre le zone polari.</string>
+    <string name="map_conditions_hotspots_warning">I punti di calore possono essere in ritardo o mancare, e il calore non è sempre un incendio. Non mostrano i confini di un incendio e non sono un allarme. Una mappa vuota non significa che sia sicuro.</string>
+    <string name="map_conditions_where">Visibile sulle mappe 2D online. Una mappa di confronto può coprirlo.</string>
+    <string name="map_conditions_turn_off">Disattiva</string>
+</resources>

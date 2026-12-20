@@ -23,11 +23,13 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiMarkerAppearanceKey
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStack
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.markerAppearanceKey
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerBitmap
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.icon
@@ -52,7 +54,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         PhoneOfflineGpxArrowLayer(mapView.resources.displayMetrics.density, mapView.model.mapViewPosition)
     private val poiMarkersById = mutableMapOf<String, PhoneOfflinePoiMarker>()
     private val poiMarkerBitmapCache =
-        mutableMapOf<PhoneMapPoiMarkerAppearanceKey, Map<PhoneMapPoiIcon, AndroidBitmap>>()
+        mutableMapOf<PhoneMapPoiMarkerAppearanceKey, MutableMap<PoiMarkerBitmapKey, AndroidBitmap>>()
     private val routeAnalysisMarkerBitmaps =
         mapOf(
             "A" to AndroidBitmap(createRouteAnalysisMarkerBitmap("A", Color.rgb(250, 204, 21))),
@@ -316,7 +318,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             // A plain Mapsforge marker would grow and blur between zoom levels.
             pointSelectionMarkers +=
                 PhoneOfflineScreenMarker(
-                    position = latLong,
+                    place = latLong,
                     bitmap = bitmap,
                     mapViewPosition = mapView.model.mapViewPosition,
                     displayFrameOwner = mapView as? PhoneOfflineMapsforgeMapView,
@@ -330,26 +332,28 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         settings: PhoneMapPoiSettings,
     ) {
         val appearanceKey = settings.markerAppearanceKey
-        val markerBitmapByIcon =
-            poiMarkerBitmapCache.getOrPut(appearanceKey) {
-                PhoneMapPoiIcon.entries.associateWith { icon ->
-                    AndroidBitmap(mapView.context.phoneMapPoiMarkerBitmap(icon, settings))
-                }
-            }
-        val poisById = pois.associateBy(PhoneMapPoi::id)
-        (poiMarkersById.keys - poisById.keys).forEach { id ->
+        val markerBitmaps = poiMarkerBitmapCache.getOrPut(appearanceKey) { mutableMapOf() }
+        // POIs at the same place would hide each other, so each stack gets one marker with its count.
+        val stacksById = pois.phoneMapPoiStacks().associateBy { stack -> stack.top.id }
+        (poiMarkersById.keys - stacksById.keys).forEach { id ->
             poiMarkersById.remove(id)?.let { marker -> removePoiMarker(layers, marker) }
         }
-        poisById.values.forEach { poi ->
-            val existing = poiMarkersById[poi.id]
-            if (existing?.poi == poi && existing.appearanceKey == appearanceKey) return@forEach
+        stacksById.forEach { (id, stack) ->
+            val existing = poiMarkersById[id]
+            if (existing?.stack == stack && existing.appearanceKey == appearanceKey) return@forEach
             if (existing != null) removePoiMarker(layers, existing)
-            poiMarkersById[poi.id] =
+            val bitmapKey = PoiMarkerBitmapKey(stack.top.icon, stack.badgeText)
+            poiMarkersById[id] =
                 PhoneOfflinePoiMarker(
-                    poi = poi,
+                    stack = stack,
                     mapView = mapView,
                     appearanceKey = appearanceKey,
-                    bitmap = requireNotNull(markerBitmapByIcon[poi.icon]),
+                    bitmap =
+                        markerBitmaps.getOrPut(bitmapKey) {
+                            AndroidBitmap(
+                                mapView.context.phoneMapPoiMarkerBitmap(bitmapKey.icon, settings, bitmapKey.badgeText),
+                            )
+                        },
                     onPoiSelected = onPoiSelected,
                 ).also(layers::add)
         }
@@ -421,12 +425,21 @@ private fun addPhoneGpxLayer(
     val below = if (live) tracks.flatten() else emptyList()
     val index =
         phoneGpxInsertionIndex(
-            baseIndex = baseLayer?.let(layers::indexOf) ?: -1,
+            baseIndex =
+                phoneGpxBaseIndex(
+                    baseLayer?.let(layers::indexOf) ?: -1,
+                    layers.getLayers().indexOfFirst { it is PhoneSeamarkDownloadLayer },
+                ),
             layerCount = layers.size(),
             belowIndices = below.map(layers::indexOf),
         )
     layers.add(index, layer)
 }
+
+internal fun phoneGpxBaseIndex(
+    baseIndex: Int,
+    seamarkIndex: Int,
+): Int = maxOf(baseIndex, seamarkIndex)
 
 /**
  * GPX tracks go just above the base map layer, or on top when there is none. The live recording also goes
@@ -450,14 +463,15 @@ internal fun List<PhoneMapRouteSegment>.toMapsforgeSegments(): List<List<LatLong
     map { segment -> segment.points.map { point -> LatLong(point.latitude, point.longitude) } }
         .filter { points -> points.size >= MINIMUM_RENDERABLE_SEGMENT_POINTS }
 
+/** One marker per stack of POIs at the same place, at its first POI's real position; a tap opens that POI. */
 private class PhoneOfflinePoiMarker(
-    val poi: PhoneMapPoi,
+    val stack: PhoneMapPoiStack,
     private val mapView: MapView,
     val appearanceKey: PhoneMapPoiMarkerAppearanceKey,
     bitmap: AndroidBitmap,
     private val onPoiSelected: (PhoneMapPoi) -> Unit,
 ) : Marker(
-        LatLong(poi.location.latitude, poi.location.longitude),
+        LatLong(stack.top.location.latitude, stack.top.location.longitude),
         bitmap,
         0,
         0,
@@ -473,7 +487,7 @@ private class PhoneOfflinePoiMarker(
         viewXY: Point,
     ): Boolean {
         if (!contains(tapXY, viewXY, mapView)) return false
-        onPoiSelected(poi)
+        onPoiSelected(stack.top)
         return true
     }
 }
@@ -551,6 +565,12 @@ private fun createRouteAnalysisMarkerBitmap(
 }
 
 private const val MINIMUM_RENDERABLE_SEGMENT_POINTS = 2
+
+/** A POI marker bitmap is cached per icon and stack count, for each marker appearance. */
+private data class PoiMarkerBitmapKey(
+    val icon: PhoneMapPoiIcon,
+    val badgeText: String?,
+)
 
 /** A point-selection bitmap is cached per kind, label and measurement drag state. */
 private data class PointSelectionMarkerKey(

@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlayback
 import com.glancemap.trailcore.profile.TrailGuidanceHintSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,6 +11,50 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 
 class CompanionGpxRouteParserTest {
+    @Test
+    fun `playback does not interpolate over a joined recorded pause`() {
+        listOf("MANUAL_PAUSE", "AUTO_PAUSE").forEach { reason ->
+            val parsed =
+                parseGpx(
+                    """<gpx xmlns:gmap="https://glancemap.app/gpx/extensions/1"><trk><trkseg>
+                       <trkpt lat="46" lon="11"><time>2024-01-01T00:00:00Z</time></trkpt>
+                       <trkpt lat="46" lon="12"><time>2024-01-01T00:01:00Z</time>
+                         <extensions><gmap:segmentStartReason>$reason</gmap:segmentStartReason></extensions>
+                       </trkpt></trkseg></trk></gpx>""",
+                )
+            assertFalse(parsed.points[1].startsNewSegment)
+            assertNull(ActivityPlayback.create(parsed.points)!!.positionAt(1704067230000L))
+        }
+    }
+
+    @Test
+    fun `playback does not interpolate over a discarded invalid point`() {
+        val parsed =
+            parseGpx(
+                """<gpx><trk><trkseg>
+                   <trkpt lat="46" lon="11"><time>2024-01-01T00:00:00Z</time></trkpt>
+                   <trkpt lat="invalid" lon="11"><time>2024-01-01T00:00:30Z</time></trkpt>
+                   <trkpt lat="46" lon="12"><time>2024-01-01T00:01:00Z</time></trkpt>
+                   </trkseg></trk></gpx>""",
+            )
+        assertFalse(parsed.points[1].startsNewSegment)
+        assertNull(ActivityPlayback.create(parsed.points)!!.positionAt(1704067230000L))
+    }
+
+    @Test
+    fun `retains valid point times and leaves malformed times unavailable`() {
+        val parsed =
+            parseGpx(
+                """<gpx><trk><trkseg>
+                <trkpt lat="46" lon="11"><time>2024-01-01T01:00:00+01:00</time></trkpt>
+                <trkpt lat="46" lon="12"><time>invalid</time></trkpt>
+                </trkseg></trk></gpx>""",
+            )
+        assertEquals(1704067200000L, parsed.points[0].timestampMillis)
+        assertNull(parsed.points[1].timestampMillis)
+        assertTrue(parsed.points[1].hasTimestamp)
+    }
+
     @Test
     fun `contents of a waypoint-only GPX can be read while route parsing still rejects it`() {
         val xml = """<gpx version="1.1"><wpt lat="46.5" lon="11.9"><name>Hut</name></wpt></gpx>"""

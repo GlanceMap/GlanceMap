@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
@@ -19,6 +20,7 @@ internal data class PhoneMapTerrainInteractionDependencies(
     val selectPoiPoint: (PhoneMapCoordinate) -> Unit,
     /** While Pick point is on, a tap on the relief becomes the live-distance start, as on the 2D map. */
     val pickedStart: PhoneMapPickedStartState? = null,
+    val playback: ActivityPlaybackController? = null,
 )
 
 /** The GPS fix the 3D view draws and follows: none without permission. */
@@ -76,6 +78,7 @@ internal class PhoneMapTerrainInteraction(
     }
 
     private fun onUserPan() {
+        dependencies.playback?.stopFollowing()
         ui.value =
             ui.value.copy(mapMode = ui.value.mapMode.detachFromLocation(dependencies.currentMapCamera().bearingDegrees))
     }

@@ -41,6 +41,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapError
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.playback.PhoneMapPlaybackInput
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
@@ -97,6 +98,7 @@ internal data class PhoneOfflineMapSurfaceState(
     val locationMarkerFresh: Boolean = false,
     val compassConeTrustworthy: Boolean = false,
     val hasLocationPermission: Boolean = false,
+    val playback: PhoneMapPlaybackInput? = null,
 )
 
 internal fun PhoneOfflineMapSurfaceState.isOpacityOnlyChangeFrom(previous: PhoneOfflineMapSurfaceState?): Boolean =
@@ -166,7 +168,7 @@ internal fun OfflineMapSurface(
         var holder by remember { mutableStateOf<PhoneOfflineMapsforgeView?>(null) }
         PhoneMapOrientationTelemetry(holder) { holder?.orientationDiagnosticSample() }
         val viewport = rememberPhoneOfflineMapVisibleArea(holder)
-        DriveOfflineZoomHold(holder, zoomHold)
+        DriveOfflineCamera(holder, zoomHold, state.playback, renderActive)
 
         AndroidView(
             factory = { context ->
@@ -216,19 +218,23 @@ internal fun OfflineMapSurface(
         DisposableEffect(Unit) {
             onDispose { holder?.dispose() }
         }
+        PhoneMapsforgeSeamarks(holder, renderActive)
     }
 }
 
-/** While a zoom button is held, zooms this map by a fraction every frame, like a pinch. */
+/** A followed flyover, and a held zoom button, which zooms this map by a fraction every frame, like a pinch. */
 @Composable
-private fun DriveOfflineZoomHold(
+private fun DriveOfflineCamera(
     holder: PhoneOfflineMapsforgeView?,
     zoomHold: PhoneMapZoomHold?,
+    playback: PhoneMapPlaybackInput?,
+    renderActive: Boolean,
 ) {
     LaunchedEffect(holder, zoomHold) {
         val activeHolder = holder ?: return@LaunchedEffect
         zoomHold?.drive(onStart = {}, zoomBy = activeHolder::zoomBy)
     }
+    DriveOfflinePlayback(holder, playback, renderActive)
 }
 
 /** Feeds what the docked or half-screen panel covers to the renderer without recomposing the surface. */

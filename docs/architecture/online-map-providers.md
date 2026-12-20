@@ -10,6 +10,7 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | Source | Coverage | Connection |
 | --- | --- | --- |
 | OpenFreeMap | Global | `https://tiles.openfreemap.org/styles/liberty` |
+| Open Waters: Seamap | Global, uneven community data | `https://tiles.openwaters.io/seamap/style.json` (not for navigational use) |
 | IGN aerial | France and supported overseas areas | Géoplateforme WMTS, `ORTHOIMAGERY.ORTHOPHOTOS`, `PM_0_19` |
 | swisstopo | Switzerland | `ch.swisstopo.pixelkarte-farbe`, Web Mercator XYZ |
 | SWISSIMAGE | Switzerland | `ch.swisstopo.swissimage`, Web Mercator XYZ |
@@ -41,7 +42,10 @@ style URL. OpenFreeMap loads its vector style directly; raster providers retain
 the generated raster style. Credits for both displayed providers remain
 available when maps are compared. The active online provider credits also appear
 above the map search control; the renderer retains its own attribution control
-for any additional credits supplied by a style or terrain source.
+for any additional credits supplied by a style or terrain source. When the credits wrap onto
+more than one line, as with heat hotspots and sea marks both on a narrow phone,
+the top controls, the search with its scale bar and the overlay status move down
+by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them.
 
 The renderer captures the original basemap paint opacity before adding GPX,
 POIs, location and other app overlays. Comparison opacity multiplies those
@@ -82,8 +86,29 @@ the identifying GlanceMap User-Agent, service caching and provider usage limits.
 These sources are for interactive online display; this change adds no download
 or prefetch feature.
 
+Layers also offers an independent OpenSeaMap seamark overlay on the 2D online and
+offline map renderers, including comparison maps. It is an online layer, not part of
+the offline basemap, and is unavailable in terrain preview. MapLibre adds a raster
+source to each style; Mapsforge uses an in-memory tile cache. GPX and POI annotations
+stay above it. Both renderers overzoom the last available tiles above zoom 18.
+Credits are visible with the map. [OpenSeaMap's FAQ](https://openseamap.org/index.php?L=1&id=faq)
+identifies chart tiles as CC BY-SA 2.0 and the underlying OSM data as ODbL. No published
+terms for using its tile server in an app were found (checked 2026-12-17), so ask OpenSeaMap
+before a wide release. The layer does not add an offline download or prefetch feature. Its
+tile is in the Layers panel's Overlays row; see `phone-layer-panel.md`. The map credit and the
+panel both say that it is not for navigation, as does Open Waters: Seamap in the map picker.
+
 - [OpenFreeMap](https://openfreemap.org/) allows commercial online use without a
   key or stated request quota, on a best-effort service.
+- [Open Waters: Seamap](https://openwaters.io/charts/seamap/) is a complete online
+  nautical-themed style, not an official chart and not for navigational use. It combines
+  OpenStreetMap seamarks, Seascape bathymetry, a VersaTiles basemap and Mapterhorn elevation.
+  The map shows Open Waters and OpenStreetMap credits; MapLibre's attribution control retains
+  the style sources' additional credits. Its hosted tiles and style are offered with attribution,
+  though the project website and repository describe the seamark tile license differently.
+  The style is online only: the published Seamap PMTiles archive does not include all other
+  sources, fonts and sprites needed for a fully offline chart. VersaTiles asks high-traffic
+  commercial users of its hosted server to support the service or run their own.
 - [Mapterhorn](https://mapterhorn.com/data-access/) publishes terrain tiles from
   open datasets; retain its linked source attribution.
 - [IGN WMTS](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/diffusion/wmts/)

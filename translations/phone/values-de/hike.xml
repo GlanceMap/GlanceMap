@@ -25,6 +25,7 @@
 
 
     <string name="hike_alert_after_sunset">Endet nach Sonnenuntergang (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Endet nach dem geschätzten Sonnenuntergang (%1$s)</string>
 
 
 
@@ -37,6 +38,7 @@
 
 
     <string name="hike_alert_low_daylight">Nur noch %1$d min Tageslicht am Ziel (Sonnenuntergang %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Nur noch etwa %1$d min Tageslicht am Ziel (geschätzter Sonnenuntergang %2$s)</string>
 
 
 
@@ -164,6 +166,9 @@
 
 
     <string name="hike_daylight_left">Noch %1$s Tageslicht</string>
+    <string name="hike_daylight_left_estimated">Noch etwa %1$s Tageslicht, geschätzt</string>
+    <string name="hike_estimated_short">gesch. %1$s</string>
+    <string name="hike_sunset_estimate">Geschätzter Sonnenuntergang %1$s, bei flachem Horizont; im Gelände kann es früher dunkel werden</string>
 
 
 
@@ -263,6 +268,7 @@
 
 
     <string name="hike_share_sunset">Sonnenuntergang %1$s</string>
+    <string name="hike_share_sunset_estimated">Geschätzter Sonnenuntergang %1$s</string>
 
 
 

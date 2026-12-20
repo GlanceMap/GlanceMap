@@ -1,5 +1,71 @@
 # Activity: planned weather along the route
 
+## Activity playback (flyover)
+
+The Activity panel plays any GPX from a Play icon at the left end of the start strip (`< [Start 22:24] > ✨`), in the
+style of Find best start (✨) at its right end. It shows whenever the activity is open, also during guidance and on a
+trip day; with no departure set there is no start strip, and Play sits alone on that row. It becomes Pause while
+playback plays. `rememberActivityPlayback` owns it and gives the panel one `PhoneHikePlayback`: that button, the
+time under the profile, one row of controls under the start strip (`[15 s | 30 s] [3D] … [×]`) and the profile graph's
+link. The panel adds no explanation text; it shows a note only when the user can act on it: 3D loading or missing, a
+map that misses the track, or recorded times lost from an old tab.
+`activityPlaybackTimeline` picks the times, and is built on the first Play:
+
+- **Recorded**, when at least half of the track's points have usable times. These are the longest run of strictly
+  increasing times, so a repeated, backwards or far-off time skips that point instead of disabling the recording.
+  Positions are interpolated only between consecutive usable points in one GPX segment no more than five minutes
+  apart, taking the short path across the antimeridian. The marker is hidden between segments, across untimed or
+  invalid points, across recorded segment-start reasons (including joined pauses), and across longer intervals. A
+  pause is not always identified in a GPX, so positions between samples are estimates. A recording runs in its
+  recorded direction, also when the plan is reversed.
+- **Estimated** otherwise: the planned timeline, with the activity profile, pace, terrain and planned stops. The
+  panel labels it "Estimated". It shows a clock time only when a departure is set, and elapsed time otherwise.
+  `PhoneHikeTimeline.atSeconds()` searches in 40 steps per call, so `PlannedPlaybackTimeline` samples `secondsAt`
+  at 2,000 distances when playback opens and looks frames up in that table. At a stop the marker waits.
+
+The flyover lasts 15 seconds (the default) or 30 seconds, whatever the activity's own duration; a length no longer
+offered, such as an earlier 1 or 2 minutes, is 15 seconds. Play,
+pause, seek and length do not affect recording, guidance or the planned timeline. Playback holds while the app is in
+the background or 3D is loading, and closes with its button or the Activity panel; rotation keeps its position. The
+screen stays on while it plays. Its date and time use the phone clock setting and the route's time zone.
+
+`ActivityPlaybackController`, owned by `PhoneHikeViewModel`, holds what is playing. Its clock state changes only on
+play, pause, seek or a new length; each map works out its own position every display frame in `drive`, so the map
+screen is not recomposed. The times under the profile and the profile graph update ten times a second.
+
+The profile graph is the slider. While playback is open its purple cursor is the marker, as a planned time
+(`PhoneHikeGraphPlayback`): an estimate's own times, or for a recording the planned time at the distance it reached,
+also across a gap. Tapping or dragging the graph seeks there, playing or paused, so the cursor and the marker share one
+clock and a frame never moves a cursor being dragged. Seeking into a recording gap shows the gap note, as before. Only
+the graph reads the clock, so the rest of the panel is not recomposed. The cursor card above the graph still describes
+the inspected place. With playback closed, the graph inspects planned times as before. The 2D drivers are
+`DriveOnlinePlayback` (MapLibre, so also MBTiles maps) and `DriveOfflinePlayback` (Mapsforge); the 3D one is described in
+[experimental-phone-worldwind-3d.md](experimental-phone-worldwind-3d.md).
+
+The camera keeps the marker in the middle of the visible map above the panel. Dragging the map, the location button
+or a search result pauses the flyover as well as following (`stopFollowing`), so the marker never runs off a map the
+user is looking around; zooming keeps following. There is no follow button: Play resumes and brings the camera back to
+the marker, and so does a tap or drag on the profile graph, which leaves playback paused. While playback moves the
+camera, its place is not reported to the map screen, so the scale, the live pointer and the POIs of a new area
+update when it pauses. Two compared maps are the exception, because the second one follows the reported camera.
+The first Play detaches live-location following and auto-recenter waits until playback closes.
+On an online map the marker is a MapLibre symbol moved on every frame. MapLibre keeps a symbol's fade only while
+it moves less than about 12 pixels between updates; farther, it treats it as a new symbol that waits for the next
+placement, up to 300 ms, and fades in. So a flyover fast enough on screen, as on a long route, made the marker blink
+while a short route did not. While playback is open, placement fades are turned off for that style
+(`PhoneMapLibrePlayback.kt`), so labels appear at once instead of fading, and they are restored when it closes.
+
+The flyover opens in 2D. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps and online
+raster tiles), opens 3D at the marker and switches back during playback; later Plays keep the view chosen. On MBTiles
+maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
+unless the location button was pressed meanwhile: the map then stays on the location.
+
+The companion GPX parser retains point times and playback-only discontinuities without changing track
+geometry. The Activity route ID deliberately retains its earlier point representation, so saved plans and tabs keep
+their identities. Tabs saved before point times were retained can be reopened from the Library to
+load their source GPX again. Invalid, missing, duplicate or out-of-order times are never filled in: the
+flyover either skips those points or plays the whole route on the labelled estimate.
+
 The Activity screen (once called Today's Hike) uses the route's saved guidance ETA configuration and TrailCore's cumulative
 walking-time projection. A checkpoint's arrival is before its own stop; a stop before the finish
 occupies time at the same route position. The profile is a planned timeline, including while live
@@ -217,6 +283,22 @@ the start date (the activity's date), and how to split the GPX (estimated walkin
 or elevation gain). Create adds a one-hiker trip with those dated days and the activity's start time to
 Trip Plan, then splits the GPX using the saved preference, just as when loading one GPX for a whole trip
 (`TripPlanViewModel.createTripFromRoute`), then opens its Trip tab. A failure is shown under the chip.
+
+Sunrise and sunset are kept apart from the weather (`PhoneHikeSunTimes`), so they need a departure but no forecast.
+They are those of the finish day at the route end, also for a finish after midnight. The forecast's times are used
+where it has them. Missing ones are calculated on the phone (`phoneHikeSolarTimes`) with NOAA's fractional-year
+equations for a flat horizon, around the solar noon of that day; in a far northern summer that sunset can fall after
+midnight. A polar day or night has no times. Nothing is calculated either when the plan's time zone is more than 3.5
+hours from the sun's time at the route: without a forecast the zone falls back to the phone's, which is wrong for a
+route planned far away.
+
+A calculated sunset is marked everywhere it shows: a line under the start slider that also says terrain can bring
+darkness earlier, the after-sunset and low-daylight warnings, the daylight left in the stats line, the profile's
+sunset line (dashed) and time, and the shared plan. It is not a terrain, cloud or safety prediction. Without a
+forecast no other warning or forecast note shows, and the profile's night shading still needs a forecast. Best start
+and `phoneHikeWeatherSummary` use only the forecast's own sun times, so its suggestions do not change. See
+[NOAA solar equations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) and
+[calculation limitations](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
 
 The weather icon shows when the loaded forecasts were fetched (the oldest of them) under the cloud: the clock time
 today, only the weekday within the last week, else the day and month, so it always fits under the icon

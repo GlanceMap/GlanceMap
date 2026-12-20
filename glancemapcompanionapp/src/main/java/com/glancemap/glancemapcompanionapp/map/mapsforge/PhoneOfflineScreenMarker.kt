@@ -20,7 +20,8 @@ import org.mapsforge.map.model.MapViewPosition
  * displayed frame. It stays upright when the map rotates. The bitmap's centre is the anchor.
  */
 internal class PhoneOfflineScreenMarker(
-    private val position: LatLong,
+    /** Playback moves its marker; every other one stays where it was added. */
+    @Volatile var place: LatLong,
     internal val bitmap: Bitmap,
     private val mapViewPosition: MapViewPosition,
     private val displayFrameOwner: PhoneOfflineMapsforgeMapView?,
@@ -56,6 +57,7 @@ internal class PhoneOfflineScreenMarker(
         topLeftPoint: Point,
         rotation: Rotation,
     ) {
+        val position = place
         if (!boundingBox.contains(position)) return
         val mapSize = MercatorProjection.getMapSize(zoomLevel, displayModel.tileSize)
         val pivotX = (MercatorProjection.longitudeToPixelX(position.longitude, mapSize) - topLeftPoint.x).toFloat()

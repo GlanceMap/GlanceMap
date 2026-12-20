@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.offline
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
@@ -55,7 +56,14 @@ internal fun phoneMapOfflineComparisonRendererPresentation(
 }
 
 @Composable
-internal fun PhoneMapOfflineRenderer(presentation: PhoneMapOfflineRendererPresentation) {
+internal fun PhoneMapOfflineRenderer(
+    presentation: PhoneMapOfflineRendererPresentation,
+    compassSource: PhoneCompassSensorSource,
+) {
+    if (presentation.state.map.isMbtiles) {
+        MbtilesRenderer(presentation, compassSource)
+        return
+    }
     OfflineMapSurface(
         state = presentation.state,
         callbacks = presentation.callbacks,

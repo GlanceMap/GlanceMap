@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.glancemapcompanionapp.refuges.OSM_CLIMBING_CATEGORY_NAME
+import com.glancemap.glancemapcompanionapp.refuges.isOsmClimbingSite
 import com.glancemap.trailcore.poi.PoiSemantics
 import com.glancemap.trailcore.poi.PoiType
 import java.util.Locale
@@ -29,6 +31,7 @@ internal enum class PhoneMapPoiIcon(
     TRANSPORT(PoiType.TRANSPORT, "transport.svg", "R", rgb(3, 169, 244)),
     BIKE(PoiType.BIKE, "bike.svg", "B", rgb(0, 188, 212)),
     VIEWPOINT(PoiType.VIEWPOINT, "viewpoint.svg", "V", rgb(255, 193, 7)),
+    CLIMBING(PoiType.VIEWPOINT, "climbing.svg", "K", rgb(142, 36, 170)),
     PARKING(PoiType.PARKING, "parking.svg", "P", rgb(63, 81, 181)),
     SHOP(PoiType.SHOP, "shop.svg", "S", rgb(96, 125, 139)),
     GENERIC(PoiType.GENERIC, "generic.svg", "•", rgb(96, 125, 139)),
@@ -72,12 +75,14 @@ internal fun phoneMapPoiIcon(
         tourism == "wilderness_hut" || amenity == "shelter" -> PhoneMapPoiIcon.SHELTER
         tourism in LODGING_TOURISM -> PhoneMapPoiIcon.LODGING
         tags["natural"]?.lowercase(Locale.ROOT) == "cave_entrance" -> PhoneMapPoiIcon.CAVE
+        type == PoiType.VIEWPOINT && isOsmClimbingSite(tags) -> PhoneMapPoiIcon.CLIMBING
         else -> type.defaultPhoneMapPoiIcon
     }
 }
 
 /** A Library category row's icon, from the category's name. */
 internal fun phoneMapPoiCategoryIcon(categoryName: String): PhoneMapPoiIcon {
+    if (categoryName.trim().equals(OSM_CLIMBING_CATEGORY_NAME, ignoreCase = true)) return PhoneMapPoiIcon.CLIMBING
     val refugesIcon = refugesInfoTypeIcon(categoryName)
     return refugesIcon ?: PoiSemantics.classifyFromCategory(categoryName).defaultPhoneMapPoiIcon
 }

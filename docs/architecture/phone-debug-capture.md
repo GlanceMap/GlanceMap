@@ -146,17 +146,36 @@ mode is off:
   GPX, POI files and routes, folder create, rename, delete and move, bulk folder deletes, and trip changes,
   from start to saved and refreshed. Names are fixed tokens, never the item's name.
 - `[PhoneMapPoi] event=source_delete lock_wait_ms=… delete_ms=…`, `event=source_delete_done delete_ms=…
-  visibility_ms=… refresh_ms=…` and `event=sources_read files=… duration_ms=… validate_ms=… count_ms=…
+  visibility_ms=… refresh_ms=…` and `event=sources_read files=… reused=… duration_ms=… validate_ms=… count_ms=…
   categories_ms=… filed_ms=… slowest_file_ms=…`: where a POI file delete spends its time, from waiting for the
   POI file-name lock to taking the file out of the list (`refresh_ms`); `sources_read` times a full re-read of
-  every POI file, which a rename still does and a delete or a settings reset no longer does. Counts and durations
-  only, never a file name.
+  every POI file, which a rename, an import, a download or a new map screen still does and a delete or a settings
+  reset no longer does; `reused` counts the files whose size and modified time had not changed, so they were not
+  opened again. Counts and durations only, never a file name.
 - `[PhoneMapPoi] event=poi_query_completed|partial|stale_result_rejected|cancelled|failed request=… results=…
   duration_ms=… queried_sources=… failed_sources=… far=true|false`: one line per map POI viewport query.
   `far=true` marks a query between zoom 7 and 10, which reads only the categories shown from far away and the
   POIs switched on one by one, at most 60 markers; files with neither are not opened, so `queried_sources` can
   be lower than the shown files. A failed query adds `category=query_error`, a partly failed one
   `category=source_read_error`.
+
+## Live overlays
+
+`map/conditions/PhoneOverlayDiagnostics.kt` logs short `[PhoneOverlay]` events for rain radar, heat hotspots and
+sea marks:
+
+- `event=layer_on|layer_off layer=radar|hotspots|seamarks` when an overlay is switched;
+- `event=feed_read layer=… duration_ms=… result=image|none` and `event=feed_failed layer=… duration_ms=… error=…`
+  for the radar's and hotspots' list of images, with the exception type only;
+- `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
+- `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
+  out of or back into the mainland US, the only area the radar covers;
+- `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
+  the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
+  host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an
+  offline map are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
+
+No line carries a position, a place or a URL: the overlays' request URLs hold the map area.
 
 ## Battery-only capture
 

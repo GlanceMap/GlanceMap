@@ -3,11 +3,9 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Directions
@@ -26,7 +23,6 @@ import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,10 +41,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapHas3dBuildings
@@ -140,8 +133,9 @@ private fun layerMapFeatureSpecs(
 ): List<LayerShortcutSpec> {
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
-    // Slopes come from elevation data, so they work over No map as well.
-    val offlineRenderer = state.base != PhoneMapSource.Online
+    val mbtilesBase = (state.base as? PhoneMapSource.Offline)?.map?.isMbtiles == true
+    // Slopes come from elevation data, so they work over No map as well, but not over MBTiles maps.
+    val offlineRenderer = state.base != PhoneMapSource.Online && !mbtilesBase
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
     val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
     val slopeAvailable = state.hasElevationData
@@ -181,7 +175,7 @@ private fun layerMapFeatureSpecs(
             R.string.terrain_preview_open,
             phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
-            enabled = onTerrainPreview != null,
+            enabled = onTerrainPreview != null && (!mbtilesBase || state.terrain3dEnabled),
             shown = true,
         ) { onTerrainPreview?.invoke() },
     )
@@ -240,6 +234,11 @@ internal fun LayerShortcutGrid(
     }
 }
 
+internal data class LayerTileState(
+    val active: Boolean,
+    val dimmed: Boolean,
+)
+
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun LayerShortcutTile(
@@ -251,19 +250,14 @@ internal fun LayerShortcutTile(
 ) {
     val description = stringResource(spec.description)
     val editLabel = stringResource(R.string.map_layer_shortcuts_edit)
-    val colors = MaterialTheme.colorScheme
-    val active = spec.checked && badge == null
-    val contentColor =
-        when {
-            !spec.enabled && badge == null -> colors.onSurface.copy(alpha = 0.38f)
-            active -> colors.onSecondaryContainer
-            else -> colors.onSurfaceVariant
-        }
-    Surface(
-        shape = layerShortcutShape,
-        color = if (active) colors.secondaryContainer else colors.surface,
-        contentColor = contentColor,
-        border = BorderStroke(1.dp, if (active) colors.secondary else colors.outlineVariant),
+    LayerTile(
+        icon = spec.icon,
+        label = stringResource(spec.label),
+        state =
+            LayerTileState(
+                active = spec.checked && badge == null,
+                dimmed = !spec.enabled && badge == null,
+            ),
         modifier =
             modifier
                 .testTag("layer-shortcut-${spec.shortcut.name}")
@@ -281,30 +275,13 @@ internal fun LayerShortcutTile(
                     }
                 },
     ) {
-        Box {
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(spec.icon, contentDescription = null, modifier = Modifier.size(22.dp))
-                Text(
-                    stringResource(spec.label),
-                    style = MaterialTheme.typography.labelSmall,
-                    // Keeps the longest labels whole in the four-column grid.
-                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (badge != null) {
-                Icon(
-                    badge,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),
-                )
-            }
+        if (badge != null) {
+            Icon(
+                badge,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),
+            )
         }
     }
 }
