@@ -29,8 +29,10 @@ internal fun phoneMapGpxEndpointMarkers(
             ?.let { PhoneMapPointSelectionMarker(kind, PhoneMapCoordinate(latitude, longitude)) }
 
     return tracks
+        // The tapped track's casing lies under the track itself, which has its own markers.
         .filter { it.renderRevision == null && it.id !in skippedIds }
         .filterNot { it.id.startsWith(PHONE_MAP_FOUND_TRAIL_OVERLAY_PREFIX) }
+        .filterNot { it.id.startsWith(PHONE_MAP_GPX_HIGHLIGHT_PREFIX) }
         .flatMap { track ->
             listOfNotNull(
                 track.firstPoint()?.endpoint(PhoneMapPointSelectionMarkerKind.TRACK_START),

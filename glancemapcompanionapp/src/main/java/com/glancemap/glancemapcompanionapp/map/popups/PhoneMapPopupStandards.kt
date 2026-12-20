@@ -267,7 +267,7 @@ private fun Modifier.phoneMapBottomCardPlacement(): Modifier =
         .padding(start = 12.dp, end = 12.dp, bottom = PHONE_MAP_BOTTOM_CARD_CLEARANCE)
 
 /** Edge to edge with a small inset, just below the menu, search and compass row. */
-private fun Modifier.phoneMapPlaceCardPlacement(): Modifier =
+internal fun Modifier.phoneMapPlaceCardPlacement(): Modifier =
     statusBarsPadding()
         .padding(start = 6.dp, end = 6.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
 

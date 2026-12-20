@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map
 
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapGpxTrackHost
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 
 internal data class MapNavigationActions(
@@ -10,4 +11,6 @@ internal data class MapNavigationActions(
     val onOpenRoute: (routeId: String) -> Boolean = { false },
     /** Null when the hiker uses no watch. */
     val onSendRoute: ((routeId: String) -> Unit)? = null,
+    /** The Library, watch and Trip tab behind a tapped GPX track's card. */
+    val gpxTrack: PhoneMapGpxTrackHost = PhoneMapGpxTrackHost(),
 )

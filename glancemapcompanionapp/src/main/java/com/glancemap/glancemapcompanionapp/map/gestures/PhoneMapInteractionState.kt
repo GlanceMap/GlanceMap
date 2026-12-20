@@ -1,9 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map.gestures
 
 import android.os.SystemClock
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeCheckpoint
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackTapState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapIdleTap
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeatureQuery
@@ -37,7 +41,11 @@ internal class PhoneMapInteractionState(
     /** The open checkpoint callout and the POI folded into it. */
     val checkpointSelection = PhoneMapCheckpointSelection(slots.checkpoint)
 
+    /** The tapped GPX track and its card. */
+    val gpxTrack = PhoneMapGpxTrackTapState()
+
     fun clearForMapTap() {
+        gpxTrack.clear()
         slots.idleTap.value = null
         slots.featureJob.value?.cancel()
         slots.feature.value = null
@@ -53,6 +61,7 @@ internal class PhoneMapInteractionState(
     }
 
     fun clearForSourceChange() {
+        gpxTrack.clear()
         slots.featureJob.value?.cancel()
         slots.feature.value = null
         slots.pin.value = null
@@ -77,18 +86,27 @@ internal class PhoneMapInteractionState(
     }
 
     fun selectPoi(poi: PhoneMapPoi) {
+        // A POI marker on a track keeps priority: its tap reaches the map first, then the marker.
+        gpxTrack.clear()
         slots.featureJob.value?.cancel()
         slots.feature.value = null
         slots.pin.value = null
         slots.selectedPoi.value = poi
     }
 
-    /** A plain map tap that no tool claimed, kept so the offline renderer's later feature tap can match it. */
+    /**
+     * A plain map tap that no tool claimed. On a drawn GPX track it opens the track's card in place of an open POI
+     * card; otherwise it is kept so the offline renderer's later feature tap can match it.
+     */
     fun handleIdleTap(
         point: PhoneMapCoordinate,
         nowMillis: () -> Long = SystemClock::uptimeMillis,
     ) {
-        slots.idleTap.value = PhoneMapIdleTap(point, nowMillis())
+        if (gpxTrack.select(point)) {
+            slots.selectedPoi.value = null
+        } else {
+            slots.idleTap.value = PhoneMapIdleTap(point, nowMillis())
+        }
     }
 
     fun identifyFeature(
@@ -117,6 +135,21 @@ internal class PhoneMapInteractionState(
                     }
                 }
         }
+    }
+}
+
+/** The map screen's tap and selection state over its existing selection slots. */
+@Composable
+internal fun rememberPhoneMapInteractionState(
+    selectedPoi: MutableState<PhoneMapPoi?>,
+    feature: MutableState<PhoneOfflineMapFeature?>,
+    checkpoint: MutableState<String?>,
+    pin: MutableState<PhoneMapCoordinate?>,
+): PhoneMapInteractionState {
+    val idleTap = remember { mutableStateOf<PhoneMapIdleTap?>(null) }
+    val featureJob = remember { mutableStateOf<Job?>(null) }
+    return remember {
+        PhoneMapInteractionState(PhoneMapInteractionSlots(selectedPoi, feature, checkpoint, pin, idleTap, featureJob))
     }
 }
 

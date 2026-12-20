@@ -6,7 +6,7 @@ review). New map popups should pick one of these rather than build their own car
 
 | Standard | Composable | Placement | Used by |
 |---|---|---|---|
-| Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
+| Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results, GPX tracks (own layout, same shell and position) |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
 | Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
 | Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
@@ -47,6 +47,44 @@ notices and route cards in that order using the screen's existing state slots.
 weather point selection starts; the screen retains the saved state and effect lifecycle.
 `PhoneMapRouteOverlays.kt` presents saved-route and route-analysis cards after map notices and
 connects their actions to the existing dialog, hike and analysis state.
+
+## GPX track card
+
+A tap on a drawn GPX track opens a card in the place-card position (`PhoneMapGpxTrackCard`, shown by
+`PhoneMapGpxTrackCardHost` from `PhoneMapPlaceOverlays`). Saved Library and GPX folder tracks, the Activity's route
+(which stands for its Library track) and the open trip's day stages are tappable; the live recording, route tool and
+live routing previews, discovered trails and GPX files only opened for a look are not.
+
+- **Header:** a vertical bar in the track's colour, the bold name, and for a trip day a subtitle with the trip's name
+  and "Day N"; a round close button.
+- **Figures:** distance, ascent, descent and walking time, the Library's own values (`libraryRouteStats`: the
+  route's saved summary, or a GPX folder file's summary from `PhoneLibraryGpxSummaryStore`). A trip day shows its
+  planned section (`TrailWindow`), as the Trip screen does.
+- **Here:** two chips with the live metric chips' icons, the distance along the drawn track to the tapped point
+  ("7.2 km from start"; the jumps between GPX segments are not walked) and the elevation there, interpolated between
+  the track points or, for a trip day, read from its profile. The elevation chip is left out where there is none.
+- **Actions, on one row:** Open in Activity (filled, the remaining width) opens the route in its own Activity tab as
+  the Library does (`PhoneHikeViewModel.openNewTab`, or `openTripDay` for a trip day) and opens the Activity panel.
+  Send to watch, a short pill with an arrow and a watch ("Send to watch" for screen readers), sends as the Library
+  does (`PhoneLibraryGpxWatchSender`) or a trip day sheet does, and makes the route the Active activity
+  (`openNewTab(activate = true)` or `activateTripDay`, so "Stop phone guidance?" still asks first); it is hidden while
+  no watch is known or watch use is off (`rememberPhoneWatchKnown`). Show on map, an eye and a switch that is on,
+  hides the track with the Library's visibility (`PhoneMapGpxViewModel.setVisible`; a trip day turns off the Trip
+  tab's Show on map), closes the card and shows a "Hidden" snackbar with Undo.
+
+Hit testing (`PhoneMapGpxTapTargets.selectionAt`, `phoneMapGpxTrackHit`) works on the drawn geometry in metres around
+the tap, the same on MapLibre and Mapsforge: a track counts within 16 dp of its line's edge (16 dp plus half its line
+width, converted with the map's metres per pixel), and the nearest line wins when tracks overlap (the one drawn on
+top on a tie). It runs only for a plain tap that nothing else took (`PhoneMapInteractionState.handleIdleTap`): the
+map button guard, a picked start, an open address popup, weather, checkpoint, discovery and POI picks, measuring,
+the route builder and checkpoint flags all come first, and 3D does not register the hit test, so those taps keep
+their behaviour. A POI or GPX waypoint marker keeps priority: its marker tap arrives after the map tap and replaces
+the track card. A track tap replaces an open POI card and skips the offline map's feature lookup.
+
+While the card is open the track is drawn over a white casing 5 dp wider (`phoneMapGpxHighlightedOverlays`, an extra
+`highlight/` overlay just below it, without S/E markers or arrows), and a small ring in the track's colour marks the
+tapped point. The card closes when the track leaves the map, on a tap elsewhere, on a map source change or when
+switching to 3D.
 
 ## Contents
 
