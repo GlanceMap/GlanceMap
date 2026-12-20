@@ -70,3 +70,50 @@ Hints are written for new routes; extended and modified routes are written witho
 changed or reversed line can contradict them. BRouter's from, via and to waypoints are not saved.
 
 The saved card then offers Rename and Open in Hike.
+
+## Snap to trails
+
+A recorded activity in the Library has **Snap to trails** under its details' other actions
+(`library/LibrarySnapToTrailsButton.kt`): a recording in the Library, a recording from the chosen GPX folder, or a
+GPX received from the watch. A received GPX is checked when it is read and refused with a short message if it is a
+planned route (no activity statistics and no times). It turns the GPS recording into a clean planned route that
+follows the trail network, and saves it as a **new** route in the Library: the recording, wherever it is, is never
+changed.
+
+The work is pure functions in `map/routetools/PhoneSnapTrails.kt` and `PhoneSnapTrailsGeometry.kt`, run by
+`PhoneSnapTrailsViewModel` off the main thread. Every threshold is in `PhoneSnapTrailsThresholds`; change it and
+this section together.
+
+1. **Via-points.** The recording is cut at every turn sharper than 60° (direction measured over 25 m before and
+   after, at the turn's sharpest point, never within 30 m of the previous via or the end), otherwise every 150 to
+   250 m, at the sharpest bend over 15° in that window or nearest 200 m. Start and end are always vias. Vias at
+   turns and switchback apexes keep each leg inside the corridor walked.
+2. **Routing.** Each leg between two vias is routed on its own with the routing files on the phone
+   (`PhoneBRouterRoutePlanner.createOfflinePreview`), even with Online routing on: one recording asks for hundreds
+   of legs, too many for the hosted server, and no `[PhoneRouting]` line is logged per leg. The style is Settings >
+   GPX creation's for the recording's Hike or Bike type as the Library shows it (a bike recording never uses a hike
+   style, nor the reverse: it then falls back to trekking bike or balanced hike). Hike is the default.
+3. **Acceptance.** A routed leg is used only if no part of it lies more than 35 m from the recorded leg and no part
+   of the recorded leg lies more than 35 m from it (both lines sampled every 10 m), and it is at most 1.3 times the
+   recorded length plus 15 m. Otherwise, or when BRouter finds no route, the recorded points of that leg are kept:
+   off-trail pieces, summits and detours stay as walked, and a shortcut across a switchback is refused because the
+   apex is far from it. The result never takes another way than the one walked.
+4. **Joining.** Legs are joined in order; points closer than 0.5 m to the previous one are dropped. Routed points
+   keep BRouter's elevation (from its elevation data); a routed point without one takes the nearest recorded
+   point's. Kept legs keep the recorded elevation. Times, turn hints and segment breaks are dropped.
+
+If a routing file the recording's box spans is missing, the Library card asks first and offers **Download files**
+(the map's offline download dialog, as the route builder's) and **Continue**, which checks the files again and
+snaps. While legs are routed the card shows progress and Cancel. The preview draws the recording faded grey with the
+snapped route over it, and the card shows distance, ascent, descent, time and the share on trails by distance
+("92% on trails": never 100% while anything is kept, never 0% once anything snapped). The map above the panel frames
+the route and the recording once, when the preview appears (`map/PhoneMapPreviewEffects.kt`). **Save** writes
+`<recording name> (snapped)` as a planned route without timestamps, files it in the folder the recording shows in,
+in the Library, with the same Hike or Bike type (for a folder or received GPX, the Library's Hike/Bike choice for
+it, Hike by default), and selects it; **Cancel** saves nothing. If no leg can be snapped, or reading the recording
+fails, a short message says so and nothing is saved.
+
+The debug capture gets one line per run, without coordinates:
+`[PhoneSnap] event=snap result=ok|missing_data|no_trails|not_recording|cancelled|failed activity=hike|bike`
+followed by `points_in=… legs=… snapped_legs=… kept_far=… kept_long=… not_routed=… points_out=… snapped_pct=…
+routing_ms=… duration_ms=…`.

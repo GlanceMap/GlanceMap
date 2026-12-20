@@ -35,6 +35,8 @@ import com.glancemap.glancemapcompanionapp.library.PhoneWatchActivitySyncHost
 import com.glancemap.glancemapcompanionapp.map.MapLibraryAction
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceStart
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneSnapTrailsSection
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneSnapTrailsViewModel
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
@@ -133,6 +135,7 @@ internal fun PhoneLibraryPanel(
     val tripLibrary: TripLibraryViewModel = viewModel(factory = TripLibraryViewModel.Factory)
     val tripFolders by tripLibrary.folders.collectAsStateWithLifecycle()
     val uiState by inputs.viewModel.uiState.collectAsStateWithLifecycle()
+    val snapTrails: PhoneSnapTrailsViewModel = viewModel(factory = PhoneSnapTrailsViewModel.Factory)
     val scope =
         PhoneLibraryPanelScope(
             library = library,
@@ -155,23 +158,26 @@ internal fun PhoneLibraryPanel(
                 reachableNow = uiState.availableWatches.isNotEmpty(),
                 watchEnabled = inputs.watchEnabled,
             )
-        PhoneLibraryScreen(
-            checkpointsContent = { tripPoiFolders ->
-                PhoneHikeCheckpointLibrary(inputs.hikeController, tripPoiFolders) {
-                    mapActions.onOpenTool(MapTool.HIKE)
-                }
-            },
-            routes = routeLibraryUiState,
-            mapState = mapState,
-            mapActions = mapActions,
-            filter = library.filter,
-            searchOpen = library.searchOpen,
-            actions =
-                scope
-                    .libraryActions(PhoneLibraryTrips(tripPlanUiState.trips, tripFolders), watchKnown)
-                    .withPoiActions(inputs.phoneMapPoiViewModel)
-                    .withGuidance(scope) { tripPlanUiState },
-        )
+        PhoneSnapTrailsSection(snapTrails, mapState.general.settings.isMetric, mapActions.onOpenBundleDownload) {
+            PhoneLibraryScreen(
+                checkpointsContent = { tripPoiFolders ->
+                    PhoneHikeCheckpointLibrary(inputs.hikeController, tripPoiFolders) {
+                        mapActions.onOpenTool(MapTool.HIKE)
+                    }
+                },
+                routes = routeLibraryUiState,
+                mapState = mapState,
+                mapActions = mapActions,
+                filter = library.filter,
+                searchOpen = library.searchOpen,
+                actions =
+                    scope
+                        .libraryActions(PhoneLibraryTrips(tripPlanUiState.trips, tripFolders), watchKnown)
+                        .withPoiActions(inputs.phoneMapPoiViewModel)
+                        .withGuidance(scope) { tripPlanUiState }
+                        .withSnapToTrails(snapTrails, mapState),
+            )
+        }
     }
     inputs.watchSync?.let { PhoneWatchActivitySyncHost(it) }
 }
