@@ -647,7 +647,7 @@
 
     <plurals name="library_folder_delete_message"><item quantity="one">%1$s e l\'elemento al suo interno (%2$d) verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item><item quantity="other">%1$s e i %2$d elementi al suo interno verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item><item quantity="many">%1$s e i %2$d elementi al suo interno verranno eliminati, incluse eventuali sottocartelle. Questa operazione non può essere annullata.</item></plurals>
     <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d raccolta di POI appartiene a un’area offline e resterà nella tua Biblioteca.</item><item quantity="other">%1$d raccolte di POI appartengono a un’area offline e resteranno nella tua Biblioteca.</item><item quantity="many">%1$d raccolte di POI appartengono a un’area offline e resteranno nella tua Biblioteca.</item></plurals>
-    <string name="library_folder_gpx_description">Questo GPX proviene dalla cartella selezionata. Apri gli strumenti GPX per analizzare o gestire il file.</string>
+    <string name="library_folder_gpx_description">Questo GPX proviene dalla cartella selezionata.</string>
 
     <string name="library_folder_gpx_summary">GPX dalla cartella selezionata · %1$d punti</string>
 
@@ -731,7 +731,7 @@
     <plurals name="library_online_maps_count"><item quantity="one">%1$d mappa</item><item quantity="other">%1$d mappe</item><item quantity="many">%1$d mappe</item></plurals>
     <string name="library_online_previews_attribution">© contributori di OpenStreetMap · fornitori delle mappe</string>
 
-    <string name="library_open_gpx_tools">Apri gli strumenti GPX</string>
+    <string name="library_edit_gpx">Modifica GPX</string>
 
     <string name="library_open_map">Apri la mappa offline</string>
 

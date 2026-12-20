@@ -20,7 +20,6 @@
     <string name="activity_max_cadence">Cadenza massima</string>
     <string name="activity_max_hr">Frequenza cardiaca massima</string>
     <string name="activity_max_power">Potenza massima</string>
-    <string name="activity_preview_map">Anteprima sulla mappa</string>
     <string name="activity_resting_calories">Calorie a riposo</string>
     <string name="activity_total_calories">Calorie totali</string>
     <string name="activity_total_time">Tempo totale</string>
@@ -32,5 +31,5 @@
     <string name="activity_unit_pace_mile">%1$s min/mi</string>
     <string name="activity_unit_spm">%1$d passi/min</string>
     <string name="activity_unit_watts">%1$d W</string>
-    <string name="library_open_in_activity">Apri nella schermata attività</string>
+    <string name="library_open_in_activity">Apri in Attività</string>
 </resources>

@@ -610,7 +610,7 @@
     <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d kolekcja POI należy do obszaru offline i pozostanie w bibliotece.</item><item quantity="few">%1$d kolekcje POI należą do obszaru offline i pozostaną w bibliotece.</item><item quantity="many">%1$d kolekcji POI należy do obszaru offline i pozostanie w bibliotece.</item><item quantity="other">%1$d kolekcji POI należy do obszaru offline i pozostanie w bibliotece.</item></plurals>
     <string name="library_folder_delete_title">Usunąć folder?</string>
 
-    <string name="library_folder_gpx_description">Ten GPX pochodzi z wybranego folderu. Otwórz narzędzia GPX, aby analizować plik lub nim zarządzać.</string>
+    <string name="library_folder_gpx_description">Ten GPX pochodzi z wybranego folderu.</string>
 
     <string name="library_folder_gpx_summary">GPX z wybranego folderu · %1$d pkt</string>
 
@@ -750,7 +750,7 @@
 
     <string name="library_open_gpx_library">Otwórz bibliotekę GPX</string>
 
-    <string name="library_open_gpx_tools">"Otwórz narzędzia GPX"</string>
+    <string name="library_edit_gpx">Edytuj GPX</string>
 
     <string name="library_open_map">"Otwórz mapę offline"</string>
 

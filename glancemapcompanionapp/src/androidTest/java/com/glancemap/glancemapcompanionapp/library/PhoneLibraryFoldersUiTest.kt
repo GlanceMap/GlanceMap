@@ -87,7 +87,7 @@ class PhoneLibraryFoldersUiTest {
             "library-classify-HIKE",
             "library-details-main",
             "library-details-appearance",
-            "library-details-gpx-tools",
+            "library-details-edit-gpx",
         ).forEach { composeRule.onNodeWithTag(it).performScrollTo().assertExists() }
     }
 

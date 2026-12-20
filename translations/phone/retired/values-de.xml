@@ -90,4 +90,6 @@
     <string name="hike_replace_today_message">Die Führung auf dem Telefon folgt der aktuellen heutigen Aktivität und wird beendet. Diese Aktivität bleibt in einem Tab geöffnet. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
     <string name="hike_replace_today">Als heutige Aktivität festlegen</string>
     <string name="trip_plan_today_2">"Heute"</string>
+    <string name="activity_preview_map">Vorschau auf der Karte</string>
+    <string name="library_open_gpx_tools">GPX-Werkzeuge öffnen</string>
 </resources>

@@ -98,4 +98,6 @@
     <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_replace_today">Utiliser comme activité du jour</string>
     <string name="trip_plan_today_2">Aujourd’hui</string>
+    <string name="activity_preview_map">"Aperçu sur la carte"</string>
+    <string name="library_open_gpx_tools">Ouvrir les outils GPX</string>
 </resources>

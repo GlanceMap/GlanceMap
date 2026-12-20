@@ -94,4 +94,6 @@
     <string name="hike_replace_today_message">El guiado del teléfono sigue la actividad de hoy y se detendrá. Esa actividad permanece abierta en una pestaña. REC y el guiado del reloj continúan por separado.</string>
     <string name="hike_replace_today">Convertir en actividad de hoy</string>
     <string name="trip_plan_today_2">"Hoy"</string>
+    <string name="activity_preview_map">Vista previa en el mapa</string>
+    <string name="library_open_gpx_tools">Abrir herramientas GPX</string>
 </resources>

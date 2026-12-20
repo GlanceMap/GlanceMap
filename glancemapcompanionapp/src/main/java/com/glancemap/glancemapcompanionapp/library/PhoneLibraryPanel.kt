@@ -186,10 +186,6 @@ private fun PhoneLibraryPanelScope.libraryActions(
         headerMenu = library.headerMenu,
         watchSync = inputs.watchSync,
         trips = trips,
-        onPreviewGpx = { item ->
-            hikeController.openNewTab(item)
-            mapActions.onOpenTool(MapTool.HIKE)
-        },
         onOpenGpxInNewHikeTab = { item ->
             hikeController.openNewTab(item)
             mapActions.onOpenTool(MapTool.HIKE)

@@ -118,7 +118,13 @@ internal fun PhoneRouteBuilderEffects(
         screen.currentLocation?.let(viewModel::updateCurrentLocation)
     }
     LaunchedEffect(screen.panelOpen) {
-        if (screen.panelOpen && !viewModel.uiState.value.isOpen) viewModel.openBuilder(currentScreen.gpxItems)
+        if (!screen.panelOpen) return@LaunchedEffect
+        val editRouteId = PhoneRouteEditRequest.take()
+        if (editRouteId != null) {
+            viewModel.startEditing(currentScreen.gpxItems, editRouteId)
+        } else if (!viewModel.uiState.value.isOpen) {
+            viewModel.openBuilder(currentScreen.gpxItems)
+        }
     }
     LaunchedEffect(screen.panelOpen, screen.state.isOpen, screen.state.isMapBuilder()) {
         val state = viewModel.uiState.value

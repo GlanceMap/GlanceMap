@@ -34,6 +34,8 @@ internal sealed interface PhoneLibraryItem {
 
     data class Gpx(
         val route: RouteLibraryRoute,
+        /** The estimate for its Hike | Bike when the saved one is for the other activity; null shows the saved one. */
+        val activityEstimateSeconds: Double? = null,
     ) : PhoneLibraryItem {
         override val key = "gpx/${route.id}"
         override val title = route.displayName
@@ -182,7 +184,6 @@ internal data class PhoneLibraryActions(
     val watchKnown: Boolean = true,
     val routeUri: suspend (String) -> Uri? = { null },
     val onStartGuidance: (PhoneLibraryItem) -> Unit = {},
-    val onPreviewGpx: ((PhoneLibraryItem) -> Unit)? = null,
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     /** Opens a trip as Activity's trip tab, from a folder the trip made. */
     val onOpenTrip: ((Trip) -> Unit)? = null,

@@ -131,13 +131,26 @@ leaves it and turns that filter on.
 ## Route menu
 
 Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
-summary line, a Hike | Bike switch, the main action (Open in activity screen; Import for a GPX
-received from the watch; none for a folder GPX), then Send to watch, Preview on map, GPX appearance
-and GPX tools two to a row, each only where it applies. A recording adds its full statistics under a
-divider, so it can be used like any other GPX.
+summary line, a Hike | Bike switch, the main action (Open in Activity; Import for a GPX
+received from the watch; none for a folder GPX), then Send to watch, Open in Activity (only where it is not
+already the main action), GPX appearance and Edit GPX two to a row, each only where it applies. A recording adds
+its full statistics under a divider, so it can be used like any other GPX.
+
+The summary's estimate follows the Hike | Bike switch at once, with the same rule the activity screen uses to
+re-time a route (`phoneGuidanceEtaConfig`): Bike uses the bike flat speed while the flat speed is left at its
+default; the Library's estimation model is otherwise unchanged. A folder GPX and a GPX received from the watch are
+summarised with their own Hike | Bike (`estimateActivity`, part of `PhoneLibrarySummaryKey`); a saved route keeps the
+estimate stored with it while its Hike | Bike is the settings' activity, and its GPX is read again only for the
+other one (`PhoneLibraryItem.Gpx.activityEstimateSeconds`). A recording always shows its recorded time.
+
+Edit GPX (`editLibraryGpx`) closes the dialog and the Library and opens GPX tools on the map on Modify route with
+this GPX already chosen (`PhoneRouteEditRequest`, taken once by `PhoneRouteBuilderEffects` as GPX tools opens, then
+the builder's own `openBuilder`, `chooseToolKind(MODIFY)` and `selectRoute`). It is offered for a saved route,
+recordings included, and for a folder GPX the app may write; a GPX received from the watch, or a read-only folder
+file, has no Edit GPX. An unfinished route on the map is replaced, as when Modify is chosen in the panel.
 
 A route's ⋯ menu (`LibraryGpxOverflowMenu`) goes from use to removal, in groups split by thin dividers:
-Open in activity screen and Send to watch; Rename, GPX appearance and GPX tools; Move to folder and Select;
+Open in Activity and Send to watch; Rename, GPX appearance and Edit GPX; Move to folder and Select;
 Share, Open in another app and Export GPX; then Delete alone at the bottom in the error colour. A row that does not
 apply is left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
@@ -152,11 +165,11 @@ The other Library ⋯ menus follow the same groups with the same dividers, endin
 (`LibraryPoiFileMenu`); a single user POI has Rename, then Delete (`LibraryUserPoiMenu`); and a user folder of any
 tab has Rename, then Delete.
 
-Open in activity screen opens the route on the activity (hike) screen in its own plain tab, like a long press
+Open in Activity opens the route on the activity (hike) screen in its own plain tab, like a long press
 on the row (`PhoneHikeViewModel.openNewTab`): the Active activity is left as it is, and a route that is already open
 switches to its tab. It does not start turn-by-turn; the activity screen's own button starts guidance later.
-The details' Preview on map opens it the same way, and Navigate starts guidance, which makes the route the Active
-activity.
+The details dialog's Open in Activity, for a folder GPX or one received from the watch, opens it the same way, and
+Navigate starts guidance, which makes the route the Active activity.
 
 Send to watch is offered once a watch is known (`rememberPhoneWatchKnown`), and the details dialog offers
 it first among its smaller actions. It is offered for every GPX that has a file to
@@ -165,7 +178,7 @@ a GPX from the chosen folder or one received from the watch is sent as its own f
 (`watchGpxFile`, the same files the Activity tab's Send to watch uses). The send
 selects the file and opens Send to watch.
 
-GPX appearance and GPX tools are the details dialog's actions of the same name, reachable without opening it.
+GPX appearance and Edit GPX are the details dialog's actions of the same name, reachable without opening it.
 
 ## Trip folders
 

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
@@ -40,3 +41,10 @@ internal fun phoneLibraryGpxSummary(
         estimated = recording == null,
     )
 }
+
+/** The pacing a Library Hike | Bike stands for. */
+internal fun PhoneLibraryActivity.pacing(): PhoneActivityProfile =
+    when (this) {
+        PhoneLibraryActivity.HIKE -> PhoneActivityProfile.HIKE
+        PhoneLibraryActivity.BIKE -> PhoneActivityProfile.BIKE
+    }

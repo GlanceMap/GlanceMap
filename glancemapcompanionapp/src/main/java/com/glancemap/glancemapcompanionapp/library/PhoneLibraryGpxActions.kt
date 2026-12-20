@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -89,7 +88,7 @@ internal fun LibraryGpxOverflowMenu(
     LibraryGpxDialogs(item, row, dialog) { dialog = GpxRowDialog.NONE }
 }
 
-/** Rename, the line's look and the GPX tools: the changes to the route itself. */
+/** Rename, the line's look and Edit GPX: the changes to the route itself. */
 @Composable
 private fun LibraryGpxEditItems(
     row: PhoneLibraryRowState,
@@ -118,14 +117,15 @@ private fun LibraryGpxEditItems(
             modifier = Modifier.testTag("library-gpx-appearance"),
         )
     }
+    if (item.editableRouteId() == null) return
     DropdownMenuItem(
-        text = { Text(stringResource(R.string.library_open_gpx_tools)) },
-        leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },
+        text = { Text(stringResource(R.string.library_edit_gpx)) },
+        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
         onClick = {
             onClose()
-            mapActions.onOpenTool(MapTool.GPX_TOOLS)
+            editLibraryGpx(item, mapActions.onOpenTool)
         },
-        modifier = Modifier.testTag("library-gpx-tools"),
+        modifier = Modifier.testTag("library-gpx-edit"),
     )
 }
 
@@ -141,7 +141,7 @@ private fun LibraryGpxDeleteItem(onClick: () -> Unit) {
     )
 }
 
-/** Next to Open in activity screen: a saved route, a GPX from the chosen folder or one received from the watch. */
+/** Next to Open in Activity: a saved route, a GPX from the chosen folder or one received from the watch. */
 @Composable
 private fun LibrarySendToWatchItem(
     row: PhoneLibraryRowState,

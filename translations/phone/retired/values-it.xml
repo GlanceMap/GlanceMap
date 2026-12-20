@@ -94,4 +94,6 @@
     <string name="hike_replace_today_message">La guida sul telefono segue l’attuale attività di oggi e si interromperà. Quell’attività resta aperta in una scheda. REC e la guida sull’orologio continuano separatamente.</string>
     <string name="hike_replace_today">Imposta come attività di oggi</string>
     <string name="trip_plan_today_2">"Oggi"</string>
+    <string name="activity_preview_map">Anteprima sulla mappa</string>
+    <string name="library_open_gpx_tools">Apri gli strumenti GPX</string>
 </resources>

@@ -98,4 +98,6 @@
     <string name="hike_replace_today_message">Prowadzenie w telefonie podąża za dzisiejszą aktywnością i zostanie zatrzymane. Ta aktywność pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
     <string name="hike_replace_today">Ustaw jako dzisiejszą aktywność</string>
     <string name="trip_plan_today_2">"Dzisiaj"</string>
+    <string name="activity_preview_map">Podgląd na mapie</string>
+    <string name="library_open_gpx_tools">"Otwórz narzędzia GPX"</string>
 </resources>

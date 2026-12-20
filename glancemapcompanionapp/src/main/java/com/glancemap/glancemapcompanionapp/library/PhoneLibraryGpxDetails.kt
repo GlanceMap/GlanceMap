@@ -12,9 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Button
@@ -70,7 +69,7 @@ private fun LibraryDetailsNote(
     Text(stringResource(text), style = MaterialTheme.typography.bodySmall)
 }
 
-/** Open in activity screen for a Library GPX, Import for a received one; a folder GPX has none. */
+/** Open in Activity for a Library GPX, Import for a received one; a folder GPX has none. */
 @Composable
 private fun LibraryGpxMainAction(
     item: PhoneLibraryItem,
@@ -109,7 +108,10 @@ internal data class LibraryGpxAction(
     val onClick: () -> Unit,
 )
 
-/** Send to watch, Preview on map, Appearance and GPX tools, each only where it applies. */
+/**
+ * Send to watch, Open in Activity (when it is not already the main action), Appearance and Edit GPX, each only where
+ * it applies.
+ */
 internal fun libraryGpxSecondaryActions(
     item: PhoneLibraryItem,
     actions: PhoneLibraryActions,
@@ -121,7 +123,9 @@ internal fun libraryGpxSecondaryActions(
             action()
         }
     }
-    val preview = actions.onPreviewGpx?.takeIf { item.isNavigableGpx() }
+    // A saved route already has Open in Activity as its main action.
+    val openInActivity =
+        actions.onOpenGpxInNewHikeTab?.takeIf { item.isNavigableGpx() && item !is PhoneLibraryItem.Gpx }
     return listOfNotNull(
         LibraryGpxAction(
             Icons.Filled.Watch,
@@ -129,25 +133,23 @@ internal fun libraryGpxSecondaryActions(
             "library-details-send-watch",
             closing { actions.onSendGpx(item) },
         ).takeIf { actions.watchKnown && item.canSendToWatch() },
-        preview?.let {
+        openInActivity?.let {
             LibraryGpxAction(
-                Icons.Filled.Map,
-                R.string.activity_preview_map,
-                "library-details-preview",
-                closing {
-                    it(item)
-                },
+                MapTool.HIKE.icon(),
+                R.string.library_open_in_activity,
+                "library-details-open-activity",
+                closing { it(item) },
             )
         },
         LibraryGpxAction(Icons.Filled.Palette, R.string.gpx_appearance_customize, "library-details-appearance") {
             actions.onGpxAppearance(item)
         },
         LibraryGpxAction(
-            Icons.Filled.Build,
-            R.string.library_open_gpx_tools,
-            "library-details-gpx-tools",
-            closing { actions.onOpenMapTools(MapTool.GPX_TOOLS) },
-        ).takeIf { item !is PhoneLibraryItem.ReceivedGpx },
+            Icons.Filled.Edit,
+            R.string.library_edit_gpx,
+            "library-details-edit-gpx",
+            closing { editLibraryGpx(item, actions.onOpenMapTools) },
+        ).takeIf { item.editableRouteId() != null },
     )
 }
 
