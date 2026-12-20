@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -119,6 +120,7 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
     isMetric: Boolean,
     onDismiss: () -> Unit,
     onUseAsCheckpoint: (() -> Unit)? = null,
+    stack: PhoneMapPoiStackPosition? = null,
 ) {
     val details = poi.details
     val kinds = poi.cardKinds()
@@ -151,22 +153,31 @@ internal fun BoxScope.PhoneMapPoiDetailsCard(
             onUseAsCheckpoint?.let { onUse ->
                 PhoneMapPopupAction(stringResource(R.string.hike_add_checkpoint), onUse)
             },
-        content =
-            if (poi.notes != null) {
-                { PhoneMapPoiNotesContent(poi.notes) }
-            } else {
-                details?.shortDescription?.let { description ->
-                    {
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            },
+        content = phoneMapPoiCardContent(poi, stack),
     )
+}
+
+/** The POI's notes or short description, then "1 of N" when other POIs share its place. */
+private fun phoneMapPoiCardContent(
+    poi: PhoneMapPoi,
+    stack: PhoneMapPoiStackPosition?,
+): (@Composable ColumnScope.() -> Unit)? {
+    val notes = poi.notes
+    val description = poi.details?.shortDescription
+    if (notes == null && description == null && stack == null) return null
+    return {
+        if (notes != null) {
+            PhoneMapPoiNotesContent(notes)
+        } else if (description != null) {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        stack?.let { PhoneMapPoiStackStepper(it) }
+    }
 }
 
 /** Whole metres, or feet when imperial units are selected. */

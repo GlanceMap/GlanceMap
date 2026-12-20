@@ -42,6 +42,15 @@ line leads with the activity category the OSM download filed the place under (`P
 free-flying takeoff also tagged as a viewpoint reads "Free-flying takeoffs · Viewpoint", and a climbing site reads
 "Climbing" alone, since its viewpoint type is only the bucket climbing is drawn in. Other POIs keep their type and
 category as before.
+POIs within 2 m of each other are one place (`PhoneMapPoiStack.kt`, two files with the same hut or a hut and its
+spring). They would hide each other, so MapLibre and the offline Mapsforge map both draw one marker per stack at its
+first POI's real position, never spread apart, with a small count ("2" to "9", then "9+") drawn into the marker
+bitmap rather than as map text, since some offline themes have no font. The badged bitmap grows by the same margin on
+every side so its centre stays on the POI; MapLibre gives each icon and count its own image id. A tap opens the
+stack's first POI, and its card shows "1 of N" with previous and next arrows that select the others as a marker tap
+would, wrapping round at either end; Checkpoint applies to the POI shown. The card groups the map's POI list
+(`PhoneMapPlaceOverlayInputs.pois`) with the same helper, so it counts what the badge shows. The order inside a stack
+is source file then id, so a viewport refresh never reorders the arrows. The 3D map still draws every POI.
 `PhoneMapPopupEffects.kt` manages selection visibility, popup timeouts, pin cleanup on map source
 changes, and the delayed POI creation dialog using the screen's existing state slots.
 `PhoneMapCommonOverlays.kt` presents the shared controls, attribution, search, download, and GPX

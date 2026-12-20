@@ -2858,6 +2858,9 @@
 
 
     <string name="map_popup_value_meters">%1$d m2</string>
+    <string name="map_poi_stack_position">%1$d von %2$d</string>
+    <string name="map_poi_stack_previous">Vorheriger Ort hier</string>
+    <string name="map_poi_stack_next">Nächster Ort hier</string>
 
 
 

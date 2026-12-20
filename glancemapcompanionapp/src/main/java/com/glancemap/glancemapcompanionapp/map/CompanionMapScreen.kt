@@ -1131,10 +1131,7 @@ internal fun CompanionMapScreen(
 
     val mapPointerCoordinate =
         liveMapPosition?.target
-            ?: PhoneMapCoordinate(
-                latitude = mapCamera.latitude,
-                longitude = mapCamera.longitude,
-            )
+            ?: PhoneMapCoordinate(latitude = mapCamera.latitude, longitude = mapCamera.longitude)
     val onSelectRoutePoint: (PhoneMapCoordinate) -> Unit = { point ->
         routeToolsViewModel.selectMapPoint(
             point = GeoPoint(latitude = point.latitude, longitude = point.longitude),
@@ -2209,6 +2206,7 @@ internal fun CompanionMapScreen(
                             routeOnMap = hikeRouteOnMap,
                             camera = mapCamera,
                             viewport = { hikeMapViewport },
+                            pois = pois,
                         ),
                     slots =
                         PhoneMapPlaceOverlaySlots(

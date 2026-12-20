@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.popups
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
@@ -20,7 +21,12 @@ import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointPlace
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCheckpointSelection
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiDetailsCard
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStack
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStackPosition
 import com.glancemap.glancemapcompanionapp.map.poi.labelResource
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
+import com.glancemap.glancemapcompanionapp.map.poi.stackOf
+import com.glancemap.glancemapcompanionapp.map.poi.stepFrom
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
@@ -30,6 +36,8 @@ internal data class PhoneMapPlaceCardsState(
     val isMetric: Boolean,
     val hikeController: PhoneHikeViewModel?,
     val hikeAvailable: Boolean,
+    /** The POIs drawn at the selected POI's place, itself included, in the card's order. */
+    val poiStack: PhoneMapPoiStack? = null,
 )
 
 internal data class PhoneMapPlaceCardsActions(
@@ -39,6 +47,8 @@ internal data class PhoneMapPlaceCardsActions(
     val onSaveFeature: (PhoneOfflineMapFeature) -> Unit,
     val onPoiCheckpointAdded: () -> Unit,
     val onFeatureCheckpointAdded: () -> Unit,
+    /** Shows another POI at the same place, as a tap on its marker would. */
+    val onSelectPoi: (PhoneMapPoi) -> Unit = {},
 )
 
 internal data class PhoneMapPlaceCardSlots(
@@ -54,6 +64,8 @@ internal data class PhoneMapPlaceOverlayInputs(
     val hike: PhoneHikeUiState,
     val camera: PhoneMapCameraSnapshot,
     val viewport: () -> IntSize,
+    /** The POIs on the map, so the card can step through those at the selected POI's place. */
+    val pois: List<PhoneMapPoi> = emptyList(),
     /** Whether the Activity's route is drawn on the map; its checkpoints are only offered then. */
     val routeOnMap: Boolean = true,
 ) {
@@ -73,14 +85,18 @@ internal fun BoxScope.PhoneMapPlaceOverlays(
     navigate: (PhoneMapNavigationTarget) -> Unit,
     selectPoint: (PhoneMapCoordinate) -> Unit,
 ) {
+    val selectedPoi = slots.cards.selectedPoi.value
+    // The same grouping the markers use, so the card counts what the badge shows.
+    val poiStacks = remember(inputs.pois) { inputs.pois.phoneMapPoiStacks() }
     PhoneMapPlaceCards(
         state =
             PhoneMapPlaceCardsState(
-                selectedPoi = slots.cards.selectedPoi.value,
+                selectedPoi = selectedPoi,
                 feature = slots.cards.feature.value,
                 isMetric = inputs.isMetric,
                 hikeController = inputs.hikeController,
                 hikeAvailable = inputs.checkpointsAvailable,
+                poiStack = selectedPoi?.let(poiStacks::stackOf),
             ),
         actions = phoneMapPlaceCardActions(slots.cards, navigate, selectPoint),
     )
@@ -114,6 +130,7 @@ internal fun phoneMapPlaceCardActions(
 ): PhoneMapPlaceCardsActions =
     PhoneMapPlaceCardsActions(
         onDismissPoi = { slots.selectedPoi.value = null },
+        onSelectPoi = { poi -> slots.selectedPoi.value = poi },
         onDismissFeature = { slots.feature.value = null },
         onNavigateFeature = { feature -> navigate(feature.navigationTarget()) },
         onSaveFeature = { feature ->
@@ -153,6 +170,7 @@ internal fun BoxScope.PhoneMapPlaceCards(
                         actions.onPoiCheckpointAdded()
                     }
                 },
+            stack = state.poiStack?.position(poi, actions.onSelectPoi),
         )
     }
     state.feature?.takeIf { state.selectedPoi == null }?.let { feature ->
@@ -179,6 +197,24 @@ internal fun BoxScope.PhoneMapPlaceCards(
                                 }
                             },
                 ),
+        )
+    }
+}
+
+/** "1 of N" for [poi] when other POIs share its place; null for a lone POI, whose card has no arrows. */
+internal fun PhoneMapPoiStack.position(
+    poi: PhoneMapPoi,
+    onSelectPoi: (PhoneMapPoi) -> Unit,
+): PhoneMapPoiStackPosition? {
+    val index = pois.indexOfFirst { it.id == poi.id }
+    return if (pois.size < 2 || index < 0) {
+        null
+    } else {
+        PhoneMapPoiStackPosition(
+            index = index,
+            count = pois.size,
+            onPrevious = { onSelectPoi(stepFrom(poi, -1)) },
+            onNext = { onSelectPoi(stepFrom(poi, 1)) },
         )
     }
 }

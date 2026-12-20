@@ -4,8 +4,10 @@ import android.content.Context
 import android.graphics.PointF
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStack
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerImageId
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
@@ -29,14 +31,16 @@ internal fun Style.renderPois(
     settings: PhoneMapPoiSettings,
     context: Context,
 ) {
-    pois.map(PhoneMapPoi::icon).distinct().forEach { icon ->
-        val imageId = icon.phoneMapPoiMarkerImageId(settings)
+    // POIs at the same place would hide each other, so each stack gets one marker with its count.
+    val stacks = pois.phoneMapPoiStacks()
+    stacks.map { stack -> stack.top.icon to stack.badgeText }.distinct().forEach { (icon, badgeText) ->
+        val imageId = icon.phoneMapPoiMarkerImageId(settings, badgeText)
         if (getImage(imageId) == null) {
-            addImage(imageId, context.phoneMapPoiMarkerBitmap(icon, settings))
+            addImage(imageId, context.phoneMapPoiMarkerBitmap(icon, settings, badgeText))
         }
     }
     val featureCollection =
-        FeatureCollection.fromFeatures(pois.map { poi -> poi.toGeoJsonFeature(settings) })
+        FeatureCollection.fromFeatures(stacks.map { stack -> stack.toGeoJsonFeature(settings) })
     val source = getSourceAs<GeoJsonSource>(POI_SOURCE_ID)
     if (source == null) {
         addSource(GeoJsonSource(POI_SOURCE_ID, featureCollection))
@@ -78,13 +82,14 @@ internal fun MapLibreMap.poiIdAt(screenPoint: PointF): String? =
         .firstOrNull()
         ?.getStringProperty(POI_ID_PROPERTY)
 
-private fun PhoneMapPoi.toGeoJsonFeature(settings: PhoneMapPoiSettings): Feature =
+/** A stack's marker sits at its first POI's real position and opens that POI; the card steps to the others. */
+private fun PhoneMapPoiStack.toGeoJsonFeature(settings: PhoneMapPoiSettings): Feature =
     Feature
         .fromGeometry(
-            Point.fromLngLat(location.longitude, location.latitude),
+            Point.fromLngLat(top.location.longitude, top.location.latitude),
         ).also { feature ->
-            feature.addStringProperty(POI_ID_PROPERTY, id)
-            feature.addStringProperty(POI_IMAGE_PROPERTY, icon.phoneMapPoiMarkerImageId(settings))
+            feature.addStringProperty(POI_ID_PROPERTY, top.id)
+            feature.addStringProperty(POI_IMAGE_PROPERTY, top.icon.phoneMapPoiMarkerImageId(settings, badgeText))
         }
 
 private const val POI_ID_PROPERTY = "id"
