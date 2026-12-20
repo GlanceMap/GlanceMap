@@ -50,7 +50,7 @@ class PhoneOfflineMapStoreTest {
     fun refusedMbtilesKeepTheirReasonAndLeaveNoFiles() {
         val directory = Files.createTempDirectory("glancemap-mbtiles-invalid").toFile()
         try {
-            listOf(PhoneOfflineMapError.INVALID, PhoneOfflineMapError.VECTOR_MBTILES).forEach { error ->
+            listOf(PhoneOfflineMapError.INVALID).forEach { error ->
                 val store = PhoneOfflineMapStore({ directory }, mbtilesInspector = { error })
                 val result = store.import("bad.mbtiles", "refused".byteInputStream())
                 assertEquals(error, (result as PhoneOfflineMapImportResult.Failure).error)

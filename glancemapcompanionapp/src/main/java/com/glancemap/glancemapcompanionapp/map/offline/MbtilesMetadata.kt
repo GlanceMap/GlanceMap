@@ -8,8 +8,14 @@ internal sealed interface MbtilesContent {
         val metadata: MbtilesMetadata,
     ) : MbtilesContent
 
-    /** Vector tiles need a style, fonts and symbols that the file does not carry. */
-    data object Vector : MbtilesContent
+    /** Vector tiles, drawn with a bundled style chosen from the file's [layers]. */
+    data class Vector(
+        val metadata: MbtilesMetadata,
+        val layers: List<String>,
+    ) : MbtilesContent {
+        val scheme: MbtilesVectorScheme
+            get() = mbtilesVectorScheme(layers)
+    }
 
     data object Invalid : MbtilesContent
 }
@@ -35,8 +41,7 @@ internal data class MbtilesBounds(
 /** Why the map cannot be used, or null when it can. */
 internal fun mbtilesError(file: File): PhoneOfflineMapError? =
     when (readMbtiles(file)) {
-        is MbtilesContent.Raster -> null
-        MbtilesContent.Vector -> PhoneOfflineMapError.VECTOR_MBTILES
+        is MbtilesContent.Raster, is MbtilesContent.Vector -> null
         MbtilesContent.Invalid -> PhoneOfflineMapError.INVALID
     }
 
@@ -46,11 +51,16 @@ internal fun isVectorMbtiles(values: Map<String, String>): Boolean =
 
 /** The raster metadata, or null when MapLibre could not use it. `bounds` is optional. */
 internal fun rasterMbtilesMetadata(values: Map<String, String>): MbtilesMetadata? {
+    val format = values["format"]?.trim()?.lowercase()
+    return mbtilesMetadata(values).takeIf { format in RASTER_FORMATS }
+}
+
+/** What both kinds share: the declared zooms, scale and bounds, or null when one is unusable. */
+internal fun mbtilesMetadata(values: Map<String, String>): MbtilesMetadata? {
     val bounds = values["bounds"]?.split(',')?.map { it.toDoubleOrNull() }
-    val formatValid = values["format"]?.trim()?.lowercase() in RASTER_FORMATS
     val zoomAndScaleValid = validMbtilesZoomRange(values["minzoom"], values["maxzoom"]) && validScale(values["scale"])
     val boundsValid = bounds == null || validMbtilesBounds(bounds)
-    return if (formatValid && zoomAndScaleValid && boundsValid) {
+    return if (zoomAndScaleValid && boundsValid) {
         val coordinates = bounds?.map { requireNotNull(it) }
         val mapBounds = coordinates?.let { MbtilesBounds(it[0], it[1], it[2], it[3]) }
         MbtilesMetadata(values["attribution"], bounds = mapBounds)

@@ -1563,9 +1563,8 @@
 
     <string name="map_offline_map_folder_scan_failed">No se ha podido analizar la carpeta de mapas.</string>
 
-    <string name="map_offline_map_invalid">GlanceMap no puede abrir este mapa. Abre archivos Mapsforge .map y archivos .mbtiles con imágenes PNG, JPEG o WebP.</string>
+    <string name="map_offline_map_invalid">GlanceMap no puede abrir este mapa. Abre archivos Mapsforge .map y archivos .mbtiles con imágenes PNG, JPEG o WebP o con teselas vectoriales.</string>
 
-    <string name="map_offline_map_vector_mbtiles">Este es un mapa MBTiles vectorial, que aún no es compatible. Elige un archivo .mbtiles con imágenes PNG, JPEG o WebP.</string>
 
     <string name="map_offline_map_missing">El mapa sin conexión seleccionado ya no está disponible.</string>
 

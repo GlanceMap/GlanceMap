@@ -94,7 +94,6 @@ private fun PhoneOfflineMapError.messageResource(): Int =
     when (this) {
         PhoneOfflineMapError.MISSING -> R.string.map_offline_map_missing
         PhoneOfflineMapError.INVALID -> R.string.map_offline_map_invalid
-        PhoneOfflineMapError.VECTOR_MBTILES -> R.string.map_offline_map_vector_mbtiles
         PhoneOfflineMapError.FILE_NOT_READABLE -> R.string.map_offline_map_file_not_readable
         PhoneOfflineMapError.FILE_NOT_MAP -> R.string.map_offline_map_file_not_map
         PhoneOfflineMapError.FOLDER_PERMISSION_LOST -> R.string.map_offline_map_folder_permission_lost

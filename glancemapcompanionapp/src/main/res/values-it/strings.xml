@@ -1504,9 +1504,8 @@
 
     <string name="map_offline_map_folder_scan_failed">Impossibile analizzare la cartella delle mappe.</string>
 
-    <string name="map_offline_map_invalid">GlanceMap non può aprire questa mappa. Apre file Mapsforge .map e file .mbtiles con immagini PNG, JPEG o WebP.</string>
+    <string name="map_offline_map_invalid">GlanceMap non può aprire questa mappa. Apre file Mapsforge .map e file .mbtiles con immagini PNG, JPEG o WebP o con tile vettoriali.</string>
 
-    <string name="map_offline_map_vector_mbtiles">Questa è una mappa MBTiles vettoriale, non ancora supportata. Scegli un file .mbtiles con immagini PNG, JPEG o WebP.</string>
 
     <string name="map_offline_map_missing">La mappa offline selezionata non è più disponibile.</string>
 
