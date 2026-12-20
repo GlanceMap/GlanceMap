@@ -321,7 +321,6 @@ Pourquoi cela serait utile :
     <string name="map_route_tools_create">"Créer un itinéraire"</string>
     <string name="map_tools_gpx_settings_appearance_heading">"Apparence GPX"</string>
     <string name="map_tools_gpx_route_analyzer">"Analyse d’itinéraire"</string>
-    <string name="map_route_analyzer_distance_header">"Dist."</string>
     <string name="map_route_analyzer_eta_header">"Arrivée"</string>
     <string name="map_tools_gpx_advanced_eta">"Estimation d’arrivée avancée"</string>
     <string name="map_tools_gpx_color_mode_solid">"Couleur unie"</string>
@@ -458,7 +457,6 @@ Pourquoi cela serait utile :
     <string name="transfer_notification_file_transfers">"Transferts de fichiers"</string>
     <string name="offline_bundle_repair_needed">"Réparation requise"</string>
     <string name="offline_bundle_update_available">"Mise à jour disponible"</string>
-    <string name="route_analysis_value_ft">"%1$d ft"</string>
     <string name="transfer_status_paused">"En pause"</string>
     <string name="bundle_notification_downloading_offline_bundle">"Téléchargement du lot hors ligne"</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Impossible de lire les limites de la carte pour le calcul d’itinéraire."</string>
@@ -933,7 +931,6 @@ Pourquoi cela serait utile :
     <string name="route_library_choose">Choisir</string>
     <string name="route_library_weather">Météo</string>
     <string name="route_library_1f_km">%1$.1f km</string>
-    <string name="route_library_value_h_value_min">%1$d h %2$s min</string>
     <string name="route_library_could_not_load_routes">Impossible de charger les itinéraires.</string>
     <string name="route_library_could_not_import_the_gpx_route">Impossible d’importer l’itinéraire GPX.</string>
     <string name="route_library_could_not_select_the_route">Impossible de sélectionner l’itinéraire.</string>
@@ -1317,17 +1314,13 @@ Pourquoi cela serait utile :
     <string name="map_route_tools_reset_points">Choisir à nouveau les points de l’itinéraire</string>
     <string name="map_route_tools_clear_points_content_description">Effacer tous les points de l’itinéraire</string>
     <string name="map_route_tools_routing">Création de l’itinéraire…</string>
-    <string name="map_route_analyzer_title">Analyseur d’itinéraire</string>
     <string name="map_route_analyzer_select_point_b">Sélectionner le point B</string>
     <string name="map_route_analyzer_select_point_b_hint">Appuyez longuement sur la même trace GPX pour placer le point B.</string>
-    <string name="map_route_analyzer_add_second_point">Ajouter un deuxième point (B)</string>
-    <string name="map_route_analyzer_segment_header">Segment</string>
-    <string name="map_route_analyzer_ascent_header">↑</string>
-    <string name="map_route_analyzer_descent_header">↓</string>
-    <string name="map_route_analyzer_start_to_a">D → A</string>
-    <string name="map_route_analyzer_a_to_end">A → F</string>
-    <string name="map_route_analyzer_a_to_b">A → B</string>
-    <string name="map_route_analyzer_b_to_end">B → F</string>
+    <string name="map_route_analyzer_start_mark">D</string>
+    <string name="map_route_analyzer_end_mark">F</string>
+    <string name="map_route_analyzer_add_point_b">Ajouter le point B</string>
+    <string name="map_route_analyzer_remove_point_b">Retirer le point B</string>
+    <string name="map_route_analyzer_your_position">Votre position</string>
     <string name="map_bundle_source">Cartes de %1$s</string>
     <string name="map_bundle_other_websites">Autres sites de cartes</string>
     <string name="map_bundle_other_websites_hint">Ces sites fournissent un fichier de carte. Ajoutez-le dans la bibliothèque avec « Importer une carte ».</string>

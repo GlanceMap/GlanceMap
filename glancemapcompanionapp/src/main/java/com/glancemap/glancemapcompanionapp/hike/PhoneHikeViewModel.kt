@@ -792,14 +792,11 @@ internal class PhoneHikeViewModel(
                                         model::atDistance,
                                     )
                             else ->
-                                model
-                                    .nearest(
-                                        GeoPoint(location.latitude, location.longitude),
-                                        state.value.currentPosition?.distanceMeters,
-                                    )?.takeIf {
-                                        it.second <=
-                                            40.0
-                                    }?.first
+                                phoneHikeOnRoutePosition(
+                                    model,
+                                    GeoPoint(location.latitude, location.longitude),
+                                    state.value.currentPosition?.distanceMeters,
+                                )
                         }
                     }
                 if (state.value.model === model) mutableState.value = state.value.copy(currentPosition = position)

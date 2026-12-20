@@ -151,6 +151,22 @@ internal data class PhoneHikePosition(
     val descentMeters: Double?,
 )
 
+/** How far from the route a fix may be and still count as on it; the route analyser uses the same rule. */
+internal const val PHONE_HIKE_ON_ROUTE_METERS = 40.0
+
+/**
+ * Where [point] lies on [model]'s route, or null when it is more than [PHONE_HIKE_ON_ROUTE_METERS] away.
+ * [previousDistanceMeters] is the last on-route distance, which keeps the match from jumping along the route.
+ */
+internal fun phoneHikeOnRoutePosition(
+    model: PhoneHikeRouteModel,
+    point: GeoPoint,
+    previousDistanceMeters: Double?,
+): PhoneHikePosition? {
+    val nearest = model.nearest(point, previousDistanceMeters) ?: return null
+    return nearest.first.takeIf { nearest.second <= PHONE_HIKE_ON_ROUTE_METERS }
+}
+
 internal data class PhoneHikeGraphPoint(
     val distanceMeters: Double,
     val elevationMeters: Double?,

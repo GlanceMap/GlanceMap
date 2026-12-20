@@ -98,4 +98,16 @@
     <string name="hike_replace_today_message">Le guidage du téléphone suit l’activité du jour actuelle et s’arrêtera. Cette activité restera ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_replace_today">Utiliser comme activité du jour</string>
     <string name="trip_plan_today_2">Aujourd’hui</string>
+    <string name="map_route_analyzer_title">Analyseur d’itinéraire</string>
+    <string name="map_route_analyzer_add_second_point">Ajouter un deuxième point (B)</string>
+    <string name="map_route_analyzer_segment_header">Segment</string>
+    <string name="map_route_analyzer_distance_header">"Dist."</string>
+    <string name="map_route_analyzer_ascent_header">↑</string>
+    <string name="map_route_analyzer_descent_header">↓</string>
+    <string name="map_route_analyzer_start_to_a">D → A</string>
+    <string name="map_route_analyzer_a_to_end">A → F</string>
+    <string name="map_route_analyzer_a_to_b">A → B</string>
+    <string name="map_route_analyzer_b_to_end">B → F</string>
+    <string name="route_analysis_value_ft">"%1$d ft"</string>
+    <string name="route_library_value_h_value_min">%1$d h %2$s min</string>
 </resources>

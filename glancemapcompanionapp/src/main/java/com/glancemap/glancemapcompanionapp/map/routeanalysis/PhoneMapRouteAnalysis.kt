@@ -43,6 +43,9 @@ internal data class PhoneMapRouteAnalysis(
     val aToEnd: PhoneMapRouteAnalysisLeg,
     val aToB: PhoneMapRouteAnalysisLeg? = null,
     val bToEnd: PhoneMapRouteAnalysisLeg? = null,
+    /** The settings the legs were computed with; the card's colour mark and your position's sections use them. */
+    val settings: PhoneMapGpxSettings = PhoneMapGpxSettings(),
+    val generalSettings: PhoneGeneralSettings = PhoneGeneralSettings(),
 )
 
 internal fun findClosestPhoneMapRoutePosition(
@@ -91,8 +94,16 @@ internal fun buildPhoneMapRouteAnalysis(
         aToEnd = profile.legToEnd(scalarA),
         aToB = scalarB?.let { scalarA.legBetween(it, pacing) },
         bToEnd = scalarB?.let(profile::legToEnd),
+        settings = settings,
+        generalSettings = generalSettings,
     )
 }
+
+/** The leg from the start to [position], with the same profile interpolation as point A and point B. */
+internal fun phoneMapRouteAnalysisLegFromStart(
+    profile: TrailRouteProfile,
+    position: PhoneMapRouteAnalysisPosition,
+): PhoneMapRouteAnalysisLeg = profile.legFromStart(profile.scalarAt(position))
 
 private data class RouteAnalysisScalar(
     val distanceMeters: Double,

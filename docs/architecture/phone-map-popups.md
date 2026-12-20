@@ -8,7 +8,7 @@ review). New map popups should pick one of these rather than build their own car
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
-| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis, live routing |
+| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
 | Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
@@ -86,7 +86,7 @@ connects their actions to the existing dialog, hike and analysis state.
   pointer, Use map centre) and Cancel.
 - **Result:** label-over-value columns, or a bold title when there are no
   values, a round close button labelled for screen readers ("Clear" for a measurement),
-  optional custom content (the route analysis table) and an optional primary action.
+  optional custom content and an optional primary action.
 - **Notice:** an amber warning tile, the message, an optional action and a round dismiss
   button. It is a polite live region, so screen readers announce it.
 
@@ -159,6 +159,31 @@ the screen's live GPX, settings and tool state with the original effect keys.
 computation and cleanup. Both recheck live track and selection state before displaying a result.
 `PhoneMapGpxPanelActions.kt` clears or invalidates inspection before GPX visibility, track or
 inspection settings change.
+
+The route analyser stays a separate long-press tool, apart from the GPX tap card. Its card
+(`PhoneMapRouteAnalysisPopup.kt`) is kept as small as possible, in the result card's place and shell:
+
+- **First row:** a short bar in the GPX track colour, the GPX name on one line (ellipsized), a small pill
+  and the close button. With only A set the pill is a filled **+ B** ("Add point B"), which starts point B
+  selection; with B set it is an outlined **✕ B** ("Remove point B"), which drops B and keeps A. A long press
+  still adds or replaces B as before.
+- **Header:** icons only over the value columns: distance (ruler), climb, descent and time.
+- **One row per section,** in fixed-width columns that never wrap: the label ("S → A", "A → B", "B → E";
+  the start and end letters are translated, "D" and "F" in French), the distance with its unit, climb and
+  descent as bare numbers in metres or feet, and the time as h:mm.
+- **Your position:** when your map location is on this GPX, by exactly the Activity screen's rule
+  (`phoneHikeOnRoutePosition`: the nearest point of the route within `PHONE_HIKE_ON_ROUTE_METERS`, 40 m),
+  it is one more point, shown with the location icon. The rows are then the consecutive sections between S,
+  A, B, your position and E in track order (`PhoneMapRouteAnalysisSections.kt`), such as S → 📍, 📍 → A,
+  A → E. It follows the same map location as the Activity screen, so both update at the same pace
+  (`PhoneMapRouteAnalysisYou.kt`). Off the track, or without a location, the card is as without it.
+- **Highlight:** one row in the accent colour and medium weight, the others in the secondary colour: the
+  section that starts at your position when you are on the track, otherwise the one between A and B, otherwise
+  A → E.
+
+Distances, climbs and times keep the analysis's profile and ETA model: each point's totals from the start
+come from the computed legs (B's from B → E), and a section is the difference between two consecutive points.
+When B lies before A along the track, the rows follow the track: S → B, B → A, A → E.
 
 ## Map pointer
 
