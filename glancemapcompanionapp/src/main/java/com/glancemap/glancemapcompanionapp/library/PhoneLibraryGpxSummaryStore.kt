@@ -2,8 +2,10 @@ package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.File
 
 /**
  * Keeps the Library's GPX summaries for the life of the process, so going back to the Library does not
@@ -33,11 +35,15 @@ internal class PhoneLibraryGpxSummaryStore {
         return keys.filter(current.summaries::containsKey).associate { it.itemKey to current.summaries[it] }
     }
 
-    /** Summaries for [inputs], calculating only the ones not already known under these settings. */
+    /**
+     * Summaries for [inputs], calculating only the ones not already known under these settings. [routeFile] finds
+     * a saved route's GPX, read only for an estimate in the other activity.
+     */
     suspend fun summaries(
         inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
         gpxSettings: PhoneMapGpxSettings,
         generalSettings: PhoneGeneralSettings,
+        routeFile: (RouteLibraryRoute) -> File? = { null },
     ): Map<String, PhoneLibraryGpxSummary?> =
         mutex.withLock {
             val settings = gpxSettings to generalSettings
@@ -46,7 +52,8 @@ internal class PhoneLibraryGpxSummaryStore {
                 cacheSettings = settings
             }
             try {
-                calculatePhoneLibrarySummaries(inputs, cache, gpxSettings, generalSettings)
+                val summarySettings = PhoneLibrarySummarySettings(gpxSettings, generalSettings)
+                calculatePhoneLibrarySummaries(inputs, cache, summarySettings, routeFile)
             } finally {
                 snapshot = Snapshot(settings, cache.toMap())
             }

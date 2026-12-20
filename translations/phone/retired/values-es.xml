@@ -106,4 +106,6 @@
     <string name="map_route_analyzer_b_to_end">B → E</string>
     <string name="route_analysis_value_ft">"%1$d ft"</string>
     <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
+    <string name="activity_preview_map">Vista previa en el mapa</string>
+    <string name="library_open_gpx_tools">Abrir herramientas GPX</string>
 </resources>

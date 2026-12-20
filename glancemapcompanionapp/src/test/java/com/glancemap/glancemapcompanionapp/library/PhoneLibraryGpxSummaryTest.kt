@@ -56,8 +56,7 @@ class PhoneLibraryGpxSummaryTest {
                     calculatePhoneLibrarySummaries(
                         items.map { requireNotNull(it.summaryKey()) to it },
                         cache,
-                        PhoneMapGpxSettings(),
-                        PhoneGeneralSettings(),
+                        PhoneLibrarySummarySettings(PhoneMapGpxSettings(), PhoneGeneralSettings()),
                         onSummary = { key, _ ->
                             if (key == items[0].key) assertFalse(cache.containsKey(items[1].summaryKey()))
                             published.add(key)

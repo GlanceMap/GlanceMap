@@ -151,7 +151,7 @@
     <string name="library_hidden_by_layers">Hidden by the Layers display setting</string>
     <string name="library_unavailable_on_map">Currently unavailable on the map</string>
     <string name="library_folder_gpx_summary">GPX from selected folder · %1$d points</string>
-    <string name="library_folder_gpx_description">This GPX comes from your selected folder. Open GPX tools to analyse or manage the file.</string>
+    <string name="library_folder_gpx_description">This GPX comes from your selected folder.</string>
     <string name="library_filter_pois">"POIs"</string>
     <string name="library_item_route">"Route"</string>
     <string name="library_title">"Library"</string>
@@ -170,7 +170,7 @@
     <string name="library_received_description">"This GPX is already stored on the phone. Add it to your library as a route, then organize it into a folder if needed."</string>
     <string name="library_poi_unreadable">"POI collection · Could not read this file"</string>
     <string name="library_offline_summary">"Offline map · %1$s"</string>
-    <string name="library_open_gpx_tools">"Open GPX tools"</string>
+    <string name="library_edit_gpx">Edit GPX</string>
     <string name="library_open_map">"Open offline map"</string>
     <string name="library_load_error">"Could not load local library files. Try refreshing."</string>
     <string name="library_map_open_error">"Could not open this offline map. Check that the file is still available and valid."</string>

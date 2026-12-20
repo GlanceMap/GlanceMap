@@ -53,7 +53,13 @@ internal fun PhoneLibraryScreen(
         checkpointsContent = checkpointsContent,
         state =
             PhoneLibraryListState(
-                items = rememberPhoneLibraryGpxSummaries(sourceItems, mapState.gpx.settings, mapState.general.settings),
+                items =
+                    rememberPhoneLibraryGpxSummaries(
+                        sourceItems,
+                        mapState.gpx.settings,
+                        mapState.general.settings,
+                        local.organization,
+                    ),
                 filter = filter,
                 isLoading = routes.isLoading || local.isLoading,
                 isImporting = routes.isImporting || local.isImporting,
@@ -352,7 +358,7 @@ internal fun LibrarySearch(
 @Composable
 internal fun libraryItemSummary(item: PhoneLibraryItem): String =
     when (item) {
-        is PhoneLibraryItem.Gpx -> libraryRouteSummary(item.route)
+        is PhoneLibraryItem.Gpx -> libraryRouteSummary(item.route, item.activityEstimateSeconds)
         is PhoneLibraryItem.FolderGpx -> libraryFolderSummary(item)
         is PhoneLibraryItem.ReceivedGpx -> libraryReceivedSummary(item)
         is PhoneLibraryItem.Pois ->
@@ -381,7 +387,10 @@ internal fun libraryItemSummary(item: PhoneLibraryItem): String =
 
 /** Every route shows the same stats: recordings their recorded time, planned routes their estimate (~). */
 @Composable
-private fun libraryRouteSummary(route: RouteLibraryRoute): String {
+private fun libraryRouteSummary(
+    route: RouteLibraryRoute,
+    activityEstimateSeconds: Double?,
+): String {
     val stats = route.summary
     val distance =
         stringResource(
@@ -394,7 +403,7 @@ private fun libraryRouteSummary(route: RouteLibraryRoute): String {
         if (route.isRecording) {
             stats.recordedDurationSeconds?.takeIf { it > 0.0 }?.let(::libraryCompactDuration)
         } else {
-            stats.estimatedDurationSeconds.takeIf { it > 0.0 }?.let {
+            (activityEstimateSeconds ?: stats.estimatedDurationSeconds).takeIf { it > 0.0 }?.let {
                 stringResource(R.string.library_route_estimated_time, libraryCompactDuration(it))
             }
         }

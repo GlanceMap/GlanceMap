@@ -935,7 +935,7 @@
 
     <plurals name="library_folder_delete_message"><item quantity="one">%1$s und das darin enthaltene %2$d Element werden gelöscht, einschließlich aller Unterordner. Dies kann nicht rückgängig gemacht werden.</item><item quantity="other">%1$s und die darin enthaltenen %2$d Elemente werden gelöscht, einschließlich aller Unterordner. Dies kann nicht rückgängig gemacht werden.</item></plurals>
     <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d POI-Sammlung gehört zu einer Offline-Region und bleibt in deiner Bibliothek.</item><item quantity="other">%1$d POI-Sammlungen gehören zu einer Offline-Region und bleiben in deiner Bibliothek.</item></plurals>
-    <string name="library_folder_gpx_description">Dieses GPX stammt aus deinem ausgewählten Ordner. Öffne die GPX-Werkzeuge, um die Datei zu analysieren oder zu verwalten.</string>
+    <string name="library_folder_gpx_description">Dieses GPX stammt aus deinem ausgewählten Ordner.</string>
 
 
 
@@ -1087,7 +1087,7 @@
 
 
 
-    <string name="library_open_gpx_tools">GPX-Werkzeuge öffnen</string>
+    <string name="library_edit_gpx">GPX bearbeiten</string>
 
 
 

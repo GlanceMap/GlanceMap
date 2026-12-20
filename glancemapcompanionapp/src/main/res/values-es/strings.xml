@@ -609,7 +609,7 @@
     <plurals name="library_folder_delete_region_pois"><item quantity="one">%1$d colección de POI pertenece a una zona sin conexión y permanecerá en tu Biblioteca.</item><item quantity="other">%1$d colecciones de POI pertenecen a una zona sin conexión y permanecerán en tu Biblioteca.</item><item quantity="many">%1$d colecciones de POI pertenecen a una zona sin conexión y permanecerán en tu Biblioteca.</item></plurals>
     <string name="library_folder_delete_title">¿Eliminar la carpeta?</string>
 
-    <string name="library_folder_gpx_description">Este GPX procede de tu carpeta seleccionada. Abre las herramientas GPX para analizar o gestionar el archivo.</string>
+    <string name="library_folder_gpx_description">Este GPX procede de tu carpeta seleccionada.</string>
 
     <string name="library_folder_gpx_summary">GPX de la carpeta seleccionada · %1$d puntos</string>
 
@@ -749,7 +749,7 @@
 
     <string name="library_open_gpx_library">Abrir la biblioteca GPX</string>
 
-    <string name="library_open_gpx_tools">Abrir herramientas GPX</string>
+    <string name="library_edit_gpx">Editar GPX</string>
 
     <string name="library_open_map">Abrir mapa sin conexión</string>
 

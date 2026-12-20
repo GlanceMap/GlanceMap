@@ -748,7 +748,7 @@ Pourquoi cela serait utile :
     <string name="library_map_coverage_unavailable">non proposée par le serveur</string>
     <string name="library_hidden_by_layers">Masqué par le réglage d’affichage des couches</string>
     <string name="library_folder_gpx_summary">GPX du dossier sélectionné · %1$d points</string>
-    <string name="library_folder_gpx_description">Ce GPX provient du dossier sélectionné. Ouvrez les outils GPX pour analyser ou gérer le fichier.</string>
+    <string name="library_folder_gpx_description">Ce GPX provient du dossier sélectionné.</string>
     <string name="library_filter_pois">POI</string>
     <string name="library_title">Bibliothèque</string>
     <string name="library_filter_all">Tout</string>
@@ -764,7 +764,7 @@ Pourquoi cela serait utile :
     <string name="library_received_description">Ce GPX est déjà stocké sur le téléphone. Ajoutez-le à votre bibliothèque comme itinéraire, puis classez-le dans un dossier si nécessaire.</string>
     <string name="library_poi_unreadable">Collection de POI · Impossible de lire ce fichier</string>
     <string name="library_offline_summary">Carte hors ligne · %1$s</string>
-    <string name="library_open_gpx_tools">Ouvrir les outils GPX</string>
+    <string name="library_edit_gpx">Modifier le GPX</string>
     <string name="library_open_map">Ouvrir la carte hors ligne</string>
     <string name="library_load_error">Impossible de charger les fichiers locaux de la bibliothèque. Essayez d’actualiser.</string>
     <string name="library_map_open_error">Impossible d’ouvrir cette carte hors ligne. Vérifiez que le fichier est toujours disponible et valide.</string>

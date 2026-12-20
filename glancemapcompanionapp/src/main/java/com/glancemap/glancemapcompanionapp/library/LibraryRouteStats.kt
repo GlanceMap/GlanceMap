@@ -49,7 +49,11 @@ internal fun PhoneLibraryItem.libraryRouteStats(): LibraryRouteStats? =
                 ascentMeters = stats.elevationGainMeters.roundToInt(),
                 descentMeters = stats.elevationLossMeters.roundToInt(),
                 durationSeconds =
-                    if (route.isRecording) stats.recordedDurationSeconds else stats.estimatedDurationSeconds,
+                    if (route.isRecording) {
+                        stats.recordedDurationSeconds
+                    } else {
+                        activityEstimateSeconds ?: stats.estimatedDurationSeconds
+                    },
                 estimated = !route.isRecording,
             )
         }
