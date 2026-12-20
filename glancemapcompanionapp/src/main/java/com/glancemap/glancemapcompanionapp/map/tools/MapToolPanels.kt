@@ -523,7 +523,9 @@ internal fun mapToolsSettingsPanel(
                         onOpenBundleDownload()
                     },
                 )
-                HealthConnectSettingsRow()
+                HealthConnectSettingsRow(
+                    onOpen = { onOpenSettingsSection(MapToolFeatureSettingsSection.GENERAL_HEALTH_CONNECT) },
+                )
                 MapToolsSettingsSection(
                     title = stringResource(R.string.map_tools_settings_maintenance_heading),
                     summary = stringResource(R.string.phone_settings_advanced_general_summary),

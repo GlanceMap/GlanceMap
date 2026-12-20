@@ -6955,6 +6955,8 @@
     <string name="health_connect_auto_pending">Aufzeichnungen, die noch gesendet werden: %1$d</string>
     <string name="health_connect_auto_failed">Eine Aufzeichnung konnte nicht an Health Connect gesendet werden. Du kannst sie in ihren Details senden.</string>
     <string name="health_connect_auto_not_sent">Die letzte Aufzeichnung wurde ohne Folgendes gesendet: %1$s. Health Connect erlaubt es nicht.</string>
+    <string name="health_connect_settings_summary">Verbindung, Berechtigungen und automatisches Senden</string>
+    <string name="health_connect_access_title">Verbindung und Berechtigungen</string>
     <string name="refuges_osm_category_climbing">Klettern</string>
     <string name="refuges_osm_category_free_flying_takeoff">Startplätze (Gleitschirm)</string>
     <string name="refuges_osm_category_free_flying_landing">Landeplätze (Gleitschirm)</string>

@@ -2222,6 +2222,8 @@ Pourquoi cela serait utile :
     <string name="health_connect_auto_pending">Enregistrements en attente d’envoi : %1$d</string>
     <string name="health_connect_auto_failed">Un enregistrement n’a pas pu être envoyé vers Health Connect. Vous pouvez l’envoyer depuis ses détails.</string>
     <string name="health_connect_auto_not_sent">Le dernier enregistrement a été envoyé sans : %1$s. Health Connect ne l’autorise pas.</string>
+    <string name="health_connect_settings_summary">Connexion, autorisations et envoi automatique</string>
+    <string name="health_connect_access_title">Connexion et autorisations</string>
     <string name="refuges_osm_category_climbing">Escalade</string>
     <string name="refuges_osm_category_free_flying_takeoff">Décollages (vol libre)</string>
     <string name="refuges_osm_category_free_flying_landing">Atterrissages (vol libre)</string>

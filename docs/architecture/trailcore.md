@@ -76,7 +76,7 @@ updates the library without writing POIs. Reusing a night starts a checkpoint dr
 
 ## Health Connect activity sharing
 
-The phone companion offers Health Connect permissions in General settings, under Data & offline, and a send action in
+The phone companion has a Health Connect page in General settings, under Data & offline, and a send action in
 the details of a recorded activity, also one received from the watch. It only writes: when the user sends an activity,
 or when automatic sending is on (see below). GPX files are not changed. The code is in the companion's `health`
 package.
@@ -112,8 +112,9 @@ as not recorded.
 
 ### Automatic sending
 
-**Send new recordings automatically**, below the Health Connect row, is off by default and can be turned on once
-exercise access is allowed. Right after the first connection the app asks once; any answer but yes leaves it off.
+The Health Connect page (`HealthConnectSettingsPage`, opened from the Health Connect row of General settings) shows
+the connection row, which connects or opens Health Connect's own permissions, and **Send new recordings
+automatically** below it. The switch is off by default and can be turned on once exercise access is allowed. Right after the first connection the app asks once; any answer but yes leaves it off.
 `HealthConnectAutoSend` owns the switch and the pending sends, which `HealthConnectAutoSendStore` keeps in
 SharedPreferences as Library ids with their tries, never activity data.
 
