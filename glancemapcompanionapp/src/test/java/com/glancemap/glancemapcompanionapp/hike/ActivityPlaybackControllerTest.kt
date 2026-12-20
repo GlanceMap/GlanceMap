@@ -76,6 +76,7 @@ class ActivityPlaybackControllerTest {
     fun `playback stops waiting for 3D when the map went back to 2D by itself`() {
         val view = attach(FakeView())
         controller.play("a", timeline)
+        controller.show(in3d = true)
         assertTrue(controller.isLoading3d)
         view.supports3d = false
         view.is3d = false
@@ -86,9 +87,12 @@ class ActivityPlaybackControllerTest {
     }
 
     @Test
-    fun `the first play opens 3D at the start and closing goes back to the earlier view`() {
+    fun `the first play opens in 2D, the 3D chip opens 3D at the marker, and closing goes back`() {
         val view = attach(FakeView())
         controller.play("a", timeline)
+        assertFalse(view.is3d)
+        assertFalse(controller.isLoading3d)
+        controller.show(in3d = true)
 
         assertTrue(view.is3d)
         assertTrue(controller.isLoading3d)
@@ -105,6 +109,7 @@ class ActivityPlaybackControllerTest {
     fun `an offline map without the track keeps the flyover in 2D and says so`() {
         val view = attach(FakeView().apply { covered = false })
         controller.play("a", timeline)
+        controller.show(in3d = true)
 
         assertFalse(view.is3d)
         assertFalse(controller.isLoading3d)
@@ -122,6 +127,7 @@ class ActivityPlaybackControllerTest {
     fun `switching to the online map opens 3D once it is shown`() {
         val view = attach(FakeView().apply { covered = false })
         controller.play("a", timeline)
+        controller.show(in3d = true)
         controller.useOnlineMap()
         assertEquals(1, view.onlineAsked)
 
@@ -139,6 +145,7 @@ class ActivityPlaybackControllerTest {
     fun `a map that covers the track is never asked to change`() {
         val view = attach(FakeView())
         controller.play("a", timeline)
+        controller.show(in3d = true)
         controller.onMapChanged()
 
         assertTrue(view.is3d)
@@ -161,11 +168,11 @@ class ActivityPlaybackControllerTest {
     fun `playing again keeps the view chosen during playback`() {
         val view = attach(FakeView())
         controller.play("a", timeline)
-        controller.show(in3d = false)
+        controller.show(in3d = true)
         controller.clock.pause()
         controller.play("a", timeline)
 
-        assertFalse(view.is3d)
+        assertTrue(view.is3d)
         controller.close("a")
         assertEquals(view.before, view.restored)
     }
@@ -180,6 +187,7 @@ class ActivityPlaybackControllerTest {
 
         val failing = attach(FakeView())
         controller.play("a", timeline)
+        controller.show(in3d = true)
         controller.on3dReady(failed = true)
         assertFalse(failing.is3d)
         assertTrue(controller.has3dFailed)
@@ -187,18 +195,28 @@ class ActivityPlaybackControllerTest {
     }
 
     @Test
-    fun `a drag pauses following and the button resumes it`() {
+    fun `a drag pauses the flyover, and Play or a seek on the graph follows the marker again`() {
         val view = attach(FakeView())
         controller.play("a", timeline)
         assertTrue(controller.isFlying)
         controller.stopFollowing()
 
         assertFalse(controller.isFlying)
-        assertTrue(controller.clock.isPlaying)
+        assertFalse(controller.clock.isPlaying)
         assertEquals(false, controller.frameAt(now, 0.0)?.isFollowing)
-        controller.follow()
+        controller.play("a", timeline)
         assertTrue(controller.isFlying)
         assertEquals(2, view.detached)
+
+        controller.stopFollowing()
+        val graph = controller.graphPlayback(requireNotNull(controller.run))
+        graph.seek(graph.cursorSeconds)
+        assertEquals(true, controller.frameAt(now, 0.0)?.isFollowing)
+        assertFalse("a seek leaves the flyover paused", controller.clock.isPlaying)
+        assertEquals(3, view.detached)
+
+        controller.play("a", timeline)
+        assertEquals("Play while following detaches nothing more", 3, view.detached)
     }
 
     @Test

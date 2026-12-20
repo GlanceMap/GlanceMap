@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,7 +66,7 @@ class ActivityPlaybackControlsTest {
     private fun show() {
         composeRule.setContent {
             MaterialTheme {
-                // A 360 dp phone less the panel's side padding.
+                // A 360 dp phone less the panel's side padding, in the Activity panel's order.
                 Column(Modifier.width(336.dp).testTag("panel")) {
                     val playback =
                         rememberActivityPlayback(
@@ -73,7 +74,6 @@ class ActivityPlaybackControlsTest {
                             ActivityPlaybackPlan(model, timeline, null),
                             ZoneId.of("UTC"),
                         )
-                    playback.play()
                     PhoneHikeGraph(
                         PhoneHikeGraphInputs(
                             model,
@@ -89,6 +89,13 @@ class ActivityPlaybackControlsTest {
                         ),
                     ) {}
                     playback.panel()
+                    PhoneHikeStartHandle(
+                        label = "Start 22:24",
+                        shift = PhoneHikeStartShift({}, {}),
+                        onBestStart = {},
+                        play = playback.play,
+                    )
+                    playback.controls()
                 }
             }
         }
@@ -106,14 +113,32 @@ class ActivityPlaybackControlsTest {
         val short = composeRule.onNodeWithText("15 s").getUnclippedBoundsInRoot()
         val long = composeRule.onNodeWithText("30 s").getUnclippedBoundsInRoot()
         val chip3d = composeRule.onNodeWithText("3D").getUnclippedBoundsInRoot()
+        val close = composeRule.onNodeWithContentDescription("Close").getUnclippedBoundsInRoot()
+        val strip = composeRule.onNodeWithTag("hike-start-handle").getUnclippedBoundsInRoot()
         assertEquals(short.top, long.top)
-        assertEquals(short.top, chip3d.top)
-        assertTrue(chip3d.right <= row.right)
+        assertTrue(chip3d.top < short.bottom && short.top < chip3d.bottom)
+        assertTrue(chip3d.right <= close.left)
+        assertTrue(close.right <= row.right)
+        assertTrue("the controls sit under the start strip", short.top >= strip.bottom)
+        assertTrue("the flyover opens in 2D", controller.view?.is3d == false)
 
         composeRule.onNodeWithTag("hike-play-activity").performClick()
         composeRule.waitForIdle()
         assertFalse(controller.clock.isPlaying)
         assertNotNull(controller.run)
+    }
+
+    @Test
+    fun playMirrorsFindBestStartOnTheStartStrip() {
+        show()
+
+        val strip = composeRule.onNodeWithTag("hike-start-handle").getUnclippedBoundsInRoot()
+        val play = composeRule.onNodeWithTag("hike-play-activity").getUnclippedBoundsInRoot()
+        val best = composeRule.onNodeWithTag("hike-best-start-button").getUnclippedBoundsInRoot()
+        composeRule.onNodeWithTag("hike-play-activity").assertWidthIsEqualTo(40.dp)
+        assertEquals(strip.left, play.left)
+        assertEquals(strip.right, best.right)
+        assertEquals(play.top, best.top)
     }
 
     @Test

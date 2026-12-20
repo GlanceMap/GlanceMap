@@ -5,10 +5,7 @@
     <string name="activity_playback_pause">Pausar</string>
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
-    <string name="activity_playback_follow">Seguir el marcador</string>
     <string name="activity_playback_estimated">Estimado</string>
-    <string name="activity_playback_estimate_explanation">Este GPX no tiene tiempos grabados utilizables. El sobrevuelo usa tiempos estimados según tu actividad, el ritmo, el terreno y las paradas previstas.</string>
-    <string name="activity_playback_explanation">El sobrevuelo va del primer al último punto con hora, pausas incluidas. Las posiciones entre puntos son estimaciones; el marcador desaparece cuando faltan datos o hay intervalos largos.</string>
     <string name="activity_playback_reopen">Esta pestaña ya no tiene los tiempos grabados, así que son estimados. Vuelve a abrir el GPX desde la biblioteca para reproducir los grabados.</string>
     <string name="activity_playback_gap">No hay posición registrada para este momento</string>
     <string name="activity_playback_loading_3d">Cargando 3D…</string>

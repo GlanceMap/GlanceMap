@@ -86,8 +86,8 @@ private val HEADER_SPACING = 2.dp
 
 /**
  * One row: departure, walking time and arrival (either time can be set; the other follows) taking the width left,
- * then [play], the phone-navigation icon and the Hike / Bike switch [menu]. Play sits in the row whenever the activity
- * can be played, also when navigation is hidden. The weather refresh sits in the cursor card below.
+ * then the phone-navigation icon and the Hike / Bike switch [menu]. The weather refresh sits in the cursor card below,
+ * and the flyover's Play at the left of the start strip under the profile.
  * A trip day has the same row with a back arrow to its trip in front. The tab above already names the route or the
  * day; the route numbers sit under the
  * profile and Send to Watch at the bottom, so the half-open panel reaches the graph.
@@ -96,7 +96,6 @@ private val HEADER_SPACING = 2.dp
 internal fun PhoneHikePlanHeader(
     info: PhoneHikeHeaderInfo,
     actions: PhoneHikeHeaderActions,
-    play: @Composable () -> Unit = {},
     menu: @Composable () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(HEADER_SPACING), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +128,6 @@ internal fun PhoneHikePlanHeader(
                 )
             }
         }
-        play()
         StartButton(info, actions.onStart)
         menu()
     }

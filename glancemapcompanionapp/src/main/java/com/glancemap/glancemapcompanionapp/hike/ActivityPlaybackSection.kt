@@ -2,19 +2,22 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,8 +56,8 @@ internal data class ActivityPlaybackPlan(
 )
 
 /**
- * The flyover on the Activity panel: Play in the header beside Navigate, then, once it is open, its controls under the
- * profile and the graph's cursor at the marker. Leaving the panel closes it.
+ * The flyover on the Activity panel: Play at the left of the start strip, then, once it is open, its time under the
+ * profile, its controls under the start strip and the graph's cursor at the marker. Leaving the panel closes it.
  */
 @Composable
 internal fun rememberActivityPlayback(
@@ -75,7 +78,7 @@ internal fun rememberActivityPlayback(
         }
         val run = controller.run?.takeIf { it.routeId == routeId }
         val graph = remember(controller, run) { run?.let(controller::graphPlayback) }
-        // The header's one button opens playback, then pauses and resumes it.
+        // The start strip's one button opens playback, then pauses and resumes it.
         val play: @Composable () -> Unit = {
             val playing = run != null && controller.clock.isPlaying
             ActivityPlaybackPlayButton(if (run == null) null else playing) {
@@ -94,8 +97,10 @@ internal fun rememberActivityPlayback(
                 panel = {
                     ActivityPlaybackRunEffects(controller)
                     ActivityPlaybackProgress(controller, run.timeline, zone)
+                },
+                controls = {
                     ActivityPlaybackButtons(controller, run)
-                    ActivityPlaybackNotes(controller, plan.model, run.timeline)
+                    ActivityPlaybackNotes(controller, plan.model)
                 },
                 graph = graph,
             )
@@ -104,8 +109,8 @@ internal fun rememberActivityPlayback(
 }
 
 /**
- * The same tonal icon button as Navigate, which it sits left of: Play while playback is closed or paused, Pause while
- * it plays. [playing] is null while playback is closed.
+ * The same icon button as Find best start, which it mirrors at the other end of the start strip: Play while playback
+ * is closed or paused, Pause while it plays. [playing] is null while playback is closed.
  */
 @Composable
 internal fun ActivityPlaybackPlayButton(
@@ -120,7 +125,7 @@ internal fun ActivityPlaybackPlayButton(
                 false -> R.string.activity_playback_play
             },
         )
-    FilledTonalIconButton(
+    IconButton(
         onClick = onClick,
         modifier =
             Modifier
@@ -131,7 +136,8 @@ internal fun ActivityPlaybackPlayButton(
         Icon(
             if (playing == true) Icons.Filled.Pause else Icons.Filled.PlayArrow,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -192,48 +198,52 @@ private fun ActivityPlaybackProgress(
     }
 }
 
+/**
+ * One row under the start strip: [15 s | 30 s], the 3D chip, and Close at the end. There is no follow button: dragging
+ * the map pauses the flyover, and Play or a seek on the graph brings the camera back to the marker.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActivityPlaybackButtons(
     controller: ActivityPlaybackController,
     run: ActivityPlaybackRun,
 ) {
     val clock = controller.clock
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FlowRow(
-            Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            ACTIVITY_PLAYBACK_LENGTHS_SECONDS.forEach { seconds ->
-                FilterChip(
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SingleChoiceSegmentedButtonRow {
+            ACTIVITY_PLAYBACK_LENGTHS_SECONDS.forEachIndexed { index, seconds ->
+                SegmentedButton(
                     selected = clock.state.lengthSeconds == seconds,
                     onClick = { clock.setLength(seconds) },
-                    label = { Text(playbackLength(seconds)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, ACTIVITY_PLAYBACK_LENGTHS_SECONDS.size),
+                    label = { Text(playbackLength(seconds), maxLines = 1) },
                 )
-            }
-            val view = controller.view
-            if (view != null && view.supports3d && !controller.has3dFailed) {
-                FilterChip(
-                    selected = view.is3d,
-                    onClick = { controller.show(in3d = !view.is3d) },
-                    label = { Text(stringResource(R.string.activity_playback_3d)) },
-                )
-            }
-            if (!controller.isFollowing) {
-                TextButton(onClick = controller::follow) { Text(stringResource(R.string.activity_playback_follow)) }
             }
         }
+        val view = controller.view
+        if (view != null && view.supports3d && !controller.has3dFailed) {
+            FilterChip(
+                selected = view.is3d,
+                onClick = { controller.show(in3d = !view.is3d) },
+                label = { Text(stringResource(R.string.activity_playback_3d)) },
+            )
+        }
+        Spacer(Modifier.weight(1f))
         IconButton(onClick = { controller.close(run.routeId) }) {
             Icon(Icons.Filled.Close, stringResource(R.string.common_action_close), Modifier.size(20.dp))
         }
     }
 }
 
+/** Only what needs the user: 3D loading or missing, times lost from an old tab, or a map that misses the track. */
 @Composable
 private fun ActivityPlaybackNotes(
     controller: ActivityPlaybackController,
     model: PhoneHikeRouteModel,
-    timeline: ActivityPlaybackTimeline,
 ) {
     // A tab saved before point times were kept still knows it had them, so it can say how to get them back.
     val points = model.route.points
@@ -245,11 +255,7 @@ private fun ActivityPlaybackNotes(
             R.string.activity_playback_no_3d.takeIf {
                 controller.has3dFailed || (view != null && !view.supports3d)
             },
-            when {
-                lostTimes -> R.string.activity_playback_reopen
-                timeline.isEstimated -> R.string.activity_playback_estimate_explanation
-                else -> R.string.activity_playback_explanation
-            },
+            R.string.activity_playback_reopen.takeIf { lostTimes },
         )
     notes.forEach { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
     if (controller.isOutsideMap) ActivityPlaybackOutsideMap(controller::useOnlineMap)

@@ -97,7 +97,10 @@ internal class ActivityPlaybackController(
     /** True while playback moves the camera, whose place is then not worth reporting every frame. */
     val isFlying: Boolean get() = run != null && isRouteOnMap && isFollowing && clock.isPlaying
 
-    /** The first play of a route opens 3D where the map has it; later ones keep the view the user chose. */
+    /**
+     * The first play of a route opens in 2D, and the 3D chip opens 3D; later plays keep the view the user chose and
+     * bring the camera back to the marker.
+     */
     fun play(
         routeId: String,
         timeline: ActivityPlaybackTimeline,
@@ -109,9 +112,8 @@ internal class ActivityPlaybackController(
         if (isOpening) {
             restoring3d = null
             saved = view?.save()
-            follow()
-            if (view?.supports3d == true) show(in3d = true)
         }
+        if (isOpening || !isFollowing) follow()
         clock.play()
     }
 
@@ -140,7 +142,7 @@ internal class ActivityPlaybackController(
         view?.useOnlineMap()
     }
 
-    /** A map that covers the track replaces one that did not: 3D opens as it would have at the start. */
+    /** A map that covers the track replaces one that did not: the 3D the user asked for opens there. */
     fun onMapChanged() {
         val shown = view ?: return
         if (isOutsideMap && run?.timeline?.let(shown::covers) == true) {
@@ -161,8 +163,10 @@ internal class ActivityPlaybackController(
         view?.detachFromLocation()
     }
 
+    /** Dragging the map, the location button or a search result: the user looks elsewhere, so the flyover waits. */
     fun stopFollowing() {
         isFollowing = false
+        clock.pause()
     }
 
     /** Closing one route's playback leaves another route's, opened in the same frame, alone. */
