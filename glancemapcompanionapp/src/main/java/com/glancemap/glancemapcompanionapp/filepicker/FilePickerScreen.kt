@@ -49,6 +49,7 @@ import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeGpxPickState
 import com.glancemap.glancemapcompanionapp.hike.rememberPhoneHikeStart
 import com.glancemap.glancemapcompanionapp.hike.uri
 import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxWatchSender
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelActions
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryPanelHeader
@@ -68,6 +69,8 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStor
 import com.glancemap.glancemapcompanionapp.map.guidance.rememberPhoneGuidanceStart
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiViewModel
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapGpxTrackHost
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapGpxWatchSend
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneSettingsCloseRequest
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
@@ -226,6 +229,24 @@ internal fun FilePickerScreen(
             }
         }
     }
+    // A tapped GPX track's card on the map sends as the Library and a trip day sheet do.
+    val mapGpxWatchKnown = rememberPhoneWatchKnown(uiState.availableWatches.isNotEmpty(), watchEnabled)
+    val mapGpxWatchSender = PhoneLibraryGpxWatchSender(context, coroutineScope, routeLibraryViewModel, viewModel)
+    val mapGpxTrackHost =
+        PhoneMapGpxTrackHost(
+            libraryRoute = { id -> routeLibraryUiState.routes.firstOrNull { it.id == id } },
+            onSendToWatch =
+                { send: PhoneMapGpxWatchSend ->
+                    when (send) {
+                        is PhoneMapGpxWatchSend.Item ->
+                            mapGpxWatchSender.send(send.item) { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH }
+                        is PhoneMapGpxWatchSend.TripDay ->
+                            send.day.routeId?.let { sendHikeRouteToWatch(PhoneHikeWatchTarget(it, send.day)) }
+                    }
+                    Unit
+                }.takeIf { mapGpxWatchKnown },
+            onTripShownOnMap = { tripMap.shownOnMap = it },
+        )
     // Picking the real stop needs the Trip tab's map; leaving it returns to the "day done" dialog.
     LaunchedEffect(tripTabId, activeHomeArea) {
         if (tripTabId == null || activeHomeArea != CompanionHomeArea.MAP) tripMap.cancelMapPicks()
@@ -726,6 +747,7 @@ internal fun FilePickerScreen(
                                         settingsReturnToGeneral = true
                                     },
                                     onOpenLegendGuide = { dialogs.openGuide(QuickGuideMode.MAP_LEGEND) },
+                                    gpxTrack = mapGpxTrackHost,
                                 ),
                         )
                     }

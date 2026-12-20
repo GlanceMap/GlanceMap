@@ -272,25 +272,41 @@ private fun runMapLibraryAction(
 
 /** A saved route goes through the Library's content URI; a folder or received GPX is sent as its own file. */
 private fun PhoneLibraryPanelScope.sendLibraryGpx(item: PhoneLibraryItem) {
-    coroutineScope.launch {
-        val uri =
-            if (item is PhoneLibraryItem.Gpx) {
-                withContext(Dispatchers.IO) {
-                    runCatching { inputs.routeLibraryViewModel.contentUriFor(item.route.id) }.getOrNull()
+    PhoneLibraryGpxWatchSender(context, coroutineScope, inputs.routeLibraryViewModel, inputs.viewModel)
+        .send(item, actions.onSendToWatch)
+}
+
+/** Hands a Library GPX to Send to watch: [onSelected] then opens that page. Also used by the map's GPX card. */
+internal class PhoneLibraryGpxWatchSender(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val routeLibraryViewModel: RouteLibraryViewModel,
+    private val transfer: FileTransferViewModel,
+) {
+    fun send(
+        item: PhoneLibraryItem,
+        onSelected: () -> Unit,
+    ) {
+        scope.launch {
+            val uri =
+                if (item is PhoneLibraryItem.Gpx) {
+                    withContext(Dispatchers.IO) {
+                        runCatching { routeLibraryViewModel.contentUriFor(item.route.id) }.getOrNull()
+                    }
+                } else {
+                    item.watchGpxFile()?.uri()
                 }
+            if (uri == null) {
+                Toast
+                    .makeText(
+                        context,
+                        R.string.library_gpx_unavailable,
+                        Toast.LENGTH_SHORT,
+                    ).show()
             } else {
-                item.watchGpxFile()?.uri()
+                transfer.selectFilesForTransfer(context, listOf(uri))
+                onSelected()
             }
-        if (uri == null) {
-            Toast
-                .makeText(
-                    context,
-                    R.string.library_gpx_unavailable,
-                    Toast.LENGTH_SHORT,
-                ).show()
-        } else {
-            inputs.viewModel.selectFilesForTransfer(context, listOf(uri))
-            actions.onSendToWatch()
         }
     }
 }

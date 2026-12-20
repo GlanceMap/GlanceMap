@@ -143,7 +143,11 @@ internal class PhoneHikeViewModel(
     /** A map GPX opened for analysis goes into its own tab without touching the Active activity. */
     fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, activate = false)
 
-    fun openNewTab(item: PhoneLibraryItem) = prepare(item, null, activate = false)
+    /** Opens [item] in its own tab; with [activate], as sending it to the watch does, it also becomes Active. */
+    fun openNewTab(
+        item: PhoneLibraryItem,
+        activate: Boolean = false,
+    ) = prepare(item, null, activate)
 
     /** Opens a trip stage in its own tab, cut to its GPX section, without changing the Active activity. */
     fun openTripDay(

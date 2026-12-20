@@ -101,10 +101,11 @@ internal fun rememberTripMapLayer(
             tripTabId,
             tripPlanUiState.days,
             tripPlanUiState.planDays,
+            tripPlanUiState.selectedTrip?.name,
             state.tabDayId,
         ) {
             tripTabId?.takeIf { it == tripPlanUiState.selectedTripId }?.let {
-                tripPlanUiState.tripStages().tripMapLayer(state.tabDayId)
+                tripPlanUiState.tripStages().tripMapLayer(state.tabDayId, tripPlanUiState.selectedTrip?.name)
             }
         }
     LaunchedEffect(tripPlanUiState.days, tripPlanUiState.message) {

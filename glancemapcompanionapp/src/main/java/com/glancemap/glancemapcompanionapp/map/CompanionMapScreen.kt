@@ -193,11 +193,7 @@ internal fun CompanionMapScreen(
     }
     val gpxUiStateSlot = gpxViewModel.uiState.collectAsStateWithLifecycle()
     val gpxUiState by gpxUiStateSlot
-    val hikeTrackId =
-        hikeUi.model
-            ?.route
-            ?.trackId
-            ?.removePrefix("gpx/")
+    val hikeTrackId = hikeUi.libraryTrackId
     val hikeTrackEnabled = gpxUiState.isTrackEnabled(hikeTrackId)
     val routeToolsStateSlot = routeToolsViewModel.uiState.collectAsStateWithLifecycle()
     val routeToolsState by routeToolsStateSlot
@@ -440,21 +436,13 @@ internal fun CompanionMapScreen(
     var tappedFeaturePin by tappedFeaturePinSlot
     val checkpointTapTolerancePx = with(LocalDensity.current) { PHONE_MAP_CHECKPOINT_TAP_TOLERANCE.toPx() }
     val mapTapGuard = rememberPhoneMapTapGuard()
-    val idleMapTapSlot = remember { mutableStateOf<PhoneMapIdleTap?>(null) }
-    val mapFeatureJobSlot = remember { mutableStateOf<Job?>(null) }
     val interactionState =
-        remember {
-            PhoneMapInteractionState(
-                PhoneMapInteractionSlots(
-                    selectedPoiSlot,
-                    identifiedMapFeatureSlot,
-                    selectedCheckpointIdSlot,
-                    tappedFeaturePinSlot,
-                    idleMapTapSlot,
-                    mapFeatureJobSlot,
-                ),
-            )
-        }
+        rememberPhoneMapInteractionState(
+            selectedPoiSlot,
+            identifiedMapFeatureSlot,
+            selectedCheckpointIdSlot,
+            tappedFeaturePinSlot,
+        )
     val poiCreationActiveSlot = rememberSaveable { mutableStateOf(false) }
     val poiCreationSlots = rememberPhonePoiCreationSlots(poiCreationActiveSlot)
     var poiCreationActive by poiCreationActiveSlot
@@ -488,6 +476,7 @@ internal fun CompanionMapScreen(
                 tappedFeaturePin?.takeIf { selectedPoi == null }?.let { pin ->
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SELECTED_PLACE, pin)
                 },
+                interactionState.gpxTrack.ringMarker(),
             ) +
             remember(hikeUi.model, hikeUi.plan, mapUiState.contentVisibility.gpxTracks, hikeTrackEnabled) {
                 if (hikeRouteOnMap) {
@@ -749,7 +738,7 @@ internal fun CompanionMapScreen(
         )
     val gpxOverlayState =
         rememberGpxOverlayState(
-            gpxOverlays = gpxOverlays,
+            gpxOverlays = interactionState.gpxTrack.highlighted(gpxOverlays, gpxSettings),
             routePreview =
                 rememberPhoneRouteToolsPreviewOverlay(routeToolsState, gpxSettings) ?: liveRoute?.preview?.overlay,
             showTracks = mapUiState.contentVisibility.gpxTracks || trackOverlays.hasTemporaryOverlays,
@@ -2211,6 +2200,16 @@ internal fun CompanionMapScreen(
                             routeOnMap = hikeRouteOnMap,
                             camera = mapCamera,
                             viewport = { hikeMapViewport },
+                            gpxTracks =
+                                PhoneMapGpxTrackCardInputs(
+                                    overlays = gpxOverlays,
+                                    items = gpxUiState.items,
+                                    tripStages = tripLayer?.stages.orEmpty(),
+                                    gpxSettings = gpxSettings,
+                                    generalSettings = generalSettings,
+                                    setVisible = gpxViewModel::setVisible,
+                                    host = navigation.gpxTrack,
+                                ),
                         ),
                     slots =
                         PhoneMapPlaceOverlaySlots(
@@ -2222,6 +2221,7 @@ internal fun CompanionMapScreen(
                                     mapUiStateSlot,
                                 ),
                             checkpoint = interactionState.checkpointSelection,
+                            gpxTrack = interactionState.gpxTrack,
                         ),
                     navigate = navigateToOfflineFeature,
                     selectPoint = onSelectPoiPoint,

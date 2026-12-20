@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackTapState
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineFeatureActions
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationTarget
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapFeature
@@ -60,6 +61,8 @@ internal data class PhoneMapPlaceOverlayInputs(
     val viewport: () -> IntSize,
     /** Whether the Activity's route is drawn on the map; its checkpoints are only offered then. */
     val routeOnMap: Boolean = true,
+    /** The drawn GPX tracks a tap can open a card for; null leaves tracks untappable. */
+    val gpxTracks: PhoneMapGpxTrackCardInputs? = null,
 ) {
     /** "Use as checkpoint" only where it visibly adds a flag: a route is loaded and shown on this map. */
     val checkpointsAvailable: Boolean get() = hike.model != null && routeOnMap
@@ -68,6 +71,7 @@ internal data class PhoneMapPlaceOverlayInputs(
 internal data class PhoneMapPlaceOverlaySlots(
     val cards: PhoneMapPlaceCardSlots,
     val checkpoint: PhoneMapCheckpointSelection,
+    val gpxTrack: PhoneMapGpxTrackTapState? = null,
 )
 
 @Composable
@@ -88,6 +92,9 @@ internal fun BoxScope.PhoneMapPlaceOverlays(
             ),
         actions = phoneMapPlaceCardActions(slots.cards, navigate, selectPoint),
     )
+    val gpxTracks = inputs.gpxTracks
+    val gpxTrack = slots.gpxTrack
+    if (gpxTracks != null && gpxTrack != null) PhoneMapGpxTrackCardHost(gpxTracks, inputs, gpxTrack, slots.cards.ui)
     slots.checkpoint.id.value?.let { checkpointId ->
         val place =
             slots.checkpoint.currentPoi?.let { poi ->

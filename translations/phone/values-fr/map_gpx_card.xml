@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_gpx_card_from_start">%1$s depuis le départ</string>
+</resources>

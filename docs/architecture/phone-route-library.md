@@ -163,7 +163,11 @@ it first among its smaller actions. It is offered for every GPX that has a file 
 send (`canSendToWatch`): a saved route goes through the Library's content URI, while
 a GPX from the chosen folder or one received from the watch is sent as its own file
 (`watchGpxFile`, the same files the Activity tab's Send to watch uses). The send
-selects the file and opens Send to watch.
+selects the file and opens Send to watch (`PhoneLibraryGpxWatchSender`, which the map's GPX track card also uses).
+
+A GPX track tapped on the map opens a card with the same figures, Open in Activity, Send to watch and a Show on map
+switch that turns off the same map visibility as the row's eye (`PhoneMapGpxViewModel.setVisible`); see
+"GPX track card" in `phone-map-popups.md`.
 
 GPX appearance and GPX tools are the details dialog's actions of the same name, reachable without opening it.
 

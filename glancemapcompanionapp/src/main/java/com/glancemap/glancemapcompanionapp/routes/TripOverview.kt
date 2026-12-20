@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
+import com.glancemap.trailcore.profile.TrailWindow
 import kotlin.math.roundToInt
 
 /** One day of the trip as the Trip tab draws it: a hiking stage has a colour and a map section. */
@@ -33,6 +34,8 @@ internal data class TripOverviewMapLayer(
     val fitBounds: PhoneMapRouteBounds? = null,
     /** An S where the trip starts, and where a day starts away from the previous day's finish. */
     val startMarkers: List<PhoneMapPointSelectionMarker> = emptyList(),
+    /** What a tap on a drawn day shows: the trip, the day and its planned section, keyed by the overlay id. */
+    val stages: Map<String, TripOverviewMapStage> = emptyMap(),
 ) {
     val markers: List<PhoneMapPointSelectionMarker> get() = startMarkers + dayMarkers.map { it.second }
 
@@ -42,6 +45,7 @@ internal data class TripOverviewMapLayer(
             overlays = emptyList(),
             dayMarkers = emptyList(),
             startMarkers = emptyList(),
+            stages = emptyMap(),
         )
 
     /** The same layer with one night drawn, and followed, where it is being dragged to; the GPX overlays stay. */
@@ -57,6 +61,34 @@ internal data class TripOverviewMapLayer(
                 follow = preview.point,
             )
         }
+}
+
+/** One drawn hiking day as a map tap card shows it: its trip, number, section figures and profile. */
+internal data class TripOverviewMapStage(
+    val tripName: String?,
+    val day: TripPlanDay,
+    val route: RouteLibraryRoute,
+    /** The day's planned section: distance, ascent, descent and estimated time, as the Trip screen shows. */
+    val section: TrailWindow,
+    /** Distance from the day's start to elevation; elevation is null where the GPX has none. */
+    val profile: List<Pair<Double, Double?>>,
+) {
+    companion object {
+        /** [stage] must have its day's UI, as every drawn hiking day does. */
+        fun of(
+            stage: TripOverviewStage,
+            tripName: String?,
+        ): TripOverviewMapStage {
+            val ui = requireNotNull(stage.ui)
+            return TripOverviewMapStage(
+                tripName = tripName,
+                day = stage.day,
+                route = ui.route,
+                section = ui.briefing,
+                profile = ui.profile.points.map { it.distanceFromDayStartMeters to it.elevationMeters },
+            )
+        }
+    }
 }
 
 /** A night being dragged on the trip profile: the day whose finish moves, and where it would land on the map. */
@@ -114,7 +146,10 @@ internal fun TripPlanUiState.tripStages(): List<TripOverviewStage> {
     }
 }
 
-internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripOverviewMapLayer {
+internal fun List<TripOverviewStage>.tripMapLayer(
+    selectedDayId: String?,
+    tripName: String? = null,
+): TripOverviewMapLayer {
     val hikes = filter { it.ui != null && it.ui.mapPoints.size >= 2 }
     val overlays =
         hikes.map { stage ->
@@ -155,6 +190,8 @@ internal fun List<TripOverviewStage>.tripMapLayer(selectedDayId: String?): TripO
         overlays = overlays,
         dayMarkers = markers,
         startMarkers = hikes.startMarkers(),
+        stages =
+            hikes.associate { "$PHONE_MAP_TRIP_OVERLAY_PREFIX${it.day.id}" to TripOverviewMapStage.of(it, tripName) },
         focus =
             focusStage
                 ?.ui
