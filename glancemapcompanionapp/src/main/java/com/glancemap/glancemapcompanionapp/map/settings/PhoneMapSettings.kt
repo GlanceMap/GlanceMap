@@ -164,6 +164,8 @@ internal data class PhoneMapSettings(
     val tiltedViewEnabled: Boolean = false,
     val onlineElevationEnabled: Boolean = true,
     val reliefOverlayEnabled: Boolean = false,
+    /** Contour lines and hill shading made from elevation data, on vector MBTiles maps. */
+    val contoursEnabled: Boolean = true,
     val nightModeEnabled: Boolean = false,
     val northReferenceMode: PhoneMapNorthReferenceMode = PhoneMapNorthReferenceMode.TRUE,
     val demSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
@@ -302,6 +304,7 @@ internal class PhoneMapSettingsPreferences(
                 tiltedViewEnabled = preferences.getBoolean(KEY_TILTED_VIEW_ENABLED, false),
                 onlineElevationEnabled = preferences.getBoolean(KEY_ONLINE_ELEVATION_ENABLED, true),
                 reliefOverlayEnabled = preferences.getBoolean(KEY_RELIEF_OVERLAY_ENABLED, false),
+                contoursEnabled = preferences.getBoolean(KEY_CONTOURS_ENABLED, true),
                 nightModeEnabled = preferences.getBoolean(KEY_NIGHT_MODE_ENABLED, false),
                 northReferenceMode =
                     PhoneMapNorthReferenceMode.fromStorageValue(
@@ -369,6 +372,7 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_TILTED_VIEW_ENABLED, normalized.tiltedViewEnabled)
             .putBoolean(KEY_ONLINE_ELEVATION_ENABLED, normalized.onlineElevationEnabled)
             .putBoolean(KEY_RELIEF_OVERLAY_ENABLED, normalized.reliefOverlayEnabled)
+            .putBoolean(KEY_CONTOURS_ENABLED, normalized.contoursEnabled)
             .putBoolean(KEY_NIGHT_MODE_ENABLED, normalized.nightModeEnabled)
             .putString(KEY_NORTH_REFERENCE_MODE, normalized.northReferenceMode.storageValue)
             .putString(KEY_DEM_SOURCE, normalized.demSource.id)
@@ -425,6 +429,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_TILTED_VIEW_ENABLED = "tilted_view_enabled"
         const val KEY_ONLINE_ELEVATION_ENABLED = "online_elevation_enabled"
         const val KEY_RELIEF_OVERLAY_ENABLED = "relief_overlay_enabled"
+        const val KEY_CONTOURS_ENABLED = "contours_enabled"
         const val KEY_NIGHT_MODE_ENABLED = "night_mode_enabled"
         const val KEY_NORTH_REFERENCE_MODE = "north_reference_mode"
         const val KEY_DEM_SOURCE = "dem_source"

@@ -1487,6 +1487,8 @@
     <string name="map_layer_quick_shading">Sombreado</string>
 
     <string name="map_layer_quick_slope">Pendiente</string>
+    <string name="map_layer_quick_contours">Curvas</string>
+    <string name="map_layer_contours_title">Curvas de nivel y sombreado del relieve</string>
 
     <string name="map_layer_quick_terrain">3D</string>
 

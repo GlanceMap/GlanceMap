@@ -23,6 +23,7 @@ internal enum class PhoneLayerShortcut {
     SLOPE,
     NIGHT,
     TILT,
+    CONTOURS,
 }
 
 /** Which shortcuts the Layers panel shows, in which order, and which maps were used last. */

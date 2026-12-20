@@ -17,9 +17,13 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
-   Labels shrink to stay whole. Night and slope
+   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night, 3D buildings and
+   contours). Labels shrink to stay whole. Night and slope
    only appear on an offline base, and slope is disabled without elevation data, as before.
+   **Contours** only appears on an MBTiles base map and is disabled without elevation data; it turns the
+   phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
+   `phone-offline-map-data.md`). It is on by default. A saved shortcut list from before it existed lists it
+   among the hidden shortcuts, so the contours still show and long-pressing the grid adds the toggle.
    **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
    because its vector style is the only one that extrudes buildings. It is disabled while
    an offline map is on either side. On any other selection the map stays flat, and the

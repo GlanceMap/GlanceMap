@@ -73,8 +73,7 @@ internal fun MbtilesRenderer(
                                 false
                             }
                             else -> {
-                                val credit = listOfNotNull(result.attribution, result.styleCredit).joinToString(" | ")
-                                MbtilesCredits.record(map.rendererIdentity, credit)
+                                MbtilesCredits.record(map.rendererIdentity, result.credit)
                                 prepared = result
                                 false
                             }
@@ -123,6 +122,7 @@ private fun MbtilesMapContent(
         }
     MapViewLifecycle(runtime.mapView) { runtime = runtime.invalidate(it) }
     MbtilesMapEffects(presentation, compassSource, runtime, gestures.value)
+    MbtilesRelief(runtime, prepared, map.rendererIdentity, state)
     PhoneMapOnlineGestures(
         runtime = runtime,
         enabled = state.isInteractive,

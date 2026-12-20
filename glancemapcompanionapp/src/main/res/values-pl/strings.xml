@@ -1488,6 +1488,8 @@
     <string name="map_layer_quick_shading">Cieniowanie</string>
 
     <string name="map_layer_quick_slope">Nachylenie</string>
+    <string name="map_layer_quick_contours">Poziomice</string>
+    <string name="map_layer_contours_title">Poziomice i cieniowanie rzeźby terenu</string>
 
     <string name="map_layer_quick_terrain">3D</string>
 

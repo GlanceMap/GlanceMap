@@ -2042,6 +2042,8 @@
     <string name="map_layer_quick_night">Night</string>
     <string name="map_layer_mix">Map comparison blend</string>
     <string name="map_layer_quick_slope">Slope</string>
+    <string name="map_layer_quick_contours">Contours</string>
+    <string name="map_layer_contours_title">Contour lines and hill shading</string>
     <string name="map_layer_quick_terrain">3D</string>
     <string name="map_layer_shortcuts_add">Add shortcuts</string>
     <string name="map_layer_shortcuts_edit">Edit shortcuts</string>

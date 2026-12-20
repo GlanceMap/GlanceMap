@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,6 +160,16 @@ private fun layerMapFeatureSpecs(
             enabled = slopeAvailable,
             shown = offlineRenderer,
         ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) },
+        // Contours and hill shading are drawn from elevation data on MBTiles maps, which have none of their own.
+        LayerShortcutSpec(
+            PhoneLayerShortcut.CONTOURS,
+            R.string.map_layer_quick_contours,
+            R.string.map_layer_contours_title,
+            Icons.Filled.Waves,
+            checked = slopeAvailable && settings.contoursEnabled,
+            enabled = slopeAvailable,
+            shown = mbtilesBase,
+        ) { onSettings(settings.copy(contoursEnabled = !settings.contoursEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TILT,
             R.string.map_layer_quick_tilt,
