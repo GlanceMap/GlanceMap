@@ -59,6 +59,32 @@ class MapToolSettingsSearchIndexTest {
     }
 
     @Test
+    fun healthConnectAutomaticSendingIsOnTheHealthConnectPage() {
+        val healthConnect = MapToolSettingsPage(MapTool.SETTINGS, Section.GENERAL_HEALTH_CONNECT)
+        val found = settingsSearchIndex.filter { it.label == R.string.health_connect_auto_title }
+        assertEquals(listOf(healthConnect), found.map { it.page })
+        assertEquals(listOf(R.string.health_connect_title), healthConnect.titleTrail())
+
+        val settings = MapToolPanelState().select(MapTool.SETTINGS)
+        val opened = settings.showFeatureSettingsSection(Section.GENERAL_HEALTH_CONNECT)
+        assertEquals(Section.GENERAL_HEALTH_CONNECT, opened.featureSettingsSection)
+        assertEquals(settings, opened.back())
+    }
+
+    /** General settings shows only the row that opens the page; the switch is drawn by the page itself. */
+    @Test
+    fun generalSettingsListsNoHealthConnectSwitch() {
+        val root = File(sources, "map/tools/MapToolPanels.kt").readText()
+        assertTrue(root.contains("Section.GENERAL_HEALTH_CONNECT"))
+        assertFalse(root.contains("HealthConnectAutoSendSetting"))
+        val page = File(sources, "health/HealthConnectSettingsPage.kt").readText()
+        val pageBody = page.substringAfter("internal fun HealthConnectSettingsPage()")
+        val rowBody = page.substringAfter("internal fun HealthConnectSettingsRow(").substringBefore("internal fun ")
+        assertTrue(pageBody.contains("HealthConnectAutoSendSetting("))
+        assertFalse(rowBody.contains("HealthConnectAutoSendSetting("))
+    }
+
+    @Test
     fun theTrailFollowsThePagesBackGoesThrough() {
         assertEquals(
             listOf(R.string.phone_rec_settings_title, R.string.phone_settings_advanced),

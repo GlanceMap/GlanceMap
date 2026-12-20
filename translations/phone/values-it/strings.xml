@@ -3649,6 +3649,8 @@
     <string name="health_connect_auto_pending">Registrazioni in attesa di invio: %1$d</string>
     <string name="health_connect_auto_failed">Non è stato possibile inviare una registrazione a Health Connect. Puoi inviarla dai suoi dettagli.</string>
     <string name="health_connect_auto_not_sent">L’ultima registrazione è stata inviata senza: %1$s. Health Connect non lo consente.</string>
+    <string name="health_connect_settings_summary">Connessione, autorizzazioni e invio automatico</string>
+    <string name="health_connect_access_title">Connessione e autorizzazioni</string>
     <string name="refuges_osm_category_climbing">Arrampicata</string>
     <string name="refuges_osm_category_free_flying_takeoff">Decolli (volo libero)</string>
     <string name="refuges_osm_category_free_flying_landing">Atterraggi (volo libero)</string>

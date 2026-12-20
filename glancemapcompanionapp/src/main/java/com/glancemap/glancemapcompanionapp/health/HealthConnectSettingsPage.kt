@@ -23,9 +23,22 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
 import kotlinx.coroutines.CancellationException
 
-/** The Health Connect row, the automatic sending switch below it, and the question after the first connection. */
+/** General settings' Health Connect row, under Data & offline. It opens [HealthConnectSettingsPage]. */
 @Composable
-internal fun HealthConnectSettingsRow() {
+internal fun HealthConnectSettingsRow(onOpen: () -> Unit) {
+    MapToolsSettingsSection(
+        title = stringResource(R.string.health_connect_title),
+        summary = stringResource(R.string.health_connect_settings_summary),
+        onClick = onOpen,
+    )
+}
+
+/**
+ * The Health Connect settings page: the connection row, which connects or opens Health Connect's own permissions,
+ * the automatic sending switch, and the question after the first connection.
+ */
+@Composable
+internal fun HealthConnectSettingsPage() {
     val context = LocalContext.current
     val autoSend = remember(context) { HealthConnectAutoSend.get(context) }
     val autoSendState by autoSend.state.collectAsStateWithLifecycle()
@@ -80,7 +93,7 @@ private fun HealthConnectAccessRow(
             else -> R.string.health_connect_disconnected
         }
     MapToolsSettingsSection(
-        title = stringResource(R.string.health_connect_title),
+        title = stringResource(R.string.health_connect_access_title),
         summary = stringResource(summary),
         onClick = {
             when {

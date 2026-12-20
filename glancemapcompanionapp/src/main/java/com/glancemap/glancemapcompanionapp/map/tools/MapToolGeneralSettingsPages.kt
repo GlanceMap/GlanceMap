@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.health.HealthConnectSettingsPage
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeBestStartSettingsPage
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneSensorCapabilities
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneHikeSettingsPanel
@@ -38,7 +39,7 @@ import com.glancemap.glancemapcompanionapp.weather.PhoneWeatherSettingsContent
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastModel
 import kotlin.math.roundToInt
 
-/** REC and guidance pages of General settings, with their folders. */
+/** REC, guidance, Weather and Health Connect pages of General settings, with their folders. */
 @Composable
 internal fun MapToolsActivitySettingsPages(
     section: MapToolFeatureSettingsSection,
@@ -60,7 +61,10 @@ internal fun MapToolsActivitySettingsPages(
         MapToolFeatureSettingsSection.GUIDANCE_ADVANCED -> PhoneHikeSettingsPanel(advanced = true)
         MapToolFeatureSettingsSection.HIKE_BEST_START -> PhoneHikeBestStartSettingsPage()
         MapToolFeatureSettingsSection.GENERAL_WEATHER ->
-            MapToolPanelColumn { PhoneWeatherSettingsContent(state.settings, onSettingsChanged) } else -> Unit
+            MapToolPanelColumn { PhoneWeatherSettingsContent(state.settings, onSettingsChanged) }
+        MapToolFeatureSettingsSection.GENERAL_HEALTH_CONNECT ->
+            MapToolPanelColumn(verticalSpacing = 4.dp) { HealthConnectSettingsPage() }
+        else -> Unit
     }
 }
 

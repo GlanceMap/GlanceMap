@@ -3723,6 +3723,8 @@
     <string name="health_connect_auto_pending">Nagrania oczekujące na wysłanie: %1$d</string>
     <string name="health_connect_auto_failed">Nie udało się wysłać nagrania do Health Connect. Możesz je wysłać z jego szczegółów.</string>
     <string name="health_connect_auto_not_sent">Ostatnie nagranie wysłano bez: %1$s. Health Connect na to nie zezwala.</string>
+    <string name="health_connect_settings_summary">Połączenie, uprawnienia i automatyczne wysyłanie</string>
+    <string name="health_connect_access_title">Połączenie i uprawnienia</string>
     <string name="refuges_osm_category_climbing">Wspinaczka</string>
     <string name="refuges_osm_category_free_flying_takeoff">Startowiska paralotniowe</string>
     <string name="refuges_osm_category_free_flying_landing">Lądowiska paralotniowe</string>

@@ -63,6 +63,7 @@ internal enum class MapToolFeatureSettingsSection {
     GENERAL_GPS,
     GENERAL_COMPASS,
     GENERAL_WEATHER,
+    GENERAL_HEALTH_CONNECT,
     GENERAL_SEARCH,
 }
 
@@ -244,6 +245,7 @@ internal data class MapToolPanelState(
                 MapToolFeatureSettingsSection.GENERAL_GPS,
                 MapToolFeatureSettingsSection.GENERAL_COMPASS,
                 MapToolFeatureSettingsSection.GENERAL_WEATHER,
+                MapToolFeatureSettingsSection.GENERAL_HEALTH_CONNECT,
                 MapToolFeatureSettingsSection.GENERAL_SEARCH,
             )
     }

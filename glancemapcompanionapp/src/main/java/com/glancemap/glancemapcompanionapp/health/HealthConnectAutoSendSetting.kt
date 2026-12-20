@@ -22,8 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 
 /**
- * The switch below the Health Connect row. [hasAccess] is null until it is known. Without access the switch can only
- * be turned off.
+ * The switch on the Health Connect settings page, below the connection row. [hasAccess] is null until it is known.
+ * Without access the switch can only be turned off.
  */
 @Composable
 internal fun HealthConnectAutoSendSetting(
