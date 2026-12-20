@@ -50,9 +50,30 @@ class MbtilesMetadataTest {
     }
 
     @Test
-    fun refusesVectorAndDamagedFilesWithTheirOwnReason() {
+    fun readsVectorFilesThatListTheirLayers() {
+        val layers = testVectorLayersJson("water", "landcover", "transportation", "place")
+        val metadata = mapOf("format" to "pbf", "json" to layers, "minzoom" to "0", "maxzoom" to "14")
+        val vector = readMbtiles(write("vector", metadata, testVectorTile("water"))) as MbtilesContent.Vector
+        assertEquals(MbtilesVectorScheme.OPEN_MAP_TILES, vector.scheme)
+        assertEquals(512, vector.metadata.tileSize)
+        assertEquals(0.0, vector.metadata.minCameraZoom, 0.0)
+        val otherMetadata = mapOf("format" to "pbf", "json" to testVectorLayersJson("roads"))
+        val other = write("other", otherMetadata, testVectorTile("roads"))
+        assertEquals(MbtilesVectorScheme.OTHER, (readMbtiles(other) as MbtilesContent.Vector).scheme)
+        assertNull(mbtilesError(other))
+    }
+
+    @Test
+    fun refusesVectorFilesWithoutLayersAndDamagedFiles() {
         val vector = write("vector", mapOf("format" to "pbf"), byteArrayOf(0x1a, 0))
-        assertEquals(PhoneOfflineMapError.VECTOR_MBTILES, mbtilesError(vector))
+        assertEquals(PhoneOfflineMapError.INVALID, mbtilesError(vector))
+        val noTiles =
+            writeTestMbtiles(
+                File(directory, "no-tiles.mbtiles"),
+                mapOf("format" to "pbf", "json" to testVectorLayersJson("water")),
+                emptyList(),
+            )
+        assertEquals(PhoneOfflineMapError.INVALID, mbtilesError(noTiles))
         val brokenTile = write("broken", mapOf("format" to "png"), byteArrayOf(1))
         assertEquals(PhoneOfflineMapError.INVALID, mbtilesError(brokenTile))
         val empty = writeTestMbtiles(File(directory, "empty.mbtiles"), mapOf("format" to "png"), emptyList())

@@ -2,19 +2,14 @@ package com.glancemap.glancemapcompanionapp.map.offline
 
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
-import android.graphics.BitmapFactory
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
-import java.util.zip.GZIPInputStream
 
 /** Checks an MBTiles file from its metadata and one tile, without reading the rest or changing it. */
 internal fun readMbtiles(file: File): MbtilesContent =
     readMbtilesDatabase(file) { db ->
         val values = db.mbtilesValues()
         if (isVectorMbtiles(values)) {
-            MbtilesContent.Vector
+            db.vectorMbtiles(values)
         } else {
             val metadata = rasterMbtilesMetadata(values)
             val zooms = metadata?.let { db.mbtilesZooms(values) }
@@ -31,7 +26,7 @@ internal fun readMbtiles(file: File): MbtilesContent =
 internal fun readMbtilesStartBounds(file: File): MbtilesBounds? =
     readMbtilesDatabase(file) { db ->
         val index = MbtilesDatabaseIndex(db)
-        rasterMbtilesMetadata(db.mbtilesValues())?.bounds
+        mbtilesMetadata(db.mbtilesValues())?.bounds
             ?: if (file.length() <= MAX_UNINDEXED_BYTES || index.isIndexed()) {
                 mbtilesTileBounds(index)
             } else {
@@ -59,6 +54,19 @@ private fun SQLiteDatabase.mbtilesValues(): Map<String, String> {
         }
     }
     return values
+}
+
+/** Vector tiles are not decoded here: MapLibre reads them, and the layer list picks the style. */
+private fun SQLiteDatabase.vectorMbtiles(values: Map<String, String>): MbtilesContent.Vector? {
+    val metadata = mbtilesMetadata(values)
+    val layers = mbtilesVectorLayers(values["json"])
+    val zooms = mbtilesZooms(values)?.takeIf { firstMbtilesTile() != null }
+    return if (metadata == null || layers == null || zooms == null) {
+        null
+    } else {
+        // MapLibre draws vector tiles as 512-pixel tiles, so the file opens from its own lowest zoom.
+        MbtilesContent.Vector(metadata.copy(tileSize = VECTOR_TILE_SIZE, minZoom = zooms.first), layers)
+    }
 }
 
 /** The declared zooms; files that leave one out are asked for the zooms of their tiles. */
@@ -124,35 +132,6 @@ private fun SQLiteDatabase.mbtilesTileBytes(tile: MbtilesTile): ByteArray {
     return bytes
 }
 
-private fun rasterTileSize(bytes: ByteArray): Int? {
-    val decoded =
-        if (bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { readLimitedBytes(it, MAX_SAMPLE_BYTES) }
-        } else {
-            bytes
-        }
-    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(decoded, 0, decoded.size, options)
-    return options.outWidth.takeIf {
-        options.outMimeType in SUPPORTED_IMAGE_TYPES && it == options.outHeight && it in SUPPORTED_TILE_SIZES
-    }
-}
-
-private fun readLimitedBytes(
-    input: InputStream,
-    limit: Int,
-): ByteArray {
-    val output = ByteArrayOutputStream()
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    while (true) {
-        val count = input.read(buffer)
-        if (count < 0) break
-        require(output.size() + count <= limit)
-        output.write(buffer, 0, count)
-    }
-    return output.toByteArray()
-}
-
 /** Sorted one-row lookups: SQLite answers them from the index, also when `tiles` is a view. */
 private class MbtilesDatabaseIndex(
     private val database: SQLiteDatabase,
@@ -204,10 +183,9 @@ private class MbtilesDatabaseIndex(
     }
 }
 
-private const val MAX_SAMPLE_BYTES = 16 * 1024 * 1024
+internal const val MAX_SAMPLE_BYTES = 16 * 1024 * 1024
 private const val SAMPLE_CHUNK_BYTES = 512 * 1024
 
 /** Small enough to look through without an index. */
 private const val MAX_UNINDEXED_BYTES = 64L * 1024 * 1024
-private val SUPPORTED_TILE_SIZES = setOf(256, 512)
-private val SUPPORTED_IMAGE_TYPES = setOf("image/png", "image/jpeg", "image/webp")
+private const val VECTOR_TILE_SIZE = 512

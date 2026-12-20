@@ -56,7 +56,13 @@ internal fun MbtilesRenderer(
     DisposableEffect(map.rendererIdentity, context.cacheDir) {
         var disposed = false
         scope.launch(Dispatchers.IO) {
-            val result = prepareMbtiles(map.file, context.cacheDir)
+            val result =
+                prepareMbtiles(map.file, context.cacheDir, openMapTilesStyle = {
+                    context.assets
+                        .open(OPEN_MAP_TILES_STYLE_ASSET)
+                        .bufferedReader()
+                        .use { it.readText() }
+                })
             withContext(NonCancellable) {
                 val discard =
                     withContext(Dispatchers.Main) {
@@ -67,7 +73,8 @@ internal fun MbtilesRenderer(
                                 false
                             }
                             else -> {
-                                MbtilesCredits.record(map.rendererIdentity, result.attribution)
+                                val credit = listOfNotNull(result.attribution, result.styleCredit).joinToString(" | ")
+                                MbtilesCredits.record(map.rendererIdentity, credit)
                                 prepared = result
                                 false
                             }
@@ -100,7 +107,11 @@ private fun MbtilesMapContent(
             OnlineMapProvider(
                 id = "local-mbtiles",
                 displayName = state.map.displayName,
-                attribution = prepared.attribution?.takeIf(String::isNotBlank) ?: state.map.displayName,
+                attribution =
+                    listOfNotNull(
+                        prepared.attribution?.takeIf(String::isNotBlank) ?: state.map.displayName,
+                        prepared.styleCredit,
+                    ).joinToString(" | "),
                 styleUrl =
                     "file://" +
                         prepared.style
@@ -276,3 +287,5 @@ private fun MbtilesMapOverlays(
         GpxFitCallbacks(onFitted = {}, onCameraInput = presentation.callbacks.onUserCameraInput),
     )
 }
+
+private const val OPEN_MAP_TILES_STYLE_ASSET = "mbtiles-vector/style.json"

@@ -16,6 +16,8 @@ internal class PhoneOfflineMapFolderSource(
     private val mapStore: PhoneOfflineMapStore = PhoneOfflineMapStore(context),
 ) {
     private val mbtilesMemory by lazy {
+        // The first file remembered vector files as refused; they are accepted since.
+        context.deleteSharedPreferences(REFUSED_VECTOR_MBTILES_FOLDER_PREFERENCES)
         MbtilesFolderMemory(context.getSharedPreferences(MBTILES_FOLDER_PREFERENCES, Context.MODE_PRIVATE))
     }
 
@@ -164,6 +166,7 @@ internal class PhoneOfflineMapFolderSource(
     private companion object {
         const val PREFERENCES_NAME = PHONE_MAP_FOLDER_PREFERENCES
         const val KEY_FOLDER_URI = PHONE_SOURCE_FOLDER_URI_KEY
-        const val MBTILES_FOLDER_PREFERENCES = "phone_map_folder_mbtiles"
+        const val MBTILES_FOLDER_PREFERENCES = "phone_map_folder_mbtiles_v2"
+        const val REFUSED_VECTOR_MBTILES_FOLDER_PREFERENCES = "phone_map_folder_mbtiles"
     }
 }

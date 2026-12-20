@@ -27,7 +27,7 @@ class MbtilesFolderMemoryTest {
 
     @Test
     fun aRefusedMapKeepsItsReasonWithoutBeingCopiedAgain() {
-        val refused = PhoneOfflineMapFolderSyncResult(error = PhoneOfflineMapError.VECTOR_MBTILES)
+        val refused = PhoneOfflineMapFolderSyncResult(error = PhoneOfflineMapError.INVALID)
         assertEquals(refused, sync(document, refused))
         assertEquals(refused, sync(document, IMPORTED))
         assertEquals(1, reads)

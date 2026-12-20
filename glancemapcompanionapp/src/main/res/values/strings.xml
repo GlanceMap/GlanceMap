@@ -798,8 +798,7 @@
     <string name="map_source_no_offline_maps">No local offline maps are available.</string>
     <string name="map_offline_map_missing">The selected offline map is no longer available.</string>
     <string name="map_offline_preferred_map_missing">Your preferred offline map is no longer available. Showing the online map instead. Import the map again or choose another map.</string>
-    <string name="map_offline_map_invalid">This file is not a map GlanceMap can open. It opens Mapsforge .map files and .mbtiles files with PNG, JPEG or WebP images.</string>
-    <string name="map_offline_map_vector_mbtiles">This is a vector MBTiles map, which isn’t supported yet. Choose an .mbtiles file with PNG, JPEG or WebP images.</string>
+    <string name="map_offline_map_invalid">This file is not a map GlanceMap can open. It opens Mapsforge .map files and .mbtiles files with PNG, JPEG or WebP images or with vector tiles.</string>
     <string name="map_offline_map_file_not_readable">The selected map could not be opened.</string>
     <string name="map_offline_map_file_not_map">Choose a .map or .mbtiles file.</string>
     <string name="map_offline_map_folder_permission_lost">Map folder access is no longer available. Choose it again.</string>

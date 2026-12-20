@@ -13,7 +13,8 @@ internal data class MbtilesFolderDocument(
  * Remembers what became of the linked folder's `.mbtiles` files. They can hold several gigabytes,
  * so an unchanged one is not read or copied again at every start. Mapsforge maps keep their check
  * by content. A later version that accepts more files must use another preferences file, or files
- * refused here stay refused.
+ * refused here stay refused. Accepting vector files moved it to a second file (see
+ * [PhoneOfflineMapFolderSource]).
  */
 internal class MbtilesFolderMemory(
     private val preferences: SharedPreferences,
@@ -53,6 +54,6 @@ internal class MbtilesFolderMemory(
 
     private companion object {
         const val STORED = "stored"
-        val REFUSALS = setOf(PhoneOfflineMapError.INVALID, PhoneOfflineMapError.VECTOR_MBTILES)
+        val REFUSALS = setOf(PhoneOfflineMapError.INVALID)
     }
 }

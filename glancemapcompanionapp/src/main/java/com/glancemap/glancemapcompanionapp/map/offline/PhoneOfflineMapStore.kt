@@ -92,7 +92,6 @@ internal data class PhoneMapCameraSnapshot(
 internal enum class PhoneOfflineMapError {
     MISSING,
     INVALID,
-    VECTOR_MBTILES,
     FILE_NOT_READABLE,
     FILE_NOT_MAP,
     FOLDER_PERMISSION_LOST,

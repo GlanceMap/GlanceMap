@@ -38,10 +38,49 @@ class MbtilesMapLibreRenderingTest {
         renderTile(mapOf("format" to "png"), LatLng(10.0, 10.0), zoom = 6.0)
     }
 
+    /** The bundled OpenMapTiles style, read from the app's assets, draws water in light blue. */
+    @Test
+    fun rendersVectorTileWithTheBundledOpenMapTilesStyle() {
+        val layers = testVectorLayersJson("water", "landcover", "landuse", "transportation", "place")
+        renderTile(
+            metadata = mapOf("format" to "pbf", "json" to layers, "minzoom" to "0", "maxzoom" to "0"),
+            target = LatLng(0.0, 0.0),
+            zoom = 0.5,
+            tile = testVectorTile("water"),
+            style = { file ->
+                val template =
+                    composeRule.activity.assets
+                        .open("mbtiles-vector/style.json")
+                        .bufferedReader()
+                        .use { it.readText() }
+                mbtilesOpenMapTilesStyle(file, template)
+            },
+            expected = { color ->
+                Color.blue(color) > 230 && Color.red(color) in 170..215 && Color.green(color) in 195..235
+            },
+        )
+    }
+
+    /** Layers of another scheme are drawn as neutral areas over the plain background. */
+    @Test
+    fun rendersVectorTileOfAnotherSchemeWithThePlainStyle() {
+        renderTile(
+            metadata = mapOf("format" to "pbf", "json" to testVectorLayersJson("areas"), "maxzoom" to "0"),
+            target = LatLng(0.0, 0.0),
+            zoom = 0.5,
+            tile = testVectorTile("areas"),
+            style = { file -> mbtilesPlainVectorStyle(file, listOf("areas")) },
+            expected = { color -> Color.red(color) in 215..236 && Color.blue(color) in 200..224 },
+        )
+    }
+
     private fun renderTile(
         metadata: Map<String, String>,
         target: LatLng,
         zoom: Double,
+        tile: ByteArray = testTileImage(),
+        style: (File) -> String = { mbtilesRasterStyle(it) },
+        expected: (Int) -> Boolean = { color -> Color.red(color) > 200 && Color.green(color) < 60 },
     ) {
         val context = composeRule.activity
         val directory =
@@ -49,16 +88,15 @@ class MbtilesMapLibreRenderingTest {
                 .createTempDirectory(context.cacheDir.toPath(), "mbtiles-render")
                 .toFile()
         val file = File(directory, "test.mbtiles")
-        writeTestMbtiles(file, metadata, listOf(MbtilesTestTile(0, 0, 0, testTileImage())))
-        val style = mbtilesRasterStyle(file)
+        writeTestMbtiles(file, metadata, listOf(MbtilesTestTile(0, 0, 0, tile)))
         val view = AtomicReference<MapView>()
-        val redPixel = AtomicBoolean(false)
-        val styleFile = File(directory, "style.json").apply { writeText(style) }
+        val expectedPixel = AtomicBoolean(false)
+        val styleFile = File(directory, "style.json").apply { writeText(style(file)) }
         val styleUri = "file://" + styleFile.toURI().toASCIIString().removePrefix("file:")
-        showMap(styleUri, CameraUpdateFactory.newLatLngZoom(target, zoom), view, redPixel)
+        showMap(styleUri, CameraUpdateFactory.newLatLngZoom(target, zoom), view, expectedPixel, expected)
         try {
-            composeRule.waitUntil(30_000) { redPixel.get() }
-            assertTrue("The local tile should be visible", redPixel.get())
+            composeRule.waitUntil(30_000) { expectedPixel.get() }
+            assertTrue("The local tile should be visible", expectedPixel.get())
         } finally {
             composeRule.runOnUiThread {
                 view.get()?.apply {
@@ -75,7 +113,8 @@ class MbtilesMapLibreRenderingTest {
         style: String,
         camera: CameraUpdate,
         view: AtomicReference<MapView>,
-        redPixel: AtomicBoolean,
+        expectedPixel: AtomicBoolean,
+        expected: (Int) -> Boolean,
     ) {
         val snapshotPending = AtomicBoolean(false)
         composeRule.setContent {
@@ -92,7 +131,7 @@ class MbtilesMapLibreRenderingTest {
                             addOnDidFinishRenderingMapListener { complete ->
                                 if (complete && snapshotPending.compareAndSet(false, true)) {
                                     map.snapshot { bitmap ->
-                                        redPixel.set(hasRedNearCenter(bitmap))
+                                        expectedPixel.set(hasColorNearCenter(bitmap, expected))
                                         snapshotPending.set(false)
                                     }
                                 }
@@ -107,13 +146,15 @@ class MbtilesMapLibreRenderingTest {
         }
     }
 
-    private fun hasRedNearCenter(bitmap: Bitmap): Boolean {
+    private fun hasColorNearCenter(
+        bitmap: Bitmap,
+        expected: (Int) -> Boolean,
+    ): Boolean {
         val centerX = bitmap.width / 2
         val centerY = bitmap.height / 2
         for (y in (centerY - 40).coerceAtLeast(0) until (centerY + 40).coerceAtMost(bitmap.height)) {
             for (x in (centerX - 40).coerceAtLeast(0) until (centerX + 40).coerceAtMost(bitmap.width)) {
-                val color = bitmap.getPixel(x, y)
-                if (Color.red(color) > 200 && Color.green(color) < 60) return true
+                if (expected(bitmap.getPixel(x, y))) return true
             }
         }
         return false

@@ -1269,8 +1269,7 @@ Pourquoi cela serait utile :
     <string name="map_source_no_offline_maps">Aucune carte hors ligne locale disponible.</string>
     <string name="map_offline_map_missing">La carte hors ligne sélectionnée n’est plus disponible.</string>
     <string name="map_offline_preferred_map_missing">Votre carte hors ligne préférée n’est plus disponible. La carte en ligne est affichée à la place. Réimportez la carte ou choisissez-en une autre.</string>
-    <string name="map_offline_map_invalid">GlanceMap ne peut pas ouvrir cette carte. L’application ouvre les fichiers Mapsforge .map et les fichiers .mbtiles contenant des images PNG, JPEG ou WebP.</string>
-    <string name="map_offline_map_vector_mbtiles">C’est une carte MBTiles vectorielle, pas encore prise en charge. Choisissez un fichier .mbtiles contenant des images PNG, JPEG ou WebP.</string>
+    <string name="map_offline_map_invalid">GlanceMap ne peut pas ouvrir cette carte. L’application ouvre les fichiers Mapsforge .map et les fichiers .mbtiles contenant des images PNG, JPEG ou WebP ou des tuiles vectorielles.</string>
     <string name="map_offline_map_file_not_readable">Impossible d’ouvrir la carte sélectionnée.</string>
     <string name="map_offline_map_file_not_map">Choisissez un fichier .map ou .mbtiles.</string>
     <string name="map_offline_map_folder_permission_lost">L’accès au dossier de cartes est indisponible. Sélectionnez-le à nouveau.</string>
