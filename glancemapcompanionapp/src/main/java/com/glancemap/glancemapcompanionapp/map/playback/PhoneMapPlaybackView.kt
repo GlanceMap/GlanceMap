@@ -24,6 +24,8 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
+import com.glancemap.glancemapcompanionapp.map.offline.readPhoneMbtilesDeclaredBounds
+import com.glancemap.glancemapcompanionapp.map.offline.supportsTerrain3d
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPanelSlots
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneMapTerrainPreviewCurrentValues
@@ -36,13 +38,16 @@ import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The 3D view draws Mapsforge maps and online raster tiles; it has no renderer for MBTiles or online vector styles. */
+/**
+ * The 3D view draws Mapsforge maps, raster MBTiles maps and online raster tiles; it has no renderer for vector
+ * MBTiles maps or online vector styles.
+ */
 internal fun phoneMapSupports3d(
     source: PhoneMapSource,
     onlineProvider: OnlineMapProvider,
 ): Boolean =
     if (source is PhoneMapSource.Offline) {
-        !source.map.isMbtiles
+        source.map.supportsTerrain3d()
     } else {
         onlineProvider.rasterTileUrlTemplate.isNotBlank()
     }
@@ -63,12 +68,15 @@ internal class PhoneMapPlaybackView(
 
     override val supports3d: Boolean get() = phoneMapSupports3d(inputs.source, inputs.onlineProvider)
 
-    /** The Mapsforge map last read and the area its header gives; null while it is read or when it is unknown. */
+    /** The offline map last read and the area it gives; null while it is read or when it is unknown. */
     var offlineArea: Pair<PhoneOfflineMap, ActivityPlaybackMapArea?>? = null
 
-    /** Online maps and MBTiles are drawn as before; a Mapsforge map must have part of the track in its area. */
+    /**
+     * Online maps are drawn as before; an offline map must have part of the track in its area: a Mapsforge map's
+     * header, or the bounds an MBTiles file declares. An MBTiles file that declares none is drawn as before.
+     */
     override fun covers(timeline: ActivityPlaybackTimeline): Boolean {
-        val map = (inputs.source as? PhoneMapSource.Offline)?.map?.takeUnless { it.isMbtiles }
+        val map = (inputs.source as? PhoneMapSource.Offline)?.map
         val area = offlineArea?.takeIf { map != null && it.first == map }?.second
         return area == null || timeline.passesThrough(area)
     }
@@ -183,7 +191,7 @@ internal fun PhoneMapPlaybackViewEffect(
         remember(playback) {
             PhoneMapPlaybackView(slots.ui, slots.camera, slots.terrain, current, inputs, slots.showOnlineMap)
         }
-    val offlineMap = (inputs.source as? PhoneMapSource.Offline)?.map?.takeUnless { it.isMbtiles }
+    val offlineMap = (inputs.source as? PhoneMapSource.Offline)?.map
     val offlineArea by produceState<Pair<PhoneOfflineMap, ActivityPlaybackMapArea?>?>(null, offlineMap) {
         value = offlineMap?.let { it to withContext(Dispatchers.IO) { phoneOfflineMapArea(it) } }
     }
@@ -215,8 +223,15 @@ internal fun PhoneMapPlaybackViewEffect(
     }
 }
 
-/** The area in [map]'s header, or null when it cannot be read; reading it opens only the header. */
+/**
+ * The area in a Mapsforge map's header or an MBTiles file's declared bounds, or null when it cannot be read;
+ * reading it opens only the header or the metadata.
+ */
 private fun phoneOfflineMapArea(map: PhoneOfflineMap): ActivityPlaybackMapArea? =
-    readLibraryMapBounds(map)?.let {
-        ActivityPlaybackMapArea(it.minLatitude, it.minLongitude, it.maxLatitude, it.maxLongitude)
+    if (map.isMbtiles) {
+        readPhoneMbtilesDeclaredBounds(map.file)?.let { ActivityPlaybackMapArea(it.south, it.west, it.north, it.east) }
+    } else {
+        readLibraryMapBounds(map)?.let {
+            ActivityPlaybackMapArea(it.minLatitude, it.minLongitude, it.maxLatitude, it.maxLongitude)
+        }
     }

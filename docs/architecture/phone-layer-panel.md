@@ -25,6 +25,11 @@ From top to bottom (`PhoneLayerPanel.kt`):
    an offline map is on either side. On any other selection the map stays flat, and the
    saved preference is kept for the next time OpenFreeMap is shown (`PhoneMapPerspective.kt`).
    Tiles keep the former chips' semantics (checkbox role with a selected state).
+   **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
+   Tapping the greyed tile shows its reason under the grid, as the Overlays row does
+   (`LayerShortcutSpec.reason`, `PhoneLayerShortcutReason.kt`), and accessibility services get the
+   reason as the tile's state description. The file's kind is read from its metadata in the background
+   (`PhoneMbtilesKind.kt`); until it is known the tile stays enabled.
    **Measure** keeps its two-finger gesture. The first time it is turned on, a hint card
    (`PhoneMapMeasureHint`, in the style of the panel grips hint) below the top map controls explains the two
    gestures. The map around it is not dimmed or blocked. "Got it" or the first measurement saves
@@ -76,8 +81,9 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 
 Raster MBTiles appear under Offline. They are images with a fixed look, so their rows do not
 show the Mapsforge theme button or offer "same map, different theme"; comparison starts with
-another available map instead. The Mapsforge slope and WorldWind 3D controls do not apply to
-an MBTiles base. Map attribution still follows the visible base and comparison maps.
+another available map instead. The Mapsforge slope control does not apply to an MBTiles base.
+WorldWind 3D drapes a raster MBTiles base but not a vector one (see the 3D terrain shortcut above).
+Map attribution still follows the visible base and comparison maps, in 3D as in 2D.
 
 Satellite and aerial entries say that their imagery date is unavailable and that
 the source is online. The catalog does not obtain an acquisition date, and an

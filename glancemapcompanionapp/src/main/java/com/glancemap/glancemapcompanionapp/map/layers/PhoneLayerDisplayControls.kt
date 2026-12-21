@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
@@ -52,6 +53,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineTheme
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
+import com.glancemap.glancemapcompanionapp.map.offline.rememberPhoneMbtilesKind
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -73,6 +75,8 @@ internal data class LayerShortcutSpec(
     val checked: Boolean,
     val enabled: Boolean,
     val shown: Boolean,
+    /** Why a greyed shortcut cannot be used, shown under the tiles when it is tapped. */
+    @param:StringRes val reason: Int? = null,
     val onClick: () -> Unit,
 )
 
@@ -134,6 +138,8 @@ private fun layerMapFeatureSpecs(
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
     val mbtilesBase = (state.base as? PhoneMapSource.Offline)?.map?.isMbtiles == true
+    val baseMbtilesKind = rememberPhoneMbtilesKind((state.base as? PhoneMapSource.Offline)?.map)
+    val terrainBlock = terrain3dUnavailableReason(baseMbtilesKind)
     // Slopes come from elevation data, so they work over No map as well, but not over MBTiles maps.
     val offlineRenderer = state.base != PhoneMapSource.Online && !mbtilesBase
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
@@ -175,8 +181,9 @@ private fun layerMapFeatureSpecs(
             R.string.terrain_preview_open,
             phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
-            enabled = onTerrainPreview != null && (!mbtilesBase || state.terrain3dEnabled),
+            enabled = onTerrainPreview != null && (terrainBlock == null || state.terrain3dEnabled),
             shown = true,
+            reason = terrainBlock,
         ) { onTerrainPreview?.invoke() },
     )
 }
@@ -190,6 +197,7 @@ internal fun LayerShortcuts(
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
+    var explained by rememberSaveable { mutableStateOf<PhoneLayerShortcut?>(null) }
     val specs = layerShortcutSpecs(state, onTerrainPreview, onSettings)
     val preferences = state.layerPreferences
     if (editing) {
@@ -207,10 +215,14 @@ internal fun LayerShortcuts(
         LayerShortcutTile(
             spec = spec,
             modifier = modifier,
-            onClick = { if (spec.enabled) spec.onClick() },
+            onClick = {
+                explained = spec.shortcut.takeIf { !spec.enabled && spec.reason != null }
+                if (spec.enabled) spec.onClick()
+            },
             onLongClick = { editing = true },
         )
     }
+    LayerShortcutReason(visible.firstOrNull { it.shortcut == explained && !it.enabled }?.reason)
 }
 
 @Composable
@@ -249,6 +261,7 @@ internal fun LayerShortcutTile(
     badge: ImageVector? = null,
 ) {
     val description = stringResource(spec.description)
+    val reason = spec.reason?.takeIf { !spec.enabled }?.let { stringResource(it) }
     val editLabel = stringResource(R.string.map_layer_shortcuts_edit)
     LayerTile(
         icon = spec.icon,
@@ -272,6 +285,7 @@ internal fun LayerShortcutTile(
                         role = Role.Checkbox
                         selected = spec.checked
                         if (!spec.enabled) disabled()
+                        reason?.let { stateDescription = it }
                     }
                 },
     ) {

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import earth.worldwind.layer.Layer
 import earth.worldwind.layer.mercator.MercatorTileFactory
@@ -15,17 +16,20 @@ internal interface PhoneWorldWindMapImagery : Closeable {
 }
 
 /**
- * Online imagery for an online base map; with no provider (No map) a plain dark surface, so the relief shading
- * alone shows the terrain and nothing is downloaded.
+ * The imagery when no Mapsforge map is draped: a raster MBTiles map read from its file, online imagery for an
+ * online base map, or with neither (No map) a plain dark surface, so the relief shading alone shows the terrain
+ * and nothing is downloaded.
  */
 internal fun phoneWorldWindImageryWithoutMap(
     context: Context,
+    mbtiles: PhoneOfflineMap?,
     provider: OnlineMapProvider?,
     diagnostics: PhoneWorldWindDiagnostics,
     activity: PhoneWorldWindActivity,
 ): PhoneWorldWindMapImagery =
-    when (provider) {
-        null -> PhoneWorldWindPlainImagery()
+    when {
+        mbtiles != null -> PhoneWorldWindMbtilesImagery.open(mbtiles, diagnostics, activity)
+        provider == null -> PhoneWorldWindPlainImagery()
         else -> PhoneWorldWindOnlineImagery(context, provider, diagnostics, activity)
     }
 

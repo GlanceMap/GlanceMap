@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
+import com.glancemap.glancemapcompanionapp.map.offline.supportsTerrain3d
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -34,7 +35,7 @@ internal class PhoneMapTerrainPanelActions(
     private val dependencies: PhoneMapTerrainPanelDependencies,
 ) {
     fun togglePreview() {
-        if (slots.preview.value == null && dependencies.baseOfflineMap()?.isMbtiles == true) return
+        if (slots.preview.value == null && dependencies.baseOfflineMap()?.supportsTerrain3d() == false) return
         slots.requested.value = slots.preview.value == null
         if (slots.preview.value != null) {
             slots.preview.value = null

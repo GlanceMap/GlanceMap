@@ -21,4 +21,5 @@
     <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
     <string name="map_layer_overlay_unavailable_offline_base">Seulement sur les cartes en ligne. Choisissez d’abord une carte de base en ligne.</string>
     <string name="map_layer_overlay_unavailable_us_only">États-Unis seulement. Déplacez la carte vers la partie continentale des États-Unis.</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">La 3D n’est pas disponible pour les cartes MBTiles vectorielles. Utilisez une carte hors ligne (OAM), raster ou en ligne.</string>
 </resources>
