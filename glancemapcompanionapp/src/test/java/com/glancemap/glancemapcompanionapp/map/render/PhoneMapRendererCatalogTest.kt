@@ -118,6 +118,7 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
                 PhoneOnlineMapSource.ICGC_TOPO,
                 PhoneOnlineMapSource.SWISS_TOPO,
+                PhoneOnlineMapSource.SWISS_TOPO_WINTER,
                 PhoneOnlineMapSource.SWISS_IMAGE,
                 PhoneOnlineMapSource.USGS_TOPO,
                 PhoneOnlineMapSource.USGS_IMAGERY,
@@ -208,6 +209,7 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.USGS_IMAGERY,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
                 PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
+                PhoneOnlineMapSource.SWISS_TOPO_WINTER,
             ) + nationalSources
         sources.forEach { source ->
             val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))

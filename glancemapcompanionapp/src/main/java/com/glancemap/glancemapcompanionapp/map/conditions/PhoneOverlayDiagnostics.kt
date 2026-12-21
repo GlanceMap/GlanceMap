@@ -10,12 +10,22 @@ import java.time.temporal.ChronoUnit
 /** The online overlays drawn over the map, by the name the debug capture gives them. */
 internal enum class PhoneOverlayKind(
     val label: String,
-    /** The host its tiles come from, which tells its requests apart without recording a URL. */
-    val tileHost: String,
+    /**
+     * The host its tiles come from, which tells its requests apart without recording a URL. Null when the host
+     * also serves base maps, or another overlay already claims it: the two winter and hiking route layers share
+     * Waymarked Trails' host, so its tile summaries cover both.
+     */
+    val tileHost: String?,
 ) {
     RADAR("radar", "opengeo.ncep.noaa.gov"),
     HOTSPOTS("hotspots", "gibs.earthdata.nasa.gov"),
     SEAMARKS("seamarks", "tiles.openseamap.org"),
+    HIKING_ROUTES("hiking_routes", "tile.waymarkedtrails.org"),
+    WINTER_ROUTES("winter_routes", null),
+    SKI_PISTES("ski_pistes", "tiles.opensnowmap.org"),
+    GPS_TRACES("gps_traces", "gps.tile.openstreetmap.org"),
+    PROTECTED_AREAS_FR("protected_areas_fr", null),
+    WILDLIFE_ZONES_CH("wildlife_zones_ch", "wms.geo.admin.ch"),
     ;
 
     companion object {
@@ -32,7 +42,7 @@ internal val PhoneConditionsLayer.overlayKind: PhoneOverlayKind?
         }
 
 /**
- * Short `[PhoneOverlay]` capture events for rain radar, heat hotspots and sea marks: switched on or off, the
+ * Short `[PhoneOverlay]` capture events for rain radar, heat hotspots and the tile overlays: switched on or off, the
  * provider's list of images read or failed with its error type, the image shown and its age, radar leaving or
  * entering the area it covers, and summaries of tile download times. Never a position, a place or a URL, since
  * the overlays' request URLs hold the map area.

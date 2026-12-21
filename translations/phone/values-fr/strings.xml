@@ -651,7 +651,6 @@ Pourquoi cela serait utile :
     <string name="map_layer_clear">Effacer la comparaison</string>
     <string name="map_layer_satellite_unavailable">La vue satellite est indisponible, car l’accès à MapTiler n’est pas configuré dans cette version.</string>
     <string name="map_layer_tracestrack_unavailable">Tracestrack Topo est indisponible, car l’accès à Tracestrack n’est pas configuré dans cette version.</string>
-    <string name="map_layer_slope_title">Pente / relief</string>
     <string name="map_layer_comparison">Comparaison</string>
     <string name="map_layer_swap">Intervertir les cartes de base et de comparaison</string>
     <string name="map_layer_same_map_theme">Même carte, thème différent</string>

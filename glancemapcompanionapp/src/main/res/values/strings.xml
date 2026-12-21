@@ -509,7 +509,6 @@
     <string name="map_online_source_unavailable">Unavailable in this build.</string>
     <string name="map_online_source_satellite_unavailable">Unavailable: MapTiler access is not configured in this build.</string>
     <string name="map_online_source_tracestrack_unavailable">Unavailable: Tracestrack access is not configured in this build.</string>
-    <string name="map_layer_slope_title">Slope overlay</string>
     <string name="map_source_capability">Elevation: %1$s · Routing: %2$s</string>
     <string name="map_source_capability_available">available</string>
     <string name="map_source_capability_missing">not available</string>

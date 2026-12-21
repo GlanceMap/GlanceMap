@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class PhoneMapLibreSeamarksTest {
+class PhoneMapLibreTileOverlaysTest {
     @Test
-    fun seaMarksGoUnderTheLowestOfTheAppsOwnLayers() {
+    fun tileOverlaysGoUnderTheLowestOfTheAppsOwnLayers() {
         val layers = listOf("online-raster", "online-terrain-hillshade", "companion-gpx-line", "companion-poi-circle")
         assertEquals("companion-gpx-line", firstPhoneAnnotationLayerId(layers))
         assertNull(firstPhoneAnnotationLayerId(listOf("water", "place-label")))

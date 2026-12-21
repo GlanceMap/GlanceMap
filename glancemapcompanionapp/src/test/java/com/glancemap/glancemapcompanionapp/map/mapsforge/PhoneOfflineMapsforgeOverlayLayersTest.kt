@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.map.mapsforge
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.layers.PHONE_TILE_OVERLAY_BBOX
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneTileOverlay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,15 +14,26 @@ import org.mapsforge.core.model.Tile
 class PhoneOfflineMapsforgeOverlayLayersTest {
     @Test
     fun seamarkTilesUseTransparentHttpsSource() {
-        val source = phoneSeamarkTileSource()
+        val source = phoneTileOverlaySource(PhoneTileOverlay.SEAMARKS)
         assertEquals(
-            "https://tiles.openseamap.org:443/seamark/5/3/4.png",
+            "https://tiles.openseamap.org/seamark/5/3/4.png",
             source.getTileUrl(Tile(3, 4, 5, 256)).toString(),
         )
         assertTrue(source.hasAlpha())
-        assertEquals(SeamarkTileCrop(128, 0, 256, 128), seamarkTileCrop(Tile(5, 6, 19, 256)))
-        assertEquals(SeamarkTileCrop(64, 128, 128, 192), seamarkTileCrop(Tile(5, 6, 20, 256)))
-        assertEquals(SeamarkTileCrop(2, 3, 3, 4), seamarkTileCrop(Tile(5, 6, 27, 256)))
+        assertEquals(OverlayTileCrop(128, 0, 256, 128), overlayTileCrop(Tile(5, 6, 19, 256), 18))
+        assertEquals(OverlayTileCrop(64, 128, 128, 192), overlayTileCrop(Tile(5, 6, 20, 256), 18))
+        assertEquals(OverlayTileCrop(2, 3, 3, 4), overlayTileCrop(Tile(5, 6, 27, 256), 18))
+    }
+
+    @Test
+    fun wmsOverlaysAskForTheTilesWebMercatorBox() {
+        // Zoom 1, tile (1, 0): the north-east quarter of the world.
+        val url = phoneTileOverlayUrl("https://example.org/wms?BBOX=$PHONE_TILE_OVERLAY_BBOX&W=256", Tile(1, 0, 1, 256))
+        assertEquals("https://example.org/wms?BBOX=0.000,0.000,20037508.343,20037508.343&W=256", url)
+        val source = phoneTileOverlaySource(PhoneTileOverlay.WILDLIFE_ZONES_CH)
+        val tileUrl = source.getTileUrl(Tile(2135, 1446, 12, 256)).toString()
+        assertTrue(tileUrl.startsWith("https://wms.geo.admin.ch/?SERVICE=WMS"))
+        assertTrue(tileUrl.contains("BBOX=851202.747,5880147.712,860986.687,5889931.652"))
     }
 
     private val solid = PhoneMapGpxSettings(colorMode = PhoneMapGpxColorMode.SOLID, directionArrowsEnabled = false)

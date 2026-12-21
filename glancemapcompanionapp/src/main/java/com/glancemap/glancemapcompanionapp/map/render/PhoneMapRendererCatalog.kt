@@ -56,6 +56,7 @@ internal enum class PhoneOnlineMapSource {
 
     // Switzerland
     SWISS_TOPO,
+    SWISS_TOPO_WINTER,
     SWISS_IMAGE,
 
     // USA
@@ -268,6 +269,16 @@ internal object PhoneMapRendererCatalog {
             maximumZoom = 18,
         )
 
+    /** swisstopo's winter edition: ski and snowshoe routes and avalanche-prone slopes on the national map. */
+    private val swissTopoWinterProvider =
+        swissTopoProvider.copy(
+            id = "swiss_topo_winter",
+            displayName = "swisstopo winter (Switzerland)",
+            rasterTileUrlTemplate =
+                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe-winter/" +
+                    "default/current/3857/{z}/{x}/{y}.jpeg",
+        )
+
     private val swissImageProvider =
         swissTopoProvider.copy(
             id = "swiss_image",
@@ -371,6 +382,7 @@ internal object PhoneMapRendererCatalog {
             PhoneOnlineMapSource.OPEN_WATERS_SEAMAP to openWatersSeamapProvider,
             PhoneOnlineMapSource.IGN_ORTHOPHOTO to ignOrthophotoProvider,
             PhoneOnlineMapSource.SWISS_TOPO to swissTopoProvider,
+            PhoneOnlineMapSource.SWISS_TOPO_WINTER to swissTopoWinterProvider,
             PhoneOnlineMapSource.SWISS_IMAGE to swissImageProvider,
             PhoneOnlineMapSource.USGS_TOPO to usgsTopoProvider,
             PhoneOnlineMapSource.USGS_IMAGERY to usgsImageryProvider,

@@ -20,7 +20,6 @@ internal enum class PhoneLayerShortcut {
     LIVE_ROUTING,
     MEASURE,
     TERRAIN_3D,
-    SLOPE,
     NIGHT,
     TILT,
 }

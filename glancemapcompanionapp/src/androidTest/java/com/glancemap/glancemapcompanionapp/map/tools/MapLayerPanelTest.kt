@@ -78,14 +78,13 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
-    fun mbtilesDoesNotOfferMapsforgeThemeOrSlope() {
+    fun mbtilesDoesNotOfferAMapsforgeThemeButKeepsTheSlopeOverlay() {
         val mbtiles = PhoneOfflineMap(File("Alps.mbtiles"))
         state.value = state.value.copy(base = PhoneMapSource.Offline(mbtiles), offlineMaps = listOf(mbtiles))
         setContent()
         composeRule.onNodeWithTag("layer-base-theme-link").assertDoesNotExist()
-        composeRule
-            .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_layer_slope_title))
-            .assertDoesNotExist()
+        // MapLibre draws MBTiles, so slope comes from online elevation there.
+        composeRule.onNodeWithTag("layer-overlay-slope").assertExists()
         composeRule.onNodeWithTag("layer-base-slot").assertTextContains("Alps", substring = true)
     }
 
@@ -129,18 +128,18 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun shortcutsOmitPoiAndAddSlopeAndNightForOfflineBase() {
+    fun shortcutsOmitPoiAndAddNightForOfflineBaseWhileSlopeIsAnOverlay() {
         setContent()
         composeRule
             .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tools_poi_global_visibility))
             .assertDoesNotExist()
         val night = composeRule.activity.getString(R.string.map_tools_maps_night_mode)
         composeRule.onNodeWithContentDescription(night).assertDoesNotExist()
-        val slopeRelief = composeRule.activity.getString(R.string.map_layer_slope_title)
-        composeRule.onNodeWithContentDescription(slopeRelief).assertDoesNotExist()
-        composeRule.runOnIdle { state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap)) }
+        composeRule.runOnIdle {
+            state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap), hasElevationData = true)
+        }
         composeRule.onNodeWithContentDescription(night).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(slopeRelief).assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("layer-overlay-slope").performScrollTo().performClick()
         composeRule.runOnIdle { assertTrue(state.value.mapSettings.reliefOverlayEnabled) }
     }
 

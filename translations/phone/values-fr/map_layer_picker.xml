@@ -21,4 +21,18 @@
     <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
     <string name="map_layer_overlay_unavailable_offline_base">Seulement sur les cartes en ligne. Choisissez d’abord une carte de base en ligne.</string>
     <string name="map_layer_overlay_unavailable_us_only">États-Unis seulement. Déplacez la carte vers la partie continentale des États-Unis.</string>
+    <string name="map_layer_overlay_hiking_routes">Randonnée</string>
+    <string name="map_layer_overlay_hiking_routes_note">Itinéraires de randonnée balisés de Waymarked Trails, chargés en ligne.</string>
+    <string name="map_layer_overlay_winter_routes">Itinéraires d’hiver</string>
+    <string name="map_layer_overlay_winter_routes_note">Itinéraires de ski de randonnée, raquettes et ski nordique de Waymarked Trails, chargés en ligne.</string>
+    <string name="map_layer_overlay_ski_pistes">Pistes de ski</string>
+    <string name="map_layer_overlay_ski_pistes_note">Pistes et remontées d’OpenSnowMap, chargées en ligne. Vérifiez les fermetures sur le plan de la station.</string>
+    <string name="map_layer_overlay_gps_traces">Traces GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Traces GPS publiques d’OpenStreetMap : là où des gens sont passés, pas toujours un sentier.</string>
+    <string name="map_layer_overlay_protected_areas_fr">Parcs (France)</string>
+    <string name="map_layer_overlay_protected_areas_fr_note">Parcs nationaux et régionaux et réserves naturelles en France, de l’IGN. Respectez la réglementation locale.</string>
+    <string name="map_layer_overlay_wildlife_zones_ch">Faune (Suisse)</string>
+    <string name="map_layer_overlay_wildlife_zones_ch_note">Zones de tranquillité et districts francs fédéraux suisses, de l’OFEV. Les zones de tranquillité peuvent être fermées en hiver.</string>
+    <string name="map_layer_overlay_slope_note">Pente calculée à partir des données d’altitude, dès 15°. Jugez toujours le terrain vous-même.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Nécessite des données d’altitude. Téléchargez-les avec une carte hors ligne ou activez l’altitude en ligne.</string>
 </resources>

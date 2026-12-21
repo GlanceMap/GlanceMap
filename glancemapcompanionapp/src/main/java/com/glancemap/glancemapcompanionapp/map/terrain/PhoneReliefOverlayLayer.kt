@@ -288,7 +288,21 @@ internal fun phoneReliefColor(
     val metersPerLongitudeDegree = max(1.0, 111320.0 * cos(latitudeRadians))
     val dx = max(0.5, epsilon * metersPerLongitudeDegree)
     val dy = max(0.5, epsilon * metersPerLatitudeDegree)
-    val slopeDegrees = Math.toDegrees(atan(hypot((east - west) / (2.0 * dx), (south - north) / (2.0 * dy))))
+    val slopeDegrees = phoneSlopeDegrees((east - west) / (2.0 * dx), (south - north) / (2.0 * dy))
+    return phoneSlopeBandColor(slopeDegrees, opacityPercent)
+}
+
+/** Slope from the height change per metre eastward and southward. */
+internal fun phoneSlopeDegrees(
+    eastGradient: Double,
+    southGradient: Double,
+): Double = Math.toDegrees(atan(hypot(eastGradient, southGradient)))
+
+/** The watch-compatible slope band colour: transparent below 15°, then yellow to red, more opaque when steeper. */
+internal fun phoneSlopeBandColor(
+    slopeDegrees: Double,
+    opacityPercent: Int,
+): Int {
     val alpha =
         when {
             slopeDegrees < 15.0 -> 0

@@ -30,4 +30,18 @@
     <string name="map_layer_picker_not_for_navigation">Nie do nawigacji</string>
     <string name="map_layer_overlay_unavailable_offline_base">Tylko na mapach online. Najpierw wybierz mapę bazową online.</string>
     <string name="map_layer_overlay_unavailable_us_only">Tylko USA. Przesuń mapę nad kontynentalną część USA.</string>
+    <string name="map_layer_overlay_hiking_routes">Szlaki piesze</string>
+    <string name="map_layer_overlay_hiking_routes_note">Znakowane szlaki piesze z Waymarked Trails, ładowane online.</string>
+    <string name="map_layer_overlay_winter_routes">Trasy zimowe</string>
+    <string name="map_layer_overlay_winter_routes_note">Trasy skiturowe, rakietowe i biegowe z Waymarked Trails, ładowane online.</string>
+    <string name="map_layer_overlay_ski_pistes">Stoki narciarskie</string>
+    <string name="map_layer_overlay_ski_pistes_note">Trasy zjazdowe i wyciągi z OpenSnowMap, ładowane online. Sprawdź zamknięcia na mapie ośrodka.</string>
+    <string name="map_layer_overlay_gps_traces">Ślady GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Publiczne ślady GPS z OpenStreetMap: gdzie ludzie chodzili, nie zawsze ścieżka.</string>
+    <string name="map_layer_overlay_protected_areas_fr">Parki (Francja)</string>
+    <string name="map_layer_overlay_protected_areas_fr_note">Parki narodowe i regionalne oraz rezerwaty przyrody we Francji, z IGN. Przestrzegaj lokalnych zasad.</string>
+    <string name="map_layer_overlay_wildlife_zones_ch">Ostoje (Szwajcaria)</string>
+    <string name="map_layer_overlay_wildlife_zones_ch_note">Szwajcarskie strefy ciszy dla zwierząt i obszary zakazu polowań, z FOEN. Strefy ciszy mogą być zamknięte zimą.</string>
+    <string name="map_layer_overlay_slope_note">Nachylenie obliczone z danych wysokościowych, od 15°. Zawsze oceniaj teren samodzielnie.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Wymaga danych wysokościowych. Pobierz je z mapą offline lub włącz wysokość online.</string>
 </resources>

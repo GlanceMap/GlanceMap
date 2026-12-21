@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -17,7 +18,12 @@ import java.io.File
 
 class PhoneLayerOverlaysTest {
     private val stored = InMemorySharedPreferences()
-    private val preference = PhoneSeamarkPreference(stored)
+    private val seamarkStore = InMemorySharedPreferences()
+    private val preference = PhoneTileOverlayPreferences(stored, seamarkStore)
+
+    private fun reloaded() = PhoneTileOverlayPreferences(stored, seamarkStore)
+
+    private fun seamarks(block: LayerOverlayBlock?) = tileOverlaySpecs(preference, block).first { it.id == "seamarks" }
 
     @Test
     fun the3dViewIsExplainedBeforeTheMissingConnection() {
@@ -29,29 +35,29 @@ class PhoneLayerOverlaysTest {
 
     @Test
     fun unavailableOverlayKeepsTheSavedChoiceButIsNotActive() {
-        preference.update(true)
+        preference.update(PhoneTileOverlay.SEAMARKS, true)
 
-        val blocked = seamarkOverlaySpec(preference, LayerOverlayBlock.NO_INTERNET)
+        val blocked = seamarks(LayerOverlayBlock.NO_INTERNET)
         assertTrue(blocked.chosen)
         assertFalse(blocked.active)
-        assertTrue(seamarkOverlaySpec(preference, block = null).active)
-        assertTrue(PhoneSeamarkPreference(stored).enabled)
+        assertTrue(seamarks(block = null).active)
+        assertTrue(reloaded().isEnabled(PhoneTileOverlay.SEAMARKS))
     }
 
     @Test
     fun choiceSurvivesANewPreferenceInstance() {
-        assertFalse(preference.enabled)
-        seamarkOverlaySpec(preference, block = null).onChange(true)
-        assertTrue(PhoneSeamarkPreference(stored).enabled)
-        seamarkOverlaySpec(preference, block = null).onChange(false)
-        assertFalse(PhoneSeamarkPreference(stored).enabled)
+        assertTrue(preference.enabled.isEmpty())
+        seamarks(block = null).onChange(true)
+        assertTrue(reloaded().isEnabled(PhoneTileOverlay.SEAMARKS))
+        seamarks(block = null).onChange(false)
+        assertFalse(reloaded().isEnabled(PhoneTileOverlay.SEAMARKS))
     }
 
     @Test
     fun messageGivesTheReasonAfterATapAndTheWarningWhileShown() {
-        preference.update(true)
-        val shown = seamarkOverlaySpec(preference, block = null)
-        val blocked = seamarkOverlaySpec(preference, LayerOverlayBlock.TERRAIN_3D)
+        preference.update(PhoneTileOverlay.SEAMARKS, true)
+        val shown = seamarks(block = null)
+        val blocked = seamarks(LayerOverlayBlock.TERRAIN_3D)
 
         assertEquals(listOf(R.string.map_layer_overlay_seamarks_note), layerOverlayMessages(listOf(shown), null))
         assertEquals(emptyList<Int>(), layerOverlayMessages(listOf(blocked), null))
@@ -63,12 +69,12 @@ class PhoneLayerOverlaysTest {
 
     @Test
     fun radarAndHotspotsExcludeEachOtherAndLeaveSeaMarksOn() {
-        preference.update(true)
+        preference.update(PhoneTileOverlay.SEAMARKS, true)
         conditionsOverlaySpecs(block = null).first { it.id == "radar" }.onChange(true)
         assertEquals(listOf("radar"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
         conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(true)
         assertEquals(listOf("hotspots"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
-        assertTrue(seamarkOverlaySpec(preference, block = null).active)
+        assertTrue(seamarks(block = null).active)
         conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(false)
         assertEquals(PhoneConditionsLayer.NONE, PhoneConditionsState.layer)
     }
@@ -95,6 +101,60 @@ class PhoneLayerOverlaysTest {
         assertNull(hotspots.block)
         val offline = conditionsOverlaySpecs(LayerOverlayBlock.OFFLINE_BASE).map { it.block }
         assertEquals(listOf(LayerOverlayBlock.OFFLINE_BASE, LayerOverlayBlock.OFFLINE_BASE), offline)
+    }
+
+    @Test
+    fun seaMarksChosenBeforeTheOtherOverlaysExistedStayOn() {
+        seamarkStore.edit().putBoolean("enabled", true).apply()
+
+        val loaded = reloaded()
+        assertEquals(setOf(PhoneTileOverlay.SEAMARKS), loaded.enabled)
+        loaded.update(PhoneTileOverlay.HIKING_ROUTES, true)
+        assertEquals(setOf(PhoneTileOverlay.SEAMARKS, PhoneTileOverlay.HIKING_ROUTES), reloaded().enabled)
+        assertTrue(stored.getBoolean("hiking_routes", false))
+        assertFalse(stored.contains("enabled"))
+    }
+
+    @Test
+    fun everyTileOverlayHasItsOwnTileAndCreditsItsProvider() {
+        val specs = tileOverlaySpecs(preference, block = null)
+        assertEquals(PhoneTileOverlay.entries.map { it.id }, specs.map { it.id })
+        assertEquals(specs.size, specs.map { it.id }.toSet().size)
+        PhoneTileOverlay.entries.forEach { overlay ->
+            assertTrue(overlay.attribution.contains("https://"))
+            assertTrue(overlay.tileUrl.startsWith("https://"))
+            assertTrue(overlay.opacity in 0.1f..1f)
+        }
+    }
+
+    @Test
+    fun slopeUsesElevationFilesOfflineAndTheInternetOnline() {
+        val mapsforge = PhoneMapSource.Offline(PhoneOfflineMap(File("a.map")))
+        val mbtiles = PhoneMapSource.Offline(PhoneOfflineMap(File("a.mbtiles")))
+        assertNull(slopeOverlayBlock(mapsforge, terrain3d = false, online = false, hasElevationData = true))
+        assertEquals(
+            LayerOverlayBlock.NO_ELEVATION,
+            slopeOverlayBlock(PhoneMapSource.NoMap, terrain3d = false, online = true, hasElevationData = false),
+        )
+        assertNull(slopeOverlayBlock(PhoneMapSource.Online, terrain3d = false, online = true, hasElevationData = false))
+        assertEquals(
+            LayerOverlayBlock.NO_INTERNET,
+            slopeOverlayBlock(mbtiles, terrain3d = false, online = false, hasElevationData = true),
+        )
+        assertEquals(
+            LayerOverlayBlock.TERRAIN_3D,
+            slopeOverlayBlock(mapsforge, terrain3d = true, online = true, hasElevationData = true),
+        )
+    }
+
+    @Test
+    fun slopeTileKeepsTheExistingSetting() {
+        var saved = PhoneMapSettings(reliefOverlayEnabled = true)
+        val spec = slopeOverlaySpec(saved, block = LayerOverlayBlock.NO_INTERNET) { saved = it }
+        assertTrue(spec.chosen)
+        assertFalse(spec.active)
+        slopeOverlaySpec(saved, block = null) { saved = it }.onChange(false)
+        assertFalse(saved.reliefOverlayEnabled)
     }
 
     @After

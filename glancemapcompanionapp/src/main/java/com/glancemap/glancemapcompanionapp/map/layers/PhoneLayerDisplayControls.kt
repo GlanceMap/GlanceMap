@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
@@ -134,13 +133,10 @@ private fun layerMapFeatureSpecs(
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
     val mbtilesBase = (state.base as? PhoneMapSource.Offline)?.map?.isMbtiles == true
-    // Slopes come from elevation data, so they work over No map as well, but not over MBTiles maps.
-    val offlineRenderer = state.base != PhoneMapSource.Online && !mbtilesBase
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
     val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
-    val slopeAvailable = state.hasElevationData
     return listOf(
-        // Night and slope only apply to the offline renderer, as before.
+        // Night only applies to the offline renderer. Slope moved to the Overlays row.
         LayerShortcutSpec(
             PhoneLayerShortcut.NIGHT,
             R.string.map_layer_quick_night,
@@ -150,15 +146,6 @@ private fun layerMapFeatureSpecs(
             enabled = true,
             shown = offlineBase,
         ) { onSettings(settings.copy(nightModeEnabled = !settings.nightModeEnabled)) },
-        LayerShortcutSpec(
-            PhoneLayerShortcut.SLOPE,
-            R.string.map_layer_quick_slope,
-            R.string.map_layer_slope_title,
-            Icons.Filled.Landscape,
-            checked = slopeAvailable && settings.reliefOverlayEnabled,
-            enabled = slopeAvailable,
-            shown = offlineRenderer,
-        ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TILT,
             R.string.map_layer_quick_tilt,

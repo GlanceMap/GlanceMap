@@ -13,6 +13,7 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | Open Waters: Seamap | Global, uneven community data | `https://tiles.openwaters.io/seamap/style.json` (not for navigational use) |
 | IGN aerial | France and supported overseas areas | Géoplateforme WMTS, `ORTHOIMAGERY.ORTHOPHOTOS`, `PM_0_19` |
 | swisstopo | Switzerland | `ch.swisstopo.pixelkarte-farbe`, Web Mercator XYZ |
+| swisstopo winter | Switzerland | `ch.swisstopo.pixelkarte-farbe-winter`, Web Mercator XYZ (ski and snowshoe routes) |
 | SWISSIMAGE | Switzerland | `ch.swisstopo.swissimage`, Web Mercator XYZ |
 | USGS Topo | US detailed mapping | National Map `USGSTopo` ArcGIS tiles |
 | USGS imagery | US orthoimagery | National Map `USGSImageryOnly` ArcGIS tiles |

@@ -70,6 +70,7 @@ internal fun synchronizeOnlineMapPresentation(
         runtime.map?.applyPhoneMapTilt(tiltDegrees)
     }
     SynchronizeOnlineHillshade(runtime, mapSettings.hillShadingEnabled, terrainOpacity)
+    SynchronizePhoneSlopeOverlay(runtime, mapSettings.reliefOverlayEnabled)
     LaunchedEffect(runtime.map, runtime.generation.renderer, mapMode, mapSettings.markerAnchor) {
         runtime.map?.let { activeMap ->
             activeMap.applyPhoneMapMarkerAnchor(mapSettings.markerAnchor)
