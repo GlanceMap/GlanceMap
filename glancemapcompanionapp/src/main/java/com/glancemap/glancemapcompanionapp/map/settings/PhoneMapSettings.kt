@@ -155,6 +155,8 @@ internal data class PhoneMapSettings(
     val mapLabelSize: PhoneMapLabelSize = PhoneMapLabelSize.DEFAULT,
     /** A plain tap on a road, trail, peak or other named feature of an offline map opens its place card. */
     val offlineFeatureTapEnabled: Boolean = true,
+    /** Experimental: offline (Mapsforge) maps draw names in a separate layer that stays upright when rotated. */
+    val offlineUprightLabelsEnabled: Boolean = false,
     val gpsAccuracyCircleEnabled: Boolean = false,
     val liveElevationEnabled: Boolean = false,
     val liveDistanceEnabled: Boolean = false,
@@ -257,16 +259,23 @@ internal fun reorderPhoneOnlineSourceOrder(
 }
 
 internal class PhoneMapSettingsPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun load(): PhoneMapSettings {
+        // loadStored saves its own result without these keys, so read them first and save them back with it.
         val offlineFeatureTapEnabled = preferences.getBoolean(KEY_OFFLINE_FEATURE_TAP_ENABLED, true)
-        return loadStored().copy(
-            offlineFeatureTapEnabled = offlineFeatureTapEnabled,
-            toolbarIconsOnly = loadToolbarIconsOnly(),
+        val offlineUprightLabelsEnabled = preferences.getBoolean(KEY_OFFLINE_UPRIGHT_LABELS_ENABLED, false)
+        val toolbarIconsOnly = loadToolbarIconsOnly()
+        return save(
+            loadStored().copy(
+                offlineFeatureTapEnabled = offlineFeatureTapEnabled,
+                offlineUprightLabelsEnabled = offlineUprightLabelsEnabled,
+                toolbarIconsOnly = toolbarIconsOnly,
+            ),
         )
     }
 
@@ -386,6 +395,7 @@ internal class PhoneMapSettingsPreferences(
             .putInt(KEY_FULLSCREEN_AUTO_DELAY_SECONDS, normalized.fullscreenAutoDelaySeconds)
             .putString(KEY_MAP_LABEL_SIZE, normalized.mapLabelSize.storageValue)
             .putBoolean(KEY_OFFLINE_FEATURE_TAP_ENABLED, normalized.offlineFeatureTapEnabled)
+            .putBoolean(KEY_OFFLINE_UPRIGHT_LABELS_ENABLED, normalized.offlineUprightLabelsEnabled)
             .putBoolean(KEY_GPS_ACCURACY_CIRCLE_ENABLED, normalized.gpsAccuracyCircleEnabled)
             .putBoolean(KEY_LIVE_ELEVATION_ENABLED, normalized.liveElevationEnabled)
             .putBoolean(KEY_LIVE_DISTANCE_ENABLED, normalized.liveDistanceEnabled)
@@ -442,6 +452,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_FULLSCREEN_AUTO_DELAY_SECONDS = "fullscreen_auto_delay_seconds"
         const val KEY_MAP_LABEL_SIZE = "map_label_size"
         const val KEY_OFFLINE_FEATURE_TAP_ENABLED = "offline_feature_tap_enabled"
+        const val KEY_OFFLINE_UPRIGHT_LABELS_ENABLED = "offline_upright_labels_enabled"
         const val KEY_GPS_ACCURACY_CIRCLE_ENABLED = "gps_accuracy_circle_enabled"
         const val KEY_LIVE_ELEVATION_ENABLED = "live_elevation_enabled"
         const val KEY_LIVE_DISTANCE_ENABLED = "live_distance_enabled"

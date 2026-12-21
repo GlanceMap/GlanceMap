@@ -152,6 +152,19 @@ class PhoneMapOfflineSurfaceStateTest {
         )
     }
 
+    @Test
+    fun onlyTheBaseMapTakesTheUprightNamesSetting() {
+        val theme = PhoneOfflineThemeCatalog.defaultConfig
+        val off = inputs()
+        val on = off.copy(mapSettings = PhoneMapSettings(offlineUprightLabelsEnabled = true))
+
+        assertFalse(phoneMapOfflineBaseSurfaceState(map, theme, off).themeConfig.uprightLabels)
+        assertEquals(theme, phoneMapOfflineBaseSurfaceState(map, theme, off).themeConfig)
+        assertTrue(phoneMapOfflineBaseSurfaceState(map, theme, on).themeConfig.uprightLabels)
+        // The see-through comparison map keeps names in its tiles, so they fade with it.
+        assertFalse(phoneMapOfflineComparisonSurfaceState(map, theme, on).themeConfig.uprightLabels)
+    }
+
     private fun inputs(): PhoneMapOfflineSurfaceInputs =
         PhoneMapOfflineSurfaceInputs(
             mapUiState = PhoneMapUiState(mapMode = mode, cameraCommand = command),

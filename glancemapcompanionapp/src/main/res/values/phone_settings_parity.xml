@@ -42,6 +42,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d%%</string>
     <string name="phone_map_offline_feature_tap">Tap offline map features for details</string>
+    <string name="phone_map_offline_upright_labels">Keep offline map names upright (experimental)</string>
     <string name="phone_poi_category_visibility_available">Choose POI files and categories in Library.</string>
     <string name="phone_poi_list_tap_to_center">POI list tap action</string>
     <string name="phone_guidance_turn_alerts">Turn alerts</string>

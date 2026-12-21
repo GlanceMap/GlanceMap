@@ -132,13 +132,14 @@ internal class PhoneFirstVisibleTileRendererLayer(
     mapViewPosition: MapViewPosition,
     graphicFactory: GraphicFactory,
     private val callbacks: PhoneFirstVisibleTileCallbacks,
+    labelPlacement: PhoneMapsforgeLabelPlacement = PhoneMapsforgeLabelPlacement.IN_TILES,
 ) : TileRendererLayer(
         cache,
         mapDataStore,
         mapViewPosition,
         false,
-        true,
-        false,
+        labelPlacement.renderLabelsInTiles,
+        labelPlacement.cacheLabels,
         graphicFactory,
         null,
     ) {
