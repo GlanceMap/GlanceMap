@@ -17,6 +17,15 @@
     <string name="route_weather_morning">Rano</string>
 
     <string name="route_weather_night">Noc</string>
+    <string name="route_weather_part_clear">Pogodnie</string>
+    <string name="route_weather_part_some_cloud">Przejaśnienia</string>
+    <string name="route_weather_part_cloudy">Pochmurno</string>
+    <string name="route_weather_part_fog">Mgła</string>
+    <string name="route_weather_part_drizzle">Mżawka</string>
+    <string name="route_weather_part_rain">Deszcz</string>
+    <string name="route_weather_part_showers">Opady</string>
+    <string name="route_weather_part_snow">Śnieg</string>
+    <string name="route_weather_part_storm">Burza</string>
 
     <string name="route_weather_no_hours">Brak kolejnych danych godzinowych na ten dzień. Spróbuj odświeżyć prognozę.</string>
 

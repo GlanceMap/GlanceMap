@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.weather
 
+import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,6 +21,21 @@ class WeatherConditionsTest {
         assertEquals(WeatherLevel.HIGH, weatherStormRisk(1_000.0, 3))
         assertEquals(WeatherLevel.HIGH, weatherStormRisk(null, 95))
         assertNull(weatherStormRisk(Double.NaN, 3))
+    }
+
+    @Test
+    fun `day part condition word names drizzle apart from snow and covers every iconed code`() {
+        listOf(51, 53, 55, 56, 57).forEach {
+            assertEquals(R.string.route_weather_part_drizzle, weatherPartConditionRes(it))
+        }
+        listOf(71, 73, 75, 77, 85, 86).forEach {
+            assertEquals(R.string.route_weather_part_snow, weatherPartConditionRes(it))
+        }
+        assertEquals(R.string.route_weather_part_rain, weatherPartConditionRes(61))
+        assertEquals(R.string.route_weather_part_showers, weatherPartConditionRes(80))
+        assertEquals(R.string.route_weather_part_some_cloud, weatherPartConditionRes(2))
+        assertEquals(R.string.route_weather_part_storm, weatherPartConditionRes(99))
+        assertNull(weatherPartConditionRes(42))
     }
 
     @Test

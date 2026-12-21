@@ -238,7 +238,7 @@
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Kartengrenzen zur Routenberechnung nicht lesbar."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"Kartengrenzen für Refuges.info nicht lesbar."</string>
     <string name="common_action_ok">"OK"</string>
-    <string name="weather_condition_clear_sky">"Leeren"</string>
+    <string name="weather_condition_clear_sky">Klar</string>
     <string name="refuges_osm_category_water">"Wasser"</string>
     <string name="refuges_osm_category_toilets">"Toiletten"</string>
     <string name="refuges_osm_category_food">"Verpflegung"</string>
@@ -2835,7 +2835,7 @@
 
 
 
-    <string name="map_popup_clear">Klar</string>
+    <string name="map_popup_clear">Löschen</string>
 
 
 

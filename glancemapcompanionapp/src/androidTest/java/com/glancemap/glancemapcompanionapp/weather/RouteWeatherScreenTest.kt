@@ -81,6 +81,7 @@ class RouteWeatherScreenTest {
         compose.onNodeWithTag("weather-day-$day").performScrollTo().performClick()
         compose.onNodeWithTag("weather-day-part-morning").assertTextContains("8°", substring = true)
         compose.onNodeWithTag("weather-day-part-morning").assertTextContains("60%", substring = true)
+        compose.onNodeWithTag("weather-day-part-morning").assertTextContains("Rain")
         compose.onNodeWithTag("weather-day-$day").performClick()
         compose.onNodeWithTag("weather-day-part-morning").assertDoesNotExist()
     }

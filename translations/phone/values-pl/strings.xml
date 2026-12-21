@@ -236,7 +236,7 @@
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Nie można odczytać granic mapy do wyznaczania tras."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"Nie można odczytać granic mapy dla Refuges.info."</string>
     <string name="common_action_ok">"OK"</string>
-    <string name="weather_condition_clear_sky">"Wyczyść"</string>
+    <string name="weather_condition_clear_sky">Bezchmurnie</string>
     <string name="refuges_osm_category_water">"Woda"</string>
     <string name="refuges_osm_category_toilets">"Toalety"</string>
     <string name="refuges_osm_category_food">"Jedzenie"</string>
@@ -1663,7 +1663,7 @@
 
     <string name="map_popup_action_save">Zapisz</string>
 
-    <string name="map_popup_clear">Bezchmurnie</string>
+    <string name="map_popup_clear">Wyczyść</string>
 
     <string name="map_popup_feature_source">Mapa offline</string>
 
