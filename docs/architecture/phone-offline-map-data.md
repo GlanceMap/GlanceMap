@@ -97,8 +97,9 @@ vector style are left alone. `MbtilesRelief` owns the feature and is called from
   oldest first.
 - **Fingerprint.** The DEM files' paths, sizes and dates, hashed, name both caches: the session's terrain data
   version starts again at each launch and would let tiles from older files be reused.
-- **Credit.** While drawn, the map's credit line adds Viewfinder Panoramas for Standard and Mapzen terrain
-  tiles for Detailed, for each source with files on the phone. Files imported by hand have no known source.
+- **Credit.** While drawn, the map's credit line adds Mapterhorn when Standard, Detailed or Fine files are on the
+  phone, since all three are now built from Mapterhorn. Older unmarked Standard or Detailed files from Mapsforge
+  DEM3 or Mapzen are credited the same way until they are updated. Files imported by hand have no known source.
 - **Telemetry.** One `[PhoneMbtilesRelief]` line per settle in the debug capture: contour tiles traced, cache
   hits and milliseconds, and hillshade tiles generated, found and milliseconds, and whether the source was
   refreshed. No coordinates or tile numbers.

@@ -16,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationStore
 import com.glancemap.glancemapcompanionapp.map.terrain.ReliefArea
 import com.glancemap.glancemapcompanionapp.map.terrain.containsPhoneDemFile
 import com.glancemap.glancemapcompanionapp.map.terrain.isPhoneDemFileName
+import com.glancemap.trailcore.dem.MAPTERHORN_ATTRIBUTION_URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
@@ -137,17 +138,14 @@ private fun MbtilesReliefCredit(
     }
 }
 
-/** The credit of each bundle DEM source with files on the phone; files imported by hand have no known source. */
+/**
+ * The elevation credit when bundle DEM files are on the phone. Standard, Detailed and Fine are all built from
+ * Mapterhorn; files imported by hand have no known source.
+ */
 private fun mbtilesDemCredit(context: Context): String? {
     val store = PhoneElevationStore(context)
-    return PhoneOfflineDemSource.entries
-        .filter { source -> store.directory(source).containsPhoneDemFile() }
-        .joinToString(", ") { source ->
-            when (source) {
-                PhoneOfflineDemSource.STANDARD -> STANDARD_DEM_CREDIT
-                PhoneOfflineDemSource.DETAILED -> DETAILED_DEM_CREDIT
-            }
-        }.ifBlank { null }
+    val hasBundleDem = PhoneOfflineDemSource.entries.any { source -> store.directory(source).containsPhoneDemFile() }
+    return if (hasBundleDem) MAPTERHORN_DEM_CREDIT else null
 }
 
 /**
@@ -175,7 +173,4 @@ private fun mbtilesDemFingerprint(context: Context): String {
 
 private const val DEM_SCAN_DEPTH = 6
 private const val FINGERPRINT_BYTES = 8
-private const val STANDARD_DEM_CREDIT =
-    "Elevation <a href=\"https://viewfinderpanoramas.org/dem3.html\">© Viewfinder Panoramas</a>"
-private const val DETAILED_DEM_CREDIT =
-    "Elevation <a href=\"https://github.com/tilezen/joerd/blob/master/docs/attribution.md\">Mapzen terrain tiles</a>"
+private const val MAPTERHORN_DEM_CREDIT = "Elevation <a href=\"$MAPTERHORN_ATTRIBUTION_URL\">© Mapterhorn</a>"
