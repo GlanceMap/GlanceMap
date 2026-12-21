@@ -1,12 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.popups
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -14,14 +8,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummaryStore
@@ -44,7 +32,6 @@ import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapStage
 import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** What the GPX track card sends to the watch, by the same path as the Library or a trip day sheet. */
@@ -83,7 +70,7 @@ internal data class PhoneMapGpxTrackCardInputs(
 
 /**
  * Makes drawn GPX tracks tappable on the 2D map and shows the tapped track's card. Hiding the track from the
- * card closes it and offers Undo.
+ * card's switch keeps the card open, so the same switch shows it again.
  */
 @Composable
 internal fun BoxScope.PhoneMapGpxTrackCardHost(
@@ -94,20 +81,15 @@ internal fun BoxScope.PhoneMapGpxTrackCardHost(
 ) {
     GpxTrackHitTestEffect(inputs, place, state)
     val selection = state.selection.value
-    LaunchedEffect(selection, inputs.overlays) {
-        if (selection != null && inputs.overlays.none { it.id == selection.hit.overlayId }) state.clear()
-    }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val hidden = stringResource(R.string.map_layer_shortcuts_hidden)
-    val undo = stringResource(R.string.trip_tab_undo)
-    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 120.dp))
+    // Keyed on the drawn tracks only: showing a hidden track again must wait for it to be drawn, not close the card.
+    LaunchedEffect(inputs.overlays) { state.clearIfGone(inputs.overlays) }
     val libraryItem = rememberGpxLibraryItem((selection?.source as? PhoneMapGpxTrackSource.Library)?.itemId, inputs)
     selection ?: return
     val actions = GpxTrackCardActions(selection.source, libraryItem, inputs, place.hikeController)
     PhoneMapGpxTrackCard(
         model = phoneMapGpxTrackCardModel(selection, libraryItem, inputs.host.onSendToWatch != null),
         isMetric = place.isMetric,
+        shownOnMap = !state.hidden.value,
         actions =
             PhoneMapGpxTrackCardActions(
                 onDismiss = state::clear,
@@ -120,14 +102,9 @@ internal fun BoxScope.PhoneMapGpxTrackCardHost(
                     actions.send()
                     state.clear()
                 },
-                onHide = {
-                    val restore = actions.hide()
-                    state.clear()
-                    snackbar.currentSnackbarData?.dismiss()
-                    scope.launch {
-                        val result = snackbar.showSnackbar(hidden, undo, duration = SnackbarDuration.Short)
-                        if (result == SnackbarResult.ActionPerformed) restore()
-                    }
+                onShownOnMap = { shown ->
+                    actions.setShownOnMap(shown)
+                    state.hidden.value = !shown
                 },
             ),
     )
@@ -235,14 +212,11 @@ private class GpxTrackCardActions(
         }
     }
 
-    /** Hides the track as the Library does (a trip day hides its trip) and returns how to show it again. */
-    fun hide(): () -> Unit {
-        val show: (Boolean) -> Unit =
-            when (source) {
-                is PhoneMapGpxTrackSource.Library -> { visible -> inputs.setVisible(setOf(source.itemId), visible) }
-                is PhoneMapGpxTrackSource.TripStage -> inputs.host.onTripShownOnMap
-            }
-        show(false)
-        return { show(true) }
+    /** Hides or shows the track as the Library does (a trip day hides or shows its trip). */
+    fun setShownOnMap(shown: Boolean) {
+        when (source) {
+            is PhoneMapGpxTrackSource.Library -> inputs.setVisible(setOf(source.itemId), shown)
+            is PhoneMapGpxTrackSource.TripStage -> inputs.host.onTripShownOnMap(shown)
+        }
     }
 }

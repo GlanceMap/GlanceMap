@@ -84,9 +84,10 @@ live routing previews, discovered trails and GPX files only opened for a look ar
   Send to watch, a short pill with an arrow and a watch ("Send to watch" for screen readers), sends as the Library
   does (`PhoneLibraryGpxWatchSender`) or a trip day sheet does, and makes the route the Active activity
   (`openNewTab(activate = true)` or `activateTripDay`, so "Stop phone guidance?" still asks first); it is hidden while
-  no watch is known or watch use is off (`rememberPhoneWatchKnown`). Show on map, an eye and a switch that is on,
-  hides the track with the Library's visibility (`PhoneMapGpxViewModel.setVisible`; a trip day turns off the Trip
-  tab's Show on map), closes the card and shows a "Hidden" snackbar with Undo.
+  no watch is known or watch use is off (`rememberPhoneWatchKnown`). Show on map, a switch alone ("Show on map" for
+  screen readers) that is on when the card opens: off hides the track with the Library's visibility
+  (`PhoneMapGpxViewModel.setVisible`; a trip day turns off the Trip tab's Show on map) and the card stays open with
+  the switch off; on shows the track again from the same card. There is no snackbar or Undo.
 
 Hit testing (`PhoneMapGpxTapTargets.selectionAt`, `phoneMapGpxTrackHit`) works on the drawn geometry in metres around
 the tap, the same on MapLibre and Mapsforge: a track counts within 16 dp of its line's edge (16 dp plus half its line
@@ -97,10 +98,11 @@ the route builder and checkpoint flags all come first, and 3D does not register 
 their behaviour. A POI or GPX waypoint marker keeps priority: its marker tap arrives after the map tap and replaces
 the track card. A track tap replaces an open POI card and skips the offline map's feature lookup.
 
-While the card is open the track is drawn over a white casing 5 dp wider (`phoneMapGpxHighlightedOverlays`, an extra
-`highlight/` overlay just below it, without S/E markers or arrows), and a small ring in the track's colour marks the
-tapped point. The card closes when the track leaves the map, on a tap elsewhere, on a map source change or when
-switching to 3D.
+While the card is open and the track shown, the track is drawn over a white casing 5 dp wider
+(`phoneMapGpxHighlightedOverlays`, an extra `highlight/` overlay just below it, without S/E markers or arrows), and a
+small ring in the track's colour marks the tapped point; neither is drawn while the card's switch has hidden the track
+(`PhoneMapGpxTrackTapState.hidden`). The card closes when the track leaves the map for another reason
+(`clearIfGone`), on ✕, a tap elsewhere, a map source change or when switching to 3D.
 
 ## Contents
 

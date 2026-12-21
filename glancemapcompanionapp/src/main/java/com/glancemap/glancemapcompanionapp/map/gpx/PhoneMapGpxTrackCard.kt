@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -62,6 +61,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.icon
 internal fun BoxScope.PhoneMapGpxTrackCard(
     model: PhoneMapGpxTrackCardModel,
     isMetric: Boolean,
+    shownOnMap: Boolean,
     actions: PhoneMapGpxTrackCardActions,
 ) {
     PhoneMapFloatingCard(
@@ -72,7 +72,7 @@ internal fun BoxScope.PhoneMapGpxTrackCard(
         GpxTrackCardHeader(model, actions.onDismiss)
         GpxTrackCardFigures(model, isMetric)
         GpxTrackCardTappedPoint(model, isMetric)
-        GpxTrackCardActionRow(model.showSendToWatch, actions)
+        GpxTrackCardActionRow(model.showSendToWatch, shownOnMap, actions)
     }
 }
 
@@ -209,6 +209,7 @@ private fun GpxTrackCardPointChip(
 @Composable
 private fun GpxTrackCardActionRow(
     showSendToWatch: Boolean,
+    shownOnMap: Boolean,
     actions: PhoneMapGpxTrackCardActions,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -241,27 +242,22 @@ private fun GpxTrackCardActionRow(
                 Icon(Icons.Filled.Watch, contentDescription = null, modifier = Modifier.size(16.dp))
             }
         }
-        GpxTrackCardShowOnMap(actions.onHide)
+        GpxTrackCardShowOnMap(shownOnMap, actions.onShownOnMap)
     }
 }
 
-/** An eye and a switch that is on while the card is open: the card closes as soon as the track is hidden. */
+/** A switch alone, "Show on map" for screen readers: off hides the track and the card stays open; on shows it again. */
 @Composable
-private fun GpxTrackCardShowOnMap(onHide: () -> Unit) {
+private fun GpxTrackCardShowOnMap(
+    shownOnMap: Boolean,
+    onShownOnMap: (Boolean) -> Unit,
+) {
     val label = stringResource(R.string.gpx_open_show_on_map)
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Filled.Visibility,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-        Switch(
-            checked = true,
-            onCheckedChange = { checked -> if (!checked) onHide() },
-            modifier = Modifier.semantics { contentDescription = label }.testTag("map-gpx-track-show-on-map"),
-        )
-    }
+    Switch(
+        checked = shownOnMap,
+        onCheckedChange = onShownOnMap,
+        modifier = Modifier.semantics { contentDescription = label }.testTag("map-gpx-track-show-on-map"),
+    )
 }
 
 private val COLOUR_BAR_WIDTH = 4.dp

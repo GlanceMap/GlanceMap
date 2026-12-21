@@ -74,8 +74,8 @@ internal data class PhoneMapGpxTrackCardActions(
     val onDismiss: () -> Unit,
     val onOpenInActivity: () -> Unit,
     val onSendToWatch: () -> Unit,
-    /** The Show on map switch turned off. */
-    val onHide: () -> Unit,
+    /** The Show on map switch turned off (false) or back on (true); the card stays open either way. */
+    val onShownOnMap: (Boolean) -> Unit,
 )
 
 /** [libraryItem] is the Library row of a Library track, as the Library builds it; ignored for a trip stage. */

@@ -5,7 +5,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
 
-/** Overlay id prefix of the white casing drawn under the tapped track while its card is open. */
+/** Overlay id prefix of the white casing drawn under the tapped track while its card is open and it is shown. */
 internal const val PHONE_MAP_GPX_HIGHLIGHT_PREFIX = "highlight/"
 
 /**
@@ -15,29 +15,45 @@ internal const val PHONE_MAP_GPX_HIGHLIGHT_PREFIX = "highlight/"
 internal class PhoneMapGpxTrackTapState {
     val selection = mutableStateOf<PhoneMapGpxTrackSelection?>(null)
 
+    /** True once the card's Show on map switch hid the track: the card stays open, without casing or ring. */
+    val hidden = mutableStateOf(false)
+
     /** Set while the 2D map shows tappable tracks; null in 3D, so taps there keep their behaviour. */
     var hitTest: ((PhoneMapCoordinate) -> PhoneMapGpxTrackSelection?)? = null
 
     /** Opens the card of the track under [point]; false when there is none. */
     fun select(point: PhoneMapCoordinate): Boolean {
         val hit = hitTest?.invoke(point)
-        if (hit != null) selection.value = hit
+        if (hit != null) {
+            selection.value = hit
+            hidden.value = false
+        }
         return hit != null
     }
 
     fun clear() {
         selection.value = null
+        hidden.value = false
+    }
+
+    /** Closes the card once its track has left the map, unless the card's own switch hid it. */
+    fun clearIfGone(overlays: List<PhoneMapGpxOverlay>) {
+        val selected = selection.value ?: return
+        if (!hidden.value && overlays.none { it.id == selected.hit.overlayId }) clear()
     }
 
     /** [overlays] with a white casing just below the tapped track, so it stands out while its card is open. */
     fun highlighted(
         overlays: List<PhoneMapGpxOverlay>,
         general: PhoneMapGpxSettings,
-    ): List<PhoneMapGpxOverlay> = phoneMapGpxHighlightedOverlays(overlays, selection.value?.hit?.overlayId, general)
+    ): List<PhoneMapGpxOverlay> {
+        val shownId = if (hidden.value) null else selection.value?.hit?.overlayId
+        return phoneMapGpxHighlightedOverlays(overlays, shownId, general)
+    }
 
-    /** A small ring in the track's colour where the track was tapped. */
+    /** A small ring in the track's colour where the track was tapped; none while the track is hidden. */
     fun ringMarker(): PhoneMapPointSelectionMarker? =
-        selection.value?.let { selected ->
+        selection.value?.takeUnless { hidden.value }?.let { selected ->
             PhoneMapPointSelectionMarker(
                 kind = PhoneMapPointSelectionMarkerKind.WAYPOINT,
                 point = PhoneMapCoordinate(selected.hit.point.latitude, selected.hit.point.longitude),
