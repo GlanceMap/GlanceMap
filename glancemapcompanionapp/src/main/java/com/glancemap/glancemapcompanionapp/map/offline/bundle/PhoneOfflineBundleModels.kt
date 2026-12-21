@@ -6,6 +6,8 @@ import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.glancemapcompanionapp.map.phoneLocalMapArea
+import com.glancemap.trailcore.dem.HgtResolution
+import com.glancemap.trailcore.dem.MAPTERHORN_FINE_ZOOM
 import com.glancemap.trailcore.oam.OamDownloadArea
 import com.glancemap.trailcore.oam.OamDownloadCatalog
 import org.json.JSONArray
@@ -14,37 +16,72 @@ import java.io.File
 import java.net.URI
 import java.util.Locale
 
+private const val MAPTERHORN_HGT_RECORD_URL = "https://tiles.mapterhorn.com/glancemap-hgt"
+
+/**
+ * The two offline elevation sizes. Both are built from Mapterhorn tiles on the phone (Standard: 3″ from zoom 10,
+ * Detailed: 1″ from zoom 11). The ids, file names and folders are those of the former dem3 and Skadi downloads, so
+ * saved choices, bundle records, existing files and the watch transfer keep working.
+ */
 internal enum class PhoneOfflineDemSource(
     val id: String,
     val label: String,
     val shortLabel: String,
     val detailLabel: String,
-    private val baseUrl: String,
-    private val remoteExtension: String,
+    /** The HGT grid built from the downloaded tiles; Fine also writes the Standard file from its finer tiles. */
+    val resolution: HgtResolution,
+    private val fileExtension: String,
 ) {
     STANDARD(
         id = "mapsforge_dem3",
         label = "Standard terrain",
         shortLabel = "Standard",
         detailLabel = "Smaller files, good for most maps",
-        baseUrl = "https://download.mapsforge.org/maps/dem/dem3",
-        remoteExtension = ".hgt.zip",
+        resolution = HgtResolution.STANDARD,
+        fileExtension = ".hgt.zip",
     ),
     DETAILED(
         id = "mapzen_skadi_1s",
         label = "Detailed terrain",
         shortLabel = "Detailed",
         detailLabel = "Sharper hills, much larger files",
-        baseUrl = "https://s3.amazonaws.com/elevation-tiles-prod/skadi",
-        remoteExtension = ".hgt.gz",
+        resolution = HgtResolution.DETAILED,
+        fileExtension = ".hgt.gz",
+    ),
+
+    /**
+     * Phone only: Mapterhorn's zoom-12 tiles kept as they are in one MBTiles file per 1° tile (`N45E006.mbtiles`).
+     * Mapsforge hill shading and the watch read HGT only, so the build also writes the Standard file when it is
+     * missing; transfers to the watch never send `.mbtiles`.
+     */
+    FINE(
+        id = "mapterhorn_fine",
+        label = "Fine terrain",
+        shortLabel = "Fine",
+        detailLabel = "Finest relief, phone only",
+        resolution = HgtResolution.STANDARD,
+        fileExtension = ".mbtiles",
     ),
     ;
 
-    fun remoteFileName(tileId: String): String = tileId.uppercase(Locale.ROOT) + remoteExtension
+    fun remoteFileName(tileId: String): String = tileId.uppercase(Locale.ROOT) + fileExtension
 
+    /** The Mapterhorn zoom downloaded. */
+    val mapterhornZoom: Int
+        get() = if (this == FINE) MAPTERHORN_FINE_ZOOM else resolution.mapterhornZoom
+
+    /** Fine keeps Mapterhorn's tiles, so its build also writes the Standard HGT file that hill shading reads. */
+    val writesStandardToo: Boolean
+        get() = this == FINE
+
+    /**
+     * Names the file in download records. It is not fetched: the file is built from many Mapterhorn tiles, and
+     * "Check for updates" reads the file's own source marker instead of asking a server.
+     */
     fun remoteUrl(tileId: String): String {
         val safeTileId = tileId.uppercase(Locale.ROOT)
-        return "$baseUrl/${safeTileId.substring(0, 3)}/${remoteFileName(safeTileId)}"
+        return "$MAPTERHORN_HGT_RECORD_URL/z$mapterhornZoom/${safeTileId.substring(0, 3)}/" +
+            remoteFileName(safeTileId)
     }
 
     companion object {
@@ -561,16 +598,19 @@ internal fun PhoneOfflineDemSource.labelResource(): Int =
     when (this) {
         PhoneOfflineDemSource.STANDARD -> R.string.dem_standard_title
         PhoneOfflineDemSource.DETAILED -> R.string.dem_detailed_title
+        PhoneOfflineDemSource.FINE -> R.string.dem_fine_title
     }
 
 internal fun PhoneOfflineDemSource.shortLabelResource(): Int =
     when (this) {
         PhoneOfflineDemSource.STANDARD -> R.string.dem_standard_short
         PhoneOfflineDemSource.DETAILED -> R.string.dem_detailed_short
+        PhoneOfflineDemSource.FINE -> R.string.dem_fine_short
     }
 
 internal fun PhoneOfflineDemSource.detailLabelResource(): Int =
     when (this) {
         PhoneOfflineDemSource.STANDARD -> R.string.dem_standard_detail
         PhoneOfflineDemSource.DETAILED -> R.string.dem_detailed_detail
+        PhoneOfflineDemSource.FINE -> R.string.dem_fine_detail
     }

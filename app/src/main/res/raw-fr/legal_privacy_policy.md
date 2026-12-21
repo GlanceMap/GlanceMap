@@ -68,7 +68,7 @@ Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi rec
 
 Lorsque la recherche en ligne est activée, les recherches de lieux sont envoyées à Photon, y compris celles qui démarrent d’elles-mêmes lorsque vous marquez une pause après avoir saisi au moins trois caractères. Les adresses postales françaises sont d’abord recherchées auprès d’IGN Géoplateforme (Base Adresse Nationale), puis de Photon si nécessaire. Photon reçoit le texte saisi ou envoyé et les coordonnées du centre de la carte ; IGN reçoit l’adresse et le code postal saisis ou envoyés. Lorsque la recherche en ligne est activée, le compagnon envoie aussi une fois à Photon le point de prévision, arrondi à environ 100 m, pour nommer la localité ou la zone affichée à côté des coordonnées ; ce nom est enregistré avec la prévision sur le téléphone. Désactivez la recherche en ligne pour rechercher uniquement dans les fichiers POI téléchargés. Les textes et adresses sont exclus des journaux de diagnostic de recherche de GlanceMap.
 
-La vue expérimentale de terrain 3D affiche localement les données d’altitude, les traces visibles et la dernière position. Les cartes hors ligne sont affichées localement ; avec une carte matricielle en ligne, son fournisseur reçoit les demandes de tuiles correspondant à la zone affichée. Si l’altitude en ligne est activée et que les données locales manquent, les tuiles de terrain sont demandées au service Mapzen existant sur AWS. Les traces et la position ne sont pas transmises à un service de rendu 3D.
+La vue expérimentale de terrain 3D affiche localement les données d’altitude, les traces visibles et la dernière position. Les cartes hors ligne sont affichées localement ; avec une carte matricielle en ligne, son fournisseur reçoit les demandes de tuiles correspondant à la zone affichée. Si l’altitude en ligne est activée et que les données locales manquent, les tuiles de terrain sont demandées à Mapterhorn (`tiles.mapterhorn.com`). Les traces et la position ne sont pas transmises à un service de rendu 3D.
 
 La Bibliothèque du compagnon affiche un petit aperçu de chaque carte en ligne pour la zone que montre actuellement votre carte, ce qui peut inclure votre propre position. Lorsqu’un aperçu apparaît à l’écran et n’est pas encore enregistré sur l’appareil, l’appli demande cette zone au fournisseur de la carte, même si vous ne la sélectionnez jamais. Si une carte régionale ne couvre pas la zone, l’aperçu montre le centre de sa propre couverture. Les aperçus sont conservés dans un cache limité sur l’appareil.
 
@@ -80,7 +80,7 @@ La configuration actuelle utilise notamment :
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (ombrage en ligne)
+- `tiles.mapterhorn.com` (ombrage et altitude en ligne, téléchargements d’altitude)
 - `tiles.openseamap.org` (superposition facultative du balisage maritime)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (carte Open Waters: Seamap)
 - `opengeo.ncep.noaa.gov` (radar de pluie facultatif)

@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_MAX_ZOOM
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile
@@ -43,7 +44,7 @@ class PhoneWorldWindElevationTest {
             val zoom = phoneWorldWindOnlineDemZoom(south, west, north, east, 64)
             val first = phoneOnlineDemPoint(PhoneMapCoordinate(north, west.coerceAtLeast(-179.999999)), zoom)!!.tile
             val last = phoneOnlineDemPoint(PhoneMapCoordinate(south, east.coerceAtMost(179.999999)), zoom)!!.tile
-            assertTrue(zoom in 0..14)
+            assertTrue(zoom in 0..PHONE_ONLINE_DEM_MAX_ZOOM)
             assertTrue((last.x - first.x + 1) * (last.y - first.y + 1) <= 4)
         }
     }

@@ -252,6 +252,9 @@
     <string name="dem_detailed_title">"Teren szczegółowy"</string>
     <string name="dem_detailed_short">"Szczegółowy"</string>
     <string name="dem_detailed_detail">"Wyraźniejszy teren, znacznie większe pliki"</string>
+    <string name="dem_fine_title">"Teren dokładny"</string>
+    <string name="dem_fine_short">"Dokładny"</string>
+    <string name="dem_fine_detail">"Najdokładniejszy teren, tylko telefon; około 30 MB na kafelek 1°, dodaje pliki standardowe dla zegarka i cieniowania"</string>
     <string name="trip_weather_start">"Start"</string>
     <string name="trip_weather_finish">"Zakończ"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -2046,7 +2049,7 @@
 
     <string name="map_tools_maps_online_elevation">Wysokość online jako rezerwa</string>
 
-    <string name="map_tools_maps_online_elevation_summary">Używa kafelków terenu Mapzen z pamięci podręcznej, gdy brakuje lokalnych danych wysokości. Zapytania do AWS ujawniają oglądany obszar mapy. Cieniowanie rzeźby terenu ustawia się osobno.</string>
+    <string name="map_tools_maps_online_elevation_summary">Używa kafelków terenu Mapterhorn z pamięci podręcznej, gdy brakuje lokalnych danych wysokości. Zapytania do Mapterhorn ujawniają oglądany obszar mapy. Cieniowanie rzeźby terenu ustawia się osobno.</string>
 
     <string name="map_tools_maps_quick_display_heading">Szybkie opcje wyświetlania mapy</string>
 
@@ -2073,7 +2076,7 @@
 
 
 
-    <string name="map_tools_maps_terrain_attribution">Źródła i autorzy danych terenu Mapzen</string>
+    <string name="map_tools_maps_terrain_attribution">Źródła i autorzy danych terenu Mapterhorn</string>
 
     <string name="map_tools_maps_terrain_heading">Teren i wyświetlanie mapy</string>
 

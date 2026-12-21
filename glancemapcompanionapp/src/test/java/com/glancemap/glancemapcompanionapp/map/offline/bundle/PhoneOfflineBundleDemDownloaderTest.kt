@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import com.glancemap.trailcore.dem.MapterhornHgtStaging
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,12 +23,13 @@ class PhoneOfflineBundleDemDownloaderTest {
     private val checked = Collections.synchronizedList(mutableListOf<String>())
     private val requested = Collections.synchronizedList(mutableListOf<String>())
     private val unavailableTiles = PhoneOfflineUnavailableTiles(InMemorySharedPreferences())
-    private val records = PhoneOfflineRemoteFileRecords(InMemorySharedPreferences())
 
     @Test
     fun aRunChecksEachTileOnceEvenWhenTilesAreUnavailable() =
         runBlocking {
             present.forEach { tile(it).write(USABLE) }
+            // Mapterhorn tiles staged by an interrupted attempt are removed once the tile proves unavailable.
+            val staged = MapterhornHgtStaging.stagingDirectoryFor(tile(missingAtServer.first())).apply { mkdirs() }
             val downloader = downloader(cache())
             val unavailableReports = mutableListOf<List<String>>()
 
@@ -45,6 +47,7 @@ class PhoneOfflineBundleDemDownloaderTest {
             assertEquals(present, final)
             assertEquals(listOf(present, present), unavailableReports)
             assertEquals(PhoneOfflineDemDownloadResult(missingAtServer, reused = 5, newlyUnavailable = 2), result)
+            assertTrue(!staged.exists())
         }
 
     @Test
@@ -93,8 +96,6 @@ class PhoneOfflineBundleDemDownloaderTest {
             assertEquals(listOf("N45E007") + missingAtServer, requested)
             assertEquals(1, result.downloaded)
             assertEquals(USABLE, tile("N45E007").readText())
-            val request = PhoneOfflineRemoteFileRequest(source.remoteUrl("N45E007"), source.remoteFileName("N45E007"))
-            assertEquals("etag-N45E007", records.find(request, tile("N45E007"))?.entityTag)
             // The replacement was checked as a partial file; the installed tile is not decompressed again.
             assertEquals(present.size + 1, checked.size)
             assertEquals(present, downloader.availableDemFiles(tiles, source))
@@ -132,16 +133,13 @@ class PhoneOfflineBundleDemDownloaderTest {
         serverContent: String = USABLE,
     ) = PhoneOfflineBundleDemDownloader(
         elevationDirectory = { folder.root },
-        transfer = { url, temporary, _ ->
-            val tileId = url.substringAfterLast('/').substringBefore('.')
-            requested += tileId
-            if (tileId !in serverHas) throw PhoneOfflineHttpException(404, url)
-            temporary.writeText(serverContent)
-            PhoneOfflineRemoteFileMetadata(url, url.substringAfterLast('/'), "etag-$tileId", null, null)
+        transfer = { build, _ ->
+            requested += build.tileId
+            if (build.tileId !in serverHas) throw PhoneOfflineHttpException(404, build.tileId)
+            build.temporary.writeText(serverContent)
         },
         checks = cache,
         unavailableTiles = unavailableTiles,
-        records = records,
         isUsable = { file, _ ->
             checked += file.name
             file.readText() == USABLE

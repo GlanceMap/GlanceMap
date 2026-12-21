@@ -42,8 +42,10 @@ internal class PhoneElevationStore(
 
     fun readDirectories(): List<File> {
         val selectedSource = PhoneMapSettingsPreferences(appContext).load().demSource
+        // Fine holds no HGT: with it selected, HGT readers (hill shading) prefer Detailed, then Standard.
+        val others = PhoneOfflineDemSource.entries.filterNot { source -> source == selectedSource }
         return listOf(directory(selectedSource)) +
-            PhoneOfflineDemSource.entries.filterNot { source -> source == selectedSource }.map(::directory) +
+            (if (selectedSource == PhoneOfflineDemSource.FINE) others.reversed() else others).map(::directory) +
             directory
     }
 
@@ -124,18 +126,23 @@ internal class PhoneElevationRepository(
     private val demRootDirsProvider: () -> List<File>,
     private val logTileFailures: Boolean = true,
     private val unpackedDirectory: File? = null,
+    /** Fine (zoom-12) data, read before the HGT files where it covers a point; null leaves HGT only. */
+    private val fine: PhoneFineElevationSource? = null,
 ) {
     constructor(demRootDirsProvider: () -> List<File>) : this(demRootDirsProvider, true)
 
     constructor(demRootDirs: List<File>) : this({ demRootDirs }, true)
 
+    /** [includeFine] is for the map's readings, 3D and slope; recording keeps reading the HGT files only. */
     constructor(
         context: Context,
         logTileFailures: Boolean = true,
+        includeFine: Boolean = false,
     ) : this(
         { PhoneElevationStore(context).readDirectories() },
         logTileFailures,
         File(context.applicationContext.cacheDir, PHONE_DEM_UNPACKED_DIRECTORY),
+        if (includeFine) phoneFineElevation(context) else null,
     )
 
     @Volatile internal var onTileAccess: ((Boolean, PhoneDemTile?) -> Unit)? = null
@@ -158,6 +165,7 @@ internal class PhoneElevationRepository(
 
     fun invalidate() {
         synchronized(tileCache) { tileCache.clear() }
+        fine?.invalidate()
     }
 
     fun elevationAt(
@@ -171,23 +179,32 @@ internal class PhoneElevationRepository(
     ): PhoneDemElevationSample? {
         val safeLatitude = latitude.coerceIn(-89.999999, 89.999999)
         val safeLongitude = longitude.coerceIn(-179.999999, 179.999999)
+        fine?.elevationAt(safeLatitude, safeLongitude)?.let { return PhoneDemElevationSample(it, PHONE_FINE_DEM_AXIS) }
         val latTile = floor(safeLatitude).toInt()
         val lonTile = floor(safeLongitude).toInt()
-        val tile = loadTile(latTile, lonTile) ?: return null
-        return interpolate(tile, latTile, lonTile, safeLatitude, safeLongitude)?.let { elevation ->
-            PhoneDemElevationSample(elevation, tile.axisLength)
+        val tile = loadTile(latTile, lonTile, allowFine = false)
+        return tile?.let {
+            interpolate(it, latTile, lonTile, safeLatitude, safeLongitude)?.let { elevation ->
+                PhoneDemElevationSample(elevation, it.axisLength)
+            }
         }
     }
 
+    /**
+     * The HGT tile, or [PHONE_FINE_DEM_TILE] where Fine data covers the 1° tile (unless [allowFine] is false): its
+     * samples are read through [elevationAtUsingTile], which falls back to the HGT file where Fine has no data.
+     */
     internal fun loadTile(
         latitudeTile: Int,
         longitudeTile: Int,
+        allowFine: Boolean = true,
     ): PhoneDemTile? {
+        val fineTile = PHONE_FINE_DEM_TILE.takeIf { allowFine && fine?.coversTile(latitudeTile, longitudeTile) == true }
         val tileId = phoneDemTileId(latitudeTile, longitudeTile)
         synchronized(tileCache) {
-            if (tileCache.containsKey(tileId)) {
-                val cached = tileCache[tileId]
-                onTileAccess?.invoke(true, cached)
+            if (fineTile != null || tileCache.containsKey(tileId)) {
+                val cached = fineTile ?: tileCache[tileId]
+                if (fineTile == null) onTileAccess?.invoke(true, cached)
                 return cached
             }
         }
@@ -251,6 +268,7 @@ internal class PhoneElevationRepository(
         latitudeTile: Int,
         longitudeTile: Int,
     ): Boolean {
+        if (fine?.coversTile(latitudeTile, longitudeTile) == true) return true
         val tileId = phoneDemTileId(latitudeTile, longitudeTile)
         val cached = synchronized(tileCache) { tileCache[tileId] }
         return cached != null || resolveDemFile(tileId) != null
@@ -268,7 +286,10 @@ internal class PhoneElevationRepository(
         latitude: Double,
         longitude: Double,
     ): Double? =
-        if (floor(latitude).toInt() == latitudeTile && floor(longitude).toInt() == longitudeTile) {
+        if (tile !== PHONE_FINE_DEM_TILE &&
+            floor(latitude).toInt() == latitudeTile &&
+            floor(longitude).toInt() == longitudeTile
+        ) {
             interpolate(tile, latitudeTile, longitudeTile, latitude, longitude)
         } else {
             elevationAt(latitude, longitude)

@@ -125,7 +125,7 @@ class PhoneOfflineBundleRefreshTest {
     }
 
     @Test
-    fun updateRequestsCoverEveryInstalledRemoteFileFamily() {
+    fun updateRequestsCoverEveryRemoteFileFamilyButElevationWhichIsBuiltLocally() {
         val bundle =
             PhoneInstalledBundle(
                 areaId = "area",
@@ -140,7 +140,7 @@ class PhoneOfflineBundleRefreshTest {
         val requests = buildPhoneOfflineRemoteFileRequestsForBundle(area(), bundle)
 
         assertEquals(
-            setOf("Area.zip", "Area.Poi.zip", "E5_N45.rd5", "N45E006.hgt.zip"),
+            setOf("Area.zip", "Area.Poi.zip", "E5_N45.rd5"),
             requests.map { it.fileName }.toSet(),
         )
     }

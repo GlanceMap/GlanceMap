@@ -129,17 +129,14 @@ Projekthinweis:
 ## 7) DEM- und Geländequellen
 
 Verwendet für:
-- DEM3-Downloads von:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Optionale DEM-Downloads mit 1 Bogensekunde von:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
+- Offline-Höhendateien, auf dem Gerät aus Mapterhorn-Geländekacheln erstellt:
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Online-Höhendaten, Schummerung und Neigung auf dem Telefon aus denselben Kacheln.
 
-Verweise:
-- https://download.mapsforge.org/maps/dem/
-- https://download.mapsforge.org/maps/dem/ReadMe.md
-- https://www.mapzen.com/blog/terrain-tile-service/
-- https://www.mapzen.com/rights/
+Referenzen:
+- https://mapterhorn.com/attribution
+- https://download.mapterhorn.com/attribution.json
+- Mapterhorn benötigt keinen API-Schlüssel und nennt kein Anfragelimit; Zwischenspeichern und Offline-Speicherung richten sich nach der Lizenz jeder Quelle.
 
 ## 8) POI-Symbolquelle zur Build-Zeit
 

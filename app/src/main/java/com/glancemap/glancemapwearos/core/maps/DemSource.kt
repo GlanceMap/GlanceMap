@@ -5,16 +5,24 @@ package com.glancemap.glancemapwearos.core.maps
 import android.content.Context
 import androidx.annotation.StringRes
 import com.glancemap.glancemapwearos.R
+import com.glancemap.trailcore.dem.HgtResolution
 import java.io.File
 import java.util.Locale
 
+private const val MAPTERHORN_HGT_RECORD_URL = "https://tiles.mapterhorn.com/glancemap-hgt"
+
+/**
+ * The two offline elevation sizes, both built from Mapterhorn tiles (Standard: 3″ from zoom 10, Detailed: 1″ from
+ * zoom 11). Ids, folders and file names are those of the former dem3 and Skadi downloads, so saved choices, bundle
+ * records, files already on the watch and files sent by the phone keep working.
+ */
 enum class DemSource(
     val id: String,
     @StringRes val displayNameRes: Int,
     @StringRes val shortLabelRes: Int,
     @StringRes val detailLabelRes: Int,
     val rootDirName: String,
-    val baseUrl: String,
+    val resolution: HgtResolution,
     val remoteExtension: String,
 ) {
     MAPSFORGE_DEM3(
@@ -23,7 +31,7 @@ enum class DemSource(
         shortLabelRes = R.string.dem_standard,
         detailLabelRes = R.string.dem_smaller_files_good_for_most_maps,
         rootDirName = "dem3",
-        baseUrl = "https://download.mapsforge.org/maps/dem/dem3",
+        resolution = HgtResolution.STANDARD,
         remoteExtension = ".hgt.zip",
     ),
     MAPZEN_SKADI_1S(
@@ -32,7 +40,7 @@ enum class DemSource(
         shortLabelRes = R.string.dem_detailed,
         detailLabelRes = R.string.dem_sharper_hills_much_larger_files,
         rootDirName = "dem1",
-        baseUrl = "https://s3.amazonaws.com/elevation-tiles-prod/skadi",
+        resolution = HgtResolution.DETAILED,
         remoteExtension = ".hgt.gz",
     ),
     ;
@@ -58,9 +66,14 @@ enum class DemSource(
      */
     fun readFallbackOrder(): List<DemSource> = listOf(this) + entries.filterNot { it == this }
 
+    /**
+     * Names the file in download records and diagnostics. It is not fetched: the file is built from many Mapterhorn
+     * tiles, and update checks read the file's own source marker instead.
+     */
     fun remoteUrl(tileId: String): String {
         val safeTileId = tileId.uppercase(Locale.ROOT)
-        return "${baseUrl.trimEnd('/')}/${folderForTile(safeTileId)}/${remoteFileName(safeTileId)}"
+        return "$MAPTERHORN_HGT_RECORD_URL/z${resolution.mapterhornZoom}/${folderForTile(safeTileId)}/" +
+            remoteFileName(safeTileId)
     }
 
     companion object {

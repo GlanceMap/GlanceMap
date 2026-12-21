@@ -68,7 +68,7 @@ Al solicitar el tiempo en la app del teléfono, se envían a Open-Meteo la coord
 
 Con la búsqueda de lugares y direcciones en línea activada, las búsquedas de lugares se envían a Photon, incluidas las que se inician solas cuando haces una pausa al escribir al menos tres caracteres. Las direcciones postales francesas se consultan primero en IGN Géoplateforme (Base Adresse Nationale), con Photon como alternativa. Photon recibe el texto escrito o enviado y las coordenadas del centro del mapa para orientar los resultados; IGN recibe la dirección y el código postal escritos o enviados. Con la búsqueda en línea activada, la app del teléfono también envía una vez a Photon el punto de la previsión, redondeado a unos 100 m, para nombrar la localidad o zona que se muestra junto a las coordenadas; el nombre se guarda con la previsión en el teléfono. Al desactivar la búsqueda en línea solo se consultan archivos POI descargados. Los textos y direcciones se excluyen de los registros de diagnóstico de búsqueda de GlanceMap.
 
-La vista experimental del terreno en 3D representa en el dispositivo los datos de elevación locales, las rutas visibles y la última ubicación. Los mapas sin conexión se representan localmente; al elegir un mapa ráster en línea, el proveedor recibe solicitudes de teselas de la zona visualizada. Si la elevación en línea está activada y faltan datos locales, también se solicitan teselas al servicio de terreno Mapzen existente en AWS. Las rutas y la ubicación no se envían a un servicio de renderizado 3D.
+La vista experimental del terreno en 3D representa en el dispositivo los datos de elevación locales, las rutas visibles y la última ubicación. Los mapas sin conexión se representan localmente; al elegir un mapa ráster en línea, el proveedor recibe solicitudes de teselas de la zona visualizada. Si la elevación en línea está activada y faltan datos locales, también se solicitan teselas a Mapterhorn (`tiles.mapterhorn.com`). Las rutas y la ubicación no se envían a un servicio de renderizado 3D.
 
 La Biblioteca de la app del teléfono muestra una pequeña vista previa de cada mapa en línea con la zona que muestra tu mapa en ese momento, que puede incluir tu propia ubicación. Cuando una vista previa aparece en pantalla y aún no está guardada en el dispositivo, la app solicita esa zona al proveedor del mapa, aunque nunca lo selecciones. Si un mapa regional no cubre la zona, la vista previa muestra el centro de su propia cobertura. Las vistas previas se guardan en una caché limitada en el dispositivo.
 
@@ -80,7 +80,7 @@ Proveedores usados por la configuración actual de la app:
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (sombreado en línea)
+- `tiles.mapterhorn.com` (sombreado y elevación en línea, descargas de elevación)
 - `tiles.openseamap.org` (capa opcional de balizas marítimas)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
 - `opengeo.ncep.noaa.gov` (radar de lluvia opcional)

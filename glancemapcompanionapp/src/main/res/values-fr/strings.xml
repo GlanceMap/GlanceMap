@@ -478,6 +478,9 @@ Pourquoi cela serait utile :
     <string name="dem_detailed_title">"Relief détaillé"</string>
     <string name="dem_detailed_short">"Détaillé"</string>
     <string name="dem_detailed_detail">"Relief plus précis, fichiers bien plus gros"</string>
+    <string name="dem_fine_title">"Relief fin"</string>
+    <string name="dem_fine_short">"Fin"</string>
+    <string name="dem_fine_detail">"Relief le plus précis, téléphone uniquement ; environ 30 Mo par tuile de 1°, ajoute les fichiers standard pour la montre et l’ombrage"</string>
     <string name="trip_weather_start">"Démarrer"</string>
     <string name="trip_weather_finish">"Arrivée"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -1178,8 +1181,8 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_live_distance">Distance en direct depuis le centre de la carte</string>
     <string name="map_tools_maps_distance_measurement">Mesure de distance à deux doigts</string>
     <string name="map_tools_maps_online_elevation">Source d’altitude en ligne de secours</string>
-    <string name="map_tools_maps_online_elevation_summary">Utiliser les tuiles de relief Mapzen en cache lorsque les données d’altitude locales manquent. Les requêtes adressées à AWS indiquent la zone cartographique consultée. L’ombrage du relief se règle séparément.</string>
-    <string name="map_tools_maps_terrain_attribution">Sources et crédits des données de relief Mapzen</string>
+    <string name="map_tools_maps_online_elevation_summary">Utiliser les tuiles de relief Mapterhorn en cache lorsque les données d’altitude locales manquent. Les requêtes adressées à Mapterhorn indiquent la zone cartographique consultée. L’ombrage du relief se règle séparément.</string>
+    <string name="map_tools_maps_terrain_attribution">Sources et crédits des données de relief Mapterhorn</string>
     <string name="map_tools_maps_relief_overlay">Superposition du relief</string>
     <string name="map_tools_maps_north_reference">Référence du nord de la boussole</string>
     <string name="map_tools_maps_dem_source">Source d’altitude</string>

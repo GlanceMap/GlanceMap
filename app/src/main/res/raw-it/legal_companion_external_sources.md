@@ -47,11 +47,14 @@ Questo file elenca siti web e API di terzi usati dall'app companion per download
 
 ## 5) Dati altimetrici DEM
 
-1. Tessere DEM3 Mapsforge
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Tessere del terreno Mapterhorn: i file altimetrici offline sono creati da esse e l’altimetria online le legge
+   - https://tiles.mapterhorn.com/
+   - Fonti e licenze: https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Download precedenti, ancora letti se presenti: Mapsforge DEM3 e Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Ricerca di luoghi e indirizzi (verificato il 2026-10-17)
 
@@ -71,8 +74,8 @@ Questo file elenca siti web e API di terzi usati dall'app companion per download
 - Il rendering avviene sul dispositivo tramite WorldWind Kotlin 2.1.1 (Apache-2.0); vedi le note di terzi. I servizi predefiniti di immagini e altimetria di WorldWind non vengono usati.
 - Mappe offline: le immagini provengono dalla mappa e dal tema locali selezionati e l'altimetria da file locali. Le mappe offline non usano mai altimetria online.
 - Mappe raster online: le tessere sono richieste direttamente al fornitore selezionato, la cui attribuzione rimane visibile. I fornitori con stili vettoriali non sono supportati in 3D.
-- Se attivata con una mappa online, l'altimetria online usa tessere Terrarium da `s3.amazonaws.com/elevation-tiles-prod`.
-  Attribuzione: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Se attivata con una mappa online, l'altimetria online usa tessere Terrarium di Mapterhorn da `tiles.mapterhorn.com`.
+  Attribuzione: https://mapterhorn.com/attribution
 - Le tracce visibili e l'ultima posizione sono rappresentate localmente e non sono inviate a servizi di rendering o tracciamento. Come per le altre mappe online, le richieste delle tessere rivelano l'area visualizzata.
 
 ## 8) Nota di trasparenza

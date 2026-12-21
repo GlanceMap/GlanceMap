@@ -4,6 +4,9 @@ import android.content.Context
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
+import com.glancemap.trailcore.dem.MAPTERHORN_ATTRIBUTION_URL
+import com.glancemap.trailcore.dem.MAPTERHORN_TILE_SIZE
+import com.glancemap.trailcore.dem.MAPTERHORN_TILE_URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -20,15 +23,24 @@ import kotlin.math.ln
 import kotlin.math.log2
 import kotlin.math.tan
 
-internal const val PHONE_ONLINE_DEM_TILE_URL =
-    "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
-internal const val PHONE_ONLINE_DEM_ATTRIBUTION_URL =
-    "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
-internal const val PHONE_ONLINE_DEM_TILE_SIZE = 256
-private const val ONLINE_DEM_READING_ZOOM = 14
+internal const val PHONE_ONLINE_DEM_TILE_URL = MAPTERHORN_TILE_URL
+internal const val PHONE_ONLINE_DEM_ATTRIBUTION_URL = MAPTERHORN_ATTRIBUTION_URL
+internal const val PHONE_ONLINE_DEM_TILE_SIZE = MAPTERHORN_TILE_SIZE
+
+/**
+ * Mapterhorn's finest zoom (about 1 m per pixel), served only where high-resolution data exists. Readings ask for
+ * the zoom their scale needs up to this and fall back to coarser tiles where the server has none.
+ */
+internal const val PHONE_ONLINE_DEM_MAX_ZOOM = 17
 private const val ONLINE_DEM_EARTH_CIRCUMFERENCE_METERS = 40_075_016.686
 private const val ONLINE_DEM_MERCATOR_LIMIT = 85.05112878
-private const val ONLINE_DEM_CACHE_ENTRIES = 32
+
+/**
+ * Each 512 px tile holds 1 MB of pixels. Sixteen cover four WorldWind grids of four tiles, or a measured line of
+ * about 35 km at the detailed zoom, in 16 MB (the 32 tiles of 256 px used before took 8 MB).
+ */
+private const val ONLINE_DEM_CACHE_ENTRIES = 16
+
 private const val ONLINE_DEM_PARALLEL_LOADS = 4
 private const val ONLINE_DEM_LOAD_STRIPES = 16
 internal const val PHONE_ONLINE_DEM_FAILURE_RETRY_MS = 30_000L
@@ -48,7 +60,13 @@ internal data class PhoneOnlineDemTileId(
             .replace("{z}", zoom.toString())
             .replace("{x}", x.toString())
             .replace("{y}", y.toString())
+
+    /** The tile one zoom out that contains this one, or null at zoom 0. */
+    fun parent(): PhoneOnlineDemTileId? = if (zoom == 0) null else PhoneOnlineDemTileId(zoom - 1, x shr 1, y shr 1)
 }
+
+/** Thrown by a tile fetch when the server has no tile there (HTTP 404), as opposed to failing to answer. */
+internal class PhoneOnlineDemTileNotFoundException : Exception("No online elevation tile here")
 
 internal data class PhoneOnlineDemPoint(
     val tile: PhoneOnlineDemTileId,
@@ -58,7 +76,7 @@ internal data class PhoneOnlineDemPoint(
 
 internal fun phoneOnlineDemPoint(
     point: PhoneMapCoordinate,
-    zoom: Int = ONLINE_DEM_READING_ZOOM,
+    zoom: Int = PHONE_ONLINE_DEM_MAX_ZOOM,
 ): PhoneOnlineDemPoint? {
     if (!point.latitude.isFinite() ||
         !point.longitude.isFinite() ||
@@ -66,7 +84,7 @@ internal fun phoneOnlineDemPoint(
     ) {
         return null
     }
-    val safeZoom = zoom.coerceIn(0, ONLINE_DEM_READING_ZOOM)
+    val safeZoom = zoom.coerceIn(0, PHONE_ONLINE_DEM_MAX_ZOOM)
     val tileCount = 1 shl safeZoom
     val longitude = ((point.longitude + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
     val worldX = (longitude + 180.0) / 360.0 * tileCount
@@ -92,11 +110,11 @@ internal fun phoneOnlineDemReadingZoom(
 ): Int {
     val zoomZeroPixelMeters =
         ONLINE_DEM_EARTH_CIRCUMFERENCE_METERS * cos(latitude * PI / 180.0) / PHONE_ONLINE_DEM_TILE_SIZE
-    val ratio = zoomZeroPixelMeters / (metersPerScreenPixel ?: return ONLINE_DEM_READING_ZOOM)
+    val ratio = zoomZeroPixelMeters / (metersPerScreenPixel ?: return PHONE_ONLINE_DEM_MAX_ZOOM)
     return if (ratio.isFinite() && ratio > 0.0) {
-        ceil(log2(ratio)).toInt().coerceIn(0, ONLINE_DEM_READING_ZOOM)
+        ceil(log2(ratio)).toInt().coerceIn(0, PHONE_ONLINE_DEM_MAX_ZOOM)
     } else {
-        ONLINE_DEM_READING_ZOOM
+        PHONE_ONLINE_DEM_MAX_ZOOM
     }
 }
 
@@ -151,6 +169,9 @@ internal class PhoneTerrariumTile(
  * Loads of different tiles run in parallel, up to [ONLINE_DEM_PARALLEL_LOADS]; callers wanting the same tile
  * share one load, so A/B and live reads still coalesce. Success and failure caching stay bounded. Each load
  * stays cancellable: a cancelled load caches nothing and the next caller loads again.
+ *
+ * A tile the server does not have (it throws [PhoneOnlineDemTileNotFoundException]) is not a failure: the read
+ * falls back to the parent tile, one zoom out, and [PhoneMapterhornMissingTiles] makes readings under it start coarser.
  */
 internal class PhoneOnlineElevationRepository(
     private val fetchTile: suspend (PhoneOnlineDemTileId) -> PhoneTerrariumTile?,
@@ -162,67 +183,91 @@ internal class PhoneOnlineElevationRepository(
         val tile: PhoneTerrariumTile?,
         val loadedAtMillis: Long,
         val failures: Int,
+        val notFound: Boolean = false,
     )
+
+    private val notFoundEntry = Entry(null, 0L, failures = 0, notFound = true)
 
     private val cacheLock = Any()
 
     // A tile always maps to the same lock, so its waiters share one load while other tiles load alongside.
     private val tileLocks = Array(ONLINE_DEM_LOAD_STRIPES) { Mutex() }
     private val loads = Semaphore(ONLINE_DEM_PARALLEL_LOADS)
-    private val tiles =
-        object : LinkedHashMap<PhoneOnlineDemTileId, Entry>(ONLINE_DEM_CACHE_ENTRIES, 0.75f, true) {
-            override fun removeEldestEntry(
-                eldest: MutableMap.MutableEntry<PhoneOnlineDemTileId, Entry>?,
-            ): Boolean = size > ONLINE_DEM_CACHE_ENTRIES
-        }
+    private val tiles = boundedLruMap<PhoneOnlineDemTileId, Entry>(ONLINE_DEM_CACHE_ENTRIES)
+
+    /** Kept apart from the tile cache, so 404s never push loaded tiles out. */
+    private val missing = PhoneMapterhornMissingTiles()
 
     suspend fun elevationAt(
         point: PhoneMapCoordinate,
-        zoom: Int = ONLINE_DEM_READING_ZOOM,
+        zoom: Int = PHONE_ONLINE_DEM_MAX_ZOOM,
         retryFailed: Boolean = true,
     ): Double? {
-        val sample = phoneOnlineDemPoint(point, zoom) ?: return null
-        return tile(sample.tile, retryFailed)?.elevationAt(sample.pixelX, sample.pixelY)
+        var sample = phoneOnlineDemPoint(point, startZoom(point, zoom))
+        var elevation: Double? = null
+        while (sample != null) {
+            val entry = tile(sample.tile, retryFailed)
+            if (!entry.notFound) {
+                elevation = entry.tile?.elevationAt(sample.pixelX, sample.pixelY)
+                break
+            }
+            val parentZoom = sample.tile.zoom - 1
+            sample = if (parentZoom < 0) null else phoneOnlineDemPoint(point, parentZoom)
+        }
+        return elevation
     }
 
     /** Loads every tile in [ids] at once, so a later sampling pass finds them in memory. */
     suspend fun preload(ids: Collection<PhoneOnlineDemTileId>) =
         coroutineScope {
-            ids.distinct().forEach { id -> launch { tile(id) } }
+            ids.distinct().forEach { id -> launch { tileWithFallback(id) } }
         }
+
+    private suspend fun tileWithFallback(id: PhoneOnlineDemTileId) {
+        var current = missing.startTile(id)
+        while (tile(current).notFound) current = current.parent() ?: return
+    }
 
     private suspend fun tile(
         id: PhoneOnlineDemTileId,
         retryFailed: Boolean = true,
-    ): PhoneTerrariumTile? {
-        cached(id, retryFailed)?.let { return it.tile }
+    ): Entry {
+        cached(id, retryFailed)?.let { return it }
         return tileLocks[Math.floorMod(id.hashCode(), ONLINE_DEM_LOAD_STRIPES)].withLock {
-            val entry = cached(id, retryFailed)
-            if (entry != null) {
-                entry.tile
-            } else {
-                loads.withPermit { fetchTile(id) }.also { loaded -> store(id, loaded) }
-            }
+            cached(id, retryFailed) ?: loads.withPermit { load(id) }.also { entry -> store(id, entry) }
         }
     }
 
+    private suspend fun load(id: PhoneOnlineDemTileId): Entry =
+        try {
+            Entry(fetchTile(id), clockMillis(), failures = 0)
+        } catch (_: PhoneOnlineDemTileNotFoundException) {
+            Entry(null, clockMillis(), failures = 0, notFound = true)
+        }
+
     private fun store(
         id: PhoneOnlineDemTileId,
-        loaded: PhoneTerrariumTile?,
+        loaded: Entry,
     ) = synchronized(cacheLock) {
-        val failures = if (loaded == null) (tiles[id]?.failures ?: 0) + 1 else 0
-        tiles[id] = Entry(loaded, clockMillis(), failures)
+        if (loaded.notFound) {
+            missing.markMissing(id)
+            tiles.remove(id)
+            return@synchronized
+        }
+        val failed = loaded.tile == null
+        tiles[id] = loaded.copy(failures = if (failed) (tiles[id]?.failures ?: 0) + 1 else 0)
     }
 
     /**
-     * A loaded tile is kept until evicted. A failed load is retried after [PHONE_ONLINE_DEM_FIRST_RETRY_MS]
-     * at first, then only after [PHONE_ONLINE_DEM_FAILURE_RETRY_MS].
+     * A loaded tile is kept until evicted, and a missing one is remembered in [missing]. A failed load is retried after
+     * [PHONE_ONLINE_DEM_FIRST_RETRY_MS] at first, then only after [PHONE_ONLINE_DEM_FAILURE_RETRY_MS].
      */
     private fun cached(
         id: PhoneOnlineDemTileId,
         retryFailed: Boolean,
     ): Entry? =
         synchronized(cacheLock) {
+            if (missing.isMissing(id)) return@synchronized notFoundEntry
             tiles[id]?.takeIf { entry ->
                 val retryMillis =
                     if (entry.failures <= ONLINE_DEM_FAST_RETRIES) {
@@ -230,19 +275,31 @@ internal class PhoneOnlineElevationRepository(
                     } else {
                         PHONE_ONLINE_DEM_FAILURE_RETRY_MS
                     }
-                entry.tile != null || !retryFailed || clockMillis() - entry.loadedAtMillis in 0 until retryMillis
+                entry.tile != null ||
+                    !retryFailed ||
+                    clockMillis() - entry.loadedAtMillis in 0 until retryMillis
             }
         }
+
+    private fun startZoom(
+        point: PhoneMapCoordinate,
+        zoom: Int,
+    ): Int = phoneOnlineDemPoint(point, zoom)?.tile?.let { missing.startTile(it).zoom } ?: zoom
 
     /** True while the tile covering [point] failed to load, as opposed to loading with no data there. */
     fun isTileUnavailable(
         point: PhoneMapCoordinate,
-        zoom: Int = ONLINE_DEM_READING_ZOOM,
+        zoom: Int = PHONE_ONLINE_DEM_MAX_ZOOM,
     ): Boolean {
-        val sample = phoneOnlineDemPoint(point, zoom) ?: return false
-        return synchronized(cacheLock) { tiles[sample.tile]?.let { it.tile == null } == true }
+        val current = phoneOnlineDemPoint(point, startZoom(point, zoom))?.tile ?: return false
+        return synchronized(cacheLock) { tiles[current]?.let { entry -> entry.tile == null } == true }
     }
 }
+
+private fun <K, V> boundedLruMap(maxEntries: Int): LinkedHashMap<K, V> =
+    object : LinkedHashMap<K, V>(maxEntries, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = size > maxEntries
+    }
 
 internal suspend fun phoneMapElevationAt(
     point: PhoneMapCoordinate,

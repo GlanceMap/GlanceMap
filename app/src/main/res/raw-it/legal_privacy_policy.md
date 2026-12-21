@@ -68,7 +68,7 @@ Quando richiedi il meteo nell'app companion, vengono inviate a Open-Meteo la coo
 
 Con la ricerca online di luoghi e indirizzi attiva, le ricerche di luoghi usano Photon, comprese quelle che partono da sole quando fai una pausa dopo aver digitato almeno tre caratteri. Gli indirizzi postali francesi sono cercati prima con IGN Géoplateforme (Base Adresse Nationale), con Photon come alternativa. Photon riceve il testo digitato o inviato e le coordinate del centro mappa per orientare i risultati; IGN riceve indirizzo e codice postale digitati o inviati. Con la ricerca online attiva, l'app companion invia anche una volta a Photon il punto della previsione, arrotondato a circa 100 m, per dare un nome alla località o zona mostrata accanto alle coordinate; il nome viene salvato con la previsione sul telefono. Disattivando la ricerca online si cercano solo i file POI scaricati. Testi e indirizzi sono esclusi dai registri diagnostici di ricerca di GlanceMap.
 
-La vista sperimentale 3D del terreno rappresenta sul dispositivo i dati altimetrici locali, le tracce visibili e l'ultima posizione. Le mappe offline sono rappresentate localmente; scegliendo una mappa raster online, il fornitore riceve richieste di tessere per l'area visualizzata. Se l'altimetria online è attiva e mancano dati locali, le richieste di tessere del terreno vanno anche al servizio Mapzen esistente su AWS. Tracce e posizione non vengono caricate su un servizio di rendering 3D.
+La vista sperimentale 3D del terreno rappresenta sul dispositivo i dati altimetrici locali, le tracce visibili e l'ultima posizione. Le mappe offline sono rappresentate localmente; scegliendo una mappa raster online, il fornitore riceve richieste di tessere per l'area visualizzata. Se l'altimetria online è attiva e mancano dati locali, le richieste di tessere del terreno vanno anche a Mapterhorn (`tiles.mapterhorn.com`). Tracce e posizione non vengono caricate su un servizio di rendering 3D.
 
 La Libreria dell'app companion mostra una piccola anteprima di ogni mappa online per l'area visualizzata in quel momento dalla tua mappa, che può includere la tua posizione. Quando un'anteprima compare sullo schermo e non è ancora salvata sul dispositivo, l'app richiede quell'area al fornitore della mappa, anche se non la selezioni mai. Se una mappa regionale non copre l'area, l'anteprima mostra il centro della propria copertura. Le anteprime sono conservate in una cache limitata sul dispositivo.
 
@@ -80,7 +80,7 @@ Fornitori usati dalla configurazione attuale dell'app:
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (ombreggiatura online)
+- `tiles.mapterhorn.com` (ombreggiatura e altimetria online, download dell'altimetria)
 - `tiles.openseamap.org` (sovrapposizione facoltativa dei segnali marittimi)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (mappa Open Waters: Seamap)
 - `opengeo.ncep.noaa.gov` (radar pioggia facoltativo)

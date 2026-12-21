@@ -46,14 +46,12 @@ class PhoneOfflineBundleArchiveTest {
             "N45E006.hgt.zip",
             PhoneOfflineDemSource.STANDARD.remoteFileName("n45e006"),
         )
-        assertEquals(
-            "https://download.mapsforge.org/maps/dem/dem3/N45/N45E006.hgt.zip",
-            PhoneOfflineDemSource.STANDARD.remoteUrl("n45e006"),
-        )
-        assertEquals(
-            "https://s3.amazonaws.com/elevation-tiles-prod/skadi/S45/S45E006.hgt.gz",
-            PhoneOfflineDemSource.DETAILED.remoteUrl("s45e006"),
-        )
+        assertEquals("S45E006.hgt.gz", PhoneOfflineDemSource.DETAILED.remoteFileName("s45e006"))
+        // Saved choices and bundle records keep the ids of the former dem3 and Skadi downloads.
+        assertEquals("mapsforge_dem3", PhoneOfflineDemSource.STANDARD.id)
+        assertEquals("mapzen_skadi_1s", PhoneOfflineDemSource.DETAILED.id)
+        assertEquals(10, PhoneOfflineDemSource.STANDARD.resolution.mapterhornZoom)
+        assertEquals(3601, PhoneOfflineDemSource.DETAILED.resolution.samplesPerSide)
     }
 
     @Test

@@ -68,7 +68,7 @@ As with normal internet requests, those providers may also receive standard requ
 
 With online place/address search enabled, place searches use Photon, including searches that start by themselves when you pause while typing at least three characters. French postal addresses are first tried with IGN Géoplateforme (Base Adresse Nationale), with Photon as a fallback. Photon receives the typed or submitted text and map-centre coordinates to bias results; IGN receives the typed or submitted address and postcode. When online search is on, the companion also sends the forecast point, rounded to about 100 m, to Photon once to name the town or area shown beside the coordinates; the name is saved with the forecast on the phone. Turn off online search to search downloaded POI files only. Search text and addresses are excluded from GlanceMap search diagnostic logs.
 
-The experimental 3D terrain view renders local elevation data, visible tracks and the last location fix on the device. Offline maps are rendered locally; when an online raster map is selected, the map provider receives requests for imagery tiles covering the viewed area. If online elevation is enabled and local elevation is missing, requests for terrain tiles also go to the existing Mapzen terrain service on AWS. Tracks and the location fix are not uploaded to a 3D rendering service.
+The experimental 3D terrain view renders local elevation data, visible tracks and the last location fix on the device. Offline maps are rendered locally; when an online raster map is selected, the map provider receives requests for imagery tiles covering the viewed area. If online elevation is enabled and local elevation is missing, requests for terrain tiles also go to Mapterhorn (`tiles.mapterhorn.com`). Tracks and the location fix are not uploaded to a 3D rendering service.
 
 The companion Library shows a small preview of each online map for the area your map is currently showing, which can include your own location. When a preview comes into view and is not already saved on the device, the app requests that area from the map's provider, even if you never select that map. If a regional map does not cover the area, the preview shows the centre of its own coverage instead. Previews are kept in a limited cache on the device.
 
@@ -79,7 +79,7 @@ Providers used by the current app configuration include:
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (online hillshade)
+- `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)
 - `tiles.openseamap.org` (optional sea marks overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
 - `opengeo.ncep.noaa.gov` (optional rain radar)

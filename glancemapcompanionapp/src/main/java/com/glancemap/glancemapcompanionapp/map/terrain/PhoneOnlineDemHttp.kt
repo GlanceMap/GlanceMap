@@ -19,11 +19,14 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 private const val ONLINE_DEM_DISK_CACHE_BYTES = 64L * 1024L * 1024L
-private const val ONLINE_DEM_MAX_RESPONSE_BYTES = 1024 * 1024
 
-/** Four parallel tiles of about 110 KB need more than eight seconds on a weak mobile connection. */
+/** A 512 px WebP tile is a few hundred KB, more in steep mountains; anything beyond 4 MB is not a tile. */
+internal const val PHONE_ONLINE_DEM_MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+
+/** Four parallel tiles of a few hundred KB need more than eight seconds on a weak mobile connection. */
 private const val ONLINE_DEM_REQUEST_TIMEOUT_SECONDS = 20L
 
 /** Shared HTTP cache survives map recreation; cancellation also cancels the underlying request. */
@@ -77,11 +80,13 @@ internal object PhoneOnlineDemHttp {
 
     private suspend fun decodeTile(bytes: ByteArray): PhoneTerrariumTile? =
         withContext(Dispatchers.IO) {
-            runCatching { decodePhoneTerrariumPng(bytes) }.getOrNull().also { decoded ->
+            runCatching { decodePhoneTerrariumTile(bytes) }.getOrNull().also { decoded ->
                 PhoneDebugCapture.log("PhoneOnlineDem", "event=tile_decode success=${decoded != null}")
             }
         }
 }
+
+private const val HTTP_NOT_FOUND = 404
 
 /**
  * OkHttp answers a cache-only request it cannot serve with a synthetic 504, so that case is logged as a
@@ -100,6 +105,10 @@ internal fun phoneOnlineDemReadResult(
 
 private const val HTTP_GATEWAY_TIMEOUT = 504
 
+/**
+ * The tile's bytes, or null when it could not be read. Throws [PhoneOnlineDemTileNotFoundException] when the server
+ * (or its cached answer) says the tile does not exist, which Mapterhorn does beyond its coverage.
+ */
 internal suspend fun Call.readDemBytes(): ByteArray? =
     suspendCancellableCoroutine { continuation ->
         continuation.invokeOnCancellation { cancel() }
@@ -134,20 +143,25 @@ internal suspend fun Call.readDemBytes(): ByteArray? =
                             "disk_cache=${response.cacheResponse != null} status=${response.code} " +
                             "ms=${(System.nanoTime() - started) / 1_000_000L}",
                     )
-                    continuation.resume(bytes)
+                    if (response.code == HTTP_NOT_FOUND) {
+                        continuation.resumeWithException(PhoneOnlineDemTileNotFoundException())
+                    } else {
+                        continuation.resume(bytes)
+                    }
                 }
             },
         )
     }
 
 internal fun Response.boundedDemBytes(): ByteArray? {
-    if (!isSuccessful || body.contentLength() > ONLINE_DEM_MAX_RESPONSE_BYTES) return null
+    if (!isSuccessful || body.contentLength() > PHONE_ONLINE_DEM_MAX_RESPONSE_BYTES) return null
     val output = ByteArrayOutputStream()
     body.byteStream().use { input ->
         val buffer = ByteArray(8192)
         var count = input.read(buffer)
         while (count != -1) {
-            if (output.size() + count > ONLINE_DEM_MAX_RESPONSE_BYTES) throw IOException("DEM response exceeds limit")
+            val tooLarge = output.size() + count > PHONE_ONLINE_DEM_MAX_RESPONSE_BYTES
+            if (tooLarge) throw IOException("DEM response exceeds limit")
             output.write(buffer, 0, count)
             count = input.read(buffer)
         }
@@ -155,7 +169,8 @@ internal fun Response.boundedDemBytes(): ByteArray? {
     return output.toByteArray()
 }
 
-internal fun decodePhoneTerrariumPng(bytes: ByteArray): PhoneTerrariumTile? {
+/** Decodes a Mapterhorn WebP tile; Android's decoder reads WebP like PNG. Anything but 512 × 512 is refused. */
+internal fun decodePhoneTerrariumTile(bytes: ByteArray): PhoneTerrariumTile? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     val options =

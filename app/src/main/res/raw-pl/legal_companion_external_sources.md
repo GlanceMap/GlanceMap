@@ -47,11 +47,14 @@ Ten plik wymienia zewnętrzne strony i API używane przez aplikację towarzyszą
 
 ## 5) Dane wysokości DEM
 
-1. Kafelki Mapsforge DEM3
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Kafelki terenu Mapterhorn: z nich powstają pliki wysokości offline, a wysokość online je czyta
+   - https://tiles.mapterhorn.com/
+   - Źródła i licencje: https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Wcześniejsze pobrania, czytane dalej, dopóki istnieją: Mapsforge DEM3 i Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Wyszukiwanie miejsc i adresów (przegląd 2026-10-17)
 
@@ -71,8 +74,8 @@ Ten plik wymienia zewnętrzne strony i API używane przez aplikację towarzyszą
 - Obraz jest renderowany na urządzeniu przez WorldWind Kotlin 2.1.1 (Apache-2.0); zobacz informacje o podmiotach trzecich. Domyślne usługi obrazów i wysokości WorldWind nie są używane.
 - Mapy offline: obraz pochodzi z wybranej lokalnej mapy i motywu, a wysokość z plików lokalnych. Mapy offline nigdy nie używają wysokości online.
 - Mapy rastrowe online: kafelki są pobierane bezpośrednio od wybranego dostawcy, którego informacja o autorstwie pozostaje widoczna. Dostawcy stylów wektorowych nie są obsługiwani w 3D.
-- Wysokość online, gdy jest włączona dla mapy online, używa kafelków Terrarium z `s3.amazonaws.com/elevation-tiles-prod`.
-  Autorstwo: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Wysokość online, gdy jest włączona dla mapy online, używa kafelków Terrarium Mapterhorn z `tiles.mapterhorn.com`.
+  Autorstwo: https://mapterhorn.com/attribution
 - Widoczne ślady i ostatnia lokalizacja są wyświetlane lokalnie i nie są wysyłane do usługi renderowania ani śledzenia. Tak jak przy innych mapach online, żądania kafelków ujawniają wyświetlany obszar.
 
 ## 8) Informacja o przejrzystości

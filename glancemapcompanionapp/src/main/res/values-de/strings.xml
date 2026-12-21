@@ -254,6 +254,9 @@
     <string name="dem_detailed_title">"Detailliertes Gelände"</string>
     <string name="dem_detailed_short">"Detailliert"</string>
     <string name="dem_detailed_detail">"Schärfere Hügel, deutlich größere Dateien"</string>
+    <string name="dem_fine_title">"Feines Gelände"</string>
+    <string name="dem_fine_short">"Fein"</string>
+    <string name="dem_fine_detail">"Feinstes Relief, nur Telefon; etwa 30 MB pro 1°-Kachel, ergänzt Standard-Dateien für Uhr und Schummerung"</string>
     <string name="trip_weather_start">"Starten"</string>
     <string name="trip_weather_finish">"Ziel"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -3622,7 +3625,7 @@
 
 
 
-    <string name="map_tools_maps_online_elevation_summary">Verwendet zwischengespeicherte Mapzen-Geländekacheln, wenn lokale Höhendaten fehlen. Anfragen an AWS lassen den angezeigten Kartenbereich erkennen. Die Reliefschattierung wird separat gesteuert.</string>
+    <string name="map_tools_maps_online_elevation_summary">Verwendet zwischengespeicherte Mapterhorn-Geländekacheln, wenn lokale Höhendaten fehlen. Anfragen an Mapterhorn lassen den angezeigten Kartenbereich erkennen. Die Reliefschattierung wird separat gesteuert.</string>
 
 
 
@@ -3685,7 +3688,7 @@
 
 
 
-    <string name="map_tools_maps_terrain_attribution">Quellen und Nachweise der Mapzen-Geländedaten</string>
+    <string name="map_tools_maps_terrain_attribution">Quellen und Nachweise der Mapterhorn-Geländedaten</string>
 
 
 

@@ -580,8 +580,8 @@
     <string name="map_tools_maps_distance_measurement">Two-finger distance measurement</string>
     <string name="map_tools_maps_hill_shading">Hill shading</string>
     <string name="map_tools_maps_online_elevation">Online elevation fallback</string>
-    <string name="map_tools_maps_online_elevation_summary">Use cached Mapzen terrain tiles when local elevation is missing. Requests to AWS identify the viewed map area. Hill shading is controlled separately.</string>
-    <string name="map_tools_maps_terrain_attribution">Mapzen terrain data sources and credits</string>
+    <string name="map_tools_maps_online_elevation_summary">Use cached Mapterhorn terrain tiles when local elevation is missing. Requests to Mapterhorn identify the viewed map area. Hill shading is controlled separately.</string>
+    <string name="map_tools_maps_terrain_attribution">Mapterhorn terrain data sources and credits</string>
     <string name="map_tools_maps_relief_overlay">Slope overlay</string>
     <string name="map_tools_maps_night_mode">Night mode</string>
     <string name="map_tools_maps_north_reference">North reference</string>
@@ -1851,6 +1851,9 @@
     <string name="dem_detailed_title">"Detailed terrain"</string>
     <string name="dem_detailed_short">"Detailed"</string>
     <string name="dem_detailed_detail">"Sharper hills, much larger files"</string>
+    <string name="dem_fine_title">"Fine terrain"</string>
+    <string name="dem_fine_short">"Fine"</string>
+    <string name="dem_fine_detail">"Finest relief, phone only; about 30 MB per 1° tile, adds Standard files for the watch and hill shading"</string>
     <string name="watch_status_disconnected">"Selected watch is not currently connected to the phone over Bluetooth / Wear OS. Reconnect it and tap refresh."</string>
     <string name="watch_status_timeout">"The watch did not answer. Check the Bluetooth / Wear OS connection, open the watch app, then tap refresh."</string>
     <string name="watch_connection_failed_to_read_watch_maps">"Failed to read watch maps."</string>

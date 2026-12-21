@@ -129,17 +129,14 @@ Project note:
 ## 7) DEM and terrain sources
 
 Used for:
-- DEM3 downloads from:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Optional 1 arcsecond DEM downloads from:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
+- Offline elevation files, built on the device from Mapterhorn terrain tiles:
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- The phone's online elevation, hillshade and slope overlay, from the same tiles.
 
 References:
-- https://download.mapsforge.org/maps/dem/
-- https://download.mapsforge.org/maps/dem/ReadMe.md
-- https://www.mapzen.com/blog/terrain-tile-service/
-- https://www.mapzen.com/rights/
+- https://mapterhorn.com/attribution
+- https://download.mapterhorn.com/attribution.json
+- Mapterhorn needs no API key and publishes no request limit; caching and offline storage follow each source's licence.
 
 ## 8) Build-time POI icon source
 

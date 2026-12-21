@@ -16,23 +16,23 @@ import java.io.ByteArrayOutputStream
 @RunWith(AndroidJUnit4::class)
 class PhoneOnlineDemTest {
     @Test
-    fun androidPngDecoderPreservesTerrariumChannelsAndRejectsWrongDimensions() {
-        val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+    fun androidDecoderPreservesTerrariumChannelsAndRejectsWrongDimensions() {
+        val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
         try {
             bitmap.eraseColor(0xff89db44.toInt())
             val bytes = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-            assertEquals(2523.265625, decodePhoneTerrariumPng(bytes)!!.elevationAt(10.0, 10.0)!!, 0.000001)
+            assertEquals(2523.265625, decodePhoneTerrariumTile(bytes)!!.elevationAt(10.0, 10.0)!!, 0.000001)
         } finally {
             bitmap.recycle()
         }
-        val wrongSize = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val wrongSize = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
         try {
             val bytes = ByteArrayOutputStream().also { wrongSize.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-            assertNull(decodePhoneTerrariumPng(bytes))
+            assertNull(decodePhoneTerrariumTile(bytes))
         } finally {
             wrongSize.recycle()
         }
-        assertNull(decodePhoneTerrariumPng(byteArrayOf(1, 2, 3)))
+        assertNull(decodePhoneTerrariumTile(byteArrayOf(1, 2, 3)))
     }
 
     @Test

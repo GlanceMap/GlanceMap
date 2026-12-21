@@ -5,10 +5,10 @@ import org.junit.Test
 
 class MapLibreHillshadeTest {
     @Test
-    fun mapterhornUsesItsPublishedTileSizeAndGlobalCoverageZoom() {
+    fun mapterhornUsesItsPublishedTileSizeAndFinestZoom() {
         assertEquals("https://tiles.mapterhorn.com/{z}/{x}/{y}.webp", PHONE_MAPTERHORN_TILE_URL)
         assertEquals(512, PHONE_MAPTERHORN_TILE_SIZE)
-        assertEquals(12f, PHONE_MAPTERHORN_MAX_ZOOM, 0f)
+        assertEquals(17f, PHONE_MAPTERHORN_MAX_ZOOM, 0f)
     }
 
     @Test

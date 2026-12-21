@@ -68,7 +68,7 @@ Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane
 
 Po włączeniu wyszukiwania miejsc i adresów online zapytania o miejsca trafiają do Photon, także te, które uruchamiają się same, gdy zrobisz przerwę po wpisaniu co najmniej trzech znaków. Francuskie adresy pocztowe są najpierw wyszukiwane przez IGN Géoplateforme (Base Adresse Nationale), a w razie braku wyniku przez Photon. Photon otrzymuje wpisany lub wysłany tekst i współrzędne środka mapy do dopasowania wyników; IGN otrzymuje wpisany lub wysłany adres i kod pocztowy. Gdy wyszukiwanie online jest włączone, aplikacja towarzysząca wysyła też jednorazowo do Photon punkt prognozy zaokrąglony do około 100 m, aby nazwać miejscowość lub obszar wyświetlany obok współrzędnych; nazwa jest zapisywana z prognozą w telefonie. Po wyłączeniu wyszukiwania online przeszukiwane są tylko pobrane pliki POI. Teksty wyszukiwania i adresy są wyłączone z dzienników diagnostycznych wyszukiwania GlanceMap.
 
-Eksperymentalny widok terenu 3D wyświetla lokalne dane wysokości, widoczne ślady i ostatnią lokalizację na urządzeniu. Mapy offline są renderowane lokalnie; po wybraniu mapy rastrowej online dostawca otrzymuje żądania kafelków obejmujących oglądany obszar. Gdy wysokość online jest włączona i brakuje danych lokalnych, żądania kafelków terenu trafiają także do istniejącej usługi Mapzen w AWS. Ślady i lokalizacja nie są przesyłane do usługi renderowania 3D.
+Eksperymentalny widok terenu 3D wyświetla lokalne dane wysokości, widoczne ślady i ostatnią lokalizację na urządzeniu. Mapy offline są renderowane lokalnie; po wybraniu mapy rastrowej online dostawca otrzymuje żądania kafelków obejmujących oglądany obszar. Gdy wysokość online jest włączona i brakuje danych lokalnych, żądania kafelków terenu trafiają także do Mapterhorn (`tiles.mapterhorn.com`). Ślady i lokalizacja nie są przesyłane do usługi renderowania 3D.
 
 Biblioteka aplikacji towarzyszącej pokazuje mały podgląd każdej mapy online dla obszaru aktualnie widocznego na Twojej mapie, który może obejmować Twoją lokalizację. Gdy podgląd pojawia się na ekranie i nie jest jeszcze zapisany na urządzeniu, aplikacja pobiera ten obszar od dostawcy mapy, nawet jeśli nigdy jej nie wybierzesz. Jeśli mapa regionalna nie obejmuje tego obszaru, podgląd pokazuje środek jej własnego zasięgu. Podglądy są przechowywane w ograniczonej pamięci podręcznej na urządzeniu.
 
@@ -80,7 +80,7 @@ Obecna konfiguracja aplikacji korzysta m.in. z:
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (cieniowanie online)
+- `tiles.mapterhorn.com` (cieniowanie i wysokość online, pobieranie danych wysokości)
 - `tiles.openseamap.org` (opcjonalna nakładka znaków nawigacyjnych)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
 - `opengeo.ncep.noaa.gov` (opcjonalny radar opadów)

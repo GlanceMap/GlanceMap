@@ -48,7 +48,8 @@ internal fun rememberPhoneMapFileServices(context: Context): PhoneMapFileService
         }
     val gpxFolder = remember(context) { PhoneGpxFolderSource(context.applicationContext) }
     val bundles = remember(context) { PhoneOfflineBundleStore(context.applicationContext) }
-    val elevationRepository = remember(context) { PhoneElevationRepository(context.applicationContext) }
+    val elevationRepository =
+        remember(context) { PhoneElevationRepository(context.applicationContext, includeFine = true) }
     val onlineElevationRepository = remember(context) { PhoneOnlineElevationRepository(context.applicationContext) }
     val offlineStorage = remember(context) { PhoneOfflineStorage(context.applicationContext) }
     val userPois = remember(context) { PhoneMapUserPoiStore(context.applicationContext) }

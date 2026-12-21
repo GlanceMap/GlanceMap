@@ -1,58 +1,38 @@
 package com.glancemap.glancemapwearos.presentation.features.download
 
+import com.glancemap.trailcore.dem.mapterhornHgtMarker
+import com.glancemap.trailcore.dem.openHgtArchive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class OamRemoteFileRequestsTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     @Test
-    fun knownMissingDemTilesAreSkippedFromUpdateRequests() {
+    fun elevationTilesAreNotAskedAboutBecauseTheyAreBuiltFromMapterhorn() {
         val requests =
             buildRemoteFileRequestsForBundle(
                 area = area(),
-                bundle =
-                    installedBundle(
-                        demTileIds = listOf("N45E006", "N45E007"),
-                    ),
-                demRemoteFileRequest = { tileId ->
-                    RemoteFileRequest(
-                        url = "https://example.test/dem/$tileId.hgt.zip",
-                        fileName = "$tileId.hgt.zip",
-                    )
-                },
-                shouldSkipKnownMissingDemTile = { it == "N45E006" },
+                bundle = installedBundle(demTileIds = listOf("N45E006", "N45E007")),
             )
 
-        val fileNames = requests.map { it.fileName }
-        assertTrue("map.zip" in fileNames)
-        assertTrue("segment.rd5" in fileNames)
-        assertFalse("N45E006.hgt.zip" in fileNames)
-        assertTrue("N45E007.hgt.zip" in fileNames)
-        assertEquals(3, requests.size)
+        assertEquals(listOf("map.zip", "segment.rd5"), requests.map { it.fileName })
     }
 
     @Test
-    fun allKnownMissingDemOnlyBundleHasNoRemoteRequests() {
-        val requests =
-            buildRemoteFileRequestsForBundle(
-                area = area(),
-                bundle =
-                    installedBundle(
-                        includeMap = false,
-                        routingFileNames = emptyList(),
-                        demTileIds = listOf("N45E006"),
-                    ),
-                demRemoteFileRequest = { tileId ->
-                    RemoteFileRequest(
-                        url = "https://example.test/dem/$tileId.hgt.zip",
-                        fileName = "$tileId.hgt.zip",
-                    )
-                },
-                shouldSkipKnownMissingDemTile = { true },
-            )
+    fun onlyElevationFilesWithoutTheMapterhornMarkerAreOutdated() {
+        val built = File(folder.root, "N45E006.hgt.zip")
+        openHgtArchive(built.outputStream(), built.name, mapterhornHgtMarker(10)).use { it.write(ByteArray(8)) }
+        val older = File(folder.root, "N45E007.hgt.zip").apply { writeText("dem3 download") }
+        val bundle = installedBundle(demTileIds = listOf("N45E006", "N45E007", "N45E008"))
 
-        assertEquals(emptyList<RemoteFileRequest>(), requests)
+        val outdated = outdatedDemFileNames(bundle) { tileId -> File(folder.root, "$tileId.hgt.zip") }
+
+        assertEquals(listOf(older.name), outdated)
     }
 
     private fun area(): OamDownloadArea =

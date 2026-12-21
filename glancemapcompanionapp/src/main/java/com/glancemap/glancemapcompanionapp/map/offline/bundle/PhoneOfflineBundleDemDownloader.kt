@@ -29,13 +29,28 @@ internal data class PhoneOfflineDemDownloadResult(
     val newlyUnavailable: Int = 0,
 )
 
-/** Fetches one tile into a temporary file, resuming a partial one, and returns what the server said about it. */
+/**
+ * One elevation file to build: [temporary] receives it before it is checked and moved to [target]. A Fine build
+ * also writes [standardTarget] from the same tiles when that file is missing or from an earlier source, so Mapsforge
+ * hill shading and the watch, which read HGT only, have data.
+ */
+internal data class PhoneOfflineDemBuild(
+    val tileId: String,
+    val source: PhoneOfflineDemSource,
+    val target: File,
+    val temporary: File,
+    val standardTarget: File? = null,
+)
+
+/**
+ * Builds one tile into its temporary file, resuming what an earlier attempt already downloaded. Throws
+ * [PhoneOfflineHttpException] 404 when the source has no data for the tile.
+ */
 internal fun interface PhoneOfflineDemTransfer {
-    suspend fun download(
-        url: String,
-        temporary: File,
+    suspend fun build(
+        request: PhoneOfflineDemBuild,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
-    ): PhoneOfflineRemoteFileMetadata?
+    )
 }
 
 private enum class PhoneOfflineDemTileOutcome { REUSED, DOWNLOADED, KNOWN_UNAVAILABLE, NEWLY_UNAVAILABLE }
@@ -52,7 +67,6 @@ internal class PhoneOfflineBundleDemDownloader(
     private val transfer: PhoneOfflineDemTransfer,
     private val checks: PhoneOfflineDataCheckCache,
     private val unavailableTiles: PhoneOfflineUnavailableTiles,
-    private val records: PhoneOfflineRemoteFileRecords? = null,
     private val isUsable: (File, String) -> Boolean = ::isUsablePhoneDemFile,
 ) {
     /** Tiles of [source] known to be missing on its server. */
@@ -152,7 +166,7 @@ internal class PhoneOfflineBundleDemDownloader(
             ),
         )
         return try {
-            downloadFileToTarget(run.source.remoteUrl(tileId), target, onProgress)
+            downloadFileToTarget(tileId, run.source, target, onProgress)
             run.markAvailable(tileId)
             PhoneOfflineDemTileOutcome.DOWNLOADED to HttpURLConnection.HTTP_OK
         } catch (error: PhoneOfflineHttpException) {
@@ -170,25 +184,28 @@ internal class PhoneOfflineBundleDemDownloader(
         if (!keepTarget && target.exists() && !target.delete()) downloadFailure(PhoneOfflineBundleFailure.STORAGE)
         val partial = File(target.parentFile, "." + target.name + ".part")
         if (partial.exists() && !partial.delete()) downloadFailure(PhoneOfflineBundleFailure.STORAGE)
+        discardPhoneMapterhornStaging(target)
     }
 
     private suspend fun downloadFileToTarget(
-        url: String,
+        tileId: String,
+        source: PhoneOfflineDemSource,
         target: File,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
     ) {
         target.parentFile?.mkdirs()
-        // A partial tile is kept and resumed, even when the completed tile is being replaced.
+        // Downloaded Mapterhorn tiles are kept and resumed, even when the completed file is being replaced.
         val temporary = File(target.parentFile, ".${target.name}.part")
-        val metadata = transfer.download(url, temporary) { progress -> onProgress(progress.copy(detail = target.name)) }
+        val standardTarget = tileFile(PhoneOfflineDemSource.STANDARD, tileId).takeIf { source.writesStandardToo }
+        transfer.build(PhoneOfflineDemBuild(tileId, source, target, temporary, standardTarget)) { progress ->
+            onProgress(progress.copy(detail = target.name))
+        }
         if (!isUsable(temporary, target.name)) {
             temporary.delete()
             downloadFailure(PhoneOfflineBundleFailure.STORAGE)
         }
         installPhoneDemFile(temporary, target)
         checks.recordUsable(target)
-        // "Check for updates" compares the server's copy with this record.
-        metadata?.let { records?.record(target, it) }
     }
 
     private fun isUsableTile(file: File): Boolean = file.isFile && checks.isUsable(file) { isUsable(it, it.name) }
@@ -248,17 +265,6 @@ internal fun phoneOfflineDemCheckingProgress(
     )
 
 internal fun PhoneOfflineBundleHttpClient.demTransfer(): PhoneOfflineDemTransfer =
-    PhoneOfflineDemTransfer { url, temporary, onProgress ->
-        var metadata: PhoneOfflineRemoteFileMetadata? = null
-        downloadToTemporary(
-            url = url,
-            temporary = temporary,
-            phase = PhoneOfflineBundlePhase.DOWNLOADING_DEM,
-            resetPartial = false,
-            onProgress = onProgress,
-            onResponseMetadata = { connection, totalBytes ->
-                metadata = connection.phoneOfflineRemoteMetadata(url, phoneOfflineRemoteFileName(url), totalBytes)
-            },
-        )
-        metadata
+    PhoneOfflineDemTransfer { request, onProgress ->
+        buildMapterhornDem(request, onProgress)
     }

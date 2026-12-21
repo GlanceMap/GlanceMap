@@ -1,5 +1,6 @@
 package com.glancemap.glancemapwearos.presentation.features.download
 
+import com.glancemap.trailcore.dem.isCurrentMapterhornHgt
 import java.io.File
 
 private const val OAM_REMOTE_BROUTER_SEGMENTS_BASE_URL = "https://brouter.de/brouter/segments4"
@@ -13,8 +14,6 @@ internal data class RemoteFileRequest(
 internal fun buildRemoteFileRequestsForBundle(
     area: OamDownloadArea,
     bundle: OamInstalledBundle,
-    demRemoteFileRequest: (String) -> RemoteFileRequest,
-    shouldSkipKnownMissingDemTile: (String) -> Boolean = { false },
 ): List<RemoteFileRequest> =
     buildList {
         if (bundle.mapFileName != null) {
@@ -42,9 +41,19 @@ internal fun buildRemoteFileRequestsForBundle(
                 ),
             )
         }
-        bundle.demTileIds
-            .filterNot(shouldSkipKnownMissingDemTile)
-            .forEach { tileId ->
-                add(demRemoteFileRequest(tileId))
-            }
+        // Elevation files are built from Mapterhorn and have no server copy: see outdatedDemFileNames.
     }
+
+/**
+ * Elevation files of [bundle] on the watch that were downloaded before the switch to Mapterhorn (no source marker in
+ * the file), which "Check for updates" offers to rebuild. Files built by the current converter, on the watch or the
+ * phone, count as up to date; tiles without a file are left to the normal download.
+ */
+internal fun outdatedDemFileNames(
+    bundle: OamInstalledBundle,
+    fileFor: (tileId: String) -> File,
+): List<String> =
+    bundle.demTileIds
+        .map(fileFor)
+        .filter { file -> file.isFile && !isCurrentMapterhornHgt(file) }
+        .map { it.name }

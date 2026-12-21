@@ -63,7 +63,7 @@ internal class PhoneMapsforgeTerrainLayers(
     private var hillshadeMapFile: MapFile? = null
     private var hillsRenderConfig: HillsRenderConfig? = null
     private var reliefOverlayLayer: PhoneReliefOverlayLayer? = null
-    private val elevationRepository = PhoneElevationRepository(context)
+    private val elevationRepository = PhoneElevationRepository(context, includeFine = true)
 
     fun request(
         settings: PhoneMapSettings,

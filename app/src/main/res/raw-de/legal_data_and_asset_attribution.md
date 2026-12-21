@@ -191,16 +191,14 @@ Nutzungshinweis:
 
 ## 10) DEM-Höhendaten (Neigungs-/Geländedarstellung)
 
-- Build und Laufzeit nutzen DEM3-artige `.hgt.zip`-Kacheln und optional `.hgt.gz`-Kacheln mit 1 Bogensekunde.
-- Standardquelle in App/Build:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Optionale Quelle mit 1 Bogensekunde:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- Verweise:
-  - https://download.mapsforge.org/maps/dem/
+- Offline-Höhendateien werden auf dem Telefon oder der Uhr aus Mapterhorn-Geländekacheln erstellt: Standard `.hgt.zip` (3 Bogensekunden, aus Zoom 10) und Detailliert `.hgt.gz` (1 Bogensekunde, aus Zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Online-Höhendaten, Online-Schummerung und Online-Neigung auf dem Telefon lesen dieselben Kacheln.
+- Mapterhorn hat keine eigene Lizenz. Die Kacheln kombinieren offene Höhenquellen mit jeweils eigener Lizenz (zum Beispiel Copernicus GLO-30, swisstopo, IGN, BEV und USGS 3DEP). Quellenangaben für jede Quelle:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Früher heruntergeladene Höhendateien (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) funktionieren weiter, bis sie neu erstellt werden:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) POI-Symbolressourcen
