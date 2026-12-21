@@ -44,4 +44,16 @@
     <string name="map_layer_overlay_wildlife_zones_ch_note">Szwajcarskie strefy ciszy dla zwierząt i obszary zakazu polowań, z FOEN. Strefy ciszy mogą być zamknięte zimą.</string>
     <string name="map_layer_overlay_slope_note">Nachylenie obliczone z danych wysokościowych, od 15°. Zawsze oceniaj teren samodzielnie.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Wymaga danych wysokościowych. Pobierz je z mapą offline lub włącz wysokość online.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Cieniowanie</string>
+
+
+
+    <string name="map_layer_overlays_add">Dodaj nakładki</string>
+
+
+
+    <string name="map_layer_overlays_edit">Edytuj nakładki</string>
 </resources>

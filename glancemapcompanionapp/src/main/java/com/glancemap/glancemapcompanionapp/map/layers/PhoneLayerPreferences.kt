@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -13,29 +14,69 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
-/** Map display shortcuts the Layers panel can show; the order of [entries] is the default order. */
-internal enum class PhoneLayerShortcut {
+/**
+ * Map display shortcuts the Layers panel can show; the order of [entries] is the default order.
+ * [addedInOrderVersion] is the saved-order version that first knew the shortcut, so older saved orders gain it;
+ * the shortcuts from before versioned orders have 0.
+ */
+internal enum class PhoneLayerShortcut(
+    val addedInOrderVersion: Int = 0,
+) {
     ELEVATION,
     DISTANCE,
     LIVE_ROUTING,
     MEASURE,
     TERRAIN_3D,
+    HILLSHADE(addedInOrderVersion = 2),
     NIGHT,
     TILT,
 }
 
-/** Which shortcuts the Layers panel shows, in which order, and which maps were used last. */
+/**
+ * Tiles of the Overlays row, by the [id] of their [LayerOverlaySpec]; the order of [entries] is the default order:
+ * slope, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat hotspots. An overlay added later
+ * gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it.
+ */
+internal enum class PhoneLayerOverlay(
+    val id: String,
+    val addedInOrderVersion: Int = 1,
+) {
+    SLOPE("slope"),
+    HIKING_ROUTES(PhoneTileOverlay.HIKING_ROUTES.id),
+    WINTER_ROUTES(PhoneTileOverlay.WINTER_ROUTES.id),
+    SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id),
+    GPS_TRACES(PhoneTileOverlay.GPS_TRACES.id),
+    PROTECTED_AREAS_FR(PhoneTileOverlay.PROTECTED_AREAS_FR.id),
+    WILDLIFE_ZONES_CH(PhoneTileOverlay.WILDLIFE_ZONES_CH.id),
+    SEAMARKS(PhoneTileOverlay.SEAMARKS.id),
+    RADAR("radar"),
+    HOTSPOTS("hotspots"),
+    ;
+
+    /**
+     * Whether the overlay is fetched online, which its tile marks with a cloud. Only slope can be drawn without a
+     * connection, from downloaded elevation files over Mapsforge maps and No map.
+     */
+    val needsInternet: Boolean get() = this != SLOPE
+
+    companion object {
+        fun ofId(id: String): PhoneLayerOverlay? = entries.firstOrNull { it.id == id }
+    }
+}
+
+/** Which shortcuts and overlays the Layers panel shows, in which order, and which maps were used last. */
 internal data class PhoneLayerPreferencesState(
     val visibleShortcuts: List<PhoneLayerShortcut> = PhoneLayerShortcut.entries,
+    val visibleOverlays: List<PhoneLayerOverlay> = PhoneLayerOverlay.entries,
     val recentMapKeys: List<String> = emptyList(),
     val measureHintSeen: Boolean = false,
 ) {
     val hiddenShortcuts: List<PhoneLayerShortcut>
         get() = PhoneLayerShortcut.entries.filterNot { it in visibleShortcuts }
-}
 
-/** The saved order is also written when nothing was rearranged, so a new default order is applied to it once. */
-internal fun List<PhoneLayerShortcut>.inDefaultOrder(): List<PhoneLayerShortcut> = sortedBy { it.ordinal }
+    val hiddenOverlays: List<PhoneLayerOverlay>
+        get() = PhoneLayerOverlay.entries.filterNot { it in visibleOverlays }
+}
 
 internal const val PHONE_LAYER_RECENT_MAP_LIMIT = 8
 
@@ -70,15 +111,6 @@ internal fun phoneLayerQuickMaps(
     return (listOfNotNull(pinnedFirst) + recent + available)
         .distinctBy { it.recentMapKey() }
         .take(limit)
-}
-
-/** Moves the shortcut at [fromIndex] to [toIndex] within the visible list. */
-internal fun List<PhoneLayerShortcut>.movedShortcut(
-    fromIndex: Int,
-    toIndex: Int,
-): List<PhoneLayerShortcut> {
-    if (fromIndex !in indices || toIndex !in indices || fromIndex == toIndex) return this
-    return toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
 }
 
 /** Measured shortcut grid: cell pitch in pixels (tile plus spacing), column count and tile count. */
@@ -118,21 +150,25 @@ internal fun heldShortcutSlot(
     }
 
 internal class PhoneLayerPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun load(): PhoneLayerPreferencesState {
         val visible =
             preferences
                 .getString(KEY_VISIBLE_SHORTCUTS, null)
-                ?.let(::parseShortcuts)
-                ?.let { saved ->
-                    val isCurrent = preferences.getInt(KEY_SHORTCUT_ORDER, 0) >= SHORTCUT_ORDER_VERSION
-                    if (isCurrent) saved else saved.inDefaultOrder()
-                }
+                ?.let { parseTiles(it, PhoneLayerShortcut.entries) }
+                ?.upgradedShortcutOrder(preferences.getInt(KEY_SHORTCUT_ORDER, 0))
                 ?: PhoneLayerShortcut.entries
+        val overlays =
+            preferences
+                .getString(KEY_VISIBLE_OVERLAYS, null)
+                ?.let { parseTiles(it, PhoneLayerOverlay.entries) }
+                ?.upgradedOverlayOrder(preferences.getInt(KEY_OVERLAY_ORDER, 0))
+                ?: PhoneLayerOverlay.entries
         val recent =
             preferences
                 .getString(KEY_RECENT_MAPS, null)
@@ -141,6 +177,7 @@ internal class PhoneLayerPreferences(
                 .orEmpty()
         return PhoneLayerPreferencesState(
             visibleShortcuts = visible,
+            visibleOverlays = overlays,
             recentMapKeys = recent,
             measureHintSeen = preferences.getBoolean(KEY_MEASURE_HINT_SEEN, false),
         )
@@ -152,26 +189,33 @@ internal class PhoneLayerPreferences(
             .putString(KEY_VISIBLE_SHORTCUTS, state.visibleShortcuts.joinToString(",") { it.name })
             .remove(LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED)
             .putInt(KEY_SHORTCUT_ORDER, SHORTCUT_ORDER_VERSION)
+            .putString(KEY_VISIBLE_OVERLAYS, state.visibleOverlays.joinToString(",") { it.name })
+            .putInt(KEY_OVERLAY_ORDER, OVERLAY_ORDER_VERSION)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .apply()
         return state
     }
 
-    /** Settings' Reset to defaults: every shortcut back, in the default order; recent maps and hints stay. */
-    fun resetShortcuts() {
+    /** Settings' Reset to defaults: every shortcut and overlay back, in the default order; recent maps stay. */
+    fun resetTileOrders() {
         preferences
             .edit()
             .remove(KEY_VISIBLE_SHORTCUTS)
             .remove(LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED)
             .remove(KEY_SHORTCUT_ORDER)
+            .remove(KEY_VISIBLE_OVERLAYS)
+            .remove(KEY_OVERLAY_ORDER)
             .commit()
     }
 
-    private fun parseShortcuts(value: String): List<PhoneLayerShortcut> =
+    private fun <T : Enum<T>> parseTiles(
+        value: String,
+        entries: List<T>,
+    ): List<T> =
         value
             .split(',')
-            .mapNotNull { name -> PhoneLayerShortcut.entries.firstOrNull { it.name == name } }
+            .mapNotNull { name -> entries.firstOrNull { it.name == name } }
             .distinct()
 
     private companion object {
@@ -179,9 +223,8 @@ internal class PhoneLayerPreferences(
         const val KEY_VISIBLE_SHORTCUTS = "visible_shortcuts"
         const val LEGACY_KEY_LIVE_ROUTING_SHORTCUT_ADDED = "live_routing_shortcut_added"
         const val KEY_SHORTCUT_ORDER = "shortcut_order"
-
-        /** Raise when the default order changes, to apply it once to saved orders. */
-        const val SHORTCUT_ORDER_VERSION = 1
+        const val KEY_VISIBLE_OVERLAYS = "visible_overlays"
+        const val KEY_OVERLAY_ORDER = "overlay_order"
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
     }

@@ -1,12 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,10 +104,12 @@ internal fun layerOverlayMessages(
     return if (block != null) listOf(block.reason) else specs.filter { it.active }.map { it.note }
 }
 
+/** The Overlays row: tap toggles, long-press opens the same edit mode as the shortcuts. */
 @Composable
 internal fun LayerOverlays(
     state: MapToolsLayerState,
     onSettings: (PhoneMapSettings) -> Unit,
+    onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
     val tileOverlays = rememberPhoneTileOverlayPreferences()
     val online = rememberValidatedInternet()
@@ -112,7 +117,24 @@ internal fun LayerOverlays(
     val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
     val slopeBlock = slopeOverlayBlock(state.base, state.terrain3dEnabled, online, state.hasElevationData)
     val slope = slopeOverlaySpec(state.mapSettings, slopeBlock, onSettings)
-    LayerOverlayRow(listOf(slope) + tileOverlaySpecs(tileOverlays, block) + conditions)
+    val specs = (listOf(slope) + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val preferences = state.layerPreferences
+    if (editing) {
+        val editor =
+            PhoneLayerTileEditor(
+                tag = "layer-overlays",
+                order = preferences.visibleOverlays,
+                hidden = preferences.hiddenOverlays,
+                onOrder = { changed -> onPreferencesChanged(preferences.copy(visibleOverlays = changed)) },
+            ) { overlay, badge, modifier, onClick ->
+                val spec = specs[overlay.id]
+                if (spec == null) Spacer(modifier) else LayerOverlayTile(spec, modifier, onClick, badge = badge)
+            }
+        LayerOverlayRowFrame { LayerTileEditor(editor) { editing = false } }
+        return
+    }
+    LayerOverlayRow(preferences.visibleOverlays.mapNotNull { specs[it.id] }) { editing = true }
 }
 
 /** Any offline base map stops them, MBTiles included, although MapLibre draws that one too. */
@@ -177,26 +199,50 @@ private fun PhoneTileOverlay.icon(): ImageVector =
         PhoneTileOverlay.SEAMARKS -> Icons.Filled.Anchor
     }
 
+/** The row's title above its [content]. */
 @Composable
-internal fun LayerOverlayRow(specs: List<LayerOverlaySpec>) {
-    var explainedId by rememberSaveable { mutableStateOf<String?>(null) }
+private fun LayerOverlayRowFrame(content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(layerShortcutSpacing)) {
         Text(
             stringResource(R.string.map_layer_overlays_title),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleSmall,
         )
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // As wide as a shortcut above, so the two rows line up.
-            val tileWidth = (maxWidth - layerShortcutSpacing * (LAYER_SHORTCUT_COLUMNS - 1)) / LAYER_SHORTCUT_COLUMNS
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(layerShortcutSpacing),
-            ) {
-                specs.forEach { spec ->
-                    LayerOverlayTile(spec, Modifier.width(tileWidth)) {
-                        explainedId = spec.id.takeIf { spec.block != null }
-                        if (spec.block == null) spec.onChange(!spec.chosen)
+        content()
+    }
+}
+
+/** The visible overlays in one row that scrolls sideways; [onEdit] (a long press) opens edit mode. */
+@Composable
+internal fun LayerOverlayRow(
+    specs: List<LayerOverlaySpec>,
+    onEdit: (() -> Unit)? = null,
+) {
+    var explainedId by rememberSaveable { mutableStateOf<String?>(null) }
+    LayerOverlayRowFrame {
+        if (specs.isEmpty()) {
+            TextButton(onClick = { onEdit?.invoke() }, modifier = Modifier.testTag("layer-overlays-edit")) {
+                Text(stringResource(R.string.map_layer_overlays_add))
+            }
+        } else {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // As wide as a shortcut above, so the two rows line up.
+                val gaps = layerShortcutSpacing * (LAYER_SHORTCUT_COLUMNS - 1)
+                val tileWidth = (maxWidth - gaps) / LAYER_SHORTCUT_COLUMNS
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(layerShortcutSpacing),
+                ) {
+                    specs.forEach { spec ->
+                        LayerOverlayTile(
+                            spec,
+                            Modifier.width(tileWidth),
+                            onClick = {
+                                explainedId = spec.id.takeIf { spec.block != null }
+                                if (spec.block == null) spec.onChange(!spec.chosen)
+                            },
+                            onLongClick = onEdit,
+                        )
                     }
                 }
             }
@@ -212,30 +258,47 @@ internal fun LayerOverlayRow(specs: List<LayerOverlaySpec>) {
     }
 }
 
+/** An overlay tile; in edit mode it carries a [badge] and its tap hides or adds it back instead of toggling. */
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun LayerOverlayTile(
     spec: LayerOverlaySpec,
     modifier: Modifier,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    badge: ImageVector? = null,
 ) {
     val label = stringResource(spec.label)
-    val reason = spec.block?.let { stringResource(it.reason) }
+    val reason = spec.block?.let { stringResource(it.reason) }.takeIf { badge == null }
+    val editLabel = stringResource(R.string.map_layer_overlays_edit)
+    val online = PhoneLayerOverlay.ofId(spec.id)?.needsInternet == true
+    val description = if (online) "$label, ${stringResource(R.string.map_layer_group_online)}" else label
     LayerTile(
         icon = spec.icon,
         label = label,
-        state = LayerTileState(active = spec.active, dimmed = reason != null),
+        state = LayerTileState(active = spec.active && badge == null, dimmed = reason != null),
         modifier =
             modifier
                 .testTag("layer-overlay-${spec.id}")
-                .clickable(onClick = onClick)
-                .semantics {
-                    contentDescription = label
-                    role = Role.Checkbox
-                    selected = spec.active
-                    if (reason != null) {
-                        stateDescription = reason
-                        disabled()
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = onLongClick?.let { editLabel },
+                ).semantics {
+                    contentDescription = description
+                    if (badge == null) {
+                        role = Role.Checkbox
+                        selected = spec.active
+                        if (reason != null) {
+                            stateDescription = reason
+                            disabled()
+                        }
                     }
                 },
-    )
+    ) {
+        when {
+            badge != null -> LayerTileBadge(badge)
+            online -> LayerTileOnlineBadge()
+        }
+    }
 }

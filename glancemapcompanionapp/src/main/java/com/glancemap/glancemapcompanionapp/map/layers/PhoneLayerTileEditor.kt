@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
@@ -33,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -45,6 +47,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
 
+/**
+ * One row of tiles the shared editor rearranges: [tag] prefixes its test tags, [order] are the visible tiles and
+ * [hidden] the others. [tile] draws one tile with its corner [badge] and a tap that hides or adds it back.
+ */
+internal class PhoneLayerTileEditor<K>(
+    val tag: String,
+    val order: List<K>,
+    val hidden: List<K>,
+    val onOrder: (List<K>) -> Unit,
+    val tile: @Composable (key: K, badge: ImageVector, modifier: Modifier, onClick: () -> Unit) -> Unit,
+)
+
 /** Edit mode of the layer shortcuts: drag to reorder, tap to hide, tap a hidden one to add it back. */
 @Composable
 internal fun LayerShortcutEditor(
@@ -53,12 +67,31 @@ internal fun LayerShortcutEditor(
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
     onDone: () -> Unit,
 ) {
-    val order = preferences.visibleShortcuts
-    val hidden = preferences.hiddenShortcuts.mapNotNull(specs::get)
-    val onOrder = { changed: List<PhoneLayerShortcut> ->
-        onPreferencesChanged(preferences.copy(visibleShortcuts = changed))
-    }
-    Column(Modifier.testTag("layer-shortcuts-editor"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val row =
+        PhoneLayerTileEditor(
+            tag = "layer-shortcuts",
+            order = preferences.visibleShortcuts,
+            hidden = preferences.hiddenShortcuts,
+            onOrder = { changed -> onPreferencesChanged(preferences.copy(visibleShortcuts = changed)) },
+        ) { shortcut, badge, modifier, onClick ->
+            val spec = specs[shortcut]
+            if (spec == null) {
+                Spacer(modifier)
+            } else {
+                LayerShortcutTile(spec, modifier, onClick, onLongClick = null, badge = badge)
+            }
+        }
+    LayerTileEditor(row, onDone)
+}
+
+/** Edit mode of a row of layer tiles, shared by the shortcuts and the overlays. */
+@Composable
+internal fun <K> LayerTileEditor(
+    row: PhoneLayerTileEditor<K>,
+    onDone: () -> Unit,
+) {
+    val order = row.order
+    Column(Modifier.testTag("${row.tag}-editor"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.map_layer_shortcuts_edit_hint),
@@ -66,12 +99,12 @@ internal fun LayerShortcutEditor(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onDone, modifier = Modifier.testTag("layer-shortcuts-done")) {
+            TextButton(onClick = onDone, modifier = Modifier.testTag("${row.tag}-done")) {
                 Text(stringResource(R.string.map_layer_shortcuts_done))
             }
         }
-        ReorderableShortcuts(order, specs, onOrder)
-        if (hidden.isNotEmpty()) {
+        ReorderableTiles(row)
+        if (row.hidden.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 HorizontalDivider(Modifier.weight(1f))
                 Text(
@@ -82,29 +115,23 @@ internal fun LayerShortcutEditor(
                 )
                 HorizontalDivider(Modifier.weight(1f))
             }
-            LayerShortcutGrid(hidden) { spec, modifier ->
-                LayerShortcutTile(
-                    spec = spec,
-                    badge = Icons.Filled.AddCircle,
-                    modifier = modifier,
-                    onClick = { onOrder(order + spec.shortcut) },
-                    onLongClick = null,
-                )
+            LayerTileGrid(row.hidden) { key, modifier ->
+                row.tile(key, Icons.Filled.AddCircle, modifier) { row.onOrder(order + key) }
             }
         }
     }
 }
 
-/** The held shortcut, how far it has moved and the tile size; it knows where the tile would land. */
+/** The held tile, how far it has moved and the tile size; it knows where the tile would land. */
 @Stable
-private class ShortcutDrag {
-    var held by mutableStateOf<PhoneLayerShortcut?>(null)
+private class TileDrag<K> {
+    var held by mutableStateOf<K?>(null)
         private set
     var offset by mutableStateOf(Offset.Zero)
     var tile by mutableStateOf(IntSize.Zero)
 
-    fun start(shortcut: PhoneLayerShortcut) {
-        held = shortcut
+    fun start(key: K) {
+        held = key
         offset = Offset.Zero
     }
 
@@ -115,7 +142,7 @@ private class ShortcutDrag {
 
     /** The slot the held tile would land in, or -1 while none is held. */
     fun target(
-        order: List<PhoneLayerShortcut>,
+        order: List<K>,
         spacingPx: Int,
     ): Int =
         PhoneLayerShortcutGrid(tile.width + spacingPx, tile.height + spacingPx, LAYER_SHORTCUT_COLUMNS, order.size)
@@ -133,72 +160,66 @@ private class ShortcutDrag {
 }
 
 /**
- * The visible shortcuts. While one is held, the others slide aside to the order they would have, and a dashed slot
+ * The visible tiles. While one is held, the others slide aside to the order they would have, and a dashed slot
  * marks where it will land.
  */
 @Composable
-private fun ReorderableShortcuts(
-    order: List<PhoneLayerShortcut>,
-    specs: Map<PhoneLayerShortcut, LayerShortcutSpec>,
-    onOrder: (List<PhoneLayerShortcut>) -> Unit,
-) {
-    val drag = remember { ShortcutDrag() }
+private fun <K> ReorderableTiles(row: PhoneLayerTileEditor<K>) {
+    val order = row.order
+    val drag = remember { TileDrag<K>() }
     // Tile gestures outlive recompositions; the drop must see the current order.
     val latestOrder by rememberUpdatedState(order)
-    val latestOnOrder by rememberUpdatedState(onOrder)
+    val latestOnOrder by rememberUpdatedState(row.onOrder)
     val haptics = LocalHapticFeedback.current
     Box(Modifier.landingSlot(drag, order)) {
-        LayerShortcutGrid(order.mapNotNull(specs::get), held = drag.held) { spec, modifier ->
-            LayerShortcutTile(
-                spec = spec,
-                badge = Icons.Filled.RemoveCircle,
-                onClick = { onOrder(order - spec.shortcut) },
-                onLongClick = null,
-                modifier =
-                    modifier
-                        .onSizeChanged { drag.tile = it }
-                        .shortcutPlace(drag, order, spec.shortcut)
-                        .pointerInput(spec.shortcut) {
-                            val spacingPx = layerShortcutSpacing.roundToPx()
-                            val drop = {
-                                val from = latestOrder.indexOf(drag.held)
-                                val to = drag.target(latestOrder, spacingPx)
-                                if (from >= 0 && to != from) latestOnOrder(latestOrder.movedShortcut(from, to))
-                                drag.stop()
-                            }
-                            detectDragGestures(
-                                onDragStart = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    drag.start(spec.shortcut)
-                                },
-                                onDragEnd = drop,
-                                onDragCancel = drop,
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    val before = drag.target(latestOrder, spacingPx)
-                                    drag.offset += amount
-                                    if (drag.target(latestOrder, spacingPx) != before) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                    }
-                                },
-                            )
-                        },
-            )
+        LayerTileGrid(order, held = drag.held) { key, modifier ->
+            row.tile(
+                key,
+                Icons.Filled.RemoveCircle,
+                modifier
+                    .onSizeChanged { drag.tile = it }
+                    .tilePlace(drag, order, key)
+                    .pointerInput(key) {
+                        val spacingPx = layerShortcutSpacing.roundToPx()
+                        val drop = {
+                            val from = latestOrder.indexOf(drag.held)
+                            val to = drag.target(latestOrder, spacingPx)
+                            if (from >= 0 && to != from) latestOnOrder(latestOrder.movedLayerTile(from, to))
+                            drag.stop()
+                        }
+                        detectDragGestures(
+                            onDragStart = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                drag.start(key)
+                            },
+                            onDragEnd = drop,
+                            onDragCancel = drop,
+                            onDrag = { change, amount ->
+                                change.consume()
+                                val before = drag.target(latestOrder, spacingPx)
+                                drag.offset += amount
+                                if (drag.target(latestOrder, spacingPx) != before) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                }
+                            },
+                        )
+                    },
+            ) { row.onOrder(order - key) }
         }
     }
 }
 
 /** The held tile follows the finger above the others, which slide to the slots they would have after the drop. */
 @Composable
-private fun Modifier.shortcutPlace(
-    drag: ShortcutDrag,
-    order: List<PhoneLayerShortcut>,
-    shortcut: PhoneLayerShortcut,
+private fun <K> Modifier.tilePlace(
+    drag: TileDrag<K>,
+    order: List<K>,
+    key: K,
 ): Modifier {
     val spacingPx = with(LocalDensity.current) { layerShortcutSpacing.roundToPx() }
     val dragging = drag.held != null
-    val isHeld = drag.held == shortcut
-    val index = order.indexOf(shortcut)
+    val isHeld = drag.held == key
+    val index = order.indexOf(key)
     val target by remember(drag, order, spacingPx) { derivedStateOf { drag.target(order, spacingPx) } }
     val slot = if (dragging) heldShortcutSlot(index, order.indexOf(drag.held), target) else index
     val aside by animateOffsetAsState(
@@ -227,9 +248,9 @@ private fun Modifier.shortcutPlace(
 
 /** A dashed outline in the slot where the held tile will land, behind the tiles. */
 @Composable
-private fun Modifier.landingSlot(
-    drag: ShortcutDrag,
-    order: List<PhoneLayerShortcut>,
+private fun <K> Modifier.landingSlot(
+    drag: TileDrag<K>,
+    order: List<K>,
 ): Modifier {
     val color = MaterialTheme.colorScheme.primary
     return drawBehind {

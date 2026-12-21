@@ -17,9 +17,15 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, night and 3D buildings).
+   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, night and 3D buildings).
    Labels shrink to stay whole. Night only appears on an offline base. Slope moved to the Overlays row;
    a saved shortcut list that still names it simply drops it.
+   **Hillshade** (`PhoneLayerHillshade.kt`) toggles the one existing hill shading setting
+   (`PhoneMapSettings.hillShadingEnabled`, also in Maps settings), which both renderers read: the online map
+   shades from Mapterhorn's online elevation tiles (`MapLibreHillshade.kt`) and a Mapsforge map from the offline
+   elevation data. There is no separate online and offline setting. The tile only shows where something can shade,
+   decided by `phoneMapCanHillshade`: online maps and Mapsforge offline maps, not MBTiles (raster or vector) and not
+   No map. On an offline map it is disabled without elevation data; the online map does not need it.
    **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
    because its vector style is the only one that extrudes buildings. It is disabled while
    an offline map is on either side. On any other selection the map stays flat, and the
@@ -60,8 +66,14 @@ From top to bottom (`PhoneLayerPanel.kt`):
    - **Rain radar** and **Heat hotspots**. Only one of the two can be on; they need an online base map, and
      Rain radar also a view of the mainland US.
 
-   A tile is a `LayerOverlaySpec`; a new overlay adds a spec, and a new reason for being
-   unavailable adds a `LayerOverlayBlock`. Without internet or in the 3D view a tile is greyed
+   A tile is a `LayerOverlaySpec`; a new overlay adds a spec and a `PhoneLayerOverlay` entry with the spec's id
+   (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.
+   Every overlay fetched online (all but Slope, `PhoneLayerOverlay.needsInternet`) carries a small cloud in its
+   tile's corner (`LayerTileOnlineBadge`), and screen readers hear "<name>, Online"; Slope has none because it
+   also works offline over Mapsforge maps and No map. There is no pill on the row's title.
+   Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
+   the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row scrolls sideways
+   again after **Done**. Without internet or in the 3D view a tile is greyed
    out and shown as off, and tapping it shows the reason under the row. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. While an overlay is on, the line under the row
@@ -212,8 +224,16 @@ sheet. Base and comparison themes stay independent.
 
 - the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
   edit: drag to reorder, tap to hide, tap a hidden tile to add it back. While a tile is held, the others
-  slide aside and a dashed slot shows where it will land (`PhoneLayerShortcutEditor.kt`).
-  A changed default order is applied once to the saved order (`SHORTCUT_ORDER_VERSION`); hidden ones stay hidden;
+  slide aside and a dashed slot shows where it will land (`PhoneLayerTileEditor.kt`).
+  Version 1 of the saved order (`SHORTCUT_ORDER_VERSION`) applied a changed default order once. From version 2 a
+  shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2) joins an older saved order
+  right after the nearest shortcut before it in the default order, keeping the user's arrangement
+  (`PhoneLayerTileOrder.kt`); hidden ones stay hidden, and one hidden after the upgrade stays hidden;
+- the visible overlays in order (`visible_overlays`, `OVERLAY_ORDER_VERSION`), with the same editor and the same
+  rule for overlays added later, so a new overlay appears for existing users. The editor is one generic
+  `LayerTileEditor` driven by a `PhoneLayerTileEditor` (tiles, hidden tiles, how to draw a tile); the shortcuts and
+  the overlays each pass their own. Hiding a tile does not switch its layer off, for either row. Settings' Reset to
+  defaults brings every shortcut and overlay back (`resetTileOrders`);
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
   the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
   comparison maps whenever they change, wherever they were chosen; No map is never recorded.

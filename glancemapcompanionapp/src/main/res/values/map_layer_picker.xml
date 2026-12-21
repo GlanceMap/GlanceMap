@@ -36,4 +36,7 @@
     <string name="map_layer_overlay_wildlife_zones_ch_note">Swiss wildlife rest areas and hunting-ban zones, from the FOEN. Rest areas can be closed in winter.</string>
     <string name="map_layer_overlay_slope_note">Slope steepness worked out from elevation data, from 15°. Always judge the terrain yourself.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Needs elevation data. Download it with an offline map, or turn on online elevation.</string>
+    <string name="map_layer_quick_hillshade">Hillshade</string>
+    <string name="map_layer_overlays_add">Add overlays</string>
+    <string name="map_layer_overlays_edit">Edit overlays</string>
 </resources>

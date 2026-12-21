@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,8 +19,6 @@ import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -165,6 +161,7 @@ private fun layerMapFeatureSpecs(
             enabled = onTerrainPreview != null && (!mbtilesBase || state.terrain3dEnabled),
             shown = true,
         ) { onTerrainPreview?.invoke() },
+        layerHillshadeSpec(state, onSettings),
     )
 }
 
@@ -190,7 +187,7 @@ internal fun LayerShortcuts(
         }
         return
     }
-    LayerShortcutGrid(visible) { spec, modifier ->
+    LayerTileGrid(visible) { spec, modifier ->
         LayerShortcutTile(
             spec = spec,
             modifier = modifier,
@@ -200,21 +197,22 @@ internal fun LayerShortcuts(
     }
 }
 
+/** Tiles in rows of [LAYER_SHORTCUT_COLUMNS], as the shortcuts show and as the tile editor lays out either row. */
 @Composable
-internal fun LayerShortcutGrid(
-    specs: List<LayerShortcutSpec>,
+internal fun <T> LayerTileGrid(
+    items: List<T>,
     /** A tile dragged over the others: its row is drawn above the other rows. */
-    held: PhoneLayerShortcut? = null,
-    tile: @Composable (LayerShortcutSpec, Modifier) -> Unit,
+    held: T? = null,
+    tile: @Composable (T, Modifier) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(layerShortcutSpacing)) {
-        specs.chunked(LAYER_SHORTCUT_COLUMNS).forEach { row ->
-            val raised = row.any { it.shortcut == held }
+        items.chunked(LAYER_SHORTCUT_COLUMNS).forEach { row ->
+            val raised = held != null && row.any { it == held }
             Row(
                 Modifier.fillMaxWidth().zIndex(if (raised) 1f else 0f),
                 horizontalArrangement = Arrangement.spacedBy(layerShortcutSpacing),
             ) {
-                row.forEach { spec -> tile(spec, Modifier.weight(1f)) }
+                row.forEach { item -> tile(item, Modifier.weight(1f)) }
                 repeat(LAYER_SHORTCUT_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -262,14 +260,7 @@ internal fun LayerShortcutTile(
                     }
                 },
     ) {
-        if (badge != null) {
-            Icon(
-                badge,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),
-            )
-        }
+        if (badge != null) LayerTileBadge(badge)
     }
 }
 
