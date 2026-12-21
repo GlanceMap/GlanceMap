@@ -60,4 +60,16 @@
     <string name="map_layer_overlay_wildlife_zones_ch_note">Schweizer Wildruhezonen und Jagdbanngebiete, vom BAFU. Wildruhezonen können im Winter gesperrt sein.</string>
     <string name="map_layer_overlay_slope_note">Hangneigung aus Höhendaten berechnet, ab 15°. Das Gelände immer selbst beurteilen.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Benötigt Höhendaten. Mit einer Offline-Karte herunterladen oder Online-Höhendaten einschalten.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Schummerung</string>
+
+
+
+    <string name="map_layer_overlays_add">Overlays hinzufügen</string>
+
+
+
+    <string name="map_layer_overlays_edit">Overlays bearbeiten</string>
 </resources>

@@ -44,4 +44,16 @@
     <string name="map_layer_overlay_wildlife_zones_ch_note">Zone di tranquillità per la fauna e bandite di caccia svizzere, dall’UFAM. Possono essere chiuse in inverno.</string>
     <string name="map_layer_overlay_slope_note">Pendenza calcolata dai dati di quota, da 15°. Valuta sempre il terreno di persona.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Servono dati di quota. Scaricali con una mappa offline o attiva la quota online.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Ombreggiatura</string>
+
+
+
+    <string name="map_layer_overlays_add">Aggiungi sovrapposizioni</string>
+
+
+
+    <string name="map_layer_overlays_edit">Modifica sovrapposizioni</string>
 </resources>

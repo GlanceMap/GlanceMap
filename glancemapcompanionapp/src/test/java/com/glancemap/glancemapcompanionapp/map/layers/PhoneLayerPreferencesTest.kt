@@ -79,9 +79,9 @@ class PhoneLayerPreferencesTest {
 
         assertEquals(
             listOf(PhoneLayerShortcut.MEASURE, PhoneLayerShortcut.NIGHT, PhoneLayerShortcut.ELEVATION),
-            order.movedShortcut(0, 2),
+            order.movedLayerTile(0, 2),
         )
-        assertEquals(order, order.movedShortcut(0, 5))
+        assertEquals(order, order.movedLayerTile(0, 5))
     }
 
     @Test
@@ -106,7 +106,7 @@ class PhoneLayerPreferencesTest {
         for (from in order.indices) {
             for (to in order.indices) {
                 val preview = order.indices.sortedBy { heldShortcutSlot(it, from, to) }.map(order::get)
-                assertEquals(order.movedShortcut(from, to), preview)
+                assertEquals(order.movedLayerTile(from, to), preview)
             }
         }
     }
@@ -166,7 +166,7 @@ class PhoneLayerPreferencesTest {
 
         assertEquals(listOf("ELEVATION", "DISTANCE", "LIVE_ROUTING", "MEASURE"), liveRow.map { it.name })
         // Slope moved to the Overlays row; a saved list naming it simply drops it.
-        assertEquals(listOf("TERRAIN_3D", "NIGHT", "TILT"), mapRow.map { it.name })
+        assertEquals(listOf("TERRAIN_3D", "HILLSHADE", "NIGHT", "TILT"), mapRow.map { it.name })
         val saved = listOf(PhoneLayerShortcut.NIGHT, PhoneLayerShortcut.TERRAIN_3D, PhoneLayerShortcut.ELEVATION)
         // A hidden shortcut stays hidden when the default order is applied to a saved one.
         assertEquals(

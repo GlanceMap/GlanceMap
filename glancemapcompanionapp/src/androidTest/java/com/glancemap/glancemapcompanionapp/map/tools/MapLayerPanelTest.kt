@@ -12,11 +12,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -36,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMap2DComparisonOv
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonBlendInput
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapComparisonBlendOverlay
 import com.glancemap.glancemapcompanionapp.map.layers.MapToolsLayerPanel
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerOverlay
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferencesHolder
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferencesState
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerShortcut
@@ -216,6 +219,50 @@ class MapLayerPanelTest {
             val visible = state.value.layerPreferences.visibleShortcuts
             assertEquals(PhoneLayerShortcut.MEASURE, visible.last())
         }
+    }
+
+    @Test
+    fun longPressEditsOverlaysWithTheSameEditorAsShortcuts() {
+        setContent()
+        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+        composeRule.onNodeWithTag("layer-overlays-editor").assertExists()
+        composeRule.onNodeWithTag("layer-shortcuts-editor").assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
+        val online = composeRule.activity.getString(R.string.map_layer_group_online)
+        val hiking = composeRule.activity.getString(R.string.map_layer_overlay_hiking_routes)
+        val slope = composeRule.activity.getString(R.string.map_layer_quick_slope)
+        overlay(PhoneLayerOverlay.HIKING_ROUTES).assert(hasContentDescription("$hiking, $online"))
+        overlay(PhoneLayerOverlay.SLOPE).assert(hasContentDescription(slope))
+        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+
+        overlay(PhoneLayerOverlay.HIKING_ROUTES).performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertFalse(PhoneLayerOverlay.HIKING_ROUTES in state.value.layerPreferences.visibleOverlays)
+        }
+        composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
+        overlay(PhoneLayerOverlay.HIKING_ROUTES).assertDoesNotExist()
+        overlay(PhoneLayerOverlay.SLOPE).assertExists()
+
+        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+        overlay(PhoneLayerOverlay.HIKING_ROUTES).performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertEquals(
+                PhoneLayerOverlay.HIKING_ROUTES,
+                state.value.layerPreferences.visibleOverlays
+                    .last(),
+            )
+        }
+    }
+
+    @Test
+    fun hillshadeShortcutTogglesHillShadingAndIsHiddenOnMbtiles() {
+        setContent()
+        shortcut(PhoneLayerShortcut.HILLSHADE).assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertTrue(state.value.mapSettings.hillShadingEnabled) }
+
+        val mbtiles = PhoneOfflineMap(File("Alps.mbtiles"))
+        composeRule.runOnIdle { state.value = state.value.copy(base = PhoneMapSource.Offline(mbtiles)) }
+        shortcut(PhoneLayerShortcut.HILLSHADE).assertDoesNotExist()
     }
 
     @Test
@@ -479,6 +526,8 @@ class MapLayerPanelTest {
     }
 
     private fun shortcut(shortcut: PhoneLayerShortcut) = composeRule.onNodeWithTag("layer-shortcut-${shortcut.name}")
+
+    private fun overlay(overlay: PhoneLayerOverlay) = composeRule.onNodeWithTag("layer-overlay-${overlay.id}")
 
     private fun setContent() {
         composeRule.setContent {

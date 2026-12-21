@@ -44,4 +44,16 @@
     <string name="map_layer_overlay_wildlife_zones_ch_note">Zonas de tranquilidad de fauna y de prohibición de caza de Suiza, de la OFEV. Pueden cerrarse en invierno.</string>
     <string name="map_layer_overlay_slope_note">Pendiente calculada a partir de datos de elevación, desde 15°. Valora siempre el terreno tú mismo.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Necesita datos de elevación. Descárgalos con un mapa sin conexión o activa la elevación en línea.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Sombreado</string>
+
+
+
+    <string name="map_layer_overlays_add">Añadir capas superpuestas</string>
+
+
+
+    <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
 </resources>

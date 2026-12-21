@@ -139,7 +139,7 @@ private fun resetPhoneSettings(context: Context) {
     CompanionPortraitLockPreferences(context).setLocked(false)
     // Stores that also hold history (recent maps, seen hints) reset only their settings.
     PhoneHikeBestStartPreferences(context).reset()
-    PhoneLayerPreferences(context).resetShortcuts()
+    PhoneLayerPreferences(context).resetTileOrders()
     HealthConnectAutoSend.get(context).setEnabled(false)
     PhoneRecordingSettingsState.publish(PhoneRecordingSettingsPreferences(context).load())
     PhoneRecordingDashboardChanges.invalidate()
