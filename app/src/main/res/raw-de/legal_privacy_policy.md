@@ -68,7 +68,7 @@ Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoo
 
 Bei aktivierter Online-Orts- und Adresssuche werden Ortsanfragen an Photon gesendet, auch Suchen, die von selbst starten, wenn du beim Tippen von mindestens drei Zeichen innehältst. Französische Postadressen werden zuerst bei IGN Géoplateforme (Base Adresse Nationale) gesucht, mit Photon als Rückfall. Photon erhält den eingetippten oder abgeschickten Suchtext und die Koordinaten der Kartenmitte zur Gewichtung; IGN erhält die eingetippte oder abgeschickte Adresse und Postleitzahl. Bei aktivierter Onlinesuche sendet die Begleit-App außerdem den auf etwa 100 m gerundeten Vorhersagepunkt einmal an Photon, um den neben den Koordinaten angezeigten Ort oder das Gebiet zu benennen; der Name wird mit der Vorhersage auf dem Telefon gespeichert. Bei ausgeschalteter Onlinesuche werden nur heruntergeladene POI-Dateien durchsucht. Suchtexte und Adressen stehen nicht in den Suchdiagnoseprotokollen von GlanceMap.
 
-Die experimentelle 3D-Geländeansicht stellt lokale Höhendaten, sichtbare Tracks und den letzten Standort auf dem Gerät dar. Offlinekarten werden lokal dargestellt; bei einer Online-Rasterkarte erhält deren Anbieter Anfragen für Kacheln des angezeigten Bereichs. Sind Online-Höhendaten aktiviert und fehlen lokale Höhendaten, gehen Kachelanfragen auch an den vorhandenen Mapzen-Geländedienst auf AWS. Tracks und Standort werden nicht an einen 3D-Darstellungsdienst hochgeladen.
+Die experimentelle 3D-Geländeansicht stellt lokale Höhendaten, sichtbare Tracks und den letzten Standort auf dem Gerät dar. Offlinekarten werden lokal dargestellt; bei einer Online-Rasterkarte erhält deren Anbieter Anfragen für Kacheln des angezeigten Bereichs. Sind Online-Höhendaten aktiviert und fehlen lokale Höhendaten, gehen Kachelanfragen auch an Mapterhorn (`tiles.mapterhorn.com`). Tracks und Standort werden nicht an einen 3D-Darstellungsdienst hochgeladen.
 
 Die Bibliothek der Begleit-App zeigt für jede Online-Karte eine kleine Vorschau des Bereichs, den deine Karte gerade anzeigt; das kann auch dein eigener Standort sein. Wird eine Vorschau sichtbar und ist sie noch nicht auf dem Gerät gespeichert, fordert die App diesen Bereich beim Anbieter der Karte an, auch wenn du die Karte nie auswählst. Deckt eine regionale Karte den Bereich nicht ab, zeigt die Vorschau stattdessen die Mitte ihres eigenen Gebiets. Vorschauen werden in einem begrenzten Cache auf dem Gerät aufbewahrt.
 
@@ -80,7 +80,7 @@ Von der aktuellen App-Konfiguration genutzte Anbieter:
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
-- `tiles.mapterhorn.com` (Online-Geländeschattierung)
+- `tiles.mapterhorn.com` (Online-Geländeschattierung und -Höhendaten, Höhendaten-Downloads)
 - `tiles.openseamap.org` (optionales Seezeichen-Overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Karte Open Waters: Seamap)
 - `opengeo.ncep.noaa.gov` (optionales Regenradar)

@@ -28,15 +28,22 @@ internal fun buildPhoneOfflineRemoteFileRequestsForBundle(
             val safeName = File(fileName).name
             add(PhoneOfflineRemoteFileRequest("$BROUTER_SEGMENTS_BASE_URL/$safeName", safeName))
         }
-        bundle.demTileIds.forEach { tileId ->
-            add(
-                PhoneOfflineRemoteFileRequest(
-                    url = bundle.demSource.remoteUrl(tileId),
-                    fileName = bundle.demSource.remoteFileName(tileId),
-                ),
-            )
-        }
+        // Elevation files are built from Mapterhorn and have no server copy: see phoneOfflineOutdatedDemFileNames.
     }
+
+/**
+ * Elevation files of [bundle] downloaded before the switch to Mapterhorn (they carry no source marker), which
+ * "Check for updates" offers to rebuild. Files built by the current converter count as up to date.
+ */
+internal fun phoneOfflineOutdatedDemFileNames(
+    bundle: PhoneInstalledBundle,
+    elevationRoot: File,
+): List<String> =
+    bundle.downloadedDemTileIds
+        .filter { tileId ->
+            val file = phoneOfflineDemFile(elevationRoot, bundle.demSource, tileId)
+            file.isFile && !isCurrentPhoneMapterhornDem(file)
+        }.map { bundle.demSource.remoteFileName(it) }
 
 /** Maps local health findings (invalid or missing local names) to the remote file names that repair them. */
 internal fun phoneOfflineBundleRepairRemoteFileNames(

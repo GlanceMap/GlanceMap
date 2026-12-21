@@ -46,7 +46,8 @@ class PhoneMapLiveOnlineElevationReadsTest {
             withTimeout(5_000L) { while (results.size < 2) yield() }
 
             assertEquals(1, fetched.size)
-            assertEquals(5, fetched.single().zoom)
+            // A 512 px tile pixel is half the size, so the same scale reads one zoom coarser than 256 px tiles did.
+            assertEquals(4, fetched.single().zoom)
             assertEquals(2, results.size)
             results.forEach { assertEquals(20.0, it!!, 0.000001) }
         }
@@ -67,7 +68,7 @@ class PhoneMapLiveOnlineElevationReadsTest {
             withTimeout(5_000L) { while (results.isEmpty()) yield() }
             repeat(10) { yield() }
 
-            assertEquals(listOf(14, 14), fetched.map { it.zoom })
+            assertEquals(listOf(15, 15), fetched.map { it.zoom })
             assertEquals(20.0, results.single()!!, 0.000001)
         }
 
@@ -80,7 +81,8 @@ class PhoneMapLiveOnlineElevationReadsTest {
             reads.read(PhoneMapCoordinate(45.0, 6.0), HIKING_METERS_PER_PIXEL) { results += it }
             withTimeout(5_000L) { while (results.isEmpty()) yield() }
 
-            assertEquals(14, fetched.single().zoom)
+            // 2 m screen pixels read zoom 15 (1.7 m DEM pixels at 45°), no longer capped at zoom 14.
+            assertEquals(15, fetched.single().zoom)
         }
 
     private companion object {

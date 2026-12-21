@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
+import com.glancemap.trailcore.dem.MAPTERHORN_TILE_SIZE
+import com.glancemap.trailcore.dem.MAPTERHORN_TILE_URL
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.HillshadeLayer
 import org.maplibre.android.style.layers.PropertyFactory.hillshadeAccentColor
@@ -10,11 +12,15 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.RasterDemSource
 import org.maplibre.android.style.sources.TileSet
 
-internal const val PHONE_MAPTERHORN_TILE_URL = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"
-internal const val PHONE_MAPTERHORN_TILE_SIZE = 512
+internal const val PHONE_MAPTERHORN_TILE_URL = MAPTERHORN_TILE_URL
+internal const val PHONE_MAPTERHORN_TILE_SIZE = MAPTERHORN_TILE_SIZE
 
-// shortcut: Use global z12 until finer regional tiles have coverage-aware loading.
-internal const val PHONE_MAPTERHORN_MAX_ZOOM = 12f
+/**
+ * Mapterhorn's finest zoom. Beyond zoom 12 tiles exist only where high-resolution data does;
+ * [PhoneMapterhornFallbackTiles] answers the others from the nearest coarser tile, so the hillshade
+ * and slope sources never get holes.
+ */
+internal const val PHONE_MAPTERHORN_MAX_ZOOM = 17f
 
 private const val ONLINE_DEM_SOURCE_ID = "online-terrain-dem"
 private const val ONLINE_HILLSHADE_LAYER_ID = "online-terrain-hillshade"

@@ -18,7 +18,9 @@ internal fun findPartialCleanupFiles(
                         includeBundleArchives &&
                             file.parentFile == bundleDownloads &&
                             (file.name.endsWith(".map.zip", true) || file.name.endsWith(".poi.zip", true))
-                    file.isFile && (fragment || archive)
+                    // Mapterhorn tiles staged for an elevation file that was never finished.
+                    val staged = file.parentFile?.name?.let { it.startsWith(".") && it.endsWith(".tiles") } == true
+                    file.isFile && (fragment || archive || staged)
                 }.toList()
         }.distinct()
 

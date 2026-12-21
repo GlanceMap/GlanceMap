@@ -47,11 +47,14 @@ Este archivo enumera los sitios web y API de terceros que la app del teléfono u
 
 ## 5) Datos de altitud DEM
 
-1. Teselas DEM3 de Mapsforge
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Teselas de relieve de Mapterhorn: los archivos de altitud sin conexión se crean a partir de ellas y la altitud en línea las lee
+   - https://tiles.mapterhorn.com/
+   - Fuentes y licencias: https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Descargas anteriores, que se siguen leyendo mientras existan: Mapsforge DEM3 y Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Búsqueda de lugares y direcciones (revisado el 2026-10-17)
 
@@ -71,8 +74,8 @@ Este archivo enumera los sitios web y API de terceros que la app del teléfono u
 - WorldWind Kotlin 2.1.1 (Apache-2.0) realiza el renderizado en el dispositivo; consulta los avisos de terceros. No se usan los servicios de imágenes y elevación predeterminados de WorldWind.
 - Mapas sin conexión: las imágenes proceden del mapa y tema locales seleccionados y la elevación, de archivos locales. Estos mapas nunca usan elevación en línea.
 - Mapas ráster en línea: las teselas se solicitan directamente al proveedor elegido, cuya atribución permanece visible. Los proveedores de estilos vectoriales no son compatibles con 3D.
-- Si se activa con un mapa en línea, la elevación en línea usa teselas Terrarium de `s3.amazonaws.com/elevation-tiles-prod`.
-  Atribución: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Si se activa con un mapa en línea, la elevación en línea usa teselas Terrarium de Mapterhorn de `tiles.mapterhorn.com`.
+  Atribución: https://mapterhorn.com/attribution
 - Las rutas visibles y la última ubicación se representan localmente y no se envían a un servicio de renderizado o seguimiento. Como en los demás mapas en línea, las solicitudes de teselas revelan el área visualizada.
 
 ## 8) Nota de transparencia

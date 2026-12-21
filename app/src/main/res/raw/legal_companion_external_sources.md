@@ -47,11 +47,14 @@ This file lists third-party websites and APIs used by the companion app for down
 
 ## 5) DEM elevation data
 
-1. Mapsforge DEM3 tiles
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Mapterhorn terrain tiles: offline elevation files are built from them, and online elevation reads them
+   - https://tiles.mapterhorn.com/
+   - Sources and licences: https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Earlier downloads, still read while present: Mapsforge DEM3 and Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Place and address search (reviewed 2026-10-17)
 
@@ -74,9 +77,9 @@ This file lists third-party websites and APIs used by the companion app for down
   local elevation files. Offline maps never use network elevation.
 - Online raster maps: tiles are requested directly from the selected provider, whose
   attribution stays visible. Vector-style providers are not supported in 3D.
-- Online elevation, when enabled with an online map, uses Terrarium tiles from
-  `s3.amazonaws.com/elevation-tiles-prod`.
-  Attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Online elevation, when enabled with an online map, uses Mapterhorn Terrarium tiles from
+  `tiles.mapterhorn.com`.
+  Attribution: https://mapterhorn.com/attribution
 - Visible tracks and the last location fix are rendered locally. They are not submitted
   to a route-rendering or tracking service. Map tile requests disclose the viewed area,
   like the app's other online maps.

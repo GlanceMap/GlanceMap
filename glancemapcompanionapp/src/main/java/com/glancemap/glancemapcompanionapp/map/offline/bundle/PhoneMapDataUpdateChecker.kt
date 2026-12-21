@@ -71,7 +71,7 @@ internal data class PhoneMapDataUpdateResult(
 }
 
 /**
- * Asks the servers about a map's elevation tiles and routing files with HEAD requests, a few at a time, and
+ * Asks the servers about a map's routing files with HEAD requests, a few at a time, and
  * compares the answers with what the phone recorded when it downloaded them. Nothing is downloaded.
  */
 internal class PhoneMapDataUpdateChecker(
@@ -91,9 +91,14 @@ internal class PhoneMapDataUpdateChecker(
                 files
                     .map { file ->
                         async {
-                            val current = permits.withPermit { fetch(file.request) }
-                            currentCoroutineContext().ensureActive()
-                            val status = status(file, current)
+                            val status =
+                                if (file.kind == PhoneMapDataFileKind.ELEVATION) {
+                                    phoneMapDataElevationStatus(file.local)
+                                } else {
+                                    val current = permits.withPermit { fetch(file.request) }
+                                    currentCoroutineContext().ensureActive()
+                                    status(file, current)
+                                }
                             onProgress(done.incrementAndGet(), files.size)
                             file to status
                         }
@@ -128,6 +133,18 @@ internal class PhoneMapDataUpdateChecker(
         const val NANOS_PER_MILLI = 1_000_000L
     }
 }
+
+/**
+ * Elevation files are built on the phone from Mapterhorn, so no server copy can be compared: a file built by the
+ * current converter is current, and one from the former dem3 or Skadi downloads (no source marker) is offered for
+ * rebuilding. A tile the source had no data for stays unavailable until the user retries it.
+ */
+internal fun phoneMapDataElevationStatus(local: File): PhoneMapDataFileStatus =
+    when {
+        !local.isFile -> PhoneMapDataFileStatus.STILL_UNAVAILABLE
+        isCurrentPhoneMapterhornDem(local) -> PhoneMapDataFileStatus.CURRENT
+        else -> PhoneMapDataFileStatus.CHANGED
+    }
 
 internal fun phoneMapDataFileStatus(
     local: File,

@@ -252,6 +252,9 @@
     <string name="dem_detailed_title">"Relieve detallado"</string>
     <string name="dem_detailed_short">"Detallado"</string>
     <string name="dem_detailed_detail">"Relieve más nítido, archivos mucho mayores"</string>
+    <string name="dem_fine_title">"Relieve fino"</string>
+    <string name="dem_fine_short">"Fino"</string>
+    <string name="dem_fine_detail">"Relieve más preciso, solo teléfono; unos 30 MB por tesela de 1°, añade los archivos estándar para el reloj y el sombreado"</string>
     <string name="trip_weather_start">"Iniciar"</string>
     <string name="trip_weather_finish">"Llegada"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -2048,7 +2051,7 @@
 
     <string name="map_tools_maps_online_elevation">Altitud en línea como alternativa</string>
 
-    <string name="map_tools_maps_online_elevation_summary">Usa teselas de terreno Mapzen en caché cuando falta la altitud local. Las solicitudes a AWS identifican la zona del mapa que se ve. El sombreado del relieve se controla por separado.</string>
+    <string name="map_tools_maps_online_elevation_summary">Usa teselas de terreno Mapterhorn en caché cuando falta la altitud local. Las solicitudes a Mapterhorn identifican la zona del mapa que se ve. El sombreado del relieve se controla por separado.</string>
 
     <string name="map_tools_maps_quick_display_heading">Visualización rápida del mapa</string>
 
@@ -2075,7 +2078,7 @@
 
 
 
-    <string name="map_tools_maps_terrain_attribution">Fuentes y créditos de los datos de terreno Mapzen</string>
+    <string name="map_tools_maps_terrain_attribution">Fuentes y créditos de los datos de terreno Mapterhorn</string>
 
     <string name="map_tools_maps_terrain_heading">Relieve y visualización del mapa</string>
 

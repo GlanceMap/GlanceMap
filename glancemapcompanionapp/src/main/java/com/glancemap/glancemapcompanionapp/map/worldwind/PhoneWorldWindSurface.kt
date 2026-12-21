@@ -506,7 +506,7 @@ internal fun PhoneWorldWindSurface(
                             }
                             val imagery = offlineImagery?.layer ?: requireNotNull(onlineImagery).layer
                             val bounds = offlineImagery?.bounds ?: BoundingBox(-85.0, -180.0, 85.0, 180.0)
-                            val repository = PhoneElevationRepository(context.applicationContext)
+                            val repository = PhoneElevationRepository(context.applicationContext, includeFine = true)
                             val hasData = repository.hasData()
                             repository.onTileAccess = { hit, tile -> diagnostics.demAccess(hit, tile?.axisLength) }
                             repository.onTileFailure = diagnostics::demFailure

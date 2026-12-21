@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import com.glancemap.glancemapcompanionapp.map.comparison.closed
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_MAX_ZOOM
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_TILE_SIZE
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineDemTileId
@@ -178,7 +179,11 @@ internal const val PHONE_WORLDWIND_MAX_LOCAL_DEM_TILES = 4
 /** About 250 m: eight 1-arc-second HGT samples per grid cell, so a 64-cell grid spans about 16 km. */
 internal const val PHONE_WORLDWIND_LOCAL_DEM_MAX_CELL_DEGREES = 8.0 / 3600.0
 
-/** Match the DEM resolution to the grid while limiting each grid to four online tiles. */
+/**
+ * Match the DEM resolution to the grid while limiting each grid to four online tiles, so a grid never loads more
+ * than 4 MB of tiles however fine Mapterhorn's data is. WorldWind's 1-arc-second pyramid keeps grids coarser than
+ * the finest zooms; missing fine tiles fall back to coarser ones in the repository.
+ */
 internal fun phoneWorldWindOnlineDemZoom(
     south: Double,
     west: Double,
@@ -189,7 +194,7 @@ internal fun phoneWorldWindOnlineDemZoom(
     var zoom =
         floor(log2(360.0 / (east - west).coerceAtLeast(1e-9) * gridWidth / PHONE_ONLINE_DEM_TILE_SIZE))
             .toInt()
-            .coerceIn(0, 14)
+            .coerceIn(0, PHONE_ONLINE_DEM_MAX_ZOOM)
     while (zoom > 0) {
         val first = phoneOnlineDemPoint(PhoneMapCoordinate(north, west.coerceAtLeast(-179.999999)), zoom)?.tile
         val last = phoneOnlineDemPoint(PhoneMapCoordinate(south, east.coerceAtMost(179.999999)), zoom)?.tile

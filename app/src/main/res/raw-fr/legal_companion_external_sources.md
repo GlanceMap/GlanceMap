@@ -47,11 +47,14 @@ Ce fichier répertorie les sites et API tiers référencés par l’appli compag
 
 ## 5) Données d’altitude DEM
 
-1. Tuiles DEM3 de Mapsforge
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Tuiles de relief Mapterhorn : les fichiers d’altitude hors ligne en sont créés, l’altitude en ligne les lit
+   - https://tiles.mapterhorn.com/
+   - Sources et licences : https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Téléchargements antérieurs, encore lus s’ils sont présents : Mapsforge DEM3 et Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Recherche de lieux et d’adresses (révision : 2026-10-17)
 
@@ -71,8 +74,8 @@ Ce fichier répertorie les sites et API tiers référencés par l’appli compag
 - Le rendu est effectué sur l’appareil par WorldWind Kotlin 2.1.1 (Apache-2.0) ; voir les mentions tierces. Les services d’imagerie et d’altitude par défaut de WorldWind ne sont pas utilisés.
 - Cartes hors ligne : l’imagerie provient de la carte locale et du thème sélectionnés, et l’altitude des fichiers locaux. Les cartes hors ligne n’utilisent jamais l’altitude en ligne.
 - Cartes matricielles en ligne : les tuiles sont demandées directement au fournisseur sélectionné, dont l’attribution reste visible. Les fournisseurs de styles vectoriels ne sont pas pris en charge en 3D.
-- Si elle est activée avec une carte en ligne, l’altitude en ligne utilise les tuiles Terrarium de `s3.amazonaws.com/elevation-tiles-prod`.
-  Attribution : https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Si elle est activée avec une carte en ligne, l’altitude en ligne utilise les tuiles Terrarium de Mapterhorn depuis `tiles.mapterhorn.com`.
+  Attribution : https://mapterhorn.com/attribution
 - Les traces visibles et la dernière position sont affichées localement et ne sont pas envoyées à un service de rendu ou de suivi. Comme pour les autres cartes en ligne, les demandes de tuiles révèlent la zone affichée.
 
 ## 8) Note de transparence

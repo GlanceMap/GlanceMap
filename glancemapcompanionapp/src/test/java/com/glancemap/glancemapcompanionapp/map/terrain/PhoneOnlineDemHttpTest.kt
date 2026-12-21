@@ -40,7 +40,8 @@ class PhoneOnlineDemHttpTest {
     fun responsesRejectHttpFailuresAndOversizedPayloads() {
         val request = Request.Builder().url("https://example.invalid/dem.png").build()
         response(request, 404, byteArrayOf(1)).use { assertNull(it.boundedDemBytes()) }
-        response(request, 200, ByteArray(1024 * 1024 + 1)).use { assertNull(it.boundedDemBytes()) }
+        val oversized = ByteArray(PHONE_ONLINE_DEM_MAX_RESPONSE_BYTES + 1)
+        response(request, 200, oversized).use { assertNull(it.boundedDemBytes()) }
         response(request, 200, byteArrayOf(1, 2, 3)).use {
             assertArrayEquals(byteArrayOf(1, 2, 3), it.boundedDemBytes())
         }

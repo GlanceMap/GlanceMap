@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import com.glancemap.trailcore.dem.mapterhornHgtMarker
+import com.glancemap.trailcore.dem.openHgtArchive
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -47,7 +49,33 @@ class PhoneMapDataUpdateCheckerTest {
             val result = checker().check(listOf(same, changed)) { _, _ -> }
 
             assertEquals(PhoneMapDataUpdateOutcome.UPDATES, result.outcome)
+            assertEquals(setOf("N45E007"), result.ids(PhoneMapDataFileKind.ROUTING, PhoneMapDataFileStatus.CHANGED))
+        }
+
+    @Test
+    fun elevationFilesAreJudgedByTheirSourceMarkerWithoutAskingAServer() =
+        runBlocking {
+            val built = elevation("N45E006")
+            built.local.parentFile?.mkdirs()
+            openHgtArchive(built.local.outputStream(), built.local.name, mapterhornHgtMarker(10)).use {
+                it.write(ByteArray(1201 * 1201 * 2))
+            }
+            val older = elevation("N45E007").also { it.local.writeText("dem3 download") }
+            val unavailable = elevation("N40E017")
+            val asked = mutableListOf<String>()
+
+            val result =
+                PhoneMapDataUpdateChecker({ request -> null.also { asked += request.url } }, records)
+                    .check(listOf(built, older, unavailable)) { _, _ -> }
+
+            assertTrue(asked.isEmpty())
+            assertEquals(PhoneMapDataUpdateOutcome.UPDATES, result.outcome)
+            assertEquals(setOf("N45E006"), result.ids(PhoneMapDataFileKind.ELEVATION, PhoneMapDataFileStatus.CURRENT))
             assertEquals(setOf("N45E007"), result.ids(PhoneMapDataFileKind.ELEVATION, PhoneMapDataFileStatus.CHANGED))
+            assertEquals(
+                setOf("N40E017"),
+                result.ids(PhoneMapDataFileKind.ELEVATION, PhoneMapDataFileStatus.STILL_UNAVAILABLE),
+            )
         }
 
     @Test
@@ -144,12 +172,21 @@ class PhoneMapDataUpdateCheckerTest {
         text: String,
     ): PhoneMapDataUpdateFile = missing(tileId).also { it.local.apply { parentFile?.mkdirs() }.writeText(text) }
 
-    private fun missing(tileId: String): PhoneMapDataUpdateFile =
+    /** Routing files are the ones still compared with a server copy. */
+    private fun missing(name: String): PhoneMapDataUpdateFile =
+        PhoneMapDataUpdateFile(
+            kind = PhoneMapDataFileKind.ROUTING,
+            id = name,
+            request = PhoneOfflineRemoteFileRequest("$BROUTER_SEGMENTS_BASE_URL/$name", name),
+            local = folder.root.resolve("routing/$name"),
+        )
+
+    private fun elevation(tileId: String): PhoneMapDataUpdateFile =
         PhoneMapDataUpdateFile(
             kind = PhoneMapDataFileKind.ELEVATION,
             id = tileId,
             request = PhoneOfflineRemoteFileRequest(source.remoteUrl(tileId), source.remoteFileName(tileId)),
-            local = phoneOfflineDemFile(folder.root, source, tileId),
+            local = phoneOfflineDemFile(folder.root, source, tileId).apply { parentFile?.mkdirs() },
         )
 
     private fun served(

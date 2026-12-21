@@ -51,7 +51,6 @@ internal class PhoneOfflineBundleDownloader(
             http.demTransfer(),
             checks,
             unavailableTiles,
-            PhoneOfflineRemoteFileRecords.create(applicationContext),
         )
     private val refugesImporter = RefugesGeoJsonPoiImporter(applicationContext)
     private val poiStage = PhoneOfflineBundlePoiStage(applicationContext, archiveInstaller)
@@ -160,9 +159,10 @@ internal class PhoneOfflineBundleDownloader(
                 )
             val requests = buildPhoneOfflineRemoteFileRequestsForBundle(area, bundle)
             val previousByUrl = bundle.remoteFiles.associateBy { it.url }
-            val changedFileNames = mutableListOf<String>()
+            val changedFileNames =
+                phoneOfflineOutdatedDemFileNames(bundle, storage.elevationDirectory()).toMutableList()
             val unknownFileNames = mutableListOf<String>()
-            var checkedFileCount = 0
+            var checkedFileCount = bundle.downloadedDemTileIds.size
             requests.forEach { request ->
                 currentCoroutineContext().ensureActive()
                 val previous = previousByUrl[request.url]

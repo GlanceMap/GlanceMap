@@ -191,16 +191,14 @@ Nota de uso:
 
 ## 10) Datos de altitud DEM (dibujo de pendientes y relieve)
 
-- La compilación y la app usan teselas `.hgt.zip` de tipo DEM3 y, opcionalmente, teselas `.hgt.gz` de 1 segundo de arco.
-- Fuente predeterminada de la app y la compilación:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Fuente opcional de 1 segundo de arco:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- Referencias:
-  - https://download.mapsforge.org/maps/dem/
+- Los archivos de altitud sin conexión se crean en el teléfono o el reloj a partir de las teselas de relieve de Mapterhorn: Estándar `.hgt.zip` (3 segundos de arco, desde el zoom 10) y Detallado `.hgt.gz` (1 segundo de arco, desde el zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- La altitud, el sombreado y la pendiente en línea del teléfono leen las mismas teselas.
+- Mapterhorn no tiene licencia propia. Sus teselas combinan fuentes de altitud abiertas, cada una con su propia licencia (por ejemplo Copernicus GLO-30, swisstopo, IGN, BEV y USGS 3DEP). Créditos de cada fuente:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Los archivos de altitud descargados antes (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) siguen funcionando hasta que se vuelvan a crear:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) Recursos de iconos POI

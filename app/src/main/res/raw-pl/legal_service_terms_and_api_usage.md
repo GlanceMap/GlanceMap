@@ -128,18 +128,15 @@ Uwaga projektu:
 
 ## 7) Źródła DEM i terenu
 
-Zastosowanie:
-- Pobieranie DEM3 z:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Opcjonalne pobieranie DEM o rozdzielczości 1 sekundy łuku z:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
+Używane do:
+- Plików wysokości offline, tworzonych na urządzeniu z kafelków terenu Mapterhorn:
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Wysokości, cieniowania i nachylenia online na telefonie, z tych samych kafelków.
 
 Odnośniki:
-- https://download.mapsforge.org/maps/dem/
-- https://download.mapsforge.org/maps/dem/ReadMe.md
-- https://www.mapzen.com/blog/terrain-tile-service/
-- https://www.mapzen.com/rights/
+- https://mapterhorn.com/attribution
+- https://download.mapterhorn.com/attribution.json
+- Mapterhorn nie wymaga klucza API i nie publikuje limitu zapytań; pamięć podręczna i przechowywanie offline podlegają licencji każdego źródła.
 
 ## 8) Źródło ikon POI podczas kompilacji
 

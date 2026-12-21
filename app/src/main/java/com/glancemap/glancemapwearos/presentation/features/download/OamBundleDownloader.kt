@@ -34,6 +34,7 @@ import com.glancemap.glancemapwearos.data.repository.MapRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.PoiRepository
 import com.glancemap.glancemapwearos.data.repository.internal.AtomicStreamWriter
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.createMissingDemMarker
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.discardMapterhornDemStaging
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.validateDemTileFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -259,9 +260,9 @@ class OamBundleDownloader(
                     )
             val requests = remoteFileRequestsForBundle(area = area, bundle = bundle)
             val previousByUrl = bundle.remoteFiles.associateBy { it.url }
-            val changedFileNames = mutableListOf<String>()
+            val changedFileNames = outdatedDemFileNames(bundle) { demTileTargetFile(it, bundle.demSource) }.toMutableList()
             val unknownFileNames = mutableListOf<String>()
-            var checkedFileCount = 0
+            var checkedFileCount = bundle.demTileIds.size
 
             checkRemoteMetadata(requests, previousByUrl, ::fetchRemoteMetadata).forEach { result ->
                 if (result.checked) checkedFileCount += 1
@@ -673,25 +674,14 @@ class OamBundleDownloader(
                     val tileResults =
                         requiredTiles.mapIndexed { tileIndex, tileId ->
                             val safeTileId = tileId.uppercase(Locale.ROOT)
+                            // Built from Mapterhorn: no server copy to compare, the file's marker tells its source.
                             val forceDownload = forceDemTiles || safeTileId in forceDemTileIds
-                            val targetFile = demTileTargetFile(safeTileId, selection.demSource)
-                            val localFileAvailable = isDemTileStored(safeTileId, targetFile, selection.demSource)
-                            val tileRequest = demRemoteFileRequest(tileId, selection.demSource)
-                            if (
-                                shouldFetchRemoteMetadataBeforeDownload(
-                                    localFileAvailable = localFileAvailable,
-                                    forceDownload = forceDownload,
-                                )
-                            ) {
-                                fetchRemoteMetadataOrNull(tileRequest)?.let { remoteFilesByUrl[it.url] = it }
-                            }
                             progressArbiter.runNetwork { networkProgress ->
                                 downloadDemTile(
                                     areaId = area.id,
                                     tileId = safeTileId,
                                     source = selection.demSource,
                                     forceDownload = forceDownload,
-                                    onResponseMetadata = { metadata -> remoteFilesByUrl[metadata.url] = metadata },
                                     onProgress = { progress ->
                                         networkProgress(
                                             progress.withDemBatchContext(
@@ -1134,7 +1124,6 @@ class OamBundleDownloader(
         tileId: String,
         source: DemSource,
         forceDownload: Boolean,
-        onResponseMetadata: (OamRemoteFileMetadata) -> Unit,
         onProgress: (OamDownloadProgress) -> Unit,
     ): DemTileDownloadResult {
         val safeTileId = tileId.uppercase(Locale.ROOT)
@@ -1163,21 +1152,15 @@ class OamBundleDownloader(
             }
         }
 
-        val request = demRemoteFileRequest(safeTileId, source)
         val result =
             runCatching {
+                val demRoot = Dem3CoverageUtils.demRootDir(context, source)
+                val detail = context.resources.getString(R.string.download_dem, safeTileId)
                 val file =
-                    downloadFile(
-                        url = request.url,
-                        dir = targetFile.parentFile ?: Dem3CoverageUtils.demRootDir(context, source),
-                        fileName = targetFile.name,
-                        label = context.resources.getString(R.string.maps_dem),
-                        progressDetail = context.resources.getString(R.string.download_dem, safeTileId),
-                        bufferSize = 512 * 1024,
-                        progressStepBytes = 512L * 1024,
-                        fsync = true,
-                        onResponseMetadata = onResponseMetadata,
-                        onProgress = onProgress,
+                    buildOamMapterhornDem(
+                        OamMapterhornDemRequest(safeTileId, source, targetFile, demRoot, detail),
+                        activeConnections,
+                        onProgress,
                     )
                 runCatching { validateDemTileFile(file) }
                     .onFailure {
@@ -1202,10 +1185,7 @@ class OamBundleDownloader(
                         target = targetFile,
                         demRoot = Dem3CoverageUtils.demRootDir(context, source),
                     )
-                    DebugTelemetry.log(
-                        OAM_DOWNLOAD_TELEMETRY_TAG,
-                        "event=skip_missing_dem_tile tile=$safeTileId url=${request.url}",
-                    )
+                    DebugTelemetry.log(OAM_DOWNLOAD_TELEMETRY_TAG, "event=skip_missing_dem_tile tile=$safeTileId")
                     onProgress(
                         OamDownloadProgress(
                             phase = "SKIPPED",
@@ -1234,12 +1214,6 @@ class OamBundleDownloader(
         return result
     }
 
-    private fun isDemTileStored(
-        tileId: String,
-        targetFile: File,
-        source: DemSource,
-    ): Boolean = demTileStoredOutcome(tileId, targetFile, source) != null
-
     private fun demTileStoredOutcome(
         tileId: String,
         targetFile: File,
@@ -1261,18 +1235,7 @@ class OamBundleDownloader(
             targetFile.parentFile ?: Dem3CoverageUtils.demRootDir(context, source),
             ".${targetFile.name}.part",
         ).delete()
-    }
-
-    private fun demRemoteFileRequest(
-        tileId: String,
-        source: DemSource = DemSource.DEFAULT,
-    ): RemoteFileRequest {
-        val safeTileId = tileId.uppercase(Locale.ROOT)
-        val fileName = source.remoteFileName(safeTileId)
-        return RemoteFileRequest(
-            url = source.remoteUrl(safeTileId),
-            fileName = fileName,
-        )
+        discardMapterhornDemStaging(targetFile)
     }
 
     private fun demTileTargetFile(
@@ -1287,13 +1250,7 @@ class OamBundleDownloader(
     private fun remoteFileRequestsForBundle(
         area: OamDownloadArea,
         bundle: OamInstalledBundle,
-    ): List<RemoteFileRequest> =
-        buildRemoteFileRequestsForBundle(
-            area = area,
-            bundle = bundle,
-            demRemoteFileRequest = { tileId -> demRemoteFileRequest(tileId, bundle.demSource) },
-            shouldSkipKnownMissingDemTile = { tileId -> isKnownMissingDemTile(tileId, bundle.demSource) },
-        )
+    ): List<RemoteFileRequest> = buildRemoteFileRequestsForBundle(area = area, bundle = bundle)
 
     private fun isKnownMissingDemTile(
         tileId: String,

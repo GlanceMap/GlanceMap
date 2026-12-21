@@ -86,10 +86,23 @@ for a second. A style load stops counting after 60 seconds, so a source that nev
 ## Mapterhorn hillshade
 
 The existing online hillshade control now uses Mapterhorn's 512-pixel,
-Terrarium-encoded WebP DEM tiles. It uses the global pyramid through zoom 12 and
-overzooms above that; finer zooms have regional coverage. Hillshade is inserted
+Terrarium-encoded WebP DEM tiles, up to Mapterhorn's finest zoom, 17. Every area
+has tiles through zoom 12; finer zooms exist only where high-resolution data does,
+and the server answers 404 elsewhere. MapLibre leaves a hole for a 404 instead of
+enlarging a coarser tile, so `PhoneMapterhornFallbackTiles`, an interceptor on
+MapLibre's HTTP client, answers a missing tile finer than zoom 12 from the nearest
+coarser tile the server has: the matching part is resampled bilinearly to a full
+512-pixel tile and returned as a Terrarium PNG. Missing tiles are remembered
+(`PhoneMapterhornMissingTiles`, shared logic with the online elevation repository),
+so later requests under them go straight to the coarser tile, and the last four
+decoded coarser tiles are kept so their children decode them once. The slope
+overlay's elevation requests pass through the same interceptor. Finer zooms mean
+more and larger downloads when zoomed in. Hillshade is inserted
 above raster imagery or below the first vector label layer. This does not add a
-new 3D terrain control or change the separate live-elevation sampling provider.
+new 3D terrain control. Live elevation readings, online 3D terrain and slope read the
+same Mapterhorn tiles through `PhoneOnlineElevationRepository` (see
+`experimental-phone-worldwind-3d.md`), and offline elevation downloads are built from
+them (see `phone-offline-map-data.md`).
 
 ## Library previews
 

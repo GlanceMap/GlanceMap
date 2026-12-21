@@ -191,16 +191,14 @@ Usage note:
 
 ## 10) DEM elevation data (slope/hill rendering)
 
-- Build/runtime flows use DEM3-style `.hgt.zip` tiles and optional 1 arcsecond `.hgt.gz` tiles.
-- Default source in app/build pipeline:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Optional 1 arcsecond source:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- References:
-  - https://download.mapsforge.org/maps/dem/
+- Offline elevation files are built on the phone or the watch from Mapterhorn terrain tiles: Standard `.hgt.zip` (3 arcseconds, from zoom 10) and Detailed `.hgt.gz` (1 arcsecond, from zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- The phone's online elevation, online hillshade and online slope overlay read the same tiles.
+- Mapterhorn has no licence of its own. Its tiles combine open elevation sources, each under its own licence (for example Copernicus GLO-30, swisstopo, IGN, BEV and USGS 3DEP). Credits for every source:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Elevation files downloaded before (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) keep working until they are rebuilt:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) POI icon assets

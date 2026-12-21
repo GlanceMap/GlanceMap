@@ -961,11 +961,12 @@ class ThemeViewModel(
 
             val success =
                 runCatching {
-                    downloadDemFile(
+                    val job = coroutineContext
+                    buildMapterhornDemFile(
                         request =
-                            DemDownloadRequest(
-                                sourceId = source.id,
-                                url = url,
+                            MapterhornDemBuildRequest(
+                                tileId = target.name.substringBefore('.'),
+                                source = source,
                                 target = target,
                                 demRoot = getDemOutputRoot(source),
                                 userAgent = DEM_USER_AGENT,
@@ -975,6 +976,7 @@ class ThemeViewModel(
                         },
                         onProgress = ::publishCurrentDemTileProgress,
                         openConnection = { url -> network.openConnection(url) as HttpURLConnection },
+                        ensureActive = { job.ensureActive() },
                     )
                     true
                 }.getOrElse { error ->

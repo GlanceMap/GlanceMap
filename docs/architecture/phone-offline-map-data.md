@@ -165,17 +165,63 @@ nothing was downloaded, the notification says the data is up to date, and the ma
 nor re-reads the POI files (`bundleWithChangedFiles`). The Library scans again whenever a download stops being
 busy, so newly remembered unavailable files show at once.
 
+### Elevation files built from Mapterhorn
+
+Both elevation choices are built on the phone from Mapterhorn's 512-pixel Terrarium WebP tiles
+(`tiles.mapterhorn.com`): Standard reads zoom 10 and writes a 1201 × 1201 (3 arc-second) tile, Detailed reads
+zoom 11 and writes a 3601 × 3601 (1 arc-second) tile. The files keep their names, folders and containers
+(Standard `elevation/mapsforge_dem3/N45/N45E006.hgt.zip`, Detailed `elevation/mapzen_skadi_1s/N45/N45E006.hgt.gz`),
+so everything that reads HGT is unchanged. The shared converter lives in `trailcore`
+(`com.glancemap.trailcore.dem`): `MapterhornHgtPlan` lists the Mapterhorn tiles a 1° tile needs (about 15 for
+Standard, 40 to 60 for Detailed), `MapterhornHgtConverter` resamples them bilinearly onto the HGT grid (rows north
+to south, big-endian 16-bit, −32768 for void; Mapterhorn's sea is 0 m) one band of tiles at a time, and
+`MapterhornHgtStaging` keeps the downloaded tiles in `.<file name>.tiles/` next to the target, so a stopped
+download resumes with the tiles still missing. `PhoneMapterhornDem.kt` downloads them one after another through
+the bundle HTTP client (same retries, `.part` resume and cancel) and logs `event=dem_build`. A Mapterhorn tile that
+answers 404 is treated as void; a 1° tile with no land (sea only) or no tile at all is remembered as not offered,
+like a 404 used to be.
+
+Each built file carries a marker, the ZIP archive comment or the gzip header comment
+`glancemap-dem source=mapterhorn version=1 zoom=N`. Files downloaded earlier from Mapsforge DEM3 or Mapzen/AWS Skadi
+have no marker and keep working.
+
+### Fine elevation (phone only)
+
+A third choice, Fine (`PhoneOfflineDemSource.FINE`, folder `elevation/mapterhorn_fine/`), keeps Mapterhorn's zoom-12
+tiles (about 13 m per pixel at 45°N) instead of converting them: `PhoneFineDemMbtiles.kt` stores the downloaded WebP
+tiles of one 1° tile in one MBTiles file (`N45/N45E006.mbtiles`, TMS rows, metadata `encoding=terrarium`, the
+source marker as `description`), about 25 to 40 MB per tile and 2 to 3 GB for the Alps. It is chosen where Standard and
+Detailed are, downloads with the same staging, resume, progress, unavailable memory and deletion, and is listed in
+the Library's elevation section with its size. A file is checked by its SQLite header and counts as current in
+"Check for updates".
+
+The same staged tiles also build the Standard `.hgt.zip` when that file is missing or from an earlier source
+(`installFineDem`), so Mapsforge hill shading, the watch and recording, which read HGT only, still have data there.
+Transfers to the watch accept HGT files only, so they never send `.mbtiles`. With Fine selected, HGT readers prefer
+Detailed, then Standard (`PhoneElevationStore.readDirectories`).
+
+`PhoneFineElevation` reads the files (read-only SQLite, 16 decoded tiles of 1 MB, bilinear across tile edges in
+`phoneFineElevationAt`). `PhoneElevationRepository` takes it only where it is built with `includeFine = true`: the
+map's elevation readings and measure (`PhoneMapFileServices`), 3D (`PhoneWorldWindSurface`) and the offline slope
+overlay (`PhoneMapsforgeTerrainLayers`). There Fine wins where it has data and the HGT files fill its gaps and the
+tiles it does not cover; `loadTile` returns `PHONE_FINE_DEM_TILE` (no samples, Fine's axis of 5,825 per degree) for a
+covered tile so grid readers sample through `elevationAtUsingTile`. Recording builds its repository without Fine, so
+recorded elevation is unchanged. MapLibre and MBTiles maps draw no local hillshade from Fine yet.
+
 ### Check for updates
 
 When some of a map's elevation tiles (selected source) or routing files are on the phone, or are known to be
-missing at a server, the dialog offers "Check for updates". It runs only when tapped, sends HEAD requests (four
-at a time, through its own HTTP client so Stop never touches a running download) and downloads nothing. Stop, or
+missing at a server, the dialog offers "Check for updates". It runs only when tapped, sends HEAD requests for
+routing files (four at a time, through its own HTTP client so Stop never touches a running download) and
+downloads nothing. Elevation files are not asked about, because no server holds the built file: one without the
+current Mapterhorn marker (an earlier download) counts as changed and is offered with "Download updates", and one
+with it is current. Stop, or
 closing the dialog, cancels the check and disconnects its requests.
 
 Each answer is compared with `PhoneOfflineRemoteFileRecords` (preferences `phone_offline_remote_files`): the ETag,
 Last-Modified and length the server sent when the phone downloaded the file, kept per file URL so a tile shared by
 several maps has one record. A record only applies while the local file keeps the size and modification time it
-had when it was installed. Elevation downloads record it from now on; routing downloads go through
+had when it was installed. Elevation downloads used to record it; routing downloads go through
 `BRouterTileDownloader`, which does not expose response headers, so routing files have no record.
 
 A file without a record (routing, and tiles downloaded before records were kept) is compared by size and date:
@@ -466,8 +512,8 @@ failure context and the update check. It delegates to:
   checks, and the open connections that a cancel disconnects;
 - `PhoneOfflineBundleArchiveInstaller`: map and POI archive download, saved-archive reuse,
   and streaming the one expected archive entry into the map or POI store;
-- `PhoneOfflineBundleDemDownloader`: the run's single elevation check, tile downloads and tiles the source does
-  not serve;
+- `PhoneOfflineBundleDemDownloader`: the run's single elevation check, tile builds (`PhoneMapterhornDem.kt`)
+  and tiles the source does not serve;
 - `PhoneOfflineUnavailableTiles`: files the servers do not have, shared by all maps;
 - `PhoneOfflineBundleFileChanges`: whether an operation changed any installed file;
 - `PhoneOfflineBundleRemoteFiles.kt`: pure helpers for remote file requests, repair names,

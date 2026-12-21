@@ -252,6 +252,9 @@
     <string name="dem_detailed_title">"Terreno dettagliato"</string>
     <string name="dem_detailed_short">"Dettagliato"</string>
     <string name="dem_detailed_detail">"Rilievi più nitidi, file molto più grandi"</string>
+    <string name="dem_fine_title">"Terreno fine"</string>
+    <string name="dem_fine_short">"Fine"</string>
+    <string name="dem_fine_detail">"Rilievo più preciso, solo telefono; circa 30 MB per tessera di 1°, aggiunge i file standard per l\'orologio e l\'ombreggiatura"</string>
     <string name="trip_weather_start">"Avvia"</string>
     <string name="trip_weather_finish">"Arrivo"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -1988,7 +1991,7 @@
 
     <string name="map_tools_maps_online_elevation">Altitudine online come riserva</string>
 
-    <string name="map_tools_maps_online_elevation_summary">Usa i riquadri del terreno Mapzen in cache quando mancano i dati altimetrici locali. Le richieste ad AWS identificano l’area della mappa visualizzata. L’ombreggiatura del rilievo si controlla separatamente.</string>
+    <string name="map_tools_maps_online_elevation_summary">Usa i riquadri del terreno Mapterhorn in cache quando mancano i dati altimetrici locali. Le richieste a Mapterhorn identificano l’area della mappa visualizzata. L’ombreggiatura del rilievo si controlla separatamente.</string>
 
     <string name="map_tools_maps_quick_display_heading">Visualizzazione rapida della mappa</string>
 
@@ -2015,7 +2018,7 @@
 
 
 
-    <string name="map_tools_maps_terrain_attribution">Fonti e crediti dei dati del terreno Mapzen</string>
+    <string name="map_tools_maps_terrain_attribution">Fonti e crediti dei dati del terreno Mapterhorn</string>
 
     <string name="map_tools_maps_terrain_heading">Terreno e visualizzazione della mappa</string>
 

@@ -69,6 +69,7 @@ internal fun validatePhoneDemFile(
     intendedFileName: String = file.name,
 ) {
     when {
+        intendedFileName.endsWith(".mbtiles", ignoreCase = true) -> validatePhoneFineDemFile(file)
         intendedFileName.endsWith(".gz", ignoreCase = true) -> validatePhoneDemGzip(file)
         intendedFileName.endsWith(".zip", ignoreCase = true) -> validatePhoneDemZip(file)
         else -> check(isPlausiblePhoneDemSize(file.length())) { "Invalid DEM size." }

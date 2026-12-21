@@ -5,7 +5,7 @@
     "app/src/main/java/com/glancemap/glancemapwearos/core/service/location/service/LocationService.kt": 1706,
     "app/src/main/java/com/glancemap/glancemapwearos/data/repository/SettingsRepositoryImpl.kt": 2082,
     "app/src/main/java/com/glancemap/glancemapwearos/domain/sensors/FusedOrientationProviderAdapter.kt": 1830,
-    "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/download/OamBundleDownloader.kt": 1956,
+    "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/download/OamBundleDownloader.kt": 1913,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/maps/MapRenderer.kt": 1964,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/navigate/effects/NavigateEffects.kt": 1745,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/navigate/effects/NavigateLocationEffects.kt": 1596,

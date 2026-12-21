@@ -47,11 +47,14 @@ Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für Downl
 
 ## 5) DEM-Höhendaten
 
-1. Mapsforge-DEM3-Kacheln
-   - https://download.mapsforge.org/maps/dem/dem3
+1. Mapterhorn-Geländekacheln: Offline-Höhendateien werden daraus erstellt, Online-Höhendaten lesen sie
+   - https://tiles.mapterhorn.com/
+   - Quellen und Lizenzen: https://mapterhorn.com/attribution
+   - https://download.mapterhorn.com/attribution.json
 
-2. Mapzen Terrain Tiles / AWS skadi
-   - https://s3.amazonaws.com/elevation-tiles-prod/skadi
+2. Frühere Downloads, solange vorhanden weiter gelesen: Mapsforge DEM3 und Mapzen Terrain Tiles / AWS Skadi
+   - https://download.mapsforge.org/maps/dem/ReadMe.md
+   - https://www.mapzen.com/rights/
 
 ## 6) Orts- und Adresssuche (geprüft am 2026-10-17)
 
@@ -71,8 +74,8 @@ Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für Downl
 - Die Darstellung erfolgt auf dem Gerät durch WorldWind Kotlin 2.1.1 (Apache-2.0); siehe Hinweise zu Drittanbietern. Die voreingestellten Bild- und Höhendienste von WorldWind werden nicht verwendet.
 - Offlinekarten: Die Kartendarstellung stammt aus der gewählten lokalen Karte und dem Thema, die Höhe aus lokalen Höhendateien. Offlinekarten verwenden niemals Online-Höhendaten.
 - Online-Rasterkarten: Kacheln werden direkt beim gewählten Anbieter angefordert, dessen Nennung sichtbar bleibt. Vektorbasierte Anbieter werden in 3D nicht unterstützt.
-- Online-Höhendaten verwenden, falls bei einer Onlinekarte aktiviert, Terrarium-Kacheln von `s3.amazonaws.com/elevation-tiles-prod`.
-  Quellenangabe: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Online-Höhendaten verwenden, falls bei einer Onlinekarte aktiviert, Mapterhorn-Terrarium-Kacheln von `tiles.mapterhorn.com`.
+  Quellenangabe: https://mapterhorn.com/attribution
 - Sichtbare Tracks und die letzte Position werden lokal dargestellt und nicht an einen Darstellungs- oder Trackingdienst gesendet. Kachelanfragen geben wie bei anderen Onlinekarten den angezeigten Bereich preis.
 
 ## 8) Transparenzhinweis

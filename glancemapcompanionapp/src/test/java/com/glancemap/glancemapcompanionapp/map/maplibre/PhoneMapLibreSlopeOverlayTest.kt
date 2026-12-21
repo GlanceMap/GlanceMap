@@ -49,6 +49,7 @@ class PhoneMapLibreSlopeOverlayTest {
         assertEquals(Triple(12, 2135, 1446), phoneSlopeTilePath("/12/2135/1446.png"))
         assertNull(phoneSlopeTilePath("/12/2135.png"))
         assertNull(phoneSlopeTilePath("/x/1/2.png"))
-        assertNull(phoneSlopeTilePath("/13/1/2.png"))
+        assertEquals(Triple(17, 1, 2), phoneSlopeTilePath("/17/1/2.png"))
+        assertNull(phoneSlopeTilePath("/18/1/2.png"))
     }
 }

@@ -7,6 +7,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneDemFi
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.terrain.isPhoneDemFileName
+import com.glancemap.glancemapcompanionapp.map.terrain.isPhoneFineDemFile
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
 import java.util.Locale
@@ -77,7 +78,7 @@ private fun isPhoneLibraryOfflineDataFile(
     file.isFile &&
         !file.isHidden &&
         if (section == PhoneLibraryOfflineSection.ELEVATION) {
-            file.name.isPhoneDemFileName()
+            file.name.isPhoneDemFileName() || file.isPhoneFineDemFile()
         } else {
             file.extension.equals("rd5", ignoreCase = true)
         }

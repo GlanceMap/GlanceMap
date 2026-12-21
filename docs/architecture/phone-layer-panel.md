@@ -58,12 +58,15 @@ From top to bottom (`PhoneLayerPanel.kt`):
    the map, which scrolls sideways when it outgrows the panel. Tiles share the shortcuts' look
    (`LayerTile`) and width. In order:
    - **Slope**: the existing slope setting (`reliefOverlayEnabled`), with the same colour bands everywhere.
-     Over a Mapsforge map or No map it is drawn from downloaded elevation files, as before, and is
-     unavailable without them. Over online and MBTiles maps (both drawn by MapLibre) it is drawn from
+     Over a Mapsforge map or No map it is drawn from downloaded elevation files, as before (Fine files first
+     where they exist; see `phone-offline-map-data.md`), and is unavailable without them. Over online and MBTiles maps (both drawn by MapLibre) it is drawn from
      Mapterhorn's online elevation tiles: MapLibre asks for `slope.glancemap.invalid` tiles, which
      `PhoneOnlineSlopeTiles` answers by downloading the matching Mapterhorn tile through the same HTTP
      client and colouring each pixel from its four neighbours (`phoneSlopeTilePixels`), from zoom 11.
-     Mapterhorn is read up to zoom 12, so closer in its slope tiles are enlarged.
+     Mapterhorn is read up to zoom 17, its finest zoom. Beyond zoom 12 it has tiles only where
+     high-resolution data exists; elsewhere `PhoneMapterhornFallbackTiles` answers from the nearest
+     coarser tile (see `online-map-providers.md`), so the slope is enlarged there as before. The colour
+     bands are unchanged; very fine data can show short steep steps (walls, banks) that coarser data smoothed.
    - **Tile overlays** (`PhoneTileOverlay`): **Hiking routes** and **Winter routes** (Waymarked Trails),
      **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks (France)** (IGN
      Géoplateforme, national and regional parks and nature reserves, drawn at 35 %), **Wildlife zones (CH)**
