@@ -81,7 +81,7 @@ internal fun MapToolsLayerPanel(
             onSettings = actions.onMapSettingsChanged,
             onPreferencesChanged = actions.onLayerPreferencesChanged,
         )
-        LayerOverlays(state)
+        LayerOverlays(state, actions.onMapSettingsChanged)
         if (state.comparison.layer == null) {
             LayerMapSlot(
                 state,

@@ -127,7 +127,7 @@
 
     <string name="hike_issue_past">Questa partenza è nel passato, quindi non c’è una previsione corrispondente.</string>
 
-    <string name="hike_mode_arrive">Arriva entro le</string>
+    <string name="hike_mode_arrive">Arriva alle</string>
 
     <string name="hike_mode_start">Parti alle</string>
 

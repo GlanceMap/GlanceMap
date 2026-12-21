@@ -1509,7 +1509,6 @@
 
     <string name="map_layer_shortcuts_hidden">Oculto</string>
 
-    <string name="map_layer_slope_title">Capa de pendientes</string>
 
     <string name="map_layer_swap">Intercambiar mapa base y de comparación</string>
 
@@ -1845,6 +1844,7 @@
     <string name="map_source_import_local_map">Elegir un archivo de mapa local</string>
 
     <string name="map_source_loading_offline_maps">Cargando mapas sin conexión…</string>
+    <string name="map_loading_slow">Cargando mapa…</string>
 
     <string name="map_source_map_folder_selected">Carpeta de mapas seleccionada</string>
 

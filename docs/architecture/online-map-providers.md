@@ -13,18 +13,40 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | Open Waters: Seamap | Global, uneven community data | `https://tiles.openwaters.io/seamap/style.json` (not for navigational use) |
 | IGN aerial | France and supported overseas areas | Géoplateforme WMTS, `ORTHOIMAGERY.ORTHOPHOTOS`, `PM_0_19` |
 | swisstopo | Switzerland | `ch.swisstopo.pixelkarte-farbe`, Web Mercator XYZ |
+| swisstopo winter | Switzerland | `ch.swisstopo.pixelkarte-farbe-winter`, Web Mercator XYZ (ski and snowshoe routes) |
 | SWISSIMAGE | Switzerland | `ch.swisstopo.swissimage`, Web Mercator XYZ |
 | USGS Topo | US detailed mapping | National Map `USGSTopo` ArcGIS tiles |
 | USGS imagery | US orthoimagery | National Map `USGSImageryOnly` ArcGIS tiles |
 | Esri World Imagery | Global, variable imagery detail | Public World Imagery ArcGIS tiles |
 | BKG TopPlusOpen | Germany detailed; Europe and world coarser | `wmts_topplus_open`, `web_scale`, `WEBMERCATOR` (`{z}/{y}/{x}`) |
+| basemap.at, basemap.at aerial | Austria | `mapsneu.wien.gv.at` `geolandbasemap` / `bmaporthofoto30cm`, `google3857` (`{z}/{y}/{x}`) |
+| ČÚZK topo, ČÚZK aerial | Czechia | ArcGIS `ZTM_WM` / `ORTOFOTO_WM` Web Mercator caches (`{z}/{y}/{x}`) |
+| Bavaria topo, Bavaria aerial | Bavaria (Germany) | `wmtsod1.bayernwolke.de` `by_webkarte` / `by_dop`, `smerc` |
+| GSI topo, GSI aerial | Japan | `cyberjapandata.gsi.go.jp` `std` / `seamlessphoto` XYZ |
+| Kartverket topo | Norway | `cache.kartverket.no` `topo`, `webmercator` (`{z}/{y}/{x}`) |
+| IGN MTN, PNOA aerial | Spain, including the Canary Islands | IGN España WMTS `MTN` / `OI.OrthoimageCoverage`, `GoogleMapsCompatible` |
+| ICGC topo | Catalonia (Spain) | ICGC `mapa-base/wmts/topografic/MON3857NW` XYZ |
+
+The national and regional providers live in `PhoneNationalOnlineProviders.kt`.
+Each is a keyless mapping-agency service under CC BY 4.0 or equivalent terms,
+has bounds for its published coverage, and caps its maximum zoom at the deepest
+level the service returns. Spain's MTN series stops at zoom 17 because deeper
+levels only upscale the 1:25,000 map. Finland (Maanmittauslaitos) and New
+Zealand (LINZ) were left out because both require an API key; Norway's aerial
+imagery (Norge i bilder) and the Austrian BEV map were left out pending
+clearer terms.
 
 Plan IGN V2, CyclOSM, OpenTopoMap and standard OSM were already configured.
 
-The enum declaration order is the default picker order: OpenTopoMap,
-OpenStreetMap, OpenFreeMap, CyclOSM, Esri World Imagery, TopPlusOpen, then the
-regional and key-configured providers. Saved orders store source names and
-keep the user's arrangement; providers missing from a saved order are appended.
+The enum declaration order is the default picker order: worldwide maps first
+(OpenTopoMap, OpenStreetMap, OpenFreeMap, CyclOSM, Esri World Imagery,
+Tracestrack Topo, Satellite, Open Waters: Seamap), then national maps by
+country in alphabetical order, with a region (Bavaria, Catalonia) after its
+country's national maps. OpenTopoMap stays the default map. Saved orders store
+source names and keep the user's arrangement; providers missing from a saved
+order are appended. Because loading always saves the normalized order, a saved
+order identical to the previous default (`LEGACY_DEFAULT_ONLINE_SOURCE_ORDER`)
+was never rearranged and moves to the grouped order once.
 
 TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns
 blank tiles above its native detail outside Germany.
@@ -52,6 +74,14 @@ POIs, location and other app overlays. Comparison opacity multiplies those
 original paint values or expressions, rather than accumulating opacity changes
 or fading app overlays. This supports the vector basemap as a comparison layer
 without replacing the existing overlay ownership logic.
+
+A heavy style can take MapLibre a long time to draw: on a Galaxy S8 Active, Open Waters: Seamap
+(389 layers, relief and depth shading) kept MapLibre's render thread inside one frame for 10 seconds
+or more each time it loaded, while the rest of the screen kept running. The main MapLibre surface
+therefore shows "Loading map…" in the middle of the visible map (`PhoneMapLibreSlowLoadIndicator`)
+once a style has been loading for a second without a fully drawn map, or one frame has been drawing
+for a second. A style load stops counting after 60 seconds, so a source that never finishes
+(no network) does not leave the indicator up. Comparison and hidden surfaces show none.
 
 ## Mapterhorn hillshade
 

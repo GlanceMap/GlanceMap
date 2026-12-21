@@ -31,10 +31,11 @@ class PhoneMapLayerStatusTest {
     }
 
     @Test
-    fun slopeReliefNeedsAnOfflineMapAndElevationData() {
+    fun slopeNeedsElevationFilesOnlyOverAnOfflineMap() {
         val settings = PhoneMapSettings(reliefOverlayEnabled = true)
         assertTrue(settings.hasActiveMapLayer(offlineBase = true, hasElevationData = true, comparisonActive = false))
-        assertFalse(settings.hasActiveMapLayer(offlineBase = false, hasElevationData = true, comparisonActive = false))
+        // Online maps compute slope from online elevation tiles.
+        assertTrue(settings.hasActiveMapLayer(offlineBase = false, hasElevationData = false, comparisonActive = false))
         assertFalse(settings.hasActiveMapLayer(offlineBase = true, hasElevationData = false, comparisonActive = false))
     }
 

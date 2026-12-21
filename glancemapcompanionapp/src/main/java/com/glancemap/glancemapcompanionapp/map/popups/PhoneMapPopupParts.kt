@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -174,27 +178,40 @@ internal fun PhoneMapPopupActionRow(
     secondaryOutlined: Boolean,
 ) {
     if (primary == null && secondary == null) return
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Both buttons share the taller one's height: a long translation wraps to a second line instead of being cut.
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         primary?.let { action ->
             Button(
                 onClick = action.onClick,
                 enabled = action.enabled,
-                modifier = Modifier.weight(1f).height(44.dp),
-            ) { Text(action.label) }
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 44.dp),
+            ) { PhoneMapPopupActionLabel(action.label) }
         }
         secondary?.let { action ->
             if (secondaryOutlined) {
                 OutlinedButton(
                     onClick = action.onClick,
                     enabled = action.enabled,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                ) { Text(action.label) }
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .heightIn(min = 44.dp),
+                ) { PhoneMapPopupActionLabel(action.label) }
             } else {
                 TextButton(
                     onClick = action.onClick,
                     enabled = action.enabled,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                ) { Text(action.label) }
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .heightIn(min = 44.dp),
+                ) { PhoneMapPopupActionLabel(action.label) }
             }
         }
     }
@@ -207,21 +224,32 @@ internal fun PhoneMapPlaceActionRow(
     primary: PhoneMapPopupAction?,
 ) {
     if (actions.isEmpty() && primary == null) return
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Equal pills; a label too long for one line wraps to a second and every pill grows to match.
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         actions.forEach { action ->
             OutlinedButton(
                 onClick = action.onClick,
                 enabled = action.enabled,
-                contentPadding = PaddingValues(horizontal = 6.dp),
-                modifier = Modifier.weight(1f).height(36.dp).placeActionSemantics(action),
+                contentPadding = PLACE_ACTION_PADDING,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 36.dp)
+                        .placeActionSemantics(action),
             ) { PhoneMapPlaceActionLabel(action) }
         }
         primary?.let { action ->
             Button(
                 onClick = action.onClick,
                 enabled = action.enabled,
-                contentPadding = PaddingValues(horizontal = 6.dp),
-                modifier = Modifier.weight(1f).height(36.dp).placeActionSemantics(action),
+                contentPadding = PLACE_ACTION_PADDING,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 36.dp)
+                        .placeActionSemantics(action),
             ) { PhoneMapPlaceActionLabel(action) }
         }
     }
@@ -233,7 +261,18 @@ private fun PhoneMapPlaceActionLabel(action: PhoneMapPopupAction) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
     }
-    Text(action.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(
+        action.label,
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun PhoneMapPopupActionLabel(label: String) {
+    Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
 }
 
 private fun Modifier.placeActionSemantics(action: PhoneMapPopupAction): Modifier {
@@ -241,5 +280,6 @@ private fun Modifier.placeActionSemantics(action: PhoneMapPopupAction): Modifier
     return semantics { contentDescription = description }
 }
 
+private val PLACE_ACTION_PADDING = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
 private const val HEADER_TILE_SIZE = 44
 private const val COMPACT_HEADER_TILE_SIZE = 32

@@ -30,4 +30,18 @@
     <string name="map_layer_picker_not_for_navigation">Non per la navigazione</string>
     <string name="map_layer_overlay_unavailable_offline_base">Solo sulle mappe online. Scegli prima una mappa di base online.</string>
     <string name="map_layer_overlay_unavailable_us_only">Solo USA. Sposta la mappa sugli Stati Uniti continentali.</string>
+    <string name="map_layer_overlay_hiking_routes">Escursionismo</string>
+    <string name="map_layer_overlay_hiking_routes_note">Sentieri escursionistici segnalati da Waymarked Trails, caricati online.</string>
+    <string name="map_layer_overlay_winter_routes">Percorsi invernali</string>
+    <string name="map_layer_overlay_winter_routes_note">Percorsi di scialpinismo, ciaspole e fondo da Waymarked Trails, caricati online.</string>
+    <string name="map_layer_overlay_ski_pistes">Piste da sci</string>
+    <string name="map_layer_overlay_ski_pistes_note">Piste e impianti da OpenSnowMap, caricati online. Verifica le chiusure sulla mappa del comprensorio.</string>
+    <string name="map_layer_overlay_gps_traces">Tracce GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Tracce GPS pubbliche di OpenStreetMap: dove sono passate persone, non sempre un sentiero.</string>
+    <string name="map_layer_overlay_protected_areas_fr">Parchi (Francia)</string>
+    <string name="map_layer_overlay_protected_areas_fr_note">Parchi nazionali e regionali e riserve naturali in Francia, dall’IGN. Rispetta le regole locali.</string>
+    <string name="map_layer_overlay_wildlife_zones_ch">Fauna (Svizzera)</string>
+    <string name="map_layer_overlay_wildlife_zones_ch_note">Zone di tranquillità per la fauna e bandite di caccia svizzere, dall’UFAM. Possono essere chiuse in inverno.</string>
+    <string name="map_layer_overlay_slope_note">Pendenza calcolata dai dati di quota, da 15°. Valuta sempre il terreno di persona.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Servono dati di quota. Scaricali con una mappa offline o attiva la quota online.</string>
 </resources>

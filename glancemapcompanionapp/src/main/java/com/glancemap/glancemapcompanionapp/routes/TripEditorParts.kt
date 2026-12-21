@@ -245,6 +245,7 @@ internal fun TripDailyRow(
                 stringResource(R.string.trip_daily_start),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             OutlinedButton(
                 onClick = onPickStartTime,

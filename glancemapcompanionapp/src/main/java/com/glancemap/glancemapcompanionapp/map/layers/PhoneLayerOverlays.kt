@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
+import androidx.compose.material.icons.filled.DownhillSkiing
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Park
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Snowshoeing
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +46,7 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.label
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
 import java.util.Locale
@@ -54,6 +61,9 @@ internal enum class LayerOverlayBlock(
     /** Rain radar and heat hotspots are drawn on the online base map. */
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
     US_ONLY(R.string.map_layer_overlay_unavailable_us_only),
+
+    /** Slope over an offline map or No map is worked out from downloaded elevation files. */
+    NO_ELEVATION(R.string.map_layer_overlay_unavailable_no_elevation),
 }
 
 /** One tile of the Overlays row: an online layer drawn over the chosen map. */
@@ -92,11 +102,17 @@ internal fun layerOverlayMessages(
 }
 
 @Composable
-internal fun LayerOverlays(state: MapToolsLayerState) {
-    val seamarks = rememberPhoneSeamarkPreference()
-    val block = layerOverlayBlock(state.terrain3dEnabled, rememberValidatedInternet())
+internal fun LayerOverlays(
+    state: MapToolsLayerState,
+    onSettings: (PhoneMapSettings) -> Unit,
+) {
+    val tileOverlays = rememberPhoneTileOverlayPreferences()
+    val online = rememberValidatedInternet()
+    val block = layerOverlayBlock(state.terrain3dEnabled, online)
     val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
-    LayerOverlayRow(listOf(seamarkOverlaySpec(seamarks, block)) + conditions)
+    val slopeBlock = slopeOverlayBlock(state.base, state.terrain3dEnabled, online, state.hasElevationData)
+    val slope = slopeOverlaySpec(state.mapSettings, slopeBlock, onSettings)
+    LayerOverlayRow(listOf(slope) + tileOverlaySpecs(tileOverlays, block) + conditions)
 }
 
 /** Any offline base map stops them, MBTiles included, although MapLibre draws that one too. */
@@ -133,19 +149,33 @@ internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverla
     )
 }
 
-internal fun seamarkOverlaySpec(
-    preference: PhoneSeamarkPreference,
+/** One tile per tile overlay, in [PhoneTileOverlay] order: land overlays first, sea marks last. */
+internal fun tileOverlaySpecs(
+    preferences: PhoneTileOverlayPreferences,
     block: LayerOverlayBlock?,
-): LayerOverlaySpec =
-    LayerOverlaySpec(
-        id = "seamarks",
-        label = R.string.map_layer_overlay_seamarks,
-        icon = Icons.Filled.Anchor,
-        chosen = preference.enabled,
-        block = block,
-        note = R.string.map_layer_overlay_seamarks_note,
-        onChange = preference::update,
-    )
+): List<LayerOverlaySpec> =
+    PhoneTileOverlay.entries.map { overlay ->
+        LayerOverlaySpec(
+            id = overlay.id,
+            label = overlay.label,
+            icon = overlay.icon(),
+            chosen = preferences.isEnabled(overlay),
+            block = block,
+            note = overlay.note,
+            onChange = { on -> preferences.update(overlay, on) },
+        )
+    }
+
+private fun PhoneTileOverlay.icon(): ImageVector =
+    when (this) {
+        PhoneTileOverlay.HIKING_ROUTES -> Icons.Filled.Hiking
+        PhoneTileOverlay.WINTER_ROUTES -> Icons.Filled.Snowshoeing
+        PhoneTileOverlay.SKI_PISTES -> Icons.Filled.DownhillSkiing
+        PhoneTileOverlay.GPS_TRACES -> Icons.Filled.Timeline
+        PhoneTileOverlay.PROTECTED_AREAS_FR -> Icons.Filled.Park
+        PhoneTileOverlay.WILDLIFE_ZONES_CH -> Icons.Filled.Pets
+        PhoneTileOverlay.SEAMARKS -> Icons.Filled.Anchor
+    }
 
 @Composable
 internal fun LayerOverlayRow(specs: List<LayerOverlaySpec>) {

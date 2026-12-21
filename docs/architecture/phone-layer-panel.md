@@ -17,9 +17,9 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, slope, night and 3D buildings).
-   Labels shrink to stay whole. Night and slope
-   only appear on an offline base, and slope is disabled without elevation data, as before.
+   (live elevation, live distance, live routing and measure, then 3D terrain, night and 3D buildings).
+   Labels shrink to stay whole. Night only appears on an offline base. Slope moved to the Overlays row;
+   a saved shortcut list that still names it simply drops it.
    **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
    because its vector style is the only one that extrudes buildings. It is disabled while
    an offline map is on either side. On any other selection the map stays flat, and the
@@ -38,18 +38,35 @@ From top to bottom (`PhoneLayerPanel.kt`):
    finger (`phoneMapsforgeScaleChangedForMeasure`). Before this, every offline two-finger
    press was dropped about 20 ms in, so a measurement could only be started on the online map.
    Measure works the same in the 3D terrain view; see `experimental-phone-worldwind-3d.md`.
-2. **Overlays** (`PhoneLayerOverlays.kt`): a titled row of tiles for online layers drawn over
+2. **Overlays** (`PhoneLayerOverlays.kt`): a titled row of tiles for layers drawn over
    the map, which scrolls sideways when it outgrows the panel. Tiles share the shortcuts' look
-   (`LayerTile`) and width. There are three: **Sea marks** (OpenSeaMap), **Rain radar** and
-   **Heat hotspots**. Only one of the last two can be on, and Sea marks can stay on with either;
-   they need an online base map, and Rain radar also a view of the mainland US. A tile is a
-   `LayerOverlaySpec`; a new overlay adds a spec to `LayerOverlays`, and a new reason for being
+   (`LayerTile`) and width. In order:
+   - **Slope**: the existing slope setting (`reliefOverlayEnabled`), with the same colour bands everywhere.
+     Over a Mapsforge map or No map it is drawn from downloaded elevation files, as before, and is
+     unavailable without them. Over online and MBTiles maps (both drawn by MapLibre) it is drawn from
+     Mapterhorn's online elevation tiles: MapLibre asks for `slope.glancemap.invalid` tiles, which
+     `PhoneOnlineSlopeTiles` answers by downloading the matching Mapterhorn tile through the same HTTP
+     client and colouring each pixel from its four neighbours (`phoneSlopeTilePixels`), from zoom 11.
+     Mapterhorn is read up to zoom 12, so closer in its slope tiles are enlarged.
+   - **Tile overlays** (`PhoneTileOverlay`): **Hiking routes** and **Winter routes** (Waymarked Trails),
+     **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks (France)** (IGN
+     Géoplateforme, national and regional parks and nature reserves, drawn at 35 %), **Wildlife zones (CH)**
+     (FOEN wildlife rest areas and hunting-ban zones, drawn at 70 %) and **Sea marks** (OpenSeaMap). Each can
+     be on with any other. They are drawn over online, MBTiles and offline maps alike, under the app's tracks
+     and POIs (`PhoneMapLibreTileOverlays.kt`, `PhoneTileOverlayDownloadLayer.kt`). The French and Swiss
+     layers are WMS services asked for each tile's Web Mercator box; the national ones only request tiles
+     inside their country. Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
+     original `phone_seamark_overlay` key, so an earlier choice carries over.
+   - **Rain radar** and **Heat hotspots**. Only one of the two can be on; they need an online base map, and
+     Rain radar also a view of the mainland US.
+
+   A tile is a `LayerOverlaySpec`; a new overlay adds a spec, and a new reason for being
    unavailable adds a `LayerOverlayBlock`. Without internet or in the 3D view a tile is greyed
    out and shown as off, and tapping it shows the reason under the row. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
-   not change, so the overlay returns by itself. While Sea marks is on, the line under the row
-   says it is not for navigation, and the live overlays say that an empty map does not mean
-   dry or safe. Their data, refresh and status line are described in
+   not change, so the overlay returns by itself. While an overlay is on, the line under the row
+   gives its note: sea marks are not for navigation, and the live overlays say that an empty map
+   does not mean dry or safe. The live overlays' data, refresh and status line are described in
    `live-conditions-investigation.md`; their choice lasts until the app closes.
 3. **Map**: one row for the current map (`layerMapSlot`): its name, an **Offline** or
    **Online** pill and, for an offline map, its theme. The row has two separate tap
@@ -76,8 +93,8 @@ While comparing, the Map row becomes a **Compare** card with an **A · Base map*
 
 Raster MBTiles appear under Offline. They are images with a fixed look, so their rows do not
 show the Mapsforge theme button or offer "same map, different theme"; comparison starts with
-another available map instead. The Mapsforge slope and WorldWind 3D controls do not apply to
-an MBTiles base. Map attribution still follows the visible base and comparison maps.
+another available map instead. The WorldWind 3D controls do not apply to an MBTiles base; slope
+over it is drawn from online elevation, as on online maps. Map attribution still follows the visible base and comparison maps.
 
 Satellite and aerial entries say that their imagery date is unavailable and that
 the source is online. The catalog does not obtain an acquisition date, and an

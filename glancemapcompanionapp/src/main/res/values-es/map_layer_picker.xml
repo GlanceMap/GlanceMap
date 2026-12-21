@@ -30,4 +30,18 @@
     <string name="map_layer_picker_not_for_navigation">No usar para navegar</string>
     <string name="map_layer_overlay_unavailable_offline_base">Solo en mapas en línea. Elige primero un mapa base en línea.</string>
     <string name="map_layer_overlay_unavailable_us_only">Solo EE. UU. Mueve el mapa al territorio continental de EE. UU.</string>
+    <string name="map_layer_overlay_hiking_routes">Rutas de senderismo</string>
+    <string name="map_layer_overlay_hiking_routes_note">Rutas de senderismo señalizadas de Waymarked Trails, cargadas en línea.</string>
+    <string name="map_layer_overlay_winter_routes">Rutas de invierno</string>
+    <string name="map_layer_overlay_winter_routes_note">Rutas de esquí de travesía, raquetas y nórdico de Waymarked Trails, cargadas en línea.</string>
+    <string name="map_layer_overlay_ski_pistes">Pistas de esquí</string>
+    <string name="map_layer_overlay_ski_pistes_note">Pistas y remontes de OpenSnowMap, cargados en línea. Consulta los cierres en el plano de la estación.</string>
+    <string name="map_layer_overlay_gps_traces">Trazas GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Trazas GPS públicas de OpenStreetMap: por dónde ha pasado la gente, no siempre un camino.</string>
+    <string name="map_layer_overlay_protected_areas_fr">Parques (Francia)</string>
+    <string name="map_layer_overlay_protected_areas_fr_note">Parques nacionales y regionales y reservas naturales de Francia, del IGN. Consulta las normas locales.</string>
+    <string name="map_layer_overlay_wildlife_zones_ch">Fauna (Suiza)</string>
+    <string name="map_layer_overlay_wildlife_zones_ch_note">Zonas de tranquilidad de fauna y de prohibición de caza de Suiza, de la OFEV. Pueden cerrarse en invierno.</string>
+    <string name="map_layer_overlay_slope_note">Pendiente calculada a partir de datos de elevación, desde 15°. Valora siempre el terreno tú mismo.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Necesita datos de elevación. Descárgalos con un mapa sin conexión o activa la elevación en línea.</string>
 </resources>

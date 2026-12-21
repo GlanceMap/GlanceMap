@@ -131,7 +131,7 @@
 
     <string name="trip_tab_badge">Wyprawa</string>
 
-    <string name="trip_tab_day_done_short">D%1$d</string>
+    <string name="trip_tab_day_done_short">D%1$d ✓</string>
 
     <string name="trip_tab_day_off_short">Wolne</string>
 
@@ -157,16 +157,16 @@
 
 
 
-    <string name="recap_breakfast_short">B</string>
+    <string name="recap_breakfast_short">Ś</string>
 
     <string name="recap_day_number">Dzień %1$d</string>
 
-    <string name="recap_dinner_short">D</string>
+    <string name="recap_dinner_short">K</string>
 
 
     <string name="recap_kcal">≈ %1$s kcal</string>
 
-    <string name="recap_lunch_short">L</string>
+    <string name="recap_lunch_short">O</string>
 
     <string name="recap_meal_breakdown">Do zabrania · Śniadanie %1$d · Obiad %2$d · Kolacja %3$d · Zapewnione %4$d</string>
 

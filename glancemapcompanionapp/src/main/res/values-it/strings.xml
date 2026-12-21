@@ -1451,7 +1451,6 @@
 
     <string name="map_layer_shortcuts_hidden">Nascosto</string>
 
-    <string name="map_layer_slope_title">Livello pendenze</string>
 
     <string name="map_layer_swap">Scambia mappa di base e di confronto</string>
 
@@ -1785,6 +1784,7 @@
     <string name="map_source_import_local_map">Scegli un file di mappa locale</string>
 
     <string name="map_source_loading_offline_maps">Caricamento delle mappe offline…</string>
+    <string name="map_loading_slow">Caricamento della mappa…</string>
 
     <string name="map_source_map_folder_selected">Cartella mappe selezionata</string>
 

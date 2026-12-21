@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -214,13 +215,13 @@ private fun DateChips(
     val tomorrow = today.plusDays(1).toString()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DayChip(false, onNow, Modifier.weight(1f).testTag("hike-departure-now")) {
-            Text(stringResource(R.string.hike_now), maxLines = 1)
+            Text(stringResource(R.string.hike_now), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         DayChip(date == today.toString(), { onDate(today.toString()) }, Modifier.weight(1f)) {
-            Text(stringResource(R.string.hike_today), maxLines = 1)
+            Text(stringResource(R.string.hike_today), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         DayChip(date == tomorrow, { onDate(tomorrow) }, Modifier.weight(1.4f)) {
-            Text(stringResource(R.string.hike_tomorrow), maxLines = 1)
+            Text(stringResource(R.string.hike_tomorrow), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         DayChip(
             date != today.toString() && date != tomorrow,
@@ -268,13 +269,13 @@ private fun ModeChips(
             onClick = { onArrive(false) },
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
             modifier = Modifier.testTag("hike-mode-start"),
-        ) { Text(stringResource(R.string.hike_mode_start), maxLines = 1) }
+        ) { Text(stringResource(R.string.hike_mode_start), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         SegmentedButton(
             selected = arrive,
             onClick = { onArrive(true) },
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
             modifier = Modifier.testTag("hike-mode-arrive"),
-        ) { Text(stringResource(R.string.hike_mode_arrive), maxLines = 1) }
+        ) { Text(stringResource(R.string.hike_mode_arrive), maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 

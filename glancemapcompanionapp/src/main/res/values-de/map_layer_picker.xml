@@ -46,4 +46,18 @@
     <string name="map_layer_picker_not_for_navigation">Nicht zur Navigation</string>
     <string name="map_layer_overlay_unavailable_offline_base">Nur auf Onlinekarten. Wähle zuerst eine Onlinekarte als Basiskarte.</string>
     <string name="map_layer_overlay_unavailable_us_only">Nur USA. Verschiebe die Karte zum Festland der USA.</string>
+    <string name="map_layer_overlay_hiking_routes">Wanderrouten</string>
+    <string name="map_layer_overlay_hiking_routes_note">Markierte Wanderrouten von Waymarked Trails, online geladen.</string>
+    <string name="map_layer_overlay_winter_routes">Winterrouten</string>
+    <string name="map_layer_overlay_winter_routes_note">Skitouren-, Schneeschuh- und Langlaufrouten von Waymarked Trails, online geladen.</string>
+    <string name="map_layer_overlay_ski_pistes">Skipisten</string>
+    <string name="map_layer_overlay_ski_pistes_note">Skipisten und Lifte von OpenSnowMap, online geladen. Sperrungen auf dem Plan des Skigebiets prüfen.</string>
+    <string name="map_layer_overlay_gps_traces">GPS-Spuren</string>
+    <string name="map_layer_overlay_gps_traces_note">Öffentliche GPS-Spuren aus OpenStreetMap: wo Menschen gegangen sind, nicht immer ein Weg.</string>
+    <string name="map_layer_overlay_protected_areas_fr">Parks (Frankreich)</string>
+    <string name="map_layer_overlay_protected_areas_fr_note">National- und Regionalparks und Naturschutzgebiete in Frankreich, vom IGN. Örtliche Regeln beachten.</string>
+    <string name="map_layer_overlay_wildlife_zones_ch">Wildschutz (CH)</string>
+    <string name="map_layer_overlay_wildlife_zones_ch_note">Schweizer Wildruhezonen und Jagdbanngebiete, vom BAFU. Wildruhezonen können im Winter gesperrt sein.</string>
+    <string name="map_layer_overlay_slope_note">Hangneigung aus Höhendaten berechnet, ab 15°. Das Gelände immer selbst beurteilen.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Benötigt Höhendaten. Mit einer Offline-Karte herunterladen oder Online-Höhendaten einschalten.</string>
 </resources>

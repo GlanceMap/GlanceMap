@@ -20,8 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
-import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationTelemetry
-import com.glancemap.glancemapcompanionapp.map.diagnostics.orientationDiagnosticSample
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapLibreOrientationTelemetry
 import com.glancemap.glancemapcompanionapp.map.gestures.applyPhoneMapGestureSettings
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.overlays.withPhoneLocationMarker
@@ -71,6 +70,7 @@ internal fun synchronizeOnlineMapPresentation(
         runtime.map?.applyPhoneMapTilt(tiltDegrees)
     }
     SynchronizeOnlineHillshade(runtime, mapSettings.hillShadingEnabled, terrainOpacity)
+    SynchronizePhoneSlopeOverlay(runtime, mapSettings.reliefOverlayEnabled)
     LaunchedEffect(runtime.map, runtime.generation.renderer, mapMode, mapSettings.markerAnchor) {
         runtime.map?.let { activeMap ->
             activeMap.applyPhoneMapMarkerAnchor(mapSettings.markerAnchor)
@@ -93,24 +93,26 @@ internal fun synchronizeOnlineMapPresentation(
             }
         }
     }
-    PhoneMapOrientationTelemetry(runtime.map) {
-        runtime.map?.orientationDiagnosticSample(
-            renderer =
-                "maplibre_${rendererRole.name.lowercase()}_${runtime.generation.renderer}" +
-                    "_style${runtime.generation.styleRevision}",
-            mapMode = mapMode,
-            requestedMapDegrees = compassPresentation.mapBearingDegrees,
-            markerExpected = showLocationMarker && locationState.hasPermission,
-            cameraControl =
-                when {
-                    mapMode.isOffline -> "offline"
-                    !ownsLocationFollow -> "passive"
-                    !locationState.hasPermission -> "no_permission"
-                    userGestureActive -> "user_gesture"
-                    mapMode.follow == PhoneMapFollowMode.FREE -> "free"
-                    else -> "follow"
-                },
-        )
+    PhoneMapLibreOrientationTelemetry(runtime.mapView, runtime.map) { markerReader ->
+        with(markerReader) {
+            runtime.map?.orientationDiagnosticSample(
+                renderer =
+                    "maplibre_${rendererRole.name.lowercase()}_${runtime.generation.renderer}" +
+                        "_style${runtime.generation.styleRevision}",
+                mapMode = mapMode,
+                requestedMapDegrees = compassPresentation.mapBearingDegrees,
+                markerExpected = showLocationMarker && locationState.hasPermission,
+                cameraControl =
+                    when {
+                        mapMode.isOffline -> "offline"
+                        !ownsLocationFollow -> "passive"
+                        !locationState.hasPermission -> "no_permission"
+                        userGestureActive -> "user_gesture"
+                        mapMode.follow == PhoneMapFollowMode.FREE -> "free"
+                        else -> "follow"
+                    },
+            )
+        }
     }
 
     LaunchedEffect(

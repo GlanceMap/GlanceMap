@@ -1508,7 +1508,6 @@
 
     <string name="map_layer_shortcuts_hidden">Ukryte</string>
 
-    <string name="map_layer_slope_title">Nakładka nachylenia</string>
 
     <string name="map_layer_swap">Zamień mapę bazową i porównawczą</string>
 
@@ -1844,6 +1843,7 @@
     <string name="map_source_import_local_map">Wybierz lokalny plik mapy</string>
 
     <string name="map_source_loading_offline_maps">Wczytywanie map offline…</string>
+    <string name="map_loading_slow">Wczytywanie mapy…</string>
 
     <string name="map_source_map_folder_selected">Wybrano folder map</string>
 

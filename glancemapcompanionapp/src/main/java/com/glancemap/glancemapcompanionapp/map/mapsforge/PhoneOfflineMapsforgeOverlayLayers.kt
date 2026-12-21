@@ -428,7 +428,7 @@ private fun addPhoneGpxLayer(
             baseIndex =
                 phoneGpxBaseIndex(
                     baseLayer?.let(layers::indexOf) ?: -1,
-                    layers.getLayers().indexOfFirst { it is PhoneSeamarkDownloadLayer },
+                    layers.getLayers().indexOfLast { it is PhoneTileOverlayDownloadLayer },
                 ),
             layerCount = layers.size(),
             belowIndices = below.map(layers::indexOf),
@@ -436,10 +436,11 @@ private fun addPhoneGpxLayer(
     layers.add(index, layer)
 }
 
+/** GPX goes above the base map and above every tile overlay drawn over it. */
 internal fun phoneGpxBaseIndex(
     baseIndex: Int,
-    seamarkIndex: Int,
-): Int = maxOf(baseIndex, seamarkIndex)
+    topTileOverlayIndex: Int,
+): Int = maxOf(baseIndex, topTileOverlayIndex)
 
 /**
  * GPX tracks go just above the base map layer, or on top when there is none. The live recording also goes

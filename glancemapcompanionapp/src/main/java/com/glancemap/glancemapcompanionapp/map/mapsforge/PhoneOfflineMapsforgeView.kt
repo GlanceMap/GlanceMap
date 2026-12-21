@@ -20,7 +20,6 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationMarker
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOrientationRenderSample
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapViewportTelemetry
-import com.glancemap.glancemapcompanionapp.map.diagnostics.orientationDiagnosticSample
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapCenteredTouchSequence
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapUserRotationEcho
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneTwoFingerTapDetector
