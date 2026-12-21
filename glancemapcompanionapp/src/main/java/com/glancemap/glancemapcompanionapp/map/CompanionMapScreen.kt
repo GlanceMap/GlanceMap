@@ -175,8 +175,7 @@ internal fun CompanionMapScreen(
     }
     val gpxUiStateSlot = gpxViewModel.uiState.collectAsStateWithLifecycle()
     val gpxUiState by gpxUiStateSlot
-    val hikeTrackId = hikeUi.libraryTrackId
-    val hikeTrackEnabled = gpxUiState.isTrackEnabled(hikeTrackId)
+    val hikeTrackEnabled = gpxUiState.isTrackEnabled(hikeUi.libraryTrackId)
     val routeToolsStateSlot = routeToolsViewModel.uiState.collectAsStateWithLifecycle()
     val routeToolsState by routeToolsStateSlot
     val compassState by compassSensorSource.state.collectAsStateWithLifecycle()
@@ -254,14 +253,13 @@ internal fun CompanionMapScreen(
     LaunchedEffect(onlinePlaceSearchEnabled, poiSources) {
         searchViewModel.controller.setContext(onlinePlaceSearchEnabled, poiSources.enabledFileNames())
     }
-    // Waits for the GPX list, so the reveal can turn the hike track on instead of toggling nothing.
-    LaunchedEffect(hikeUi.revealOnMap, gpxUiState.hasLoaded) {
-        if (hikeUi.revealOnMap && gpxUiState.hasLoaded) {
-            mapUiState = mapUiState.copy(contentVisibility = mapUiState.contentVisibility.copy(gpxTracks = true))
-            if (!hikeTrackEnabled) hikeTrackId?.let(gpxViewModel::toggle)
+    PhoneMapHikeTrackReveal(
+        hikeUi,
+        gpxUiState,
+        PhoneMapHikeTrackRevealActions(gpxViewModel::toggle, gpxViewModel::setVisible) {
             hikeController?.consumeMapReveal()
-        }
-    }
+        },
+    ) { mapUiState = mapUiState.copy(contentVisibility = mapUiState.contentVisibility.copy(gpxTracks = true)) }
     // Leaving the Hike panel ends profile inspection, so its cursor marker leaves the map too.
     val hikePanelOpen =
         mapUiState.toolPanel.activeTool == MapTool.HIKE && mapUiState.toolPanel.mode != MapToolPanelMode.CLOSED

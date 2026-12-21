@@ -232,7 +232,11 @@ always shows. It holds, on the Trip tab, Show GPX and checkpoints, which hides o
 map layer (its stage lines, start and night markers), since the Library's Hide all does not reach it
 (`TripMapState.shownOnMap`). The Layers GPX switch also hides that layer, lines and markers alike; and Close all tabs, disabled while no route tab is open.
 Every tab can close, the Active one included (confirmed only while phone guidance follows it), which leaves no
-Active activity. Closing never deletes a plan. At most six tabs stay open; the oldest one that is neither selected nor
+Active activity. Closing never deletes a plan. Opening or selecting a tab shows its route: the Layers GPX switch
+comes on and so does the route's Library track (the Library switch, `PhoneMapGpxViewModel`). Closing the tab turns
+that track off again when showing it is what turned it on, once no other open tab showed it; a track that was already
+shown stays shown, and a recording's track is left as it is (`PhoneMapHikeTrackReveal`). This is kept for the
+session only, not across a restart. At most six tabs stay open; the oldest one that is neither selected nor
 Active closes first. The old single "Route preview" slot is folded into the tab list when a saved workspace loads
 (`PhoneHikeTabs.kt`). A workspace saved with an older version's Today's activity (`todayId`, `todayPlan`) is migrated
 on load (`migratedToday`): that route becomes the first tab, selected if it was, with its plan kept among the others;
