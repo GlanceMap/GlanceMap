@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,11 +52,15 @@ import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import kotlin.math.roundToInt
 
-/** What the cursor points at: where and when, then the forecast there, or [emptyMessage] without one. */
+/**
+ * What the cursor points at: where and when, then the forecast there, or [emptyMessage] without one. [daylightLeft],
+ * set only when the hike finishes before sunset, ends the first line when there is room for it.
+ */
 internal class PhoneHikeCursor(
     val positionLabel: String,
     val forecast: WeatherHourlyOutlook?,
     val emptyMessage: String,
+    val daylightLeft: PhoneHikeDaylight? = null,
 )
 
 /**
@@ -103,13 +108,7 @@ private fun PhoneHikeCursorLine(
         )
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                cursor.positionLabel,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("hike-inspection-summary"),
-            )
+            PositionText(cursor.positionLabel, cursor.daylightLeft?.let { daylightPart(it) })
             if (forecast == null) {
                 Text(
                     cursor.emptyMessage,
@@ -123,6 +122,62 @@ private fun PhoneHikeCursorLine(
             }
         }
         trailing()
+    }
+}
+
+/**
+ * The position, then the daylight left with the sun icon when the whole line fits; on a narrow line the daylight part
+ * is left out rather than the line wrapped or the position cut.
+ */
+@Composable
+private fun PositionText(
+    position: String,
+    daylight: ForecastPart?,
+) {
+    val style = MaterialTheme.typography.labelLarge
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val withDaylight =
+            daylight
+                ?.let { forecastLine(listOf(ForecastPart(position), it), compact = false) }
+                ?.takeUnless { (text, placeholders) ->
+                    measurer
+                        .measure(
+                            text,
+                            style,
+                            maxLines = 1,
+                            constraints = Constraints(maxWidth = constraints.maxWidth),
+                            placeholders = placeholders,
+                        ).hasVisualOverflow
+                }
+        val icon = Icons.Default.WbTwilight
+        val sun = InlineTextContent(FORECAST_ICON) { Icon(icon, null, Modifier.fillMaxSize(), tint = tint) }
+        val spokenDaylight = daylight?.description?.takeIf { withDaylight != null }
+        val spoken = listOfNotNull(position, spokenDaylight).joinToString(" · ")
+        Text(
+            withDaylight?.first ?: AnnotatedString(position),
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            inlineContent = mapOf(icon.name to sun),
+            modifier = Modifier.testTag("hike-inspection-summary").semantics { contentDescription = spoken },
+        )
+    }
+}
+
+/** Daylight left at the finish, as the route numbers under the graph showed it before. */
+@Composable
+private fun daylightPart(left: PhoneHikeDaylight): ForecastPart {
+    val duration = hikeDuration(left.minutes * 60.0)
+    return if (left.isEstimated) {
+        ForecastPart(
+            stringResource(R.string.hike_estimated_short, duration),
+            stringResource(R.string.hike_daylight_left_estimated, duration),
+            Icons.Default.WbTwilight,
+        )
+    } else {
+        ForecastPart(duration, stringResource(R.string.hike_daylight_left, duration), Icons.Default.WbTwilight)
     }
 }
 

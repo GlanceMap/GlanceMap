@@ -108,4 +108,9 @@
     <string name="route_library_value_h_value_min">"%1$d h %2$s min"</string>
     <string name="activity_preview_map">Anteprima sulla mappa</string>
     <string name="library_open_gpx_tools">Apri gli strumenti GPX</string>
+    <string name="hike_climb">+%1$s</string>
+    <string name="hike_descent">- %1$s</string>
+    <string name="hike_stat_distance">Distanza %1$s</string>
+    <string name="hike_stat_climb">Salita %1$s</string>
+    <string name="hike_stat_descent">Discesa %1$s</string>
 </resources>

@@ -166,7 +166,7 @@ hours; the first wet stretch, "possible" below a 40 % rain chance and "likely" o
 on exposed ridges, read from the 700 hPa level (about 3000 m) where the trail comes within 1000 m of it, since the
 10 m wind under-reads ridges; gusts of at least 50 km/h ("unsteady on exposed ground"); feels-like
 temperatures at or below 0 °C ("in the wind"); a finish after sunset; and a finish with under 60 minutes of daylight
-left (`PhoneHikeWeatherAlerts.kt`). The route numbers' daylight left is counted to sunset from the finish, or from
+left (`PhoneHikeWeatherAlerts.kt`). The cursor card's daylight left is counted to sunset from the finish, or from
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes inside the
 hiker's start window for up to three days from the already loaded forecasts and lists the best of each day
 (`PhoneHikeBestStart.kt`); it makes no request. The dialog searches once when it opens and again only when the
@@ -246,8 +246,9 @@ trip day and any other activity. The first is the plan: departure, walking time 
 Departure never shows a day, and arrival never shows a weekday: an arrival after midnight gets a small grey
 superscript "+1" (or "+2"), read out as "next day" (`phoneHikeArrivalDayOffset`). A trip day only adds a back arrow to
 its trip in front. The buttons keep their size on a narrow phone: the walking time folds onto two lines instead. The
-second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude) and
-its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
+second row is the cursor card (`PhoneHikeProfile.kt`): the weather icon, the position (time · distance · altitude,
+then the daylight left at the finish with a sun icon when the hike ends before sunset and the line has room for it;
+on a narrow line that part is left out rather than wrapped) and its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
 `PhoneHikeWeatherRefresh`) at the card's right, then **+**, a round 40 dp button that never changes size, so the
 weather keeps its room (it reads "Add"). The card keeps one height, so the graph does not
 move while the cursor slides. The forecast stays on one
@@ -255,9 +256,9 @@ line: when the full one does not fit, feels-like and the rain amount drop out, a
 at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker
 instead of loading.
 **Add** adds a checkpoint or break at the cursor, or a
-checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route numbers
-(distance, climb, descent, daylight left) sit under the graph, with Find best
-start at the end of the start slider's row (an icon, once a forecast is loaded); the warnings sit under it. The header ends with the Hike / Bike switch (`PhoneHikeActivitySwitch.kt`): its icon shows
+checkpoint on the map, right above the profile used to place it (`PhoneHikeStopAdd.kt`). The route's
+distance, climb and descent are in the Stops list's Finish row (there is no line of route numbers under the graph);
+Find best start sits at the end of the start slider's row (an icon, once a forecast is loaded); the warnings sit under it. The header ends with the Hike / Bike switch (`PhoneHikeActivitySwitch.kt`): its icon shows
 the pacing the times use, a tap switches to the other, and it reads out the activity with its pace.
 
 **Send to Watch** is a button at the bottom of every GPX activity tab, beside Plan as a trip, while the watch is
@@ -293,7 +294,7 @@ hours from the sun's time at the route: without a forecast the zone falls back t
 route planned far away.
 
 A calculated sunset is marked everywhere it shows: a line under the start slider that also says terrain can bring
-darkness earlier, the after-sunset and low-daylight warnings, the daylight left in the stats line, the profile's
+darkness earlier, the after-sunset and low-daylight warnings, the daylight left in the cursor card, the profile's
 sunset line (dashed) and time, and the shared plan. It is not a terrain, cloud or safety prediction. Without a
 forecast no other warning or forecast note shows, and the profile's night shading still needs a forecast. Best start
 and `phoneHikeWeatherSummary` use only the forecast's own sun times, so its suggestions do not change. See

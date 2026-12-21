@@ -71,15 +71,10 @@
     <string name="hike_start_handle_description">Faites glisser pour avancer ou retarder le départ</string>
     <string name="hike_start_earlier">Partir 15 minutes plus tôt</string>
     <string name="hike_start_later">Partir 15 minutes plus tard</string>
-    <string name="hike_climb">+%1$s</string>
     <string name="hike_daylight_left">%1$s de jour restant</string>
     <string name="hike_daylight_left_estimated">Environ %1$s de jour restant, estimation</string>
     <string name="hike_estimated_short">est. %1$s</string>
     <string name="hike_sunset_estimate">Coucher du soleil estimé à %1$s, pour un horizon plat ; le relief peut avancer la tombée de la nuit</string>
-    <string name="hike_descent">−%1$s</string>
-    <string name="hike_stat_distance">Distance %1$s</string>
-    <string name="hike_stat_climb">Montée %1$s</string>
-    <string name="hike_stat_descent">Descente %1$s</string>
     <string name="hike_duration_between">Temps de marche %1$s</string>
     <string name="hike_refresh_weather">Actualiser la météo</string>
     <string name="hike_activity_with_pace">%1$s · %2$s</string>

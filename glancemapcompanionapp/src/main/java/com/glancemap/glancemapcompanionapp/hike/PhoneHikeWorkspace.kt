@@ -237,6 +237,7 @@ internal fun PhoneHikeWorkspace(
                 PhoneHikeCursor(
                     positionLabel = positionLabel,
                     forecast = cursorForecast,
+                    daylightLeft = sun?.daylightLeft,
                     emptyMessage =
                         when {
                             departure == null -> stringResource(R.string.hike_set_departure_weather)
@@ -257,9 +258,6 @@ internal fun PhoneHikeWorkspace(
                 }
             }
             flyover.panel()
-            PhoneHikeStatsLine(
-                phoneHikeHeaderStats(model, metric, sun?.daylightLeft),
-            )
             if (savedDeparture != null && departure != null && finish != null) {
                 PhoneHikeStartHandle(
                     label =

@@ -79,7 +79,6 @@
 
     <string name="hike_checkpoint_near_route">Wybierz punkt na GPX.</string>
 
-    <string name="hike_climb">+ %1$s</string>
 
     <string name="hike_close_all_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
 
@@ -104,7 +103,6 @@
 
     <string name="hike_depart_chip">Wyjście %1$s</string>
 
-    <string name="hike_descent">− %1$s</string>
 
     <string name="hike_duration_between">Czas marszu %1$s</string>
 
@@ -166,11 +164,8 @@
 
     <string name="hike_start_later">Zacznij 15 minut później</string>
 
-    <string name="hike_stat_climb">Podejście %1$s</string>
 
-    <string name="hike_stat_descent">Zejście %1$s</string>
 
-    <string name="hike_stat_distance">Odległość %1$s</string>
 
     <string name="hike_stop_finish">Zakończ</string>
 

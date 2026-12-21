@@ -131,7 +131,6 @@
 
 
 
-    <string name="hike_climb">+%1$s</string>
 
 
 
@@ -178,7 +177,6 @@
 
 
 
-    <string name="hike_descent">-%1$s</string>
 
 
 
@@ -302,15 +300,12 @@
 
 
 
-    <string name="hike_stat_climb">Aufstieg %1$s</string>
 
 
 
-    <string name="hike_stat_descent">Abstieg %1$s</string>
 
 
 
-    <string name="hike_stat_distance">Distanz %1$s</string>
 
 
 

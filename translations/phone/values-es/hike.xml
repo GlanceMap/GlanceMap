@@ -76,7 +76,6 @@
 
     <string name="hike_checkpoint_near_route">Elige un punto del GPX.</string>
 
-    <string name="hike_climb">+%1$s</string>
 
     <string name="hike_close_all_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
 
@@ -101,7 +100,6 @@
 
     <string name="hike_depart_chip">Salida %1$s</string>
 
-    <string name="hike_descent">−73-142 %1$s</string>
 
     <string name="hike_duration_between">Tiempo de marcha %1$s</string>
 
@@ -163,11 +161,8 @@
 
     <string name="hike_start_later">Salir 15 minutos después</string>
 
-    <string name="hike_stat_climb">Ascenso %1$s</string>
 
-    <string name="hike_stat_descent">Descenso %1$s</string>
 
-    <string name="hike_stat_distance">Distancia %1$s</string>
 
     <string name="hike_stop_finish">Llegada</string>
 
