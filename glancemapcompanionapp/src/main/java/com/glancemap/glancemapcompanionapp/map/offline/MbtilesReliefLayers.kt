@@ -37,11 +37,15 @@ private const val CONTOUR_FONT = "NotoSans-Regular"
  * Where relief goes in the bundled OpenMapTiles style: above land cover and land use, below waterways, water,
  * roads and every label. Any other style puts it under its first label.
  */
-private fun Style.reliefAnchorId(): String? =
-    layers.firstOrNull { it.id.startsWith("waterway") || it is SymbolLayer }?.id
+private fun Style.reliefAnchorId(): String? {
+    val anchor = layers.firstOrNull { it.id.startsWith("waterway") || it is SymbolLayer }
+    return anchor?.id
+}
 
-private fun Style.firstLabelId(): String? =
-    layers.firstOrNull { it is SymbolLayer && !it.id.startsWith("mbtiles-") }?.id
+private fun Style.firstLabelId(): String? {
+    val label = layers.firstOrNull { it is SymbolLayer && !it.id.startsWith("mbtiles-") }
+    return label?.id
+}
 
 private fun Style.addBelow(
     layer: Layer,

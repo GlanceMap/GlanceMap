@@ -12,8 +12,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
-import com.glancemap.glancemapcompanionapp.map.terrain.ContourTileCache
-import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationStore
 import com.glancemap.glancemapcompanionapp.map.terrain.ReliefArea
 import com.glancemap.glancemapcompanionapp.map.terrain.containsPhoneDemFile
@@ -28,25 +26,6 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import java.io.File
 import java.security.MessageDigest
-
-/** Everything drawn from one set of DEM files; a new set (download, delete, other source) makes a new one. */
-internal class MbtilesReliefSources(
-    context: Context,
-    dataKey: String,
-    demSource: PhoneOfflineDemSource,
-) {
-    val counters = MbtilesReliefCounters()
-    private val repository = PhoneElevationRepository(context)
-    val contours = MbtilesContourProvider(repository, dataKey, ContourTileCache(), counters)
-    val hillshade =
-        MbtilesHillshadeTiles(
-            directory = File(File(context.cacheDir, MBTILES_HILLSHADE_CACHE_DIRECTORY), dataKey),
-            repository = repository,
-            // About one DEM tile pixel per DEM sample: 3" data at zoom 11, 1" data at zoom 12; enlarged beyond.
-            maxZoom = if (demSource == PhoneOfflineDemSource.DETAILED) 12 else 11,
-        )
-    val hillshadeLayers = MbtilesHillshadeLayers()
-}
 
 /**
  * Contour lines and hill shading over a vector MBTiles map, made on the phone from its `.hgt` files. They follow
@@ -71,9 +50,10 @@ internal fun MbtilesRelief(
     val currentRuntime by rememberUpdatedState(runtime)
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, enabled, relief, opacity) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
-            style.setMbtilesContours(dataKey.orEmpty(), relief?.contours?.takeIf { enabled }, opacity)
-            if (enabled && relief != null) {
-                relief.hillshadeLayers.apply(style, relief.hillshade, opacity)
+            val drawn = relief?.takeIf { enabled }
+            style.setMbtilesContours(dataKey.orEmpty(), drawn?.contours, opacity)
+            if (drawn != null) {
+                drawn.hillshadeLayers.apply(style, drawn.hillshade, opacity)
             } else {
                 style.removeMbtilesHillshade()
             }
@@ -180,8 +160,13 @@ private fun mbtilesDemFingerprint(context: Context): String {
             .readDirectories()
             .distinct()
             .filter(File::isDirectory)
-            .flatMap { root -> root.walkTopDown().maxDepth(DEM_SCAN_DEPTH).filter(File::isFile).toList() }
-            .filter { it.name.isPhoneDemFileName() }
+            .flatMap { root ->
+                root
+                    .walkTopDown()
+                    .maxDepth(DEM_SCAN_DEPTH)
+                    .filter(File::isFile)
+                    .toList()
+            }.filter { it.name.isPhoneDemFileName() }
             .map { "${it.absolutePath}:${it.length()}:${it.lastModified()}" }
             .sorted()
     val digest = MessageDigest.getInstance("SHA-256").digest(files.joinToString("\n").toByteArray())

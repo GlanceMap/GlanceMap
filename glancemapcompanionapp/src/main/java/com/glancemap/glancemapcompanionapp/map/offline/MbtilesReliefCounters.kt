@@ -34,7 +34,8 @@ internal class MbtilesReliefCounters {
         val traced = contoursTraced.getAndSet(0)
         val hits = contourHits.getAndSet(0)
         val millis = contourMillis.getAndSet(0)
-        if (traced == 0 && hits == 0 && pass.generated == 0 && !refreshed) return null
+        val tiles = traced + hits + pass.generated
+        if (tiles == 0 && !refreshed) return null
         return "contours traced=$traced hits=$hits ms=$millis " +
             "hillshade generated=${pass.generated} cached=${pass.cached} ms=$hillshadeMillis refreshed=$refreshed"
     }

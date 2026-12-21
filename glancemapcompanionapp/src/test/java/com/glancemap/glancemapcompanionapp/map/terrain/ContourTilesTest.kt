@@ -95,10 +95,11 @@ class ContourTilesTest {
         val tile = reliefTileAt(14, 45.9, 6.9)
         val centreLatitude = tile.latitude(0.5)
         val centreLongitude = tile.longitude(0.5)
-        val hill = syntheticElevations { latitude, longitude ->
-            // 300 m high at the centre, falling 100 m per 0.002 degree.
-            300f - 50_000f * hypot(latitude - centreLatitude, longitude - centreLongitude).toFloat()
-        }
+        val hill =
+            syntheticElevations { latitude, longitude ->
+                // 300 m high at the centre, falling 100 m per 0.002 degree.
+                300f - 50_000f * hypot(latitude - centreLatitude, longitude - centreLongitude).toFloat()
+            }
 
         val lines = contourTileLines(tile, 20, hill)
 

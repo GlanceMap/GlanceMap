@@ -64,7 +64,10 @@ class ContourTracerTest {
         assertEquals(2, lines.size)
         lines.forEach { line ->
             assertFalse(line.closed)
-            line.points.asList().chunked(2).forEach { (_, y) -> assertTrue(abs(y - 5f) >= 1f) }
+            line.points
+                .asList()
+                .chunked(2)
+                .forEach { (_, y) -> assertTrue(abs(y - 5f) >= 1f) }
         }
     }
 

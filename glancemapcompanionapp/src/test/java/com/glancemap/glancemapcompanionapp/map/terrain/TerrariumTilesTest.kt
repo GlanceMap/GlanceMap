@@ -35,9 +35,15 @@ class TerrariumTilesTest {
         val nan = Float.NaN
         val values =
             floatArrayOf(
-                nan, nan, nan,
-                nan, 5f, nan,
-                1f, nan, 3f,
+                nan,
+                nan,
+                nan,
+                nan,
+                5f,
+                nan,
+                1f,
+                nan,
+                3f,
             )
 
         fillVoids(values, 3)

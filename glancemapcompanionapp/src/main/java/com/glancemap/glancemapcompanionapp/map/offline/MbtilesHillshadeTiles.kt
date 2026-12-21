@@ -50,8 +50,9 @@ internal class MbtilesHillshadeTiles(
         area: ReliefArea,
         cameraZoom: Double,
     ): MbtilesHillshadePass {
-        val zoom = hillshadeTileZoom(cameraZoom, MBTILES_HILLSHADE_MIN_ZOOM, maxZoom)
-            ?: return MbtilesHillshadePass(generated = 0, cached = 0, needsRefresh = writtenInView)
+        val zoom =
+            hillshadeTileZoom(cameraZoom, MBTILES_HILLSHADE_MIN_ZOOM, maxZoom)
+                ?: return MbtilesHillshadePass(generated = 0, cached = 0, needsRefresh = writtenInView)
         val visible = reliefTilesCovering(area, zoom)
         val ring = reliefTilesCovering(area, zoom, margin = PREFETCH_RING) - visible.toSet()
         val elevations = DemReliefElevations(repository)
@@ -133,7 +134,12 @@ internal fun trimMbtilesHillshadeCache(
     root: File,
     budgetBytes: Long = MBTILES_HILLSHADE_CACHE_BYTES,
 ) {
-    val tiles = root.walkTopDown().filter { it.isFile }.sortedByDescending(File::lastModified).toList()
+    val tiles =
+        root
+            .walkTopDown()
+            .filter { it.isFile }
+            .sortedByDescending(File::lastModified)
+            .toList()
     var used = 0L
     tiles.forEach { tile ->
         used += tile.length()

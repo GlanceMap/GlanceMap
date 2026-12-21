@@ -165,7 +165,7 @@ class PhoneLayerPreferencesTest {
         val mapRow = PhoneLayerShortcut.entries.drop(4)
 
         assertEquals(listOf("ELEVATION", "DISTANCE", "LIVE_ROUTING", "MEASURE"), liveRow.map { it.name })
-        assertEquals(listOf("TERRAIN_3D", "SLOPE", "NIGHT", "TILT"), mapRow.map { it.name })
+        assertEquals(listOf("TERRAIN_3D", "SLOPE", "NIGHT", "TILT", "CONTOURS"), mapRow.map { it.name })
         val saved = listOf(PhoneLayerShortcut.NIGHT, PhoneLayerShortcut.TERRAIN_3D, PhoneLayerShortcut.ELEVATION)
         // A hidden shortcut stays hidden when the default order is applied to a saved one.
         assertEquals(
