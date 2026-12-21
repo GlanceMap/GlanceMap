@@ -25,6 +25,8 @@ internal data class PhoneOfflineThemeConfig(
     val externalRevision: String? = null,
     /** Applied by the renderer from the map settings; never part of the saved theme choice. */
     val labelScale: Float = 1f,
+    /** Experimental, base map only: names drawn in a separate Mapsforge label layer that stays upright. */
+    val uprightLabels: Boolean = false,
 )
 
 internal data class PhoneOfflineThemeStyle(
@@ -236,6 +238,7 @@ internal object PhoneOfflineThemeCatalog {
         return resolved.copy(
             enabledOverlayLayerIds = config.enabledOverlayLayerIds,
             labelScale = config.labelScale,
+            uprightLabels = config.uprightLabels,
         )
     }
 

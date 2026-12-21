@@ -62,7 +62,8 @@ internal fun phoneMapOfflineBaseSurfaceState(
     return PhoneOfflineMapSurfaceState(
         map = map,
         gestureMapMode = inputs.mapUiState.mapMode,
-        themeConfig = theme,
+        // The see-through comparison map keeps names in its tiles, so they fade with its opacity.
+        themeConfig = theme.copy(uprightLabels = inputs.mapSettings.offlineUprightLabelsEnabled),
         isInteractive = !inputs.comparisonOwnsUserCamera,
         initialCamera = camera,
         measurementEnabled = inputs.mapSettings.distanceMeasurementEnabled && !inputs.comparisonOwnsSemanticOverlays,

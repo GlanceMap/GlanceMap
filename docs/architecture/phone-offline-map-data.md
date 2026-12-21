@@ -331,6 +331,38 @@ until the replacement is prepared. A new layer gets the current blend before it 
 The map that follows the other one takes position and bearing in a single update; as two
 updates, Mapsforge could draw a frame with labels and symbols turned to the wrong bearing.
 
+### Upright names (experimental)
+
+By default Mapsforge draws names, peak and hut symbols into each tile, so they turn with the
+map. "Keep offline map names upright (experimental)" in the map display settings
+(`PhoneMapSettings.offlineUprightLabelsEnabled`, off by default) switches the base map to
+Mapsforge's own label layer instead. The setting reaches the renderer as
+`PhoneOfflineThemeConfig.uprightLabels`, so turning it on or off reloads the base layer like a theme
+change, without a restart. Off, the tile layer, cache key and layer list are exactly as before.
+
+On (`PhoneMapsforgeLabelPlacement.LABEL_LAYER`), the tile layer renders tiles without names and
+keeps them in its label store, and a `LabelLayer` sharing that store sits just above the tiles.
+Hillshade and relief go between the two; GPX tracks go above the names. With
+`Parameters.ROTATION_MATRIX` (Mapsforge's default), layers draw unrotated and the frame buffer
+turns the whole image. The label layer draws each point name counter-rotated by the bearing of
+that frame, and turns each road or river name so it reads left to right, so names end up
+upright. Collisions are resolved for the whole view with the bearing taken into account.
+
+What to expect:
+
+- Names are upright only as of the last layer redraw. During a two-finger rotation the
+  displayed frame is turned to the live bearing, so names lean slightly until the next redraw.
+- Collisions are recomputed when the bearing changes, so names can appear and disappear while
+  rotating. The density can differ from the in-tile names, which are resolved per tile.
+- Tiles without names have their own disk bucket (`:upright-labels` in the theme part of the
+  cache id): the first use of each map renders cold. A tile read from disk has no names in the
+  label store yet, so Mapsforge reads its names again from the map file (a labels-only job), and
+  they can appear a moment after the tile.
+- The comparison map keeps names in its tiles, so they fade with its opacity.
+
+It has not been validated on a device. Things to check: point and road names while rotating,
+smoothness, first-render delay and memory.
+
 ### Memory tile cache
 
 Each phone renderer keeps decoded tiles in a first-level memory cache ahead of the disk

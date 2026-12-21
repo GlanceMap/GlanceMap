@@ -166,6 +166,11 @@ internal fun MapToolsMapDisplayOptions(
         options = labelSizes,
         onSelect = { size -> onSettingsChanged(settings.copy(mapLabelSize = size)) },
     )
+    MapToolsMapsToggle(
+        label = stringResource(R.string.phone_map_offline_upright_labels),
+        checked = settings.offlineUprightLabelsEnabled,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(offlineUprightLabelsEnabled = enabled)) },
+    )
     MapToolsMapSettingPicker(
         label = stringResource(R.string.map_tools_maps_marker_style),
         selectedLabel = stringResource(settings.markerStyle.labelResource()),

@@ -286,6 +286,8 @@ internal fun phoneMapsforgeTileCacheId(
             }
             // Only other sizes change the key, so existing tiles at the default size stay valid.
             if (identity.themeConfig.labelScale != 1f) append(":labels=").append(identity.themeConfig.labelScale)
+            // Tiles drawn without names share Mapsforge's tile keys, so they need their own cache.
+            if (identity.themeConfig.uprightLabels) append(":upright-labels")
             if (renderSignature.isNotEmpty()) append('|').append(renderSignature)
         }
     val id =

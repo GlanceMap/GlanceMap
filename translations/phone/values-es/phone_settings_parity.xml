@@ -43,6 +43,7 @@
     <string name="phone_guidance_metric_value">%1$s: %2$s</string>
     <string name="phone_guidance_progress_value">%1$d %%</string>
     <string name="phone_map_offline_feature_tap">Tocar elementos del mapa sin conexión para ver detalles</string>
+    <string name="phone_map_offline_upright_labels">Mantener derechos los nombres del mapa sin conexión (experimental)</string>
     <string name="phone_poi_category_visibility_available">Elige archivos y categorías de POI en la Biblioteca.</string>
     <string name="phone_poi_list_tap_to_center">Acción al tocar en la lista de POI</string>
     <string name="phone_guidance_turn_alerts">Avisos de giro</string>

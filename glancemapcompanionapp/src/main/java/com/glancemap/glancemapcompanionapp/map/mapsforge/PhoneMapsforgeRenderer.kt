@@ -36,6 +36,7 @@ import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
 import org.mapsforge.map.layer.cache.TileCache
+import org.mapsforge.map.layer.labels.LabelLayer
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.reader.MapFile
 import java.io.File
@@ -75,9 +76,9 @@ internal class PhoneMapsforgeRenderer(
     val currentBaseLayer: TileRendererLayer?
         get() = currentBase?.layer
 
-    /** The layer GPX tracks go above: the map's tile layer, or No map's empty layer. */
+    /** The layer GPX tracks go above: the map's upright-name layer or tile layer, or No map's empty layer. */
     val overlayBaseLayer: Layer?
-        get() = currentBase?.layer ?: blankBase.layer
+        get() = currentBase?.let { it.labelLayer ?: it.layer } ?: blankBase.layer
 
     /** Tells the base layer the map stopped rendering, so its fill timing does not span the pause. */
     fun onRenderPaused() {
@@ -165,7 +166,7 @@ internal class PhoneMapsforgeRenderer(
                 ?: return
         if (terrain.isApplied(base.sourceFile)) return
         PhoneMapLayerMutationCoordinator.mutateLayers(mapView, TERRAIN_LAYER_MUTATION_KEY) { layers ->
-            if (!destroyed && overlayBaseLayer === base.baseLayer) terrain.apply(layers, base)
+            if (!destroyed && (currentBase?.layer ?: blankBase.layer) === base.baseLayer) terrain.apply(layers, base)
         }
     }
 
@@ -236,7 +237,8 @@ internal class PhoneMapsforgeRenderer(
                 val camera = configureMapFile(resources.mapFile, initialCamera, change, trace)
                 trace.tileCacheCreated()
                 trace.complete(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
-                val layer = createTileLayer(resources, identity.themeConfig, trace)
+                val labelPlacement = phoneMapsforgeLabelPlacement(identity.themeConfig)
+                val layer = createTileLayer(resources, identity.themeConfig, labelPlacement, trace)
                 val base =
                     PhoneMapsforgePreparedBaseLayer(
                         resources.sourceFile,
@@ -245,6 +247,7 @@ internal class PhoneMapsforgeRenderer(
                         resources.cacheId,
                         layer,
                         camera.bounds,
+                        phoneMapsforgeLabelLayer(layer, labelPlacement),
                     )
                 unclaimed = null
                 attachBaseLayer(layers, base, identity, trace)
@@ -391,6 +394,7 @@ internal class PhoneMapsforgeRenderer(
     private fun createTileLayer(
         resources: PhoneMapsforgeBaseResources,
         themeConfig: PhoneOfflineThemeConfig,
+        labelPlacement: PhoneMapsforgeLabelPlacement,
         trace: PhoneOfflineMapRendererTrace,
     ): PhoneFirstVisibleTileRendererLayer {
         val renderTheme = resources.theme
@@ -403,6 +407,7 @@ internal class PhoneMapsforgeRenderer(
             mapViewPosition = mapView.model.mapViewPosition,
             graphicFactory = AndroidGraphicFactory.INSTANCE,
             callbacks = phoneFirstVisibleTileCallbacks(rendererId, onRuntimeChanged, ::cacheStats),
+            labelPlacement = labelPlacement,
         ).apply {
             setXmlRenderTheme(renderTheme.theme)
             setTextScale(themeConfig.labelScale)
@@ -427,11 +432,12 @@ internal class PhoneMapsforgeRenderer(
                 event = "base_layer_created",
                 detail =
                     "renderer=$rendererId layer=${System.identityHashCode(prepared.layer)} " +
-                        "cache=${prepared.cacheId}",
+                        "cache=${prepared.cacheId} uprightLabels=${prepared.labelLayer != null}",
             )
             // Before attaching, so no frame shows the new map at full strength.
             prepared.layer.alpha = baseLayerOpacity()
             layers.add(0, prepared.layer)
+            layers.addPhoneMapsforgeLabelLayer(prepared.layer, prepared.labelLayer)
             currentIdentity = identity
             currentBase = prepared
             onMapBoundsChanged(prepared.bounds)
@@ -451,6 +457,7 @@ internal class PhoneMapsforgeRenderer(
             )
             onRuntimeChanged()
         } catch (error: Exception) {
+            prepared.labelLayer?.let(layers::remove)
             layers.remove(prepared.layer)
             currentBase = null
             prepared.release()
@@ -538,6 +545,7 @@ internal class PhoneMapsforgeRenderer(
         blankBase.detach(layers)
         val previousBase = currentBase
         if (previousBase != null) {
+            previousBase.labelLayer?.let(layers::remove)
             layers.remove(previousBase.layer)
             previousBase.release()
             PhoneOfflineMapRendererDiagnostics.recordLifecycleEvent(
@@ -607,11 +615,14 @@ private data class PhoneMapsforgePreparedBaseLayer(
     val cacheId: String,
     val layer: PhoneFirstVisibleTileRendererLayer,
     val bounds: BoundingBox,
+    /** Only with the experimental upright names; it shares [layer]'s label store. */
+    val labelLayer: LabelLayer? = null,
 ) {
     private val releaseOnce = PhoneMapsforgeReleaseOnce()
 
     fun release() {
         releaseOnce.release {
+            labelLayer?.let { runCatching { it.onDestroy() } }
             val layerDestroyed = runCatching { layer.onDestroy() }.isSuccess
             if (!layerDestroyed) runCatching { mapFile.close() }
             runCatching { cache.destroy() }
