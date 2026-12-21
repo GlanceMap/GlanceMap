@@ -92,21 +92,35 @@ class PhoneMapRendererCatalogTest {
     fun supportedOnlineSourcesUseTheStableUserFacingOrder() {
         assertEquals(
             listOf(
+                // Worldwide
                 PhoneOnlineMapSource.OPEN_TOPO,
                 PhoneOnlineMapSource.OPEN_STREET_MAP,
                 PhoneOnlineMapSource.OPEN_FREE_MAP,
                 PhoneOnlineMapSource.CYCLOSM,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
-                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
-                PhoneOnlineMapSource.PLAN_IGN_V2,
                 PhoneOnlineMapSource.TRACESTRACK_TOPO,
                 PhoneOnlineMapSource.SATELLITE,
+                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
+                // Countries in alphabetical order, regions with their country
+                PhoneOnlineMapSource.BASEMAP_AT,
+                PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
+                PhoneOnlineMapSource.CUZK_TOPO,
+                PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
+                PhoneOnlineMapSource.PLAN_IGN_V2,
                 PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
+                PhoneOnlineMapSource.BAYERN_TOPO,
+                PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
+                PhoneOnlineMapSource.GSI_TOPO,
+                PhoneOnlineMapSource.GSI_ORTHOPHOTO,
+                PhoneOnlineMapSource.KARTVERKET_TOPO,
+                PhoneOnlineMapSource.IGN_SPAIN_TOPO,
+                PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
+                PhoneOnlineMapSource.ICGC_TOPO,
                 PhoneOnlineMapSource.SWISS_TOPO,
                 PhoneOnlineMapSource.SWISS_IMAGE,
                 PhoneOnlineMapSource.USGS_TOPO,
                 PhoneOnlineMapSource.USGS_IMAGERY,
-                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
             ),
             PhoneMapRendererCatalog.supportedOnlineSources(),
         )
@@ -194,7 +208,7 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.USGS_IMAGERY,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
                 PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
-            )
+            ) + nationalSources
         sources.forEach { source ->
             val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))
             assertTrue(PhoneMapRendererCatalog.availableComparisonOnlineSources().contains(source))
@@ -212,6 +226,41 @@ class PhoneMapRendererCatalogTest {
         assertTrue(bkg.rasterTileUrlTemplate.contains("/web_scale/default/WEBMERCATOR/{z}/{y}/{x}.png"))
         assertTrue(bkg.attribution.contains("dl-de/by-2-0"))
         assertEquals(18, bkg.maximumZoom)
+    }
+
+    @Test
+    fun nationalProvidersStayInsideTheirCoverageAndCreditTheirAgency() {
+        nationalSources.forEach { source ->
+            val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))
+            assertTrue("${source.name} needs bounds", provider.bounds != null)
+            assertTrue(provider.attribution.contains("©") || provider.attribution.contains("basemap.at"))
+            assertTrue(provider.rasterTileUrlTemplate.startsWith("https://"))
+            listOf("{z}", "{x}", "{y}").forEach { assertTrue(provider.rasterTileUrlTemplate.contains(it)) }
+        }
+        val aerial =
+            setOf(
+                PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
+                PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
+                PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
+                PhoneOnlineMapSource.GSI_ORTHOPHOTO,
+                PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
+            )
+        nationalSources.forEach { assertEquals(it in aerial, it.isAerialImagery()) }
+        // Services that serve rows before columns.
+        listOf(
+            PhoneOnlineMapSource.BASEMAP_AT,
+            PhoneOnlineMapSource.CUZK_TOPO,
+            PhoneOnlineMapSource.KARTVERKET_TOPO,
+        ).forEach { source ->
+            val template = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source)).rasterTileUrlTemplate
+            assertTrue(template.contains("{z}/{y}/{x}"))
+        }
+    }
+
+    @Test
+    fun theDefaultMapIsStillOpenTopoMap() {
+        assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.entries.first())
+        assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.fromStorageValue(null))
     }
 
     @Test
@@ -272,4 +321,20 @@ class PhoneMapRendererCatalogTest {
             PhoneOnlineMapSource.fromStorageValue(PhoneOnlineMapSource.TRACESTRACK_TOPO.name),
         )
     }
+
+    private val nationalSources =
+        listOf(
+            PhoneOnlineMapSource.BASEMAP_AT,
+            PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
+            PhoneOnlineMapSource.CUZK_TOPO,
+            PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
+            PhoneOnlineMapSource.BAYERN_TOPO,
+            PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
+            PhoneOnlineMapSource.GSI_TOPO,
+            PhoneOnlineMapSource.GSI_ORTHOPHOTO,
+            PhoneOnlineMapSource.KARTVERKET_TOPO,
+            PhoneOnlineMapSource.IGN_SPAIN_TOPO,
+            PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
+            PhoneOnlineMapSource.ICGC_TOPO,
+        )
 }

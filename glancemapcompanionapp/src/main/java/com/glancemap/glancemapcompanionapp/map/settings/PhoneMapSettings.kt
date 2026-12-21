@@ -198,6 +198,38 @@ internal data class PhoneMapSettings(
         )
 }
 
+/**
+ * The picker order every install saved before maps were grouped worldwide first, then by country. Loading
+ * always saves the normalized order, so a saved list equal to this one was never rearranged by the user and
+ * moves to the current default order; any other saved order is kept, with new maps appended.
+ */
+internal val LEGACY_DEFAULT_ONLINE_SOURCE_ORDER =
+    listOf(
+        "OPEN_TOPO",
+        "OPEN_STREET_MAP",
+        "OPEN_FREE_MAP",
+        "CYCLOSM",
+        "ESRI_WORLD_IMAGERY",
+        "BKG_TOPPLUS_OPEN",
+        "PLAN_IGN_V2",
+        "TRACESTRACK_TOPO",
+        "SATELLITE",
+        "IGN_ORTHOPHOTO",
+        "SWISS_TOPO",
+        "SWISS_IMAGE",
+        "USGS_TOPO",
+        "USGS_IMAGERY",
+        "OPEN_WATERS_SEAMAP",
+    )
+
+/** The saved picker order before normalization; an untouched legacy default yields the current default. */
+internal fun parsePhoneOnlineSourceOrder(saved: String?): List<PhoneOnlineMapSource> =
+    saved
+        ?.split(',')
+        ?.takeUnless { it == LEGACY_DEFAULT_ONLINE_SOURCE_ORDER }
+        ?.mapNotNull { sourceName -> PhoneOnlineMapSource.entries.firstOrNull { it.name == sourceName } }
+        .orEmpty()
+
 internal fun normalizePhoneOnlineSourceOrder(order: List<PhoneOnlineMapSource>): List<PhoneOnlineMapSource> =
     (
         order +
@@ -320,13 +352,7 @@ internal class PhoneMapSettingsPreferences(
                     PhoneOnlineMapSource.entries.filterTo(mutableSetOf()) { source ->
                         source.name in hiddenOnlineSourceNames
                     },
-                onlineSourceOrder =
-                    preferences
-                        .getString(KEY_ONLINE_SOURCE_ORDER, null)
-                        ?.split(',')
-                        ?.mapNotNull { sourceName ->
-                            PhoneOnlineMapSource.entries.firstOrNull { it.name == sourceName }
-                        }.orEmpty(),
+                onlineSourceOrder = parsePhoneOnlineSourceOrder(preferences.getString(KEY_ONLINE_SOURCE_ORDER, null)),
             ).normalized()
         save(settings)
         return settings

@@ -87,6 +87,20 @@ class PhoneMapSettingsTest {
     }
 
     @Test
+    fun anUntouchedLegacyOrderMovesToTheGroupedDefaultAndACustomOrderIsKept() {
+        val legacy = LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.joinToString(",")
+        assertEquals(PhoneOnlineMapSource.entries, normalizePhoneOnlineSourceOrder(parsePhoneOnlineSourceOrder(legacy)))
+
+        val custom = listOf("CYCLOSM") + LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.filterNot { it == "CYCLOSM" }
+        val restored = normalizePhoneOnlineSourceOrder(parsePhoneOnlineSourceOrder(custom.joinToString(",")))
+        assertEquals(custom, restored.take(custom.size).map { it.name })
+        assertEquals(PhoneOnlineMapSource.BASEMAP_AT, restored[custom.size])
+
+        assertTrue(parsePhoneOnlineSourceOrder(null).isEmpty())
+        assertEquals(listOf(PhoneOnlineMapSource.CYCLOSM), parsePhoneOnlineSourceOrder("CYCLOSM,REMOVED_MAP"))
+    }
+
+    @Test
     fun distanceMeasurementIsOptInFromMapSettings() {
         assertFalse(PhoneMapSettings().distanceMeasurementEnabled)
         assertTrue(PhoneMapSettings().copy(distanceMeasurementEnabled = true).distanceMeasurementEnabled)

@@ -10,24 +10,57 @@ internal const val OPEN_STREET_MAP_ATTRIBUTION =
 
 /**
  * The supported internet map datasets, separate from the online/offline renderer choice.
- * Declaration order is the default picker order; saved preferences store names, not ordinals.
+ * Declaration order is the default picker order: worldwide maps first, then national and regional maps
+ * by country in alphabetical order (a region stays with its country). Saved preferences store names,
+ * not ordinals.
  */
 internal enum class PhoneOnlineMapSource {
+    // Worldwide
     OPEN_TOPO,
     OPEN_STREET_MAP,
     OPEN_FREE_MAP,
     CYCLOSM,
     ESRI_WORLD_IMAGERY,
-    BKG_TOPPLUS_OPEN,
-    PLAN_IGN_V2,
     TRACESTRACK_TOPO,
     SATELLITE,
+    OPEN_WATERS_SEAMAP,
+
+    // Austria
+    BASEMAP_AT,
+    BASEMAP_AT_ORTHOPHOTO,
+
+    // Czechia
+    CUZK_TOPO,
+    CUZK_ORTHOPHOTO,
+
+    // France
+    PLAN_IGN_V2,
     IGN_ORTHOPHOTO,
+
+    // Germany, then Bavaria
+    BKG_TOPPLUS_OPEN,
+    BAYERN_TOPO,
+    BAYERN_ORTHOPHOTO,
+
+    // Japan
+    GSI_TOPO,
+    GSI_ORTHOPHOTO,
+
+    // Norway
+    KARTVERKET_TOPO,
+
+    // Spain, then Catalonia
+    IGN_SPAIN_TOPO,
+    IGN_SPAIN_ORTHOPHOTO,
+    ICGC_TOPO,
+
+    // Switzerland
     SWISS_TOPO,
     SWISS_IMAGE,
+
+    // USA
     USGS_TOPO,
     USGS_IMAGERY,
-    OPEN_WATERS_SEAMAP,
 
     ;
 
@@ -44,6 +77,11 @@ internal fun PhoneOnlineMapSource.isAerialImagery(): Boolean =
         PhoneOnlineMapSource.SWISS_IMAGE,
         PhoneOnlineMapSource.USGS_IMAGERY,
         PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
+        PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
+        PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
+        PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
+        PhoneOnlineMapSource.GSI_ORTHOPHOTO,
+        PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
         -> true
         else -> false
     }
@@ -338,6 +376,18 @@ internal object PhoneMapRendererCatalog {
             PhoneOnlineMapSource.USGS_IMAGERY to usgsImageryProvider,
             PhoneOnlineMapSource.ESRI_WORLD_IMAGERY to esriWorldImageryProvider,
             PhoneOnlineMapSource.BKG_TOPPLUS_OPEN to bkgTopPlusOpenProvider,
+            PhoneOnlineMapSource.BASEMAP_AT to PhoneNationalOnlineProviders.basemapAt,
+            PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO to PhoneNationalOnlineProviders.basemapAtOrthophoto,
+            PhoneOnlineMapSource.CUZK_TOPO to PhoneNationalOnlineProviders.cuzkTopo,
+            PhoneOnlineMapSource.CUZK_ORTHOPHOTO to PhoneNationalOnlineProviders.cuzkOrthophoto,
+            PhoneOnlineMapSource.BAYERN_TOPO to PhoneNationalOnlineProviders.bayernTopo,
+            PhoneOnlineMapSource.BAYERN_ORTHOPHOTO to PhoneNationalOnlineProviders.bayernOrthophoto,
+            PhoneOnlineMapSource.GSI_TOPO to PhoneNationalOnlineProviders.gsiTopo,
+            PhoneOnlineMapSource.GSI_ORTHOPHOTO to PhoneNationalOnlineProviders.gsiOrthophoto,
+            PhoneOnlineMapSource.KARTVERKET_TOPO to PhoneNationalOnlineProviders.kartverketTopo,
+            PhoneOnlineMapSource.IGN_SPAIN_TOPO to PhoneNationalOnlineProviders.ignSpainTopo,
+            PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO to PhoneNationalOnlineProviders.ignSpainOrthophoto,
+            PhoneOnlineMapSource.ICGC_TOPO to PhoneNationalOnlineProviders.icgcTopo,
         )
 
     fun providerForOnlineSource(source: PhoneOnlineMapSource): OnlineMapProvider? = onlineProviders[source]
