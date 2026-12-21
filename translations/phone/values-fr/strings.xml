@@ -462,7 +462,7 @@ Pourquoi cela serait utile :
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Impossible de lire les limites de la carte pour le calcul d’itinéraire."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"Impossible de lire les limites de la carte pour Refuges.info."</string>
     <string name="common_action_ok">"OK"</string>
-    <string name="weather_condition_clear_sky">"Effacer"</string>
+    <string name="weather_condition_clear_sky">Dégagé</string>
     <string name="refuges_osm_category_water">"Eau"</string>
     <string name="refuges_osm_category_toilets">"Toilettes"</string>
     <string name="refuges_osm_category_food">"Restauration"</string>

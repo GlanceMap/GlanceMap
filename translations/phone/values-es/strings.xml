@@ -236,7 +236,7 @@
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"No se pueden leer los límites del mapa para calcular rutas."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"No se pueden leer los límites del mapa para Refuges.info."</string>
     <string name="common_action_ok">"OK"</string>
-    <string name="weather_condition_clear_sky">"Vaciar"</string>
+    <string name="weather_condition_clear_sky">Despejado</string>
     <string name="refuges_osm_category_water">"Agua"</string>
     <string name="refuges_osm_category_toilets">"Aseos"</string>
     <string name="refuges_osm_category_food">"Comida"</string>
@@ -1664,7 +1664,7 @@
 
     <string name="map_popup_action_save">Guardar</string>
 
-    <string name="map_popup_clear">Despejado</string>
+    <string name="map_popup_clear">Borrar</string>
 
     <string name="map_popup_feature_source">Mapa sin conexión</string>
 
