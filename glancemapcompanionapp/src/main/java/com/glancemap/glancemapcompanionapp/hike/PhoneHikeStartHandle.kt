@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.hike
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,7 +58,8 @@ private const val HANDLE_STEP_SECONDS = 15.0 * 60.0
  * The one place that moves the planned start: slide the handle left for earlier or right for later, or tap the
  * arrows for quarter-hour steps. The graph above only inspects. [label] shows the start (and arrival while
  * sliding); the new start is saved through [shift] when the finger lifts. [onBestStart], once a forecast is loaded,
- * puts Find best start at the end of the same row, and [play] puts the flyover's Play at its start, opposite it.
+ * puts Find best start at the end of the same row, and [play] puts the flyover's Play at its start, opposite it; the
+ * arrows sit inside the track at its ends, so the track takes all the width between them.
  */
 @Composable
 internal fun PhoneHikeStartHandle(
@@ -75,20 +77,29 @@ internal fun PhoneHikeStartHandle(
         latest.onMove(seconds)
         latest.onEnd(true)
     }
-    Row(Modifier.fillMaxWidth().testTag("hike-start-handle"), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().testTag("hike-start-handle"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         play()
-        StepButton(EARLIER_ICON, R.string.hike_start_earlier) { step(-HANDLE_STEP_SECONDS) }
         val description = stringResource(R.string.hike_start_handle_description)
+        // The whole 48 dp row height takes the drag; the drawn track is the 32 dp strip in its middle.
         Box(
             Modifier
                 .weight(1f)
-                .height(32.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .height(TOUCH_HEIGHT)
                 .semantics { contentDescription = description }
                 .startHandleDrag(StartHandleDrag(latest = { latest }, haptics, scope, jog)) { dragPx = it },
             contentAlignment = Alignment.Center,
         ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(32.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+            )
             Surface(
                 color = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary,
@@ -102,19 +113,27 @@ internal fun PhoneHikeStartHandle(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
                 )
             }
+            // Inside the track at its two ends, drawn over the pill; a drag that starts on them still slides.
+            StepButton(EARLIER_ICON, R.string.hike_start_earlier, Modifier.align(Alignment.CenterStart)) {
+                step(-HANDLE_STEP_SECONDS)
+            }
+            StepButton(LATER_ICON, R.string.hike_start_later, Modifier.align(Alignment.CenterEnd)) {
+                step(HANDLE_STEP_SECONDS)
+            }
         }
-        StepButton(LATER_ICON, R.string.hike_start_later) { step(HANDLE_STEP_SECONDS) }
         onBestStart?.let { BestStartButton(it) }
     }
 }
 
+/** A 48 dp touch target with the arrow, at one end of the track. */
 @Composable
 private fun StepButton(
     icon: ImageVector,
     @StringRes description: Int,
+    modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(36.dp)) { Icon(icon, stringResource(description)) }
+    IconButton(onClick = onClick, modifier = modifier.size(TOUCH_HEIGHT)) { Icon(icon, stringResource(description)) }
 }
 
 @Composable
@@ -208,6 +227,9 @@ private const val JOG_EDGE_DP = 6f
 
 /** The pill follows the finger at a fraction of the drag so it stays inside the strip. */
 private const val HANDLE_TRAVEL = 0.45f
+
+/** The drag area and the step buttons' height: the minimum touch target. */
+private val TOUCH_HEIGHT = 48.dp
 
 private val EARLIER_ICON = Icons.AutoMirrored.Filled.KeyboardArrowLeft
 private val LATER_ICON = Icons.AutoMirrored.Filled.KeyboardArrowRight

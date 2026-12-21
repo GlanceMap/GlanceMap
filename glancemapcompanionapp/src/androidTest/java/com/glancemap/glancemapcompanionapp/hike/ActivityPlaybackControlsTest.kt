@@ -139,6 +139,12 @@ class ActivityPlaybackControlsTest {
         assertEquals(strip.left, play.left)
         assertEquals(strip.right, best.right)
         assertEquals(play.top, best.top)
+        // The quarter-hour arrows sit inside the track's two ends, between Play and Find best start.
+        val earlier = composeRule.onNodeWithContentDescription("Start 15 minutes earlier").getUnclippedBoundsInRoot()
+        val later = composeRule.onNodeWithContentDescription("Start 15 minutes later").getUnclippedBoundsInRoot()
+        assertTrue(earlier.left >= play.right && earlier.left - play.right <= 8.dp)
+        assertTrue(later.right <= best.left && best.left - later.right <= 8.dp)
+        assertTrue(earlier.right - earlier.left >= 48.dp && later.right - later.left >= 48.dp)
     }
 
     @Test

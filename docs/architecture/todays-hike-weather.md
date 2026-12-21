@@ -2,7 +2,8 @@
 
 ## Activity playback (flyover)
 
-The Activity panel plays any GPX from a Play icon at the left end of the start strip (`< [Start 22:24] > ✨`), in the
+The Activity panel plays any GPX from a Play icon at the left end of the start strip (`▶ [‹ Start 22:24 ›] ✨`: the quarter-hour arrows sit inside the track at its two ends, Play and Find best start 4 dp
+away at the row's ends, and the track takes the rest of the width; every control has a 48 dp touch target), in the
 style of Find best start (✨) at its right end. It shows whenever the activity is open, also during guidance and on a
 trip day; with no departure set there is no start strip, and Play sits alone on that row. It becomes Pause while
 playback plays. `rememberActivityPlayback` owns it and gives the panel one `PhoneHikePlayback`: that button, the
