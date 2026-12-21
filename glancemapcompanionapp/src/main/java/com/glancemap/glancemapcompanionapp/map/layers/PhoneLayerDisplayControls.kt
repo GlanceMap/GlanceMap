@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -142,6 +143,16 @@ private fun layerMapFeatureSpecs(
             enabled = true,
             shown = offlineBase,
         ) { onSettings(settings.copy(nightModeEnabled = !settings.nightModeEnabled)) },
+        // Contours and hill shading are drawn from elevation data on MBTiles maps, which have none of their own.
+        LayerShortcutSpec(
+            PhoneLayerShortcut.CONTOURS,
+            R.string.map_layer_quick_contours,
+            R.string.map_layer_contours_title,
+            Icons.Filled.Waves,
+            checked = state.hasElevationData && settings.contoursEnabled,
+            enabled = state.hasElevationData,
+            shown = mbtilesBase,
+        ) { onSettings(settings.copy(contoursEnabled = !settings.contoursEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TILT,
             R.string.map_layer_quick_tilt,

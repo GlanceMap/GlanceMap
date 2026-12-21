@@ -2488,6 +2488,8 @@
 
 
     <string name="map_layer_quick_slope">Hangneigung</string>
+    <string name="map_layer_quick_contours">Höhenlinien</string>
+    <string name="map_layer_contours_title">Höhenlinien und Schummerung</string>
 
 
 

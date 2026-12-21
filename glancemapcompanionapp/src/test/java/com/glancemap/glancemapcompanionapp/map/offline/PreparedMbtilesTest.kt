@@ -24,6 +24,7 @@ class PreparedMbtilesTest {
             assertNotNull(style.getAsJsonObject("sources").getAsJsonObject("mbtiles"))
             assertEquals("© maker", prepared.attribution)
             assertNull(prepared.styleCredit)
+            assertFalse(prepared.drawsRelief)
             assertEquals(
                 512,
                 style
@@ -64,6 +65,7 @@ class PreparedMbtilesTest {
                     .getAsJsonObject("openmaptiles")
             assertTrue(source.get("url").asString.startsWith("mbtiles://"))
             assertTrue(requireNotNull(openMapTiles.styleCredit).contains("OpenMapTiles"))
+            assertTrue(openMapTiles.drawsRelief)
             assertEquals(12.0, openMapTiles.minCameraZoom, 0.0)
             openMapTiles.close()
 
@@ -79,6 +81,7 @@ class PreparedMbtilesTest {
             )
             assertFalse(style.has("glyphs"))
             assertNull(plain.styleCredit)
+            assertFalse(plain.drawsRelief)
             plain.close()
         } finally {
             directory.deleteRecursively()

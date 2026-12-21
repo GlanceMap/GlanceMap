@@ -21,7 +21,8 @@ bundled outdoor style in `assets/mbtiles-vector/style.json`: OSM Bright adapted 
 else `name`, and filters tolerate missing optional fields such as `rank`, `admin_level` or
 `intermittent`. Its glyphs (Noto Sans Regular and Bold, Latin, Latin Extended, Greek, Cyrillic
 and punctuation) and a reduced sprite ship as assets and load through `asset://`, so the map
-needs no network. OpenMapTiles has no contours; such files show none. Any other scheme gets
+needs no network. OpenMapTiles has no contours; the phone draws them from its own elevation data (see
+"Contours and hill shading on MBTiles" below). Any other scheme gets
 `mbtilesPlainVectorStyle`: each layer as neutral areas, lines and small circles, with no labels,
 glyphs or sprite. Per-file custom styles are not supported. The credit line adds the OSM Bright
 CC BY 4.0 credit when the outdoor style draws the map.
@@ -47,12 +48,65 @@ before would stay refused: accepting vector files moved it from `phone_map_folde
 GPX, POIs, location and comparison. An activity flyover plays on them in 2D, and sea marks can be
 shown over them; rain radar and heat hotspots need an online base map. On a vector map, sea marks sit above the
 style's labels, and the comparison slider fades every style layer. Themes, slope, 3D and elevation or routing downloads stay
-for Mapsforge maps only, and no online hillshade is requested. The file's `attribution` is
+for Mapsforge maps only, and no online hillshade is requested; vector maps in the bundled style get local contours
+and hill shading instead. The file's `attribution` is
 shown as text and http(s) links: `mbtilesCredit` drops all other markup.
 
 `MbtilesMetadataTest`, `MbtilesMapLibreRenderingTest` and `MbtilesPlaybackTest` check real files,
 rendering (raster, and vector with the bundled and the plain style) and the flyover on an
 emulator or device, with files the tests write themselves.
+
+### Contours and hill shading on MBTiles
+
+Vector MBTiles in the bundled OpenMapTiles style (`PreparedMbtiles.drawsRelief`) get contour lines and hill
+shading made on the phone from the `.hgt` files it already has: the bundle's Standard (3″) or Detailed (1″)
+terrain, read through `PhoneElevationRepository`. Nothing is downloaded for them. Raster files and the plain
+vector style are left alone. `MbtilesRelief` owns the feature and is called from `MbtilesMapContent`.
+
+- **When.** The Layers panel's Contours shortcut (`PhoneMapSettings.contoursEnabled`, on by default, shown on
+  MBTiles base maps) turns both on and off. They need elevation data (`hasTerrainData`); without it, or where no
+  `.hgt` tile covers the view, nothing is drawn and no error shows: the elevation download stays the way to get
+  data. The older `hillShadingEnabled` setting has no control in the app and is not used here. Night mode dims
+  them with the rest of the map (`PhoneMapNightDim`); MBTiles has no dark style. The A/B blend fades them.
+- **Contours.** A MapLibre `CustomGeometrySource` (`MbtilesContourProvider`) asks for one tile at a time on
+  MapLibre's worker threads, from zoom 12 to 15, and enlarges zoom 15 beyond. MapLibre keeps the tiles it has,
+  so rotating draws nothing new, and drops queued tiles that leave the view before they start. Each tile samples
+  a grid evenly spaced in Mercator over its exact bounds, about one point per DEM sample (33 to 257 a side,
+  `contourGridSize`), with bilinear reads that skip void samples (`DemReliefElevations`). `traceContours` runs
+  marching squares, joining segments through the edges they cross and resolving saddles by the cell mean; a
+  cell touching a void is skipped, so lines stop there without spikes. One Chaikin pass smooths each line
+  (`smoothContour`): points move at most a quarter of a segment and open ends stay put, so lines of
+  neighbouring tiles still meet at the shared edge. Traced tiles stay in `ContourTileCache`, an LRU bounded to
+  about 600 000 points (≈10 MB), keyed by tile, interval and DEM fingerprint.
+- **Intervals.** 50 m at zoom 12–13, 20 m at 14, 10 m from 15 (`contourIntervalMeters`). Index lines every
+  100 m, or every fifth line when that is wider (250 m at 50 m), are drawn thicker and carry their elevation
+  along the line from zoom 14.
+- **Layer order.** Hill shading, then thin lines, then index lines go just under the style's first waterway
+  layer: above land cover and land use, below water, roads, buildings and boundaries. Elevation labels go under
+  the style's first label layer, so every road, water and place label wins a collision. Colour `#a0662f`.
+- **Hill shading.** MapLibre's `raster-dem` source has no custom protocol on Android, and HTTP requests stop
+  when the phone reports no network, so `MbtilesHillshadeTiles` writes 256-pixel terrarium PNG tiles under
+  `cacheDir/mbtiles-relief-dem/<fingerprint>/` and the source reads them through `file://`, from zoom 9 up to 11
+  (Standard) or 12 (Detailed), enlarged beyond. Each time the camera settles it writes the visible tiles at the
+  zoom MapLibre will ask for, then a one-tile ring, off the main thread; a new settle cancels the previous pass.
+  MapLibre never asks again for a tile it found missing, so when a pass wrote a tile in view,
+  `MbtilesHillshadeLayers` adds a fresh source and layer transparent under the shown one and swaps them when the
+  map is idle. Voids and the area beyond the data repeat a neighbouring value of their row, so no cliff shows at a data
+  edge; tiles with no data are never written. The layer uses the online hillshade's paint
+  (`MapLibreHillshade.kt`): exaggeration 0.35, black shadows, white highlights. The folder is trimmed to 96 MB,
+  oldest first.
+- **Fingerprint.** The DEM files' paths, sizes and dates, hashed, name both caches: the session's terrain data
+  version starts again at each launch and would let tiles from older files be reused.
+- **Credit.** While drawn, the map's credit line adds Viewfinder Panoramas for Standard and Mapzen terrain
+  tiles for Detailed, for each source with files on the phone. Files imported by hand have no known source.
+- **Telemetry.** One `[PhoneMbtilesRelief]` line per settle in the debug capture: contour tiles traced, cache
+  hits and milliseconds, and hillshade tiles generated, found and milliseconds, and whether the source was
+  refreshed. No coordinates or tile numbers.
+
+No timing has been measured yet. To check on a Galaxy S8: smooth panning and zooming with contours on, rotation
+(no new work in the telemetry line), Standard against Detailed terrain, an area without DEM, night mode, memory
+over a long session, and whether the hill shading flashes when a new area appears.
+`ContourTracerTest`, `ContourTilesTest`, `TerrariumTilesTest` and `MbtilesReliefCountersTest` cover the pure parts.
 
 ## Elevation and routing for Mapsforge maps
 

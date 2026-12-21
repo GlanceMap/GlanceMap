@@ -1429,6 +1429,8 @@
     <string name="map_layer_quick_shading">Ombreggiatura</string>
 
     <string name="map_layer_quick_slope">Pendenza</string>
+    <string name="map_layer_quick_contours">Curve</string>
+    <string name="map_layer_contours_title">Curve di livello e ombreggiatura del rilievo</string>
 
     <string name="map_layer_quick_terrain">3D</string>
 

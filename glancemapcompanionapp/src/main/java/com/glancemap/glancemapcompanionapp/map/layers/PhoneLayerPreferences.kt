@@ -30,6 +30,7 @@ internal enum class PhoneLayerShortcut(
     HILLSHADE(addedInOrderVersion = 2),
     NIGHT,
     TILT,
+    CONTOURS,
 }
 
 /**

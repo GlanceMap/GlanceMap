@@ -12,7 +12,13 @@ internal class PreparedMbtiles(
     private val directory: File,
     /** The bundled style's credit, as HTML, when one draws the map. */
     val styleCredit: String? = null,
+    /** Contours and hill shading from the phone's elevation data: only the bundled OpenMapTiles style has room. */
+    val drawsRelief: Boolean = false,
 ) : Closeable {
+    /** The file's and the style's credits for the credit line. */
+    val credit: String
+        get() = listOfNotNull(attribution, styleCredit).joinToString(" | ")
+
     override fun close() = MbtilesTemporaryDirectories.release(directory)
 }
 
@@ -48,7 +54,7 @@ internal fun prepareMbtiles(
             )
             val credit = mbtilesCredit(metadata.attribution)
             val styleCredit = OPEN_MAP_TILES_STYLE_CREDIT.takeIf { openMapTiles }
-            PreparedMbtiles(style, credit, metadata.minCameraZoom, directory, styleCredit)
+            PreparedMbtiles(style, credit, metadata.minCameraZoom, directory, styleCredit, drawsRelief = openMapTiles)
         }.getOrNull()
     if (prepared == null) MbtilesTemporaryDirectories.release(directory)
     return prepared
