@@ -56,4 +56,5 @@
 
 
     <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">El 3D no está disponible para mapas MBTiles vectoriales. Usa un mapa sin conexión (OAM), ráster o en línea.</string>
 </resources>

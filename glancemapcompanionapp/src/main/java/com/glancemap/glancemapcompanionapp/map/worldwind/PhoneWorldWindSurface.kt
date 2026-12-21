@@ -484,7 +484,7 @@ internal fun PhoneWorldWindSurface(
                         var onlineImagery: PhoneWorldWindMapImagery? = null
                         try {
                             offlineImagery =
-                                map?.let {
+                                map?.takeUnless(PhoneOfflineMap::isMbtiles)?.let {
                                     PhoneWorldWindMapsforgeLayer(
                                         context.applicationContext,
                                         it,
@@ -494,10 +494,11 @@ internal fun PhoneWorldWindSurface(
                                         activity,
                                     )
                                 }
-                            if (map == null) {
+                            if (offlineImagery == null) {
                                 onlineImagery =
                                     phoneWorldWindImageryWithoutMap(
                                         context.applicationContext,
+                                        map,
                                         provider,
                                         diagnostics,
                                         activity,

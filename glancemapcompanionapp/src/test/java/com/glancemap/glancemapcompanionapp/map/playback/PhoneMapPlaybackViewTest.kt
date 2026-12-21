@@ -6,6 +6,8 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKinds
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
@@ -53,10 +55,16 @@ class PhoneMapPlaybackViewTest {
             ),
         )
     private val marker = GeoPoint(46.5, 7.5)
-    private val mbtiles = PhoneMapSource.Offline(PhoneOfflineMap(File("a.mbtiles")))
+    private val mbtiles = PhoneMapSource.Offline(PhoneOfflineMap(File("playback-vector.mbtiles")))
+    private val rasterMbtiles = PhoneMapSource.Offline(PhoneOfflineMap(File("playback-raster.mbtiles")))
+
+    init {
+        PhoneMbtilesKinds.record(mbtiles.map.file, PhoneMbtilesKind.VECTOR)
+        PhoneMbtilesKinds.record(rasterMbtiles.map.file, PhoneMbtilesKind.RASTER)
+    }
 
     @Test
-    fun `online vector styles and MBTiles have no 3D`() {
+    fun `online vector styles and vector MBTiles have no 3D`() {
         val raster = PhoneMapRendererCatalog.mainOnlineRasterProvider
         val vector = OnlineMapProvider("v", "Vector", "Someone", styleUrl = "https://example.com/style.json")
 
@@ -65,10 +73,23 @@ class PhoneMapPlaybackViewTest {
         assertTrue(phoneMapSupports3d(PhoneMapSource.Offline(PhoneOfflineMap(File("a.map"))), vector))
         // The online map last used must not decide for an offline one.
         assertFalse(phoneMapSupports3d(mbtiles, raster))
+        assertTrue(phoneMapSupports3d(rasterMbtiles, vector))
     }
 
     @Test
-    fun `on an MBTiles map 3D does not open and an earlier 3D view comes back in 2D`() {
+    fun `a raster MBTiles map opens in 3D with its own imagery`() {
+        ui.value = ui.value.copy(source = rasterMbtiles)
+        view.inputs = view.inputs.copy(source = rasterMbtiles)
+        view.show(in3d = true, center = marker, rangeMeters = 3_000.0)
+
+        assertTrue(view.supports3d)
+        val preview = requireNotNull(terrain.preview.value)
+        assertEquals(rasterMbtiles.map, preview.map)
+        assertNull(preview.onlineProvider)
+    }
+
+    @Test
+    fun `on a vector MBTiles map 3D does not open and an earlier 3D view comes back in 2D`() {
         view.show(in3d = true, center = null, rangeMeters = 0.0)
         val saved = view.save()
         assertTrue(saved.is3d)

@@ -56,9 +56,9 @@ placement, up to 300 ms, and fades in. So a flyover fast enough on screen, as on
 while a short route did not. While playback is open, placement fades are turned off for that style
 (`PhoneMapLibrePlayback.kt`), so labels appear at once instead of fading, and they are restored when it closes.
 
-The flyover opens in 2D. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps and online
-raster tiles), opens 3D at the marker and switches back during playback; later Plays keep the view chosen. On MBTiles
-maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
+The flyover opens in 2D. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps, raster MBTiles
+maps and online raster tiles), opens 3D at the marker and switches back during playback; later Plays keep the view chosen.
+On vector MBTiles maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
 unless the location button was pressed meanwhile: the map then stays on the location.
 
 The companion GPX parser retains point times and playback-only discontinuities without changing track

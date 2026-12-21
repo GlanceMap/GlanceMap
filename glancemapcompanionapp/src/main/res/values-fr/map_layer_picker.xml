@@ -47,4 +47,5 @@
 
 
     <string name="map_layer_overlays_edit">Modifier les superpositions</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">La 3D n’est pas disponible pour les cartes MBTiles vectorielles. Utilisez une carte hors ligne (OAM), raster ou en ligne.</string>
 </resources>

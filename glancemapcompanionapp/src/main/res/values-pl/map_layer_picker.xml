@@ -56,4 +56,5 @@
 
 
     <string name="map_layer_overlays_edit">Edytuj nakładki</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">Widok 3D nie jest dostępny dla wektorowych map MBTiles. Użyj mapy offline (OAM), rastrowej lub online.</string>
 </resources>

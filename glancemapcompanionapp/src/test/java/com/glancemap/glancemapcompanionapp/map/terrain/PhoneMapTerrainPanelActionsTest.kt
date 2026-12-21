@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 import androidx.compose.runtime.mutableStateOf
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKinds
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
@@ -56,14 +58,32 @@ class PhoneMapTerrainPanelActionsTest {
     }
 
     @Test
-    fun mbtilesDoesNotOpenMapsforgeOnlyTerrain() {
+    fun vectorMbtilesDoesNotOpenTerrain() {
         val fixture = Fixture()
-        val map = PhoneOfflineMap(File("offline.mbtiles"))
+        val map = PhoneOfflineMap(File("terrain-vector.mbtiles"))
+        PhoneMbtilesKinds.record(map.file, PhoneMbtilesKind.VECTOR)
         fixture.ui.value = fixture.ui.value.copy(source = PhoneMapSource.Offline(map))
         fixture.offlineMap = map
         fixture.actions.togglePreview()
         assertNull(fixture.preview.value)
         assertFalse(fixture.requested.value)
+    }
+
+    @Test
+    fun rasterMbtilesOpensTerrainWithItsOwnMap() {
+        listOf(PhoneMbtilesKind.RASTER, null).forEach { kind ->
+            val fixture = Fixture()
+            val map = PhoneOfflineMap(File("terrain-$kind.mbtiles"))
+            kind?.let { PhoneMbtilesKinds.record(map.file, it) }
+            fixture.ui.value = fixture.ui.value.copy(source = PhoneMapSource.Offline(map))
+            fixture.offlineMap = map
+            fixture.actions.togglePreview()
+
+            // A file not read yet opens too; the 3D view reads it and explains if it cannot be draped.
+            val preview = requireNotNull(fixture.preview.value)
+            assertEquals(map, preview.map)
+            assertNull(preview.onlineProvider)
+        }
     }
 
     private class Fixture {

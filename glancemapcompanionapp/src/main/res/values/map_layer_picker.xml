@@ -39,4 +39,5 @@
     <string name="map_layer_quick_hillshade">Hillshade</string>
     <string name="map_layer_overlays_add">Add overlays</string>
     <string name="map_layer_overlays_edit">Edit overlays</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">3D isn’t available for vector MBTiles maps. Use an offline (OAM), raster or online map.</string>
 </resources>
