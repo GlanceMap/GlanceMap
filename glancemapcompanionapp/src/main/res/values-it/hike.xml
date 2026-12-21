@@ -203,6 +203,7 @@
     <string name="hike_weather_partial">Alcune previsioni del percorso non sono disponibili. Le previsioni già caricate restano disponibili.</string>
 
     <string name="hike_weather_visibility">%1$s</string>
+    <string name="hike_weather_visibility_description">Visibilità %1$s</string>
 
     <string name="hike_plan_trip">Pianifica come viaggio</string>
     <string name="hike_plan_trip_name">Nome</string>

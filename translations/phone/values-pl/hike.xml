@@ -204,6 +204,7 @@
     <string name="hike_weather_partial">Niektóre prognozy dla trasy są niedostępne. Wczytane prognozy pozostają dostępne.</string>
 
     <string name="hike_weather_visibility">%1$s</string>
+    <string name="hike_weather_visibility_description">Widoczność %1$s</string>
 
     <string name="hike_plan_trip">Zaplanuj jako wyprawę</string>
     <string name="hike_plan_trip_name">Nazwa</string>

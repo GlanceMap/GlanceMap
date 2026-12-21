@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Dehaze
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Icon
@@ -266,7 +267,12 @@ private fun forecastParts(forecast: WeatherHourlyOutlook): List<ForecastPart> {
             ForecastPart(gusts, stringResource(R.string.hike_weather_gust_only, gusts), Icons.Default.Air)
         },
         forecast.visibilityMeters?.takeIf { it < LOW_VISIBILITY_METERS }?.let {
-            ForecastPart(stringResource(R.string.hike_weather_visibility, weatherDistance(it)))
+            val visibility = weatherDistance(it)
+            ForecastPart(
+                stringResource(R.string.hike_weather_visibility, visibility),
+                stringResource(R.string.hike_weather_visibility_description, visibility),
+                Icons.Default.Dehaze,
+            )
         },
     )
 }

@@ -257,7 +257,8 @@ then the daylight left at the finish with a sun icon when the hike ends before s
 on a narrow line that part is left out rather than wrapped) and its forecast, with the weather refresh ⟳ and the forecast's age ("22:42" or "Sat 22:42", never cropped:
 `PhoneHikeWeatherRefresh`) at the card's right, then **+**, a round 40 dp button that never changes size, so the
 weather keeps its room (it reads "Add"). The card keeps one height, so the graph does not
-move while the cursor slides. The forecast stays on one
+move while the cursor slides. Poor visibility (under 5 km) shows its distance after a fog icon, like the rain drop
+and the gusts' wind icon, and reads "Visibility 1.1 km". The forecast stays on one
 line: when the full one does not fit, feels-like and the rain amount drop out, and anything still too long is cut
 at the end. Weather is for a planned day and time, so with no departure set the refresh opens the departure picker
 instead of loading.

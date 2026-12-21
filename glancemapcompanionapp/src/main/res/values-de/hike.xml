@@ -372,6 +372,7 @@
 
 
     <string name="hike_weather_visibility">%1$s</string>
+    <string name="hike_weather_visibility_description">Sichtweite %1$s</string>
 
 
 

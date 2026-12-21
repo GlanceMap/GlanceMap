@@ -46,6 +46,7 @@
     <string name="hike_feels_like">feels %1$s</string>
     <string name="hike_weather_gust_only">Gusts %1$s</string>
     <string name="hike_weather_visibility">%1$s</string>
+    <string name="hike_weather_visibility_description">Visibility %1$s</string>
     <string name="hike_bubble_rain">Rain %1$d%%</string>
     <string name="hike_stop_start">Start</string>
     <string name="hike_stop_finish">Finish</string>
