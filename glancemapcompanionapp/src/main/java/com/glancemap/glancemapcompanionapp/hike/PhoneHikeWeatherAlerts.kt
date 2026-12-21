@@ -93,6 +93,8 @@ internal data class PhoneHikeWeatherSummary(
     val sunset: Instant?,
     /** Whole days from now to the departure: further ahead, the forecast shows less detail and says so. */
     val leadDays: Long = 0L,
+    /** The walk the warnings' times and places are worded against ("the whole way", "at the finish"). */
+    val walk: PhoneHikeAlertWalk? = null,
 )
 
 /**
@@ -129,7 +131,8 @@ internal fun phoneHikeWeatherSummary(
                 ?.let { (step, feels) -> PhoneHikeWeatherAlert.Cold(feels, at(step), step.meters) },
             phoneHikeDaylightAlert(finish, sunset),
         )
-    return PhoneHikeWeatherSummary(alerts, sunrise, sunset, Duration.between(now, departure).toDays())
+    val walk = PhoneHikeAlertWalk(departure, finish, timeline.atSeconds(timeline.totalSeconds).distanceMeters)
+    return PhoneHikeWeatherSummary(alerts, sunrise, sunset, Duration.between(now, departure).toDays(), walk)
 }
 
 private fun wetAlert(

@@ -15,18 +15,28 @@
     <string name="hike_alert_after_sunset">Termina dopo il tramonto (%1$s)</string>
     <string name="hike_alert_after_sunset_estimated">Termina dopo il tramonto stimato (%1$s)</string>
 
-    <string name="hike_alert_cold">Nel vento sembrano %1$s · %2$s · %3$s</string>
+    <string name="hike_alert_wet_where">%1$s probabile %2$s</string>
+    <string name="hike_alert_wet_possible_where">%1$s possibile %2$s</string>
+    <string name="hike_alert_storms_likely_where">Temporali probabili %1$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_storms_possible_where">Temporali possibili %1$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_ridge_wind_where">Vento di %1$s sulle creste esposte, cammino faticoso %2$s</string>
+    <string name="hike_alert_gusts_where">Raffiche fino a %1$s, equilibrio precario sui tratti esposti %2$s</string>
+    <string name="hike_alert_cold_where">Nel vento sembrano %1$s %2$s</string>
+    <string name="hike_alert_where_whole_way">per tutto il percorso</string>
+    <string name="hike_alert_where_until_from_start">fino alle %1$s · partenza → %2$s</string>
+    <string name="hike_alert_where_from_to_finish">dalle %1$s · %2$s → arrivo</string>
+    <string name="hike_alert_where_stretch">%1$s–%2$s · %3$s–%4$s</string>
+    <string name="hike_alert_where_until">fino alle %1$s</string>
+    <string name="hike_alert_where_from">dalle %1$s</string>
+    <string name="hike_alert_where_window">%1$s–%2$s</string>
+    <string name="hike_alert_where_at_start">alla partenza (%1$s)</string>
+    <string name="hike_alert_where_at_finish">all’arrivo (%1$s)</string>
+    <string name="hike_alert_where_moment">· %1$s · %2$s</string>
 
-    <string name="hike_alert_gusts">Raffiche fino a %1$s, equilibrio precario sui tratti esposti · %2$s · %3$s</string>
 
     <string name="hike_alert_low_daylight">Solo %1$d min di luce rimasti all’arrivo (tramonto %2$s)</string>
     <string name="hike_alert_low_daylight_estimated">Solo circa %1$d min di luce rimasti all’arrivo (tramonto stimato %2$s)</string>
 
-    <string name="hike_alert_wet">%1$s probabile %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_wet_possible">%1$s possibile %2$s–%3$s · %4$s–%5$s</string>
-    <string name="hike_alert_storms_possible">Temporali possibili %1$s–%2$s, essere via dai tratti esposti</string>
-    <string name="hike_alert_storms_likely">Temporali probabili %1$s–%2$s, essere via dai tratti esposti</string>
-    <string name="hike_alert_ridge_wind">Vento di %1$s sulle creste esposte, cammino faticoso · %2$s · %3$s</string>
     <plurals name="hike_forecast_lead_coarse">
         <item quantity="one">Tra %1$d giorno: passi di 3 ore, meno affidabile</item>
         <item quantity="many">Tra %1$d giorni: passi di 3 ore, meno affidabile</item>

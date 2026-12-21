@@ -166,7 +166,13 @@ hours; the first wet stretch, "possible" below a 40 % rain chance and "likely" o
 on exposed ridges, read from the 700 hPa level (about 3000 m) where the trail comes within 1000 m of it, since the
 10 m wind under-reads ridges; gusts of at least 50 km/h ("unsteady on exposed ground"); feels-like
 temperatures at or below 0 °C ("in the wind"); a finish after sunset; and a finish with under 60 minutes of daylight
-left (`PhoneHikeWeatherAlerts.kt`). The cursor card's daylight left is counted to sunset from the finish, or from
+left (`PhoneHikeWeatherAlerts.kt`). A warning's time and place only say what the start or the finish does not, by one
+rule for every type (`phoneHikeAlertWhere`, `PhoneHikeWeatherAlertWhere.kt`): a stretch or storm window over the whole
+walk reads "the whole way", one from the start "until 16:40 · start → 1.8 km" (storms "until 17:00"), one to the
+finish "from 17:10 · 4.2 km → finish" (storms "from 17:00"), and one in the middle keeps both ends; a single moment at
+the start or the finish reads "at the start (16:00)" or "at the finish (18:07)", elsewhere its time and distance.
+Within 100 m of the start or the finish counts as there (`PHONE_HIKE_ALERT_EDGE_METERS`); storm windows, already whole
+hours, count when they cover the departure or the finish. Only the wording changed, not what is detected. The cursor card's daylight left is counted to sunset from the finish, or from
 sunrise when the hike finishes before it, and is hidden after sunset (`phoneHikeDaylightMinutes`). "Find best start" scores a start every 30 minutes inside the
 hiker's start window for up to three days from the already loaded forecasts and lists the best of each day
 (`PhoneHikeBestStart.kt`); it makes no request. The dialog searches once when it opens and again only when the

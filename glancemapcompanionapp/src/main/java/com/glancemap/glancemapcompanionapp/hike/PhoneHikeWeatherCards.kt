@@ -56,6 +56,7 @@ internal fun PhoneHikeWeatherAlertsCard(
     alerts: List<PhoneHikeWeatherAlert>,
     zone: ZoneId,
     distance: @Composable (Double) -> String,
+    walk: PhoneHikeAlertWalk? = null,
 ) {
     if (alerts.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -75,7 +76,7 @@ internal fun PhoneHikeWeatherAlertsCard(
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { AlertLine(alerts.first(), zone, distance) }
+                Box(Modifier.weight(1f)) { AlertLine(alerts.first(), AlertWording(zone, walk, distance)) }
                 if (more > 0) {
                     Text(
                         if (expanded) "–" else "+$more",
@@ -84,7 +85,7 @@ internal fun PhoneHikeWeatherAlertsCard(
                     )
                 }
             }
-            if (expanded) alerts.drop(1).forEach { alert -> AlertLine(alert, zone, distance) }
+            if (expanded) alerts.drop(1).forEach { alert -> AlertLine(alert, AlertWording(zone, walk, distance)) }
         }
     }
 }
@@ -109,7 +110,12 @@ internal fun PhoneHikeWeatherAlertsRow(
             modifier = Modifier.fillMaxWidth().testTag("hike-sunset-estimate"),
         )
     }
-    PhoneHikeWeatherAlertsCard(summary?.alerts.orEmpty() + listOfNotNull(sun?.estimatedAlert), zone, distance)
+    PhoneHikeWeatherAlertsCard(
+        summary?.alerts.orEmpty() + listOfNotNull(sun?.estimatedAlert),
+        zone,
+        distance,
+        summary?.walk,
+    )
 }
 
 /** Nothing for the next two days; then that the forecast shows 3-hour steps, and from day five only a trend. */
@@ -130,55 +136,75 @@ private fun PhoneHikeForecastLeadNote(leadDays: Long) {
     )
 }
 
+/** How a warning line writes times, distances and its "when and where" phrase. */
+private class AlertWording(
+    val zone: ZoneId,
+    val walk: PhoneHikeAlertWalk?,
+    val distance: @Composable (Double) -> String,
+)
+
+/** The warning's "when and where", by the one rule in [phoneHikeAlertWhere]. */
+@Composable
+private fun AlertWording.where(range: PhoneHikeAlertRange): String {
+    val where = phoneHikeAlertWhere(range, walk)
+    val args =
+        where.parts.map { part ->
+            when (part) {
+                is PhoneHikeAlertPart.Time -> part.at.atZone(zone).format(hikeClock)
+                is PhoneHikeAlertPart.Distance -> distance(part.meters)
+            }
+        }
+    // The phrases only take "%N$s" values; filling them in here avoids copying the values into a vararg array.
+    return args.foldIndexed(stringResource(where.text)) { index, text, arg -> text.replace("%${index + 1}\$s", arg) }
+}
+
 @Composable
 private fun AlertLine(
     alert: PhoneHikeWeatherAlert,
-    zone: ZoneId,
-    distance: @Composable (Double) -> String,
+    wording: AlertWording,
 ) {
-    val time = { instant: Instant -> instant.atZone(zone).format(hikeClock) }
+    val time = { instant: Instant -> instant.atZone(wording.zone).format(hikeClock) }
     val (icon, text) =
         when (alert) {
             is PhoneHikeWeatherAlert.Wet ->
                 phoneHikeConditionIcon(alert.condition) to
                     stringResource(
-                        if (alert.isLikely()) R.string.hike_alert_wet else R.string.hike_alert_wet_possible,
+                        if (alert.isLikely()) R.string.hike_alert_wet_where else R.string.hike_alert_wet_possible_where,
                         stringResource(conditionLabel(alert.condition)),
-                        time(alert.start),
-                        time(alert.end),
-                        distance(alert.startMeters),
-                        distance(alert.endMeters),
+                        wording.where(
+                            PhoneHikeAlertRange.Stretch(alert.start, alert.end, alert.startMeters, alert.endMeters),
+                        ),
                     )
             is PhoneHikeWeatherAlert.Storms ->
                 Icons.Default.Thunderstorm to
                     stringResource(
-                        if (alert.likely) R.string.hike_alert_storms_likely else R.string.hike_alert_storms_possible,
-                        time(alert.start),
-                        time(alert.end),
+                        if (alert.likely) {
+                            R.string.hike_alert_storms_likely_where
+                        } else {
+                            R.string.hike_alert_storms_possible_where
+                        },
+                        wording.where(PhoneHikeAlertRange.Window(alert.start, alert.end)),
                     )
             is PhoneHikeWeatherAlert.RidgeWind ->
                 Icons.Default.Air to
                     stringResource(
-                        R.string.hike_alert_ridge_wind,
+                        R.string.hike_alert_ridge_wind_where,
                         weatherWind(alert.kilometersPerHour),
-                        time(alert.at),
-                        distance(alert.meters),
+                        wording.where(PhoneHikeAlertRange.Moment(alert.at, alert.meters)),
                     )
             is PhoneHikeWeatherAlert.Gusts ->
                 Icons.Default.Air to
                     stringResource(
-                        R.string.hike_alert_gusts,
+                        R.string.hike_alert_gusts_where,
                         weatherWind(alert.kilometersPerHour),
-                        time(alert.at),
-                        distance(alert.meters),
+                        wording.where(PhoneHikeAlertRange.Moment(alert.at, alert.meters)),
                     )
             is PhoneHikeWeatherAlert.Cold ->
                 Icons.Default.AcUnit to
                     stringResource(
-                        R.string.hike_alert_cold,
+                        R.string.hike_alert_cold_where,
                         weatherTemperature(alert.feelsLikeCelsius, withUnit = true),
-                        time(alert.at),
-                        distance(alert.meters),
+                        wording.where(PhoneHikeAlertRange.Moment(alert.at, alert.meters)),
                     )
             is PhoneHikeWeatherAlert.AfterSunset ->
                 Icons.Default.WbTwilight to stringResource(alert.textRes, time(alert.sunset))

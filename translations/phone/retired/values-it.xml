@@ -113,4 +113,11 @@
     <string name="hike_stat_distance">Distanza %1$s</string>
     <string name="hike_stat_climb">Salita %1$s</string>
     <string name="hike_stat_descent">Discesa %1$s</string>
+    <string name="hike_alert_wet">%1$s probabile %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s possibile %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Temporali possibili %1$s–%2$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_storms_likely">Temporali probabili %1$s–%2$s, essere via dai tratti esposti</string>
+    <string name="hike_alert_ridge_wind">Vento di %1$s sulle creste esposte, cammino faticoso · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Raffiche fino a %1$s, equilibrio precario sui tratti esposti · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Nel vento sembrano %1$s · %2$s · %3$s</string>
 </resources>

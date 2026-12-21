@@ -117,4 +117,11 @@
     <string name="hike_stat_distance">Odległość %1$s</string>
     <string name="hike_stat_climb">Podejście %1$s</string>
     <string name="hike_stat_descent">Zejście %1$s</string>
+    <string name="hike_alert_wet">%1$s prawdopodobnie %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_wet_possible">%1$s możliwe %2$s–%3$s · %4$s–%5$s</string>
+    <string name="hike_alert_storms_possible">Możliwe burze %1$s–%2$s, zejdź wtedy z odsłoniętego terenu</string>
+    <string name="hike_alert_storms_likely">Prawdopodobne burze %1$s–%2$s, zejdź wtedy z odsłoniętego terenu</string>
+    <string name="hike_alert_ridge_wind">Wiatr %1$s na odsłoniętych graniach, ciężki marsz · %2$s · %3$s</string>
+    <string name="hike_alert_gusts">Porywy do %1$s, trudno utrzymać równowagę w odsłoniętym terenie · %2$s · %3$s</string>
+    <string name="hike_alert_cold">Na wietrze odczuwalna nawet %1$s · %2$s · %3$s</string>
 </resources>
