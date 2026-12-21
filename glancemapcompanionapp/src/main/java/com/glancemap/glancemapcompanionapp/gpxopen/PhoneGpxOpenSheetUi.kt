@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
@@ -164,27 +167,38 @@ private fun ColumnScope.ReadyContent(
         if (state.watch.isKnown) WatchCard(state, actions)
     }
     HorizontalDivider(Modifier.padding(top = 12.dp))
+    // Both buttons share the taller one's height: a long translation wraps to a second line instead of being cut.
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OutlinedButton(
             onClick = actions.onLook,
             enabled = !state.isSaving,
-            modifier = Modifier.weight(1f).height(44.dp).testTag("gpx-open-look"),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .heightIn(min = 44.dp)
+                    .testTag("gpx-open-look"),
         ) {
             Icon(Icons.Filled.Visibility, contentDescription = null, Modifier.size(18.dp))
-            Text(stringResource(R.string.gpx_open_look), Modifier.padding(start = 6.dp), maxLines = 1)
+            GpxOpenButtonLabel(stringResource(R.string.gpx_open_look), Modifier.padding(start = 6.dp))
         }
         Button(
             onClick = { actions.onConfirm(plan) },
             enabled = plan.enabled && !state.isSaving,
-            modifier = Modifier.weight(1f).height(44.dp).testTag("gpx-open-confirm"),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .heightIn(min = 44.dp)
+                    .testTag("gpx-open-confirm"),
         ) {
             if (state.isSaving) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
-                Text(stringResource(plan.action.label), maxLines = 1)
+                GpxOpenButtonLabel(stringResource(plan.action.label))
             }
         }
     }
@@ -385,4 +399,12 @@ private fun DetailText(text: String) {
 private fun DestinationOptions(content: @Composable ColumnScope.() -> Unit) {
     HorizontalDivider()
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), content = content)
+}
+
+@Composable
+private fun GpxOpenButtonLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(text, modifier, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
 }

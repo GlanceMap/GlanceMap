@@ -156,16 +156,16 @@
 
 
 
-    <string name="recap_breakfast_short">B</string>
+    <string name="recap_breakfast_short">D</string>
 
     <string name="recap_day_number">Día %1$d</string>
 
-    <string name="recap_dinner_short">D</string>
+    <string name="recap_dinner_short">C</string>
 
 
     <string name="recap_kcal">≈ %1$s kcal</string>
 
-    <string name="recap_lunch_short">L</string>
+    <string name="recap_lunch_short">A</string>
 
     <string name="recap_meal_breakdown">Para llevar · Desayuno %1$d · Almuerzo %2$d · Cena %3$d · Incluidas %4$d</string>
 

@@ -103,6 +103,7 @@ internal fun YouRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (fresh) FontWeight.Medium else null,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 StopColumns(
                     arrival =

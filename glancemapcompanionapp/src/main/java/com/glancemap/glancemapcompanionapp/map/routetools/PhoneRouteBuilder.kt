@@ -265,6 +265,7 @@ private fun RouteBuilderSaveButton(
         Text(
             stringResource(if (state.isRouting) R.string.route_builder_saving else R.string.route_builder_save),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

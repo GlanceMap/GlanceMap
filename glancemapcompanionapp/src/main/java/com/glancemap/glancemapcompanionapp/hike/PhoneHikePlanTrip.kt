@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.TripDayFinishButton
@@ -87,7 +88,7 @@ internal fun PhoneHikeTripDayBar(
         OutlinedButton(onClick = onOverview, modifier = Modifier.weight(1f).testTag("hike-trip-overview")) {
             Icon(Icons.Default.EditCalendar, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.hike_trip_all_days), maxLines = 1)
+            Text(stringResource(R.string.hike_trip_all_days), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         done?.let {
             TripDayFinishButton(

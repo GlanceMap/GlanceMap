@@ -47,6 +47,7 @@
     <string name="hike_tomorrow">Tomorrow</string>
     <string name="hike_now">Now</string>
     <string name="hike_pick_date">Pick a date</string>
+    <!-- Two halves of one switch under the departure time: keep each short, about 12 characters. -->
     <string name="hike_mode_start">Start at</string>
     <string name="hike_mode_arrive">Arrive by</string>
     <string name="hike_start_computed">Start %1$s</string>

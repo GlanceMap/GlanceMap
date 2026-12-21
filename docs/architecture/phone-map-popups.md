@@ -108,7 +108,8 @@ switching to 3D.
   one-line subtitle joining what it is with its details and values ("Peak · Offline
   map · Elevation 1,820 m"), and a small round close button. Then one row of equal
   pill buttons with an icon and a short label (Navigate, Save), the filled primary
-  action last (Checkpoint). Short labels keep their full screen-reader label ("Navigate
+  action last (Checkpoint). A label too long for one line in a longer language wraps to a second line and
+  every pill in the row grows to match. Short labels keep their full screen-reader label ("Navigate
   to this place"). A POI description adds at most two lines between the rows.
   When those two lines cut the text, or the POI has a source page (a GPX `<link>`,
   stored as `website`), a small chevron follows them and a tap anywhere on the card

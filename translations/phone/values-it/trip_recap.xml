@@ -130,11 +130,11 @@
 
     <string name="trip_tab_badge">Viaggio</string>
 
-    <string name="trip_tab_day_done_short">D%1$d ✓</string>
+    <string name="trip_tab_day_done_short">G%1$d ✓</string>
 
     <string name="trip_tab_day_off_short">Riposo</string>
 
-    <string name="trip_tab_day_short">D%1$d</string>
+    <string name="trip_tab_day_short">G%1$d</string>
 
     <string name="trip_tab_drag_hint">Trascina lateralmente il punto di una notte per spostarlo.</string>
 
@@ -156,16 +156,16 @@
 
 
 
-    <string name="recap_breakfast_short">B</string>
+    <string name="recap_breakfast_short">C</string>
 
     <string name="recap_day_number">Giorno %1$d</string>
 
-    <string name="recap_dinner_short">D</string>
+    <string name="recap_dinner_short">C</string>
 
 
     <string name="recap_kcal">≈ %1$s kcal</string>
 
-    <string name="recap_lunch_short">L\'ho fatto.</string>
+    <string name="recap_lunch_short">P</string>
 
     <string name="recap_meal_breakdown">Da portare · Colazione %1$d · Pranzo %2$d · Cena %3$d · Inclusi %4$d</string>
 

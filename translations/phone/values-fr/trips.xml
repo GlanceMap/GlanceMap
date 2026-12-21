@@ -38,7 +38,7 @@
     <string name="trip_use_route">Utiliser %1$s pour %2$s ? Il sera réparti sur les jours de randonnée.</string>
     <string name="trip_use_route_replace">Utiliser %1$s pour %2$s ? Le GPX de chaque jour de randonnée sera remplacé et le nouvel itinéraire sera réparti sur les jours.</string>
     <string name="trip_route_waiting">Ouvrez ou créez le séjour qui doit utiliser ce GPX.</string>
-    <string name="trip_daily_start">Heure de départ habituelle</string>
+    <string name="trip_daily_start">Départ chaque jour</string>
     <string name="trip_days">Jours</string>
     <string name="trip_fewer_days">Un jour de moins</string>
     <string name="trip_more_days">Un jour de plus</string>

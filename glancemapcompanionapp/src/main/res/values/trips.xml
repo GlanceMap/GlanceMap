@@ -36,6 +36,7 @@
     <string name="trip_use_route">Use %1$s for %2$s? It is split across the hiking days.</string>
     <string name="trip_use_route_replace">Use %1$s for %2$s? It replaces the GPX of every hiking day and is split across them.</string>
     <string name="trip_route_waiting">Open or create the trip that should use this GPX.</string>
+    <!-- Small label above a time button, a third of the screen wide: keep it short, about 16 characters. -->
     <string name="trip_daily_start">Start each day</string>
     <string name="trip_days">Days</string>
     <string name="trip_fewer_days">One day fewer</string>

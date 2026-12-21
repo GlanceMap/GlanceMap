@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.labelResource
@@ -189,6 +190,11 @@ private fun RowScope.PhoneOfflineThemePresetButton(
         onClick = onClick,
         modifier = Modifier.weight(1f),
     ) {
-        Text(stringResource(labelResource), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(
+            stringResource(labelResource),
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
