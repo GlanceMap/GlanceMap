@@ -36,7 +36,7 @@ internal fun phoneMapsforgeLabelLayer(
     placement: PhoneMapsforgeLabelPlacement,
 ): LabelLayer? =
     if (placement == PhoneMapsforgeLabelPlacement.LABEL_LAYER) {
-        tileLayer.labelStore?.let { store -> LabelLayer(AndroidGraphicFactory.INSTANCE, store) }
+        tileLayer.labelStore?.let { store -> PhoneUprightLabelLayer(AndroidGraphicFactory.INSTANCE, store) }
     } else {
         null
     }

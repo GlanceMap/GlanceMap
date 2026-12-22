@@ -399,8 +399,10 @@ What to expect:
 
 - Names are upright only as of the last layer redraw. During a two-finger rotation the
   displayed frame is turned to the live bearing, so names lean slightly until the next redraw.
-- Collisions are recomputed when the bearing changes, so names can appear and disappear while
-  rotating. The density can differ from the in-tile names, which are resolved per tile.
+- Which names fit is worked out again only after the map has turned by more than 5 degrees
+  (`PhoneUprightLabelLayer`). Mapsforge itself repeats this comparison of all visible names for
+  every bearing change, on the drawing thread, which made heading-up slow. Between two choices
+  names stay upright but may briefly touch, and they can appear and disappear while rotating. The density can differ from the in-tile names, which are resolved per tile.
 - Tiles without names have their own disk bucket (`:upright-labels` in the theme part of the
   cache id): the first use of each map renders cold. A tile read from disk has no names in the
   label store yet, so Mapsforge reads its names again from the map file (a labels-only job), and
