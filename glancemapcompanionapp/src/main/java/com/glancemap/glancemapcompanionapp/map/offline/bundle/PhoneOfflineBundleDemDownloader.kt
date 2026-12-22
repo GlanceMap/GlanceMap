@@ -159,14 +159,11 @@ internal class PhoneOfflineBundleDemDownloader(
         target: File,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
     ): Pair<PhoneOfflineDemTileOutcome, Int> {
-        onProgress(
-            PhoneOfflineBundleProgress(
-                phase = PhoneOfflineBundlePhase.DOWNLOADING_DEM,
-                detail = "$tileId (${run.nextFetchNumber()}/${run.fetchCount})",
-            ),
-        )
+        // Shown for as long as this tile takes: its file and its place among the tiles still to download.
+        val detail = "${target.name} (${run.nextFetchNumber()}/${run.fetchCount})"
+        onProgress(PhoneOfflineBundleProgress(phase = PhoneOfflineBundlePhase.DOWNLOADING_DEM, detail = detail))
         return try {
-            downloadFileToTarget(tileId, run.source, target, onProgress)
+            downloadFileToTarget(tileId, run.source, target) { progress -> onProgress(progress.copy(detail = detail)) }
             run.markAvailable(tileId)
             PhoneOfflineDemTileOutcome.DOWNLOADED to HttpURLConnection.HTTP_OK
         } catch (error: PhoneOfflineHttpException) {
@@ -197,9 +194,7 @@ internal class PhoneOfflineBundleDemDownloader(
         // Downloaded Mapterhorn tiles are kept and resumed, even when the completed file is being replaced.
         val temporary = File(target.parentFile, ".${target.name}.part")
         val standardTarget = tileFile(PhoneOfflineDemSource.STANDARD, tileId).takeIf { source.writesStandardToo }
-        transfer.build(PhoneOfflineDemBuild(tileId, source, target, temporary, standardTarget)) { progress ->
-            onProgress(progress.copy(detail = target.name))
-        }
+        transfer.build(PhoneOfflineDemBuild(tileId, source, target, temporary, standardTarget), onProgress)
         if (!isUsable(temporary, target.name)) {
             temporary.delete()
             downloadFailure(PhoneOfflineBundleFailure.STORAGE)

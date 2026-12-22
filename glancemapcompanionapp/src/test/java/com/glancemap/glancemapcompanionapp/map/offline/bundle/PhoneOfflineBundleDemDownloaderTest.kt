@@ -116,6 +116,24 @@ class PhoneOfflineBundleDemDownloaderTest {
             assertTrue(!tile("N45E006").exists())
         }
 
+    @Test
+    fun progressKeepsTheTilesPlaceAmongThoseStillToDownload() =
+        runBlocking {
+            present.forEach { tile(it).write(USABLE) }
+            val progress = mutableListOf<PhoneOfflineBundleProgress>()
+            val downloader = downloader(cache(), serverHas = missingAtServer.toSet())
+            val available = downloader.checkTiles(tiles, source) {}
+
+            downloader.downloadDem(PhoneOfflineDemRequest(tiles, source, available), progress::add) { _, _, _ -> }
+
+            val names = missingAtServer.map { tile(it).name }
+            assertEquals(
+                listOf("${names[0]} (1/2)", "${names[0]} (1/2)", "${names[1]} (2/2)", "${names[1]} (2/2)"),
+                progress.map { it.detail },
+            )
+            assertEquals(listOf(null, 50, null, 50), progress.map { it.percent })
+        }
+
     private suspend fun run(
         downloader: PhoneOfflineBundleDemDownloader,
         retry: Boolean = false,
@@ -133,9 +151,10 @@ class PhoneOfflineBundleDemDownloaderTest {
         serverContent: String = USABLE,
     ) = PhoneOfflineBundleDemDownloader(
         elevationDirectory = { folder.root },
-        transfer = { build, _ ->
+        transfer = { build, onProgress ->
             requested += build.tileId
             if (build.tileId !in serverHas) throw PhoneOfflineHttpException(404, build.tileId)
+            onProgress(PhoneOfflineBundleProgress(PhoneOfflineBundlePhase.DOWNLOADING_DEM, percent = 50))
             build.temporary.writeText(serverContent)
         },
         checks = cache,
