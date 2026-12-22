@@ -10,58 +10,58 @@ internal const val OPEN_STREET_MAP_ATTRIBUTION =
 
 /**
  * The supported internet map datasets, separate from the online/offline renderer choice.
- * Declaration order is the default picker order: worldwide maps first, then national and regional maps
- * by country in alphabetical order (a region stays with its country). Saved preferences store names,
+ * Declaration order is the default picker order: worldwide maps first, then national and regional maps by
+ * country ([countryCode]), each group in alphabetical order of its labels. Saved preferences store names,
  * not ordinals.
  */
 internal enum class PhoneOnlineMapSource {
     // Worldwide
-    OPEN_TOPO,
-    OPEN_STREET_MAP,
-    OPEN_FREE_MAP,
     CYCLOSM,
     ESRI_WORLD_IMAGERY,
-    TRACESTRACK_TOPO,
-    SATELLITE,
     OPEN_WATERS_SEAMAP,
+    OPEN_FREE_MAP,
+    OPEN_STREET_MAP,
+    OPEN_TOPO,
+    SATELLITE,
+    TRACESTRACK_TOPO,
 
     // Austria
     BASEMAP_AT,
     BASEMAP_AT_ORTHOPHOTO,
 
     // Czechia
-    CUZK_TOPO,
     CUZK_ORTHOPHOTO,
+    CUZK_TOPO,
 
     // France
-    PLAN_IGN_V2,
     IGN_ORTHOPHOTO,
+    PLAN_IGN_V2,
 
-    // Germany, then Bavaria
-    BKG_TOPPLUS_OPEN,
-    BAYERN_TOPO,
+    // Germany, with Bavaria
     BAYERN_ORTHOPHOTO,
+    BAYERN_TOPO,
+    BKG_TOPPLUS_OPEN,
 
     // Japan
-    GSI_TOPO,
     GSI_ORTHOPHOTO,
+    GSI_TOPO,
 
     // Norway
     KARTVERKET_TOPO,
 
-    // Spain, then Catalonia
+    // Spain, with Catalonia
+    ICGC_TOPO,
     IGN_SPAIN_TOPO,
     IGN_SPAIN_ORTHOPHOTO,
-    ICGC_TOPO,
 
     // Switzerland
+    SWISS_IMAGE,
     SWISS_TOPO,
     SWISS_TOPO_WINTER,
-    SWISS_IMAGE,
 
     // USA
-    USGS_TOPO,
     USGS_IMAGERY,
+    USGS_TOPO,
 
     ;
 

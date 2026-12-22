@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSou
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.tools.phoneOnlineSourceDragShift
 import com.glancemap.glancemapcompanionapp.map.tools.phoneOnlineSourceDragTargetIndex
+import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,7 +81,7 @@ class PhoneMapSettingsTest {
             )
 
         assertEquals(
-            listOf(PhoneOnlineMapSource.OPEN_STREET_MAP, PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.CYCLOSM),
+            listOf(PhoneOnlineMapSource.CYCLOSM, PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.OPEN_STREET_MAP),
             reordered.filter { it in visible },
         )
         assertEquals(allSources.filterNot { it in visible }, reordered.filterNot { it in visible })
@@ -94,10 +95,56 @@ class PhoneMapSettingsTest {
         val custom = listOf("CYCLOSM") + LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.filterNot { it == "CYCLOSM" }
         val restored = normalizePhoneOnlineSourceOrder(parsePhoneOnlineSourceOrder(custom.joinToString(",")))
         assertEquals(custom, restored.take(custom.size).map { it.name })
-        assertEquals(PhoneOnlineMapSource.BASEMAP_AT, restored[custom.size])
 
         assertTrue(parsePhoneOnlineSourceOrder(null).isEmpty())
         assertEquals(listOf(PhoneOnlineMapSource.CYCLOSM), parsePhoneOnlineSourceOrder("CYCLOSM,REMOVED_MAP"))
+    }
+
+    @Test
+    fun anUntouchedGroupedOrderBecomesAlphabeticalWithOrWithoutTheWinterMap() {
+        val grouped = LEGACY_GROUPED_ONLINE_SOURCE_ORDER
+        val winter = PhoneOnlineMapSource.SWISS_TOPO_WINTER.name
+        val inPlace = grouped.flatMap { if (it == "SWISS_TOPO") listOf(it, winter) else listOf(it) }
+        listOf(grouped, grouped + winter, inPlace).forEach { saved ->
+            assertTrue(parsePhoneOnlineSourceOrder(saved.joinToString(",")).isEmpty())
+        }
+
+        val moved = grouped.reversed()
+        assertEquals(moved, parsePhoneOnlineSourceOrder(moved.joinToString(",")).map { it.name })
+    }
+
+    @Test
+    fun aNewInstallShowsTheWorldwideMapsAndTopPlusOpen() {
+        val shown = PhoneOnlineMapSource.entries - parsePhoneHiddenOnlineSources(null, nationalMapsOffApplied = false)
+
+        assertEquals(
+            setOf(
+                PhoneOnlineMapSource.CYCLOSM,
+                PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
+                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
+                PhoneOnlineMapSource.OPEN_FREE_MAP,
+                PhoneOnlineMapSource.OPEN_STREET_MAP,
+                PhoneOnlineMapSource.OPEN_TOPO,
+                PhoneOnlineMapSource.SATELLITE,
+                PhoneOnlineMapSource.TRACESTRACK_TOPO,
+                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
+            ),
+            shown.toSet(),
+        )
+    }
+
+    @Test
+    fun nationalMapsAddedSwitchedOnAreHiddenOnceAndOtherChoicesAreKept() {
+        // CyclOSM was hidden by the user, and Plan IGN was turned on (it is not in the saved set).
+        val preferences = InMemorySharedPreferences()
+        preferences.edit().putStringSet("hidden_online_sources", setOf("CYCLOSM", "REMOVED_MAP")).apply()
+
+        val updated = PhoneMapSettingsPreferences(preferences).load()
+        assertEquals(NATIONAL_SOURCES_ADDED_SWITCHED_ON + PhoneOnlineMapSource.CYCLOSM, updated.hiddenOnlineSources)
+
+        val shown = updated.hiddenOnlineSources - PhoneOnlineMapSource.BASEMAP_AT
+        PhoneMapSettingsPreferences(preferences).save(updated.copy(hiddenOnlineSources = shown))
+        repeat(2) { assertEquals(shown, PhoneMapSettingsPreferences(preferences).load().hiddenOnlineSources) }
     }
 
     @Test

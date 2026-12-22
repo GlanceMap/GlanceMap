@@ -4,7 +4,8 @@
 
 
 
-    <string name="map_tools_maps_settings_online_summary">Wähle, welche Karten in den Auswahllisten für Karten und Ebenen erscheinen. Standardmäßig sind alle Karten aktiviert.</string>
+    <string name="map_tools_maps_settings_online_summary">Wähle, welche Karten in den Auswahllisten für Karten und Ebenen erscheinen. Die meisten Länderkarten sind aus, bis du sie einschaltest.</string>
+    <string name="map_tools_maps_group_worldwide">Weltweit</string>
 
 
 

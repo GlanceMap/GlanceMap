@@ -92,36 +92,34 @@ class PhoneMapRendererCatalogTest {
     fun supportedOnlineSourcesUseTheStableUserFacingOrder() {
         assertEquals(
             listOf(
-                // Worldwide
-                PhoneOnlineMapSource.OPEN_TOPO,
-                PhoneOnlineMapSource.OPEN_STREET_MAP,
-                PhoneOnlineMapSource.OPEN_FREE_MAP,
                 PhoneOnlineMapSource.CYCLOSM,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
-                PhoneOnlineMapSource.TRACESTRACK_TOPO,
-                PhoneOnlineMapSource.SATELLITE,
                 PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
-                // Countries in alphabetical order, regions with their country
+                PhoneOnlineMapSource.OPEN_FREE_MAP,
+                PhoneOnlineMapSource.OPEN_STREET_MAP,
+                PhoneOnlineMapSource.OPEN_TOPO,
+                PhoneOnlineMapSource.SATELLITE,
+                PhoneOnlineMapSource.TRACESTRACK_TOPO,
                 PhoneOnlineMapSource.BASEMAP_AT,
                 PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
-                PhoneOnlineMapSource.CUZK_TOPO,
                 PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
-                PhoneOnlineMapSource.PLAN_IGN_V2,
+                PhoneOnlineMapSource.CUZK_TOPO,
                 PhoneOnlineMapSource.IGN_ORTHOPHOTO,
-                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
-                PhoneOnlineMapSource.BAYERN_TOPO,
+                PhoneOnlineMapSource.PLAN_IGN_V2,
                 PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
-                PhoneOnlineMapSource.GSI_TOPO,
+                PhoneOnlineMapSource.BAYERN_TOPO,
+                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
                 PhoneOnlineMapSource.GSI_ORTHOPHOTO,
+                PhoneOnlineMapSource.GSI_TOPO,
                 PhoneOnlineMapSource.KARTVERKET_TOPO,
+                PhoneOnlineMapSource.ICGC_TOPO,
                 PhoneOnlineMapSource.IGN_SPAIN_TOPO,
                 PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
-                PhoneOnlineMapSource.ICGC_TOPO,
+                PhoneOnlineMapSource.SWISS_IMAGE,
                 PhoneOnlineMapSource.SWISS_TOPO,
                 PhoneOnlineMapSource.SWISS_TOPO_WINTER,
-                PhoneOnlineMapSource.SWISS_IMAGE,
-                PhoneOnlineMapSource.USGS_TOPO,
                 PhoneOnlineMapSource.USGS_IMAGERY,
+                PhoneOnlineMapSource.USGS_TOPO,
             ),
             PhoneMapRendererCatalog.supportedOnlineSources(),
         )
@@ -261,7 +259,6 @@ class PhoneMapRendererCatalogTest {
 
     @Test
     fun theDefaultMapIsStillOpenTopoMap() {
-        assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.entries.first())
         assertEquals(PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.fromStorageValue(null))
     }
 

@@ -20,6 +20,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.countryCode
+import com.glancemap.glancemapcompanionapp.map.settings.DEFAULT_HIDDEN_ONLINE_MAP_SOURCES
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
@@ -59,7 +61,8 @@ class OnlineMapSourceSettingsTest {
     @Test
     fun providerCheckboxesPersistAndHideThenRestoreEsriInTheDropdown() {
         val preferences = PhoneMapSettingsPreferences(context)
-        val settings = mutableStateOf(preferences.load())
+        // Every map is on here, so the checkboxes and the picker can be compared for all of them.
+        val settings = mutableStateOf(preferences.save(preferences.load().copy(hiddenOnlineSources = emptySet())))
         val showSettings = mutableStateOf(true)
         val selected = mutableStateOf(PhoneOnlineMapSource.OPEN_TOPO)
         val esri = PhoneOnlineMapSource.ESRI_WORLD_IMAGERY
@@ -119,7 +122,9 @@ class OnlineMapSourceSettingsTest {
         val preferences = PhoneMapSettingsPreferences(context)
         val settings = mutableStateOf(preferences.load())
         val initiallyVisible =
-            PhoneMapRendererCatalog.availableOnlineSources(sourceOrder = settings.value.onlineSourceOrder)
+            PhoneMapRendererCatalog
+                .availableOnlineSources(sourceOrder = settings.value.onlineSourceOrder)
+                .filter { it.countryCode == null }
         assertTrue(initiallyVisible.size > 1)
         val first = initiallyVisible.first()
 
@@ -147,9 +152,9 @@ class OnlineMapSourceSettingsTest {
     }
 
     @Test
-    fun preferencesDefaultToAllEnabledAndPreserveAnExplicitAllHiddenSelection() {
+    fun preferencesHideNationalMapsByDefaultAndPreserveAnExplicitAllHiddenSelection() {
         val preferences = PhoneMapSettingsPreferences(context)
-        assertTrue(preferences.load().hiddenOnlineSources.isEmpty())
+        assertEquals(DEFAULT_HIDDEN_ONLINE_MAP_SOURCES, preferences.load().hiddenOnlineSources)
         val hidden = PhoneOnlineMapSource.entries.toSet()
         preferences.save(PhoneMapSettings(hiddenOnlineSources = hidden))
         assertEquals(hidden, PhoneMapSettingsPreferences(context).load().hiddenOnlineSources)

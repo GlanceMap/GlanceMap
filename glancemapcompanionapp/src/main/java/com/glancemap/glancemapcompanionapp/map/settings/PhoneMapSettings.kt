@@ -10,16 +10,6 @@ import com.glancemap.glancemapcompanionapp.map.tools.DEFAULT_MAP_TOOL_PANEL_FRAC
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
 import com.glancemap.glancemapcompanionapp.map.tools.normalizedSizing
 
-private val DEFAULT_HIDDEN_ONLINE_MAP_SOURCES =
-    setOf(
-        PhoneOnlineMapSource.PLAN_IGN_V2,
-        PhoneOnlineMapSource.IGN_ORTHOPHOTO,
-        PhoneOnlineMapSource.SWISS_TOPO,
-        PhoneOnlineMapSource.SWISS_IMAGE,
-        PhoneOnlineMapSource.USGS_TOPO,
-        PhoneOnlineMapSource.USGS_IMAGERY,
-    )
-
 internal enum class PhoneMapMarkerAnchor(
     val storageValue: String,
 ) {
@@ -202,64 +192,6 @@ internal data class PhoneMapSettings(
         )
 }
 
-/**
- * The picker order every install saved before maps were grouped worldwide first, then by country. Loading
- * always saves the normalized order, so a saved list equal to this one was never rearranged by the user and
- * moves to the current default order; any other saved order is kept, with new maps appended.
- */
-internal val LEGACY_DEFAULT_ONLINE_SOURCE_ORDER =
-    listOf(
-        "OPEN_TOPO",
-        "OPEN_STREET_MAP",
-        "OPEN_FREE_MAP",
-        "CYCLOSM",
-        "ESRI_WORLD_IMAGERY",
-        "BKG_TOPPLUS_OPEN",
-        "PLAN_IGN_V2",
-        "TRACESTRACK_TOPO",
-        "SATELLITE",
-        "IGN_ORTHOPHOTO",
-        "SWISS_TOPO",
-        "SWISS_IMAGE",
-        "USGS_TOPO",
-        "USGS_IMAGERY",
-        "OPEN_WATERS_SEAMAP",
-    )
-
-/** The saved picker order before normalization; an untouched legacy default yields the current default. */
-internal fun parsePhoneOnlineSourceOrder(saved: String?): List<PhoneOnlineMapSource> =
-    saved
-        ?.split(',')
-        ?.takeUnless { it == LEGACY_DEFAULT_ONLINE_SOURCE_ORDER }
-        ?.mapNotNull { sourceName -> PhoneOnlineMapSource.entries.firstOrNull { it.name == sourceName } }
-        .orEmpty()
-
-internal fun normalizePhoneOnlineSourceOrder(order: List<PhoneOnlineMapSource>): List<PhoneOnlineMapSource> =
-    (
-        order +
-            PhoneOnlineMapSource.entries
-    ).distinct()
-
-internal fun reorderPhoneOnlineSourceOrder(
-    order: List<PhoneOnlineMapSource>,
-    visibleSources: List<PhoneOnlineMapSource>,
-    source: PhoneOnlineMapSource,
-    targetIndex: Int,
-): List<PhoneOnlineMapSource> {
-    val normalizedOrder = normalizePhoneOnlineSourceOrder(order)
-    val visible = visibleSources.toSet()
-    val visibleOrder = normalizedOrder.filter { it in visible }
-    val currentIndex = visibleOrder.indexOf(source)
-    if (currentIndex < 0) return normalizedOrder
-
-    val reorderedVisible = visibleOrder.toMutableList()
-    reorderedVisible.add(targetIndex.coerceIn(visibleOrder.indices), reorderedVisible.removeAt(currentIndex))
-    var nextVisibleIndex = 0
-    return normalizedOrder.map { item ->
-        if (item in visible) reorderedVisible[nextVisibleIndex++] else item
-    }
-}
-
 internal class PhoneMapSettingsPreferences(
     private val preferences: SharedPreferences,
 ) {
@@ -295,12 +227,6 @@ internal class PhoneMapSettingsPreferences(
 
     @Suppress("LongMethod") // Preference keys are kept in one migration-safe read/write boundary.
     private fun loadStored(): PhoneMapSettings {
-        val hiddenOnlineSourceNames =
-            preferences
-                .getStringSet(
-                    KEY_HIDDEN_ONLINE_SOURCES,
-                    DEFAULT_HIDDEN_ONLINE_MAP_SOURCES.map { it.name }.toSet(),
-                ).orEmpty()
         val settings =
             PhoneMapSettings(
                 markerAnchor =
@@ -361,9 +287,10 @@ internal class PhoneMapSettingsPreferences(
                 terrain3dHikingThemeEnabled = preferences.getBoolean(KEY_TERRAIN_3D_HIKING_THEME, false),
                 terrain3dReliefStrengthPercent = preferences.reliefPercent(KEY_RELIEF_V2, KEY_RELIEF_V1),
                 hiddenOnlineSources =
-                    PhoneOnlineMapSource.entries.filterTo(mutableSetOf()) { source ->
-                        source.name in hiddenOnlineSourceNames
-                    },
+                    parsePhoneHiddenOnlineSources(
+                        saved = preferences.getStringSet(KEY_HIDDEN_ONLINE_SOURCES, null),
+                        nationalMapsOffApplied = preferences.getBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, false),
+                    ),
                 onlineSourceOrder = parsePhoneOnlineSourceOrder(preferences.getString(KEY_ONLINE_SOURCE_ORDER, null)),
             ).normalized()
         save(settings)
@@ -415,6 +342,7 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_TERRAIN_3D_HIKING_THEME, normalized.terrain3dHikingThemeEnabled)
             .putInt(KEY_RELIEF_V2, normalized.terrain3dReliefStrengthPercent)
             .putStringSet(KEY_HIDDEN_ONLINE_SOURCES, normalized.hiddenOnlineSources.map { it.name }.toSet())
+            .putBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, true)
             .putString(KEY_ONLINE_SOURCE_ORDER, normalized.onlineSourceOrder.joinToString(",") { it.name })
             .apply()
         return normalized
@@ -476,6 +404,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_RELIEF_V2 = "terrain_3d_relief_strength_percent_v2"
         const val KEY_RELIEF_V1 = "terrain_3d_relief_strength_percent"
         const val KEY_HIDDEN_ONLINE_SOURCES = "hidden_online_sources"
+        const val KEY_NATIONAL_MAPS_OFF_APPLIED = "national_maps_off_applied"
         const val KEY_ONLINE_SOURCE_ORDER = "online_source_order"
 
         /** Keys of removed settings and one-time upgrades; load() saves once, which clears them. */
