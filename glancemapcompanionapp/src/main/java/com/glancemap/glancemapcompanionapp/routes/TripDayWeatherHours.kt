@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.weather.WeatherHourTile
 import com.glancemap.glancemapcompanionapp.weather.WeatherHourlyOutlook
 import com.glancemap.glancemapcompanionapp.weather.toHourTile
 import com.glancemap.glancemapcompanionapp.weather.weatherDetailStepHours
+import com.glancemap.glancemapcompanionapp.weather.withRainAmountsIfAny
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -97,6 +98,7 @@ internal fun TripDayWeatherHours(
         }
         return
     }
+    val tiles = remember(shown) { shown.map { it.toHourTile() }.withRainAmountsIfAny() }
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         modifier =
@@ -104,8 +106,8 @@ internal fun TripDayWeatherHours(
                 .onSizeChanged { toggle.rowHeightPx = it.height }
                 .testTag("day-sheet-weather-hours"),
     ) {
-        items(shown, key = { it.timeIso8601.orEmpty() }) { outlook ->
-            WeatherHourTile(outlook.toHourTile(), isSelected = false, "day-sheet-weather-hour", onClick = null)
+        itemsIndexed(shown, key = { _, outlook -> outlook.timeIso8601.orEmpty() }) { index, _ ->
+            WeatherHourTile(tiles[index], isSelected = false, "day-sheet-weather-hour", onClick = null)
         }
     }
 }

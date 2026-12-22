@@ -143,7 +143,7 @@ private fun WeatherDayParts(parts: List<WeatherDayPart>) {
  * comes from a short set that fits a quarter-width column on one line; screen readers get the full condition name.
  */
 @Composable
-private fun WeatherPartCondition(code: Int?) {
+internal fun WeatherPartCondition(code: Int?) {
     val fullName = weatherConditionLabel(code)
     Text(
         code?.let(::weatherPartConditionRes)?.let { stringResource(it) } ?: "—",

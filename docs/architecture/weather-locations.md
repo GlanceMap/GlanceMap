@@ -133,8 +133,10 @@ The page is kept to what matters outdoors, in this order:
    risk. Gust and cold thresholds match the Hike warnings. This replaces the old
    "Rain chance rises…" hint.
 4. Next hours: current conditions (labelled Now, or the update time once the forecast is older
-   than the current hour) and then 24 hours ahead across midnight. Each tile adds the wind
-   speed with an arrow pointing where the wind blows to.
+   than the current hour) and then 24 hours ahead across midnight. Under each tile's icon is the
+   same short condition word as in the parts of a day (item 6). Each tile adds the wind speed with
+   an arrow pointing where the wind blows to and, when any hour of the row has at least 0.1 mm, the
+   rain amount under the rain chance.
 5. Details for the selected hour ("Details now" or "Details at 10:00"), as two-column tiles
    (`WeatherDetailsGrid.kt`). Rain (chance, mm, feels-like) and wind (speed, direction, gusts)
    are always shown. The others appear only when the forecast has their data:

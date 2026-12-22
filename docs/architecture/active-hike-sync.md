@@ -329,7 +329,7 @@ route files.
   only while the phone has a validated internet connection (`tripDayForecast`); refresh always asks
   (`TripDayWeatherSummary.kt` folds the samples). Under the line, one row that scrolls sideways shows each
   hour from the planned start hour to one hour past the planned arrival as the weather screen's hourly row shows it (time, sky,
-  temperature, wind and a notable rain chance, with the same `WeatherHourTile`), each from the
+  temperature, wind, a notable rain chance and the rain amount, with the same `WeatherHourTile`), each from the
   point the hiker is planned to be nearest to then (`TripDayWeatherHours`). A day two or more days ahead shows only
   every third hour, and from five days every sixth (`coarserFurtherAhead`), as the Activity graph does; the line's
   numbers still use every hour. A sample's planned-time forecast reads rain, gusts and the weather code from the

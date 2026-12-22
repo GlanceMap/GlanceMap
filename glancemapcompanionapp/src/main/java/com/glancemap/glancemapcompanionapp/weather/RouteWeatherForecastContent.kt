@@ -4,12 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ internal fun RouteWeatherForecastContent(
                 rainChance = forecast.currentWeatherHour(updated)?.precipitationProbabilityPercent,
                 wind = forecast.current.windSpeedKilometersPerHour,
                 windDirection = forecast.current.windDirectionDegrees,
+                rainMillimeters = forecast.currentWeatherHour(updated)?.precipitationMillimeters,
                 isNow = true,
             )
         WeatherHoursStrip(nowTile, hours, hour) { hour = it }
@@ -97,13 +99,14 @@ private fun WeatherHoursStrip(
     selectedHour: String?,
     onSelect: (String?) -> Unit,
 ) {
+    val tiles = remember(nowTile, hours) { (listOf(nowTile) + hours.map { it.toHourTile() }).withRainAmountsIfAny() }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("weather-hours")) {
         item {
-            WeatherHourTile(nowTile, selectedHour == null, "weather-current") { onSelect(null) }
+            WeatherHourTile(tiles.first(), selectedHour == null, "weather-current") { onSelect(null) }
         }
-        items(hours, key = { checkNotNull(it.timeIso8601) }) { outlook ->
+        itemsIndexed(hours, key = { _, outlook -> checkNotNull(outlook.timeIso8601) }) { index, outlook ->
             WeatherHourTile(
-                outlook.toHourTile(),
+                tiles[index + 1],
                 outlook.timeIso8601 == selectedHour,
                 "weather-hour-${outlook.timeIso8601}",
             ) { onSelect(outlook.timeIso8601) }
