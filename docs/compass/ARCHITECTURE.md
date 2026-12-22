@@ -13,6 +13,13 @@ provider or sensor source, recalibrating, or recreating the source clears the pr
 The preference does not persist or change location acquisition, and no cached heading is rendered.
 Compare resume captures and verify heading, backgrounding, calibration, and fallback on real phones.
 
+## Phone map covered by a full panel
+
+While a full panel hides the whole phone map, the sensors and `PhoneCompassSensorSource.state` keep running for the
+panels (for example the compass settings), but the map's heading is held and MapLibre's compass listeners get no
+samples (`mapListenersPaused`). The latest heading is delivered once when the map shows again. See
+`docs/architecture/phone-map-visible-area.md`.
+
 ## Phone offline map redraws
 
 The phone's smoothed heading creeps by fractions of a degree at the sensor rate (`SENSOR_DELAY_UI`) even

@@ -56,6 +56,17 @@ internal class PhoneCompassSensorSource(
         )
     val state: StateFlow<PhoneCompassState> = _state.asStateFlow()
     private val listeners = CopyOnWriteArraySet<CompassListener>()
+
+    /**
+     * Set while a panel hides the whole map: MapLibre then gets no headings to turn and redraw its marker for.
+     * The sensors and [state] go on, and the latest heading is delivered when the map shows again.
+     */
+    var mapListenersPaused = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyMapListeners()
+        }
     private val rotationMatrix = FloatArray(9)
     private val remappedRotationMatrix = FloatArray(9)
     private val orientationAngles = FloatArray(3)
@@ -348,9 +359,15 @@ internal class PhoneCompassSensorSource(
         }
         _state.value = next
         recordDiagnostics(next)
+        notifyMapListeners()
+    }
+
+    private fun notifyMapListeners() {
+        if (mapListenersPaused) return
+        val current = _state.value
         listeners.forEach { listener ->
-            listener.onCompassAccuracyChange(next.accuracy)
-            next.headingDegrees?.takeIf { next.isRenderable }?.let(listener::onCompassChanged)
+            listener.onCompassAccuracyChange(current.accuracy)
+            current.headingDegrees?.takeIf { current.isRenderable }?.let(listener::onCompassChanged)
         }
     }
 

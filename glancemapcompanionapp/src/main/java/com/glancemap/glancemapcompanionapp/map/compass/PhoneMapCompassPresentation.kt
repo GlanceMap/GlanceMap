@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.compass
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import kotlin.math.abs
@@ -48,6 +50,15 @@ internal fun phoneMapCompassPresentation(
     orientation: PhoneMapOrientation,
     headingDegrees: Float?,
 ): PhoneMapCompassPresentation = phoneMapCompassPresentation(PhoneMapMode(orientation = orientation), headingDegrees)
+
+@Composable
+internal fun rememberPhoneMapCompassPresentation(
+    mapMode: PhoneMapMode,
+    compass: PhoneCompassState,
+): PhoneMapCompassPresentation =
+    remember(mapMode, compass.headingDegrees, compass.isRenderable) {
+        phoneMapCompassPresentation(mapMode, compass.headingDegrees.takeIf { compass.isRenderable })
+    }
 
 /** North is opposite the bearing of the map currently displayed, including during camera movement. */
 internal fun phoneMapNorthIndicatorRotationDegrees(mapBearingDegrees: Float): Float =

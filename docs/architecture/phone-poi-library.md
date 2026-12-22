@@ -153,6 +153,16 @@ map and the 3D WorldWind view, none of which has its own POI zoom gate) works in
   category and no POI switched on one by one is not opened;
 - below zoom 7: none.
 
+`PhoneMapPoiViewportRefresher` decides when that query runs. A map that follows the location moves up to ten
+times a second, and starting over on every move used to cancel each query before it finished:
+
+- a query starts once the map has been still for 200 ms, or after 1 s on a map that keeps moving;
+- an edge move of at most 5% of the queried area starts none until the map rests for 1 s, so POIs can be
+  missing in a strip that wide at the edge while following;
+- a running query finishes and shows its markers, then the latest area is queried. It is cancelled when an edge
+  moved by more than half of the queried area, or the zoom band changed;
+- changed files, categories or one-by-one choices always start a new query.
+
 POIs are only stored one by one when switched against their category (on inside a hidden category), so a
 single POI of a shown category that is not far cannot be shown from far away on its own.
 

@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +28,9 @@ import kotlinx.coroutines.delay
 internal fun PhoneMapCompassLifecycle(
     source: PhoneCompassSensorSource,
     enabled: Boolean,
+    mapCovered: Boolean,
 ) {
+    SideEffect { source.mapListenersPaused = mapCovered }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(source, lifecycleOwner, enabled) {
         if (!enabled) return@DisposableEffect onDispose {}

@@ -241,6 +241,8 @@ internal fun CompanionMapScreen(
         }
     }
     val settingsPage = initialToolSettings || initialTool == MapTool.SETTINGS
+    val mapCovered = mapToolPanelCoversMap(mapUiState.toolPanel, fullScreenPage = settingsPage)
+    val mapShown = mapActive && !mapCovered
     var handledInitialTool by rememberSaveable { mutableStateOf(initialTool) }
     var handledToolSettings by rememberSaveable { mutableStateOf(initialToolSettings) }
     LaunchedEffect(initialTool, initialToolSettings) {
@@ -523,7 +525,7 @@ internal fun CompanionMapScreen(
     val switchToOfflineMap: (PhoneOfflineMap) -> Unit = mapSources::switchToOffline
     val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = mapSources::selectOnline
     val switchToOnlineMap = { mapSources.switchToOnline(selectedOnlineSource) }
-    PhoneMapCompassLifecycle(compassSensorSource, enabled = mapActive && !mapUiState.mapMode.isOffline)
+    PhoneMapCompassLifecycle(compassSensorSource, mapActive && !mapUiState.mapMode.isOffline, mapCovered)
     val guidanceNeedsLocation =
         guidanceState.session != null &&
             !guidanceState.paused &&
@@ -548,7 +550,7 @@ internal fun CompanionMapScreen(
     val visualLocation =
         rememberPhoneMapVisualLocation(
             rawLocation = mapLocation,
-            enabled = mapActive && hasLocationPermission && !mapUiState.mapMode.isOffline && terrainPreview == null,
+            enabled = mapShown && hasLocationPermission && !mapUiState.mapMode.isOffline && terrainPreview == null,
             sourceKey = recordingState.locationUpdatesActive,
             following = mapUiState.mapMode.follow != PhoneMapFollowMode.FREE,
             expectedIntervalMillis = markerTrustExpectedIntervalMillis,
@@ -640,13 +642,8 @@ internal fun CompanionMapScreen(
             elevationRepository = elevationRepository,
             onlineElevationRepository = onlineElevationRepository,
         )
-    val compassPresentation =
-        remember(mapUiState.mapMode, compassState.headingDegrees, compassState.isRenderable) {
-            phoneMapCompassPresentation(
-                mapMode = mapUiState.mapMode,
-                headingDegrees = compassState.headingDegrees.takeIf { compassState.isRenderable },
-            )
-        }
+    val mapCompassState = rememberHeldWhileMapCovered(mapCovered, compassState)
+    val compassPresentation = rememberPhoneMapCompassPresentation(mapUiState.mapMode, mapCompassState)
     val locationState =
         MapLocationState(
             hasPermission = hasLocationPermission && !mapUiState.mapMode.isOffline,
@@ -1861,7 +1858,8 @@ internal fun CompanionMapScreen(
                 }
                 return@map
             }
-            val displayLocationState = locationState.copy(location = visualLocation.value)
+            val displayLocationState =
+                locationState.copy(location = rememberHeldWhileMapCovered(mapCovered, visualLocation.value))
             val offlineSurfaceInputs =
                 PhoneMapOfflineSurfaceInputs(
                     mapUiState = mapUiState,
@@ -1878,8 +1876,8 @@ internal fun CompanionMapScreen(
                     locationMarkerFresh = locationMarkerFresh,
                     compassConeTrustworthy = compassConeTrustworthy,
                     compassPresentation = compassPresentation,
-                    compassHeading = compassState.headingDegrees,
-                    compassRenderable = compassState.isRenderable,
+                    compassHeading = mapCompassState.headingDegrees,
+                    compassRenderable = mapCompassState.isRenderable,
                     comparisonOwnsUserCamera = comparisonOwnsUserCamera,
                     comparisonOwnsSemanticOverlays = comparisonOwnsSemanticOverlays,
                     comparisonOwnsFollowAndCommands = comparisonOwnsFollowAndCommands,

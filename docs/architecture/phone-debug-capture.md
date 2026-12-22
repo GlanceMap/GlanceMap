@@ -174,6 +174,9 @@ sea marks:
 - `event=feed_read layer=… duration_ms=… result=image|none` and `event=feed_failed layer=… duration_ms=… error=…`
   for the radar's and hotspots' list of images, with the exception type only;
 - `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
+  A query replaced by a newer one (another area, changed choices) reports `cancelled`; one dropped because POIs
+  were hidden or the files are read again reports `stale_result_rejected`. While following, most should be
+  `completed`.
 - `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
   out of or back into the mainland US, the only area the radar covers;
 - `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on

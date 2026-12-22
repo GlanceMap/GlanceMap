@@ -36,6 +36,19 @@ them; only the visible area changes.
 - Map overlays stay in the visible area. The toolbar still overlays the bottom of the visible area,
   as before.
 
+## Fully covered map
+
+A full panel, or a full settings page, in a window without the half-screen layout hides the whole map
+(`MapToolPanelState.coversWholeMap`). The renderers then keep their size, visibility and content, but the location
+and compass heading they get are held at their last value (`rememberHeldWhileMapCovered`), the marker's motion
+frames stop, and MapLibre's compass engine gets no headings (`PhoneCompassSensorSource.mapListenersPaused`). The
+map therefore stops following and redrawing, and no camera move starts a POI query. Changed settings still reach the
+renderers at once. The location source, the compass sensors, recording, guidance and the panels keep
+running on live values. When the map shows again it takes the latest location and heading.
+
+A split panel, and a full panel beside the map in a wide window, never hold anything: changes made there must show
+on the map at once.
+
 ## Rule for renderers
 
 Everything that used the renderer's view centre uses the centre of the visible area instead, so the

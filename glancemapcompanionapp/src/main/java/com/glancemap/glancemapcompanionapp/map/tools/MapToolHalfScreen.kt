@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -21,6 +22,48 @@ import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 internal fun mapToolsUseHalfScreen(): Boolean {
     val widthClass = LocalCompanionLayoutContext.current.widthClass
     return widthClass != CompanionWidthClass.COMPACT
+}
+
+/**
+ * Whether the open panel hides the whole map. A split panel leaves the map above it in view, so a changed setting
+ * shows at once, and a full panel in the [halfScreen] layout leaves the map beside it.
+ */
+internal fun MapToolPanelState.coversWholeMap(halfScreen: Boolean): Boolean {
+    val full = activeTool != null && mode == MapToolPanelMode.EXPANDED
+    return full && !halfScreen
+}
+
+/** [coversWholeMap] in this window; a [fullScreenPage] has no half-screen layout. */
+@Composable
+internal fun mapToolPanelCoversMap(
+    panel: MapToolPanelState,
+    fullScreenPage: Boolean,
+): Boolean = panel.coversWholeMap(halfScreen = mapToolsUseHalfScreen() && !fullScreenPage)
+
+/**
+ * [value], or while [covered] the last one from before. What moves the map (location, heading) goes through here,
+ * so a map nobody sees does not follow, redraw or read POIs. The renderers stay as they are and still take changed
+ * settings, and the map catches up as soon as the panel leaves it.
+ */
+@Composable
+internal fun <T> rememberHeldWhileMapCovered(
+    covered: Boolean,
+    value: T,
+): T {
+    val held = remember { MapCoveredHold(value) }
+    return held.next(covered, value)
+}
+
+internal class MapCoveredHold<T>(
+    private var held: T,
+) {
+    fun next(
+        covered: Boolean,
+        value: T,
+    ): T {
+        if (!covered) held = value
+        return held
+    }
 }
 
 /** Width the bar and its panels take in a window [windowWidth] wide: half of it, or all of it. */

@@ -12,8 +12,6 @@ import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,7 +114,11 @@ internal class PhoneMapPoiViewModel(
     private var poiVisible = true
     private var requestId = 0L
     private var sourceRefreshGeneration = 0L
-    private var queryJob: Job? = null
+    private val viewportRefresher =
+        PhoneMapPoiViewportRefresher(viewModelScope) { viewport ->
+            requestId += 1L
+            executeQuery(viewport, viewportFilter(), requestId)
+        }
 
     /** The Library's "Show from far away" switch; a change re-applies the saved choices and re-queries. */
     val farCategories =
@@ -132,7 +134,13 @@ internal class PhoneMapPoiViewModel(
     fun onViewportChanged(viewport: PhoneMapViewport) {
         if (currentViewport == viewport) return
         currentViewport = viewport
-        if (poiVisible) query(viewport)
+        if (poiVisible &&
+            _uiState.value.sources
+                .enabledFileNames()
+                .isNotEmpty()
+        ) {
+            viewportRefresher.moveTo(viewport)
+        }
     }
 
     fun setPoiVisible(visible: Boolean) {
@@ -140,7 +148,7 @@ internal class PhoneMapPoiViewModel(
         poiVisible = visible
         PhonePerformanceTelemetry.markToggle(if (visible) "poi_show" else "poi_hide")
         if (!visible) {
-            queryJob?.cancel()
+            viewportRefresher.cancel()
             _uiState.value = _uiState.value.copy(pois = emptyList())
         } else {
             currentViewport?.let(::query)
@@ -353,7 +361,7 @@ internal class PhoneMapPoiViewModel(
     suspend fun resetVisibility() {
         val fileNames =
             phoneMapPoiFilesHiddenByReset(repository.sourceFileNames() + sourceVisibility.disabledFileNames())
-        queryJob?.cancel()
+        viewportRefresher.cancel()
         requestId += 1
         sourceVisibility.resetVisibility(fileNames)
         val state = _uiState.value
@@ -381,7 +389,7 @@ internal class PhoneMapPoiViewModel(
 
     private suspend fun refreshSourcesNow() {
         val generation = ++sourceRefreshGeneration
-        queryJob?.cancel()
+        viewportRefresher.cancel()
         requestId += 1L
         val sources =
             repository.sources(
@@ -397,7 +405,7 @@ internal class PhoneMapPoiViewModel(
     /** Re-reads one edited POI file and keeps the other sources and the markers on screen as they are. */
     private suspend fun refreshSourceNow(fileName: String) {
         val generation = ++sourceRefreshGeneration
-        queryJob?.cancel()
+        viewportRefresher.cancel()
         requestId += 1L
         val source =
             repository.source(
@@ -412,41 +420,38 @@ internal class PhoneMapPoiViewModel(
         if (poiVisible) currentViewport?.let(::query)
     }
 
+    /** Reads the POIs of [viewport] again now, dropping any read of older choices. */
     private fun query(viewport: PhoneMapViewport) {
-        queryJob?.cancel()
-        val expectedRequestId = ++requestId
-        val enabledSourceFileNames = _uiState.value.sources.enabledFileNames()
-        val disabledCategoryIds =
-            _uiState.value.sources
-                .filter { it.disabledCategoryIds.isNotEmpty() }
-                .associate { it.fileName to it.disabledCategoryIds }
-        val oneByOne =
-            PhoneMapPoiOneByOne(
-                hidden =
-                    _uiState.value.sources
-                        .filter { it.hiddenPois.isNotEmpty() }
-                        .associate { it.fileName to it.hiddenPois.keys },
-                shown =
-                    _uiState.value.sources
-                        .filter { it.shownPois.isNotEmpty() }
-                        .associate { it.fileName to it.shownPois.keys },
-            )
-        val farCategoryIds =
-            _uiState.value.sources
-                .filter { it.farCategoryIds.isNotEmpty() }
-                .associate { it.fileName to it.farCategoryIds }
-        if (enabledSourceFileNames.isEmpty()) {
+        if (_uiState.value.sources
+                .enabledFileNames()
+                .isEmpty()
+        ) {
+            viewportRefresher.cancel()
             _uiState.value = _uiState.value.copy(pois = emptyList())
-            return
+        } else {
+            viewportRefresher.restart(viewport)
         }
-        queryJob =
-            viewModelScope.launch {
-                executeQuery(
-                    viewport,
-                    PhoneMapPoiViewportFilter(enabledSourceFileNames, disabledCategoryIds, oneByOne, farCategoryIds),
-                    expectedRequestId,
-                )
-            }
+    }
+
+    /** The choices a viewport query starts with; every change of them starts a new query. */
+    private fun viewportFilter(): PhoneMapPoiViewportFilter {
+        val sources = _uiState.value.sources
+        return PhoneMapPoiViewportFilter(
+            enabledSourceFileNames = sources.enabledFileNames(),
+            disabledCategoryIds =
+                sources
+                    .filter { it.disabledCategoryIds.isNotEmpty() }
+                    .associate { it.fileName to it.disabledCategoryIds },
+            oneByOne =
+                PhoneMapPoiOneByOne(
+                    hidden =
+                        sources.filter { it.hiddenPois.isNotEmpty() }.associate { it.fileName to it.hiddenPois.keys },
+                    shown =
+                        sources.filter { it.shownPois.isNotEmpty() }.associate { it.fileName to it.shownPois.keys },
+                ),
+            farCategoryIds =
+                sources.filter { it.farCategoryIds.isNotEmpty() }.associate { it.fileName to it.farCategoryIds },
+        )
     }
 
     private suspend fun executeQuery(
@@ -454,7 +459,6 @@ internal class PhoneMapPoiViewModel(
         filter: PhoneMapPoiViewportFilter,
         expectedRequestId: Long,
     ) {
-        delay(QUERY_DEBOUNCE_MILLIS)
         val startedAtNanos = System.nanoTime()
         val queryResult =
             runCatching {
@@ -494,7 +498,6 @@ internal class PhoneMapPoiViewModel(
     companion object {
         private const val MAXIMUM_POI_RESULTS = 180
         private const val MAXIMUM_CATEGORY_POIS = 300
-        private const val QUERY_DEBOUNCE_MILLIS = 200L
 
         val Factory =
             viewModelFactory {
