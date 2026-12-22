@@ -6,7 +6,6 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -145,16 +144,6 @@ class PhoneLayerOverlaysTest {
             LayerOverlayBlock.TERRAIN_3D,
             slopeOverlayBlock(mapsforge, terrain3d = true, online = true, hasElevationData = true),
         )
-    }
-
-    @Test
-    fun slopeTileKeepsTheExistingSetting() {
-        var saved = PhoneMapSettings(reliefOverlayEnabled = true)
-        val spec = slopeOverlaySpec(saved, block = LayerOverlayBlock.NO_INTERNET) { saved = it }
-        assertTrue(spec.chosen)
-        assertFalse(spec.active)
-        slopeOverlaySpec(saved, block = null) { saved = it }.onChange(false)
-        assertFalse(saved.reliefOverlayEnabled)
     }
 
     @After

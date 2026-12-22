@@ -58,5 +58,8 @@ private fun Style.setPhoneTileOverlay(
     }
 }
 
-/** The lowest of the app's own layers (tracks, POIs, measuring), which tile overlays stay under. */
-internal fun firstPhoneAnnotationLayerId(ids: List<String>): String? = ids.firstOrNull { it.startsWith("companion-") }
+/** The lowest of the app's own layers (names, tracks, POIs, measuring), which tile overlays stay under. */
+internal fun firstPhoneAnnotationLayerId(ids: List<String>): String? {
+    val prefixes = listOf("companion-", PHONE_NAMES_LAYER_PREFIX)
+    return ids.firstOrNull { id -> prefixes.any(id::startsWith) }
+}

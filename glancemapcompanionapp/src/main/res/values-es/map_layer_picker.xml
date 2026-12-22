@@ -57,4 +57,11 @@
 
     <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">El 3D no está disponible para mapas MBTiles vectoriales. Usa un mapa sin conexión (OAM), ráster o en línea.</string>
+    <string name="map_layer_overlay_names">Nombres</string>
+    <string name="map_layer_overlay_names_note">Nombres de cimas con su altitud, collados, lugares y lagos de OpenFreeMap, cargados en línea.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Este mapa ya muestra sus propios nombres. Úsalo con mapas satélite u otros mapas de imágenes.</string>
+    <string name="map_layer_overlays_more">%1$d más</string>
+    <string name="map_layer_overlays_more_on">activas: %1$d</string>
+    <string name="map_layer_overlays_less">Menos</string>
+    <string name="map_layer_overlays_hidden_count">Ocultas: %1$d</string>
 </resources>

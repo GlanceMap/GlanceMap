@@ -48,4 +48,11 @@
 
     <string name="map_layer_overlays_edit">Modifier les superpositions</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">La 3D n’est pas disponible pour les cartes MBTiles vectorielles. Utilisez une carte hors ligne (OAM), raster ou en ligne.</string>
+    <string name="map_layer_overlay_names">Noms</string>
+    <string name="map_layer_overlay_names_note">Noms des sommets avec leur altitude, cols, lieux et lacs d’OpenFreeMap, chargés en ligne.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Cette carte affiche déjà ses propres noms. À utiliser avec les cartes satellite ou d’autres cartes en images.</string>
+    <string name="map_layer_overlays_more">%1$d de plus</string>
+    <string name="map_layer_overlays_more_on">actives : %1$d</string>
+    <string name="map_layer_overlays_less">Moins</string>
+    <string name="map_layer_overlays_hidden_count">Masquées : %1$d</string>
 </resources>

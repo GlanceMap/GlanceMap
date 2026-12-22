@@ -4,6 +4,9 @@ import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
 
 internal const val PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID = "online-raster"
 
+/** Fonts for the Names overlay; a style can only name its fonts when it is loaded, and asks for them when used. */
+private const val GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
+
 internal fun phoneMapLibreRasterOpacity(opacity: Float): Float = opacity.coerceIn(0f, 1f)
 
 /** MapLibre-specific translation of a [OnlineMapProvider] into a raster style document. */
@@ -20,6 +23,7 @@ internal fun OnlineMapProvider.mapLibreRasterStyleJson(
     return buildString {
         appendLine("{")
         appendLine("  \"version\": 8,")
+        appendLine("  \"glyphs\": \"$GLYPHS_URL\",")
         appendLine("  \"sources\": {")
         appendLine("    \"$PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID\": {")
         appendLine("      \"type\": \"raster\",")

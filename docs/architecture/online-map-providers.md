@@ -154,7 +154,11 @@ tile is in the Layers panel's Overlays row; see `phone-layer-panel.md`. The map 
 panel both say that it is not for navigation, as does Open Waters: Seamap in the map picker.
 
 - [OpenFreeMap](https://openfreemap.org/) allows commercial online use without a
-  key or stated request quota, on a best-effort service.
+  key or stated request quota, on a best-effort service. The Names overlay uses its vector
+  tiles and fonts over image maps (see `phone-layer-panel.md`), with the same credit, shown
+  while names are drawn. The generated raster style names the font address (`glyphs`),
+  because MapLibre reads it only when a style loads; fonts are fetched only when text is drawn.
+  Its [terms](https://openfreemap.org/tos/) were checked on 2026-12-22.
 - [Open Waters: Seamap](https://openwaters.io/charts/seamap/) is a complete online
   nautical-themed style, not an official chart and not for navigational use. It combines
   OpenStreetMap seamarks, Seascape bathymetry, a VersaTiles basemap and Mapterhorn elevation.

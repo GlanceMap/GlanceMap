@@ -40,4 +40,11 @@
     <string name="map_layer_overlays_add">Add overlays</string>
     <string name="map_layer_overlays_edit">Edit overlays</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D isn’t available for vector MBTiles maps. Use an offline (OAM), raster or online map.</string>
+    <string name="map_layer_overlay_names">Names</string>
+    <string name="map_layer_overlay_names_note">Names of peaks with their height, passes, places and lakes from OpenFreeMap, loaded online.</string>
+    <string name="map_layer_overlay_unavailable_own_names">This map already shows its own names. Use it with satellite or other image maps.</string>
+    <string name="map_layer_overlays_more">%1$d more</string>
+    <string name="map_layer_overlays_more_on">%1$d on</string>
+    <string name="map_layer_overlays_less">Less</string>
+    <string name="map_layer_overlays_hidden_count">%1$d hidden</string>
 </resources>

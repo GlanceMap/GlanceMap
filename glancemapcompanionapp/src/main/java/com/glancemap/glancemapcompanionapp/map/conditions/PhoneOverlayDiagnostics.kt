@@ -26,6 +26,7 @@ internal enum class PhoneOverlayKind(
     GPS_TRACES("gps_traces", "gps.tile.openstreetmap.org"),
     PROTECTED_AREAS_FR("protected_areas_fr", null),
     WILDLIFE_ZONES_CH("wildlife_zones_ch", "wms.geo.admin.ch"),
+    NAMES("names", null),
     ;
 
     companion object {

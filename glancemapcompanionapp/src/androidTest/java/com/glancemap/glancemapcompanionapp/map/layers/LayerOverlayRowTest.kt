@@ -34,7 +34,7 @@ class LayerOverlayRowTest {
 
     @Test
     fun tileTogglesAndExplainsWhyItIsUnavailable() {
-        composeRule.setContent { MaterialTheme { LayerOverlayRow(listOf(spec())) } }
+        composeRule.setContent { MaterialTheme { LayerOverlayRow(LayerOverlayRowState(listOf(spec()))) } }
         val tile = composeRule.onNodeWithTag("layer-overlay-marks")
         val reason = composeRule.activity.getString(LayerOverlayBlock.NO_INTERNET.reason)
 

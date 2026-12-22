@@ -187,7 +187,7 @@ mode is off:
 `map/conditions/PhoneOverlayDiagnostics.kt` logs short `[PhoneOverlay]` events for rain radar, heat hotspots and
 sea marks:
 
-- `event=layer_on|layer_off layer=radar|hotspots|seamarks` when an overlay is switched;
+- `event=layer_on|layer_off layer=radar|hotspots|seamarks|names|…` when an overlay is switched;
 - `event=feed_read layer=… duration_ms=… result=image|none` and `event=feed_failed layer=… duration_ms=… error=…`
   for the radar's and hotspots' list of images, with the exception type only;
 - `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;

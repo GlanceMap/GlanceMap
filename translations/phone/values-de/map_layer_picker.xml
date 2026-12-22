@@ -73,4 +73,11 @@
 
     <string name="map_layer_overlays_edit">Overlays bearbeiten</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D ist für Vektor-MBTiles-Karten nicht verfügbar. Wähle eine Offlinekarte (OAM), eine Rasterkarte oder eine Onlinekarte.</string>
+    <string name="map_layer_overlay_names">Namen</string>
+    <string name="map_layer_overlay_names_note">Namen von Gipfeln mit Höhe, Pässen, Orten und Seen von OpenFreeMap, online geladen.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Diese Karte zeigt bereits eigene Namen. Für Satelliten- und andere Bildkarten gedacht.</string>
+    <string name="map_layer_overlays_more">%1$d weitere</string>
+    <string name="map_layer_overlays_more_on">%1$d an</string>
+    <string name="map_layer_overlays_less">Weniger</string>
+    <string name="map_layer_overlays_hidden_count">%1$d ausgeblendet</string>
 </resources>

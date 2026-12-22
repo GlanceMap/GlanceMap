@@ -17,15 +17,27 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, night, 3D buildings and
-   contours). Labels shrink to stay whole. Night only appears on an offline base. Slope moved to the Overlays row;
-   a saved shortcut list that still names it simply drops it.
+   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, 3D buildings and
+   contours). Labels shrink to stay whole. Night only appears on an offline base.
+   Slope was in the Overlays row for a while; it is a shortcut again because it also works offline.
    **Hillshade** (`PhoneLayerHillshade.kt`) toggles the one existing hill shading setting
    (`PhoneMapSettings.hillShadingEnabled`, also in Maps settings), which both renderers read: the online map
    shades from Mapterhorn's online elevation tiles (`MapLibreHillshade.kt`) and a Mapsforge map from the offline
    elevation data. There is no separate online and offline setting. The tile only shows where something can shade,
    decided by `phoneMapCanHillshade`: online maps and Mapsforge offline maps, not MBTiles (raster or vector) and not
    No map. On an offline map it is disabled without elevation data; the online map does not need it.
+   **Slope** (`PhoneLayerSlopeOverlay.kt`) toggles the existing slope setting (`reliefOverlayEnabled`), with the same colour bands everywhere.
+   Over a Mapsforge map or No map it is drawn from downloaded elevation files, as before (Fine files first
+   where they exist; see `phone-offline-map-data.md`), and is unavailable without them. Over online and MBTiles maps (both drawn by MapLibre) it is drawn from
+   Mapterhorn's online elevation tiles: MapLibre asks for `slope.glancemap.invalid` tiles, which
+   `PhoneOnlineSlopeTiles` answers by downloading the matching Mapterhorn tile through the same HTTP
+   client and colouring each pixel from its four neighbours (`phoneSlopeTilePixels`), from zoom 11.
+   Mapterhorn is read up to zoom 17, its finest zoom. Beyond zoom 12 it has tiles only where
+   high-resolution data exists; elsewhere `PhoneMapterhornFallbackTiles` answers from the nearest
+   coarser tile (see `online-map-providers.md`), so the slope is enlarged there as before. The colour
+   bands are unchanged; very fine data can show short steep steps (walls, banks) that coarser data smoothed.
+   Where it cannot be drawn the tile is greyed and tapping it gives the reason; while it is on, its safety note
+   shows under the shortcuts.
    **Contours** only appears on an MBTiles base map and is disabled without elevation data; it turns the
    phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
    `phone-offline-map-data.md`), so on MBTiles it stands in for Hillshade. It is on by default. A saved shortcut
@@ -57,16 +69,16 @@ From top to bottom (`PhoneLayerPanel.kt`):
 2. **Overlays** (`PhoneLayerOverlays.kt`): a titled row of tiles for layers drawn over
    the map, which scrolls sideways when it outgrows the panel. Tiles share the shortcuts' look
    (`LayerTile`) and width. In order:
-   - **Slope**: the existing slope setting (`reliefOverlayEnabled`), with the same colour bands everywhere.
-     Over a Mapsforge map or No map it is drawn from downloaded elevation files, as before (Fine files first
-     where they exist; see `phone-offline-map-data.md`), and is unavailable without them. Over online and MBTiles maps (both drawn by MapLibre) it is drawn from
-     Mapterhorn's online elevation tiles: MapLibre asks for `slope.glancemap.invalid` tiles, which
-     `PhoneOnlineSlopeTiles` answers by downloading the matching Mapterhorn tile through the same HTTP
-     client and colouring each pixel from its four neighbours (`phoneSlopeTilePixels`), from zoom 11.
-     Mapterhorn is read up to zoom 17, its finest zoom. Beyond zoom 12 it has tiles only where
-     high-resolution data exists; elsewhere `PhoneMapterhornFallbackTiles` answers from the nearest
-     coarser tile (see `online-map-providers.md`), so the slope is enlarged there as before. The colour
-     bands are unchanged; very fine data can show short steep steps (walls, banks) that coarser data smoothed.
+   - **Names** (`PhoneNamesOverlay.kt`, `PhoneNameLayers.kt`, `PhoneMapLibreNamesOverlay.kt`): peaks and passes
+     with their height, towns, villages, hamlets, lakes and rivers, drawn as text over online maps made of images.
+     It is meant for satellite maps, but works over any of them. The text comes from OpenFreeMap's vector tiles
+     (`tiles.openfreemap.org/planet`), so it stays sharp and upright when the map turns. Names use the app's
+     language where OpenStreetMap has it, otherwise the local name; heights follow the app's units, read when the
+     map or the overlay is shown. Towns get space first, then peaks and passes, villages, hamlets and water; names
+     that do not fit are left out until the map is zoomed in. The layers sit above the tile overlays and under the
+     app's tracks and POIs. Vector online maps draw their own names, and offline maps have theirs, so there the
+     tile is unavailable and says why. With two maps it needs one online image map, and only that one gets names.
+     Huts are not included; the app's POIs show those. The choice is saved as `names` in `phone_tile_overlays`.
    - **Tile overlays** (`PhoneTileOverlay`): **Hiking routes** and **Winter routes** (Waymarked Trails),
      **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks (France)** (IGN
      Géoplateforme, national and regional parks and nature reserves, drawn at 35 %), **Wildlife zones (CH)**
@@ -81,12 +93,16 @@ From top to bottom (`PhoneLayerPanel.kt`):
 
    A tile is a `LayerOverlaySpec`; a new overlay adds a spec and a `PhoneLayerOverlay` entry with the spec's id
    (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.
-   Every overlay fetched online (all but Slope, `PhoneLayerOverlay.needsInternet`) carries a small cloud in its
-   tile's corner (`LayerTileOnlineBadge`), and screen readers hear "<name>, Online"; Slope has none because it
-   also works offline over Mapsforge maps and No map. There is no pill on the row's title.
+   Every overlay is fetched online, so the row's title carries one **Online** pill (`LayerMapKindTag`) and the
+   tiles have no mark of their own.
+   When not every tile fits (`PhoneLayerOverlayRow.kt`), the end of the title line says how many more there are and
+   how many of those are on ("6 more · 1 on"). A tap opens the row as the shortcuts' 4-column grid and **Less**
+   closes it; the panel remembers which (`overlays_expanded`). Overlays the user hid are not in that count: the
+   open grid ends with a dashed "2 hidden" tile that opens the editor, and when all tiles fit the count stands at
+   the end of the title line instead.
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
-   the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row scrolls sideways
-   again after **Done**. Without internet or in the 3D view a tile is greyed
+   the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
+   was after **Done**. Without internet or in the 3D view a tile is greyed
    out and shown as off, and tapping it shows the reason under the row. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. While an overlay is on, the line under the row
@@ -240,7 +256,7 @@ sheet. Base and comparison themes stay independent.
   edit: drag to reorder, tap to hide, tap a hidden tile to add it back. While a tile is held, the others
   slide aside and a dashed slot shows where it will land (`PhoneLayerTileEditor.kt`).
   Version 1 of the saved order (`SHORTCUT_ORDER_VERSION`) applied a changed default order once. From version 2 a
-  shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2) joins an older saved order
+  shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2, Slope in version 3) joins an older saved order
   right after the nearest shortcut before it in the default order, keeping the user's arrangement
   (`PhoneLayerTileOrder.kt`); hidden ones stay hidden, and one hidden after the upgrade stays hidden;
 - the visible overlays in order (`visible_overlays`, `OVERLAY_ORDER_VERSION`), with the same editor and the same

@@ -28,21 +28,23 @@ internal enum class PhoneLayerShortcut(
     MEASURE,
     TERRAIN_3D,
     HILLSHADE(addedInOrderVersion = 2),
+    SLOPE(addedInOrderVersion = 3),
     NIGHT,
     TILT,
     CONTOURS,
 }
 
 /**
- * Tiles of the Overlays row, by the [id] of their [LayerOverlaySpec]; the order of [entries] is the default order:
- * slope, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat hotspots. An overlay added later
- * gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it.
+ * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
+ * the default order: names, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat hotspots. An
+ * overlay added later gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so saved orders
+ * gain it.
  */
 internal enum class PhoneLayerOverlay(
     val id: String,
     val addedInOrderVersion: Int = 1,
 ) {
-    SLOPE("slope"),
+    NAMES("names", addedInOrderVersion = 2),
     HIKING_ROUTES(PhoneTileOverlay.HIKING_ROUTES.id),
     WINTER_ROUTES(PhoneTileOverlay.WINTER_ROUTES.id),
     SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id),
@@ -52,17 +54,6 @@ internal enum class PhoneLayerOverlay(
     SEAMARKS(PhoneTileOverlay.SEAMARKS.id),
     RADAR("radar"),
     HOTSPOTS("hotspots"),
-    ;
-
-    /**
-     * Whether the overlay is fetched online, which its tile marks with a cloud. Only slope can be drawn without a
-     * connection, from downloaded elevation files over Mapsforge maps and No map.
-     */
-    val needsInternet: Boolean get() = this != SLOPE
-
-    companion object {
-        fun ofId(id: String): PhoneLayerOverlay? = entries.firstOrNull { it.id == id }
-    }
 }
 
 /** Which shortcuts and overlays the Layers panel shows, in which order, and which maps were used last. */
@@ -71,6 +62,8 @@ internal data class PhoneLayerPreferencesState(
     val visibleOverlays: List<PhoneLayerOverlay> = PhoneLayerOverlay.entries,
     val recentMapKeys: List<String> = emptyList(),
     val measureHintSeen: Boolean = false,
+    /** The Overlays row was left open, with every tile in a grid. */
+    val overlaysExpanded: Boolean = false,
 ) {
     val hiddenShortcuts: List<PhoneLayerShortcut>
         get() = PhoneLayerShortcut.entries.filterNot { it in visibleShortcuts }
@@ -181,6 +174,7 @@ internal class PhoneLayerPreferences(
             visibleOverlays = overlays,
             recentMapKeys = recent,
             measureHintSeen = preferences.getBoolean(KEY_MEASURE_HINT_SEEN, false),
+            overlaysExpanded = preferences.getBoolean(KEY_OVERLAYS_EXPANDED, false),
         )
     }
 
@@ -194,6 +188,7 @@ internal class PhoneLayerPreferences(
             .putInt(KEY_OVERLAY_ORDER, OVERLAY_ORDER_VERSION)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
+            .putBoolean(KEY_OVERLAYS_EXPANDED, state.overlaysExpanded)
             .apply()
         return state
     }
@@ -228,6 +223,7 @@ internal class PhoneLayerPreferences(
         const val KEY_OVERLAY_ORDER = "overlay_order"
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
+        const val KEY_OVERLAYS_EXPANDED = "overlays_expanded"
     }
 }
 

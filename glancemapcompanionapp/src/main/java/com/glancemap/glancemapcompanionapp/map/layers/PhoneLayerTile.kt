@@ -8,16 +8,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,8 +47,10 @@ internal fun LayerTile(
                 state.active -> colors.onSecondaryContainer
                 else -> colors.onSurfaceVariant
             },
-        border = BorderStroke(1.dp, if (state.active) colors.secondary else colors.outlineVariant),
-        modifier = modifier,
+        border =
+            BorderStroke(1.dp, if (state.active) colors.secondary else colors.outlineVariant)
+                .takeUnless { state.dashed },
+        modifier = if (state.dashed) modifier.dashedTileOutline(colors.outline) else modifier,
     ) {
         Box {
             Column(
@@ -67,6 +73,20 @@ internal fun LayerTile(
     }
 }
 
+private fun Modifier.dashedTileOutline(color: Color): Modifier =
+    drawWithContent {
+        drawContent()
+        val line = 1.dp.toPx()
+        val dashes = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
+        drawRoundRect(
+            color,
+            Offset(line / 2, line / 2),
+            Size(size.width - line, size.height - line),
+            CornerRadius(12.dp.toPx()),
+            style = Stroke(line, pathEffect = dashes),
+        )
+    }
+
 /** The add or remove mark in an edited tile's corner. */
 @Composable
 internal fun BoxScope.LayerTileBadge(badge: ImageVector) {
@@ -75,16 +95,5 @@ internal fun BoxScope.LayerTileBadge(badge: ImageVector) {
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),
-    )
-}
-
-/** A small cloud in the corner of an overlay that is fetched online; it is drawn over the tile, so its size stays. */
-@Composable
-internal fun BoxScope.LayerTileOnlineBadge() {
-    Icon(
-        Icons.Outlined.Cloud,
-        contentDescription = null,
-        tint = LocalContentColor.current.copy(alpha = 0.6f),
-        modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp),
     )
 }

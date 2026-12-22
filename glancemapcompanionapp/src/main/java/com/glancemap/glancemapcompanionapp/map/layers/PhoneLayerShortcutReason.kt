@@ -21,14 +21,24 @@ internal fun terrain3dUnavailableReason(mbtilesKind: PhoneMbtilesKind?): Int? {
     return if (vector) R.string.map_layer_terrain_unavailable_vector_mbtiles else null
 }
 
-/** The line under the shortcuts that explains the greyed one just tapped, as the Overlays row does for its tiles. */
+/** Why the greyed shortcut just tapped is unavailable, otherwise the note of a shortcut that is on. */
+@StringRes
+internal fun layerShortcutMessage(
+    visible: List<LayerShortcutSpec>,
+    explained: PhoneLayerShortcut?,
+): Int? {
+    val reason = visible.firstOrNull { it.shortcut == explained && !it.enabled }?.reason
+    return reason ?: visible.firstOrNull { it.checked && it.note != null }?.note
+}
+
+/** The line under the shortcuts, as the Overlays row has for its tiles. */
 @Composable
-internal fun LayerShortcutReason(
-    @StringRes reason: Int?,
+internal fun LayerShortcutMessage(
+    @StringRes message: Int?,
 ) {
-    reason ?: return
+    message ?: return
     Text(
-        stringResource(reason),
+        stringResource(message),
         Modifier.testTag("layer-shortcut-reason").semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

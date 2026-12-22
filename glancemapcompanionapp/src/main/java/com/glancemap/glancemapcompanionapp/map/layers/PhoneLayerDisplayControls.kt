@@ -57,6 +57,7 @@ import com.glancemap.glancemapcompanionapp.map.terrain.phoneTerrain3dIcon
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 import com.glancemap.glancemapcompanionapp.map.tools.icon
+import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
 
 internal const val LAYER_SHORTCUT_COLUMNS = 4
 internal val layerShortcutSpacing = 6.dp
@@ -73,6 +74,8 @@ internal data class LayerShortcutSpec(
     val shown: Boolean,
     /** Why a greyed shortcut cannot be used, shown under the tiles when it is tapped. */
     @param:StringRes val reason: Int? = null,
+    /** What to know about the shortcut's layer, shown under the tiles while it is on. */
+    @param:StringRes val note: Int? = null,
     val onClick: () -> Unit,
 )
 
@@ -139,7 +142,7 @@ private fun layerMapFeatureSpecs(
     val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
     val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
     return listOf(
-        // Night only applies to the offline renderer. Slope moved to the Overlays row.
+        // Night only applies to the offline renderer.
         LayerShortcutSpec(
             PhoneLayerShortcut.NIGHT,
             R.string.map_layer_quick_night,
@@ -180,6 +183,7 @@ private fun layerMapFeatureSpecs(
             reason = terrainBlock,
         ) { onTerrainPreview?.invoke() },
         layerHillshadeSpec(state, onSettings),
+        layerSlopeSpec(state, rememberValidatedInternet(), onSettings),
     )
 }
 
@@ -217,7 +221,7 @@ internal fun LayerShortcuts(
             onLongClick = { editing = true },
         )
     }
-    LayerShortcutReason(visible.firstOrNull { it.shortcut == explained && !it.enabled }?.reason)
+    LayerShortcutMessage(layerShortcutMessage(visible, explained))
 }
 
 /** Tiles in rows of [LAYER_SHORTCUT_COLUMNS], as the shortcuts show and as the tile editor lays out either row. */
@@ -245,6 +249,8 @@ internal fun <T> LayerTileGrid(
 internal data class LayerTileState(
     val active: Boolean,
     val dimmed: Boolean,
+    /** A dashed outline, for a tile that is not a layer itself. */
+    val dashed: Boolean = false,
 )
 
 @Composable

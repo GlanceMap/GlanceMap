@@ -81,13 +81,13 @@ class MapLayerPanelTest {
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
     @Test
-    fun mbtilesDoesNotOfferAMapsforgeThemeButKeepsTheSlopeOverlay() {
+    fun mbtilesDoesNotOfferAMapsforgeThemeButKeepsTheSlopeShortcut() {
         val mbtiles = PhoneOfflineMap(File("Alps.mbtiles"))
         state.value = state.value.copy(base = PhoneMapSource.Offline(mbtiles), offlineMaps = listOf(mbtiles))
         setContent()
         composeRule.onNodeWithTag("layer-base-theme-link").assertDoesNotExist()
         // MapLibre draws MBTiles, so slope comes from online elevation there.
-        composeRule.onNodeWithTag("layer-overlay-slope").assertExists()
+        shortcut(PhoneLayerShortcut.SLOPE).assertExists()
         composeRule.onNodeWithTag("layer-base-slot").assertTextContains("Alps", substring = true)
     }
 
@@ -131,7 +131,7 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun shortcutsOmitPoiAndAddNightForOfflineBaseWhileSlopeIsAnOverlay() {
+    fun shortcutsOmitPoiAndAddNightForOfflineBaseAndSwitchSlope() {
         setContent()
         composeRule
             .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tools_poi_global_visibility))
@@ -142,7 +142,7 @@ class MapLayerPanelTest {
             state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap), hasElevationData = true)
         }
         composeRule.onNodeWithContentDescription(night).assertIsDisplayed()
-        composeRule.onNodeWithTag("layer-overlay-slope").performScrollTo().performClick()
+        shortcut(PhoneLayerShortcut.SLOPE).performScrollTo().performClick()
         composeRule.runOnIdle { assertTrue(state.value.mapSettings.reliefOverlayEnabled) }
     }
 
@@ -222,18 +222,34 @@ class MapLayerPanelTest {
     }
 
     @Test
+    fun overlaysOpenAsAGridThatIsRememberedAndEndsWithTheHiddenCount() {
+        val visible = PhoneLayerOverlay.entries - PhoneLayerOverlay.RADAR
+        val preferences = state.value.layerPreferences.copy(visibleOverlays = visible)
+        state.value = state.value.copy(layerPreferences = preferences)
+        setContent()
+        composeRule.onNodeWithTag("layer-overlays-hidden").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("layer-overlays-more").performScrollTo().performClick()
+        composeRule.runOnIdle { assertTrue(state.value.layerPreferences.overlaysExpanded) }
+        composeRule.onNodeWithTag("layer-overlays-hidden").performScrollTo().performClick()
+        composeRule.onNodeWithTag("layer-overlays-editor").assertExists()
+        composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
+
+        composeRule.onNodeWithTag("layer-overlays-less").performScrollTo().performClick()
+        composeRule.runOnIdle { assertFalse(state.value.layerPreferences.overlaysExpanded) }
+        composeRule.onNodeWithTag("layer-overlays-more").assertExists()
+    }
+
+    @Test
     fun longPressEditsOverlaysWithTheSameEditorAsShortcuts() {
         setContent()
-        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+        overlay(PhoneLayerOverlay.NAMES).performScrollTo().performTouchInput { longClick() }
         composeRule.onNodeWithTag("layer-overlays-editor").assertExists()
         composeRule.onNodeWithTag("layer-shortcuts-editor").assertDoesNotExist()
         composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
-        val online = composeRule.activity.getString(R.string.map_layer_group_online)
         val hiking = composeRule.activity.getString(R.string.map_layer_overlay_hiking_routes)
-        val slope = composeRule.activity.getString(R.string.map_layer_quick_slope)
-        overlay(PhoneLayerOverlay.HIKING_ROUTES).assert(hasContentDescription("$hiking, $online"))
-        overlay(PhoneLayerOverlay.SLOPE).assert(hasContentDescription(slope))
-        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+        overlay(PhoneLayerOverlay.HIKING_ROUTES).assert(hasContentDescription(hiking))
+        overlay(PhoneLayerOverlay.NAMES).performScrollTo().performTouchInput { longClick() }
 
         overlay(PhoneLayerOverlay.HIKING_ROUTES).performScrollTo().performClick()
         composeRule.runOnIdle {
@@ -241,9 +257,9 @@ class MapLayerPanelTest {
         }
         composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
         overlay(PhoneLayerOverlay.HIKING_ROUTES).assertDoesNotExist()
-        overlay(PhoneLayerOverlay.SLOPE).assertExists()
+        overlay(PhoneLayerOverlay.NAMES).assertExists()
 
-        overlay(PhoneLayerOverlay.SLOPE).performScrollTo().performTouchInput { longClick() }
+        overlay(PhoneLayerOverlay.NAMES).performScrollTo().performTouchInput { longClick() }
         overlay(PhoneLayerOverlay.HIKING_ROUTES).performScrollTo().performClick()
         composeRule.runOnIdle {
             assertEquals(

@@ -181,6 +181,17 @@ internal class PhoneTileOverlayPreferences(
     var enabled by mutableStateOf(load())
         private set
 
+    /** Names are text layers, not tile images, so they are not a [PhoneTileOverlay]; see [namesOverlaySpec]. */
+    var namesEnabled by mutableStateOf(preferences.getBoolean(NAMES_KEY, false))
+        private set
+
+    fun updateNames(value: Boolean) {
+        if (value == namesEnabled) return
+        PhoneOverlayDiagnostics.layer(PhoneOverlayKind.NAMES, on = value)
+        namesEnabled = value
+        preferences.edit().putBoolean(NAMES_KEY, value).apply()
+    }
+
     fun isEnabled(overlay: PhoneTileOverlay): Boolean = overlay in enabled
 
     fun update(
@@ -210,6 +221,7 @@ internal class PhoneTileOverlayPreferences(
 
     companion object {
         private const val SEAMARK_KEY = "enabled"
+        private const val NAMES_KEY = "names"
 
         @Volatile private var instance: PhoneTileOverlayPreferences? = null
 

@@ -57,4 +57,11 @@
 
     <string name="map_layer_overlays_edit">Edytuj nakładki</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">Widok 3D nie jest dostępny dla wektorowych map MBTiles. Użyj mapy offline (OAM), rastrowej lub online.</string>
+    <string name="map_layer_overlay_names">Nazwy</string>
+    <string name="map_layer_overlay_names_note">Nazwy szczytów z wysokością, przełęczy, miejscowości i jezior z OpenFreeMap, wczytywane online.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Ta mapa pokazuje już własne nazwy. Używaj z mapami satelitarnymi lub innymi mapami obrazowymi.</string>
+    <string name="map_layer_overlays_more">Jeszcze %1$d</string>
+    <string name="map_layer_overlays_more_on">włączone: %1$d</string>
+    <string name="map_layer_overlays_less">Mniej</string>
+    <string name="map_layer_overlays_hidden_count">Ukryte: %1$d</string>
 </resources>

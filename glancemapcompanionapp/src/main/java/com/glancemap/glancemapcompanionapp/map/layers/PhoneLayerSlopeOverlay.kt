@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Landscape
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 
 /**
  * Slope over Mapsforge maps and No map is computed from downloaded elevation files, so it works offline; over
@@ -24,18 +25,26 @@ internal fun slopeOverlayBlock(
     }
 }
 
-/** The slope choice stays the existing map setting, so a slope overlay turned on before keeps showing. */
-internal fun slopeOverlaySpec(
-    settings: PhoneMapSettings,
-    block: LayerOverlayBlock?,
+/**
+ * The Slope shortcut switches the existing map setting, so a slope overlay turned on before keeps showing. It is
+ * greyed with its reason where slope cannot be drawn, and its note stays under the shortcuts while it is shown.
+ */
+internal fun layerSlopeSpec(
+    state: MapToolsLayerState,
+    online: Boolean,
     onSettings: (PhoneMapSettings) -> Unit,
-): LayerOverlaySpec =
-    LayerOverlaySpec(
-        id = "slope",
-        label = R.string.map_layer_quick_slope,
-        icon = Icons.Filled.Landscape,
-        chosen = settings.reliefOverlayEnabled,
-        block = block,
+): LayerShortcutSpec {
+    val settings = state.mapSettings
+    val block = slopeOverlayBlock(state.base, state.terrain3dEnabled, online, state.hasElevationData)
+    return LayerShortcutSpec(
+        PhoneLayerShortcut.SLOPE,
+        R.string.map_layer_quick_slope,
+        R.string.map_layer_quick_slope,
+        Icons.Filled.Landscape,
+        checked = block == null && settings.reliefOverlayEnabled,
+        enabled = block == null,
+        shown = true,
+        reason = block?.reason,
         note = R.string.map_layer_overlay_slope_note,
-        onChange = { on -> onSettings(settings.copy(reliefOverlayEnabled = on)) },
-    )
+    ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) }
+}

@@ -32,6 +32,7 @@ internal fun PhoneMapLibrePrimaryOverlays(
     fitCallbacks: GpxFitCallbacks,
 ) {
     SynchronizePhoneTileOverlays(state.runtime)
+    SynchronizePhoneNamesOverlay(state.runtime)
     SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState =
@@ -85,6 +86,7 @@ internal fun PhoneMapLibreComparisonOverlays(
     rasterOpacity: Float,
 ) {
     SynchronizePhoneTileOverlays(state.runtime)
+    SynchronizePhoneNamesOverlay(state.runtime)
     SynchronizeGpxOverlay(
         runtime = state.runtime,
         overlayState = state.gpx.copy(isVisible = state.gpx.isVisible && state.overlaysVisible),
