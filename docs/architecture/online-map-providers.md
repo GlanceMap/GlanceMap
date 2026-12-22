@@ -112,11 +112,14 @@ provider's zoom range) under the current map centre, or under a regional
 provider's area centre when the map is elsewhere. Tiles come through a separate
 8 MB OkHttp disk cache (`online-map-previews`), cache first, with a
 `GlanceMapCompanion/1` User-Agent. Tile URLs can contain API keys and are never
-logged. Vector-style providers such as OpenFreeMap have no single tile; their
-preview is an offscreen MapLibre snapshot of the same tile area (centre of that
-tile, matching coverage), without logo or attribution overlay, stored as PNG in
-`online-map-vector-previews` (newest 32 kept) and skipped after 15 s. A lettered
-placeholder shows until a preview loads or when it fails. A small caption under the
+logged. Vector-style providers (OpenFreeMap, Open Waters: Seamap) have no single
+tile and always show the lettered placeholder. Do not draw their style for a
+preview: MapLibre's `MapSnapshotter` must run on the main thread and waits there
+for its render thread, which a heavy style can hold for seconds, and an earlier
+version redrew it each time the map centre reached another tile. A capture from a
+Galaxy S8 Active with that version shows the whole app frozen for 6 to 10 seconds
+at a time with the Library open.
+The placeholder also shows until a tile loads or when it fails. A small caption under the
 list (10 sp) credits OpenStreetMap contributors and the map providers; the previews carry
 no credit of their own, so it must stay. The header
 shows the number of online maps, and the right edge of the list fades while

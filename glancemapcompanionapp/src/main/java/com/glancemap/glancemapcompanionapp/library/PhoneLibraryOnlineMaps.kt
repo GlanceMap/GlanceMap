@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneVectorMapPreviews
 import com.glancemap.glancemapcompanionapp.map.online.PhoneOnlineMapPreviewTiles
 import com.glancemap.glancemapcompanionapp.map.online.onlineMapPreviewTile
 import com.glancemap.glancemapcompanionapp.map.online.previewTileUrl
@@ -150,7 +149,10 @@ private fun LibraryOnlineMapCard(
     }
 }
 
-/** One tile around the map's current centre; vector-style providers show a MapLibre snapshot of the same area. */
+/**
+ * One tile around the map's current centre. Vector-style providers have no tile image and keep the lettered
+ * placeholder: drawing their style here (MapLibre's `MapSnapshotter`) can block the main thread for seconds.
+ */
 @Composable
 private fun LibraryOnlineMapPreview(
     source: PhoneOnlineMapSource,
@@ -162,18 +164,8 @@ private fun LibraryOnlineMapPreview(
     val provider = PhoneMapRendererCatalog.providerForOnlineSource(source)
     val tile = provider?.let { onlineMapPreviewTile(it, center.latitude, center.longitude) }
     val url = tile?.let { provider.previewTileUrl(it) }
-    val vectorKey = if (url == null && tile != null) PhoneVectorMapPreviews.key(provider, tile) else null
-    val initial = url?.let(PhoneOnlineMapPreviewTiles::cached) ?: vectorKey?.let(PhoneVectorMapPreviews::cached)
-    val bitmap by produceState(initial, url, vectorKey) {
-        if (value == null) {
-            value =
-                when {
-                    url != null -> PhoneOnlineMapPreviewTiles.load(context, url)
-                    provider != null && tile != null && vectorKey != null ->
-                        PhoneVectorMapPreviews.load(context, provider, tile)
-                    else -> null
-                }
-        }
+    val bitmap by produceState(url?.let(PhoneOnlineMapPreviewTiles::cached), url) {
+        if (value == null && url != null) value = PhoneOnlineMapPreviewTiles.load(context, url)
     }
     val loaded = bitmap
     if (loaded != null) {
