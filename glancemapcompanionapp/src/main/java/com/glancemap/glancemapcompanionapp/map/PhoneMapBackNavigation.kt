@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysisState
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolContentMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -36,7 +37,7 @@ internal data class PhoneMapBackActions(
     val cancelCheckpoint: () -> Unit,
     val cancelSearch: () -> Unit,
     val closeRouteBuilder: () -> Unit,
-    /** Leaves the trail open in Find trails for its list; true when there was one. */
+    /** Leaves the trail open in the Find trails tab for its list; true when there was one. */
     val closeTrail: () -> Boolean,
     val openMenu: () -> Unit,
 )
@@ -94,7 +95,8 @@ internal class PhoneMapBackNavigation(
 
     /** A full panel shrinks first, as for every tool; then Back goes from the trail to the list. */
     private fun backClosesTrail(ui: PhoneMapUiState): Boolean =
-        ui.toolPanel.activeTool == MapTool.TRAILS &&
+        ui.toolPanel.activeTool == MapTool.HIKE &&
+            ui.toolPanel.contentMode == MapToolContentMode.MAIN &&
             ui.toolPanel.mode == MapToolPanelMode.SPLIT &&
             !ui.toolLauncherExpanded
 

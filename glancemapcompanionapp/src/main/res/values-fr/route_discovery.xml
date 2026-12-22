@@ -3,8 +3,6 @@
     <string name="trails_title">Trouver des sentiers</string>
     <string name="trails_unnamed">Sentier sans nom</string>
     <string name="trails_loading">Recherche de sentiers…</string>
-    <string name="trails_list_heading">Sentiers dans cette zone</string>
-    <string name="trails_list_hint">Mis à jour quand vous déplacez la carte</string>
     <string name="trails_row_away">à %1$s</string>
     <string name="trails_row_long_distance">Sentier de grande randonnée</string>
     <string name="trails_row_cable_car">Comprend un téléphérique</string>
@@ -50,7 +48,6 @@
     <string name="trails_profile_start">Départ %1$s</string>
     <string name="trails_profile_end">Arrivée %1$s</string>
     <string name="trails_saved">Enregistré dans votre Bibliothèque</string>
-    <string name="trails_saved_note">Disponible hors ligne. L’activité du jour reste inchangée.</string>
     <string name="trails_save_failed">Ce sentier n’a pas pu être enregistré. Réessayez.</string>
     <string name="trails_difficulty_hiking">Chemin de randonnée</string>
     <string name="trails_difficulty_hiking_advice">Chemin bien tracé, en général régulier.</string>
@@ -68,4 +65,20 @@
     <string name="trails_includes_ferry">Comprend un ferry. La distance, le dénivelé et la durée ne comptent que la marche.</string>
     <string name="trails_includes_train">Comprend un train. La distance, le dénivelé et la durée ne comptent que la marche.</string>
     <string name="discovery_use_center">Utiliser le centre de la carte</string>
+    <string name="trails_action_start">Démarrer la rando</string>
+    <string name="trails_action_plan">Planifier</string>
+    <string name="trails_row_climb">%1$s de montée</string>
+    <string name="trails_count_filtered">%1$d sentiers sur %2$d</string>
+    <string name="trails_filter_distance">Distance</string>
+    <string name="trails_filter_difficulty">Difficulté</string>
+    <string name="trails_filter_any">Toutes</string>
+    <string name="trails_filter_up_to">Jusqu’à %1$s</string>
+    <string name="trails_filter_checking">%1$d vérifiés sur %2$d</string>
+    <string name="trails_filter_none">Aucun sentier ne correspond à vos filtres</string>
+    <string name="trails_filter_unknown">Pas assez de données pour filtrer</string>
+    <plurals name="trails_count">
+        <item quantity="one">%1$d sentier</item>
+        <item quantity="many">%1$d sentiers</item>
+        <item quantity="other">%1$d sentiers</item>
+    </plurals>
 </resources>

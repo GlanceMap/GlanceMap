@@ -1,7 +1,8 @@
 # Find trails
 
-**Find trails** lists the marked hiking trails of the area on the map. It opens from the left menu and from the
-toolbar's New button, as `MapTool.TRAILS`. Trails come from one provider, Waymarked Trails, which publishes the
+**Find trails** lists the marked hiking trails of the area on the map. It is one tab of the Activity panel, beside the
+Trip tab, and opens from the left menu, the toolbar's New button, the Activity's "+" menu and its empty state. Trails are
+browsed inside that tab; a trail gets a tab of its own only once it is started or planned. Trails come from one provider, Waymarked Trails, which publishes the
 hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is kept on the
 phone.
 
@@ -16,11 +17,16 @@ phone.
 | Provider requests and parsing | `discovery/Waymarked*.kt`, `TrailLines.kt`, `TrailSign.kt`, `TrailTerrain.kt` |
 | Recent results and time limits | `discovery/TrailDiscoveryRepository.kt` |
 | When to ask, what to list | `discovery/FindTrailsViewModel.kt`, `TrailSearchArea.kt` |
+| The tab itself | `hike/PhoneHikeTrailsTab.kt` |
+| Length, climb and time of listed trails | `discovery/TrailSummaries.kt` |
+| Filters | `discovery/TrailFilters.kt`, `TrailFiltering.kt`, `TrailFilterPreferences.kt`, `TrailFilterBar.kt`, `TrailFilterScale.kt` |
+| Saving, starting and planning | `discovery/TrailLibrary.kt` |
 | Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailDetails.kt`, `TrailFacts.kt` |
 | Map side: live area, framing, taps | `map/PhoneMapFindTrails.kt` |
 | Trail lines | `map/overlays/PhoneFindTrailOverlays.kt` |
 
-`MapToolPanelState` alone says whether the panel is open; `PhoneMapBackNavigation` goes from the expanded panel to
+The lines are on the map while the Activity panel is open with the Find trails tab selected (`showsFindTrails`). The tab
+is saved with the other tabs, the opened trail is not. `PhoneMapBackNavigation` goes from the expanded panel to
 the trail, then to the list, then to the map.
 
 ## Live search
@@ -38,11 +44,26 @@ The list follows the map, but the provider is asked as little as possible:
   difficulty of 400 listed trails, all in memory.
 
 A row shows the length and difficulty once its details are read. That happens only for rows on screen for 0.4 s, two
-at a time and without heights. Long-distance trails (`INT` and `NAT` networks) are skipped, as they can be several
+at a time and without heights, and only while no filter is on. Long-distance trails (`INT` and `NAT` networks) are skipped, as they can be several
 megabytes.
 
 Up to 40 trails are listed: named ones first, then nearest first, by how close the line passes to the middle of the
 map. A trail whose mappers gave no name, number or places comes last, as "Unnamed trail".
+
+## Filters
+
+Distance, time, climb and difficulty narrow the list and the lines on the map together, and are kept between uses. The
+provider's list has none of these values, so while a filter is on **every listed trail is read** (at most 40), nearest
+first and two at a time. This sends the provider clearly more requests than browsing without filters, which matters for
+the agreement still to be made with its operator.
+
+- Distance and difficulty need one request per trail. Time and climb need a second one for the heights, which is
+  skipped when distance or difficulty already rules the trail out.
+- What was read is kept with the summaries, so changing a filter asks only for what is missing.
+- Long-distance trails and trails too long to open are never read; they count as longer than any limit.
+- A trail that lacks a needed value (no grade, gaps in the line, a failed request) is listed under "Not enough data to
+  filter" instead of being hidden. A failed request is tried again when the filters change or the tab is opened again.
+- Leaving the tab stops the reading. The last step of each slider means "or more".
 
 ## Waymarked Trails
 
@@ -97,8 +118,10 @@ invalid geometry makes a trail impossible to save rather than connecting across 
 **Save to Library** writes escaped GPX 1.1 with the trail's source, ID, operator, licence, attribution and address, and
 goes through `RouteLibraryRepository.saveGpxRoute`. `publishedTrailId` in the Library index makes saving idempotent and
 tells the panel which trails are already saved; a trail deleted from the Library can be saved again. Saving selects the
-route. **Open in Activity** opens it as a plain tab (`PhoneHikeViewModel.openNewTab`), leaving the Active activity as it
-is; **Send to Watch** goes through the Activity's own path.
+route. **Start hike** and **Plan** save the trail first if needed and open it in its own Activity tab
+(`PhoneHikeViewModel.openNewTab`). Plan leaves the Active activity as it is; Start hike also starts phone guidance, and
+asks first when another route is being guided. A trail left while it is still being saved is kept but not opened.
+**Send to Watch**, offered once the trail is saved, goes through the Activity's own path.
 Saved trails work offline because they are ordinary Library routes.
 
 ## Removed sources

@@ -7,7 +7,6 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.enabledFileNames
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 
 /** What a chosen search result changes on the map. */
@@ -22,6 +21,8 @@ internal data class PhoneMapSearchSelectionSlots(
 internal data class PhoneMapSearchTargets(
     val weatherSelection: Boolean,
     val onWeatherPointSelected: (PhoneMapCoordinate, String?) -> Unit,
+    /** Find trails is shown, so the map only moves to the place. */
+    val findingTrails: Boolean = false,
 )
 
 internal data class PhoneMapSearchInputs(
@@ -69,8 +70,7 @@ private fun PhoneMapSearchInputs.selectResult(result: PhoneMapSearchResult) {
     open.value = false
     slots.selectedPoi.value = null
     // Find trails lists the trails around the place, so the place's own card would only cover them.
-    val findingTrails = slots.ui.value.toolPanel.activeTool == MapTool.TRAILS
-    slots.searchSelection.value = result.takeUnless { findingTrails }
+    slots.searchSelection.value = result.takeUnless { targets.findingTrails }
     if (targets.weatherSelection) targets.onWeatherPointSelected(result.point, result.label)
     slots.hasFittedGpx.value = true
     takeCamera()

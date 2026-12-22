@@ -46,6 +46,7 @@ internal fun PhoneHikeHeaderAction(
             onOpenNewTab = { picker.show = true },
             onImport = onImport,
             importing = importing,
+            onFindTrails = hikeController::openTrails,
             tripOnMap = tripOnMap,
         ),
     )

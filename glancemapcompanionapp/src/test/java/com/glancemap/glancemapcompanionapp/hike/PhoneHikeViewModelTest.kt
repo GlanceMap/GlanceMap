@@ -228,6 +228,29 @@ class PhoneHikeViewModelTest {
     }
 
     @Test
+    fun aRouteOpenedToStartAsksTheHostToGuideIt() {
+        val viewModel = tracked(dependencies())
+        viewModel.openTrails()
+        viewModel.openNewTab(PhoneLibraryItem.Gpx(route), PhoneHikeOpened.START)
+
+        val state = viewModel.state.value
+        assertEquals(state.data.selectedId, state.guidanceStartRequest)
+        assertTrue(state.data.trailsOpen)
+        assertNull(state.pendingActive)
+    }
+
+    @Test
+    fun aRouteOpenedToStartWhileGuidedAsksBeforeStoppingTheOther() {
+        val viewModel = tracked(dependencies())
+        guide(viewModel, viewModel.open(route))
+        viewModel.openNewTab(PhoneLibraryItem.Gpx(ridge), PhoneHikeOpened.START)
+
+        val state = viewModel.state.value
+        assertEquals(PhoneHikePendingActive(state.data.selectedId!!, startGuidance = true), state.pendingActive)
+        assertNull(state.guidanceStartRequest)
+    }
+
+    @Test
     fun theGuidedTabSentAgainDoesNotAsk() {
         val viewModel = tracked(dependencies())
         val guided = viewModel.open(route)

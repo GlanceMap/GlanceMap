@@ -109,6 +109,10 @@ internal data class PhoneHikeWorkspaceData(
     val tripTitle: String? = null,
     /** True while the Trip tab is selected; no single route is selected then. */
     val tripSelected: Boolean = false,
+    /** Find trails is open as its own tab, after the Trip tab. Missing in older workspace files. */
+    val trailsOpen: Boolean = false,
+    /** True while the Find trails tab is selected; no single route and no trip is selected then. */
+    val trailsSelected: Boolean = false,
     /** The trip days among the routes, by route id. Missing in older workspace files. */
     val tabDays: Map<String, PhoneHikeTabDay> = emptyMap(),
     /** Older versions' Today's activity, folded into the tabs on load ([migratedToday]); null afterwards. */
@@ -118,7 +122,7 @@ internal data class PhoneHikeWorkspaceData(
 ) {
     /** Legacy [previewId] and [todayId] are folded into the tab list on load; both are null afterwards. */
     val selectedId: String?
-        get() = selectedPreviewTabId.takeIf { previewSelected && !tripSelected }
+        get() = selectedPreviewTabId.takeIf { previewSelected && !tripSelected && !trailsSelected }
     val selectedPlan: PhoneHikePlan? get() = selectedId?.let(::plan)
 
     /** True while the selected tab is the Active activity. */
@@ -126,7 +130,12 @@ internal data class PhoneHikeWorkspaceData(
 
     fun selectTab(routeId: String): PhoneHikeWorkspaceData =
         if (previewTabs.any { it.routeId == routeId }) {
-            copy(previewSelected = true, selectedPreviewTabId = routeId, tripSelected = false)
+            copy(
+                previewSelected = true,
+                selectedPreviewTabId = routeId,
+                tripSelected = false,
+                trailsSelected = false,
+            )
         } else {
             this
         }

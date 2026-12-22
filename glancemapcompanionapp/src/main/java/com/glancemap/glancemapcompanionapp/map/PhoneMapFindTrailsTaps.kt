@@ -4,7 +4,6 @@ import com.glancemap.glancemapcompanionapp.discovery.FindTrailsViewModel
 import com.glancemap.glancemapcompanionapp.discovery.NearbyTrail
 import com.glancemap.glancemapcompanionapp.discovery.metersFrom
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
-import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
 import com.glancemap.trailcore.geo.GeoPoint
 
 /** The listed trail whose line passes closest to [point], within [reachMeters]. */
@@ -21,10 +20,10 @@ internal fun List<NearbyTrail>.trailAt(
 internal fun openPhoneMapTrailAt(
     point: PhoneMapCoordinate,
     viewModel: FindTrailsViewModel,
-    panel: MapToolPanelState,
+    shown: Boolean,
     reachMeters: Double?,
 ): Boolean {
-    val listed = if (panel.showsFindTrails) viewModel.results.value.trails else emptyList()
+    val listed = if (shown) viewModel.filtering.shown.value.listed else emptyList()
     val nearby = reachMeters?.let { listed.trailAt(GeoPoint(point.latitude, point.longitude), it) }
     val openId =
         viewModel.open.value

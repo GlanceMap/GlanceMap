@@ -2,8 +2,6 @@
     <string name="trails_title">Find trails</string>
     <string name="trails_unnamed">Unnamed trail</string>
     <string name="trails_loading">Finding trails…</string>
-    <string name="trails_list_heading">Trails in this area</string>
-    <string name="trails_list_hint">Updates as you move the map</string>
     <string name="trails_row_away">%1$s away</string>
     <string name="trails_row_long_distance">Long-distance trail</string>
     <string name="trails_row_cable_car">Includes a cable car</string>
@@ -49,7 +47,6 @@
     <string name="trails_profile_start">Start %1$s</string>
     <string name="trails_profile_end">End %1$s</string>
     <string name="trails_saved">Saved to your Library</string>
-    <string name="trails_saved_note">Works offline. Today’s activity stays as it was.</string>
     <string name="trails_save_failed">This trail couldn’t be saved. Try again.</string>
     <string name="trails_difficulty_hiking">Hiking path</string>
     <string name="trails_difficulty_hiking_advice">Well-made path, mostly even.</string>
@@ -67,4 +64,23 @@
     <string name="trails_includes_ferry">Includes a ferry. Distance, climb and time count only the walking.</string>
     <string name="trails_includes_train">Includes a train. Distance, climb and time count only the walking.</string>
     <string name="discovery_use_center">Use map centre</string>
+    <string name="trails_action_start">Start hike</string>
+    <string name="trails_action_plan">Plan</string>
+    <string name="trails_row_climb">%1$s climb</string>
+    <string name="trails_count_filtered">%1$d of %2$d trails</string>
+    <string name="trails_filter_distance">Distance</string>
+    <string name="trails_filter_difficulty">Difficulty</string>
+    <string name="trails_filter_any">Any</string>
+    <string name="trails_filter_up_to">Up to %1$s</string>
+    <string name="trails_filter_checking">Checked %1$d of %2$d</string>
+    <string name="trails_filter_none">No trails match your filters</string>
+    <string name="trails_filter_unknown">Not enough data to filter</string>
+    <plurals name="trails_count">
+        <item quantity="one">%1$d trail</item>
+        <item quantity="other">%1$d trails</item>
+    </plurals>
+    <string name="trails_filter_km" translatable="false">%1$d km</string>
+    <string name="trails_filter_mi" translatable="false">%1$d mi</string>
+    <string name="trails_filter_between" translatable="false">%1$s – %2$s</string>
+    <string name="trails_filter_from" translatable="false">%1$s+</string>
 </resources>

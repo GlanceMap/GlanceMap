@@ -24,6 +24,15 @@ internal data class TrailSummary(
     val difficulty: TrailDifficulty? = null,
     val transport: Set<TrailTransport> = emptySet(),
     val tooLong: Boolean = false,
+    /** Null when it is unknown or not reliable; [heightsRead] says whether it was asked for. */
+    val climb: TrailClimb? = null,
+    val heightsRead: Boolean = false,
+)
+
+/** What a trail climbs and how long it takes, which depends on that. */
+internal data class TrailClimb(
+    val ascentMeters: Double,
+    val seconds: Double,
 )
 
 /** Keeps what was asked for recently, so going back, zooming or reopening a trail does not ask the provider again. */
@@ -51,16 +60,23 @@ internal class TrailDiscoveryRepository(
             }
         }
 
-    /** Null when it cannot be read now; the row then simply says less. */
-    suspend fun summary(trail: PublishedTrail): TrailSummary? =
+    /** Null when it cannot be read now; the row then simply says less. [heights] also reads the climb and time. */
+    suspend fun summary(
+        trail: PublishedTrail,
+        heights: Boolean = false,
+    ): TrailSummary? =
         withContext(io) {
-            summaries[trail.id] ?: readSummary(trail)?.also { summaries[trail.id] = it }
+            summaries[trail.id]?.takeIf { !heights || it.heightsRead || it.tooLong }
+                ?: readSummary(trail, heights)?.also { summaries[trail.id] = it }
         }
 
     @Suppress("SwallowedException") // A row without its length is not an error worth showing.
-    private suspend fun readSummary(trail: PublishedTrail): TrailSummary? =
+    private suspend fun readSummary(
+        trail: PublishedTrail,
+        heights: Boolean,
+    ): TrailSummary? =
         try {
-            withinDeadline { provider.detail(trail, heights = false) }.summary()
+            withinDeadline { provider.detail(trail, heights) }.summary()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: TrailDiscoveryException) {
@@ -73,7 +89,17 @@ internal class TrailDiscoveryRepository(
         withTimeoutOrNull(REQUEST_DEADLINE_MILLIS) { request() }
             ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
 
-    private fun PublishedTrail.summary() = TrailSummary(distanceMeters, difficulty, transport)
+    private fun PublishedTrail.summary() =
+        TrailSummary(
+            distanceMeters = distanceMeters,
+            difficulty = difficulty,
+            transport = transport,
+            climb =
+                profile
+                    ?.takeIf { hasReliableClimb }
+                    ?.let { TrailClimb(it.totalAscentMeters, it.estimatedDurationSeconds) },
+            heightsRead = hasElevation,
+        )
 
     private companion object {
         const val SEARCH_LIFETIME_MILLIS = 300_000L

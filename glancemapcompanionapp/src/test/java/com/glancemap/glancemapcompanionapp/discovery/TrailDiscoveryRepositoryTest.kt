@@ -57,6 +57,19 @@ class TrailDiscoveryRepositoryTest {
         }
 
     @Test
+    fun aRowReadWithoutHeightsIsAskedAgainWhenTheClimbIsNeeded() =
+        runTest {
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDetail = { it.copy(geometry = flatLine(null), geometryComplete = true) }
+            assertNull(repository.summary(testTrail("a"))!!.climb)
+
+            provider.onDetail = { it.copy(geometry = flatLine(500.0), geometryComplete = true) }
+            assertTrue(repository.summary(testTrail("a"), heights = true)!!.climb!!.seconds > 0.0)
+            repository.summary(testTrail("a"), heights = true)
+            assertEquals(listOf("a" to false, "a" to true), provider.details)
+        }
+
+    @Test
     fun aTrailWithoutHeightsIsAskedForAgain() =
         runTest {
             val repository = repository(StandardTestDispatcher(testScheduler))

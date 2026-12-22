@@ -24,11 +24,11 @@ internal fun rememberFindTrailOverlays(
     shown: Boolean,
     settings: PhoneMapGpxSettings,
 ): List<PhoneMapGpxOverlay> {
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val listed by viewModel.filtering.shown.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
     val trail = open?.trail
-    return remember(results.trails, trail, shown, settings) {
-        if (shown) findTrailOverlays(results.trails, trail, settings) else emptyList()
+    return remember(listed, trail, shown, settings) {
+        if (shown) findTrailOverlays(listed.listed, trail, settings) else emptyList()
     }
 }
 

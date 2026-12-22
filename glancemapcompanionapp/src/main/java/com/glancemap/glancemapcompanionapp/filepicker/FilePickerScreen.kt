@@ -40,6 +40,7 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeActivationDialog
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeGpxPickerHost
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeHeaderAction
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeMapToggle
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeOpened
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTabCallbacks
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayInputs
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTodayTab
@@ -623,8 +624,10 @@ internal fun FilePickerScreen(
                                 when (activeHomeArea) {
                                     CompanionHomeArea.SETTINGS -> contentSettingsTool
                                     CompanionHomeArea.LIBRARY -> MapTool.LIBRARY
-                                    CompanionHomeArea.FIND_TRAILS -> MapTool.TRAILS
-                                    CompanionHomeArea.HOME, CompanionHomeArea.ROUTES -> MapTool.HIKE
+                                    CompanionHomeArea.HOME,
+                                    CompanionHomeArea.ROUTES,
+                                    CompanionHomeArea.FIND_TRAILS,
+                                    -> MapTool.HIKE
                                     else -> libraryMapTool
                                 },
                             hikeController = hikeController,
@@ -752,10 +755,9 @@ internal fun FilePickerScreen(
                                         settingsReturnToGeneral = true
                                     },
                                     onOpenLegendGuide = { dialogs.openGuide(QuickGuideMode.MAP_LEGEND) },
-                                    onOpenRoute = { routeId ->
-                                        val route = routeLibraryUiState.routes.firstOrNull { it.id == routeId }
-                                        route?.let { hikeController.openNewTab(PhoneLibraryItem.Gpx(it)) }
-                                        route != null
+                                    onHikeTrail = { route, start ->
+                                        val then = if (start) PhoneHikeOpened.START else PhoneHikeOpened.SHOW
+                                        hikeController.openNewTab(PhoneLibraryItem.Gpx(route), then)
                                     },
                                     onSendRoute =
                                         { routeId: String -> sendHikeRouteToWatch(PhoneHikeWatchTarget(routeId, null)) }

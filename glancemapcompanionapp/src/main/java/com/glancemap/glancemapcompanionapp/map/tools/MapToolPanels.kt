@@ -70,7 +70,6 @@ internal fun MapToolPanelContent(
     hikeContent: @Composable () -> Unit = {},
     routeToolsContent: @Composable () -> Unit = {},
     libraryContent: @Composable (MapToolsPanelState, MapToolsPanelActions) -> Unit = { _, _ -> },
-    trailsContent: @Composable () -> Unit = {},
 ) {
     val pageState = rememberSaveableStateHolder()
     val pageKey = "${tool.name}:${contentMode.name}:${featureSettingsSection.name}"
@@ -95,7 +94,6 @@ internal fun MapToolPanelContent(
                 MapTool.GPX ->
                     // Routes live in the Library; nothing else is left to show here.
                     LaunchedEffect(Unit) { actions.onOpenTool(MapTool.LIBRARY) }
-                MapTool.TRAILS -> trailsContent()
                 MapTool.POI ->
                     MapToolsPoiPanel(
                         state = state.poi,

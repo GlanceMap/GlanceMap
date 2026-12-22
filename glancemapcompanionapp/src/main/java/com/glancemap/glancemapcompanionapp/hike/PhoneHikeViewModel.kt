@@ -142,25 +142,25 @@ internal class PhoneHikeViewModel(
         }
 
     /** A map GPX opened for analysis goes into its own tab without touching the Active activity. */
-    fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, activate = false)
+    fun preview(item: PhoneMapGpxItem) = prepare(PhoneLibraryItem.FolderGpx(item), null, PhoneHikeOpened.SHOW)
 
-    /** Opens [item] in its own tab; with [activate], as sending it to the watch does, it also becomes Active. */
+    /** Opens [item] in its own tab, and does what [then] says with it. */
     fun openNewTab(
         item: PhoneLibraryItem,
-        activate: Boolean = false,
-    ) = prepare(item, null, activate)
+        then: PhoneHikeOpened = PhoneHikeOpened.SHOW,
+    ) = prepare(item, null, then)
 
     /** Opens a trip stage in its own tab, cut to its GPX section, without changing the Active activity. */
     fun openTripDay(
         day: TripPlanDay,
         route: RouteLibraryRoute,
-    ) = prepare(PhoneLibraryItem.Gpx(route), day, activate = false)
+    ) = prepare(PhoneLibraryItem.Gpx(route), day, PhoneHikeOpened.SHOW)
 
     /** A trip day sent to the watch from its day sheet: opened cut to its section and made the Active activity. */
     fun activateTripDay(
         day: TripPlanDay,
         route: RouteLibraryRoute,
-    ) = prepare(PhoneLibraryItem.Gpx(route), day, activate = true)
+    ) = prepare(PhoneLibraryItem.Gpx(route), day, PhoneHikeOpened.ACTIVATE)
 
     /** Keeps [routeId]'s tab named after [day] when the trip renames, renumbers or moves it. */
     fun nameTripDayTab(
@@ -174,7 +174,7 @@ internal class PhoneHikeViewModel(
     private fun prepare(
         item: PhoneLibraryItem,
         day: TripPlanDay?,
-        activate: Boolean,
+        then: PhoneHikeOpened,
     ) {
         if (!state.value.ready) return
         val token = ++generation
@@ -219,9 +219,22 @@ internal class PhoneHikeViewModel(
                     }
                 if (openedPlan != plan) updatePlan(openedPlan)
                 showSelected(frameCamera = true)
-                if (activate && token == generation) requestActivate()
+                if (token == generation) follow(then, route.id)
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
             }
+        }
+    }
+
+    private fun follow(
+        then: PhoneHikeOpened,
+        routeId: String,
+    ) {
+        when {
+            then == PhoneHikeOpened.SHOW -> Unit
+            then == PhoneHikeOpened.ACTIVATE -> requestActivate()
+            // Guidance on another route is only stopped after asking.
+            PhoneGuidanceSessionStore.state.value.session != null -> requestActivate(startGuidance = true)
+            else -> mutableState.value = state.value.copy(guidanceStartRequest = routeId)
         }
     }
 
@@ -325,13 +338,14 @@ internal class PhoneHikeViewModel(
     fun openTrip(
         tripId: String,
         title: String,
-    ) = changeTripTab { it.openTrip(tripId, title) }
+    ) = changeSpecialTab { it.openTrip(tripId, title) }
 
-    fun selectTrip() = changeTripTab(PhoneHikeWorkspaceData::selectTrip)
+    fun selectTrip() = changeSpecialTab(PhoneHikeWorkspaceData::selectTrip)
 
-    fun closeTrip() = changeTripTab(PhoneHikeWorkspaceData::closeTrip)
+    fun closeTrip() = changeSpecialTab(PhoneHikeWorkspaceData::closeTrip)
 
-    private fun changeTripTab(change: (PhoneHikeWorkspaceData) -> PhoneHikeWorkspaceData) {
+    /** Changes the Trip or the Find trails tab, whose content is not a route model. */
+    internal fun changeSpecialTab(change: (PhoneHikeWorkspaceData) -> PhoneHikeWorkspaceData) {
         if (!state.value.ready) return
         val data = change(state.value.data)
         if (data == state.value.data) return

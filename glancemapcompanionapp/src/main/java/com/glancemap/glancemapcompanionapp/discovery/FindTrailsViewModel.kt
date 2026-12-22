@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -10,17 +11,12 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import com.glancemap.glancemapcompanionapp.weather.hasValidatedInternet
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 internal enum class FindTrailsProblem { OFFLINE, SERVICE }
@@ -50,11 +46,8 @@ internal data class OpenTrailState(
 internal class FindTrailsDependencies(
     val repository: TrailDiscoveryRepository,
     val isOnline: () -> Boolean,
-    /** The saved trails still in the Library: published trail ID to route ID. */
-    val savedRoutes: suspend () -> Map<String, String>,
-    val libraryChanges: Flow<Unit>,
-    /** Saves the trail to the Library and tells the other screens. */
-    val save: suspend (PublishedTrail) -> Unit,
+    val library: TrailLibraryAccess,
+    val filters: TrailFilterPreferences,
 )
 
 /** Finds marked trails for the area on the map, opens one and saves it to the Library. */
@@ -65,24 +58,15 @@ internal class FindTrailsViewModel(
     val results = mutableResults.asStateFlow()
     private val mutableOpen = MutableStateFlow<OpenTrailState?>(null)
     val open = mutableOpen.asStateFlow()
-    private val mutableSummaries = MutableStateFlow(emptyMap<String, TrailSummary>())
-    val summaries = mutableSummaries.asStateFlow()
-    private val mutableSavedRoutes = MutableStateFlow(emptyMap<String, String>())
-    val savedRoutes = mutableSavedRoutes.asStateFlow()
+    val summaries = TrailSummaries(deps.repository)
+    val filtering = TrailFiltering(viewModelScope, results, summaries, deps.filters)
+    val library = TrailLibrary(viewModelScope, deps.library, mutableOpen)
 
     private var view: TrailMapView? = null
     private var search: TrailSearch? = null
     private var searching: TrailSearch? = null
     private var searchJob: Job? = null
     private var openJob: Job? = null
-    private val summaryRequests = Semaphore(SUMMARY_REQUESTS)
-
-    init {
-        viewModelScope.launch {
-            refreshSavedRoutes()
-            deps.libraryChanges.collect { refreshSavedRoutes() }
-        }
-    }
 
     /**
      * The map came to rest on [next]. Trails already found are only sorted again; another area is searched. After a
@@ -90,6 +74,7 @@ internal class FindTrailsViewModel(
      */
     fun showArea(next: TrailMapView) {
         view = next
+        filtering.start()
         val found = search
         when {
             next.isTooLarge -> {
@@ -113,6 +98,8 @@ internal class FindTrailsViewModel(
     /** The panel closed or is covered; a half-done search is started again by the next [showArea]. */
     fun stopSearch() {
         searchJob?.cancel()
+        filtering.stop()
+        library.forgetHike()
     }
 
     private fun searchArea(next: TrailMapView) {
@@ -139,17 +126,6 @@ internal class FindTrailsViewModel(
                     if (!found.covers(latest)) searchArea(latest)
                 }
             }
-    }
-
-    /**
-     * Reads a listed trail's length and difficulty. Called by its row while that is on screen, after a pause, so
-     * scrolling past asks for nothing. Long-distance trails are skipped: they are large downloads for one line.
-     */
-    suspend fun loadSummary(trail: PublishedTrail) {
-        if (trail.longDistance || trail.id in summaries.value) return
-        delay(SUMMARY_DELAY_MILLIS)
-        val summary = summaryRequests.withPermit { deps.repository.summary(trail) } ?: return
-        mutableSummaries.update { it + (trail.id to summary) }
     }
 
     fun openTrail(
@@ -185,53 +161,15 @@ internal class FindTrailsViewModel(
 
     fun closeTrail() {
         openJob?.cancel()
+        library.forgetHike()
         mutableOpen.value = null
     }
 
-    fun saveTrail() {
-        val state = open.value ?: return
-        if (!state.trail.canSave || state.saving || state.trail.id in savedRoutes.value) return
-        mutableOpen.change(state.trail) { it.copy(saving = true, saveFailed = false) }
-        viewModelScope.launch {
-            attempt(onFailure = { mutableOpen.change(state.trail) { it.copy(saving = false, saveFailed = true) } }) {
-                deps.save(state.trail)
-                refreshSavedRoutes()
-                mutableOpen.change(state.trail) { it.copy(saving = false) }
-            }
-        }
-    }
-
-    /** Routes can be deleted from the Library while this screen is away. */
-    suspend fun refreshSavedRoutes() = attempt(onFailure = {}) { mutableSavedRoutes.value = deps.savedRoutes() }
-
     companion object {
-        private const val SUMMARY_REQUESTS = 2
-        private const val SUMMARY_DELAY_MILLIS = 400L
-
         val Factory =
             viewModelFactory {
                 initializer { FindTrailsViewModel(findTrailsDependencies(checkNotNull(this[APPLICATION_KEY]))) }
             }
-    }
-}
-
-/** Another trail may have been opened meanwhile. */
-private fun MutableStateFlow<OpenTrailState?>.change(
-    trail: PublishedTrail,
-    change: (OpenTrailState) -> OpenTrailState,
-) = update { if (it?.trail?.id == trail.id) change(it) else it }
-
-@Suppress("TooGenericExceptionCaught") // Failures are shown as a known problem, without remote details.
-private suspend fun attempt(
-    onFailure: (Exception) -> Unit,
-    action: suspend () -> Unit,
-) {
-    try {
-        action()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        onFailure(error)
     }
 }
 
@@ -241,14 +179,24 @@ private fun findTrailsDependencies(application: Application): FindTrailsDependen
     return FindTrailsDependencies(
         repository = TrailDiscoveryRepository(provider),
         isOnline = application::hasValidatedInternet,
+        library = trailLibraryAccess(library),
+        filters =
+            TrailFilterPreferences(
+                application.getSharedPreferences(TrailFilterPreferences.FILE, Context.MODE_PRIVATE),
+            ),
+    )
+}
+
+private fun trailLibraryAccess(library: RouteLibraryRepository) =
+    TrailLibraryAccess(
         savedRoutes = {
             val routes = withContext(Dispatchers.IO) { library.load().routes }
             routes.mapNotNull { route -> route.publishedTrailId?.let { it to route.id } }.toMap()
         },
-        libraryChanges = RouteLibraryUpdates.changes,
+        changes = RouteLibraryUpdates.changes,
         save = { trail ->
             withContext(Dispatchers.IO) { library.savePublishedTrail(trail) }
             RouteLibraryUpdates.notifyChanged()
         },
+        route = { id -> withContext(Dispatchers.IO) { library.load().routes.firstOrNull { it.id == id } } },
     )
-}

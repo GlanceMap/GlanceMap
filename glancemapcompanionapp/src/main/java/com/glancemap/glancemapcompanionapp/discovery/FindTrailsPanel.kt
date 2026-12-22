@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 
 /** How the panel is shown. */
 internal data class FindTrailsDisplay(
@@ -52,7 +54,8 @@ internal data class FindTrailsPanelActions(
     val onZoomIn: () -> Unit,
     val onOpenLibrary: () -> Unit,
     val onMoreInfo: () -> Unit,
-    val onOpenRoute: (routeId: String) -> Unit,
+    /** Opens the trail in its own Activity tab, and starts guidance on it if asked. */
+    val onHike: (route: RouteLibraryRoute, start: Boolean) -> Unit,
     /** Null when the hiker uses no watch. */
     val onSendRoute: ((routeId: String) -> Unit)? = null,
 )
@@ -61,12 +64,15 @@ internal class TrailDetailsEdits(
     val onBack: () -> Unit,
     val onRetry: () -> Unit,
     val onSave: () -> Unit,
+    val onHike: (start: Boolean) -> Unit,
 )
 
 internal class TrailRowInputs(
     val summaries: Map<String, TrailSummary>,
     val isMetric: Boolean,
     val loadSummary: suspend (PublishedTrail) -> Unit,
+    val filters: TrailFilters,
+    val onFilters: (TrailFilters) -> Unit,
     val onOpen: (trail: PublishedTrail, metersAway: Double?) -> Unit,
 )
 
@@ -78,8 +84,14 @@ internal fun FindTrailsPanel(
 ) {
     val results by viewModel.results.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
-    val summaries by viewModel.summaries.collectAsStateWithLifecycle()
-    val savedRoutes by viewModel.savedRoutes.collectAsStateWithLifecycle()
+    val savedRoutes by viewModel.library.saved.collectAsStateWithLifecycle()
+    val hike by viewModel.library.hike.collectAsStateWithLifecycle()
+    LaunchedEffect(hike) {
+        hike?.let {
+            viewModel.library.hikeOpened()
+            actions.onHike(it.route, it.start)
+        }
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(Modifier.weight(1f)) {
             open?.let { trail ->
@@ -87,12 +99,22 @@ internal fun FindTrailsPanel(
                     state = trail,
                     savedRouteId = savedRoutes[trail.trail.id],
                     display = display,
-                    edits = TrailDetailsEdits(viewModel::closeTrail, viewModel::retryTrail, viewModel::saveTrail),
+                    edits =
+                        TrailDetailsEdits(
+                            onBack = viewModel::closeTrail,
+                            onRetry = viewModel::retryTrail,
+                            onSave = viewModel.library::save,
+                            onHike = viewModel.library::hike,
+                        ),
                     actions = actions,
                 )
             } ?: FindTrailsResults(
                 state = results,
-                rows = TrailRowInputs(summaries, display.isMetric, viewModel::loadSummary, viewModel::openTrail),
+                shown =
+                    viewModel.filtering.shown
+                        .collectAsStateWithLifecycle()
+                        .value,
+                rows = rememberTrailRows(viewModel, display.isMetric),
                 onRetry = viewModel::retry,
                 actions = actions,
             )
@@ -107,8 +129,26 @@ internal fun FindTrailsPanel(
 }
 
 @Composable
+private fun rememberTrailRows(
+    viewModel: FindTrailsViewModel,
+    isMetric: Boolean,
+): TrailRowInputs {
+    val summaries by viewModel.summaries.values.collectAsStateWithLifecycle()
+    val filters by viewModel.filtering.filters.collectAsStateWithLifecycle()
+    return TrailRowInputs(
+        summaries = summaries,
+        isMetric = isMetric,
+        loadSummary = viewModel.filtering::loadRow,
+        filters = filters,
+        onFilters = viewModel.filtering::change,
+        onOpen = viewModel::openTrail,
+    )
+}
+
+@Composable
 private fun FindTrailsResults(
     state: TrailResultsState,
+    shown: FilteredTrails,
     rows: TrailRowInputs,
     onRetry: () -> Unit,
     actions: FindTrailsPanelActions,
@@ -149,7 +189,7 @@ private fun FindTrailsResults(
                 text = stringResource(R.string.trails_empty_text),
                 primary = searchPlace,
             )
-        else -> TrailList(state, rows)
+        else -> TrailList(shown, state.loading, rows)
     }
 }
 

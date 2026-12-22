@@ -13,8 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Button
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** One trail: its main facts, or all of them while the panel is expanded, and saving it to the Library. */
+/** One trail: its main facts, or all of them while the panel is expanded, and hiking, planning or saving it. */
 @Composable
 internal fun TrailDetails(
     state: OpenTrailState,
@@ -57,12 +59,14 @@ internal fun TrailDetails(
         ) {
             if (state.loading) TrailDetailsLoading()
             state.problem?.let { TrailDetailsProblem(it) }
-            if (savedRouteId != null) SavedTrailActions(savedRouteId, actions)
-            if (state.trail.canSave && (savedRouteId == null || display.expanded)) {
+            if (savedRouteId != null) SavedTrailNote(actions.onOpenLibrary)
+            if (state.trail.canSave) {
                 TrailFacts(state.trail, display)
+                TrailMoreButton(state.trail, display.expanded, actions.onMoreInfo)
             }
         }
-        TrailDetailsButtons(state, savedRouteId != null, display.expanded, edits, actions.onMoreInfo)
+        val send = actions.onSendRoute?.let { send -> savedRouteId?.let { id -> { send(id) } } }
+        TrailDetailsButtons(state, edits, send, saved = savedRouteId != null)
     }
 }
 
@@ -121,62 +125,52 @@ private fun TrailDetailsProblem(problem: OpenTrailProblem) {
     Text(stringResource(message), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
-/** Where a saved trail can go next; opening one leaves the Active activity as it is. */
 @Composable
-private fun SavedTrailActions(
-    routeId: String,
-    actions: FindTrailsPanelActions,
-) {
+private fun SavedTrailNote(onOpenLibrary: () -> Unit) {
     Surface(
         Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.padding(start = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.trails_saved), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.trails_saved),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            TextButton(onOpenLibrary) { Text(stringResource(R.string.trails_action_show)) }
         }
     }
-    val wide = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-    Button(onClick = { actions.onOpenRoute(routeId) }, modifier = wide) {
-        TrailButtonLabel(Icons.Filled.Today, R.string.day_sheet_open_activity)
-    }
-    actions.onSendRoute?.let { send ->
-        OutlinedButton(onClick = { send(routeId) }, modifier = wide) {
-            TrailButtonLabel(Icons.Filled.Watch, R.string.transfer_title_send_to_watch)
-        }
-    }
-    OutlinedButton(onClick = actions.onOpenLibrary, modifier = wide) {
-        TrailButtonLabel(Icons.Filled.FolderOpen, R.string.trails_action_show)
-    }
-    Text(stringResource(R.string.trails_saved_note), style = MaterialTheme.typography.bodySmall)
 }
 
+/** More of the trail, then where it was published once everything is shown. */
 @Composable
-private fun TrailButtonLabel(
-    icon: ImageVector,
-    label: Int,
+private fun TrailMoreButton(
+    trail: PublishedTrail,
+    expanded: Boolean,
+    onMoreInfo: () -> Unit,
 ) {
-    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-    Text(stringResource(label), Modifier.padding(start = 8.dp))
+    val uriHandler = LocalUriHandler.current
+    TextButton(onClick = { if (expanded) uriHandler.openUri(trail.source.url) else onMoreInfo() }) {
+        Text(stringResource(if (expanded) R.string.trails_action_source else R.string.trails_action_more))
+    }
 }
 
 @Composable
 private fun TrailDetailsButtons(
     state: OpenTrailState,
-    saved: Boolean,
-    expanded: Boolean,
     edits: TrailDetailsEdits,
-    onMoreInfo: () -> Unit,
+    /** Set for a saved trail when the hiker uses a watch. */
+    onSend: (() -> Unit)?,
+    saved: Boolean,
 ) {
     val uriHandler = LocalUriHandler.current
     val source = stringResource(R.string.trails_action_source) to { uriHandler.openUri(state.trail.source.url) }
-    val more = stringResource(R.string.trails_action_more) to onMoreInfo
-    val details = if (expanded) source else more
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.saveFailed) {
             Text(
@@ -190,14 +184,44 @@ private fun TrailDetailsButtons(
             state.problem == OpenTrailProblem.TOO_LONG -> TrailButtons(source)
             state.problem != null ->
                 TrailButtons(stringResource(R.string.trails_action_retry) to edits.onRetry, source)
-            saved ->
-                OutlinedButton(details.second, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(details.first) }
-            else ->
-                TrailButtons(
-                    primary = stringResource(R.string.trails_action_save) to edits.onSave,
-                    secondary = details,
-                    primaryEnabled = !state.saving,
-                )
+            else -> TrailHikeButtons(edits, if (saved) onSend else edits.onSave, saved, enabled = !state.saving)
         }
     }
+}
+
+/** Start hike, then Plan beside Save, or beside Send to Watch once the trail is saved. */
+@Composable
+private fun TrailHikeButtons(
+    edits: TrailDetailsEdits,
+    onKeep: (() -> Unit)?,
+    saved: Boolean,
+    enabled: Boolean,
+) {
+    val tall = Modifier.heightIn(min = 48.dp)
+    Button(onClick = { edits.onHike(true) }, modifier = tall.fillMaxWidth(), enabled = enabled) {
+        TrailButtonLabel(Icons.Filled.Navigation, R.string.trails_action_start)
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { edits.onHike(false) }, modifier = tall.weight(1f), enabled = enabled) {
+            TrailButtonLabel(Icons.Filled.Today, R.string.trails_action_plan)
+        }
+        onKeep?.let { keep ->
+            OutlinedButton(onClick = keep, modifier = tall.weight(1f), enabled = enabled) {
+                if (saved) {
+                    TrailButtonLabel(Icons.Filled.Watch, R.string.transfer_title_send_to_watch)
+                } else {
+                    TrailButtonLabel(Icons.Filled.Bookmark, R.string.trails_action_save)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrailButtonLabel(
+    icon: ImageVector,
+    label: Int,
+) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Text(stringResource(label), Modifier.padding(start = 8.dp))
 }

@@ -218,7 +218,8 @@ line and the long "estimate needs a fresh position" note.
 ## Tabs
 
 Open activities are tabs in the panel's first row. Every route opens as a plain tab (Library tap, Open in activity
-screen, "+", a trip day's Open in Activity); "+" opens a Library GPX in a new tab or imports a GPX. There is no manual
+screen, "+", a trip day's Open in Activity); "+" opens a Library GPX in a new tab, imports a GPX or opens
+[Find trails](route-discovery.md), a tab of its own placed after the Trip tab. There is no manual
 "Today's activity" any more: one tab at most is the **Active activity**, set automatically
 (`PhoneHikeActiveActivity.kt`) when phone guidance starts on it (from the Activity, the Library or the map: the
 guidance session is matched to its tab) or when it is sent to the watch from the Activity or a trip day sheet. The

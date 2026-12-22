@@ -1,5 +1,8 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
+import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +33,7 @@ class FindTrailsViewModelTest {
     private val libraryChanges = MutableSharedFlow<Unit>()
     private var online = true
     private var saveFails = false
+    private var saves = 0
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -149,8 +153,8 @@ class FindTrailsViewModelTest {
                 it.copy(geometry = flatLine(null), geometryComplete = true)
             }
             val model = viewModel()
-            val rows = listOf("a", "b", "c").map { async { model.loadSummary(testTrail(it)) } }
-            val passed = launch { model.loadSummary(testTrail("passed")) }
+            val rows = listOf("a", "b", "c").map { async { model.filtering.loadRow(testTrail(it)) } }
+            val passed = launch { model.filtering.loadRow(testTrail("passed")) }
             testScheduler.advanceTimeBy(300)
             passed.cancel()
             testScheduler.advanceTimeBy(300)
@@ -159,8 +163,8 @@ class FindTrailsViewModelTest {
 
             answer.complete(Unit)
             rows.forEach { it.await() }
-            model.loadSummary(testTrail("far").copy(longDistance = true))
-            assertEquals(setOf("a", "b", "c"), model.summaries.value.keys)
+            model.filtering.loadRow(testTrail("far").copy(longDistance = true))
+            assertEquals(setOf("a", "b", "c"), model.summaries.values.value.keys)
             assertEquals(3, provider.details.size)
         }
 
@@ -170,16 +174,19 @@ class FindTrailsViewModelTest {
             val model = viewModel()
             model.openTrail(testTrail("a"), 10.0)
             runCurrent()
-            model.saveTrail()
-            model.saveTrail()
+            model.library.save()
+            model.library.save()
             runCurrent()
-            assertEquals(mapOf("a" to "route-a"), model.savedRoutes.value)
+            assertEquals(mapOf("a" to "route-a"), model.library.saved.value)
             assertFalse(model.open.value!!.saving)
 
             library.clear()
             libraryChanges.emit(Unit)
             runCurrent()
-            assertTrue(model.savedRoutes.value.isEmpty())
+            assertTrue(
+                model.library.saved.value
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -189,15 +196,15 @@ class FindTrailsViewModelTest {
             val model = viewModel()
             model.openTrail(testTrail("a"), null)
             runCurrent()
-            model.saveTrail()
+            model.library.save()
             runCurrent()
             assertTrue(model.open.value!!.saveFailed)
 
             saveFails = false
-            model.saveTrail()
+            model.library.save()
             runCurrent()
             assertFalse(model.open.value!!.saveFailed)
-            assertEquals(setOf("a"), model.savedRoutes.value.keys)
+            assertEquals(setOf("a"), model.library.saved.value.keys)
         }
 
     @Test
@@ -215,6 +222,106 @@ class FindTrailsViewModelTest {
             assertEquals(OpenTrailProblem.TOO_LONG, model.open.value?.problem)
         }
 
+    @Test
+    fun aFilterReadsEachListedTrailOnceAndOnlyAsFarAsItNeeds() =
+        runTest(dispatcher) {
+            provider.found = listOf(found("a", 7.0), found("b", 7.01), found("c", 7.02))
+            val model = viewModel()
+            model.showArea(view(7.0))
+            runCurrent()
+            assertTrue(provider.details.isEmpty())
+
+            // Each trail is about 1.1 km long.
+            provider.onDetail = { it.copy(geometry = flatLine(null), geometryComplete = true) }
+            model.filtering.change(TrailFilters(distanceMeters = TrailRange(max = 5_000.0)))
+            runCurrent()
+            assertEquals(listOf("a" to false, "b" to false, "c" to false), provider.details)
+            assertEquals(listOf("a", "b", "c"), model.shownTrails())
+
+            // Too short for this one, so their heights are not worth asking for.
+            model.filtering.change(
+                TrailFilters(distanceMeters = TrailRange(min = 5_000.0), seconds = TrailRange(max = 3_600.0)),
+            )
+            runCurrent()
+            assertTrue(model.shownTrails().isEmpty())
+            assertEquals(3, provider.details.size)
+
+            provider.onDetail = { it.copy(geometry = flatLine(500.0), geometryComplete = true) }
+            model.filtering.change(TrailFilters(seconds = TrailRange(max = 3_600.0)))
+            runCurrent()
+            assertEquals(listOf("a", "b", "c"), model.shownTrails())
+            assertEquals(listOf("a" to true, "b" to true, "c" to true), provider.details.drop(3))
+        }
+
+    @Test
+    fun aTrailThatCannotBeReadIsKeptApartAndAskedAgainOnlyLater() =
+        runTest(dispatcher) {
+            provider.found = listOf(found("a", 7.0))
+            provider.onDetail = { throw IOException("fixture") }
+            val model = viewModel()
+            model.filtering.change(TrailFilters(distanceMeters = TrailRange(max = 5_000.0)))
+            model.showArea(view(7.0))
+            runCurrent()
+            val shown = model.filtering.shown.value
+            assertEquals(0, shown.pending)
+            assertEquals(listOf("a"), shown.unknown.map { it.trail.id })
+            assertEquals(1, provider.details.size)
+
+            provider.onDetail = { it.copy(geometry = flatLine(500.0), geometryComplete = true) }
+            model.stopSearch()
+            runCurrent()
+            assertEquals(1, provider.details.size)
+            model.showArea(view(7.0))
+            runCurrent()
+            assertEquals(
+                listOf("a"),
+                model.filtering.shown.value.matching
+                    .map { it.trail.id },
+            )
+        }
+
+    @Test
+    fun startingATrailSavesItFirstAndThenOpensIt() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.openTrail(testTrail("a"), null)
+            runCurrent()
+            model.library.hike(start = true)
+            runCurrent()
+
+            val hike = model.library.hike.value!!
+            assertEquals("route-a", hike.route.id)
+            assertTrue(hike.start)
+            assertEquals(1, saves)
+
+            model.library.hikeOpened()
+            model.library.hike(start = false)
+            runCurrent()
+            assertFalse(
+                model.library.hike.value!!
+                    .start,
+            )
+            assertEquals(1, saves)
+        }
+
+    @Test
+    fun aTrailLeftWhileItIsSavedIsKeptButNotOpened() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.openTrail(testTrail("a"), null)
+            runCurrent()
+            model.library.hike(start = true)
+            model.closeTrail()
+            runCurrent()
+
+            assertNull(model.library.hike.value)
+            assertEquals(setOf("a"), model.library.saved.value.keys)
+        }
+
+    private fun FindTrailsViewModel.shownTrails() =
+        filtering.shown.value.listed
+            .map { it.trail.id }
+
     private fun FindTrailsViewModel.listed() = results.value.trails.map { it.trail.id }
 
     private fun view(longitude: Double) = TrailMapView(GeoPoint(46.0, longitude), 5000.0)
@@ -225,18 +332,29 @@ class FindTrailsViewModelTest {
         longitude: Double,
     ) = FoundTrail(testTrail(id), listOf(listOf(GeoPoint(45.9, longitude), GeoPoint(46.1, longitude))))
 
+    private fun libraryRoute(id: String): RouteLibraryRoute {
+        val summary = RouteLibrarySummary(1_100.0, 0.0, 0.0, 900.0, 0, 1_100.0, 0.0)
+        return RouteLibraryRoute(id, id, "$id.gpx", 1L, summary)
+    }
+
     private fun TestScope.viewModel(): FindTrailsViewModel {
         val model =
             FindTrailsViewModel(
                 FindTrailsDependencies(
                     repository = TrailDiscoveryRepository(provider, dispatcher),
                     isOnline = { online },
-                    savedRoutes = { library.toMap() },
-                    libraryChanges = libraryChanges,
-                    save = { trail ->
-                        if (saveFails) throw IOException("fixture")
-                        library[trail.id] = "route-${trail.id}"
-                    },
+                    library =
+                        TrailLibraryAccess(
+                            savedRoutes = { library.toMap() },
+                            changes = libraryChanges,
+                            save = { trail ->
+                                if (saveFails) throw IOException("fixture")
+                                saves++
+                                library[trail.id] = "route-${trail.id}"
+                            },
+                            route = { id -> libraryRoute(id).takeIf { id in library.values } },
+                        ),
+                    filters = TrailFilterPreferences(InMemorySharedPreferences()),
                 ),
             )
         runCurrent()

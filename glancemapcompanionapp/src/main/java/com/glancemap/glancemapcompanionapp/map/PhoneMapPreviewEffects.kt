@@ -28,9 +28,10 @@ internal fun PhoneMapPreviewEffects(
     findTrails: FindTrailsViewModel,
     ui: MutableState<PhoneMapUiState>,
     inputs: PhoneMapFindTrailsInputs,
+    openTrailsTab: suspend () -> Unit,
     moveCamera: (PhoneMapCoordinate, Double) -> Unit,
 ) {
-    PhoneMapFindTrailsEffects(findTrails, ui, inputs, moveCamera)
+    PhoneMapFindTrailsEffects(findTrails, ui, inputs, openTrailsTab, moveCamera)
     PhoneSnapTrailsCameraEffect(inputs, moveCamera)
 }
 

@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,42 +24,77 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.guidance.formatGuidanceDuration
+import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
 
+/** The filters scroll away with the list, as half a screen has little room for both. */
 @Composable
 internal fun TrailList(
-    state: TrailResultsState,
+    shown: FilteredTrails,
+    loading: Boolean,
     inputs: TrailRowInputs,
 ) {
     Column(Modifier.fillMaxSize()) {
-        TrailListHeading(R.string.trails_list_heading, R.string.trails_list_hint)
-        TrailListProgress(state.loading)
+        TrailListProgress(loading || shown.pending > 0)
         LazyColumn(Modifier.fillMaxSize().testTag("trail-list")) {
-            items(state.trails, key = { it.trail.id }) { nearby ->
-                LaunchedEffect(nearby.trail.id) { inputs.loadSummary(nearby.trail) }
-                TrailRow(
-                    nearby.trail,
-                    trailRowFacts(nearby, inputs.summaries[nearby.trail.id], inputs.isMetric),
-                ) { inputs.onOpen(nearby.trail, nearby.metersAway) }
-                HorizontalDivider()
+            item(key = "filters") { TrailFilterBar(shown, inputs) }
+            trailRows(shown.matching, inputs)
+            if (shown.matching.isEmpty() && shown.pending == 0) {
+                item(key = "none") {
+                    TrailListNote(
+                        R.string.trails_filter_none,
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
+            if (shown.unknown.isNotEmpty()) {
+                item(key = "unknown") {
+                    TrailListNote(R.string.trails_filter_unknown, Modifier.semantics { heading() })
+                }
+                trailRows(shown.unknown, inputs)
             }
         }
     }
+}
+
+private fun LazyListScope.trailRows(
+    trails: List<NearbyTrail>,
+    inputs: TrailRowInputs,
+) {
+    items(trails, key = { it.trail.id }) { nearby ->
+        LaunchedEffect(nearby.trail.id, inputs.filters.isActive) { inputs.loadSummary(nearby.trail) }
+        TrailRow(
+            nearby.trail,
+            trailRowFacts(nearby, inputs.summaries[nearby.trail.id], inputs.isMetric),
+        ) { inputs.onOpen(nearby.trail, nearby.metersAway) }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun TrailListNote(
+    text: Int,
+    modifier: Modifier,
+) {
+    Text(
+        stringResource(text),
+        modifier = modifier.padding(top = 16.dp, bottom = 8.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** Grey rows in the shape of the list to come. */
@@ -69,7 +103,11 @@ internal fun TrailListLoading(onCancel: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-                TrailListHeading(R.string.trails_loading, null)
+                Text(
+                    stringResource(R.string.trails_loading),
+                    modifier = Modifier.padding(vertical = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             OutlinedButton(onCancel) { Text(stringResource(R.string.common_action_cancel)) }
         }
@@ -87,27 +125,6 @@ internal fun TrailListLoading(onCancel: () -> Unit) {
                     Box(Modifier.fillMaxWidth(width * SECOND_LINE).height(10.dp).background(tone, signShape))
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TrailListHeading(
-    title: Int,
-    hint: Int?,
-) {
-    Column(Modifier.padding(vertical = 8.dp)) {
-        Text(
-            stringResource(title),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        hint?.let {
-            Text(
-                stringResource(it),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -154,7 +171,7 @@ private fun TrailRow(
     }
 }
 
-/** Length, then a ride or the difficulty, then how far the trail is from the middle of the map. */
+/** Length, time and climb when known, then a ride or the difficulty, then how far it is from the middle of the map. */
 @Composable
 private fun trailRowFacts(
     nearby: NearbyTrail,
@@ -169,6 +186,10 @@ private fun trailRowFacts(
         }
     return listOfNotNull(
         summary?.distanceMeters?.let { formatPhoneMapMeasuredDistance(it, isMetric) },
+        summary?.climb?.let { formatGuidanceDuration(LocalContext.current, it.seconds.toLong()) },
+        summary?.climb?.let {
+            stringResource(R.string.trails_row_climb, formatPhoneMapElevation(it.ascentMeters, isMetric))
+        },
         kind?.let { stringResource(it) },
         nearby.metersAway?.let { trailDistanceAway(it, isMetric) },
     ).joinToString(" · ")
@@ -183,48 +204,6 @@ internal fun trailDistanceAway(
 /** The lines are simplified, so the last metres mean nothing. */
 private fun roundedAway(meters: Double): Double = (meters / AWAY_STEP_METERS).toLong() * AWAY_STEP_METERS
 
-/** The trail's sign, as it looks on the way; decorative for screen readers, which get the title. */
-@Composable
-internal fun TrailSignBadge(sign: TrailSign?) {
-    val background = sign?.background?.argb?.let(::Color) ?: Color.White
-    Box(
-        Modifier
-            .size(SIGN_SIZE)
-            .clip(signShape)
-            .background(background)
-            .border(1.dp, MaterialTheme.colorScheme.outline, signShape)
-            .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) {
-        if (sign?.label.isNullOrBlank()) {
-            Column {
-                sign?.stripes.orEmpty().forEach { stripe ->
-                    Box(Modifier.size(width = 22.dp, height = 9.dp).background(Color(stripe.argb)))
-                }
-            }
-        } else {
-            Text(
-                sign.label,
-                color = signTextColor(sign),
-                fontSize = if (sign.label.length > SHORT_LABEL) 10.sp else 13.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-/** The painted text colour, unless it would disappear on the background. */
-private fun signTextColor(sign: TrailSign): Color {
-    val background = sign.background ?: TrailSignColor.WHITE
-    val text = sign.text?.takeIf { it != background }
-    val light = background in setOf(TrailSignColor.WHITE, TrailSignColor.YELLOW, TrailSignColor.ORANGE)
-    return Color((text ?: if (light) TrailSignColor.BLACK else TrailSignColor.WHITE).argb)
-}
-
-private val SIGN_SIZE = 36.dp
 private val PROGRESS_HEIGHT = 4.dp
-private val signShape = RoundedCornerShape(8.dp)
 private const val SECOND_LINE = 0.7f
-private const val SHORT_LABEL = 3
 private const val AWAY_STEP_METERS = 50.0

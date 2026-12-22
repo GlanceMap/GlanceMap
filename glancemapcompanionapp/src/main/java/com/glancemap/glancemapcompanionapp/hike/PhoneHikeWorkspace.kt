@@ -363,7 +363,7 @@ internal fun PhoneHikeWorkspace(
                 ) { bestStartOpen = false }
             }
         } else if (!ui.loading) {
-            PhoneHikeEmptyState(routeActions.onPlanMultiDayHike)
+            PhoneHikeEmptyState(routeActions.onPlanMultiDayHike, controller::openTrails)
             if (ui.data.activeSelected) PhoneGuidancePanel()
             footer()
         }

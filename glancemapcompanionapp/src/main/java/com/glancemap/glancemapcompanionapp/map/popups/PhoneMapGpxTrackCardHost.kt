@@ -10,6 +10,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeOpened
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummaryStore
@@ -202,7 +203,7 @@ private class GpxTrackCardActions(
         when (source) {
             is PhoneMapGpxTrackSource.Library ->
                 item?.let {
-                    hike?.openNewTab(it, activate = true)
+                    hike?.openNewTab(it, PhoneHikeOpened.ACTIVATE)
                     send(PhoneMapGpxWatchSend.Item(it))
                 }
             is PhoneMapGpxTrackSource.TripStage -> {

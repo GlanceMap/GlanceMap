@@ -57,6 +57,7 @@ internal fun PhoneHikeWorkspaceData.openTab(
         previewSelected = true,
         selectedPreviewTabId = routeId,
         tripSelected = false,
+        trailsSelected = false,
     ).withinTabLimit()
 }
 
@@ -93,6 +94,8 @@ internal fun PhoneHikeWorkspaceData.closeAllTabs(): PhoneHikeWorkspaceData =
         previewTabs = emptyList(),
         previewSelected = false,
         selectedPreviewTabId = null,
+        trailsOpen = false,
+        trailsSelected = false,
     ).closeTrip()
 
 /** Drops the oldest tabs other than the selected and the Active one until at most [PHONE_HIKE_MAX_TABS] are open. */
@@ -110,11 +113,23 @@ private fun PhoneHikeWorkspaceData.withinTabLimit(): PhoneHikeWorkspaceData {
     return copy(previewTabs = keep)
 }
 
+/** What follows once a route is open in its tab. */
+internal enum class PhoneHikeOpened {
+    SHOW,
+
+    /** It becomes the Active activity, as sending it to the watch does. */
+    ACTIVATE,
+
+    /** Phone guidance starts on it, as with the Activity's own Start. */
+    START,
+}
+
 /** What the "+" menu of the hike tab row can open; the Library picker and file import live with the host. */
 internal class PhoneHikeTabActions(
     val onOpenNewTab: () -> Unit,
     val onImport: (Uri) -> Unit,
     val importing: Boolean,
+    val onFindTrails: () -> Unit,
     /** Set while the Trip tab is shown: whether its GPX and checkpoints are drawn on the map. */
     val tripOnMap: PhoneHikeMapToggle? = null,
 )

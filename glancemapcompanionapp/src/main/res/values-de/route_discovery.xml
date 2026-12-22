@@ -3,8 +3,6 @@
     <string name="trails_title">Wanderwege finden</string>
     <string name="trails_unnamed">Weg ohne Namen</string>
     <string name="trails_loading">Wanderwege werden gesucht…</string>
-    <string name="trails_list_heading">Wanderwege in diesem Gebiet</string>
-    <string name="trails_list_hint">Wird beim Verschieben der Karte aktualisiert</string>
     <string name="trails_row_away">%1$s entfernt</string>
     <string name="trails_row_long_distance">Fernwanderweg</string>
     <string name="trails_row_cable_car">Mit Seilbahn</string>
@@ -50,7 +48,6 @@
     <string name="trails_profile_start">Start %1$s</string>
     <string name="trails_profile_end">Ende %1$s</string>
     <string name="trails_saved">In deiner Bibliothek gespeichert</string>
-    <string name="trails_saved_note">Funktioniert offline. Die heutige Aktivität bleibt unverändert.</string>
     <string name="trails_save_failed">Dieser Weg konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="trails_difficulty_hiking">Wanderweg</string>
     <string name="trails_difficulty_hiking_advice">Gut angelegter Weg, meist eben.</string>
@@ -68,4 +65,19 @@
     <string name="trails_includes_ferry">Enthält eine Fähre. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
     <string name="trails_includes_train">Enthält eine Zugfahrt. Entfernung, Aufstieg und Zeit zählen nur die Gehstrecke.</string>
     <string name="discovery_use_center">Kartenmitte verwenden</string>
+    <string name="trails_action_start">Wanderung starten</string>
+    <string name="trails_action_plan">Planen</string>
+    <string name="trails_row_climb">%1$s Aufstieg</string>
+    <string name="trails_count_filtered">%1$d von %2$d Wegen</string>
+    <string name="trails_filter_distance">Distanz</string>
+    <string name="trails_filter_difficulty">Schwierigkeit</string>
+    <string name="trails_filter_any">Alle</string>
+    <string name="trails_filter_up_to">Bis %1$s</string>
+    <string name="trails_filter_checking">%1$d von %2$d geprüft</string>
+    <string name="trails_filter_none">Keine Wege passen zu deinen Filtern</string>
+    <string name="trails_filter_unknown">Zu wenig Daten zum Filtern</string>
+    <plurals name="trails_count">
+        <item quantity="one">%1$d Weg</item>
+        <item quantity="other">%1$d Wege</item>
+    </plurals>
 </resources>

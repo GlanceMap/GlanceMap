@@ -30,6 +30,8 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.discovery.*
 import com.glancemap.glancemapcompanionapp.gpxopen.*
 import com.glancemap.glancemapcompanionapp.hike.*
+import com.glancemap.glancemapcompanionapp.hike.openTrails
+import com.glancemap.glancemapcompanionapp.hike.openTrailsWhenReady
 import com.glancemap.glancemapcompanionapp.library.*
 import com.glancemap.glancemapcompanionapp.map.camera.*
 import com.glancemap.glancemapcompanionapp.map.comparison.*
@@ -207,6 +209,7 @@ internal fun CompanionMapScreen(
             mutableStateOf(initialTool?.let { initialState.openToolPage(it, initialToolSettings) } ?: initialState)
         }
     var mapUiState by mapUiStateSlot
+    val findTrailsShown = mapUiState.toolPanel.showsFindTrails(hikeUi.data)
     val hikeRouteOnMap = mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled
     val mapSettingsSlot = remember(mapSettingsPreferences) { mutableStateOf(mapSettingsPreferences.load()) }
     var mapSettings by mapSettingsSlot
@@ -496,7 +499,7 @@ internal fun CompanionMapScreen(
                 settings = gpxSettings,
                 organization = libraryOrganization,
                 previewLines =
-                    rememberMapPreviewLines(findTrailsViewModel, mapUiState.toolPanel.showsFindTrails, gpxSettings),
+                    rememberMapPreviewLines(findTrailsViewModel, findTrailsShown, gpxSettings),
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
                 tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
@@ -1201,7 +1204,7 @@ internal fun CompanionMapScreen(
                 routeToolsOpen = { routeToolsState.isOpen },
                 openTrailAt = { tap ->
                     val reach = mapCamera.groundResolutionMetersPerPixel?.let { it * checkpointTapTolerancePx }
-                    openPhoneMapTrailAt(tap, findTrailsViewModel, mapUiState.toolPanel, reach)
+                    openPhoneMapTrailAt(tap, findTrailsViewModel, findTrailsShown, reach)
                 },
                 selectWeather = { onWeatherPointSelected(it, null) },
                 selectCheckpointPoint = checkpointPick::tap,
@@ -1316,7 +1319,7 @@ internal fun CompanionMapScreen(
                     cancelCheckpoint = { hikeController?.cancelCheckpoint() },
                     cancelSearch = searchViewModel.controller::cancel,
                     closeRouteBuilder = { routeBuilder.close(routeToolsActions.onDismiss) },
-                    closeTrail = findTrailsViewModel::closeOpenTrail,
+                    closeTrail = { findTrailsShown && findTrailsViewModel.closeOpenTrail() },
                     openMenu = onOpenMenu,
                 ),
         )
@@ -1472,7 +1475,8 @@ internal fun CompanionMapScreen(
     PhoneMapPreviewEffects(
         findTrails = findTrailsViewModel,
         ui = mapUiStateSlot,
-        inputs = PhoneMapFindTrailsInputs(findTrailsRequest, mapActive, mapCamera, hikeMapViewport),
+        inputs = PhoneMapFindTrailsInputs(findTrailsRequest, findTrailsShown, mapActive, mapCamera, hikeMapViewport),
+        openTrailsTab = { hikeController?.openTrailsWhenReady() },
         moveCamera = focusActions::onTrailFit,
     )
     TripMapCameraEffects(tripLayer, hikeMapViewport, focusActions, hikeToolbarInsetPx)
@@ -1583,6 +1587,7 @@ internal fun CompanionMapScreen(
                     PhoneMapSearchTargets(
                         weatherSelection = weatherPointSelection,
                         onWeatherPointSelected = onWeatherPointSelected,
+                        findingTrails = findTrailsShown,
                     ),
                 takeCamera = {
                     if (terrainPreview == null && comparisonOwnsFollowAndCommands) {
@@ -1742,6 +1747,7 @@ internal fun CompanionMapScreen(
                     onOpenGpxTools = onOpenRouteTools,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,
+                    openTrails = { hikeController?.openTrails() },
                     general = generalSettingsSlot,
                     saveGeneral = generalSettingsPreferences::save,
                 ),
@@ -2226,7 +2232,24 @@ internal fun CompanionMapScreen(
                 contentMode = contentMode,
                 featureSettingsSection = featureSettingsSection,
                 state = toolsState,
-                hikeContent = hikeContent,
+                hikeContent = {
+                    if (hikeUi.data.trailsSelected) {
+                        PhoneMapFindTrailsPanel(
+                            viewModel = findTrailsViewModel,
+                            ui = mapUiStateSlot,
+                            isMetric = generalSettings.isMetric,
+                            navigation = navigation,
+                            map =
+                                phoneMapFindTrailsMapActions(mapCamera, hikeMapViewport, focusActions, hikeController) {
+                                    onlinePlaceSearchEnabled = true
+                                    searchViewModel.controller.setContext(true, poiSources.enabledFileNames())
+                                    searchOpen = true
+                                },
+                        )
+                    } else {
+                        hikeContent()
+                    }
+                },
                 routeToolsContent = {
                     PhoneRouteToolsPanel(
                         state = routeToolsState,
@@ -2235,28 +2258,6 @@ internal fun CompanionMapScreen(
                     )
                 },
                 libraryContent = libraryContent,
-                trailsContent = {
-                    PhoneMapFindTrailsPanel(
-                        viewModel = findTrailsViewModel,
-                        ui = mapUiStateSlot,
-                        isMetric = generalSettings.isMetric,
-                        navigation = navigation,
-                        map =
-                            PhoneMapFindTrailsMapActions(
-                                searchPlace = {
-                                    onlinePlaceSearchEnabled = true
-                                    searchViewModel.controller.setContext(true, poiSources.enabledFileNames())
-                                    searchOpen = true
-                                },
-                                zoomIn = {
-                                    focusActions.onTrailFit(
-                                        PhoneMapCoordinate(mapCamera.latitude, mapCamera.longitude),
-                                        mapCamera.trailSearchZoom(hikeMapViewport),
-                                    )
-                                },
-                            ),
-                    )
-                },
                 actions =
                     phoneMapToolPanelActions(
                         PhoneMapToolPanelActionInputs(

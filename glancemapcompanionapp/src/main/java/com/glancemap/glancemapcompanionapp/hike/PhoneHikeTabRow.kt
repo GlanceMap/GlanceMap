@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Visibility
@@ -66,12 +68,14 @@ internal fun PhoneHikeTabRow(
     val ids = data.openRouteIds
     val list = rememberLazyListState()
     val tripTitle = data.tripTitle?.takeIf { data.tripId != null }
-    // The Trip tab, when open, is the first item of the row.
-    val leading = if (tripTitle == null) 0 else 1
+    // The Trip tab and then Find trails, when open, are the first items of the row.
+    val trailsIndex = if (tripTitle == null) 0 else 1
+    val leading = trailsIndex + if (data.trailsOpen) 1 else 0
     val routeIndex = ids.indexOf(data.selectedId)
     val selectedIndex =
         when {
             data.tripSelected -> 0
+            data.trailsSelected -> trailsIndex
             routeIndex < 0 -> routeIndex
             else -> routeIndex + leading
         }
@@ -79,7 +83,7 @@ internal fun PhoneHikeTabRow(
         if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (ids.isEmpty() && tripTitle == null) {
+        if (ids.isEmpty() && leading == 0) {
             Text(
                 stringResource(R.string.hike_no_tabs),
                 modifier = Modifier.weight(1f),
@@ -92,16 +96,7 @@ internal fun PhoneHikeTabRow(
                 modifier = Modifier.weight(1f).testTag("hike-tabs"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (tripTitle != null) {
-                    item(key = "trip") {
-                        HikeTab(
-                            TabInfo(tripTitle, active = false, selected = data.tripSelected, trip = true),
-                            onSelect = controller::selectTrip,
-                            onClose = controller::closeTrip,
-                            tag = "hike-trip-tab",
-                        )
-                    }
-                }
+                specialTabs(data, controller)
                 items(ids, key = { it }) { id ->
                     val active = id == data.activeId
                     HikeTab(
@@ -118,11 +113,41 @@ internal fun PhoneHikeTabRow(
     }
 }
 
+private fun LazyListScope.specialTabs(
+    data: PhoneHikeWorkspaceData,
+    controller: PhoneHikeViewModel,
+) {
+    val tripTitle = data.tripTitle?.takeIf { data.tripId != null }
+    if (tripTitle != null) {
+        item(key = "trip") {
+            HikeTab(
+                TabInfo(tripTitle, active = false, selected = data.tripSelected, kind = TabKind.TRIP),
+                onSelect = controller::selectTrip,
+                onClose = controller::closeTrip,
+                tag = "hike-trip-tab",
+            )
+        }
+    }
+    if (data.trailsOpen) {
+        item(key = "trails") {
+            val title = stringResource(R.string.trails_title)
+            HikeTab(
+                TabInfo(title, active = false, selected = data.trailsSelected, kind = TabKind.TRAILS),
+                onSelect = controller::openTrails,
+                onClose = controller::closeTrails,
+                tag = "hike-trails-tab",
+            )
+        }
+    }
+}
+
+private enum class TabKind { ROUTE, TRIP, TRAILS }
+
 private data class TabInfo(
     val title: String,
     val active: Boolean,
     val selected: Boolean,
-    val trip: Boolean = false,
+    val kind: TabKind = TabKind.ROUTE,
 )
 
 @Composable
@@ -150,7 +175,7 @@ private fun HikeTab(
                         )
                     }
                 }
-                info.trip -> {
+                info.kind == TabKind.TRIP -> {
                     {
                         Icon(
                             Icons.Default.EditCalendar,
@@ -158,6 +183,9 @@ private fun HikeTab(
                             Modifier.size(16.dp),
                         )
                     }
+                }
+                info.kind == TabKind.TRAILS -> {
+                    { Icon(Icons.Default.Signpost, contentDescription = null, Modifier.size(16.dp)) }
                 }
                 else -> null
             },
@@ -198,6 +226,12 @@ private fun AddMenu(actions: PhoneHikeTabActions) {
                 leadingIcon = { Icon(Icons.Default.UploadFile, null) },
                 enabled = !actions.importing,
                 onClick = { choose { launcher.launch(arrayOf("*/*")) } },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.trails_title)) },
+                leadingIcon = { Icon(Icons.Default.Signpost, null) },
+                onClick = { choose(actions.onFindTrails) },
+                modifier = Modifier.testTag("hike-tabs-find-trails"),
             )
         }
     }

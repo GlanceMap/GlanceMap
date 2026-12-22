@@ -111,7 +111,7 @@ class PhoneMapBackNavigationTest {
         val f = Fixture()
         f.trailOpen = true
         f.slots.ui.value =
-            PhoneMapUiState().openToolPage(MapTool.TRAILS, featureSettings = false).expandTool()
+            PhoneMapUiState().openToolPage(MapTool.HIKE, featureSettings = false).expandTool()
 
         f.back.onBack()
         assertEquals(MapToolPanelMode.SPLIT, f.slots.ui.value.toolPanel.mode)
