@@ -153,15 +153,20 @@ internal class PhoneWorldWindWindow(
 
     /** A single tap, with its view coordinates; panning, pinching and double taps are not taps. */
     var onTap: ((Float, Float) -> Unit)? = null
+
+    /** Two quick taps, with the view coordinates of the second. */
+    var onDoubleTap: ((Float, Float) -> Unit)? = null
     val tapDetector =
         GestureDetector(
             context,
-            object : GestureDetector.SimpleOnGestureListener() {
-                override fun onSingleTapConfirmed(event: MotionEvent): Boolean {
-                    onTap?.invoke(event.x, event.y)
-                    return onTap != null
-                }
-            },
+            PhoneWorldWindTapListener(
+                context,
+                onTap = { x, y ->
+                    onTap?.invoke(x, y)
+                    onTap != null
+                },
+                onDoubleTap = { x, y -> onDoubleTap?.invoke(x, y) },
+            ),
         )
     val positionLayer = RenderableLayer("Position")
     val measureLayer = PhoneWorldWindMeasureLayer(context)
@@ -575,6 +580,7 @@ internal fun PhoneWorldWindSurface(
         onDispose { tiltControl.visible = false }
     }
     PhoneWorldWindTiltEffects(window.takeUnless { failure }, viewportReady, gestureActive, tiltControl)
+    PhoneWorldWindDoubleTapZoomEffect(window.takeUnless { failure }, viewportReady, gestureActive, live.mode)
     LaunchedEffect(resources, firstFrame, progress) {
         // The ring starts empty and follows loading only once something is drawn.
         if (resources == null || !firstFrame) {
