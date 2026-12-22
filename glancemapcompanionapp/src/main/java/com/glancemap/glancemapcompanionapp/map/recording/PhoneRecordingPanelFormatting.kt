@@ -53,9 +53,8 @@ internal fun gpsPresetLabel(
 ): String =
     when (profile) {
         RecordingSettings.GPS_USAGE_PROFILE_CUSTOM -> context.getString(R.string.phone_rec_gps_custom)
-        RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE -> context.getString(R.string.phone_rec_gps_best_trace)
         RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY -> context.getString(R.string.phone_rec_gps_long_battery)
-        else -> context.getString(R.string.phone_rec_gps_balanced)
+        else -> context.getString(R.string.phone_rec_gps_best_trace)
     }
 
 internal fun smoothingLabel(

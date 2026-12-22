@@ -14,16 +14,22 @@ object RecordingSettings {
     const val RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS = -1
     const val GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS = -2
     const val GPS_INTERVAL_SAME_AS_SCREEN_ON_SECONDS = 0
-    const val DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS = 3
+    const val DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS = 1
     const val DEFAULT_BIKE_RECORDING_SAMPLE_INTERVAL_SECONDS = 1
-    const val DEFAULT_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = 10
-    const val DEFAULT_BIKE_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = 5
+    const val DEFAULT_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = 1
+    const val DEFAULT_BIKE_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = 1
+
+    /**
+     * Sample interval assumed when a smoothing caller passes none. Pinned at the validated 3 s so
+     * the 1 s default GPS profile (2026-12) does not change smoothing for those callers.
+     */
+    const val SMOOTHING_FALLBACK_SAMPLE_INTERVAL_SECONDS = 3
 
     const val GPS_USAGE_PROFILE_BEST_TRACE = "BEST_TRACE"
-    const val GPS_USAGE_PROFILE_BALANCED = "BALANCED"
+    const val GPS_USAGE_PROFILE_BALANCED = "BALANCED" // dropped; only read from settings saved before 2026-12
     const val GPS_USAGE_PROFILE_LONG_BATTERY = "LONG_BATTERY"
     const val GPS_USAGE_PROFILE_CUSTOM = "CUSTOM"
-    const val DEFAULT_GPS_USAGE_PROFILE = GPS_USAGE_PROFILE_BALANCED
+    const val DEFAULT_GPS_USAGE_PROFILE = GPS_USAGE_PROFILE_BEST_TRACE
 
     const val RECORDING_AUTO_PAUSE_OFF = "OFF"
     const val RECORDING_AUTO_PAUSE_BIKE_ONLY = "BIKE_ONLY"
@@ -225,7 +231,6 @@ object RecordingSettings {
     private val selectableGpsUsageProfiles =
         setOf(
             GPS_USAGE_PROFILE_BEST_TRACE,
-            GPS_USAGE_PROFILE_BALANCED,
             GPS_USAGE_PROFILE_LONG_BATTERY,
             GPS_USAGE_PROFILE_CUSTOM,
         )
@@ -272,24 +277,23 @@ data class RecordingGpsUsageTiming(
     val turnByTurnScreenOffSeconds: Int,
 )
 
+/**
+ * Profile timings shared by the watch and the phone. Screen on is always 1 s. Best trace is the
+ * default and matches the `DEFAULT_*` interval constants. Long battery's screen-off values wait
+ * for battery run C (`docs/location/gps-profiles-design.md`). The dropped Balanced profile and any
+ * unknown value map to Best trace.
+ */
 fun recordingGpsUsageTiming(
     usageProfile: String,
     activityProfile: String,
 ): RecordingGpsUsageTiming {
     val bike = activityProfile == RecordingSettings.ACTIVITY_PROFILE_BIKE
     return when (usageProfile) {
-        RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE ->
-            RecordingGpsUsageTiming(
-                recordingScreenOnSeconds = 1,
-                recordingScreenOffSeconds = 3,
-                turnByTurnScreenOnSeconds = 1,
-                turnByTurnScreenOffSeconds = RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
-            )
         RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY ->
             RecordingGpsUsageTiming(
-                recordingScreenOnSeconds = if (bike) 3 else 5,
+                recordingScreenOnSeconds = 1,
                 recordingScreenOffSeconds = if (bike) 10 else 20,
-                turnByTurnScreenOnSeconds = if (bike) 3 else 5,
+                turnByTurnScreenOnSeconds = 1,
                 turnByTurnScreenOffSeconds = RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
             )
         else ->
@@ -306,7 +310,7 @@ fun recordingGpsUsageTiming(
                     } else {
                         RecordingSettings.DEFAULT_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS
                     },
-                turnByTurnScreenOnSeconds = if (bike) 1 else 3,
+                turnByTurnScreenOnSeconds = 1,
                 turnByTurnScreenOffSeconds = RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS,
             )
     }
@@ -318,7 +322,6 @@ fun inferRecordingGpsUsageProfile(
 ): String =
     listOf(
         RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
-        RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
         RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
     ).firstOrNull { profile -> recordingGpsUsageTiming(profile, activityProfile) == timing }
         ?: RecordingSettings.GPS_USAGE_PROFILE_CUSTOM

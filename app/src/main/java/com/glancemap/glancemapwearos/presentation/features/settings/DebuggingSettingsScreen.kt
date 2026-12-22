@@ -137,6 +137,7 @@ fun DebuggingSettingsScreen(
     val turnByTurnOffRouteRepeatSeconds by viewModel.turnByTurnOffRouteRepeatSeconds.collectAsState()
     val turnByTurnGpsInAmbientMode by viewModel.turnByTurnGpsInAmbientMode.collectAsState()
     val turnByTurnScreenOffBatchingEnabled by viewModel.turnByTurnScreenOffBatchingEnabled.collectAsState()
+    val recordingNoFixBackoffEnabled by viewModel.recordingNoFixBackoffEnabled.collectAsState()
     val turnByTurnGpsIntervalSeconds by viewModel.turnByTurnGpsIntervalSeconds.collectAsState()
     val turnByTurnScreenOffGpsIntervalSeconds by viewModel.turnByTurnScreenOffGpsIntervalSeconds.collectAsState()
     val turnByTurnBrouterGuideBackEnabled by viewModel.turnByTurnBrouterGuideBackEnabled.collectAsState()
@@ -272,6 +273,7 @@ fun DebuggingSettingsScreen(
         message = exportDialogMessage,
         onDismiss = { exportDialogMode = null },
     )
+    GpsChipTestScreenEffects()
 
     WearSettingsListScreen(listTokens = listTokens, horizontalAlignment = Alignment.CenterHorizontally) {
         item {
@@ -587,6 +589,7 @@ fun DebuggingSettingsScreen(
                                                 turnByTurnGpsInAmbientMode = turnByTurnGpsInAmbientMode,
                                                 turnByTurnScreenOffBatchingEnabled =
                                                 turnByTurnScreenOffBatchingEnabled,
+                                                recordingNoFixBackoffEnabled = recordingNoFixBackoffEnabled,
                                                 turnByTurnBrouterGuideBackEnabled =
                                                 turnByTurnBrouterGuideBackEnabled,
                                                 turnByTurnRouteStartBehavior = turnByTurnRouteStartBehavior,
@@ -890,6 +893,12 @@ fun DebuggingSettingsScreen(
                 },
                 onClick = { CompassHeadingReferenceDiagnostics.toggle() },
             )
+        }
+        item {
+            GpsChipTestChip(enabled = !exportInProgress)
+        }
+        item {
+            GpsBatchingCheckChip(enabled = !exportInProgress)
         }
 
         if (BuildConfig.DEBUG) {

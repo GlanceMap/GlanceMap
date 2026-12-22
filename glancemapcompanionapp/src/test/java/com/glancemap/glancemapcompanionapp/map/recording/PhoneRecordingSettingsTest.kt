@@ -92,13 +92,29 @@ class PhoneRecordingSettingsTest {
     @Test
     fun phonePresetsUseTheSharedWatchTiming() {
         for (profile in PhoneActivityProfile.entries) {
-            for (preset in listOf("BEST_TRACE", "BALANCED", "LONG_BATTERY")) {
+            for (preset in listOf("BEST_TRACE", "LONG_BATTERY")) {
                 val phone = PhoneRecordingSettings().withGpsPreset(profile, preset)
                 val shared = recordingGpsUsageTiming(preset, profile.storageValue)
                 assertEquals(shared.recordingScreenOnSeconds, phone.screenOnIntervalSeconds)
                 assertEquals(shared.recordingScreenOffSeconds, phone.screenOffIntervalSeconds)
             }
         }
+    }
+
+    @Test
+    fun savedBalancedRecordsWithTheBestTraceTiming() {
+        val saved =
+            PhoneRecordingSettings(
+                gpsUsageProfile = RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
+                screenOnIntervalSeconds = 3,
+                screenOffIntervalSeconds = 10,
+            ).normalized()
+        // The settings page and the recording service both re-apply the saved profile like this.
+        val used = saved.withGpsPreset(PhoneActivityProfile.HIKE, saved.gpsUsageProfile)
+
+        assertEquals(RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE, used.gpsUsageProfile)
+        assertEquals(1, used.screenOnIntervalSeconds)
+        assertEquals(1, used.screenOffIntervalSeconds)
     }
 
     @Test
@@ -188,7 +204,6 @@ class PhoneRecordingSettingsTest {
     fun settingDropdownsOfferTheWatchOptionsInTheSameOrder() {
         assertEquals(
             listOf(
-                RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
                 RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
                 RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
                 RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,

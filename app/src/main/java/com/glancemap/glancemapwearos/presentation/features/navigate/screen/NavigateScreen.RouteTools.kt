@@ -416,7 +416,7 @@ internal fun rememberNavigateRouteToolActions(
     ) {
         finishRouteToolExecution()
         result
-            .onSuccess(::showRouteToolSaveSuccess)
+            .onSuccess { showRouteToolSaveSuccess(it.copy(promptForName = true)) }
             .onFailure { error ->
                 val message =
                     error.routeToolFailureMessage(resources)?.takeIf { it.isNotBlank() }
@@ -752,7 +752,7 @@ internal fun rememberNavigateRouteToolActions(
                     setRouteToolPreview(null)
                     setRouteToolCreatePreview(null)
                     setRouteToolCreatePreviewMessage(null)
-                    setRouteToolResult(saveResult)
+                    setRouteToolResult(saveResult.copy(promptForName = true))
                 }.onFailure { error ->
                     val message =
                         error.routeToolFailureMessage(resources)?.takeIf { it.isNotBlank() }

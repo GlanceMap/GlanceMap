@@ -24,6 +24,7 @@ import com.glancemap.trailcore.recording.recordingAccuracyProvenance as sharedAc
 import com.glancemap.trailcore.recording.recordingFixProfileAccuracyLimitMeters as limit
 import com.glancemap.trailcore.recording.recordingTransitionMaximumSpeedMps as sharedRecordingTransitionMaximumSpeedMps
 import com.glancemap.trailcore.recording.recordingTransitionUncertaintyAllowance as sharedTransitionUncertaintyAllowance
+import com.glancemap.trailcore.recording.resolveRecordingSpacingAccuracyMeters as sharedSpacingAccuracyMeters
 
 internal const val RECORDING_TRACK_FILTER_VERSION = SHARED_RECORDING_TRACK_FILTER_VERSION
 internal const val RECORDING_WATCH_GPS_FLOOR_FILTER_ACCURACY_M = WATCH_GPS_EFFECTIVE_ACCURACY_M
@@ -72,6 +73,12 @@ internal fun resolveRecordingAccuracyProvenance(
     rawAccuracyMeters: Float?,
     knownWatchGpsAccuracyFloorActive: Boolean,
 ): RecordingAccuracyProvenance = sharedAccuracyProvenance(rawAccuracyMeters, knownWatchGpsAccuracyFloorActive)
+
+internal fun resolveRecordingSpacingAccuracyMeters(
+    filterAccuracyMeters: Float?,
+    accuracyInterpretation: String?,
+    satellitesUsed: Int?,
+): Float? = sharedSpacingAccuracyMeters(filterAccuracyMeters, accuracyInterpretation, satellitesUsed)
 
 internal fun isKnownWatchGpsAccuracyFloor(accuracyMeters: Float?) = watchAccuracyFloor(accuracyMeters)
 

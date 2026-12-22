@@ -46,10 +46,11 @@ class RecordingTelemetryTokensTest {
     fun pauseSummaryTokensStayByteForByteIdentical() =
         runTest {
             val clock = TestRecordingClock()
-            val harness = TraceRecordingHarness(tempFolder.root, clock)
+            val harness = TraceRecordingHarness(tempFolder.root, clock, sampleIntervalSeconds = FIX_INTERVAL_SECONDS)
             try {
                 val viewModel = harness.createViewModel()
                 settle()
+                viewModel.onEffectiveRecordingSamplingIntervalChanged(FIX_INTERVAL_MILLIS)
                 viewModel.onGpsSignalSnapshot(harness.freshSignal())
                 viewModel.onLocation(harness.fixAt(0.0))?.join()
                 viewModel.startRecording()
@@ -79,7 +80,8 @@ class RecordingTelemetryTokensTest {
     private companion object {
         const val FIXES = 10
         const val STEP_METERS = 4.0
-        const val FIX_INTERVAL_MILLIS = 3_000L
+        const val FIX_INTERVAL_SECONDS = 3
+        const val FIX_INTERVAL_MILLIS = FIX_INTERVAL_SECONDS * 1_000L
         const val SETTLE_HOPS = 5
         const val PAUSE_MARKER = "[TraceRecording] event=pause "
         const val GOLDEN = "recording/pause_summary_tokens.txt"

@@ -29,6 +29,7 @@ fun RecordingMotionSample(
     cadenceSpm: Int?,
     trustReportedSpeedWithoutAccuracy: Boolean = false,
     delayedDelivery: RecordingDelayedDeliveryEvidence? = null,
+    spacingAccuracyMeters: Float? = accuracyMeters,
 ): RecordingMotionSample =
     SharedRecordingMotionSample(
         location = GeoPoint(latLong.latitude, latLong.longitude),
@@ -40,4 +41,5 @@ fun RecordingMotionSample(
         cadenceSpm = cadenceSpm,
         trustReportedSpeedWithoutAccuracy = trustReportedSpeedWithoutAccuracy,
         delayedDelivery = delayedDelivery,
+        spacingAccuracyMeters = spacingAccuracyMeters,
     )

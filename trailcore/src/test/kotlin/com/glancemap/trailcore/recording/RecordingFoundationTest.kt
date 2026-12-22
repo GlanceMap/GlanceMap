@@ -29,21 +29,26 @@ class RecordingFoundationTest {
     @Test
     fun recordingPoliciesKeepPresetDefaultsAndScreenOffModes() {
         assertEquals(
-            RecordingGpsUsageTiming(1, 3, 1, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
+            RecordingGpsUsageTiming(1, 1, 1, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
             recordingGpsUsageTiming(
                 RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
                 RecordingSettings.ACTIVITY_PROFILE_BIKE,
             ),
         )
         assertEquals(
-            RecordingGpsUsageTiming(5, 20, 5, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
+            RecordingGpsUsageTiming(1, 20, 1, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
             recordingGpsUsageTiming(
                 RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
                 RecordingSettings.ACTIVITY_PROFILE_HIKE,
             ),
         )
+        // Balanced was dropped; a saved value gets the Best trace timing and name.
         assertEquals(
-            RecordingGpsUsageTiming(1, 5, 1, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
+            RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
+            RecordingSettings.normalizeGpsUsageProfile(RecordingSettings.GPS_USAGE_PROFILE_BALANCED),
+        )
+        assertEquals(
+            RecordingGpsUsageTiming(1, 1, 1, RecordingSettings.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS),
             recordingGpsUsageTiming(
                 RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
                 RecordingSettings.ACTIVITY_PROFILE_BIKE,

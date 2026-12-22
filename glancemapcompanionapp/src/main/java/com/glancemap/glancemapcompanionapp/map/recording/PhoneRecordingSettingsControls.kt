@@ -29,7 +29,6 @@ import kotlin.math.roundToInt
 /** GPS presets in the watch's order. */
 internal val phoneRecordingGpsPresetOptions =
     listOf(
-        RecordingSettings.GPS_USAGE_PROFILE_BALANCED,
         RecordingSettings.GPS_USAGE_PROFILE_BEST_TRACE,
         RecordingSettings.GPS_USAGE_PROFILE_LONG_BATTERY,
         RecordingSettings.GPS_USAGE_PROFILE_CUSTOM,

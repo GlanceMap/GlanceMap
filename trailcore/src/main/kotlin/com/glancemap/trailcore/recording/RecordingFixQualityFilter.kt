@@ -4,6 +4,33 @@ import com.glancemap.trailcore.geo.GeoPoint
 
 const val RECORDING_TRACK_FILTER_VERSION = 9
 
+/** Satellites used in a placeholder watch-GPS fix from which its measured error is small. */
+const val RECORDING_WATCH_GPS_STRONG_FIX_MIN_SATELLITES = 25
+
+/** Accuracy assumed for the point-spacing radius of such a strong placeholder fix. */
+const val RECORDING_WATCH_GPS_STRONG_FIX_SPACING_ACCURACY_M = 8f
+
+/**
+ * Accuracy for the stationary point-spacing radius only. A placeholder watch-GPS fix (filtered
+ * with the assumed [RecordingSettings.RECORDING_WATCH_GPS_EFFECTIVE_ACCURACY_M]) computed from at
+ * least [RECORDING_WATCH_GPS_STRONG_FIX_MIN_SATELLITES] satellites uses
+ * [RECORDING_WATCH_GPS_STRONG_FIX_SPACING_ACCURACY_M]: on two OnePlus OPWWE251 rides with a phone
+ * reference (2026-11-19, 2026-11-20), such raw fixes were a median 2.6-2.8 m and 90% within
+ * 6.8-9.8 m of the phone track. Fewer or unknown satellites keep the filter accuracy, and the
+ * quality filter, jump checks and step-stillness rule are unchanged. Phone fixes are never
+ * placeholders, so they always keep their own accuracy.
+ */
+fun resolveRecordingSpacingAccuracyMeters(
+    filterAccuracyMeters: Float?,
+    accuracyInterpretation: String?,
+    satellitesUsed: Int?,
+): Float? {
+    val strongPlaceholderFix =
+        accuracyInterpretation == RECORDING_ACCURACY_INTERPRETATION_SUSPECT_CONSTANT_WATCH_GPS &&
+            (satellitesUsed ?: 0) >= RECORDING_WATCH_GPS_STRONG_FIX_MIN_SATELLITES
+    return if (strongPlaceholderFix) RECORDING_WATCH_GPS_STRONG_FIX_SPACING_ACCURACY_M else filterAccuracyMeters
+}
+
 data class RecordingFixSample(
     val location: GeoPoint,
     val timeMillis: Long,

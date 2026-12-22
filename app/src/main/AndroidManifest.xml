@@ -118,6 +118,11 @@
             android:exported="false" />
 
         <service
+            android:name=".core.service.diagnostics.GpsBatchingCheckService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
+        <service
             android:name=".presentation.features.recording.health.RecordingHealthForegroundService"
             android:foregroundServiceType="health"
             android:exported="false" />

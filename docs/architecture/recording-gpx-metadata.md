@@ -36,13 +36,25 @@ preserved by track copies and draft persistence, and exported as:
 
 These uncertainties describe the input location, not the subsequently processed
 elevation or speed. The GNSS values come from the latest `GnssStatus` report taken within 3 s of
-the fix. They are written only when diagnostics capture was on during the recording,
-and are omitted for fused/phone fixes and when no matching report exists.
+the fix. They are written for watch-GPS fixes during any recording (and with full diagnostics
+capture), and are omitted for fused/phone fixes and when no matching report exists.
 Some watches (OnePlus OPWWE251) report fixed placeholder uncertainties for direct
-watch GPS (125 m horizontal, 250 m vertical, 25 m/s speed), and recording currently
-filters those fixes with an assumed 18 m. The satellite values are recorded to
-calibrate a measured replacement, for example from a walk with a phone recording in
-parallel; no recording decision reads them yet. The raw position fields are likewise written
+watch GPS (125 m horizontal, 250 m vertical, 25 m/s speed), and recording filters those
+fixes with an assumed 18 m.
+
+Point spacing uses the satellite count. The movement gate holds a fix back as stationary
+jitter while it is within `0.35 × accuracy` (hike 2.5–8 m, bike 4–14 m) of the last saved
+point, using the larger of the two points' accuracies. For a placeholder fix computed from at
+least 25 used satellites, that radius uses 8 m instead of 18 m (2.8 m instead of 6.3 m when
+hiking). Two OnePlus OPWWE251 rides with a phone recording in parallel (2026-11-19, 2026-11-20)
+put such raw fixes a median 2.6–2.8 m, and 90% within 6.8–9.8 m, from the phone track (cross-track
+distance only, bike rides, saved points only). On a 2026-12-01 walk at 1 s, the 6.3 m radius
+saved a point about every 4–5 s (median 7.1 m apart; 992 of 1445 fixes held back). Fixes with
+fewer or unknown satellites keep 18 m, and the quality filter, jump checks, step-stillness rule
+and smoothing still use 18 m. On a 2026-12-13 OnePlus walk with a phone reference, the 249
+points saved 1 s apart (screen-on glances) measured 400 m against 398 m for the phone over the
+same time (+0.4%), so the denser spacing adds no jitter distance; a long screen-off walk at
+1 s has not been compared yet. The raw position fields are written
 only while full diagnostics capture is on: the `trkpt` coordinates stay the smoothed canonical
 track, and the raw pair lets smoothing adjustments and cut corners be measured offline. Fixes
 that never became points (held, suppressed or rejected) are not included. Unknown/future monotonic timestamps have no exported age.

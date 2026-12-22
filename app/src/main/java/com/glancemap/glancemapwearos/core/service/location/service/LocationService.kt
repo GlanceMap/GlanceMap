@@ -17,6 +17,7 @@ import com.glancemap.glancemapwearos.core.service.diagnostics.EnergyDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOffActivity
 import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOffDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenOffActivityDiagnostics
+import com.glancemap.glancemapwearos.core.service.diagnostics.recordingScreenOffActivityDetail
 import com.glancemap.glancemapwearos.core.service.location.adapters.FusedLocationGateway
 import com.glancemap.glancemapwearos.core.service.location.adapters.LocationGateway
 import com.glancemap.glancemapwearos.core.service.location.adapters.LocationSettingsPreflight
@@ -183,6 +184,16 @@ class LocationService : Service() {
     @Volatile private var autoPauseStartedAtElapsedMs: Long = 0L
 
     private var autoPauseCadenceJob: Job? = null
+
+    private val recordingNoFixBackoff =
+        RecordingNoFixBackoffController(
+            scope = serviceScope,
+            conditions = {
+                RecordingNoFixConditions(latestRuntimeReason, latestScreenState, currentLocationSourceMode())
+            },
+            lastAcceptedFixAtElapsedMs = { lastAnyAcceptedFixAtElapsedMs },
+            requestLocationUpdate = ::requestLocationUpdateIfNeeded,
+        )
 
     @Volatile private var latestAmbientIntervalMs: Long = SettingsRepository.DEFAULT_AMBIENT_GPS_INTERVAL_MS
 
@@ -382,7 +393,7 @@ class LocationService : Service() {
                 telemetry = telemetry,
                 readAndStoreLocationPermissions = { readAndStoreLocationPermissions() },
                 updateSelfHealMonitor = { selfHealFailoverCoordinator.updateSelfHealMonitor() },
-                updateGnssDiagnostics = { updateGnssDiagnostics(enabled = latestGpsDebugTelemetry) },
+                updateGnssDiagnostics = { updateGnssDiagnostics(enabled = gnssStatusCollectorWanted()) },
                 foregroundRefresh = { refreshKeepAliveNotificationState() },
                 inspectLocationEnvironment = { requestSpec, state, nowElapsedMs ->
                     inspectLocationEnvironment(
@@ -570,7 +581,7 @@ class LocationService : Service() {
                 }
 
                 override fun onLocations(event: LocationUpdateEvent) {
-                    ScreenOffActivityDiagnostics.recordLocationCallback()
+                    ScreenOffActivityDiagnostics.recordLocationCallback(fixCount = event.rawCandidateCount)
                     observeWatchChipAccuracy(event)
                     val callbackStartedAtElapsedMs =
                         if (latestGpsDebugTelemetry) {
@@ -730,6 +741,7 @@ class LocationService : Service() {
         selfHealFailoverCoordinator.updateSelfHealMonitor()
         refreshKeepAliveNotificationState()
         updateAutoPauseCadence(previousRuntimeReason, latestRuntimeReason)
+        recordingNoFixBackoff.onRuntimeReasonChanged(previousRuntimeReason, latestRuntimeReason)
         if (
             previousScreenState.isNonInteractive &&
             screenState.isInteractive &&
@@ -810,13 +822,16 @@ class LocationService : Service() {
         when {
             latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING_GUIDANCE ->
                 minOf(recordingIntervalForScreen(), guidanceIntervalForScreen())
-            latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING -> recordingIntervalForScreen()
+            latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING ->
+                recordingNoFixBackoff.requestIntervalMs(recordingIntervalForScreen())
             latestRuntimeReason == NavigationRuntimeDemandReason.RECORDING_AUTO_PAUSED ->
-                effectiveRecordingAutoPauseGpsIntervalMillis(
-                    recordingIntervalMillis = recordingIntervalForScreen(),
-                    autoPausedDurationMillis =
-                        (SystemClock.elapsedRealtime() - autoPauseStartedAtElapsedMs)
-                            .coerceAtLeast(0L),
+                recordingNoFixBackoff.requestIntervalMs(
+                    effectiveRecordingAutoPauseGpsIntervalMillis(
+                        recordingIntervalMillis = recordingIntervalForScreen(),
+                        autoPausedDurationMillis =
+                            (SystemClock.elapsedRealtime() - autoPauseStartedAtElapsedMs)
+                                .coerceAtLeast(0L),
+                    ),
                 )
             latestRuntimeReason.isGuidanceRuntimeReason() -> guidanceIntervalForScreen()
             else -> latestUserIntervalMs
@@ -888,9 +903,7 @@ class LocationService : Service() {
         }
     }
 
-    private fun requestLocationUpdateIfNeeded() {
-        requestCoordinator.requestLocationUpdateIfNeeded()
-    }
+    private fun requestLocationUpdateIfNeeded(): Unit = requestCoordinator.requestLocationUpdateIfNeeded()
 
     private suspend fun inspectLocationEnvironment(
         requestSpec: RequestSpec,
@@ -1074,6 +1087,8 @@ class LocationService : Service() {
                 state.copy(turnByTurnScreenOffBatchingEnabled = enabled)
             }.combine(settingsRepository.gpsPassiveLocationExperiment) { state, passiveLocationExperiment ->
                 state.copy(passiveLocationExperiment = passiveLocationExperiment)
+            }.combine(settingsRepository.recordingNoFixBackoffEnabled) { state, enabled ->
+                state.copy(recordingNoFixBackoffEnabled = enabled)
             }.collectLatest { state ->
                 onGpsSettingsStateChanged(state)
             }
@@ -1100,6 +1115,7 @@ class LocationService : Service() {
             latestTurnByTurnScreenOffIntervalOverrideMs = null
         }
         latestTurnByTurnScreenOffBatchingEnabled = state.turnByTurnScreenOffBatchingEnabled
+        recordingNoFixBackoff.enabled = state.recordingNoFixBackoffEnabled
         latestAmbientIntervalMs = state.ambientIntervalMs
         latestAmbientGps = state.ambientGps
         latestPassiveLocationExperiment = state.passiveLocationExperiment
@@ -1436,6 +1452,8 @@ class LocationService : Service() {
             "mapRedrawRequestCount=${activity.mapRedrawRequestCount} " +
             "mapViewportCallbackCount=${activity.mapViewportCallbackCount} " +
             "locationCallbackCount=${activity.locationCallbackCount} " +
+            "locationFixCount=${activity.locationFixCount} " +
+            "locationMaxBatchSize=${activity.locationMaxBatchSize} " +
             "compassCallbackCount=${activity.compassCallbackCount} " +
             "dataLayerCallbackCount=${activity.dataLayerCallbackCount} " +
             "dataLayerMessageCount=${activity.dataLayerMessageCount} " +
@@ -1444,34 +1462,6 @@ class LocationService : Service() {
             "dataLayerPeerDisconnectedCount=${activity.dataLayerPeerDisconnectedCount}" +
             recordingActivityDetail +
             lastDataLayerEventDetail
-    }
-
-    private fun recordingScreenOffActivityDetail(): String {
-        val counters = RecordingScreenOffDiagnostics.snapshotAndReset()
-        return buildString {
-            append(" recLocationCallbackCount=").append(counters.locationCallback.count)
-            append(" recLocationCallbackMs=").append(counters.locationCallback.elapsedMs)
-            append(" recPointCount=").append(counters.recordingPoint.count)
-            append(" recPointMs=").append(counters.recordingPoint.elapsedMs)
-            append(" recSmartTrackCount=").append(counters.smartTrack.count)
-            append(" recSmartTrackMs=").append(counters.smartTrack.elapsedMs)
-            append(" recDemLookupCount=").append(counters.demLookup.count)
-            append(" recDemLookupMs=").append(counters.demLookup.elapsedMs)
-            append(" recHybridElevationCount=").append(counters.hybridElevation.count)
-            append(" recHybridElevationMs=").append(counters.hybridElevation.elapsedMs)
-            append(" recDraftPersistCount=").append(counters.draftPersist.count)
-            append(" recDraftPersistMs=").append(counters.draftPersist.elapsedMs)
-            append(" recGpxPersistCount=").append(counters.gpxPersist.count)
-            append(" recGpxPersistMs=").append(counters.gpxPersist.elapsedMs)
-            append(" recHeartRateCallbackCount=").append(counters.heartRateCallback.count)
-            append(" recHeartRateCallbackMs=").append(counters.heartRateCallback.elapsedMs)
-            append(" recPressureCallbackCount=").append(counters.pressureCallback.count)
-            append(" recPressureCallbackMs=").append(counters.pressureCallback.elapsedMs)
-            append(" recMarkerMotionCount=").append(counters.markerMotion.count)
-            append(" recMarkerMotionMs=").append(counters.markerMotion.elapsedMs)
-            append(" recCompassConeCount=").append(counters.compassCone.count)
-            append(" recCompassConeMs=").append(counters.compassCone.elapsedMs)
-        }
     }
 
     private fun applyDiagnosticsCaptureState(
@@ -1501,8 +1491,15 @@ class LocationService : Service() {
             fullDiagnostics = fullDiagnostics,
         )
         updateEnergySampling(captureActive)
-        updateGnssDiagnostics(enabled = fullDiagnostics)
+        updateGnssDiagnostics(enabled = gnssStatusCollectorWanted())
     }
+
+    /**
+     * Satellite status is collected with full diagnostics, and during recording so watch-GPS
+     * points carry the used-satellite count that sets their point spacing. The coordinator still
+     * stays off while auto-fused location is the source.
+     */
+    private fun gnssStatusCollectorWanted() = latestGpsDebugTelemetry || isRecordingRuntimeReason(latestRuntimeReason)
 
     private fun refreshKeepAliveNotificationState() {
         val desiredMode =
@@ -1573,11 +1570,6 @@ class LocationService : Service() {
             reason == NavigationRuntimeDemandReason.GUIDANCE_AMBIENT ||
             reason == NavigationRuntimeDemandReason.GUIDANCE_BACKGROUND
 
-    private fun isRecordingRuntimeReason(reason: String): Boolean =
-        reason == NavigationRuntimeDemandReason.RECORDING ||
-            reason == NavigationRuntimeDemandReason.RECORDING_AUTO_PAUSED ||
-            reason == NavigationRuntimeDemandReason.RECORDING_GUIDANCE
-
     private fun publishAcceptedLocation(location: Location) {
         if (location.provider == LocationManager.GPS_PROVIDER) {
             gnssFixQualityForFix(
@@ -1592,6 +1584,7 @@ class LocationService : Service() {
                 "event=recording_location_delivery_dropped reason=buffer_full",
             )
         }
+        recordingNoFixBackoff.onFixAccepted()
     }
 
     private fun currentLocationSourceMode(): LocationSourceMode =

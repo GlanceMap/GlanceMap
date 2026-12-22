@@ -300,16 +300,20 @@ internal fun defaultGpxFlatSpeedMpsForProfile(profile: String): Float =
     }
 
 internal fun defaultRecordingSampleIntervalSecondsForProfile(profile: String): Int =
-    recordingGpsUsageTiming(Rec.GPS_USAGE_PROFILE_BALANCED, profile)
+    recordingGpsUsageTiming(Rec.DEFAULT_GPS_USAGE_PROFILE, profile)
         .recordingScreenOnSeconds
 
 internal fun defaultRecordingScreenOffSampleIntervalSecondsForProfile(profile: String): Int =
-    recordingGpsUsageTiming(Rec.GPS_USAGE_PROFILE_BALANCED, profile)
+    recordingGpsUsageTiming(Rec.DEFAULT_GPS_USAGE_PROFILE, profile)
         .recordingScreenOffSeconds
 
 internal fun defaultTurnByTurnGpsIntervalSecondsForProfile(profile: String): Int =
-    recordingGpsUsageTiming(Rec.GPS_USAGE_PROFILE_BALANCED, profile)
+    recordingGpsUsageTiming(Rec.DEFAULT_GPS_USAGE_PROFILE, profile)
         .turnByTurnScreenOnSeconds
+
+internal fun noFixBackoffEnabled(preferences: Preferences): Boolean =
+    preferences[PrefKeys.RECORDING_NO_FIX_BACKOFF_ENABLED]
+        ?: SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED
 
 internal fun gpsUsageTimingFromPreferences(
     preferences: Preferences,
@@ -340,14 +344,8 @@ internal fun MutablePreferences.applyGpsUsageTiming(
     usageProfile: String,
     activityProfile: String,
 ) {
-    val timing = gpsUsageTiming(usageProfile, activityProfile)
     this[PrefKeys.GPS_USAGE_PROFILE] = usageProfile
-    this[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOnSeconds
-    this[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOffSeconds
-    this[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOnSeconds
-    this[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOffSeconds
-    this[PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE] =
-        timing.turnByTurnScreenOffSeconds != SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
+    writeGpsUsageTiming(gpsUsageTiming(usageProfile, activityProfile))
 }
 
 internal fun sanitizeScreenOnGpsIntervalSeconds(

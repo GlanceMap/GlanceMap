@@ -955,13 +955,7 @@ class TraceRecordingViewModel(
                         elapsedRealtimeMillis = location.elapsedRealtimeNanos / 1_000_000L,
                         accuracyMeters = filterAccuracyMeters,
                         speedMps = livePoint.speedMps,
-                        speedAccuracyMps =
-                            if (location.hasSpeedAccuracy()) {
-                                location.speedAccuracyMetersPerSecond
-                                    .takeIf { it.isFinite() && it >= 0f }
-                            } else {
-                                null
-                            },
+                        speedAccuracyMps = location.validSpeedAccuracyMps(),
                         stepCount = sensorMetricsAtFix?.stepCount,
                         cadenceSpm = sensorMetricsAtFix?.cadenceSpm,
                         trustReportedSpeedWithoutAccuracy = watchGpsAccuracyFloorActive,
@@ -971,9 +965,12 @@ class TraceRecordingViewModel(
                                 callbackGapMillis = liveCallbackGapMillis,
                                 expectedIntervalMillis = callbackGapTiming.expectedIntervalMillis,
                             ),
+                        spacingAccuracyMeters = accuracyProvenance.spacingAccuracyMeters(location),
                     ),
                 activityProfile = state.activityProfile,
                 previousFilterAccuracyMeters = previousFilterAccuracyMeters,
+                previousSpacingAccuracyMeters =
+                    previousRecordedPoint.spacingAccuracyMeters(previousFilterAccuracyMeters),
             )
         RecordingScreenOffDiagnostics.stop(
             activity = RecordingScreenOffActivity.SMART_TRACK,

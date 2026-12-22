@@ -208,13 +208,14 @@ interface SettingsRepository : MapZoomGestureSettings {
         const val DEFAULT_TURN_BY_TURN_ELEVATION_PROGRESS_RING_ENABLED = true
         const val DEFAULT_TURN_BY_TURN_OFF_ROUTE_ALERT_THRESHOLD_METERS = 40
         const val DEFAULT_TURN_BY_TURN_OFF_ROUTE_REPEAT_SECONDS = 60
-        const val DEFAULT_TURN_BY_TURN_GPS_INTERVAL_SECONDS = 3
+        const val DEFAULT_TURN_BY_TURN_GPS_INTERVAL_SECONDS = 1
         const val DEFAULT_BIKE_TURN_BY_TURN_GPS_INTERVAL_SECONDS = 1
         const val DEFAULT_TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS =
             GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS
         const val DEFAULT_TURN_BY_TURN_SCREEN_OFF_FIXED_GPS_INTERVAL_SECONDS = 10
         const val DEFAULT_TURN_BY_TURN_GPS_IN_AMBIENT_MODE = true
         const val DEFAULT_TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED = false
+        const val DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED = true
         const val TURN_BY_TURN_METRIC_REMAINING_DISTANCE = "remaining_distance"
         const val TURN_BY_TURN_METRIC_REMAINING_ASCENT = "remaining_ascent"
         const val TURN_BY_TURN_METRIC_REMAINING_DESCENT = "remaining_descent"
@@ -510,6 +511,11 @@ interface SettingsRepository : MapZoomGestureSettings {
     val turnByTurnScreenOffBatchingEnabled: Flow<Boolean>
 
     suspend fun setTurnByTurnScreenOffBatchingEnabled(enabled: Boolean)
+
+    /** Slow watch GPS down during a screen-off recording after a long period without any fix. */
+    val recordingNoFixBackoffEnabled: Flow<Boolean>
+
+    suspend fun setRecordingNoFixBackoffEnabled(enabled: Boolean)
 
     val turnByTurnGpsIntervalSeconds: Flow<Int>
 

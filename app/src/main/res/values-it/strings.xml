@@ -1535,13 +1535,10 @@
     <string name="settings_crown_vibration">"Vibrazione della corona"</string>
     <string name="settings_luggage">Bagaglio</string>
     <string name="settings_luggage_summary">bagaglio %1$s</string>
-    <string name="settings_balanced">"Equilibrato"</string>
-    <string name="settings_balanced_recommended">"Equilibrato · consigliato"</string>
     <string name="settings_battery_benchmark">"Test batteria"</string>
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Test batteria non valido · traccia dettagliata usata"</string>
     <string name="settings_battery_benchmark_running">"Test batteria in corso"</string>
     <string name="settings_best_trace">"Traccia migliore"</string>
-    <string name="settings_best_trace_more_battery">"Traccia migliore · più batteria"</string>
     <string name="settings_big">"Grande"</string>
     <string name="settings_bike">"bici %1$s"</string>
     <string name="settings_bike_dashboard">"Pannello bici"</string>

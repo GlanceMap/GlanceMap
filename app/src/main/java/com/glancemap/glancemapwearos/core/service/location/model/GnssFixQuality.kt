@@ -7,9 +7,9 @@ import kotlin.math.abs
 /**
  * Satellite evidence for a direct watch-GPS fix, taken from the latest GNSS status report.
  *
- * Some watches report fixed placeholder accuracies (125 m horizontal, 250 m vertical), so
- * these measured values are recorded to calibrate a real accuracy estimate later. They are
- * evidence only: no recording decision reads them yet.
+ * Some watches report fixed placeholder accuracies (125 m horizontal, 250 m vertical). The
+ * used-satellite count sets recording point spacing for such fixes
+ * (`resolveRecordingSpacingAccuracyMeters`); the C/N0 value is evidence only.
  */
 data class GnssFixQuality(
     val satellitesUsedInFix: Int,

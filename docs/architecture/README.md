@@ -95,6 +95,9 @@ This folder documents the watch-side architecture and major runtime flows.
 - `docs/location/THRESHOLDS.md`
   - Rationale for battery/accuracy-sensitive constants and change template.
 
+- `docs/location/gps-profiles-design.md`
+  - Proposal: GPS profiles tuned to the watch chip's sleep point, TBT GPS modes, and batching.
+
 ## Compass Contributor Docs
 
 - `docs/compass/ARCHITECTURE.md`

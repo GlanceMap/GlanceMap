@@ -133,6 +133,7 @@ internal class TraceRecordingHarness(
     val root: File,
     val clock: TestRecordingClock,
     autoPauseMode: String = SettingsRepository.RECORDING_AUTO_PAUSE_OFF,
+    sampleIntervalSeconds: Int = SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
 ) {
     private val context = TestContext(root)
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -155,7 +156,7 @@ internal class TraceRecordingHarness(
     private val settings =
         FakeSettingsRepository(
             mapOf(
-                "recordingSampleIntervalSeconds" to SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
+                "recordingSampleIntervalSeconds" to sampleIntervalSeconds,
                 "recordingAutoPauseMode" to autoPauseMode,
                 "recordingTrackSmoothingMode" to SettingsRepository.DEFAULT_RECORDING_TRACK_SMOOTHING_MODE,
                 "recordingProgressVibrationSettings" to RecordingProgressVibrationSettings(),

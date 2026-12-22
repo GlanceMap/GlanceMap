@@ -106,7 +106,7 @@ class SettingsRepositoryMigrationTest {
     @Test
     fun gpsUsageTimingUsesProfileDefaultsForMissingOrUnsupportedValues() {
         listOf(HIKE, BIKE).forEach { profile ->
-            val balanced = gpsUsageTiming(RecordingSettings.GPS_USAGE_PROFILE_BALANCED, profile)
+            val defaults = gpsUsageTiming(RecordingSettings.DEFAULT_GPS_USAGE_PROFILE, profile)
             val unsupported =
                 mutablePreferencesOf(
                     PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS to 0,
@@ -115,9 +115,9 @@ class SettingsRepositoryMigrationTest {
                 )
             listOf(emptyPreferences(), unsupported).forEach { prefs ->
                 val timing = gpsUsageTimingFromPreferences(prefs, profile)
-                assertEquals(balanced.recordingScreenOnSeconds, timing.recordingScreenOnSeconds)
-                assertEquals(balanced.recordingScreenOffSeconds, timing.recordingScreenOffSeconds)
-                assertEquals(balanced.turnByTurnScreenOnSeconds, timing.turnByTurnScreenOnSeconds)
+                assertEquals(defaults.recordingScreenOnSeconds, timing.recordingScreenOnSeconds)
+                assertEquals(defaults.recordingScreenOffSeconds, timing.recordingScreenOffSeconds)
+                assertEquals(defaults.turnByTurnScreenOnSeconds, timing.turnByTurnScreenOnSeconds)
             }
         }
         val explicit =

@@ -16,7 +16,7 @@ data class RecordingPointSmoothingResult(
 data class RecordingPointSmoothingOptions(
     val mode: String,
     val activityProfile: String,
-    val sampleIntervalSeconds: Int = RecordingSettings.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS,
+    val sampleIntervalSeconds: Int = RecordingSettings.SMOOTHING_FALLBACK_SAMPLE_INTERVAL_SECONDS,
     val trajectoryContinuityIntervalSeconds: Int = sampleIntervalSeconds,
 )
 

@@ -342,3 +342,32 @@ internal object RecordingScreenOffDiagnostics {
             elapsedMs = elapsedMsByActivity[activity.ordinal].getAndSet(0L),
         )
 }
+
+/** Recording work since the last energy sample, as log tokens; resets the counters. */
+internal fun recordingScreenOffActivityDetail(): String {
+    val counters = RecordingScreenOffDiagnostics.snapshotAndReset()
+    return buildString {
+        append(" recLocationCallbackCount=").append(counters.locationCallback.count)
+        append(" recLocationCallbackMs=").append(counters.locationCallback.elapsedMs)
+        append(" recPointCount=").append(counters.recordingPoint.count)
+        append(" recPointMs=").append(counters.recordingPoint.elapsedMs)
+        append(" recSmartTrackCount=").append(counters.smartTrack.count)
+        append(" recSmartTrackMs=").append(counters.smartTrack.elapsedMs)
+        append(" recDemLookupCount=").append(counters.demLookup.count)
+        append(" recDemLookupMs=").append(counters.demLookup.elapsedMs)
+        append(" recHybridElevationCount=").append(counters.hybridElevation.count)
+        append(" recHybridElevationMs=").append(counters.hybridElevation.elapsedMs)
+        append(" recDraftPersistCount=").append(counters.draftPersist.count)
+        append(" recDraftPersistMs=").append(counters.draftPersist.elapsedMs)
+        append(" recGpxPersistCount=").append(counters.gpxPersist.count)
+        append(" recGpxPersistMs=").append(counters.gpxPersist.elapsedMs)
+        append(" recHeartRateCallbackCount=").append(counters.heartRateCallback.count)
+        append(" recHeartRateCallbackMs=").append(counters.heartRateCallback.elapsedMs)
+        append(" recPressureCallbackCount=").append(counters.pressureCallback.count)
+        append(" recPressureCallbackMs=").append(counters.pressureCallback.elapsedMs)
+        append(" recMarkerMotionCount=").append(counters.markerMotion.count)
+        append(" recMarkerMotionMs=").append(counters.markerMotion.elapsedMs)
+        append(" recCompassConeCount=").append(counters.compassCone.count)
+        append(" recCompassConeMs=").append(counters.compassCone.elapsedMs)
+    }
+}

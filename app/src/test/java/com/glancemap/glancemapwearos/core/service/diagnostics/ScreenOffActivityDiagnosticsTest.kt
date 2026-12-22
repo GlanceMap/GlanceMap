@@ -92,4 +92,21 @@ class ScreenOffActivityDiagnosticsTest {
 
         assertEquals(1L, ScreenOffActivityDiagnostics.snapshotAndReset().locationCallbackCount)
     }
+
+    @Test
+    fun locationFixesAndLargestBatchAreCountedPerWindow() {
+        // Phone location held for 5 s screen off: some callbacks carry several fixes.
+        ScreenOffActivityDiagnostics.recordLocationCallback(fixCount = 1)
+        ScreenOffActivityDiagnostics.recordLocationCallback(fixCount = 5)
+        ScreenOffActivityDiagnostics.recordLocationCallback(fixCount = 3)
+
+        val snapshot = ScreenOffActivityDiagnostics.snapshotAndReset()
+
+        assertEquals(3L, snapshot.locationCallbackCount)
+        assertEquals(9L, snapshot.locationFixCount)
+        assertEquals(5L, snapshot.locationMaxBatchSize)
+        val next = ScreenOffActivityDiagnostics.snapshotAndReset()
+        assertEquals(0L, next.locationFixCount)
+        assertEquals(0L, next.locationMaxBatchSize)
+    }
 }

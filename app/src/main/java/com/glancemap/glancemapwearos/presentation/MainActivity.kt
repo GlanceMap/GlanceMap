@@ -38,6 +38,7 @@ import com.glancemap.glancemapwearos.GlanceMapWearApp
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.localization.AppLanguageSettings
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.diagnostics.GpsChipSleepTest
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenStateDiagnostics
 import com.glancemap.glancemapwearos.core.service.location.model.isNonInteractive
 import com.glancemap.glancemapwearos.core.service.location.model.resolveLocationScreenState
@@ -178,6 +179,8 @@ class MainActivity : ComponentActivity() {
                 appContainer.traceRecordingViewModel.recordingStartLocationPending.collectAsState()
             val turnByTurnGuidanceSession by appContainer.gpxViewModel.turnByTurnGuidanceSession.collectAsState()
             val turnByTurnGuidancePaused by appContainer.gpxViewModel.turnByTurnGuidancePaused.collectAsState()
+            val gpsSessionActive = traceRecordingState.active || turnByTurnGuidanceSession != null
+            LaunchedEffect(gpsSessionActive) { GpsChipSleepTest.setGpsSessionActive(gpsSessionActive) }
             val gpxElevationProfileUiState by appContainer.gpxViewModel.elevationProfileUiState.collectAsState()
             val gpsInAmbientMode by appContainer.settingsViewModel.gpsInAmbientMode.collectAsState(initial = false)
             val offlineMode by appContainer.settingsViewModel.offlineMode.collectAsState(initial = false)

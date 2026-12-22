@@ -6,6 +6,8 @@ Source constants files:
 
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/config/LocationServiceConstants.kt`
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/service/SelfHealFailoverCoordinator.kt`
+- `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/processing/LocationCandidateProcessor.kt`
+- `trailcore/src/main/kotlin/com/glancemap/trailcore/recording/RecordingFixQualityFilter.kt` (shared with the phone)
 
 ## How To Use This File
 
@@ -38,6 +40,9 @@ Source constants files:
 | `AUTO_FUSED_RECOVERY_STREAK` | `4` | Consecutive good watch GPS fixes to recover | Adds hysteresis for stable recovery | Avoids oscillation between sources |
 | `AUTO_FUSED_RECOVERY_MIN_FALLBACK_MS` | `20000 ms` | Minimum fallback dwell before recovery | Prevents immediate back-switch churn | Reduces request re-registration churn |
 | `AUTO_FUSED_RECOVERY_PROBE_MIN_FALLBACK_MS` | `30000 ms` | Minimum fallback time before periodic probe back to auto-fused | Ensures fallback has meaningful runtime before probing | Limits probe overhead |
+| `PENDING_JUMP_CONFIRM_WINDOW_MS` / `_MAX_AGE_MS` | `15000 ms` / `120000 ms` | A fix rejected as a jump is accepted when a later fix lands within the confirm radius. Up to 15 s the radius is accuracy only (`max(30 m, both accuracies + 20 m)`); from 15 s to 120 s it adds `max(speeds, 1.5 m/s) × age`, so screen-off fixes 20 s or more apart can confirm. Older deferred fixes are not confirmed. | Ends long runs of rejected good fixes after one wrong reference fix: a Samsung SM-L350 hike at 20 s screen-off (2026-11-26) lost about 100 s of walking per event with the old fixed 15 s window. Two wrong fixes that agree with each other after a longer gap can now be accepted; not yet field-validated | None |
+| `RECORDING_NO_FIX_BACKOFF_AFTER_MS` / `_GPS_INTERVAL_MS` | `300000 ms` / `30000 ms` | Screen-off recording on watch GPS with no accepted fix for 5 min requests at least 30 s until a fix or screen-on (No GPS signal saver, default on) | First point after walking back outside can come up to about a minute plus time-to-fix late with the screen off | OnePlus drew ~35 mA searching indoors at 1 s; the saving is not yet measured |
+| `RECORDING_WATCH_GPS_STRONG_FIX_MIN_SATELLITES` / `_SPACING_ACCURACY_M` | `25` / `8 m` | A placeholder-accuracy watch-GPS fix (OnePlus 125 m) from at least 25 used satellites uses 8 m instead of the assumed 18 m for the recording point-spacing radius only (`0.35 × accuracy`, hike 2.8 m instead of 6.3 m) | Denser saved track while walking (about every 2 s instead of 4–5 s on the OnePlus at 1 s). Based on two OnePlus rides with a phone reference (median 2.6–2.8 m, 90% within 6.8–9.8 m). 2026-12-13 walk with a phone reference: points saved 1 s apart measured +0.4% distance against the phone (screen-on glances; screen-off 1 s walk not compared) | Keeps the GNSS status callback registered during recording on watch GPS; not measured |
 | `AUTO_FUSED_RECOVERY_PROBE_COOLDOWN_MS` | `45000 ms` | Cooldown between periodic recovery probes | Avoids rapid repeated source probes | Reduces battery waste from churn |
 
 ## Companion Live Tracking Refinement
