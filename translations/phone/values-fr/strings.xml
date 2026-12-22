@@ -674,7 +674,7 @@ Pourquoi cela serait utile :
     <string name="map_measure_hint_drag_detail">ajuster la distance</string>
     <string name="map_measure_hint_got_it">Compris</string>
     <string name="map_layer_theme_open">Changer de thème</string>
-    <string name="map_layer_advanced_overlays">Superpositions avancées</string>
+    <string name="map_layer_advanced_overlays">Réglages avancés du thème</string>
     <string name="map_layer_compare_start">Comparer deux cartes</string>
     <string name="map_layer_compare_title">Comparer</string>
     <string name="map_layer_compare_a">A · Carte de base</string>

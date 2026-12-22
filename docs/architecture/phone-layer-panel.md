@@ -132,8 +132,8 @@ names the side ("Search all maps" for A, "Search comparison maps" for B). The sh
 the tab of the map already in that slot, or on the only tab that has maps. Each tab lists its
 maps vertically, recently used first, with the selected one highlighted and checked. The sheet
 opens at half height whichever tab shows (its content fills the sheet, so a short Offline list no
-longer opens a shorter sheet that grows on Online) and only goes full screen when the user drags its
-handle up. The search
+longer opens a shorter sheet that grows on Online). The whole list scrolls at half height, and the sheet
+only goes full screen when the user drags its handle up (`halfHeightSheetScroll`). The search
 shows whenever there is at least one map and looks in both tabs: while it holds text, the tabs
 hide and the matches show in an Offline group, then an Online group, with a clear button in the
 pill. For B on an offline base, the Offline tab starts with "Same map, different theme".
@@ -229,7 +229,7 @@ credited; an online base keeps running because it follows the location.
 
 Theme settings are hidden by default. An offline map's row shows a one-line theme summary
 and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
-picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced overlays** in that
+picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced theme settings** in that
 sheet. Base and comparison themes stay independent.
 
 ## Saved preferences

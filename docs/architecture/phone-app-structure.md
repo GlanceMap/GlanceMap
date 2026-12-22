@@ -263,6 +263,11 @@ would show behind the system buttons. Its content column uses, in this order,
 `clipSheetContentAboveNavigationBar()` (`layout/CompanionSheetNavigationBar.kt`) and `verticalScroll`.
 Sheets that always open fully do not need the clip.
 
+Material's sheet turns every upward drag of its content into opening the sheet fully. A sheet whose list should
+scroll at half height uses `halfHeightSheetScroll(sheetState, scrollState)`
+(`layout/CompanionHalfHeightSheetScroll.kt`) in place of `verticalScroll`; its handle still opens it fully, and
+dragging down from the top of the list still closes it.
+
 ## Limits
 
 Checked by `scripts/quality-gate.sh` and CI:

@@ -2062,7 +2062,7 @@
     <string name="map_measure_hint_drag_detail">adjust the distance</string>
     <string name="map_measure_hint_got_it">Got it</string>
     <string name="map_layer_theme_open">Change theme</string>
-    <string name="map_layer_advanced_overlays">Advanced overlays</string>
+    <string name="map_layer_advanced_overlays">Advanced theme settings</string>
     <string name="map_layer_compare_start">Compare two maps</string>
     <string name="map_layer_compare_title">Compare</string>
     <string name="map_layer_compare_a">A · Base map</string>

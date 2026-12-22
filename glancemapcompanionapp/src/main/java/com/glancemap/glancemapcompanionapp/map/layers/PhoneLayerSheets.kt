@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.layout.clipSheetContentAboveNavigationBar
+import com.glancemap.glancemapcompanionapp.layout.halfHeightSheetScroll
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemeControls
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -106,18 +107,16 @@ internal fun LayerMapPickerSheet(
     val (offline, online) = choices.partition { it.layer is PhoneMapComparisonLayer.Offline }
     var tab by rememberSaveable { mutableStateOf(layerPickerInitialTab(selected, offline.size)) }
     var query by rememberSaveable { mutableStateOf("") }
-    // Opens half height; the user drags the handle up to see the whole list. The content always fills the sheet, so
-    // a short Offline list no longer opens a shorter sheet that grows when the Online tab is chosen.
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
-    ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    // Opens half height, where the whole list scrolls; dragging the handle up opens it fully. The content always
+    // fills the sheet, so a short Offline list no longer opens a shorter sheet that grows on the Online tab.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .clipSheetContentAboveNavigationBar()
-                .verticalScroll(rememberScrollState())
+                .halfHeightSheetScroll(sheetState, rememberScrollState())
                 .padding(bottom = 24.dp)
                 .testTag("layer-map-picker"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
