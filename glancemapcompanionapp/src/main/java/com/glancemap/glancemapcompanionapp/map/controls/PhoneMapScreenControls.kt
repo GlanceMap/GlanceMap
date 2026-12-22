@@ -60,6 +60,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapLiveDistanceMeters
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
+import com.glancemap.glancemapcompanionapp.map.overlays.LocalPhoneMapTopOverlays
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneGpsRingState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapLiveMetricChips
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointPill
@@ -104,6 +105,8 @@ internal fun MapControls(
 ) {
     val mapSettings = state.mapSettings
     val fullscreen = !state.toolbarVisible
+    val hints = rememberPhoneMapButtonHints()
+    val topCards = LocalPhoneMapTopOverlays.current
     val barClearance = mapToolBarClearance(if (state.toolbarVisible) LocalMapToolbarHeight.current else 0.dp)
     // Beside a half-screen panel, so the end buttons and the centre button stay on the map it leaves.
     Box(modifier = Modifier.fillMaxSize().padding(end = LocalMapToolPanelEndInset.current)) {
@@ -135,7 +138,10 @@ internal fun MapControls(
         if (state.showModeControl && mapSettings.showsInFullscreen(PhoneFullscreenControl.MODE, fullscreen)) {
             PhoneMapModeButton(
                 mode = state.mapMode,
-                onClick = actions.onCycleMapMode,
+                onClick = {
+                    hints.offer(PhoneMapButtonHint.CENTER, otherCardOpen = topCards.lowestBottomPx != null)
+                    actions.onCycleMapMode()
+                },
                 autoRecenterEnabled = mapSettings.autoRecenterEnabled,
                 onToggleAutoRecenter = actions.onToggleAutoRecenter,
                 gpsRingState = state.gpsRingState,
@@ -143,6 +149,7 @@ internal fun MapControls(
                     bottomCenter.then(phoneMapGuardedBounds(PhoneMapGuardedControl.MODE)),
             )
         }
+        PhoneMapButtonHints(hints, mapSettings.autoRecenterEnabled, state.fullscreen)
     }
 }
 

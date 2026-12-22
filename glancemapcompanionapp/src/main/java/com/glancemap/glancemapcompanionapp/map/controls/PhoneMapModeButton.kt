@@ -1,9 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map.controls
 
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,7 +22,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,10 +63,7 @@ internal fun PhoneMapModeButton(
     modifier: Modifier = Modifier,
     gpsRingState: PhoneGpsRingState = PhoneGpsRingState.GOOD,
 ) {
-    val autoCenterStatus =
-        stringResource(
-            if (autoRecenterEnabled) R.string.map_auto_center_enabled else R.string.map_auto_center_disabled,
-        )
+    val autoCenterStatus = stringResource(centerLabel(autoRecenterEnabled))
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         PhoneGpsRing(gpsRingState)
         PhoneMapModeButtonSurface(mode, onClick, autoRecenterEnabled, onToggleAutoRecenter, autoCenterStatus)
@@ -103,16 +105,21 @@ private fun PhoneMapModeButtonSurface(
     onToggleAutoRecenter: () -> Unit,
     autoCenterStatus: String,
 ) {
+    val context = LocalContext.current
+    val interactions = remember { MutableInteractionSource() }
     Surface(
         modifier =
             Modifier
-                .minimumInteractiveComponentSize()
-                .size(40.dp)
-                .clip(CircleShape)
+                .phoneMapTouchArea(PHONE_MAP_MODE_LAYOUT_SIZE, PHONE_MAP_MODE_TOUCH_SIZE)
                 .combinedClickable(
+                    interactionSource = interactions,
+                    indication = null,
                     role = Role.Button,
                     onClick = onClick,
-                    onLongClick = onToggleAutoRecenter,
+                    onLongClick = {
+                        onToggleAutoRecenter()
+                        Toast.makeText(context, centerLabel(!autoRecenterEnabled), Toast.LENGTH_SHORT).show()
+                    },
                     onLongClickLabel =
                         stringResource(
                             if (autoRecenterEnabled) {
@@ -121,7 +128,10 @@ private fun PhoneMapModeButtonSurface(
                                 R.string.map_auto_center_turn_on
                             },
                         ),
-                ).semantics { stateDescription = autoCenterStatus },
+                ).semantics { stateDescription = autoCenterStatus }
+                .padding((PHONE_MAP_MODE_TOUCH_SIZE - PHONE_MAP_MODE_DISC_SIZE) / 2)
+                .clip(CircleShape)
+                .indication(interactions, LocalIndication.current),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -202,5 +212,18 @@ private fun phoneGpsRingColors(
         -> PhoneGpsRingColors(Color(0xFFEF5350).copy(alpha = 0.95f), Color(0xFFE53935).copy(alpha = 0.18f))
         PhoneGpsRingState.GOOD -> PhoneGpsRingColors(Color.Transparent, Color.Transparent)
     }
+
+@StringRes
+private fun centerLabel(on: Boolean): Int =
+    if (on) {
+        R.string.map_auto_center_enabled
+    } else {
+        R.string.map_auto_center_disabled
+    }
+
+private val PHONE_MAP_MODE_DISC_SIZE = 40.dp
+
+/** The room the button takes in the layout, which its ring and badge are placed in. */
+private val PHONE_MAP_MODE_LAYOUT_SIZE = 48.dp
 
 private const val PHONE_GPS_RING_PULSE_MS = 420L

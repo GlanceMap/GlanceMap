@@ -29,6 +29,10 @@ While a phone debug capture runs, `PhoneMapMotion event=marker_motion_summary` r
 
 Map settings can show both buttons, hide both, or hide only + or only −. A tap on + or − zooms one level. Holding a button past the system long-press delay zooms continuously instead of repeating whole levels: the map that owns camera commands (the online base map, or the comparison map while it owns commands over an offline base) changes zoom by a fraction every frame, like a pinch. The speed starts at 40% of 4 levels per second and reaches full speed after 400 ms; a late frame advances at most 50 ms. Before this, a hold sent a one-level command every 120 ms through the map screen state, which the offline map applied as instant jumps and the online map as animations that restarted before they ended. The 3D view does not apply holds, so its buttons still repeat whole levels. The feel on a device, especially the Galaxy S8, still needs checking.
 
+The zoom buttons and the centre button look 40 dp large but answer taps in a larger square around them
+(`Modifier.phoneMapTouchArea`): 56 dp for + and −, which reaches exactly to the touch area of the button nearest to
+them, and 60 dp for the centre button. Their places and the space around them do not change.
+
 ## North indicator
 
 Tapping the north indicator (`PhoneMapNorthIndicator`, a 48 dp round button) turns the map back to north-up through `PhoneMapUiState.faceNorth()`. In heading-up mode it switches to north-up and keeps following the location. On a map turned by hand in free mode it turns the map to bearing 0 and keeps the centre, zoom, tilt and free mode. An offline map does what the offline map mode button does. A map that is already north-up and not turned does not change. The online map and the 3D view leave a free camera where it is, so a turned free map also gets a `PhoneMapCameraCommand` with `northUp`: MapLibre animates the bearing to 0, the 3D view sets heading 0 and keeps its tilt, and the offline map rotates to 0 without changing zoom. The watch's compass is not tappable. The tap still needs checking on a phone online (following and free), offline and in 3D.

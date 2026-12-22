@@ -1,22 +1,28 @@
 package com.glancemap.glancemapcompanionapp.map.controls
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -75,6 +81,30 @@ class PhoneMapZoomButtonTest {
 
         composeRule.onNodeWithTag("zoom-out").performClick()
         composeRule.runOnIdle { assertEquals(1, zoomOutCount.intValue) }
+    }
+
+    /** The disc and its place stay as they were; a finger beside it still zooms. */
+    @Test
+    fun aTapJustOutsideTheDiscZooms() {
+        val zooms = mutableIntStateOf(0)
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.padding(40.dp).testTag("around")) {
+                    PhoneMapZoomButton(
+                        onZoom = { zooms.intValue += 1 },
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Zoom in",
+                    )
+                }
+            }
+        }
+
+        val around = composeRule.onNodeWithTag("around")
+        around.assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
+        around.performTouchInput { click(Offset(center.x, -6.dp.toPx())) }
+        composeRule.runOnIdle { assertEquals(1, zooms.intValue) }
+        around.performTouchInput { click(Offset(center.x, -12.dp.toPx())) }
+        composeRule.runOnIdle { assertEquals(1, zooms.intValue) }
     }
 
     @Test

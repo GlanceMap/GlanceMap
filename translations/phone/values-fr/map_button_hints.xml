@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_button_hint_tap">Toucher</string>
+    <string name="map_button_hint_hold">Appui long</string>
+    <string name="map_button_hint_center_title">Bouton de centrage</string>
+    <string name="map_button_hint_center_tap">centrer la carte ; toucher encore pour passer du nord à la direction en haut</string>
+    <string name="map_button_hint_center_hold">activer le centrage automatique : la carte revient seule sur vous</string>
+    <string name="map_button_hint_fullscreen_title">Bouton plein écran</string>
+    <string name="map_button_hint_fullscreen_tap">quitter le plein écran</string>
+    <string name="map_button_hint_fullscreen_hold">activer le mode auto : le plein écran se lance seul</string>
+</resources>

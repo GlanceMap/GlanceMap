@@ -293,6 +293,12 @@ In full screen the map button looks like the watch's map focus exit: on entering
 that, after 3 s, fades over 250 ms to a softly shadowed white icon at 60 %. Panning or zooming the map does not bring
 the disc back.
 
+The first time full screen is entered, a card in the style of the Measure hint (`PhoneMapButtonHints.kt`) explains
+the map button's tap and long press. The centre button has the same card on its first tap: tap centres the map and
+then switches north up or heading up, a long press switches auto-center, which now also says so in a short message
+like auto full screen. Each card shows until it was closed once, never over another card at the top of the map, and
+not at all once its auto mode is on. Which were seen is kept in `phone_map_button_hints`.
+
 The earlier "Tap map to hide toolbar" option and the Layers header's show/hide of the map button
 (`tap_to_toggle_toolbar_enabled`, `fullscreen_button_enabled`) were removed; their stored values are dropped on load.
 **Auto mode** (off by default, 1-20 s, default 5 s, as on the watch) enters full screen after the map was left

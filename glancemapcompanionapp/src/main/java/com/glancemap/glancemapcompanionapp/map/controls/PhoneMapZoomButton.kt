@@ -1,9 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.controls
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -47,6 +50,8 @@ private const val PHONE_MAP_ZOOM_REPEAT_INTERVAL_MS = 120L
 
 /** See-through enough to keep the map visible, opaque enough to read over forest and snow. */
 private const val PHONE_MAP_GLASS_ALPHA = 0.7f
+
+private val PHONE_MAP_GLASS_BUTTON_SIZE = 40.dp
 
 /**
  * The + / − pair, with the 3D button below it when [tilt] is given. They never change by themselves, only
@@ -111,21 +116,29 @@ internal fun PhoneMapZoomButton(
     modifier: Modifier = Modifier,
     hold: PhoneMapZoomButtonHold? = null,
 ) {
+    var pressed by remember { mutableStateOf(false) }
+    val interactions = remember { MutableInteractionSource() }
     Box(
         modifier =
             modifier
+                .phoneMapTouchArea(PHONE_MAP_GLASS_BUTTON_SIZE, PHONE_MAP_ZOOM_TOUCH_SIZE)
                 .repeatZoomOnLongPress(onZoom, hold)
-                .phoneMapGlassButton()
-                .clickable(onClick = onZoom, role = Role.Button)
+                .reportPressed { pressed = it }
+                .clickable(interactions, indication = null, role = Role.Button, onClick = onZoom)
                 .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(20.dp),
-        )
+        Box(
+            modifier = Modifier.phoneMapGlassDisc(pressed).indication(interactions, LocalIndication.current),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 
@@ -133,9 +146,13 @@ internal fun PhoneMapZoomButton(
 @Composable
 internal fun Modifier.phoneMapGlassButton(): Modifier {
     var pressed by remember { mutableStateOf(false) }
+    return reportPressed { pressed = it }.phoneMapGlassDisc(pressed)
+}
+
+@Composable
+private fun Modifier.phoneMapGlassDisc(pressed: Boolean): Modifier {
     val alpha = if (pressed) 1f else PHONE_MAP_GLASS_ALPHA
-    return size(40.dp)
-        .reportPressed { pressed = it }
+    return size(PHONE_MAP_GLASS_BUTTON_SIZE)
         .clip(CircleShape)
         .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = alpha))
 }

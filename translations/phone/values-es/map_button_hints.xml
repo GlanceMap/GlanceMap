@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_button_hint_tap">Tocar</string>
+    <string name="map_button_hint_hold">Mantener pulsado</string>
+    <string name="map_button_hint_center_title">Botón de centrado</string>
+    <string name="map_button_hint_center_tap">centrar el mapa; toca otra vez para cambiar entre norte y rumbo arriba</string>
+    <string name="map_button_hint_center_hold">activar el centrado automático: el mapa vuelve solo a tu posición</string>
+    <string name="map_button_hint_fullscreen_title">Botón de pantalla completa</string>
+    <string name="map_button_hint_fullscreen_tap">salir de la pantalla completa</string>
+    <string name="map_button_hint_fullscreen_hold">activar el modo automático: la pantalla completa se inicia sola</string>
+</resources>

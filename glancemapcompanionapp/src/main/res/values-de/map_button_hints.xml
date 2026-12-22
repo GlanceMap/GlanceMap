@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_button_hint_tap">Tippen</string>
+    <string name="map_button_hint_hold">Halten</string>
+    <string name="map_button_hint_center_title">Zentrieren-Taste</string>
+    <string name="map_button_hint_center_tap">Karte zentrieren; erneut tippen wechselt zwischen Norden und Fahrtrichtung oben</string>
+    <string name="map_button_hint_center_hold">automatisches Zentrieren einschalten: Die Karte kehrt von selbst zu dir zurück</string>
+    <string name="map_button_hint_fullscreen_title">Vollbild-Taste</string>
+    <string name="map_button_hint_fullscreen_tap">Vollbild verlassen</string>
+    <string name="map_button_hint_fullscreen_hold">Automatik einschalten: Das Vollbild startet von selbst</string>
+</resources>
