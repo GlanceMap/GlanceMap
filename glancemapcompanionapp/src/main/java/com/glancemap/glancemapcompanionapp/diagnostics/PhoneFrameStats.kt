@@ -19,23 +19,42 @@ internal class PhoneFrameStats(
     private val budgetMs: Double,
 ) {
     private val durationsMs = ArrayList<Double>()
+    private val slowByStage = LinkedHashMap<String, Int>()
 
     val frames: Int get() = durationsMs.size
 
-    fun add(durationMs: Double) {
-        if (durationMs.isFinite() && durationMs >= 0.0) durationsMs += durationMs
+    fun add(
+        durationMs: Double,
+        stages: PhoneFrameStages? = null,
+    ) {
+        if (!durationMs.isFinite() || durationMs < 0.0) return
+        durationsMs += durationMs
+        if (stages != null && isSlow(durationMs)) slowByStage.merge(stages.longest, 1, Int::plus)
     }
 
-    /** `frames=… slow=… frozen=… worst_ms=… p90_ms=… budget_ms=…`, or null when no frame was drawn. */
+    private fun isSlow(durationMs: Double) = durationMs > budgetMs * SLOW_FRAME_BUDGETS
+
+    /**
+     * `frames=… slow=… frozen=… worst_ms=… p90_ms=… budget_ms=…`, then `slow_by=ui:4,wait:1` with the stage that
+     * took longest in each slow frame; null when no frame was drawn.
+     */
     fun describe(): String? {
         if (durationsMs.isEmpty()) return null
         val sorted = durationsMs.sorted()
-        val slow = sorted.count { it > budgetMs * SLOW_FRAME_BUDGETS }
+        val slow = sorted.count(::isSlow)
         val frozen = sorted.count { it >= PHONE_FROZEN_FRAME_MS }
         val p90 = sorted[(ceil(sorted.size * P90).toInt() - 1).coerceIn(sorted.indices)]
         return "frames=${sorted.size} slow=$slow frozen=$frozen worst_ms=${sorted.last().roundToLong()} " +
-            "p90_ms=${p90.roundToLong()} budget_ms=${budgetMs.roundToLong()}"
+            "p90_ms=${p90.roundToLong()} budget_ms=${budgetMs.roundToLong()}" +
+            describeSlowStages()
     }
+
+    private fun describeSlowStages(): String =
+        if (slowByStage.isEmpty()) {
+            ""
+        } else {
+            slowByStage.entries.joinToString(",", prefix = " slow_by=") { (stage, count) -> "$stage:$count" }
+        }
 }
 
 /**

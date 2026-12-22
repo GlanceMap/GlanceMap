@@ -22,6 +22,23 @@ class PhonePerformanceTelemetryTest {
     }
 
     @Test
+    fun slowFramesAreCountedByTheirLongestStage() {
+        val stats = PhoneFrameStats(budgetMs = 16.7)
+        val mostlyUi = PhoneFrameStages(waitMs = 1.0, uiMs = 30.0, layoutMs = 5.0, renderMs = 4.0)
+        stats.add(40.0, mostlyUi)
+        stats.add(50.0, mostlyUi.copy(waitMs = 45.0))
+        stats.add(60.0, mostlyUi)
+        // On time, so its stages do not matter.
+        stats.add(10.0, mostlyUi)
+
+        assertEquals(
+            "frames=4 slow=3 frozen=0 worst_ms=60 p90_ms=60 budget_ms=17 slow_by=ui:2,wait:1",
+            stats.describe(),
+        )
+        assertEquals("wait_ms=1 ui_ms=30 layout_ms=5 render_ms=4", mostlyUi.describe())
+    }
+
+    @Test
     fun screenNamesFollowThePanelAndSettingsPage() {
         assertEquals("map", phonePerformanceScreenName(tool = null, mode = "CLOSED", settingsPage = null))
         assertEquals("map", phonePerformanceScreenName(tool = "LIBRARY", mode = "CLOSED", settingsPage = null))

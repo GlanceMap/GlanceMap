@@ -57,6 +57,17 @@ internal object PhonePerformanceTelemetry {
         Handler(HandlerThread("phone-frame-telemetry").apply { start() }.looper)
     }
 
+    private val watchdog by lazy {
+        PhoneMainThreadWatchdog(
+            checks = handler,
+            describeScreen = {
+                val now = System.nanoTime()
+                synchronized(lock) { screenAndMap(screen, movingRenderer, now - movingAtNanos) }
+            },
+            log = { message -> if (isCollecting()) PhoneDebugCapture.log(PHONE_FRAMES_TAG, message) },
+        )
+    }
+
     /** True while frames and requests are being collected. */
     fun isCollecting(): Boolean = PhoneDebugCapture.isActive() && !PhoneBatteryTelemetry.isBatteryOnly()
 
@@ -65,17 +76,23 @@ internal object PhonePerformanceTelemetry {
         val listener = Window.OnFrameMetricsAvailableListener { _, metrics, _ -> onFrame(metrics) }
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                PhoneDebugCapture.state
-                    .map { it.active }
-                    .distinctUntilChanged()
-                    .collect { active ->
-                        runCatching { activity.window.removeOnFrameMetricsAvailableListener(listener) }
-                        if (active && !PhoneBatteryTelemetry.isBatteryOnly()) {
-                            budgetMs = 1_000.0 / refreshRate(activity)
-                            logPhoneDevice(activity, budgetMs)
-                            activity.window.addOnFrameMetricsAvailableListener(listener, handler)
+                try {
+                    PhoneDebugCapture.state
+                        .map { it.active }
+                        .distinctUntilChanged()
+                        .collect { active ->
+                            runCatching { activity.window.removeOnFrameMetricsAvailableListener(listener) }
+                            watchdog.stop()
+                            if (active && !PhoneBatteryTelemetry.isBatteryOnly()) {
+                                budgetMs = 1_000.0 / refreshRate(activity)
+                                logPhoneDevice(activity, budgetMs)
+                                activity.window.addOnFrameMetricsAvailableListener(listener, handler)
+                                watchdog.start()
+                            }
                         }
-                    }
+                } finally {
+                    watchdog.stop()
+                }
             }
             runCatching { activity.window.removeOnFrameMetricsAvailableListener(listener) }
         }
@@ -134,9 +151,13 @@ internal object PhonePerformanceTelemetry {
         val vsyncNanos = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP)
         synchronized(lock) {
             if (sessionId != active) startSessionLocked(active, vsyncNanos)
-            val moving = movingRenderer?.takeIf { vsyncNanos - movingAtNanos <= MAP_MOVING_HOLD_NANOS }
-            val key = "screen=$screen map=${moving?.let { "moving_$it" } ?: "still"}"
-            buckets.getOrPut(key) { PhoneFrameStats(budgetMs) }.add(totalNanos / NANOS_PER_MS)
+            val key = screenAndMap(screen, movingRenderer, vsyncNanos - movingAtNanos)
+            val totalMs = totalNanos / NANOS_PER_MS
+            val stages = phoneFrameStages(metrics)
+            buckets.getOrPut(key) { PhoneFrameStats(budgetMs) }.add(totalMs, stages)
+            if (totalMs >= PHONE_FROZEN_FRAME_MS) {
+                logFrames(sessionId, "event=frozen_frame $key total_ms=${totalMs.roundToLong()} ${stages.describe()}")
+            }
             val mark = pendingMark
             if (mark != null && vsyncNanos >= pendingMarkAtNanos) {
                 val firstFrameMs = ((vsyncNanos + totalNanos - pendingMarkAtNanos) / NANOS_PER_MS).roundToLong()
@@ -170,6 +191,16 @@ internal object PhonePerformanceTelemetry {
         requests = PhoneOnlineRequestStats()
         windowStartNanos = nowNanos
     }
+}
+
+/** The group a frame or a freeze belongs to; [renderer] last moved the map [sinceMovedNanos] ago. */
+private fun screenAndMap(
+    screen: String,
+    renderer: String?,
+    sinceMovedNanos: Long,
+): String {
+    val moving = renderer?.takeIf { sinceMovedNanos <= MAP_MOVING_HOLD_NANOS }
+    return "screen=$screen map=${moving?.let { "moving_$it" } ?: "still"}"
 }
 
 private fun logFrames(

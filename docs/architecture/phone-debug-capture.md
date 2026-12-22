@@ -130,6 +130,20 @@ mode is off:
   `maps_expanded:settings_map_online`); the map counts as moving for 0.5 s after a camera move. Dialogs draw
   in their own windows and are not counted. With the map still and nothing changing, the window should draw
   almost no frames: the offline map is not redrawn for a compass turn under 0.5° (see `docs/compass/`).
+  `slow_by=ui:4,wait:1` counts the slow frames by the stage that took longest: `wait` (the main thread was busy
+  with other work when the frame was due), `ui` (touch, animation and Compose recomposition), `layout`
+  (measuring, layout and recording the drawing) or `render` (the render thread). MapLibre and the 3D view draw on
+  threads of their own, which none of these stages measure. Behind a full panel that hides the whole map, no
+  `map=moving_…` line is expected while following (see `phone-map-visible-area.md`).
+- `[PhoneFrames] event=frozen_frame screen=… map=… total_ms=… wait_ms=… ui_ms=… layout_ms=… render_ms=…`: each
+  frame of 700 ms or more, with the same stages.
+- `[PhoneFrames] event=main_blocked blocked_ms=… thread=… heap_mb=… screen=… map=… calls=…`: the main thread did
+  not answer for 0.7 s, logged again at 2 and 5 s (`diagnostics/PhoneMainThreadWatchdog.kt`, checked every
+  250 ms while the app is on screen). `calls` lists what it was running, innermost first, as
+  `class.method:line`; no values. A release build has shortened names: turn them back with the `mapping.txt` of
+  that same build, so keep that file with an installed test build.
+- `[PhoneFrames] event=main_unblocked blocked_ms=… main_cpu_ms=…`: the freeze ended. CPU time near the blocked time
+  means the main thread was working; near zero, it waited for a lock, storage or another thread.
 - `[PhoneFrames] event=screen_open screen=… first_frame_ms=…` and `event=toggle name=poi_show|poi_hide|
   gpx_show|gpx_hide first_frame_ms=…`: time from the change to the next frame drawn. A POI show also has the
   existing `poi_query … duration_ms` line for when the markers arrive.
