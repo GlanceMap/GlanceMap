@@ -37,6 +37,17 @@ them, and 60 dp for the centre button. Their places and the space around them do
 
 Tapping the north indicator (`PhoneMapNorthIndicator`, a 48 dp round button) turns the map back to north-up through `PhoneMapUiState.faceNorth()`. In heading-up mode it switches to north-up and keeps following the location. On a map turned by hand in free mode it turns the map to bearing 0 and keeps the centre, zoom, tilt and free mode. An offline map does what the offline map mode button does. A map that is already north-up and not turned does not change. The online map and the 3D view leave a free camera where it is, so a turned free map also gets a `PhoneMapCameraCommand` with `northUp`: MapLibre animates the bearing to 0, the 3D view sets heading 0 and keeps its tilt, and the offline map rotates to 0 without changing zoom. The watch's compass is not tappable. The tap still needs checking on a phone online (following and free), offline and in 3D.
 
+### North lock
+
+A long press on the north indicator turns the 2D map north-up and locks it there; another long press unlocks it and leaves the map north-up. While locked, a two-finger twist, heading-up (the map mode button's second state) and programmatic moves cannot turn the map; zoom, pan, tilt and location follow work as before, and the location marker still turns with the phone's heading. A tap on the locked indicator does nothing.
+
+- **State:** the choice is `PhoneMapSettings.northLocked` (`north_locked` in the phone map preferences), read in `load()` before `loadStored()` saves without it. `PhoneMapNorthLock` copies it to `PhoneMapMode.northLocked`, the lock in effect, whenever the two differ: at start, after a flyover restores an earlier mode, and when 3D opens or closes. `PhoneMapMode` refuses every bearing and heading-up while locked.
+- **Renderers:** Mapsforge takes bearing 0 from the compass presentation, stops its rotation detector and drops pending rotation reports. MapLibre (online and MBTiles) turns off its rotate gesture and moves to bearing 0 when the lock takes effect, also on a free camera (`PhoneMapMode.holdsBearing`). Camera copies between the base and comparison maps are north-up too.
+- **3D view:** it keeps its own camera, so the lock is suspended there, without icon or long press, and returns with the 2D map. A 3D flyover therefore still turns; a 2D flyover never turned the map.
+- **Indicator:** it shows a small lock on its rim and points straight up instead of following the phone's heading. It stays visible whatever the north indicator setting, also in full screen, because it is the only way to unlock. TalkBack reads "North locked" and names the long press.
+
+The gestures and the look of the lock still need checking on a phone.
+
 ## Two-finger zoom on the online map
 
 The online map (MapLibre) pinches like the offline map (Mapsforge 0.30, which sets no pivot and ignores scrolls and flings until the next first finger goes down), in follow mode and while browsing:

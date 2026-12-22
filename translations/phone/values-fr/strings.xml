@@ -346,6 +346,9 @@ Pourquoi cela serait utile :
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Indicateur du nord"</string>
     <string name="map_north_indicator_click_label">"Orienter la carte vers le nord"</string>
+    <string name="map_north_lock_state">"Nord verrouillé"</string>
+    <string name="map_north_lock_turn_on">"Verrouiller la carte vers le nord"</string>
+    <string name="map_north_lock_turn_off">"Déverrouiller la rotation de la carte"</string>
     <string name="map_theme_selector_theme_label">"Thème"</string>
     <string name="map_theme_selector_style_label">"Style"</string>
     <string name="map_theme_overlay_default">"Par défaut"</string>

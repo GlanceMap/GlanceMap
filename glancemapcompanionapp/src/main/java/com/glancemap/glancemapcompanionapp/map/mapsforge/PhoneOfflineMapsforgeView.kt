@@ -395,6 +395,11 @@ internal class PhoneOfflineMapsforgeView(
             renderer.cancelPendingBaseLayer()
         }
         latestState = state
+        if (state.gestureMapMode.northLocked) {
+            // A turn still in progress, or its late reports, must not hold the map away from north.
+            if (rotationDetector.rotateGestureDetector.isInProgress) rotationDetector.cancelPhoneMapRotation()
+            rotationEcho.reset()
+        }
         updateMapInteraction(state)
         if (state == lastAppliedState && !workGate.hasPendingWork()) return
         // Heading samples must not wait for tile/layer work or take Mapsforge's Layers monitor.

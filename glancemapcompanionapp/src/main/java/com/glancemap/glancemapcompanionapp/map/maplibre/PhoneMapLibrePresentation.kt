@@ -76,7 +76,7 @@ internal fun synchronizeOnlineMapPresentation(
             activeMap.applyPhoneMapMarkerAnchor(mapSettings.markerAnchor)
             activeMap.applyPhoneMapGestureSettings(mapMode)
             if (
-                mapMode.isOffline &&
+                mapMode.holdsBearing &&
                 phoneMapBearingNeedsSync(
                     activeMap.cameraPosition.bearing.toFloat(),
                     compassPresentation.mapBearingDegrees,

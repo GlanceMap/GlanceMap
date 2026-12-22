@@ -290,7 +290,8 @@ screen hides the toolbar and the map controls (menu, search bar with its scale, 
 metrics) except the map attribution and the centre/mode button, unless the user changes the kept controls in Maps
 settings > Display > Fullscreen mode. "Show center/mode button" is on by default; the list is stored under
 `fullscreen_visible_controls_v3`, and a list saved under `fullscreen_visible_controls_v2` (when nothing was kept by
-default) gains the centre/mode button once on load.
+default) gains the centre/mode button once on load. A map locked to north keeps its north indicator in full
+screen, since only that button unlocks it (see `phone-map-visual-motion.md`).
 
 Two buttons have separate jobs:
 

@@ -782,6 +782,9 @@
     <string name="map_north_indicator_label">N</string>
     <string name="map_north_indicator_content_description">North indicator</string>
     <string name="map_north_indicator_click_label">Turn map to north</string>
+    <string name="map_north_lock_state">North locked</string>
+    <string name="map_north_lock_turn_on">Lock map to north</string>
+    <string name="map_north_lock_turn_off">Unlock map rotation</string>
     <string name="map_source_online">Online</string>
     <string name="map_source_offline_label">Offline</string>
     <string name="map_source_offline">Offline: %1$s</string>

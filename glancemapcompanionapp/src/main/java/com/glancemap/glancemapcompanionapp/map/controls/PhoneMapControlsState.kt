@@ -33,6 +33,8 @@ internal data class PhoneMapMode(
     val follow: PhoneMapFollowMode = PhoneMapFollowMode.FOLLOW_LOCATION,
     val manualBearingDegrees: Float? = null,
     val isOffline: Boolean = false,
+    /** The user's north lock while it is in effect: nothing turns the map away from north. */
+    val northLocked: Boolean = false,
 ) {
     val isDetachedFromLocation: Boolean
         get() = isOffline || follow == PhoneMapFollowMode.FREE
@@ -41,17 +43,25 @@ internal data class PhoneMapMode(
         get() = isDetachedFromLocation && !isOffline
 
     val allowsManualRotation: Boolean
-        get() = isOffline || follow == PhoneMapFollowMode.FREE || orientation != PhoneMapOrientation.HEADING_UP
+        get() =
+            !northLocked &&
+                (isOffline || follow == PhoneMapFollowMode.FREE || orientation != PhoneMapOrientation.HEADING_UP)
+
+    /** The map keeps the mode's bearing even while free, whatever turned the renderer's camera. */
+    val holdsBearing: Boolean
+        get() = isOffline || northLocked
 
     fun toggleOfflineMode(): PhoneMapMode =
         if (isOffline) {
-            PhoneMapMode()
+            PhoneMapMode(northLocked = northLocked)
         } else {
-            PhoneMapMode(follow = PhoneMapFollowMode.FREE, isOffline = true)
+            PhoneMapMode(follow = PhoneMapFollowMode.FREE, isOffline = true, northLocked = northLocked)
         }
 
     fun toggleOrientation(): PhoneMapMode =
-        if (isOffline) {
+        if (northLocked) {
+            this
+        } else if (isOffline) {
             copy(orientation = PhoneMapOrientation.NORTH_UP, manualBearingDegrees = null)
         } else {
             copy(
@@ -67,6 +77,9 @@ internal data class PhoneMapMode(
     /** North-up, without a hand-turned bearing; follow and offline modes stay as they are. */
     fun faceNorth(): PhoneMapMode = copy(orientation = PhoneMapOrientation.NORTH_UP, manualBearingDegrees = null)
 
+    /** Locking turns the map north-up; unlocking leaves it there, free to turn again. */
+    fun withNorthLock(locked: Boolean): PhoneMapMode = (if (locked) faceNorth() else this).copy(northLocked = locked)
+
     fun detachFromLocation(currentBearingDegrees: Float? = null): PhoneMapMode =
         if (isOffline) {
             this
@@ -74,7 +87,8 @@ internal data class PhoneMapMode(
             copy(
                 follow = PhoneMapFollowMode.FREE,
                 manualBearingDegrees =
-                    currentBearingDegrees?.let(::normalizePhoneHeadingDegrees) ?: manualBearingDegrees,
+                    (currentBearingDegrees?.let(::normalizePhoneHeadingDegrees) ?: manualBearingDegrees)
+                        .takeUnless { northLocked },
             )
         }
 
@@ -94,7 +108,7 @@ internal data class PhoneMapMode(
         } else {
             copy(
                 follow = PhoneMapFollowMode.FREE,
-                manualBearingDegrees = normalizePhoneHeadingDegrees(bearingDegrees),
+                manualBearingDegrees = normalizePhoneHeadingDegrees(bearingDegrees).takeUnless { northLocked },
             )
         }
 

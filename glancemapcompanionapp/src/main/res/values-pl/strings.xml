@@ -120,6 +120,9 @@
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Wskaźnik północy"</string>
     <string name="map_north_indicator_click_label">"Obróć mapę na północ"</string>
+    <string name="map_north_lock_state">"Północ zablokowana"</string>
+    <string name="map_north_lock_turn_on">"Zablokuj mapę na północ"</string>
+    <string name="map_north_lock_turn_off">"Odblokuj obracanie mapy"</string>
     <string name="map_theme_selector_theme_label">"Motyw"</string>
     <string name="map_theme_selector_style_label">"Styl"</string>
     <string name="map_theme_overlay_default">"Domyślny"</string>

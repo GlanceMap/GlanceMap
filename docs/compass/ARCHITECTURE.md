@@ -30,6 +30,12 @@ Because the comparison is against the last applied value, a slow drift still sho
 smoothing and sensor rates are unchanged. Before this, a still phone redrew the whole map about 15 times a
 second.
 
+## Phone north lock
+
+A long press on the phone map's north indicator locks the 2D map north-up. The lock only fixes the map bearing at 0
+in `phoneMapCompassPresentation`: sensors, smoothing and the marker's heading are unchanged. See "North lock" in
+`docs/architecture/phone-map-visual-motion.md`.
+
 ## Phone compass trace
 
 The phone diagnostics dialog has an opt-in **Compass trace** switch, the phone counterpart of the

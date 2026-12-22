@@ -120,6 +120,9 @@
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Indicador norte"</string>
     <string name="map_north_indicator_click_label">"Girar el mapa al norte"</string>
+    <string name="map_north_lock_state">"Norte bloqueado"</string>
+    <string name="map_north_lock_turn_on">"Bloquear el mapa al norte"</string>
+    <string name="map_north_lock_turn_off">"Desbloquear el giro del mapa"</string>
     <string name="map_theme_selector_theme_label">"Tema"</string>
     <string name="map_theme_selector_style_label">"Estilo"</string>
     <string name="map_theme_overlay_default">"Predeterminado"</string>

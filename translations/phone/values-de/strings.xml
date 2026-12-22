@@ -122,6 +122,9 @@
     <string name="map_north_indicator_label">"N"</string>
     <string name="map_north_indicator_content_description">"Nordindikator"</string>
     <string name="map_north_indicator_click_label">"Karte nach Norden drehen"</string>
+    <string name="map_north_lock_state">"Nach Norden fixiert"</string>
+    <string name="map_north_lock_turn_on">"Karte nach Norden fixieren"</string>
+    <string name="map_north_lock_turn_off">"Kartendrehung freigeben"</string>
     <string name="map_theme_selector_theme_label">Design</string>
     <string name="map_theme_selector_style_label">"Stil"</string>
     <string name="map_theme_overlay_default">"Standard"</string>

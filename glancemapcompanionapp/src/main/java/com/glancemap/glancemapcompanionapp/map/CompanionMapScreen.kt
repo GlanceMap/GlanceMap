@@ -905,13 +905,11 @@ internal fun CompanionMapScreen(
         mapLocationMessage = null
     }
 
-    val onFaceNorth = {
-        mapUiState = mapUiState.faceNorth()
-        cameraState = cameraState.copy(camera = cameraState.camera.forMapMode(mapUiState.mapMode))
-    }
+    val northLock =
+        rememberPhoneMapNorthLock(mapUiStateSlot, cameraStateSlot, mapSettingsSlot, in3d = terrainPreview != null)
     val onMapModePressed = {
         if (mapUiState.mapMode.isOffline) {
-            onFaceNorth()
+            northLock.faceNorth()
         } else if (mapUiState.mapMode.isDetachedFromLocation) {
             if (!hasLocationPermission) {
                 locationPermissionLauncher.launch(phoneMapLocationPermissions)
@@ -1652,6 +1650,7 @@ internal fun CompanionMapScreen(
             mapSettings = mapSettings,
             northIndicatorVisible =
                 mapSettings.northIndicatorMode.isVisibleFor(mapUiState.mapMode, compassState.isRenderable),
+            northLock = northLock,
             showModeControl = true,
             toolbarVisible = mapToolbarVisible,
             gpsRingState = gpsRingState,
@@ -1664,7 +1663,7 @@ internal fun CompanionMapScreen(
             onZoomOut = { mapUiState = mapUiState.requestZoom(-1) },
             onCycleMapMode = onMapModePressed,
             onToggleAutoRecenter = onToggleAutoRecenter,
-            onFaceNorth = onFaceNorth,
+            onFaceNorth = northLock::faceNorth,
         )
     val commonOverlayActions =
         PhoneMapCommonOverlayActions(
@@ -1831,7 +1830,7 @@ internal fun CompanionMapScreen(
                             PhoneMapTerrainOverlaysState(
                                 common =
                                     commonOverlayState(
-                                        mapControlsState.copy(tiltControl = terrainTiltControl),
+                                        mapControlsState.copy(tiltControl = terrainTiltControl, northLock = null),
                                         terrain = true,
                                     ),
                                 location = mapLocation,

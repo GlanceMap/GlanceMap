@@ -3,9 +3,9 @@ package com.glancemap.glancemapcompanionapp.map.camera
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
-/** Offline browsing keeps its chosen bearing, including delayed comparison camera updates. */
+/** Offline browsing and the north lock keep the mode's bearing, including delayed comparison camera updates. */
 internal fun PhoneMapCameraSnapshot.forMapMode(mode: PhoneMapMode): PhoneMapCameraSnapshot =
-    if (mode.isOffline) {
+    if (mode.holdsBearing) {
         copy(bearingDegrees = mode.manualBearingDegrees ?: 0f)
     } else {
         this

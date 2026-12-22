@@ -134,6 +134,8 @@ internal data class PhoneMapSettings(
     val autoRecenterEnabled: Boolean = false,
     val autoRecenterDelaySeconds: Int = DEFAULT_PHONE_MAP_AUTO_RECENTER_DELAY_SECONDS,
     val northIndicatorMode: PhoneMapNorthIndicatorMode = PhoneMapNorthIndicatorMode.ALWAYS,
+    /** Set by a long press on the north indicator: the 2D map stays north-up. */
+    val northLocked: Boolean = false,
     val markerStyle: PhoneMapMarkerStyle = PhoneMapMarkerStyle.DOT,
     val zoomButtonsMode: PhoneMapZoomButtonsMode = PhoneMapZoomButtonsMode.BOTH,
     /** The bottom bar shows its icons without labels, in a lower bar. */
@@ -204,11 +206,13 @@ internal class PhoneMapSettingsPreferences(
         val offlineFeatureTapEnabled = preferences.getBoolean(KEY_OFFLINE_FEATURE_TAP_ENABLED, true)
         val offlineUprightLabelsEnabled = preferences.getBoolean(KEY_OFFLINE_UPRIGHT_LABELS_ENABLED, false)
         val toolbarIconsOnly = loadToolbarIconsOnly()
+        val northLocked = preferences.getBoolean(KEY_NORTH_LOCKED, false)
         return save(
             loadStored().copy(
                 offlineFeatureTapEnabled = offlineFeatureTapEnabled,
                 offlineUprightLabelsEnabled = offlineUprightLabelsEnabled,
                 toolbarIconsOnly = toolbarIconsOnly,
+                northLocked = northLocked,
             ),
         )
     }
@@ -317,6 +321,7 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_AUTO_RECENTER_ENABLED, normalized.autoRecenterEnabled)
             .putInt(KEY_AUTO_RECENTER_DELAY_SECONDS, normalized.autoRecenterDelaySeconds)
             .putString(KEY_NORTH_INDICATOR_MODE, normalized.northIndicatorMode.storageValue)
+            .putBoolean(KEY_NORTH_LOCKED, normalized.northLocked)
             .putString(KEY_MARKER_STYLE, normalized.markerStyle.storageValue)
             .putString(KEY_ZOOM_BUTTONS_MODE, normalized.zoomButtonsMode.storageValue)
             .putBoolean(KEY_TOOLBAR_ICONS_ONLY, normalized.toolbarIconsOnly)
@@ -373,6 +378,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_AUTO_RECENTER_ENABLED = "auto_recenter_enabled"
         const val KEY_AUTO_RECENTER_DELAY_SECONDS = "auto_recenter_delay_seconds"
         const val KEY_NORTH_INDICATOR_MODE = "north_indicator_mode"
+        const val KEY_NORTH_LOCKED = "north_locked"
         const val KEY_MARKER_STYLE = "marker_style"
         const val KEY_ZOOM_BUTTONS_MODE = "zoom_buttons_mode"
         const val KEY_TOOLBAR_ICONS_ONLY = "toolbar_icons_only"
@@ -464,14 +470,16 @@ internal const val PHONE_MAP_DEFAULT_SCALE_METERS = 250
 internal const val PHONE_MAP_FARTHEST_SCALE_METERS = 5_000_000
 internal const val PHONE_MAP_CLOSEST_SCALE_METERS = 1
 
+/** While the map is locked to north the indicator always shows, since only its long press unlocks it. */
 internal fun PhoneMapNorthIndicatorMode.isVisibleFor(
     mapMode: PhoneMapMode,
     compassRenderable: Boolean,
 ): Boolean =
-    when (this) {
-        PhoneMapNorthIndicatorMode.ALWAYS -> true
-        PhoneMapNorthIndicatorMode.COMPASS_ONLY ->
-            compassRenderable && mapMode.orientation == PhoneMapOrientation.HEADING_UP
-        PhoneMapNorthIndicatorMode.NORTH_UP_ONLY -> mapMode.orientation == PhoneMapOrientation.NORTH_UP
-        PhoneMapNorthIndicatorMode.NEVER -> false
-    }
+    mapMode.northLocked ||
+        when (this) {
+            PhoneMapNorthIndicatorMode.ALWAYS -> true
+            PhoneMapNorthIndicatorMode.COMPASS_ONLY ->
+                compassRenderable && mapMode.orientation == PhoneMapOrientation.HEADING_UP
+            PhoneMapNorthIndicatorMode.NORTH_UP_ONLY -> mapMode.orientation == PhoneMapOrientation.NORTH_UP
+            PhoneMapNorthIndicatorMode.NEVER -> false
+        }

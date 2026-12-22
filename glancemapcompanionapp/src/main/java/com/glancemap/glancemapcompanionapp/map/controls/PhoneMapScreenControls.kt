@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.controls
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -80,6 +82,8 @@ internal data class PhoneMapControlsState(
     val mapMode: PhoneMapMode,
     val mapSettings: PhoneMapSettings,
     val northIndicatorVisible: Boolean,
+    /** Null where the map cannot be locked to north, as in 3D. */
+    val northLock: PhoneMapNorthLock? = null,
     val showModeControl: Boolean,
     val toolbarVisible: Boolean,
     val tiltControl: PhoneWorldWindTiltControl? = null,
@@ -181,11 +185,11 @@ private fun BoxScope.PhoneMapTopEndControls(
     ) {
         val keepsRoom = state.fullscreen?.buttonShown == true
         if (state.northIndicatorVisible) {
-            if (mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
+            // The lock's only way out, so it stays in full screen too.
+            val locked = state.mapMode.northLocked
+            if (locked || mapSettings.showsInFullscreen(PhoneFullscreenControl.NORTH, fullscreen)) {
                 PhoneMapNorthIndicator(
-                    mapBearingDegrees = state.camera.bearingDegrees,
-                    compassHeadingDegrees = state.compassHeadingDegrees,
-                    mapMode = state.mapMode,
+                    state = state,
                     onClick = actions.onFaceNorth,
                     modifier = phoneMapGuardedBounds(PhoneMapGuardedControl.NORTH),
                 )
@@ -288,31 +292,47 @@ internal fun phoneMapZoomGapHeight(
 
 @Composable
 private fun PhoneMapNorthIndicator(
-    mapBearingDegrees: Float,
-    compassHeadingDegrees: Float?,
-    mapMode: PhoneMapMode,
+    state: PhoneMapControlsState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val mapMode = state.mapMode
+    val mapBearingDegrees = state.camera.bearingDegrees
+    val onToggleLock: (() -> Unit)? = state.northLock?.let { lock -> lock::toggle }
+    val locked = mapMode.northLocked
     val northBearing =
-        if (mapMode.orientation == PhoneMapOrientation.NORTH_UP && mapMode.manualBearingDegrees == null) {
-            compassHeadingDegrees ?: mapBearingDegrees
+        if (locked) {
+            // The locked compass stands still with the map instead of following the phone's heading.
+            0f
+        } else if (mapMode.orientation == PhoneMapOrientation.NORTH_UP && mapMode.manualBearingDegrees == null) {
+            state.compassHeadingDegrees ?: mapBearingDegrees
         } else {
             mapBearingDegrees
         }
-    Image(
-        painter = painterResource(R.drawable.map_north_indicator),
-        contentDescription = stringResource(R.string.map_north_indicator_content_description),
-        modifier =
-            modifier
-                .size(PHONE_MAP_NORTH_INDICATOR_SIZE)
-                .clip(CircleShape)
-                .clickable(
-                    onClickLabel = stringResource(R.string.map_north_indicator_click_label),
-                    role = Role.Button,
-                    onClick = onClick,
-                ).rotate(phoneMapNorthIndicatorRotationDegrees(northBearing)),
-    )
+    val lockedState = stringResource(R.string.map_north_lock_state)
+    Box(modifier = modifier) {
+        Image(
+            painter = painterResource(R.drawable.map_north_indicator),
+            contentDescription = stringResource(R.string.map_north_indicator_content_description),
+            modifier =
+                Modifier
+                    .size(PHONE_MAP_NORTH_INDICATOR_SIZE)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClickLabel = stringResource(R.string.map_north_indicator_click_label).takeUnless { locked },
+                        role = Role.Button,
+                        onClick = { if (!locked) onClick() },
+                        onLongClick = onToggleLock,
+                        onLongClickLabel =
+                            stringResource(
+                                if (locked) R.string.map_north_lock_turn_off else R.string.map_north_lock_turn_on,
+                            ).takeIf { onToggleLock != null },
+                    ).semantics { if (locked) stateDescription = lockedState }
+                    .rotate(phoneMapNorthIndicatorRotationDegrees(northBearing)),
+        )
+        // Outside the button's circular clip, on its rim.
+        if (locked) PhoneMapNorthLockBadge(Modifier.align(Alignment.BottomEnd))
+    }
 }
 
 @Composable

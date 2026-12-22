@@ -48,6 +48,14 @@ internal data class PhoneMapOfflineSurfaceInputs(
     val playback: ActivityPlaybackController? = null,
 )
 
+/** The mode of the map that only copies the other one's camera; the north lock holds for both. */
+private fun PhoneMapOfflineSurfaceInputs.detachedMapMode(): PhoneMapMode =
+    PhoneMapMode(
+        follow = PhoneMapFollowMode.FREE,
+        manualBearingDegrees = cameraState.camera.bearingDegrees.takeUnless { mapUiState.mapMode.northLocked },
+        northLocked = mapUiState.mapMode.northLocked,
+    )
+
 /** A null [map] is No map: the same surface and overlays with no map file. */
 internal fun phoneMapOfflineBaseSurfaceState(
     map: PhoneOfflineMap?,
@@ -58,7 +66,7 @@ internal fun phoneMapOfflineBaseSurfaceState(
     val ownsFollow = inputs.comparisonOwnsFollowAndCommands
     val showOverlays = inputs.handover.baseOverlays
     val locationVisible = inputs.location.hasPermission && showOverlays
-    val detachedMode = PhoneMapMode(follow = PhoneMapFollowMode.FREE, manualBearingDegrees = camera.bearingDegrees)
+    val detachedMode = inputs.detachedMapMode()
     return PhoneOfflineMapSurfaceState(
         map = map,
         gestureMapMode = inputs.mapUiState.mapMode,
@@ -141,7 +149,7 @@ internal fun phoneMapOfflineComparisonSurfaceState(
             if (ownsFollow) {
                 inputs.mapUiState.mapMode
             } else {
-                PhoneMapMode(follow = PhoneMapFollowMode.FREE, manualBearingDegrees = camera.bearingDegrees)
+                inputs.detachedMapMode()
             },
         compassPresentation = inputs.compassPresentation,
         location = inputs.location.location.takeIf { locationVisible },
