@@ -10,19 +10,39 @@ class PhoneMapLibreSlowLoadTrackerTest {
     @Test
     fun aQuickStyleLoadNeverShowsTheIndicator() {
         tracker.onStyleLoadStarted(nowMs = 0L)
-        assertFalse(tracker.isSlow(nowMs = 900L))
+        assertFalse(tracker.isSlow(nowMs = 1_900L))
         tracker.onMapFullyRendered()
 
         assertFalse(tracker.isSlow(nowMs = 5_000L))
     }
 
     @Test
-    fun aStyleStillLoadingAfterASecondIsSlowUntilTheMapIsFullyDrawn() {
+    fun aStyleStillLoadingAfterTwoSecondsIsSlowUntilTheMapIsFullyDrawn() {
         tracker.onStyleLoadStarted(nowMs = 0L)
 
-        assertTrue(tracker.isSlow(nowMs = 1_000L))
+        assertTrue(tracker.isSlow(nowMs = 2_000L))
         tracker.onMapFullyRendered()
-        assertFalse(tracker.isSlow(nowMs = 1_250L))
+        assertFalse(tracker.isSlow(nowMs = 2_250L))
+    }
+
+    @Test
+    fun theFirstTileOfTheMapEndsTheWaitWhileTheRestStillLoads() {
+        tracker.onStyleLoadStarted(nowMs = 0L)
+        assertTrue(tracker.isSlow(nowMs = 2_500L))
+
+        tracker.onTileReady("open_topo_map")
+
+        assertFalse(tracker.isSlow(nowMs = 2_750L))
+    }
+
+    @Test
+    fun tracksOverlaysAndReliefDoNotCountAsTheMap() {
+        tracker.onStyleLoadStarted(nowMs = 0L)
+
+        listOf("companion-gpx-track", "phone-overlay-names", "online-terrain-dem", "mbtiles-contours-a")
+            .forEach(tracker::onTileReady)
+
+        assertTrue(tracker.isSlow(nowMs = 2_000L))
     }
 
     @Test
@@ -38,17 +58,17 @@ class PhoneMapLibreSlowLoadTrackerTest {
         tracker.onStyleLoadStarted(nowMs = 0L)
         tracker.onLoadFailed()
 
-        assertFalse(tracker.isSlow(nowMs = 2_000L))
+        assertFalse(tracker.isSlow(nowMs = 3_000L))
     }
 
     @Test
     fun oneLongFrameIsSlowEvenAfterTheMapWasDrawn() {
         tracker.onFrameStarted(nowMs = 10_000L)
-        assertFalse(tracker.isSlow(nowMs = 10_500L))
+        assertFalse(tracker.isSlow(nowMs = 11_500L))
 
-        assertTrue(tracker.isSlow(nowMs = 11_000L))
+        assertTrue(tracker.isSlow(nowMs = 12_000L))
         tracker.onFrameFinished()
-        assertFalse(tracker.isSlow(nowMs = 11_250L))
+        assertFalse(tracker.isSlow(nowMs = 12_250L))
     }
 
     @Test
@@ -56,6 +76,6 @@ class PhoneMapLibreSlowLoadTrackerTest {
         tracker.onFrameStarted(nowMs = 0L)
         tracker.onFrameStarted(nowMs = 900L)
 
-        assertTrue(tracker.isSlow(nowMs = 1_000L))
+        assertTrue(tracker.isSlow(nowMs = 2_000L))
     }
 }
