@@ -14,9 +14,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.TripOrigin
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -180,7 +180,7 @@ private fun StopBadge(
     }
     Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
         when (stop.kind) {
-            PhoneHikeStopKind.START -> Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
+            PhoneHikeStopKind.START -> Icon(Icons.Default.TripOrigin, null, Modifier.size(18.dp))
             PhoneHikeStopKind.FINISH -> Icon(Icons.Default.Flag, null, Modifier.size(18.dp))
             PhoneHikeStopKind.CHECKPOINT ->
                 Text(
