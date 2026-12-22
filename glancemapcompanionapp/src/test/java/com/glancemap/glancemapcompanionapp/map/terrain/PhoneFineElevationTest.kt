@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.DataOutputStream
 import java.io.File
+import java.util.zip.GZIPOutputStream
 import kotlin.math.PI
 import kotlin.math.ln
 import kotlin.math.tan
@@ -147,6 +148,30 @@ class PhoneFineElevationTest {
         assertFalse(repository.hasTile(45, 7))
         assertEquals(1_234.0, repository.elevationAt(45.5, 6.5)!!, 0.0)
         assertNull(repository.elevationAt(45.5, 7.5))
+    }
+
+    @Test
+    fun preparingUnpacksOnlyTilesFineDoesNotCover() {
+        val folder = temporaryFolder.newFolder()
+        listOf("N45E006", "N45E007").forEach { name ->
+            DataOutputStream(GZIPOutputStream(folder.resolve("$name.hgt.gz").outputStream())).use { output ->
+                repeat(9) { output.writeShort(500) }
+            }
+        }
+        val unpacked = temporaryFolder.newFolder()
+        // Fine covers N45E006 only, with no data west of 6.5°.
+        val fine = FakeFine(setOf(45 to 6)) { _, longitude -> 1_000.0.takeIf { longitude >= 6.5 } }
+        val repository = PhoneElevationRepository({ listOf(folder) }, false, unpacked, fine = fine)
+
+        assertFalse(repository.prepareTile(45, 6))
+        assertEquals(1_000.0, repository.elevationAt(45.5, 6.7)!!, 0.0)
+        assertEquals(0, unpacked.list()!!.size)
+        assertTrue(repository.prepareTile(45, 7))
+        assertEquals(1, unpacked.list()!!.size)
+
+        // A gap in the Fine data still reads the packed file.
+        assertEquals(500.0, repository.elevationAt(45.5, 6.2)!!, 0.0)
+        assertEquals(2, unpacked.list()!!.size)
     }
 
     @Test
