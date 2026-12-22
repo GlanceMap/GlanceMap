@@ -30,11 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -78,7 +78,8 @@ import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltContr
 
 internal data class PhoneMapControlsState(
     val camera: PhoneMapCameraSnapshot,
-    val compassHeadingDegrees: Float?,
+    /** Changes with every compass sample, so it is read while drawing only. */
+    val compassHeadingDegrees: () -> Float?,
     val mapMode: PhoneMapMode,
     val mapSettings: PhoneMapSettings,
     val northIndicatorVisible: Boolean,
@@ -300,15 +301,16 @@ private fun PhoneMapNorthIndicator(
     val mapBearingDegrees = state.camera.bearingDegrees
     val onToggleLock: (() -> Unit)? = state.northLock?.let { lock -> lock::toggle }
     val locked = mapMode.northLocked
-    val northBearing =
+    val northBearing = {
         if (locked) {
             // The locked compass stands still with the map instead of following the phone's heading.
             0f
         } else if (mapMode.orientation == PhoneMapOrientation.NORTH_UP && mapMode.manualBearingDegrees == null) {
-            state.compassHeadingDegrees ?: mapBearingDegrees
+            state.compassHeadingDegrees() ?: mapBearingDegrees
         } else {
             mapBearingDegrees
         }
+    }
     val lockedState = stringResource(R.string.map_north_lock_state)
     Box(modifier = modifier) {
         Image(
@@ -328,7 +330,7 @@ private fun PhoneMapNorthIndicator(
                                 if (locked) R.string.map_north_lock_turn_off else R.string.map_north_lock_turn_on,
                             ).takeIf { onToggleLock != null },
                     ).semantics { if (locked) stateDescription = lockedState }
-                    .rotate(phoneMapNorthIndicatorRotationDegrees(northBearing)),
+                    .graphicsLayer { rotationZ = phoneMapNorthIndicatorRotationDegrees(northBearing()) },
         )
         // Outside the button's circular clip, on its rim.
         if (locked) PhoneMapNorthLockBadge(Modifier.align(Alignment.BottomEnd))

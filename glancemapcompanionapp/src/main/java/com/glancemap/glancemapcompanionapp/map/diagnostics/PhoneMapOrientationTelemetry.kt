@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.diagnostics
 
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -14,6 +13,8 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassDiagnostics
 import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegrees
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneMapLibreRenderThread
+import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapLibreRenderThread
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,8 +31,10 @@ import org.maplibre.android.style.sources.GeoJsonSource
 @Composable
 internal fun PhoneMapOrientationTelemetry(
     renderer: Any?,
+    beforeSample: suspend () -> Unit = {},
     readSample: () -> PhoneMapOrientationRenderSample?,
 ) {
+    val currentBeforeSample by rememberUpdatedState(beforeSample)
     val currentReadSample by rememberUpdatedState(readSample)
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(renderer, lifecycleOwner) {
@@ -44,6 +47,7 @@ internal fun PhoneMapOrientationTelemetry(
                     if (sessionId == null) return@collectLatest
                     val diagnostics = PhoneMapOrientationDiagnostics()
                     while (isActive) {
+                        currentBeforeSample()
                         currentReadSample()?.let { render ->
                             diagnostics.record(
                                 sessionId,
@@ -60,8 +64,8 @@ internal fun PhoneMapOrientationTelemetry(
 }
 
 /**
- * [PhoneMapOrientationTelemetry] for a MapLibre map, with a [PhoneMapLibreMarkerReader] that follows the map
- * view's frames so that a capture never makes the UI thread wait for a long MapLibre frame.
+ * [PhoneMapOrientationTelemetry] for a MapLibre map, with a [PhoneMapLibreMarkerReader] that asks the map's render
+ * thread first, so that a capture never makes the UI thread wait for a long MapLibre frame.
  */
 @Composable
 internal fun PhoneMapLibreOrientationTelemetry(
@@ -69,45 +73,33 @@ internal fun PhoneMapLibreOrientationTelemetry(
     renderer: Any?,
     readSample: (PhoneMapLibreMarkerReader) -> PhoneMapOrientationRenderSample?,
 ) {
-    val markerReader = remember(mapView) { PhoneMapLibreMarkerReader() }
-    DisposableEffect(mapView, markerReader) {
-        val removeListeners = mapView?.let(markerReader::install)
-        onDispose { removeListeners?.invoke() }
-    }
-    PhoneMapOrientationTelemetry(renderer) { readSample(markerReader) }
+    val markerReader = remember(mapView) { PhoneMapLibreMarkerReader(mapView?.phoneMapLibreRenderThread()) }
+    PhoneMapOrientationTelemetry(
+        renderer = renderer,
+        beforeSample = markerReader::checkRenderThread,
+        readSample = { readSample(markerReader) },
+    )
 }
 
 /**
  * Reads the MapLibre location marker's compass bearing for the capture. `querySourceFeatures` waits on the UI
  * thread until MapLibre's render thread answers, and a heavy style (Open Waters: Seamap on a Galaxy S8 Active)
- * can keep that thread inside one frame for 10 seconds or more, which froze the whole screen while a capture
- * ran. The marker is therefore read only when no frame is being drawn; meanwhile the last reading is reported
- * with its own age (`markerAgeMs`), so the observation does not flip between values while the map moves.
- * Every member runs on the UI thread, as MapLibre calls these listeners there.
+ * can hold that thread for 10 seconds or more, which froze the whole screen while a capture ran. MapLibre's frame
+ * listeners report such a frame too late to rely on. The marker is therefore read only right after the render
+ * thread has answered [checkRenderThread], and never on a style that brings its own layers; meanwhile the last
+ * reading is reported with its own age (`markerAgeMs`), so the observation does not flip between values while the
+ * map moves. Every member runs on the UI thread.
  */
 internal class PhoneMapLibreMarkerReader(
+    private val renderThread: PhoneMapLibreRenderThread?,
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    private var framePending = false
+    private var renderThreadIdle = false
     private var lastReading: PhoneMapOrientationMarker? = null
 
-    fun install(mapView: MapView): () -> Unit {
-        val willStart = MapView.OnWillStartRenderingFrameListener { onFrameStarted() }
-        val didFinish = MapView.OnDidFinishRenderingFrameListener { _, _, _ -> onFrameFinished() }
-        mapView.addOnWillStartRenderingFrameListener(willStart)
-        mapView.addOnDidFinishRenderingFrameListener(didFinish)
-        return {
-            mapView.removeOnWillStartRenderingFrameListener(willStart)
-            mapView.removeOnDidFinishRenderingFrameListener(didFinish)
-        }
-    }
-
-    fun onFrameStarted() {
-        framePending = true
-    }
-
-    fun onFrameFinished() {
-        framePending = false
+    suspend fun checkRenderThread() {
+        renderThreadIdle = false
+        renderThreadIdle = renderThread?.awaitIdle(RENDER_THREAD_ANSWER_MS) == true
     }
 
     fun read(
@@ -115,7 +107,19 @@ internal class PhoneMapLibreMarkerReader(
         mapBearing: Float?,
         animationEnabled: Boolean,
     ): PhoneMapOrientationMarker {
-        if (framePending) return lastReading ?: PhoneMapOrientationMarker(observedVia = "render_busy")
+        val bringsOwnLayers = style?.uri?.startsWith("http") == true
+        return when {
+            bringsOwnLayers -> PhoneMapOrientationMarker(observedVia = "heavy_style")
+            !renderThreadIdle -> lastReading ?: PhoneMapOrientationMarker(observedVia = "render_busy")
+            else -> readSource(style, mapBearing, animationEnabled).also { lastReading = it }
+        }
+    }
+
+    private fun readSource(
+        style: Style?,
+        mapBearing: Float?,
+        animationEnabled: Boolean,
+    ): PhoneMapOrientationMarker {
         // MapLibre 13.6.1 animates this numeric source property; never serialize feature geometry.
         val worldBearing =
             style
@@ -135,7 +139,7 @@ internal class PhoneMapLibreMarkerReader(
             observedVia = if (worldBearing == null) "source_unavailable" else "maplibre_source",
             animationEnabled = animationEnabled,
             sampleElapsedMs = nowMs(),
-        ).also { lastReading = it }
+        )
     }
 
     fun MapLibreMap.orientationDiagnosticSample(
@@ -165,3 +169,6 @@ internal class PhoneMapLibreMarkerReader(
         return PhoneMapOrientationRenderSample(renderer, mapMode, requestedMapDegrees, bearing, marker, cameraControl)
     }
 }
+
+/** Longer than a normal frame, so a map in motion is still read; no more than a pause in the capture's own polling. */
+private const val RENDER_THREAD_ANSWER_MS = 100L

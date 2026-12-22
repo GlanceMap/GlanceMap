@@ -152,40 +152,43 @@ private fun MapSurfaceAndroidView(
     val viewport = LocalPhoneMapVisibleArea.current
     key(surfaceMode) {
         var createdView by remember { mutableStateOf<MapView?>(null) }
+        val shown = rememberPhoneMapLibreShownStyle(style, createdView)
         PhoneMapLibreVisibleAreaEffects(createdView, viewport)
         // The box keeps the renderer's constraints (propagateMinConstraints) and adds the slow-load indicator above it.
         Box(modifier = modifier, propagateMinConstraints = true) {
-            AndroidView(
-                factory = { viewContext ->
-                    createMapView(
-                        context = viewContext,
-                        initialCamera = initialCamera,
-                        onlineSource = style.source,
-                        onlineProvider = style.provider,
-                        additionalAttribution = style.additionalAttribution,
-                        surfaceMode = surfaceMode,
-                        distanceMeasurement = { latest.value.distanceMeasurement },
-                        isMeasurementEnabled = { latest.value.isMeasurementEnabled() },
-                        mapMode = { latest.value.mapMode },
-                        callbacks = callbacks,
-                    ).apply {
-                        setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
-                        isEnabled = isInteractive
-                        isClickable = isInteractive
-                        isLongClickable = isInteractive
-                        createdView = this
-                    }
-                },
-                update = { mapView ->
-                    mapView.updateMapSurface(
-                        isVisible = isVisible,
-                        isInteractive = isInteractive,
-                        style = style,
-                        initialCamera = initialCamera,
-                    )
-                },
-                modifier = Modifier.phoneMapFullHeightRenderer(viewport),
-            )
+            key(shown.viewNumber) {
+                AndroidView(
+                    factory = { viewContext ->
+                        createMapView(
+                            context = viewContext,
+                            initialCamera = initialCamera,
+                            onlineSource = shown.style.source,
+                            onlineProvider = shown.style.provider,
+                            additionalAttribution = shown.style.additionalAttribution,
+                            surfaceMode = surfaceMode,
+                            distanceMeasurement = { latest.value.distanceMeasurement },
+                            isMeasurementEnabled = { latest.value.isMeasurementEnabled() },
+                            mapMode = { latest.value.mapMode },
+                            callbacks = callbacks,
+                        ).apply {
+                            setPhoneMapSurfaceVisible(isVisible) { phoneMapLibreSurfaceDiagnosticDetail() }
+                            isEnabled = isInteractive
+                            isClickable = isInteractive
+                            isLongClickable = isInteractive
+                            createdView = this
+                        }
+                    },
+                    update = { mapView ->
+                        mapView.updateMapSurface(
+                            isVisible = isVisible,
+                            isInteractive = isInteractive,
+                            style = shown.style,
+                            initialCamera = initialCamera,
+                        )
+                    },
+                    modifier = Modifier.phoneMapFullHeightRenderer(viewport),
+                )
+            }
             PhoneMapLibreSlowLoadIndicator(
                 mapView = createdView,
                 enabled = isVisible && surfaceMode == PhoneMapLibreSurfaceMode.PRIMARY,

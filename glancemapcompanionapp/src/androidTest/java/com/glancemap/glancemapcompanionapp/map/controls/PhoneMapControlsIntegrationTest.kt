@@ -165,7 +165,7 @@ class PhoneMapControlsIntegrationTest {
         tilt: PhoneWorldWindTiltControl? = null,
     ) = PhoneMapControlsState(
         camera = defaultPhoneMapCamera,
-        compassHeadingDegrees = null,
+        compassHeadingDegrees = { null },
         mapMode = PhoneMapMode(),
         mapSettings = PhoneMapSettings(),
         northIndicatorVisible = north,

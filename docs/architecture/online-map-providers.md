@@ -95,6 +95,14 @@ drawing for two seconds. The first tile of the map ends the wait, since the map 
 on; tiles of the app's own tracks, overlays and relief do not count. A style load stops counting after 60 seconds, so a source that never finishes
 (no network) does not leave the indicator up. Comparison and hidden surfaces show none.
 
+Online maps normally replace each other's style in the same MapLibre view. Leaving a map that has its own style
+(`styleUrl`) opens a fresh view instead (`rememberPhoneMapLibreShownStyle`). MapLibre 13.6.1 keeps the icon sheet
+requests of a replaced style and adds the icons to the next style each time they arrive. Seamap's sheet is 1.4 MB
+and must be revalidated on every use: in a Galaxy S8 Active capture maps shown after it kept the render thread
+busy for 13 to 19 seconds with requests answered in under 0.4 seconds, against about 1 second to draw in a new view. Destroying a view makes the UI thread wait for its render thread,
+so the old map stays until that thread answers, for at most 30 seconds. The maps' first draw after Seamap still
+has to be measured on the phone with this change.
+
 ## Mapterhorn hillshade
 
 The existing online hillshade control now uses Mapterhorn's 512-pixel,

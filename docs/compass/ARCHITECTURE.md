@@ -20,6 +20,21 @@ panels (for example the compass settings), but the map's heading is held and Map
 samples (`mapListenersPaused`). The latest heading is delivered once when the map shows again. See
 `docs/architecture/phone-map-visible-area.md`.
 
+## Phone map screen and compass samples
+
+A compass sample arrives about 15 times a second. `CompanionMapScreen` must not read `PhoneCompassSensorSource.state`
+while composing, or the whole screen is composed again for each sample, behind a full panel too. It uses:
+
+- `PhoneMapCompassReadings` for the map. For an online map the presentation changes only when the map's bearing
+  does or the heading appears or goes away, because MapLibre turns its own marker from the sensor source. Offline and
+  comparison maps also get the marker's rotation, in steps of more than 0.5°.
+- `arrowHeadingDegrees()` for the north indicator, read while drawing only.
+- `rememberPhoneMapMarkerTrust` for the marker's freshness and the cone. It checks every sample with the same
+  limits as before and composes only when an answer changes.
+- `rememberPhoneCompassStatus` for the compass settings, which show no heading.
+
+Sensors, smoothing, thresholds and the headings that reach the renderers are unchanged.
+
 ## Phone offline map redraws
 
 The phone's smoothed heading creeps by fractions of a degree at the sensor rate (`SENSOR_DELAY_UI`) even

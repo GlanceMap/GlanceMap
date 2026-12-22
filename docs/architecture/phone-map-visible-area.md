@@ -40,7 +40,8 @@ them; only the visible area changes.
 
 A full panel, or a full settings page, in a window without the half-screen layout hides the whole map
 (`MapToolPanelState.coversWholeMap`). The renderers then keep their size, visibility and content, but the location
-and compass heading they get are held at their last value (`rememberHeldWhileMapCovered`), the marker's motion
+(`rememberHeldWhileMapCovered`) and compass heading (`rememberPhoneMapCompassReadings`) they get are held at their
+last value, the marker's motion
 frames stop, and MapLibre's compass engine gets no headings (`PhoneCompassSensorSource.mapListenersPaused`). The
 map therefore stops following and redrawing, and no camera move starts a POI query. Changed settings still reach the
 renderers at once. The location source, the compass sensors, recording, guidance and the panels keep
@@ -121,8 +122,8 @@ renderer and error state.
 `PhoneMapOnlineGestureActions.kt` wires the same pan, rotation and scale observers for both online renderers.
 `PhoneMapFocusActions.kt` coordinates Trip, opened GPX and Hike camera requests with the existing
 base/comparison ownership and visible-map inset.
-`PhoneMapSourceLifecycle.kt` holds the screen's location and compass lifecycle wiring and marker
-freshness timer. Offline themes are chosen and imported in the Layers theme sheet
+`PhoneMapSourceLifecycle.kt` holds the screen's location and compass lifecycle wiring, and
+`PhoneMapMarkerTrust.kt` the marker's freshness timer. Offline themes are chosen and imported in the Layers theme sheet
 (`PhoneLayerSheets.kt`), while `PhoneMapContentDialogState.kt` owns the rename and delete dialog presentation and state.
 `PhoneMapDiagnosticSources.kt` resolves the requested and effective map sources used in diagnostics.
 `PhoneMapDiagnosticSnapshot.kt` assembles the renderer, ownership and selection snapshot for capture.

@@ -180,7 +180,8 @@ internal fun CompanionMapScreen(
     val hikeTrackEnabled = gpxUiState.isTrackEnabled(hikeUi.libraryTrackId)
     val routeToolsStateSlot = routeToolsViewModel.uiState.collectAsStateWithLifecycle()
     val routeToolsState by routeToolsStateSlot
-    val compassState by compassSensorSource.state.collectAsStateWithLifecycle()
+    // Not read here: it changes with every sensor sample, and this screen must not compose for each one.
+    val compassStateSlot = compassSensorSource.state.collectAsStateWithLifecycle()
     val mapSourceLocation by mapLocationSource.location.collectAsStateWithLifecycle()
     val mapRuntimeSlot = remember { mutableStateOf(MapRuntime()) }
     var mapRuntime by mapRuntimeSlot
@@ -558,19 +559,9 @@ internal fun CompanionMapScreen(
             following = mapUiState.mapMode.follow != PhoneMapFollowMode.FREE,
             expectedIntervalMillis = markerTrustExpectedIntervalMillis,
         )
-    val markerTrustNowElapsedRealtimeMillis =
-        rememberPhoneMapMarkerTrustNow(
-            mapActive = mapActive,
-            location = mapLocation,
-            expectedGpsIntervalMillis = markerTrustExpectedIntervalMillis,
-            compassSampleElapsedRealtimeMillis = compassState.sampleElapsedRealtimeMillis,
-        )
-    val locationMarkerFresh =
-        isPhoneMapLocationFreshForMarker(
-            location = mapLocation,
-            nowElapsedRealtimeMillis = markerTrustNowElapsedRealtimeMillis,
-            expectedIntervalMillis = markerTrustExpectedIntervalMillis,
-        )
+    val markerTrust =
+        rememberPhoneMapMarkerTrust(mapActive, mapLocation, markerTrustExpectedIntervalMillis, compassStateSlot)
+    val locationMarkerFresh = markerTrust.locationFresh
     val gpsRingState =
         rememberPhoneGpsRingState(
             PhoneGpsRingInput(
@@ -582,14 +573,7 @@ internal fun CompanionMapScreen(
             ),
         )
     val compassConeTrustworthy =
-        rememberPhoneCompassConeVisibility(
-            locationFresh = locationMarkerFresh,
-            compassTrustworthy =
-                isPhoneCompassTrustworthyForCone(
-                    state = compassState,
-                    nowElapsedRealtimeMillis = markerTrustNowElapsedRealtimeMillis,
-                ),
-        )
+        rememberPhoneCompassConeVisibility(locationMarkerFresh, markerTrust.compassTrustworthy)
     LaunchedEffect(compassSettings) {
         compassSensorSource.configure(compassSettings)
     }
@@ -645,8 +629,13 @@ internal fun CompanionMapScreen(
             elevationRepository = elevationRepository,
             onlineElevationRepository = onlineElevationRepository,
         )
-    val mapCompassState = rememberHeldWhileMapCovered(mapCovered, compassState)
-    val compassPresentation = rememberPhoneMapCompassPresentation(mapUiState.mapMode, mapCompassState)
+    val mapCompass =
+        rememberPhoneMapCompassReadings(
+            source = compassSensorSource.state,
+            mapMode = mapUiState.mapMode,
+            mapCovered = mapCovered,
+            turnsMarker = mapUiState.source != PhoneMapSource.Online || mapUiState.comparison.layer != null,
+        )
     val locationState =
         MapLocationState(
             hasPermission = hasLocationPermission && !mapUiState.mapMode.isOffline,
@@ -1027,7 +1016,7 @@ internal fun CompanionMapScreen(
                 routingDataVersion = routingDataVersion,
                 offlineThemeConfig = offlineThemeConfig,
                 compassSettings = compassSettings,
-                compassState = compassState,
+                compassState = rememberPhoneCompassStatus(compassStateSlot),
                 mapCamera = mapCamera,
                 gpxUiState = gpxUiState,
                 gpxSettings = gpxSettings,
@@ -1642,14 +1631,11 @@ internal fun CompanionMapScreen(
     val mapControlsState =
         PhoneMapControlsState(
             camera = mapCamera,
-            compassHeadingDegrees =
-                compassState.headingDegrees.takeIf {
-                    compassState.isRenderable && !mapUiState.mapMode.isOffline
-                },
+            compassHeadingDegrees = mapCompass::arrowHeadingDegrees,
             mapMode = mapUiState.mapMode,
             mapSettings = mapSettings,
             northIndicatorVisible =
-                mapSettings.northIndicatorMode.isVisibleFor(mapUiState.mapMode, compassState.isRenderable),
+                mapSettings.northIndicatorMode.isVisibleFor(mapUiState.mapMode, mapCompass.renderable),
             northLock = northLock,
             showModeControl = true,
             toolbarVisible = mapToolbarVisible,
@@ -1804,7 +1790,7 @@ internal fun CompanionMapScreen(
                                     fix = locationState.terrainFix(),
                                     locationFresh = locationMarkerFresh,
                                     mode = mapUiState.mapMode,
-                                    compassBearingDegrees = compassPresentation.mapBearingDegrees,
+                                    compassBearingDegrees = mapCompass.presentation.mapBearingDegrees,
                                     cameraCommand = mapUiState.cameraCommand,
                                     mapSettings = mapSettings,
                                     pois = pois.takeIf { mapUiState.contentVisibility.pois }.orEmpty(),
@@ -1880,9 +1866,9 @@ internal fun CompanionMapScreen(
                     location = displayLocationState,
                     locationMarkerFresh = locationMarkerFresh,
                     compassConeTrustworthy = compassConeTrustworthy,
-                    compassPresentation = compassPresentation,
-                    compassHeading = mapCompassState.headingDegrees,
-                    compassRenderable = mapCompassState.isRenderable,
+                    compassPresentation = mapCompass.presentation,
+                    compassHeading = mapCompass.markerHeadingDegrees,
+                    compassRenderable = mapCompass.renderable,
                     comparisonOwnsUserCamera = comparisonOwnsUserCamera,
                     comparisonOwnsSemanticOverlays = comparisonOwnsSemanticOverlays,
                     comparisonOwnsFollowAndCommands = comparisonOwnsFollowAndCommands,
