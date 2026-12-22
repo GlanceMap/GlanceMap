@@ -44,6 +44,9 @@ private const val UAH_PER_MAH = 1_000.0
  * settings can be compared; a `Battery` report section keeps the running drain summary. Samples need the
  * CPU awake, so they stretch while the phone sleeps; the summary uses the first and last sample, which
  * stays correct across the gaps.
+ *
+ * Any other capture gets the same reading as `event=phone_state`, without the drain summary: a hot phone or battery
+ * saver slows every screen, so smoothness captures can only be compared with these known.
  */
 internal object PhoneBatteryTelemetry {
     private val batteryOnlyFlow = MutableStateFlow(false)
@@ -51,13 +54,14 @@ internal object PhoneBatteryTelemetry {
     private var context: Context? = null
     private var summary: PhoneBatterySummary? = null
     private var summarySessionId: Long? = null
+    private var sampledSessionId: Long? = null
     private var previousCpuMs = -1L
 
     val batteryOnly: StateFlow<Boolean> = batteryOnlyFlow.asStateFlow()
 
     fun isBatteryOnly(): Boolean = batteryOnlyFlow.value
 
-    /** Restores the mode and samples while a battery-only capture runs; call once with the app context. */
+    /** Restores the mode and samples while a capture runs; call once with the app context. */
     fun install(appContext: Context) {
         synchronized(this) {
             if (context != null) return
@@ -68,14 +72,14 @@ internal object PhoneBatteryTelemetry {
             combine(PhoneDebugCapture.state.map { it.active }, batteryOnlyFlow, ::Pair)
                 .distinctUntilChanged()
                 .collectLatest { (active, batteryOnly) ->
-                    if (active && batteryOnly) sampleWhileActive(appContext)
+                    if (active) sampleWhileActive(appContext, batteryOnly)
                 }
         }
         scope.launch {
             PhoneRecordingSessionStore.state
                 .map { it.recordingToken() }
                 .distinctUntilChanged()
-                .collect { if (isSampling()) sample(appContext, reason = "rec_$it") }
+                .collect { if (isSamplingBatteryOnly()) sample(appContext, reason = "rec_$it") }
         }
     }
 
@@ -87,13 +91,18 @@ internal object PhoneBatteryTelemetry {
         prefs(appContext).edit().putBoolean(KEY_BATTERY_ONLY, enabled).apply()
     }
 
-    private fun isSampling(): Boolean = batteryOnlyFlow.value && PhoneDebugCapture.isActive()
+    private fun isSamplingBatteryOnly(): Boolean = batteryOnlyFlow.value && PhoneDebugCapture.isActive()
 
-    private suspend fun sampleWhileActive(appContext: Context) {
-        PhoneDebugCapture.log(
-            PHONE_BATTERY_TAG,
-            "event=battery_mode_start interval_s=${PHONE_BATTERY_SAMPLE_INTERVAL_MS / 1_000}",
-        )
+    private suspend fun sampleWhileActive(
+        appContext: Context,
+        batteryOnly: Boolean,
+    ) {
+        if (batteryOnly) {
+            PhoneDebugCapture.log(
+                PHONE_BATTERY_TAG,
+                "event=battery_mode_start interval_s=${PHONE_BATTERY_SAMPLE_INTERVAL_MS / 1_000}",
+            )
+        }
         // Periodic map checkpoints call the same listeners every 5 s; only the capture's stop adds a sample.
         val removeListener =
             PhoneDebugCapture.addBeforeStopListener {
@@ -117,17 +126,23 @@ internal object PhoneBatteryTelemetry {
     ) {
         val sessionId = PhoneDebugCapture.activeSessionId() ?: return
         val reading = readBattery(appContext)
-        val recording = PhoneRecordingSessionStore.state.value
+        val batteryOnly = isBatteryOnly()
         val cpuMs = Process.getElapsedCpuTime()
-        val cpuDeltaMs = previousCpuMs.takeIf { it >= 0L && summarySessionId == sessionId }?.let { cpuMs - it }
+        val cpuDeltaMs = previousCpuMs.takeIf { it >= 0L && sampledSessionId == sessionId }?.let { cpuMs - it }
         previousCpuMs = cpuMs
+        sampledSessionId = sessionId
         PhoneDebugCapture.log(
             PHONE_BATTERY_TAG,
-            "event=battery_sample reason=$reason ${reading.describe()} proc_cpu_delta_ms=${cpuDeltaMs ?: "na"} " +
-                "rec=${recording.recordingToken()} gps_profile=${recording.settings.gpsUsageProfile} " +
-                "gps_interval_s=${recording.locationIntervalMillis?.div(1_000) ?: "na"}",
+            phoneBatteryLine(batteryOnly, reason, reading, cpuDeltaMs, PhoneRecordingSessionStore.state.value),
             expectedSessionId = sessionId,
         )
+        if (batteryOnly) updateSummary(sessionId, reading)
+    }
+
+    private fun updateSummary(
+        sessionId: Long,
+        reading: PhoneBatteryReading,
+    ) {
         if (summarySessionId != sessionId) {
             summarySessionId = sessionId
             summary = PhoneBatterySummary()
@@ -163,6 +178,18 @@ internal object PhoneBatteryTelemetry {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
+
+internal fun phoneBatteryLine(
+    batteryOnly: Boolean,
+    reason: String,
+    reading: PhoneBatteryReading,
+    cpuDeltaMs: Long?,
+    recording: PhoneRecordingUiState,
+): String =
+    "event=${if (batteryOnly) "battery_sample" else "phone_state"} reason=$reason ${reading.describe()} " +
+        "proc_cpu_delta_ms=${cpuDeltaMs ?: "na"} " +
+        "rec=${recording.recordingToken()} gps_profile=${recording.settings.gpsUsageProfile} " +
+        "gps_interval_s=${recording.locationIntervalMillis?.div(1_000) ?: "na"}"
 
 private fun PhoneRecordingUiState.recordingToken(): String =
     when {

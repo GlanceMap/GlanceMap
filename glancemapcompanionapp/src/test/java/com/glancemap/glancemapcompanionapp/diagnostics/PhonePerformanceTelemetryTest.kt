@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.diagnostics
 
+import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -97,5 +98,19 @@ class PhonePerformanceTelemetryTest {
         assertTrue(report, "Valid: false" in report)
         assertTrue(report, "UsedMah: na" in report)
         assertTrue(report, "DropPctPerHour: na" in report)
+    }
+
+    @Test
+    fun everyCaptureRecordsWhatSlowsThePhone() {
+        val reading =
+            PhoneBatteryReading(0L, levelPct = 55.0, plugged = false, temperatureC = 41.5, powerSave = true)
+
+        val normal = phoneBatteryLine(false, "periodic", reading, 1_200L, PhoneRecordingUiState())
+        val batteryOnly = phoneBatteryLine(true, "start", reading, null, PhoneRecordingUiState())
+
+        assertTrue(normal, normal.startsWith("event=phone_state reason=periodic level=55 plugged=false temp_c=41.5 "))
+        assertTrue(normal, "saver=true thermal=na proc_cpu_delta_ms=1200 rec=off" in normal)
+        assertTrue(batteryOnly, batteryOnly.startsWith("event=battery_sample reason=start level=55 "))
+        assertTrue(batteryOnly, "proc_cpu_delta_ms=na" in batteryOnly)
     }
 }

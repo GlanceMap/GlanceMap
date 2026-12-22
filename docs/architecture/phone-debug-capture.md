@@ -200,6 +200,11 @@ sea marks:
   host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an
   offline map are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
 
+`[PhoneBattery] event=phone_state` is written when the capture starts and stops and every minute between, with the
+fields of `event=battery_sample` below. A hot phone (`temp_c`, the battery's temperature) or battery saver (`saver`)
+slows every screen, so compare smoothness only between captures where these are alike. `thermal` is `na` before
+Android 10. There is no drain summary: the detailed telemetry of such a capture uses power itself.
+
 No line carries a position, a place or a URL: the overlays' request URLs hold the map area.
 
 ## Battery-only capture
