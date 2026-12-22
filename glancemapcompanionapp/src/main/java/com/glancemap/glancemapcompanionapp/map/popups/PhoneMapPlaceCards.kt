@@ -67,7 +67,7 @@ internal data class PhoneMapPlaceOverlayInputs(
     val isMetric: Boolean,
     val hikeController: PhoneHikeViewModel?,
     val hike: PhoneHikeUiState,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val viewport: () -> IntSize,
     /** The POIs on the map, so the card can step through those at the selected POI's place. */
     val pois: List<PhoneMapPoi> = emptyList(),

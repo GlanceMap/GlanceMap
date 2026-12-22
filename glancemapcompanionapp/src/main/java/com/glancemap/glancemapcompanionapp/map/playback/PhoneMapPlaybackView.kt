@@ -142,7 +142,7 @@ internal class PhoneMapPlaybackView(
         terrain.requested.value = true
         terrain.center[0] = GeoPoint(from.latitude, from.longitude)
         terrain.tilt[0] = tiltDegrees
-        refreshPhoneMapTerrainPreview(inputs.copy(camera = from), terrain, current)
+        refreshPhoneMapTerrainPreview(inputs.copy(camera = { from }), terrain, current)
     }
 
     private fun open2d(at: PhoneMapCameraSnapshot) {

@@ -21,7 +21,7 @@ internal data class PhoneMapTerrainPreviewInputs(
     val theme: PhoneOfflineThemeConfig,
     val settings: PhoneMapSettings,
     val terrainDataVersion: Long,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
 )
 
 internal data class PhoneMapTerrainPreviewCurrentValues(
@@ -65,6 +65,7 @@ internal fun refreshPhoneMapTerrainPreview(
     }
     if (slots.requested.value) {
         val center = slots.center[0]
+        val camera = inputs.camera()
         slots.preview.value =
             PhoneWorldWindPreview(
                 map = (inputs.source as? PhoneMapSource.Offline)?.map,
@@ -76,9 +77,9 @@ internal fun refreshPhoneMapTerrainPreview(
                 terrainDataVersion = current.terrainDataVersion(),
                 tiltDegrees = slots.tilt[0],
                 camera =
-                    inputs.camera.copy(
-                        latitude = center?.latitude ?: inputs.camera.latitude,
-                        longitude = center?.longitude ?: inputs.camera.longitude,
+                    camera.copy(
+                        latitude = center?.latitude ?: camera.latitude,
+                        longitude = center?.longitude ?: camera.longitude,
                     ),
             )
     }

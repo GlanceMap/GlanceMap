@@ -9,8 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
-import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocationSource
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
@@ -58,7 +57,7 @@ class PhoneMapDiagnosticsEffectsTest {
                         baseRuntime = MapRuntime(),
                         comparisonRuntime = MapRuntime(),
                         comparisonOverlayAlpha = 0f,
-                        cameraState = PhoneMapCameraState(defaultPhoneMapCamera),
+                        cameraPublisher = PhoneMapCameraRenderer.BASE,
                         comparisonOwnsUserCamera = false,
                         comparisonOwnsSemanticOverlays = false,
                         offlineComparisonActive = false,

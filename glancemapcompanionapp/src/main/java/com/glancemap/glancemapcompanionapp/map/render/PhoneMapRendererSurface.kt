@@ -22,7 +22,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 internal data class PhoneMapRendererSurfaceState(
     val role: PhoneMapLibreRendererRole,
     val mapMode: PhoneMapMode,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val source: PhoneOnlineMapSource,
     val provider: OnlineMapProvider,
     val attribution: String?,

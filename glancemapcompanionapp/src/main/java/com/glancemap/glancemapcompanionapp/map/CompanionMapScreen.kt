@@ -34,6 +34,9 @@ import com.glancemap.glancemapcompanionapp.hike.openTrails
 import com.glancemap.glancemapcompanionapp.hike.openTrailsWhenReady
 import com.glancemap.glancemapcompanionapp.library.*
 import com.glancemap.glancemapcompanionapp.map.camera.*
+import com.glancemap.glancemapcompanionapp.map.camera.center
+import com.glancemap.glancemapcompanionapp.map.camera.rememberPhoneMapCameraPublisher
+import com.glancemap.glancemapcompanionapp.map.camera.rememberPhoneMapCameraReader
 import com.glancemap.glancemapcompanionapp.map.comparison.*
 import com.glancemap.glancemapcompanionapp.map.compass.*
 import com.glancemap.glancemapcompanionapp.map.controls.*
@@ -369,7 +372,7 @@ internal fun CompanionMapScreen(
             mutableStateOf(PhoneMapCameraState(defaultPhoneMapCamera))
         }
     var cameraState by cameraStateSlot
-    val mapCamera = cameraState.camera
+    val mapCamera = rememberPhoneMapCameraReader(cameraStateSlot)
     val terrainPreviewRequestedSlot = rememberSaveable { mutableStateOf(false) }
     var terrainPreviewRequested by terrainPreviewRequestedSlot
     val terrainCenter = remember { arrayOfNulls<GeoPoint>(1) }
@@ -624,7 +627,7 @@ internal fun CompanionMapScreen(
                     detachedFromLocation = mapUiState.mapMode.isDetachedFromLocation,
                     terrainDataVersion = terrainDataVersion,
                 ),
-            liveMapPosition = liveMapPosition,
+            liveMapPosition = { liveMapPosition },
             mapLocation = mapLocation,
             elevationRepository = elevationRepository,
             onlineElevationRepository = onlineElevationRepository,
@@ -686,7 +689,7 @@ internal fun CompanionMapScreen(
                     pickedStart.liveRouteLocation(
                         mapLocation.takeIf { locationState.hasPermission && locationMarkerFresh },
                     ),
-                target = liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation },
+                target = { liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation } },
                 routingDataVersion = routingDataVersion,
                 gpx = gpxSettings,
                 general = generalSettings,
@@ -1064,9 +1067,7 @@ internal fun CompanionMapScreen(
             ),
         )
 
-    val mapPointerCoordinate =
-        liveMapPosition?.target
-            ?: PhoneMapCoordinate(latitude = mapCamera.latitude, longitude = mapCamera.longitude)
+    val mapPointerCoordinate = { liveMapPosition?.target ?: mapCamera().center }
     val onSelectRoutePoint: (PhoneMapCoordinate) -> Unit = { point ->
         routeToolsViewModel.selectMapPoint(
             point = GeoPoint(latitude = point.latitude, longitude = point.longitude),
@@ -1116,7 +1117,7 @@ internal fun CompanionMapScreen(
     }
     val routeBuilderActions =
         PhoneRouteBuilderScreenActions(
-            onAddPoint = { onSelectRoutePoint(mapPointerCoordinate) },
+            onAddPoint = { onSelectRoutePoint(mapPointerCoordinate()) },
             onOpenPanel = { mapUiState = mapUiState.openToolPage(MapTool.GPX_TOOLS, featureSettings = false) },
             onOpenSettings = { mapUiState = mapUiState.openGpxCreationSettings() },
             onDismiss = routeToolsActions.onDismiss,
@@ -1162,7 +1163,7 @@ internal fun CompanionMapScreen(
                     ),
                 clearRouteAnalysis = clearRouteAnalysis,
                 cancelSearch = searchViewModel.controller::cancel,
-                bearing = { mapCamera.bearingDegrees },
+                bearing = { mapCamera().bearingDegrees },
             )
         }
     }
@@ -1179,7 +1180,7 @@ internal fun CompanionMapScreen(
                 checkpointAt = { tap ->
                     phoneMapCheckpointAtTap(
                         hike = hikeUi.takeIf { mapUiState.contentVisibility.gpxTracks && hikeTrackEnabled },
-                        camera = mapCamera,
+                        camera = mapCamera(),
                         tap = tap,
                         tolerancePx = checkpointTapTolerancePx,
                     )
@@ -1190,7 +1191,7 @@ internal fun CompanionMapScreen(
                 poiCreation = { poiCreationActive },
                 routeToolsOpen = { routeToolsState.isOpen },
                 openTrailAt = { tap ->
-                    val reach = mapCamera.groundResolutionMetersPerPixel?.let { it * checkpointTapTolerancePx }
+                    val reach = mapCamera().groundResolutionMetersPerPixel?.let { it * checkpointTapTolerancePx }
                     openPhoneMapTrailAt(tap, findTrailsViewModel, findTrailsShown, reach)
                 },
                 selectWeather = { onWeatherPointSelected(it, null) },
@@ -1244,7 +1245,7 @@ internal fun CompanionMapScreen(
                     // A moon is grabbed within the same finger reach as a checkpoint callout.
                     handlePhoneMapTripLongPress(
                         press,
-                        mapCamera,
+                        mapCamera(),
                         checkpointTapTolerancePx,
                         tripLayer != null,
                         onTripLongPress,
@@ -1396,21 +1397,13 @@ internal fun CompanionMapScreen(
     val onComparisonCameraInput = {
         if (currentComparisonActive()) cameraState = cameraState.beginInput(PhoneMapCameraRenderer.COMPARISON)
     }
-    val onBaseCameraChanged: (PhoneMapCameraSnapshot) -> Unit = { camera ->
-        cameraState =
-            cameraState.update(
-                PhoneMapCameraRenderer.BASE,
-                camera.forMapMode(mapUiState.mapMode),
-                currentComparisonActive(),
-            )
+    val publishCamera = { renderer: PhoneMapCameraRenderer, camera: PhoneMapCameraSnapshot ->
+        val shown = camera.forMapMode(mapUiState.mapMode)
+        cameraState = cameraState.update(renderer, shown, currentComparisonActive())
     }
-    val onComparisonCameraChanged: (PhoneMapCameraSnapshot) -> Unit = { camera ->
-        cameraState =
-            cameraState.update(
-                PhoneMapCameraRenderer.COMPARISON,
-                camera.forMapMode(mapUiState.mapMode),
-                currentComparisonActive(),
-            )
+    val onBaseCameraChanged: (PhoneMapCameraSnapshot) -> Unit = { publishCamera(PhoneMapCameraRenderer.BASE, it) }
+    val onComparisonCameraChanged: (PhoneMapCameraSnapshot) -> Unit = {
+        publishCamera(PhoneMapCameraRenderer.COMPARISON, it)
     }
     val comparisonOwnsFollowAndCommands =
         phoneMapComparisonOwnsFollowAndCommands(
@@ -1434,7 +1427,7 @@ internal fun CompanionMapScreen(
             return@LaunchedEffect
         }
         phoneMapCenterKeepingVisibleMap(
-            mapCamera,
+            mapCamera(),
             oldSize.width,
             oldSize.height,
             hikeMapViewport.width,
@@ -1445,7 +1438,7 @@ internal fun CompanionMapScreen(
         PhoneMapFocusActions(
             ui = mapUiStateSlot,
             hasFittedGpx = hasFittedGpxOverlaySlot,
-            bearingDegrees = mapCamera.bearingDegrees,
+            bearingDegrees = { mapCamera().bearingDegrees },
             comparisonOwns = comparisonOwnsFollowAndCommands,
             onBaseCameraInput = onBaseCameraInput,
             onComparisonCameraInput = onComparisonCameraInput,
@@ -1524,7 +1517,7 @@ internal fun CompanionMapScreen(
                 baseRuntime = mapRuntime,
                 comparisonRuntime = comparisonMapRuntime,
                 comparisonOverlayAlpha = comparisonOverlayAlpha,
-                cameraState = cameraState,
+                cameraPublisher = rememberPhoneMapCameraPublisher(cameraStateSlot),
                 comparisonOwnsUserCamera = comparisonOwnsUserCamera,
                 comparisonOwnsSemanticOverlays = comparisonOwnsSemanticOverlays,
                 offlineComparisonActive = offlineComparisonActive,
@@ -1598,7 +1591,7 @@ internal fun CompanionMapScreen(
                 } else {
                     onBaseCameraInput()
                 }
-                mapUiState = mapUiState.requestSearchTarget(point, mapCamera.bearingDegrees)
+                mapUiState = mapUiState.requestSearchTarget(point, mapCamera().bearingDegrees)
             },
         )
 
@@ -1612,7 +1605,7 @@ internal fun CompanionMapScreen(
                     saving = poiCreationBusy,
                     saveFailed = poiCreationError,
                 ),
-            coordinateSeed = mapPointerCoordinate,
+            coordinateSeed = mapPointerCoordinate(),
             actions =
                 PhonePoiCreationActions(
                     onPickMap = poiCreation::pickMap,
@@ -1768,7 +1761,7 @@ internal fun CompanionMapScreen(
                         position = liveMapPositionSlot,
                         dependencies =
                             PhoneMapTerrainInteractionDependencies(
-                                currentMapCamera = { mapCamera },
+                                currentMapCamera = mapCamera,
                                 location = worldWindLocation,
                                 playback = playback,
                                 poiCreationActive = { poiCreationActive },
@@ -1800,13 +1793,13 @@ internal fun CompanionMapScreen(
                                     playback = playback,
                                 ),
                             callbacks = terrainInteraction.callbacks(),
-                            camera = cameraState.camera,
+                            camera = mapCamera,
                             poisVisible = mapUiState.contentVisibility.pois,
                         ),
                     actions =
                         PhoneMapTerrainSurfaceActions(
                             onHidden = terrainInteraction::onHidden,
-                            currentCamera = { cameraState.camera },
+                            currentCamera = mapCamera,
                             poisVisible = { mapUiState.contentVisibility.pois },
                             onPoiViewportChanged = onPoiViewportChanged,
                         ),
@@ -1855,7 +1848,7 @@ internal fun CompanionMapScreen(
                 PhoneMapOfflineSurfaceInputs(
                     mapUiState = mapUiState,
                     mapSettings = mapSettings,
-                    cameraState = cameraState,
+                    cameraState = { cameraStateSlot.value },
                     gpx = gpxOverlayState,
                     routeAnalysis = routeAnalysis,
                     pointSelectionMarkers = gpxOverlayState.endpointMarkers + pointSelectionMarkers,

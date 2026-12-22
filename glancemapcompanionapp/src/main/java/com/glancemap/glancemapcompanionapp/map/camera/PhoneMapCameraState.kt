@@ -1,6 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.camera
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 
 /** Offline browsing and the north lock keep the mode's bearing, including delayed comparison camera updates. */
@@ -35,4 +41,23 @@ internal data class PhoneMapCameraState(
     fun cameraForSynchronization(
         renderer: PhoneMapCameraRenderer,
     ): PhoneMapCameraSnapshot? = camera.takeIf { renderer != publisher }
+}
+
+internal val PhoneMapCameraSnapshot.center: PhoneMapCoordinate get() = PhoneMapCoordinate(latitude, longitude)
+
+/**
+ * The camera, for taps and other events and for the small parts that draw it. The map moves it on every frame of a
+ * pan, zoom or turn, so a screen that composes with the camera itself is built again for each of them.
+ */
+@Composable
+internal fun rememberPhoneMapCameraReader(state: State<PhoneMapCameraState>): () -> PhoneMapCameraSnapshot {
+    val camera = remember(state) { { state.value.camera } }
+    return camera
+}
+
+/** Which map leads the camera; composes only when that changes. */
+@Composable
+internal fun rememberPhoneMapCameraPublisher(state: State<PhoneMapCameraState>): PhoneMapCameraRenderer {
+    val publisher by remember(state) { derivedStateOf { state.value.publisher } }
+    return publisher
 }

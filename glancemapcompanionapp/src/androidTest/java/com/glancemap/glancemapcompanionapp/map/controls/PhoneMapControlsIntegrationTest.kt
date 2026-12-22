@@ -164,7 +164,7 @@ class PhoneMapControlsIntegrationTest {
         north: Boolean = false,
         tilt: PhoneWorldWindTiltControl? = null,
     ) = PhoneMapControlsState(
-        camera = defaultPhoneMapCamera,
+        camera = { defaultPhoneMapCamera },
         compassHeadingDegrees = { null },
         mapMode = PhoneMapMode(),
         mapSettings = PhoneMapSettings(),

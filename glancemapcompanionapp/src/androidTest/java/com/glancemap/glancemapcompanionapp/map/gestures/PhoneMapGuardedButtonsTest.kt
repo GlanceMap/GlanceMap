@@ -60,7 +60,7 @@ class PhoneMapGuardedButtonsTest {
 
     @Test
     fun missedSearchButtonIsGuarded() {
-        val search = PhoneMapSearchControlState(PhoneMapSearchUiState(), false, defaultPhoneMapCamera, true)
+        val search = PhoneMapSearchControlState(PhoneMapSearchUiState(), false, { defaultPhoneMapCamera }, true)
         showMap { PhoneMapSearchControl(search, PhoneMapSearchActions({}, {}, {}, {}, {}, {}), Modifier.size(200.dp)) }
 
         assertTrue(guardedAt(besideButton("map-search-open")))

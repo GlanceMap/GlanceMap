@@ -33,7 +33,15 @@ while composing, or the whole screen is composed again for each sample, behind a
   limits as before and composes only when an answer changes.
 - `rememberPhoneCompassStatus` for the compass settings, which show no heading.
 
-Sensors, smoothing, thresholds and the headings that reach the renderers are unchanged.
+MapLibre redraws the whole map for each heading it gets, so `PhoneCompassSensorSource` hands it one only after a turn
+of more than `PHONE_MAP_BEARING_TOLERANCE_DEGREES` (0.5°) from the last it got (`PhoneMapCompassListeners`), as the offline
+map does below. A slow drift still shows once it adds up, and a new listener, a map shown again or a heading that
+returns always gets the current one.
+
+The display rotation used to turn sensor readings is read once and again after Android reports a display change
+(`PhoneDisplayRotation`). It used to be asked for with every sample, on the main thread.
+
+Sensors, smoothing and thresholds are unchanged, and so is the heading the screen, trust checks and captures get.
 
 ## Phone offline map redraws
 

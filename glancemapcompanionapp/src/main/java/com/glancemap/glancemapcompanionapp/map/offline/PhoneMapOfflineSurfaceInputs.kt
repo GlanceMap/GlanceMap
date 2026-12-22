@@ -24,7 +24,8 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 internal data class PhoneMapOfflineSurfaceInputs(
     val mapUiState: PhoneMapUiState,
     val mapSettings: PhoneMapSettings,
-    val cameraState: PhoneMapCameraState,
+    /** Read in the slot of the map that needs it, so a map move does not compose the other layers again. */
+    val cameraState: () -> PhoneMapCameraState,
     val gpx: GpxOverlayState,
     val routeAnalysis: PhoneMapRouteAnalysis?,
     val pointSelectionMarkers: List<PhoneMapPointSelectionMarker>,
@@ -52,7 +53,7 @@ internal data class PhoneMapOfflineSurfaceInputs(
 private fun PhoneMapOfflineSurfaceInputs.detachedMapMode(): PhoneMapMode =
     PhoneMapMode(
         follow = PhoneMapFollowMode.FREE,
-        manualBearingDegrees = cameraState.camera.bearingDegrees.takeUnless { mapUiState.mapMode.northLocked },
+        manualBearingDegrees = cameraState().camera.bearingDegrees.takeUnless { mapUiState.mapMode.northLocked },
         northLocked = mapUiState.mapMode.northLocked,
     )
 
@@ -62,7 +63,7 @@ internal fun phoneMapOfflineBaseSurfaceState(
     theme: PhoneOfflineThemeConfig,
     inputs: PhoneMapOfflineSurfaceInputs,
 ): PhoneOfflineMapSurfaceState {
-    val camera = inputs.cameraState.camera
+    val cameraState = inputs.cameraState()
     val ownsFollow = inputs.comparisonOwnsFollowAndCommands
     val showOverlays = inputs.handover.baseOverlays
     val locationVisible = inputs.location.hasPermission && showOverlays
@@ -73,12 +74,12 @@ internal fun phoneMapOfflineBaseSurfaceState(
         // The see-through comparison map keeps names in its tiles, so they fade with its opacity.
         themeConfig = theme.copy(uprightLabels = inputs.mapSettings.offlineUprightLabelsEnabled),
         isInteractive = !inputs.comparisonOwnsUserCamera,
-        initialCamera = camera,
+        initialCamera = cameraState.camera,
         measurementEnabled = inputs.mapSettings.distanceMeasurementEnabled && !inputs.comparisonOwnsSemanticOverlays,
         mapSettings = inputs.mapSettings,
         terrainDataVersion = inputs.terrainDataVersion,
         hasTerrainData = inputs.hasElevationData,
-        cameraOverride = inputs.cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
+        cameraOverride = cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
         gpxOverlays = if (showOverlays) inputs.gpx.overlays else emptyList(),
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
@@ -115,7 +116,7 @@ internal fun phoneMapOfflineComparisonSurfaceState(
     theme: PhoneOfflineThemeConfig,
     inputs: PhoneMapOfflineSurfaceInputs,
 ): PhoneOfflineMapSurfaceState {
-    val camera = inputs.cameraState.camera
+    val cameraState = inputs.cameraState()
     val ownsFollow = inputs.comparisonOwnsFollowAndCommands
     val showOverlays = inputs.handover.comparisonOverlays
     val locationVisible = inputs.location.hasPermission && showOverlays
@@ -123,11 +124,11 @@ internal fun phoneMapOfflineComparisonSurfaceState(
         map = map,
         gestureMapMode = inputs.mapUiState.mapMode,
         themeConfig = theme,
-        initialCamera = camera,
+        initialCamera = cameraState.camera,
         transparentBackground = true,
         isInteractive = inputs.offlineComparisonActive,
         measurementEnabled = inputs.mapSettings.distanceMeasurementEnabled && inputs.offlineComparisonActive,
-        cameraOverride = inputs.cameraState.cameraForSynchronization(PhoneMapCameraRenderer.COMPARISON),
+        cameraOverride = cameraState.cameraForSynchronization(PhoneMapCameraRenderer.COMPARISON),
         mapSettings = inputs.mapSettings,
         baseLayerOpacity = inputs.comparisonOpacity,
         terrainDataVersion = 0L,

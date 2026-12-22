@@ -169,7 +169,7 @@ class PhoneMapOfflineSurfaceStateTest {
         PhoneMapOfflineSurfaceInputs(
             mapUiState = PhoneMapUiState(mapMode = mode, cameraCommand = command),
             mapSettings = PhoneMapSettings(),
-            cameraState = PhoneMapCameraState(defaultPhoneMapCamera),
+            cameraState = { PhoneMapCameraState(defaultPhoneMapCamera) },
             gpx = GpxOverlayState(listOf(overlay), emptyList(), true, PhoneMapGpxSettings()),
             routeAnalysis = null,
             pointSelectionMarkers = emptyList(),

@@ -87,7 +87,7 @@ class PhoneMapToolPanelInputsTest {
             offlineThemeConfig = PhoneOfflineThemeCatalog.defaultConfig,
             compassSettings = PhoneCompassSettings(),
             compassState = PhoneCompassState(),
-            mapCamera = defaultPhoneMapCamera,
+            mapCamera = { defaultPhoneMapCamera },
             gpxUiState = PhoneMapGpxUiState(),
             gpxSettings = PhoneMapGpxSettings(),
             gpxSourceCount = 0,

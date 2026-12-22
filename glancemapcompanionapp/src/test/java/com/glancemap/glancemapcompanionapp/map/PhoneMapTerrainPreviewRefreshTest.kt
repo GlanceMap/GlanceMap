@@ -30,7 +30,7 @@ class PhoneMapTerrainPreviewRefreshTest {
                 theme = PhoneOfflineThemeCatalog.defaultConfig,
                 settings = PhoneMapSettings(onlineElevationEnabled = false),
                 terrainDataVersion = 0L,
-                camera = camera,
+                camera = { camera },
             )
         val slots =
             PhoneMapTerrainPanelSlots(

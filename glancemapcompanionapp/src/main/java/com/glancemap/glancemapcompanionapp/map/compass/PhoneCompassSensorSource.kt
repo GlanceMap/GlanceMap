@@ -12,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Surface
-import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneCompassAttitude
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.maplibre.android.location.CompassEngine
 import org.maplibre.android.location.CompassListener
-import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.math.sqrt
 
 /** Map-screen compass adapter with fused orientation and the Wear-compatible sensor fallback order. */
@@ -38,7 +36,6 @@ internal class PhoneCompassSensorSource(
     CompassEngine {
     private val appContext = context.applicationContext
     private val sensorManager = appContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
     private val headingSensor = resolvePhoneHeadingSensor(sensorManager)
     private val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
@@ -55,18 +52,15 @@ internal class PhoneCompassSensorSource(
             ),
         )
     val state: StateFlow<PhoneCompassState> = _state.asStateFlow()
-    private val listeners = CopyOnWriteArraySet<CompassListener>()
+    private val mapListeners = PhoneMapCompassListeners()
 
     /**
      * Set while a panel hides the whole map: MapLibre then gets no headings to turn and redraw its marker for.
      * The sensors and [state] go on, and the latest heading is delivered when the map shows again.
      */
-    var mapListenersPaused = false
-        set(value) {
-            if (field == value) return
-            field = value
-            notifyMapListeners()
-        }
+    var mapListenersPaused: Boolean
+        get() = mapListeners.paused
+        set(value) = mapListeners.pause(value, _state.value)
     private val rotationMatrix = FloatArray(9)
     private val remappedRotationMatrix = FloatArray(9)
     private val orientationAngles = FloatArray(3)
@@ -94,6 +88,7 @@ internal class PhoneCompassSensorSource(
         LocationServices.getFusedOrientationProviderClient(appContext)
     }
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val displayRotation = phoneDisplayRotation(appContext, mainHandler)
     private var accuracy = SensorManager.SENSOR_STATUS_UNRELIABLE
     private var smoothedHeading: Float? = null
     private var rawHeading: Float? = null
@@ -156,6 +151,7 @@ internal class PhoneCompassSensorSource(
     fun start() {
         if (started) return
         started = true
+        displayRotation.start()
         accuracy = SensorManager.SENSOR_STATUS_UNRELIABLE
         smoothedHeading = null
         rawHeading = null
@@ -192,6 +188,7 @@ internal class PhoneCompassSensorSource(
     fun stop() {
         if (!started) return
         started = false
+        displayRotation.stop()
         fusedRequestGeneration += 1L
         cancelFusedReadyTimeout()
         cancelSensorReadyTimeout()
@@ -236,7 +233,7 @@ internal class PhoneCompassSensorSource(
                                 matrix = rotationMatrix,
                                 remappedMatrix = remappedRotationMatrix,
                                 orientationAngles = orientationAngles,
-                                displayRotation = phoneDisplayRotation(windowManager),
+                                displayRotation = displayRotation.current,
                             ),
                             sensorElapsedMs = event.timestamp / 1_000_000L,
                         )
@@ -278,7 +275,7 @@ internal class PhoneCompassSensorSource(
                                 matrix = rotationMatrix,
                                 remappedMatrix = remappedRotationMatrix,
                                 orientationAngles = orientationAngles,
-                                displayRotation = phoneDisplayRotation(windowManager),
+                                displayRotation = displayRotation.current,
                             ),
                             sensorElapsedMs = event.timestamp / 1_000_000L,
                         )
@@ -300,13 +297,9 @@ internal class PhoneCompassSensorSource(
         publish(rawHeading)
     }
 
-    override fun addCompassListener(compassListener: CompassListener) {
-        listeners += compassListener
-    }
+    override fun addCompassListener(compassListener: CompassListener) = mapListeners.add(compassListener)
 
-    override fun removeCompassListener(compassListener: CompassListener) {
-        listeners -= compassListener
-    }
+    override fun removeCompassListener(compassListener: CompassListener) = mapListeners.remove(compassListener)
 
     override fun getLastHeading(): Float = _state.value.headingDegrees ?: 0f
 
@@ -359,16 +352,7 @@ internal class PhoneCompassSensorSource(
         }
         _state.value = next
         recordDiagnostics(next)
-        notifyMapListeners()
-    }
-
-    private fun notifyMapListeners() {
-        if (mapListenersPaused) return
-        val current = _state.value
-        listeners.forEach { listener ->
-            listener.onCompassAccuracyChange(current.accuracy)
-            current.headingDegrees?.takeIf { current.isRenderable }?.let(listener::onCompassChanged)
-        }
+        mapListeners.notify(next)
     }
 
     private fun recordFallbackSample(
@@ -517,7 +501,7 @@ internal class PhoneCompassSensorSource(
                     rotationMatrix,
                     remappedRotationMatrix,
                     orientationAngles,
-                    phoneDisplayRotation(windowManager),
+                    displayRotation.current,
                 )
             }
         }
@@ -595,7 +579,7 @@ internal class PhoneCompassSensorSource(
                 state = state,
                 attitude =
                     PhoneCompassAttitude(
-                        displayRotationDegrees = phoneDisplayRotation(windowManager) * 90,
+                        displayRotationDegrees = displayRotation.current * 90,
                         pitchDegrees =
                             Math
                                 .toDegrees(
@@ -744,11 +728,6 @@ private fun sensorBelongsToPhoneCompassPipeline(
     }
 
 @Suppress("DEPRECATION")
-private fun phoneDisplayRotation(windowManager: WindowManager): Int {
-    val display = windowManager.defaultDisplay
-    return display?.rotation ?: Surface.ROTATION_0
-}
-
 internal fun remapForPhoneDisplayRotation(
     input: FloatArray,
     output: FloatArray,

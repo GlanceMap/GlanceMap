@@ -30,7 +30,7 @@ internal data class PhoneMapTerrainSurfaceState(
     val pickedStart: PhoneMapPickedStartState?,
     val live: PhoneWorldWindLiveState,
     val callbacks: PhoneWorldWindCallbacks,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val poisVisible: Boolean,
 )
 
@@ -82,13 +82,13 @@ private fun PhoneMapTerrainSurfaceContent(
 
 @Composable
 internal fun PhoneMapTerrainViewportEffect(
-    camera: PhoneMapCameraSnapshot,
+    camera: () -> PhoneMapCameraSnapshot,
     visible: Boolean,
     currentCamera: () -> PhoneMapCameraSnapshot,
     poisVisible: () -> Boolean,
     onViewportChanged: (PhoneMapViewport) -> Unit,
 ) {
-    LaunchedEffect(camera, visible) {
+    LaunchedEffect(camera(), visible) {
         if (poisVisible()) {
             delay(TERRAIN_POI_VIEWPORT_DELAY_MS)
             onViewportChanged(phoneWorldWindPoiViewport(currentCamera()))

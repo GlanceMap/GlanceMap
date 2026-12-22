@@ -157,15 +157,16 @@ private fun MbtilesMapSurface(
     val state = presentation.state
     val callbacks = presentation.callbacks
     var runtime by runtimeSlot
+    val initialCamera =
+        if (state.transparentBackground) {
+            state.initialCamera
+        } else {
+            // Below its lowest level the file has nothing to show and the map would open empty.
+            state.initialCamera.copy(zoom = state.initialCamera.zoom.coerceAtLeast(minCameraZoom))
+        }
     mapSurface(
         mapMode = state.gestureMapMode,
-        initialCamera =
-            if (state.transparentBackground) {
-                state.initialCamera
-            } else {
-                // Below its lowest level the file has nothing to show and the map would open empty.
-                state.initialCamera.copy(zoom = state.initialCamera.zoom.coerceAtLeast(minCameraZoom))
-            },
+        initialCamera = { initialCamera },
         onlineSource = PhoneOnlineMapSource.OPEN_TOPO,
         onlineProvider = provider,
         surfaceMode =

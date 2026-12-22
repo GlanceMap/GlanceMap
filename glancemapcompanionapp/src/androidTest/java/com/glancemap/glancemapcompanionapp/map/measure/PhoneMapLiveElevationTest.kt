@@ -33,7 +33,7 @@ class PhoneMapLiveElevationTest {
         val online = PhoneOnlineElevationRepository(fetchTile = { null })
         var inputs by mutableStateOf(PhoneMapLiveElevationInputs(true, true, false, true, 0L))
         composeRule.setContent {
-            val elevation = rememberPhoneMapLiveElevation(inputs, position, location, offline, online)
+            val elevation = rememberPhoneMapLiveElevation(inputs, { position }, location, offline, online)
             Text(elevation?.toString() ?: "no elevation")
         }
 

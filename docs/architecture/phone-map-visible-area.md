@@ -107,6 +107,22 @@ rotation, pinch and double-tap in follow mode, point selection, GPX fitting, com
 panel drags on both offline and online maps, and opening, resizing to full and closing a half-screen panel in a
 wide window.
 
+## Map moves and screen composition
+
+The map reports a new camera on every frame of a pan, zoom or turn, and in heading-up mode as the phone turns.
+`CompanionMapScreen` must not read the camera or the live pointer position while composing, or the whole screen, with
+its panels, is composed again for each of them. It passes `rememberPhoneMapCameraReader`'s function on instead:
+
+- Taps, searches, commands and other events call it when they happen.
+- The north indicator calls it while drawing. The scale bar, an open checkpoint callout and the search panel call it
+  in their own composition.
+- A renderer that copies the other map's camera reads it in its own slot. The online base map reads its starting
+  camera only when its view is created or updated, and composes for the camera only while the comparison map leads.
+- The offline map still gets every camera in its state, in its own slot only.
+
+While the live route card shows, its target still composes the screen as the map moves, and so does the starting
+position of the open new-POI sheet. No phone has measured this yet.
+
 ## Phone map code organization
 
 `CompanionMapScreen.kt` connects screen state and actions. MapLibre view creation, renderer

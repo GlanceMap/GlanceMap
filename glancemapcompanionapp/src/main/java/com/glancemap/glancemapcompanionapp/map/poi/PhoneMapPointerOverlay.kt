@@ -32,7 +32,8 @@ internal data class PhoneMapSelectionOverlayState(
     val detachedFromLocation: Boolean = false,
     val routePointSelection: Boolean = false,
     val poiCreationActive: Boolean,
-    val pointer: PhoneMapCoordinate,
+    /** Changes with every step of a map move, so it is read on a tap only. */
+    val pointer: () -> PhoneMapCoordinate,
 )
 
 internal data class PhoneMapSelectionOverlayActions(
@@ -58,7 +59,7 @@ internal fun BoxScope.PhoneMapSelectionOverlays(
     )
     if (!state.terrain && state.weatherSelection && !state.searchOpen) {
         WeatherMapSelectionCard(
-            onUseCenter = { actions.onSelectWeather(state.pointer) },
+            onUseCenter = { actions.onSelectWeather(state.pointer()) },
             onCancel = actions.onCancelWeather,
         )
     }
@@ -68,7 +69,7 @@ internal fun BoxScope.PhoneMapSelectionOverlays(
 internal fun BoxScope.PhoneMapPointerOverlay(
     showPointer: Boolean,
     poiCreationActive: Boolean,
-    pointerCoordinate: PhoneMapCoordinate?,
+    pointerCoordinate: (() -> PhoneMapCoordinate)?,
     onSelectPoiAtPointer: (PhoneMapCoordinate) -> Unit,
     onCancelPoi: () -> Unit,
 ) {
@@ -84,7 +85,7 @@ internal fun BoxScope.PhoneMapPointerOverlay(
             primaryAction =
                 PhoneMapPopupAction(
                     label = stringResource(R.string.map_poi_use_pointer),
-                    onClick = { pointerCoordinate?.let(onSelectPoiAtPointer) },
+                    onClick = { pointerCoordinate?.let { pointer -> onSelectPoiAtPointer(pointer()) } },
                     enabled = pointerCoordinate != null,
                 ),
         )

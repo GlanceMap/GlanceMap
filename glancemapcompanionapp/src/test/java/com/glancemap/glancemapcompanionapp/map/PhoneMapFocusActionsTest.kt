@@ -77,7 +77,7 @@ class PhoneMapFocusActionsTest {
             PhoneMapFocusActions(
                 ui = ui,
                 hasFittedGpx = fitted,
-                bearingDegrees = 15f,
+                bearingDegrees = { 15f },
                 comparisonOwns = comparisonOwns,
                 onBaseCameraInput = { events.add("base:${fitted.value}") },
                 onComparisonCameraInput = { events.add("comparison:${fitted.value}") },

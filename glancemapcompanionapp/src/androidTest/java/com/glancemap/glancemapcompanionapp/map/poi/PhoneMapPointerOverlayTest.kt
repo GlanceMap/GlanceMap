@@ -92,7 +92,7 @@ class PhoneMapPointerOverlayTest {
                     PhoneMapPointerOverlay(
                         showPointer = false,
                         poiCreationActive = active.value,
-                        pointerCoordinate = target.value,
+                        pointerCoordinate = target.value?.let { point -> { point } },
                         onSelectPoiAtPointer = { point ->
                             selected = point
                             active.value = false

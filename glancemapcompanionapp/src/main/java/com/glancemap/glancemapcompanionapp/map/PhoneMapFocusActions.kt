@@ -9,14 +9,14 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 internal class PhoneMapFocusActions(
     private val ui: MutableState<PhoneMapUiState>,
     private val hasFittedGpx: MutableState<Boolean>,
-    private val bearingDegrees: Float,
+    private val bearingDegrees: () -> Float,
     private val comparisonOwns: Boolean,
     private val onBaseCameraInput: () -> Unit,
     private val onComparisonCameraInput: () -> Unit,
 ) {
     fun onTripFocus(point: PhoneMapCoordinate) {
         claimCamera()
-        ui.value = ui.value.requestSearchTarget(point, bearingDegrees)
+        ui.value = ui.value.requestSearchTarget(point, bearingDegrees())
     }
 
     /** Plan on map: the whole trip fills the map, with the GPX and POI layers on so its days and nights show. */
@@ -29,7 +29,7 @@ internal class PhoneMapFocusActions(
         ui.value =
             ui.value
                 .copy(contentVisibility = shown.copy(gpxTracks = true, pois = true))
-                .requestTrackTarget(target, zoom, bearingDegrees)
+                .requestTrackTarget(target, zoom, bearingDegrees())
     }
 
     /** Frames a trail found with Find trails, whose lines show whatever the GPX layer does. */
@@ -38,7 +38,7 @@ internal class PhoneMapFocusActions(
         zoom: Double,
     ) {
         claimCamera()
-        ui.value = ui.value.requestTrackTarget(target, zoom, bearingDegrees)
+        ui.value = ui.value.requestTrackTarget(target, zoom, bearingDegrees())
     }
 
     /** Keeps a dragged Trip night in the middle of the visible map at the user's zoom. */
@@ -64,7 +64,7 @@ internal class PhoneMapFocusActions(
                         ),
                 ).let { shownState ->
                     camera?.let { (target, zoom) ->
-                        shownState.requestTrackTarget(target, zoom, bearingDegrees)
+                        shownState.requestTrackTarget(target, zoom, bearingDegrees())
                     } ?: shownState
                 }
     }
@@ -77,13 +77,13 @@ internal class PhoneMapFocusActions(
         claimCamera()
         ui.value =
             when (kind) {
-                PhoneHikePanKind.ROUTE -> ui.value.requestSearchTarget(point, bearingDegrees)
+                PhoneHikePanKind.ROUTE -> ui.value.requestSearchTarget(point, bearingDegrees())
                 PhoneHikePanKind.CURSOR, PhoneHikePanKind.FOLLOW ->
                     ui.value.requestVisibleCenterTarget(
                         target = point,
                         bottomInsetPx = bottomInsetPx,
                         keepZoom = kind == PhoneHikePanKind.FOLLOW,
-                        currentBearingDegrees = bearingDegrees,
+                        currentBearingDegrees = bearingDegrees(),
                     )
             }
     }

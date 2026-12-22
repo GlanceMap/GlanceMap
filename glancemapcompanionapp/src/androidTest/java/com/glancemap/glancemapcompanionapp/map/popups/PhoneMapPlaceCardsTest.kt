@@ -68,7 +68,7 @@ class PhoneMapPlaceCardsTest {
                             isMetric = true,
                             hikeController = null,
                             hike = PhoneHikeUiState(),
-                            camera = defaultPhoneMapCamera,
+                            camera = { defaultPhoneMapCamera },
                             viewport = { IntSize(400, 400) },
                         ),
                     slots = slots,

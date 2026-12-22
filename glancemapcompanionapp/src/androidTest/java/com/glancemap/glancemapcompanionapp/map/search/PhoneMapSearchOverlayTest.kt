@@ -28,7 +28,7 @@ class PhoneMapSearchOverlayTest {
     @Test
     fun expandedSearchPanelOnlyAppearsWhenMapIsVisible() {
         var visible by mutableStateOf(false)
-        val presentation = PhoneMapSearchControlState(PhoneMapSearchUiState(), true, defaultPhoneMapCamera, true)
+        val presentation = PhoneMapSearchControlState(PhoneMapSearchUiState(), true, { defaultPhoneMapCamera }, true)
         val actions = PhoneMapSearchActions({}, {}, {}, {}, {}, {})
         composeRule.setContent {
             Box { PhoneMapSearchOverlay(presentation, actions, isVisible = visible) }

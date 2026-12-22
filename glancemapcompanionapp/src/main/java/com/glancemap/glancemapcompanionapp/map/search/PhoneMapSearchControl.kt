@@ -195,7 +195,7 @@ private fun PhoneMapSearchInput(
 
 @Composable
 private fun PhoneMapSearchScale(
-    camera: PhoneMapCameraSnapshot,
+    camera: () -> PhoneMapCameraSnapshot,
     isMetric: Boolean,
     availableWidth: Dp,
     color: Color,
@@ -205,9 +205,10 @@ private fun PhoneMapSearchScale(
     // Keep the scale tied to physical pixels even while the adjacent input is being edited.
     val scaleViewport = scaleBudget / PHONE_MAP_SCALE_TARGET_RATIO.toFloat()
     val scaleViewportPx = with(LocalDensity.current) { scaleViewport.toPx().toDouble() }
+    val metersPerPixel = camera().groundResolutionMetersPerPixel
     val indicator =
-        remember(camera.groundResolutionMetersPerPixel, scaleViewportPx, isMetric) {
-            camera.groundResolutionMetersPerPixel?.let {
+        remember(metersPerPixel, scaleViewportPx, isMetric) {
+            metersPerPixel?.let {
                 calculatePhoneMapScaleIndicator(it, scaleViewportPx, isMetric)
             }
         }

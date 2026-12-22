@@ -52,7 +52,7 @@ internal data class PhoneMapToolPanelInputs(
     val offlineThemeConfig: PhoneOfflineThemeConfig,
     val compassSettings: PhoneCompassSettings,
     val compassState: PhoneCompassState,
-    val mapCamera: PhoneMapCameraSnapshot,
+    val mapCamera: () -> PhoneMapCameraSnapshot,
     val gpxUiState: PhoneMapGpxUiState,
     val gpxSettings: PhoneMapGpxSettings,
     val gpxSourceCount: Int,

@@ -27,7 +27,7 @@ class PhoneMapTerrainViewportEffectTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             PhoneMapTerrainViewportEffect(
-                camera = camera,
+                camera = { camera },
                 visible = visible,
                 currentCamera = { camera },
                 poisVisible = { visible },

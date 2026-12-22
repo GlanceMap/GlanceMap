@@ -59,7 +59,7 @@ class PhoneMapTerrainOverlaysTest {
                                     PhoneMapCommonOverlayState(
                                         controls =
                                             PhoneMapControlsState(
-                                                camera = defaultPhoneMapCamera,
+                                                camera = { defaultPhoneMapCamera },
                                                 compassHeadingDegrees = { null },
                                                 mapMode = PhoneMapMode(),
                                                 mapSettings = PhoneMapSettings(),
@@ -73,7 +73,7 @@ class PhoneMapTerrainOverlaysTest {
                                             PhoneMapSearchControlState(
                                                 PhoneMapSearchUiState(),
                                                 false,
-                                                defaultPhoneMapCamera,
+                                                { defaultPhoneMapCamera },
                                                 true,
                                             ),
                                         visible = true,
@@ -94,7 +94,7 @@ class PhoneMapTerrainOverlaysTest {
                                     PhoneMapSelectionOverlayState(
                                         terrain = true,
                                         poiCreationActive = poiActive,
-                                        pointer = point,
+                                        pointer = { point },
                                     ),
                                 poiDialogVisible = showSheet,
                             ),

@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.diagnostics
 
-import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRef
@@ -22,7 +22,7 @@ internal data class PhoneMapDiagnosticSnapshotInputs(
     val baseRuntime: MapRuntime,
     val comparisonRuntime: MapRuntime,
     val comparisonOverlayAlpha: Float,
-    val cameraState: PhoneMapCameraState,
+    val cameraPublisher: PhoneMapCameraRenderer,
     val comparisonOwnsUserCamera: Boolean,
     val comparisonOwnsSemanticOverlays: Boolean,
     val offlineComparisonActive: Boolean,
@@ -105,7 +105,7 @@ private fun phoneMapDiagnosticState(
             inputs.comparisonOverlayAlpha
                 .takeIf { selectedComparisonLayer != null },
         cameraAuthority =
-            inputs.cameraState.publisher.name
+            inputs.cameraPublisher.name
                 .lowercase(),
         touchOwner = if (inputs.comparisonOwnsUserCamera) "comparison" else "base",
         overlayOwner = if (inputs.comparisonOwnsSemanticOverlays) "comparison" else "base",

@@ -57,7 +57,7 @@ class PhoneMapTerrainPreviewEffectTest {
                     theme = PhoneOfflineThemeCatalog.defaultConfig,
                     settings = PhoneMapSettings(onlineElevationEnabled = false),
                     terrainDataVersion = 0L,
-                    camera = camera.value.camera,
+                    camera = { camera.value.camera },
                 ),
                 slots,
                 PhoneMapTerrainPreviewCurrentValues(
@@ -101,7 +101,7 @@ class PhoneMapTerrainPreviewEffectTest {
                     theme = PhoneOfflineThemeCatalog.defaultConfig,
                     settings = PhoneMapSettings(onlineElevationEnabled = false),
                     terrainDataVersion = 0L,
-                    camera = initialCamera,
+                    camera = { initialCamera },
                 ),
             )
         val current =
@@ -136,14 +136,14 @@ class PhoneMapTerrainPreviewEffectTest {
                 inputs.value.copy(
                     source = PhoneMapSource.Offline(PhoneOfflineMap(File("offline.map"))),
                     terrainDataVersion = 7L,
-                    camera = latestCamera,
+                    camera = { latestCamera },
                 )
         }
         composeRule.runOnIdle {
             val offline = requireNotNull(preview.value)
             assertEquals((inputs.value.source as PhoneMapSource.Offline).map, offline.map)
             assertNull(offline.onlineProvider)
-            assertEquals(inputs.value.camera.copy(latitude = 47.0, longitude = 8.0), offline.camera)
+            assertEquals(inputs.value.camera().copy(latitude = 47.0, longitude = 8.0), offline.camera)
             assertEquals(72.0, offline.tiltDegrees, 0.0)
             assertEquals(7L, offline.terrainDataVersion)
             requested.value = false

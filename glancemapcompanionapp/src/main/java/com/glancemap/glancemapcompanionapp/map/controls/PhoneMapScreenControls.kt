@@ -77,7 +77,8 @@ import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindTiltControl
 
 internal data class PhoneMapControlsState(
-    val camera: PhoneMapCameraSnapshot,
+    /** Changes with every step of a map move, so it is read while drawing only. */
+    val camera: () -> PhoneMapCameraSnapshot,
     /** Changes with every compass sample, so it is read while drawing only. */
     val compassHeadingDegrees: () -> Float?,
     val mapMode: PhoneMapMode,
@@ -298,7 +299,6 @@ private fun PhoneMapNorthIndicator(
     modifier: Modifier = Modifier,
 ) {
     val mapMode = state.mapMode
-    val mapBearingDegrees = state.camera.bearingDegrees
     val onToggleLock: (() -> Unit)? = state.northLock?.let { lock -> lock::toggle }
     val locked = mapMode.northLocked
     val northBearing = {
@@ -306,9 +306,9 @@ private fun PhoneMapNorthIndicator(
             // The locked compass stands still with the map instead of following the phone's heading.
             0f
         } else if (mapMode.orientation == PhoneMapOrientation.NORTH_UP && mapMode.manualBearingDegrees == null) {
-            state.compassHeadingDegrees() ?: mapBearingDegrees
+            state.compassHeadingDegrees() ?: state.camera().bearingDegrees
         } else {
-            mapBearingDegrees
+            state.camera().bearingDegrees
         }
     }
     val lockedState = stringResource(R.string.map_north_lock_state)

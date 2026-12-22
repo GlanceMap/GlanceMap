@@ -30,7 +30,7 @@ class PhoneMapOnlineBasePresentationTest {
             PhoneMapOfflineSurfaceInputs(
                 mapUiState = PhoneMapUiState(),
                 mapSettings = PhoneMapSettings(),
-                cameraState = PhoneMapCameraState(defaultPhoneMapCamera),
+                cameraState = { PhoneMapCameraState(defaultPhoneMapCamera) },
                 gpx = GpxOverlayState(emptyList(), emptyList(), true, PhoneMapGpxSettings()),
                 routeAnalysis = null,
                 pointSelectionMarkers = emptyList(),

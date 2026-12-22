@@ -137,12 +137,14 @@ private fun GpxTrackHitTestEffect(
                 general = inputs.gpxSettings,
             )
         }
-    val metersPerDp = place.camera.groundResolutionMetersPerPixel?.times(LocalDensity.current.density)
+    val density = LocalDensity.current.density
     val latestTargets by rememberUpdatedState(targets)
-    val latestMetersPerDp by rememberUpdatedState(metersPerDp)
+    val latestMetersPerDp by rememberUpdatedState {
+        place.camera().groundResolutionMetersPerPixel?.times(density)
+    }
     DisposableEffect(state) {
         state.hitTest = { point ->
-            latestMetersPerDp?.let { scale ->
+            latestMetersPerDp()?.let { scale ->
                 latestTargets.selectionAt(GeoPoint(point.latitude, point.longitude), scale)
             }
         }

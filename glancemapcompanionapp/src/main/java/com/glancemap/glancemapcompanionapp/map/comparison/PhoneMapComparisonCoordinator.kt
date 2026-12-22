@@ -45,7 +45,7 @@ internal data class PhoneMapComparisonCoordinatorSnapshot(
     val storageMoveActive: Boolean,
     val zoomHold: PhoneMapZoomHold,
     val gestures: PhoneMapOnlineGestureActions,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val provider: OnlineMapProvider,
     val visible: Boolean,
     val activeSource: PhoneMapLibreActiveSource,

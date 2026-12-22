@@ -16,7 +16,7 @@ internal data class PhoneMapSearchResult(
 internal data class PhoneMapSearchControlState(
     val search: PhoneMapSearchUiState,
     val expanded: Boolean,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val isMetric: Boolean,
 )
 

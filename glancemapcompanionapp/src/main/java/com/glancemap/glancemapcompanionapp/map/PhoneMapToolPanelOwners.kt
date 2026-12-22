@@ -45,7 +45,7 @@ internal data class PhoneMapToolPanelOwnerInputs(
     val routeAnalysis: PhoneMapRouteAnalysisState,
     val gpxCustomization: State<PhoneGpxCustomizationState>,
     val currentOfflineMaps: State<List<PhoneOfflineMap>>,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val baseOfflineMap: PhoneOfflineMap?,
     val onlineProvider: OnlineMapProvider,
     val selectOnline: (PhoneOnlineMapSource) -> Unit,
@@ -87,7 +87,7 @@ internal fun phoneMapToolPanelOwners(inputs: PhoneMapToolPanelOwnerInputs): Phon
                     ui = inputs.ui,
                     selectedPoi = inputs.selectedPoi,
                     settings = inputs.poiSettings,
-                    currentCamera = { inputs.camera },
+                    currentCamera = inputs.camera,
                     saveSettings = inputs.preferences.poi::save,
                 ),
             ),
@@ -97,7 +97,7 @@ internal fun phoneMapToolPanelOwners(inputs: PhoneMapToolPanelOwnerInputs): Phon
                 dependencies =
                     PhoneMapTerrainPanelDependencies(
                         currentUi = { inputs.ui.value },
-                        currentCamera = { inputs.camera },
+                        currentCamera = inputs.camera,
                         baseOfflineMap = { inputs.baseOfflineMap },
                         onlineProvider = { inputs.onlineProvider },
                         currentSettings = { inputs.mapSettings.value },

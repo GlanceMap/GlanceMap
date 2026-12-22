@@ -50,7 +50,7 @@ internal data class PhoneMapFindTrailsInputs(
     val request: Long?,
     val shown: Boolean,
     val mapActive: Boolean,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     /** The map above the panel, in pixels. */
     val viewport: IntSize,
 )
@@ -90,7 +90,8 @@ private fun FindTrailsSearchEffect(
     val open by viewModel.open.collectAsStateWithLifecycle()
     // A full panel hides the map; the list then stays on the area last seen.
     var lastView by remember { mutableStateOf<TrailMapView?>(null) }
-    val view = if (panel.mode == MapToolPanelMode.SPLIT) inputs.camera.trailMapView(inputs.viewport) else lastView
+    val followsMap = inputs.shown && panel.mode == MapToolPanelMode.SPLIT
+    val view = if (followsMap) inputs.camera().trailMapView(inputs.viewport) else lastView
     val latestView by rememberUpdatedState(view)
     val searching = inputs.mapActive && inputs.shown && open == null
     LaunchedEffect(searching, view?.settledKey()) {
@@ -130,7 +131,7 @@ private fun FindTrailsCameraEffect(
             trailCenter = null
             return@LaunchedEffect
         }
-        if (listCamera == null) listCamera = latestInputs.camera
+        if (listCamera == null) listCamera = latestInputs.camera()
         val bounds = phoneGpxOpenBounds(trail.geometry.map { it.location }) ?: return@LaunchedEffect
         snapshotFlow { mapShown }.first { it }
         val size = latestInputs.viewport
@@ -142,7 +143,7 @@ private fun FindTrailsCameraEffect(
 
 /** The trail is still about where it was framed, so going back to the list may move the map. */
 private fun PhoneMapFindTrailsInputs.stillShows(trailCenter: PhoneMapCoordinate?): Boolean {
-    val view = camera.trailMapView(viewport)
+    val view = camera().trailMapView(viewport)
     return trailCenter != null &&
         view != null &&
         haversineDistanceMeters(view.center, GeoPoint(trailCenter.latitude, trailCenter.longitude)) <= view.radiusMeters
@@ -200,7 +201,7 @@ internal class PhoneMapFindTrailsMapActions(
 )
 
 internal fun phoneMapFindTrailsMapActions(
-    camera: PhoneMapCameraSnapshot,
+    camera: () -> PhoneMapCameraSnapshot,
     viewport: IntSize,
     focus: PhoneMapFocusActions,
     tabs: PhoneHikeViewModel?,
@@ -208,7 +209,8 @@ internal fun phoneMapFindTrailsMapActions(
 ) = PhoneMapFindTrailsMapActions(
     searchPlace = searchPlace,
     zoomIn = {
-        focus.onTrailFit(PhoneMapCoordinate(camera.latitude, camera.longitude), camera.trailSearchZoom(viewport))
+        val shown = camera()
+        focus.onTrailFit(PhoneMapCoordinate(shown.latitude, shown.longitude), shown.trailSearchZoom(viewport))
     },
     closeTab = { tabs?.closeTrails() },
 )

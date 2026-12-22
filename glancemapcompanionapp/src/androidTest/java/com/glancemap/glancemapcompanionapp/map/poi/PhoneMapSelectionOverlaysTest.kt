@@ -35,7 +35,7 @@ class PhoneMapSelectionOverlaysTest {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
                     PhoneMapSelectionOverlays(
-                        state = PhoneMapSelectionOverlayState(false, true, searchOpen, false, false, false, point),
+                        state = PhoneMapSelectionOverlayState(false, true, searchOpen, false, false, false, { point }),
                         actions = PhoneMapSelectionOverlayActions({}, {}, { events += "weather:$it" }, {}),
                     )
                 }
@@ -63,7 +63,7 @@ class PhoneMapSelectionOverlaysTest {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
                     PhoneMapSelectionOverlays(
-                        state = PhoneMapSelectionOverlayState(true, true, false, true, true, poiCreation, point),
+                        state = PhoneMapSelectionOverlayState(true, true, false, true, true, poiCreation, { point }),
                         actions = PhoneMapSelectionOverlayActions({ selected = it }, {}, {}, {}),
                     )
                 }

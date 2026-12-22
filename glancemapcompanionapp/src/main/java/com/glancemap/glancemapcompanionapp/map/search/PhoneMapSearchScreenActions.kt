@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.search
 
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.map.camera.center
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
@@ -27,7 +28,7 @@ internal data class PhoneMapSearchTargets(
 
 internal data class PhoneMapSearchInputs(
     val controller: PhoneMapSearchController,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val general: PhoneGeneralSettingsPreferences,
     val onlineEnabled: MutableState<Boolean>,
     val poiSources: List<PhoneMapPoiSource>,
@@ -40,16 +41,15 @@ internal data class PhoneMapSearchInputs(
 
 internal fun phoneMapSearchActions(inputs: PhoneMapSearchInputs): PhoneMapSearchActions {
     val controller = inputs.controller
-    val camera = inputs.camera
     return PhoneMapSearchActions(
         onFocus = { inputs.open.value = true },
-        onQueryChanged = { query -> controller.edit(query, PhoneMapCoordinate(camera.latitude, camera.longitude)) },
+        onQueryChanged = { query -> controller.edit(query, inputs.camera().center) },
         onOnlineChanged = { enabled ->
             inputs.general.setOnlineSearchEnabled(enabled)
             inputs.onlineEnabled.value = enabled
             controller.setContext(enabled, inputs.poiSources.enabledFileNames())
         },
-        onSearch = { controller.submit(PhoneMapCoordinate(camera.latitude, camera.longitude)) },
+        onSearch = { controller.submit(inputs.camera().center) },
         onResultSelected = { result ->
             if (controller.state.value.reply.results
                     .any { it.id == result.id }
@@ -74,5 +74,5 @@ private fun PhoneMapSearchInputs.selectResult(result: PhoneMapSearchResult) {
     if (targets.weatherSelection) targets.onWeatherPointSelected(result.point, result.label)
     slots.hasFittedGpx.value = true
     takeCamera()
-    slots.ui.value = slots.ui.value.requestSearchTarget(result.point, camera.bearingDegrees)
+    slots.ui.value = slots.ui.value.requestSearchTarget(result.point, camera().bearingDegrees)
 }

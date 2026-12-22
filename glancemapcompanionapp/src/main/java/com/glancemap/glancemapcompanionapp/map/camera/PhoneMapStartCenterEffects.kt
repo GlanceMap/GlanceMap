@@ -24,7 +24,7 @@ internal data class PhoneMapStartCenterContext(
     val contextKey: String,
     val gpxCenter: PhoneMapCoordinate?,
     val hasGpx: Boolean,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
 )
 
 internal data class PhoneMapStartCenterInputs(
@@ -140,18 +140,20 @@ private fun PhoneMapStartViewportMemoryEffect(
 ) {
     val mapUiState by uiState
     var startCenterMemory by memoryState
+    // Only the offline view is remembered, so other modes do not follow every step of a map move here.
+    val camera = if (mapUiState.mapMode.isOffline) inputs.center.camera() else null
     LaunchedEffect(
         mapUiState.mapMode.isOffline,
         inputs.center.contextKey,
-        inputs.center.camera,
+        camera,
         mapUiState.cameraCommand,
     ) {
-        if (mapUiState.mapMode.isOffline && mapUiState.cameraCommand == null) {
+        if (camera != null && mapUiState.cameraCommand == null) {
             startCenterMemory =
                 startCenterMemory.saveViewport(
                     contextKey = inputs.center.contextKey,
-                    center = PhoneMapCoordinate(inputs.center.camera.latitude, inputs.center.camera.longitude),
-                    zoom = inputs.center.camera.zoom,
+                    center = PhoneMapCoordinate(camera.latitude, camera.longitude),
+                    zoom = camera.zoom,
                 )
         }
     }

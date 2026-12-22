@@ -3,6 +3,9 @@ package com.glancemap.glancemapcompanionapp.map.online
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.camera.DriveOnlineZoomHold
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineCamera
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineLiveMapPosition
@@ -143,7 +146,7 @@ internal fun PhoneMapOnlineBaseRenderer(
                 PhoneMapRendererSurfaceState(
                     role = PhoneMapLibreRendererRole.BASE,
                     mapMode = slots.ui.value.mapMode,
-                    camera = common.cameraState.camera,
+                    camera = { common.cameraState().camera },
                     source = presentation.source,
                     provider = presentation.provider,
                     attribution = null,
@@ -346,9 +349,10 @@ private fun PhoneMapOnlineBaseCameraAndSurface(
         onCameraInput = actions.onCameraInput,
     )
     DriveOnlineZoomHold(inputs.runtime, inputs.zoomHold, actions.onCameraInput)
-    SynchronizeComparisonOnlineCamera(
-        runtime = inputs.runtime,
-        camera = inputs.currentCameraState().cameraForSynchronization(PhoneMapCameraRenderer.BASE),
-    )
+    // Null while this map leads, so its own moves compose nothing here.
+    val followedCamera by remember(inputs.currentCameraState) {
+        derivedStateOf { inputs.currentCameraState().cameraForSynchronization(PhoneMapCameraRenderer.BASE) }
+    }
+    SynchronizeComparisonOnlineCamera(runtime = inputs.runtime, camera = followedCamera)
     surface()
 }

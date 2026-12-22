@@ -51,7 +51,7 @@ class PhoneMapPlaybackViewTest {
                 theme = PhoneOfflineThemeCatalog.defaultConfig,
                 settings = PhoneMapSettings(),
                 terrainDataVersion = 0L,
-                camera = earlier,
+                camera = { earlier },
             ),
         )
     private val marker = GeoPoint(46.5, 7.5)

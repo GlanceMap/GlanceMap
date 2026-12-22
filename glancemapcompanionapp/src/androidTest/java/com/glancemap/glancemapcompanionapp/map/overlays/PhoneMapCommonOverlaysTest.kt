@@ -55,7 +55,7 @@ class PhoneMapCommonOverlaysTest {
                             PhoneMapCommonOverlayState(
                                 controls =
                                     PhoneMapControlsState(
-                                        camera = defaultPhoneMapCamera,
+                                        camera = { defaultPhoneMapCamera },
                                         compassHeadingDegrees = { null },
                                         mapMode = PhoneMapMode(),
                                         mapSettings = PhoneMapSettings(),
@@ -70,7 +70,7 @@ class PhoneMapCommonOverlaysTest {
                                     PhoneMapSearchControlState(
                                         PhoneMapSearchUiState(),
                                         false,
-                                        defaultPhoneMapCamera,
+                                        { defaultPhoneMapCamera },
                                         true,
                                     ),
                                 visible = true,

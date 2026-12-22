@@ -15,7 +15,7 @@ import java.time.ZoneId
 internal data class PhoneMapCheckpointOverlayState(
     val checkpointId: String,
     val hike: PhoneHikeUiState,
-    val camera: PhoneMapCameraSnapshot,
+    val camera: () -> PhoneMapCameraSnapshot,
     val viewport: IntSize,
     val isMetric: Boolean,
 )
@@ -40,7 +40,7 @@ internal fun BoxScope.PhoneMapCheckpointOverlay(
         callout
             ?.let {
                 phoneMapScreenPoint(
-                    camera = state.camera,
+                    camera = state.camera(),
                     widthPx = state.viewport.width,
                     heightPx = state.viewport.height,
                     point = PhoneMapCoordinate(it.coordinate.latitude, it.coordinate.longitude),

@@ -75,7 +75,7 @@ class PhoneMapComparisonPresentationTest {
                 storageMoveActive = false,
                 zoomHold = PhoneMapZoomHold(),
                 gestures = PhoneMapOnlineGestureActions({ false }, { _, _ -> }, {}, {}),
-                camera = defaultPhoneMapCamera,
+                camera = { defaultPhoneMapCamera },
                 provider = PhoneMapRendererCatalog.mainOnlineRasterProvider,
                 visible = true,
                 activeSource = PhoneMapLibreActiveSource(PhoneOnlineMapSource.OPEN_STREET_MAP, null),
@@ -160,7 +160,7 @@ class PhoneMapComparisonPresentationTest {
         PhoneMapOfflineSurfaceInputs(
             mapUiState = PhoneMapUiState(),
             mapSettings = PhoneMapSettings(),
-            cameraState = PhoneMapCameraState(defaultPhoneMapCamera),
+            cameraState = { PhoneMapCameraState(defaultPhoneMapCamera) },
             gpx = GpxOverlayState(emptyList(), emptyList(), false, PhoneMapGpxSettings()),
             routeAnalysis = null,
             pointSelectionMarkers = emptyList(),

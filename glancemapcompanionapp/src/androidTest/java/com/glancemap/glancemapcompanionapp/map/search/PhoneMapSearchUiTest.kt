@@ -165,7 +165,7 @@ class PhoneMapSearchUiTest {
                                 PhoneMapSearchControlState(
                                     state.value,
                                     expanded.value,
-                                    PhoneMapCameraSnapshot(48.85, 2.35, 14.0, groundResolutionMetersPerPixel = 2.0),
+                                    { PhoneMapCameraSnapshot(48.85, 2.35, 14.0, groundResolutionMetersPerPixel = 2.0) },
                                     isMetric = true,
                                 ),
                             actions =
@@ -210,7 +210,7 @@ class PhoneMapSearchUiTest {
                             PhoneMapSearchControlState(
                                 state.value,
                                 expanded.value,
-                                defaultPhoneMapCamera,
+                                { defaultPhoneMapCamera },
                                 true,
                             ),
                         actions = actions,

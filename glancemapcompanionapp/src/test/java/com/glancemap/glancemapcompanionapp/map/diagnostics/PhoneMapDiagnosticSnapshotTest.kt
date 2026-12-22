@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.diagnostics
 
-import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraState
-import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapCameraRenderer
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
@@ -36,7 +35,7 @@ class PhoneMapDiagnosticSnapshotTest {
                 baseRuntime = MapRuntime(),
                 comparisonRuntime = MapRuntime(),
                 comparisonOverlayAlpha = 0.5f,
-                cameraState = PhoneMapCameraState(defaultPhoneMapCamera),
+                cameraPublisher = PhoneMapCameraRenderer.BASE,
                 comparisonOwnsUserCamera = false,
                 comparisonOwnsSemanticOverlays = true,
                 offlineComparisonActive = true,

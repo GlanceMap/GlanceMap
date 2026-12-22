@@ -68,7 +68,7 @@ class PhoneMapToolPanelOwnersTest {
                         routeAnalysis = analysis,
                         gpxCustomization = remember { mutableStateOf(PhoneGpxCustomizationState()) },
                         currentOfflineMaps = remember { mutableStateOf(emptyList()) },
-                        camera = defaultPhoneMapCamera,
+                        camera = { defaultPhoneMapCamera },
                         baseOfflineMap = null,
                         onlineProvider = PhoneMapRendererCatalog.mainOnlineRasterProvider,
                         selectOnline = {},

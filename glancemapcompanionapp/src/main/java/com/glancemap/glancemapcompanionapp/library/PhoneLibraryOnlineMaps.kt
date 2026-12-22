@@ -16,8 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -160,12 +162,18 @@ private fun LibraryOnlineMapPreview(
     state: MapToolsMapsState,
 ) {
     val context = LocalContext.current.applicationContext
-    val center = state.previewCenter
     val provider = PhoneMapRendererCatalog.providerForOnlineSource(source)
-    val tile = provider?.let { onlineMapPreviewTile(it, center.latitude, center.longitude) }
-    val url = tile?.let { provider.previewTileUrl(it) }
+    // The map moves in small steps, but the tile at its centre rarely changes.
+    val url by remember(provider, state.previewCenter) {
+        derivedStateOf {
+            val center = state.previewCenter()
+            val tile = provider?.let { onlineMapPreviewTile(it, center.latitude, center.longitude) }
+            tile?.let { provider.previewTileUrl(it) }
+        }
+    }
     val bitmap by produceState(url?.let(PhoneOnlineMapPreviewTiles::cached), url) {
-        if (value == null && url != null) value = PhoneOnlineMapPreviewTiles.load(context, url)
+        val wanted = url
+        if (value == null && wanted != null) value = PhoneOnlineMapPreviewTiles.load(context, wanted)
     }
     val loaded = bitmap
     if (loaded != null) {

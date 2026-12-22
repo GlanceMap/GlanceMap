@@ -53,7 +53,7 @@ internal data class MapToolsMapsState(
     val compassSettings: PhoneCompassSettings = PhoneCompassSettings(),
     val compassState: PhoneCompassState = PhoneCompassState(),
     /** Centre of the map camera, used for the Library's online map previews. */
-    val previewCenter: PhoneMapCameraSnapshot = defaultPhoneMapCamera,
+    val previewCenter: () -> PhoneMapCameraSnapshot = { defaultPhoneMapCamera },
 )
 
 internal data class PhoneOfflineMapAvailability(

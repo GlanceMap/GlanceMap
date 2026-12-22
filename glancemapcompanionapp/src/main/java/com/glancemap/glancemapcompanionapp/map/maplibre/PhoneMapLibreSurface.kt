@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -58,7 +59,7 @@ import org.maplibre.android.maps.MapView
 @Suppress("LongParameterList") // The Android map surface callbacks intentionally stay explicit.
 internal fun mapSurface(
     mapMode: PhoneMapMode,
-    initialCamera: PhoneMapCameraSnapshot,
+    initialCamera: () -> PhoneMapCameraSnapshot,
     onlineSource: PhoneOnlineMapSource,
     onlineProvider: OnlineMapProvider = PhoneMapRendererCatalog.mainOnlineRasterProvider,
     additionalAttribution: String? = null,
@@ -140,7 +141,7 @@ internal fun mapSurface(
 @Composable
 @Suppress("LongParameterList")
 private fun MapSurfaceAndroidView(
-    initialCamera: PhoneMapCameraSnapshot,
+    initialCamera: () -> PhoneMapCameraSnapshot,
     style: PhoneMapLibreStyleKey,
     surfaceMode: PhoneMapLibreSurfaceMode,
     isInteractive: Boolean,
@@ -161,7 +162,8 @@ private fun MapSurfaceAndroidView(
                     factory = { viewContext ->
                         createMapView(
                             context = viewContext,
-                            initialCamera = initialCamera,
+                            // Only where a map starts: its later moves must not run this again.
+                            initialCamera = Snapshot.withoutReadObservation(initialCamera),
                             onlineSource = shown.style.source,
                             onlineProvider = shown.style.provider,
                             additionalAttribution = shown.style.additionalAttribution,
@@ -183,7 +185,8 @@ private fun MapSurfaceAndroidView(
                             isVisible = isVisible,
                             isInteractive = isInteractive,
                             style = shown.style,
-                            initialCamera = initialCamera,
+                            // Only where a map starts: its later moves must not run this again.
+                            initialCamera = Snapshot.withoutReadObservation(initialCamera),
                         )
                     },
                     modifier = Modifier.phoneMapFullHeightRenderer(viewport),

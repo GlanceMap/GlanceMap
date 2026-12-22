@@ -52,7 +52,8 @@ internal data class PhoneLiveRouteInputs(
     val enabled: Boolean,
     val visible: Boolean,
     val location: PhoneMapLocation?,
-    val target: PhoneMapCoordinate?,
+    /** Changes with every step of a map move, so it is read only while the route shows. */
+    val target: () -> PhoneMapCoordinate?,
     val routingDataVersion: Long,
     val gpx: PhoneMapGpxSettings,
     val general: PhoneGeneralSettings,
@@ -265,7 +266,7 @@ internal fun buildPhoneLiveRoutePreview(
 
 private fun PhoneLiveRouteInputs.routeRequest(): BRouterRouteRequest? {
     val fix = location
-    val pointer = target
+    val pointer = target()
     if (fix == null || pointer == null) return null
     val origin = GeoPoint(fix.latitude, fix.longitude)
     val destination = GeoPoint(pointer.latitude, pointer.longitude)

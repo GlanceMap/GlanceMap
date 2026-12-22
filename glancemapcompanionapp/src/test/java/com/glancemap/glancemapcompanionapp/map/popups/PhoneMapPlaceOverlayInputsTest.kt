@@ -26,7 +26,7 @@ class PhoneMapPlaceOverlayInputsTest {
         isMetric = true,
         hikeController = null,
         hike = hike,
-        camera = defaultPhoneMapCamera,
+        camera = { defaultPhoneMapCamera },
         viewport = { IntSize(400, 400) },
         routeOnMap = routeOnMap,
     )

@@ -42,7 +42,7 @@ internal data class PhoneMapLiveElevationInputs(
 @Suppress("LongMethod", "CyclomaticComplexMethod") // Keep sampling, cancellation, and stale-result checks together.
 internal fun rememberPhoneMapLiveElevation(
     inputs: PhoneMapLiveElevationInputs,
-    liveMapPosition: PhoneMapLiveMetricsPosition?,
+    liveMapPosition: () -> PhoneMapLiveMetricsPosition?,
     mapLocation: PhoneMapLocation?,
     elevationRepository: PhoneElevationRepository,
     onlineElevationRepository: PhoneOnlineElevationRepository,
@@ -67,8 +67,8 @@ internal fun rememberPhoneMapLiveElevation(
         val onlineReads = PhoneMapLiveOnlineElevationReads(this, onlineElevationRepository)
         var lastDemElevation: Double? = null
         while (isActive) {
-            val target = currentLiveMapPosition?.target
-            val metersPerScreenPixel = currentLiveMapPosition?.metersPerScreenPixel
+            val target = currentLiveMapPosition()?.target
+            val metersPerScreenPixel = currentLiveMapPosition()?.metersPerScreenPixel
             if (target == null) {
                 onlineReads.cancel()
                 liveMapElevation = null
@@ -97,26 +97,27 @@ internal fun rememberPhoneMapLiveElevation(
                         }
                     }
                 lastDemElevation = sampledElevation
-                if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
+                if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition()?.target)) {
                     liveMapElevation = phoneMapLiveElevation(sampledElevation, target, currentMapLocation)
                 }
                 lastElevationSampleTarget = target
                 if (sampledElevation == null && inputs.onlineElevationEnabled) {
                     onlineReads.read(target, metersPerScreenPixel) { onlineElevation ->
-                        if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
+                        if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition()?.target)) {
                             lastDemElevation = onlineElevation
                             liveMapElevation = phoneMapLiveElevation(onlineElevation, target, currentMapLocation)
                         }
                         if (onlineElevation == null) {
                             delay(PHONE_ONLINE_DEM_FAILURE_RETRY_MS)
-                            if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition?.target)) {
+                            if (phoneMapElevationTargetIsCurrent(target, currentLiveMapPosition()?.target)) {
                                 lastElevationSampleTarget = null
                             }
                         }
                     }
                 }
             }
-            if (phoneMapElevationTargetIsCurrent(lastElevationSampleTarget ?: target, currentLiveMapPosition?.target)) {
+            val shownTarget = currentLiveMapPosition()?.target
+            if (phoneMapElevationTargetIsCurrent(lastElevationSampleTarget ?: target, shownTarget)) {
                 liveMapElevation = phoneMapLiveElevation(lastDemElevation, target, currentMapLocation)
             }
             delay(PHONE_MAP_LIVE_METRICS_REFRESH_MS)

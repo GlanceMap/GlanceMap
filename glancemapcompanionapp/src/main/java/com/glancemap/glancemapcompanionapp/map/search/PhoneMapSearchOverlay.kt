@@ -13,8 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.camera.center
 import com.glancemap.glancemapcompanionapp.map.mapsforge.phoneMapPlaceShortcuts
-import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceCard
 
 @Composable
@@ -42,7 +42,7 @@ internal fun BoxScope.PhoneMapSearchOverlay(
             PhoneMapSearchPanel(
                 state = presentation.search,
                 actions = actions,
-                center = PhoneMapCoordinate(presentation.camera.latitude, presentation.camera.longitude),
+                center = presentation.camera().center,
                 isMetric = presentation.isMetric,
             )
         }

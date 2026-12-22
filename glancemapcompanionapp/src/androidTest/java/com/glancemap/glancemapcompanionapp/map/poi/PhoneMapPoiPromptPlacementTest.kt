@@ -36,7 +36,7 @@ class PhoneMapPoiPromptPlacementTest {
                     PhoneMapPointerOverlay(
                         showPointer = false,
                         poiCreationActive = true,
-                        pointerCoordinate = point,
+                        pointerCoordinate = { point },
                         onSelectPoiAtPointer = { selected = it },
                         onCancelPoi = { cancelled = true },
                     )
