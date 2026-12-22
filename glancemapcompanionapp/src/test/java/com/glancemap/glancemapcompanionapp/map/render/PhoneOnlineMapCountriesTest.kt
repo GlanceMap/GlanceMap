@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.render
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
 
@@ -27,8 +28,8 @@ class PhoneOnlineMapCountriesTest {
     }
 
     @Test
-    fun mapsAreAlphabeticalInsideEachGroup() {
-        phoneOnlineMapGroups(PhoneOnlineMapSource.entries, Locale.ENGLISH).forEach { group ->
+    fun nationalMapsAreAlphabeticalInsideEachCountry() {
+        phoneOnlineMapGroups(PhoneOnlineMapSource.entries, Locale.ENGLISH).drop(1).forEach { group ->
             // "(Austria)" and the like only repeat the heading.
             val labels =
                 group.sources
@@ -36,6 +37,14 @@ class PhoneOnlineMapCountriesTest {
                     .map { PhoneMapRendererCatalog.onlineSourceLabel(it).substringBefore(" (").lowercase() }
             assertEquals(labels.sorted(), labels)
         }
+    }
+
+    @Test
+    fun topPlusOpenIsAWorldwideMap() {
+        val worldwide = phoneOnlineMapGroups(PhoneOnlineMapSource.entries, Locale.ENGLISH).first()
+
+        assertTrue(PhoneOnlineMapSource.BKG_TOPPLUS_OPEN in worldwide.sources)
+        assertEquals(PhoneOnlineMapSource.OPEN_TOPO, worldwide.sources.first())
     }
 
     @Test

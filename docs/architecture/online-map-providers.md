@@ -38,22 +38,25 @@ clearer terms.
 
 Plan IGN V2, CyclOSM, OpenTopoMap and standard OSM were already configured.
 
-The enum declaration order is the default picker order: worldwide maps first,
-then national maps by country, both in alphabetical order. Regional maps
-(Bavaria, Catalonia) stay with their country. OpenTopoMap stays the default map.
+The enum declaration order is the default picker order: worldwide maps first
+(OpenTopoMap, OpenStreetMap, OpenFreeMap, CyclOSM, Esri World Imagery, TopPlusOpen,
+Tracestrack Topo, Satellite, Open Waters: Seamap), then national maps by country in
+alphabetical order. Regional maps (Bavaria, Catalonia) stay with their country.
+TopPlusOpen comes from Germany's agency but covers the world, so it is a worldwide
+map. OpenTopoMap stays the default map.
 Settings → Online maps lists the maps under a heading per country
 (`phoneOnlineMapGroups`), with country names and their order in the app's
 language. Holding a row and dragging it moves a map among its country's maps.
 Saved orders store source names and keep the user's arrangement; providers
 missing from a saved order are appended. Because loading always saves the
 normalized order, a saved order identical to an earlier default
-(`LEGACY_DEFAULT_ONLINE_SOURCE_ORDER`, `LEGACY_GROUPED_ONLINE_SOURCE_ORDER`) was
-never rearranged and moves to the current order once.
+(`LEGACY_DEFAULT_ONLINE_SOURCE_ORDER`, `LEGACY_GROUPED_ONLINE_SOURCE_ORDER`,
+`LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER`) was never rearranged and moves to the current order once.
 
-A new install shows the worldwide maps and TopPlusOpen; every other national map
-is off until the user turns it on (`DEFAULT_HIDDEN_ONLINE_MAP_SOURCES`). The maps in
-`NATIONAL_SOURCES_ADDED_SWITCHED_ON` first appeared switched on for existing
-installs and are switched off once; the user's other choices are kept. When
+A new install shows the worldwide maps except Open Waters: Seamap; that one and every
+national map are off until the user turns them on (`DEFAULT_HIDDEN_ONLINE_MAP_SOURCES`).
+Seamap and the maps in `NATIONAL_SOURCES_ADDED_SWITCHED_ON` first appeared switched on for
+existing installs and are switched off once; the user's other choices are kept. When
 adding a national map, make sure existing installs do not get it switched on.
 
 TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns

@@ -15,14 +15,12 @@ internal val PhoneOnlineMapSource.countryCode: String?
             PhoneOnlineMapSource.OPEN_TOPO,
             PhoneOnlineMapSource.SATELLITE,
             PhoneOnlineMapSource.TRACESTRACK_TOPO,
+            PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
             -> null
             PhoneOnlineMapSource.BASEMAP_AT, PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO -> "AT"
             PhoneOnlineMapSource.CUZK_ORTHOPHOTO, PhoneOnlineMapSource.CUZK_TOPO -> "CZ"
             PhoneOnlineMapSource.IGN_ORTHOPHOTO, PhoneOnlineMapSource.PLAN_IGN_V2 -> "FR"
-            PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
-            PhoneOnlineMapSource.BAYERN_TOPO,
-            PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
-            -> "DE"
+            PhoneOnlineMapSource.BAYERN_ORTHOPHOTO, PhoneOnlineMapSource.BAYERN_TOPO -> "DE"
             PhoneOnlineMapSource.GSI_ORTHOPHOTO, PhoneOnlineMapSource.GSI_TOPO -> "JP"
             PhoneOnlineMapSource.KARTVERKET_TOPO -> "NO"
             PhoneOnlineMapSource.ICGC_TOPO,

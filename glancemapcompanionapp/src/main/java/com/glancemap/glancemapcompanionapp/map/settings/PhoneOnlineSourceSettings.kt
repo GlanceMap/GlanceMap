@@ -3,10 +3,10 @@ package com.glancemap.glancemapcompanionapp.map.settings
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.render.countryCode
 
-/** Off until the user turns them on: every national map except TopPlusOpen, which also covers the world. */
+/** Off until the user turns them on: every national map, and the sea map. */
 internal val DEFAULT_HIDDEN_ONLINE_MAP_SOURCES: Set<PhoneOnlineMapSource> =
     PhoneOnlineMapSource.entries
-        .filter { it.countryCode != null && it != PhoneOnlineMapSource.BKG_TOPPLUS_OPEN }
+        .filter { it.countryCode != null || it == PhoneOnlineMapSource.OPEN_WATERS_SEAMAP }
         .toSet()
 
 /** National maps that were first added switched on for every install that already had saved settings. */
@@ -28,16 +28,21 @@ internal val NATIONAL_SOURCES_ADDED_SWITCHED_ON: Set<PhoneOnlineMapSource> =
     )
 
 /**
- * The hidden maps from their [saved] names, or the defaults when none were saved. Unless
- * [nationalMapsOffApplied], the maps that were added switched on are hidden once; every other choice is kept.
+ * The hidden maps from their [saved] names, or the defaults when none were saved. The maps that were added
+ * switched on are hidden once, unless [nationalMapsOffApplied] or [seaMapOffApplied] says that was done;
+ * every other choice is kept.
  */
 internal fun parsePhoneHiddenOnlineSources(
     saved: Set<String>?,
     nationalMapsOffApplied: Boolean,
+    seaMapOffApplied: Boolean,
 ): Set<PhoneOnlineMapSource> {
     if (saved == null) return DEFAULT_HIDDEN_ONLINE_MAP_SOURCES
-    val hidden = PhoneOnlineMapSource.entries.filterTo(mutableSetOf()) { it.name in saved }
-    return if (nationalMapsOffApplied) hidden else hidden + NATIONAL_SOURCES_ADDED_SWITCHED_ON
+    return buildSet {
+        PhoneOnlineMapSource.entries.filterTo(this) { it.name in saved }
+        if (!nationalMapsOffApplied) addAll(NATIONAL_SOURCES_ADDED_SWITCHED_ON)
+        if (!seaMapOffApplied) add(PhoneOnlineMapSource.OPEN_WATERS_SEAMAP)
+    }
 }
 
 /**
@@ -96,9 +101,43 @@ internal val LEGACY_GROUPED_ONLINE_SOURCE_ORDER =
         "USGS_IMAGERY",
     )
 
+/** Alphabetical inside every group, with TopPlusOpen under Germany; worldwide maps have their old order again. */
+internal val LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER =
+    listOf(
+        "CYCLOSM",
+        "ESRI_WORLD_IMAGERY",
+        "OPEN_WATERS_SEAMAP",
+        "OPEN_FREE_MAP",
+        "OPEN_STREET_MAP",
+        "OPEN_TOPO",
+        "SATELLITE",
+        "TRACESTRACK_TOPO",
+        "BASEMAP_AT",
+        "BASEMAP_AT_ORTHOPHOTO",
+        "CUZK_ORTHOPHOTO",
+        "CUZK_TOPO",
+        "IGN_ORTHOPHOTO",
+        "PLAN_IGN_V2",
+        "BAYERN_ORTHOPHOTO",
+        "BAYERN_TOPO",
+        "BKG_TOPPLUS_OPEN",
+        "GSI_ORTHOPHOTO",
+        "GSI_TOPO",
+        "KARTVERKET_TOPO",
+        "ICGC_TOPO",
+        "IGN_SPAIN_TOPO",
+        "IGN_SPAIN_ORTHOPHOTO",
+        "SWISS_IMAGE",
+        "SWISS_TOPO",
+        "SWISS_TOPO_WINTER",
+        "USGS_IMAGERY",
+        "USGS_TOPO",
+    )
+
 /** The winter map came a little after the other national maps, so it was saved either in its place or at the end. */
 private fun isUntouched(saved: List<String>): Boolean =
     saved == LEGACY_DEFAULT_ONLINE_SOURCE_ORDER ||
+        saved == LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER ||
         saved.filterNot { it == PhoneOnlineMapSource.SWISS_TOPO_WINTER.name } == LEGACY_GROUPED_ONLINE_SOURCE_ORDER
 
 /** The saved picker order before normalization; an untouched legacy default yields the current default. */

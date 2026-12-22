@@ -10,20 +10,23 @@ internal const val OPEN_STREET_MAP_ATTRIBUTION =
 
 /**
  * The supported internet map datasets, separate from the online/offline renderer choice.
- * Declaration order is the default picker order: worldwide maps first, then national and regional maps by
- * country ([countryCode]), each group in alphabetical order of its labels. Saved preferences store names,
- * not ordinals.
+ * Declaration order is the default picker order: worldwide maps first, the most useful on top, then national
+ * and regional maps by country ([countryCode]), in alphabetical order of their labels. Saved preferences store
+ * names, not ordinals.
  */
 internal enum class PhoneOnlineMapSource {
     // Worldwide
+    OPEN_TOPO,
+    OPEN_STREET_MAP,
+    OPEN_FREE_MAP,
     CYCLOSM,
     ESRI_WORLD_IMAGERY,
-    OPEN_WATERS_SEAMAP,
-    OPEN_FREE_MAP,
-    OPEN_STREET_MAP,
-    OPEN_TOPO,
-    SATELLITE,
+
+    // Germany's agency, but the whole world is on it.
+    BKG_TOPPLUS_OPEN,
     TRACESTRACK_TOPO,
+    SATELLITE,
+    OPEN_WATERS_SEAMAP,
 
     // Austria
     BASEMAP_AT,
@@ -37,10 +40,9 @@ internal enum class PhoneOnlineMapSource {
     IGN_ORTHOPHOTO,
     PLAN_IGN_V2,
 
-    // Germany, with Bavaria
+    // Germany (Bavaria)
     BAYERN_ORTHOPHOTO,
     BAYERN_TOPO,
-    BKG_TOPPLUS_OPEN,
 
     // Japan
     GSI_ORTHOPHOTO,

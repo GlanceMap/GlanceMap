@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapOrientation
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.render.countryCode
 import com.glancemap.glancemapcompanionapp.map.tools.phoneOnlineSourceDragShift
 import com.glancemap.glancemapcompanionapp.map.tools.phoneOnlineSourceDragTargetIndex
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
@@ -81,7 +82,7 @@ class PhoneMapSettingsTest {
             )
 
         assertEquals(
-            listOf(PhoneOnlineMapSource.CYCLOSM, PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.OPEN_STREET_MAP),
+            listOf(PhoneOnlineMapSource.OPEN_STREET_MAP, PhoneOnlineMapSource.OPEN_TOPO, PhoneOnlineMapSource.CYCLOSM),
             reordered.filter { it in visible },
         )
         assertEquals(allSources.filterNot { it in visible }, reordered.filterNot { it in visible })
@@ -114,14 +115,13 @@ class PhoneMapSettingsTest {
     }
 
     @Test
-    fun aNewInstallShowsTheWorldwideMapsAndTopPlusOpen() {
-        val shown = PhoneOnlineMapSource.entries - parsePhoneHiddenOnlineSources(null, nationalMapsOffApplied = false)
+    fun aNewInstallShowsTheWorldwideMapsExceptTheSeaMap() {
+        val shown = PhoneOnlineMapSource.entries - parsePhoneHiddenOnlineSources(null, false, false)
 
         assertEquals(
             setOf(
                 PhoneOnlineMapSource.CYCLOSM,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
-                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
                 PhoneOnlineMapSource.OPEN_FREE_MAP,
                 PhoneOnlineMapSource.OPEN_STREET_MAP,
                 PhoneOnlineMapSource.OPEN_TOPO,
@@ -140,12 +140,44 @@ class PhoneMapSettingsTest {
         preferences.edit().putStringSet("hidden_online_sources", setOf("CYCLOSM", "REMOVED_MAP")).apply()
 
         val updated = PhoneMapSettingsPreferences(preferences).load()
-        assertEquals(NATIONAL_SOURCES_ADDED_SWITCHED_ON + PhoneOnlineMapSource.CYCLOSM, updated.hiddenOnlineSources)
+        val turnedOff = NATIONAL_SOURCES_ADDED_SWITCHED_ON + PhoneOnlineMapSource.OPEN_WATERS_SEAMAP
+        assertEquals(turnedOff + PhoneOnlineMapSource.CYCLOSM, updated.hiddenOnlineSources)
 
         val shown = updated.hiddenOnlineSources - PhoneOnlineMapSource.BASEMAP_AT
         PhoneMapSettingsPreferences(preferences).save(updated.copy(hiddenOnlineSources = shown))
         repeat(2) { assertEquals(shown, PhoneMapSettingsPreferences(preferences).load().hiddenOnlineSources) }
     }
+
+    @Test
+    fun theSeaMapIsHiddenOnceAlsoWhereTheNationalMapsAlreadyWere() {
+        val seaMap = PhoneOnlineMapSource.OPEN_WATERS_SEAMAP
+        val preferences = InMemorySharedPreferences()
+        preferences
+            .edit()
+            .putStringSet("hidden_online_sources", setOf("CYCLOSM"))
+            .putBoolean("national_maps_off_applied", true)
+            .apply()
+
+        val updated = PhoneMapSettingsPreferences(preferences).load()
+        assertEquals(setOf(PhoneOnlineMapSource.CYCLOSM, seaMap), updated.hiddenOnlineSources)
+
+        // Turned on again by the user, it stays on.
+        PhoneMapSettingsPreferences(preferences).save(updated.copy(hiddenOnlineSources = emptySet()))
+        assertTrue(PhoneMapSettingsPreferences(preferences).load().hiddenOnlineSources.isEmpty())
+    }
+
+    @Test
+    fun anUntouchedAlphabeticalOrderGetsTheOldWorldwideOrderBack() {
+        val saved = LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER
+        assertEquals(PhoneOnlineMapSource.entries.map { it.name }.toSet(), saved.toSet())
+        assertTrue(parsePhoneOnlineSourceOrder(saved.joinToString(",")).isEmpty())
+        assertEquals(
+            LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.filter { it in worldwideNames },
+            PhoneOnlineMapSource.entries.map { it.name }.filter { it in worldwideNames },
+        )
+    }
+
+    private val worldwideNames = PhoneOnlineMapSource.entries.filter { it.countryCode == null }.map { it.name }
 
     @Test
     fun distanceMeasurementIsOptInFromMapSettings() {

@@ -294,6 +294,7 @@ internal class PhoneMapSettingsPreferences(
                     parsePhoneHiddenOnlineSources(
                         saved = preferences.getStringSet(KEY_HIDDEN_ONLINE_SOURCES, null),
                         nationalMapsOffApplied = preferences.getBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, false),
+                        seaMapOffApplied = preferences.getBoolean(KEY_SEA_MAP_OFF_APPLIED, false),
                     ),
                 onlineSourceOrder = parsePhoneOnlineSourceOrder(preferences.getString(KEY_ONLINE_SOURCE_ORDER, null)),
             ).normalized()
@@ -348,6 +349,7 @@ internal class PhoneMapSettingsPreferences(
             .putInt(KEY_RELIEF_V2, normalized.terrain3dReliefStrengthPercent)
             .putStringSet(KEY_HIDDEN_ONLINE_SOURCES, normalized.hiddenOnlineSources.map { it.name }.toSet())
             .putBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, true)
+            .putBoolean(KEY_SEA_MAP_OFF_APPLIED, true)
             .putString(KEY_ONLINE_SOURCE_ORDER, normalized.onlineSourceOrder.joinToString(",") { it.name })
             .apply()
         return normalized
@@ -411,6 +413,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_RELIEF_V1 = "terrain_3d_relief_strength_percent"
         const val KEY_HIDDEN_ONLINE_SOURCES = "hidden_online_sources"
         const val KEY_NATIONAL_MAPS_OFF_APPLIED = "national_maps_off_applied"
+        const val KEY_SEA_MAP_OFF_APPLIED = "sea_map_off_applied"
         const val KEY_ONLINE_SOURCE_ORDER = "online_source_order"
 
         /** Keys of removed settings and one-time upgrades; load() saves once, which clears them. */

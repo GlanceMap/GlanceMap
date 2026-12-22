@@ -92,14 +92,15 @@ class PhoneMapRendererCatalogTest {
     fun supportedOnlineSourcesUseTheStableUserFacingOrder() {
         assertEquals(
             listOf(
+                PhoneOnlineMapSource.OPEN_TOPO,
+                PhoneOnlineMapSource.OPEN_STREET_MAP,
+                PhoneOnlineMapSource.OPEN_FREE_MAP,
                 PhoneOnlineMapSource.CYCLOSM,
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
-                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
-                PhoneOnlineMapSource.OPEN_FREE_MAP,
-                PhoneOnlineMapSource.OPEN_STREET_MAP,
-                PhoneOnlineMapSource.OPEN_TOPO,
-                PhoneOnlineMapSource.SATELLITE,
+                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
                 PhoneOnlineMapSource.TRACESTRACK_TOPO,
+                PhoneOnlineMapSource.SATELLITE,
+                PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
                 PhoneOnlineMapSource.BASEMAP_AT,
                 PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
                 PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
@@ -108,7 +109,6 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.PLAN_IGN_V2,
                 PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
                 PhoneOnlineMapSource.BAYERN_TOPO,
-                PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
                 PhoneOnlineMapSource.GSI_ORTHOPHOTO,
                 PhoneOnlineMapSource.GSI_TOPO,
                 PhoneOnlineMapSource.KARTVERKET_TOPO,
