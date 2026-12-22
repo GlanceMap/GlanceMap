@@ -47,7 +47,7 @@ internal val companionMenuSections =
     listOf(
         CompanionMenuSection(
             R.string.menu_section_plan,
-            listOf(CompanionHomeArea.FIND_TRAILS, CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER),
+            listOf(CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER, CompanionHomeArea.FIND_TRAILS),
         ),
         CompanionMenuSection(R.string.menu_section_share, listOf(CompanionHomeArea.LIVE_TRACKING)),
     )

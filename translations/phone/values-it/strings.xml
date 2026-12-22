@@ -2189,7 +2189,7 @@
 
     <string name="menu_watch_enabled">Usa un orologio</string>
 
-    <string name="menu_watch_off_hint">Attiva per inviare file e seguire l’orologio in diretta.</string>
+    <string name="menu_watch_off_hint">Attiva per inviare file a un orologio Wear OS e seguirlo in diretta.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Aggiungi una data modificando il giorno per caricare le previsioni di questa escursione.</string>
 

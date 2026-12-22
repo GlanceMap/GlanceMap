@@ -2267,7 +2267,7 @@
 
     <string name="menu_watch_enabled">Usar un reloj</string>
 
-    <string name="menu_watch_off_hint">Actívalo para enviar archivos y seguir el reloj en directo.</string>
+    <string name="menu_watch_off_hint">Actívalo para enviar archivos a un reloj Wear OS y seguirlo en directo.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Añade una fecha al editar el día para cargar la previsión de esta excursión.</string>
 

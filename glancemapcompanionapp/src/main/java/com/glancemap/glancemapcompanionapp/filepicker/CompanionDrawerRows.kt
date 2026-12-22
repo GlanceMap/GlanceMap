@@ -54,6 +54,13 @@ internal sealed interface DrawerRowAction {
     ) : DrawerRowAction
 }
 
+/** A second line under a row's label, with an optional small [icon] before it that keeps its own [iconTint]. */
+internal data class DrawerSupportingText(
+    val text: String,
+    val icon: ImageVector? = null,
+    val iconTint: Color = Color.Unspecified,
+)
+
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
 @Composable
 internal fun CompanionDrawerRow(
@@ -62,7 +69,7 @@ internal fun CompanionDrawerRow(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     iconTint: Color? = null,
-    supportingText: String? = null,
+    supportingText: DrawerSupportingText? = null,
 ) {
     val selected = action is DrawerRowAction.Navigate && action.selected
     val colors = MaterialTheme.colorScheme
@@ -113,7 +120,7 @@ internal fun CompanionDrawerRow(
 @Composable
 private fun DrawerRowLabel(
     label: String,
-    supportingText: String?,
+    supportingText: DrawerSupportingText?,
     selectedColor: Color?,
     modifier: Modifier,
 ) {
@@ -126,13 +133,21 @@ private fun DrawerRowLabel(
             overflow = TextOverflow.Ellipsis,
         )
         if (supportingText != null) {
-            Text(
-                text = supportingText,
-                style = MaterialTheme.typography.labelSmall,
-                color = selectedColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                supportingText.icon?.let { icon ->
+                    Icon(icon, contentDescription = null, Modifier.size(14.dp), tint = supportingText.iconTint)
+                }
+                Text(
+                    text = supportingText.text,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = selectedColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

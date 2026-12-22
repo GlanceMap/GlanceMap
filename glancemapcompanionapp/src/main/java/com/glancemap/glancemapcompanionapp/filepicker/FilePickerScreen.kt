@@ -612,6 +612,10 @@ internal fun FilePickerScreen(
                                 } else if (activeHomeArea == CompanionHomeArea.SETTINGS) {
                                     returnFromSettings()
                                 } else {
+                                    // Find trails is a panel on the map, which may be closed by now.
+                                    if (activeHomeArea == CompanionHomeArea.FIND_TRAILS) {
+                                        activeHomeArea = CompanionHomeArea.MAP
+                                    }
                                     coroutineScope.launch { drawerState.open() }
                                 }
                             },

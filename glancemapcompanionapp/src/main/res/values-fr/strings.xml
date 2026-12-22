@@ -779,7 +779,7 @@ Pourquoi cela serait utile :
     <string name="menu_live_hike">Montre en direct</string>
     <string name="menu_trip_plan">Plan de séjour</string>
     <string name="menu_footer_debug">Débogage</string>
-    <string name="menu_watch_off_hint">Activez pour envoyer des fichiers et suivre la montre en direct.</string>
+    <string name="menu_watch_off_hint">Activez pour envoyer des fichiers vers une montre Wear OS et la suivre en direct.</string>
 
     <string name="home_debug_capture_start_content_description">Diagnostics du téléphone</string>
     <string name="home_debug_capture_stop_content_description">Diagnostics du téléphone</string>

@@ -24,10 +24,13 @@ class CompanionHomeAreaTest {
     }
 
     @Test
-    fun findTrailsComesFirstInThePlanMenuAndOpensOnTheMap() {
+    fun planListsTripWeatherThenFindTrailsWhichOpensOnTheMap() {
         val plan = companionMenuSections.first().areas
 
-        assertEquals(CompanionHomeArea.FIND_TRAILS, plan.first())
+        assertEquals(
+            listOf(CompanionHomeArea.TRIP_PLAN, CompanionHomeArea.ROUTE_WEATHER, CompanionHomeArea.FIND_TRAILS),
+            plan,
+        )
         assertTrue(CompanionHomeArea.FIND_TRAILS.usesMapDestination())
     }
 }

@@ -100,6 +100,7 @@ class CompanionNavigationDrawerTest {
         }
         val sendToWatch = composeRule.activity.getString(R.string.transfer_title_send_to_watch)
         composeRule.onNodeWithText(sendToWatch).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_watch_wear_os)).assertIsDisplayed()
         composeRule.onNodeWithTag("menu_watch_enabled").assertIsOn().performClick()
         composeRule.runOnIdle { assertFalse(watchEnabled.value) }
         composeRule.onNodeWithTag("menu_watch_enabled").assertIsOff()

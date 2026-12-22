@@ -2263,7 +2263,7 @@
 
     <string name="menu_watch_enabled">Użyj zegarka</string>
 
-    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki i śledzić zegarek na żywo.</string>
+    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki na zegarek z Wear OS i śledzić go na żywo.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Dodaj datę podczas edycji dnia, aby wczytać prognozę dla tej planowanej wędrówki.</string>
 

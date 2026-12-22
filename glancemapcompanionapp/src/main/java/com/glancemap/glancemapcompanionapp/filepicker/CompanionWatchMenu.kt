@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Watch
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -28,7 +30,13 @@ import com.glancemap.glancemapcompanionapp.map.recording.formatRecordingDistance
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
-/** Watch card: the on/off switch, then its two screens while a watch is in use. */
+/** The Android robot's official colour; the robot is credited in licenses/DATA_AND_ASSET_ATTRIBUTION.md. */
+private val androidGreen = Color(0xFF34A853)
+
+/**
+ * Watch card: the on/off switch, then its two screens while a watch is in use. The switch names Wear OS, so that
+ * owners of other watches do not expect theirs to work.
+ */
 @Composable
 internal fun CompanionWatchMenu(
     state: CompanionMenuState,
@@ -46,6 +54,8 @@ internal fun CompanionWatchMenu(
         CompanionDrawerRow(
             label = stringResource(R.string.map_navigation_watch),
             icon = if (state.watchEnabled) Icons.Filled.Watch else Icons.Filled.WatchOff,
+            supportingText =
+                DrawerSupportingText(stringResource(R.string.menu_watch_wear_os), Icons.Filled.Android, androidGreen),
             action = DrawerRowAction.Toggle(state.watchEnabled, actions.onWatchEnabledChanged),
             modifier = Modifier.testTag("menu_watch_enabled"),
         )
@@ -82,7 +92,7 @@ private fun WatchRecRow(
         label = stringResource(R.string.menu_live_hike),
         icon = Icons.Filled.RadioButtonChecked,
         iconTint = MaterialTheme.colorScheme.error.takeIf { status == WatchRecStatus.RECORDING },
-        supportingText = snapshot?.menuStatusText(status),
+        supportingText = snapshot?.menuStatusText(status)?.let { DrawerSupportingText(it) },
         action =
             DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.LIVE_HIKE) {
                 actions.onNavigate(CompanionHomeArea.LIVE_HIKE)

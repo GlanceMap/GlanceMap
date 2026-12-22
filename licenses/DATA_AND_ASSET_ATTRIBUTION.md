@@ -233,7 +233,16 @@ Notes:
 - The app supports user-imported map/POI/GPX files.
 - Licensing and redistribution rights for user-provided files remain the user's responsibility.
 
-## 14) Practical compliance checklist
+## 14) Android robot
+
+- The phone app's menu shows the Android robot next to "Wear OS".
+- The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+- Sources:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android and Wear OS are trademarks of Google LLC.
+
+## 15) Practical compliance checklist
 
 - Keep a legal screen reachable from watch settings.
 - Keep `CREDITS_AND_THANKS.md` user-friendly and short.

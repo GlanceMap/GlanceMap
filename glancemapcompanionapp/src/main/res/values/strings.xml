@@ -192,7 +192,8 @@
     <string name="menu_section_map">Map</string>
     <string name="menu_footer_debug">Debug</string>
     <string name="menu_footer_legal">Legal</string>
-    <string name="menu_watch_off_hint">Turn on to send files and follow Live Watch.</string>
+    <string name="menu_watch_wear_os" translatable="false">Wear OS</string>
+    <string name="menu_watch_off_hint">Turn on to send files to a Wear OS watch and follow Live Watch.</string>
     <string name="home_title">GlanceMap Companion</string>
     <string name="home_debug_capture_start_content_description">Phone diagnostics</string>
     <string name="home_debug_capture_stop_content_description">Phone diagnostics</string>
