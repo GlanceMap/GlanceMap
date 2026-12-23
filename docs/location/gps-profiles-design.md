@@ -183,6 +183,12 @@ quality. A run that is mostly indoors or under one 1% step on the OnePlus does n
 | D2 (only if D is close to A) | Auto, phone connected | 10 s | Whether slower phone-location timing saves anything |
 | C30 (optional, 15 min) | Watch Only | 30 s | Whether a "point about every minute" target is real |
 
+**Phone cost of runs D.** Same phone, similar walk, phone screen off, GlanceMap not recording on it, other GPS
+apps closed, phone capture with Battery only and Track phone GPS chip
+(`docs/architecture/phone-gps-chip-capture.md`). About 2 h each: P0 watch connected but not recording, P1 as run D
+(1 s), P2 as run D2 (10 s). P1 and P2 minus P0 is what the watch's requests cost the phone; wakes and active share
+show whether a slower watch interval lets the phone's chip sleep.
+
 Results so far (OnePlus OPWWE251 unless noted):
 
 | Date | Setup | Result |

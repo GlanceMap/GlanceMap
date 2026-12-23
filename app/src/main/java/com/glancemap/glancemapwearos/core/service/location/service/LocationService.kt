@@ -1405,7 +1405,7 @@ class LocationService : Service() {
                     EnergyDiagnostics.recordSample(
                         context = this@LocationService,
                         reason = "periodic",
-                        detail = energyRuntimeDetail(),
+                        detail = "${energyRuntimeDetail()} ${phoneConnectionProbe.energySampleDetail()}",
                         reportedScreenInteractive = latestScreenState.isInteractive,
                     )
                 }

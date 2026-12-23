@@ -265,7 +265,8 @@ Each periodic energy sample (Battery and Full capture) counts the location callb
 fixes they carried and the largest callback in that window (`locationCallbackCount`,
 `locationFixCount`, `locationMaxBatchSize`), and the GPS Runtime Summary adds them up by screen
 state. More fixes than callbacks with the screen off means delivery was batched; Battery capture
-otherwise has no location log to show it.
+otherwise has no location log to show it. Periodic samples also carry `phoneConnected=true|false|na`, asked at that
+moment.
 
 ## Contributor Rules
 

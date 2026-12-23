@@ -12,12 +12,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneBatteryTelemetry
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneGnssCaptureService
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneGpsChipTracking
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassTrace
 
 /**
@@ -40,6 +43,31 @@ internal fun PhoneBatteryOnlyToggle(captureActive: Boolean) {
         checked = batteryOnly,
         enabled = !captureActive,
         onCheckedChange = PhoneBatteryTelemetry::setBatteryOnly,
+    )
+}
+
+/** Logs how often the phone's GPS chip wakes, also in the background; only offered with a battery-only capture. */
+@Composable
+internal fun PhoneGpsChipToggle(captureActive: Boolean) {
+    val batteryOnly by PhoneBatteryTelemetry.batteryOnly.collectAsStateWithLifecycle()
+    if (!batteryOnly) return
+    val tracked by PhoneGpsChipTracking.enabled.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val permitted = PhoneGnssCaptureService.hasPermission(context)
+    DebugCaptureSwitchRow(
+        label = stringResource(R.string.debug_capture_gps_chip_label),
+        description =
+            stringResource(
+                when {
+                    !permitted -> R.string.debug_capture_gps_chip_no_permission
+                    tracked && captureActive -> R.string.debug_capture_gps_chip_active
+                    tracked -> R.string.debug_capture_gps_chip_armed
+                    else -> R.string.debug_capture_gps_chip_off
+                },
+            ),
+        checked = tracked && permitted,
+        enabled = !captureActive && permitted,
+        onCheckedChange = { PhoneGpsChipTracking.setEnabled(context, it) },
     )
 }
 

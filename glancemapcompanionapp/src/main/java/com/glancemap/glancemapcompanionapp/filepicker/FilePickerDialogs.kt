@@ -96,7 +96,10 @@ internal fun DebugCaptureDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
                     if (debugCaptureState.active) {
                         pluralStringResource(
@@ -109,6 +112,7 @@ internal fun DebugCaptureDialog(
                     },
                 )
                 PhoneBatteryOnlyToggle(captureActive = debugCaptureState.active)
+                PhoneGpsChipToggle(captureActive = debugCaptureState.active)
                 PhoneCompassTraceToggle(captureActive = debugCaptureState.active)
             }
         },

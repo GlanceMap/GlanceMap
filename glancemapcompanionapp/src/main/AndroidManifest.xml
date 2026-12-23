@@ -353,6 +353,11 @@
             android:exported="false" />
 
         <service
+            android:name=".diagnostics.PhoneGnssCaptureService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
+        <service
             android:name=".diagnostics.DiagnosticsEmailListenerService"
             android:exported="true"
             tools:ignore="WearableBindListener">

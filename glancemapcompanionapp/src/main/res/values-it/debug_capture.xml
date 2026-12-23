@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_capture_gps_chip_label">Monitora il chip GPS del telefono</string>
+    <string name="debug_capture_gps_chip_off">Disattivato. Attiva per registrare quanto spesso si attiva il chip GPS del telefono, ad esempio quando registra solo l’orologio.</string>
+    <string name="debug_capture_gps_chip_armed">Attivato. Inizia con la prossima acquisizione e continua in background con una notifica.</string>
+    <string name="debug_capture_gps_chip_active">Attivato. Registrato ogni minuto, anche a schermo spento.</string>
+    <string name="debug_capture_gps_chip_no_permission">Richiede l’autorizzazione alla posizione per questa app.</string>
+    <string name="debug_capture_gps_chip_channel">Acquisizione chip GPS</string>
+    <string name="debug_capture_gps_chip_notification_title">Acquisizione chip GPS in corso</string>
+    <string name="debug_capture_gps_chip_notification_text">Registra quanto spesso si attiva il chip GPS del telefono. Apri l’app per interromperla.</string>
+</resources>

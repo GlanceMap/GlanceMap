@@ -68,6 +68,7 @@ internal object PhoneBatteryTelemetry {
             context = appContext
         }
         batteryOnlyFlow.value = prefs(appContext).getBoolean(KEY_BATTERY_ONLY, false)
+        PhoneGpsChipTracking.restore(appContext)
         scope.launch {
             combine(PhoneDebugCapture.state.map { it.active }, batteryOnlyFlow, ::Pair)
                 .distinctUntilChanged()
@@ -102,6 +103,7 @@ internal object PhoneBatteryTelemetry {
                 PHONE_BATTERY_TAG,
                 "event=battery_mode_start interval_s=${PHONE_BATTERY_SAMPLE_INTERVAL_MS / 1_000}",
             )
+            if (PhoneGpsChipTracking.enabled.value) PhoneGnssCaptureService.start(appContext)
         }
         // Periodic map checkpoints call the same listeners every 5 s; only the capture's stop adds a sample.
         val removeListener =

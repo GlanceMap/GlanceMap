@@ -40,6 +40,10 @@ This folder documents the watch-side architecture and major runtime flows.
 - `phone-debug-capture.md`
   - Reading a phone debug capture whose process ended: crash lines, memory warnings and the resume gap.
 
+- `phone-gps-chip-capture.md`
+  - Debug capture of how often the phone's GPS chip wakes, for example while only the watch
+    records.
+
 - `phone-clock-format.md`
   - The profile's 12/24-hour time format and where displayed times use it.
 
