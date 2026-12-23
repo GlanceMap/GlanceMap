@@ -179,27 +179,36 @@ class OamDownloadForegroundService : Service() {
         val session = operationGate.begin(startId)
         stopRequest = null
         foregroundStartId = startId
+        if (enterForeground(initialPlan, session)) {
+            operationJob =
+                serviceScope.launch {
+                    runPersistedOperation(initialPlan, session)
+                }
+        }
+    }
+
+    /** False when Android refused the foreground; the download is then paused. */
+    private fun enterForeground(
+        plan: OamPersistedDownloadPlan,
+        session: OamDownloadOperationSession,
+    ): Boolean =
         try {
             startOrUpdateForeground(
                 title = resources.getString(R.string.download_downloading_offline_bundle),
                 detail =
                     resources.getQuantityString(
                         R.plurals.download_preparing_area_s,
-                        initialPlan.areaIds.size,
-                        initialPlan.areaIds.size,
+                        plan.areaIds.size,
+                        plan.areaIds.size,
                     ),
                 bytesDone = 0L,
                 totalBytes = null,
             )
+            true
         } catch (refused: RuntimeException) {
-            pauseRefusedOperation(initialPlan, session, refused)
-            return
+            pauseRefusedOperation(plan, session, refused)
+            false
         }
-        operationJob =
-            serviceScope.launch {
-                runPersistedOperation(initialPlan, session)
-            }
-    }
 
     /**
      * Android 12 and later can refuse the foreground when they restart the service in the background. The download

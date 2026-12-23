@@ -86,8 +86,10 @@ class PhoneRecordingDraftRecoveryTest {
     private fun load(
         setAsideUnreadable: Boolean,
         store: PhoneRecordingDraftStore = PhoneRecordingDraftStore(folder.root),
-    ): PhoneRecordingSavedDraft =
-        runBlocking { PhoneRecordingDraftRecovery({ store }, Mutex(), log = {}).load(setAsideUnreadable) }
+    ): PhoneRecordingSavedDraft {
+        val recovery = PhoneRecordingDraftRecovery({ store }, Mutex(), log = {})
+        return runBlocking { recovery.load(setAsideUnreadable) }
+    }
 
     private fun draft(pointCount: Int) =
         PhoneRecordingDraft(

@@ -610,7 +610,7 @@ internal class PhoneRecordingService :
         )
         if (startForegroundIfActive || state.isActive) {
             if (!startForegroundNotification()) {
-                notifications.showRecordingInterrupted()
+                notifications.interruptedNotice.show()
                 sessionLifecycle.discard()
                 publish(PhoneRecordingUiState(message = PhoneRecordingMessage.LOCATION_UNAVAILABLE))
                 stopSelf()
@@ -1592,7 +1592,7 @@ internal class PhoneRecordingService :
             }
         return try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notifications.buildNotification().build(), type)
-            notifications.onForegroundStarted()
+            notifications.updateSeparateRecordingNotification(foregroundStarted = true)
             true
         } catch (_: RuntimeException) {
             logEvent("foreground_start_failed category=platform_or_permission")

@@ -770,8 +770,10 @@ internal class PhoneOfflineStorageMigration(
 
     private fun journalFile(): File = fixedJournalFile ?: checkNotNull(storage).migrationJournalFile()
 
-    private fun setActiveLocation(target: PhoneOfflineStorageLocation): Boolean =
-        storage?.setLocation(fixedTargetLocation ?: target) ?: true
+    private fun setActiveLocation(target: PhoneOfflineStorageLocation): Boolean {
+        val location = fixedTargetLocation ?: target
+        return storage?.setLocation(location) ?: true
+    }
 
     @Suppress("ReturnCount") // Cleanup failures must preserve the exact retry state.
     private fun finishCleanup(
