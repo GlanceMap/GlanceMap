@@ -89,9 +89,9 @@ private fun Modifier.dashedTileOutline(color: Color): Modifier =
 
 /** The add or remove mark in an edited tile's corner. */
 @Composable
-internal fun BoxScope.LayerTileBadge(badge: ImageVector) {
+internal fun BoxScope.LayerTileBadge(mark: LayerTileEditMark) {
     Icon(
-        badge,
+        mark.icon,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.align(Alignment.TopEnd).padding(2.dp).size(16.dp),

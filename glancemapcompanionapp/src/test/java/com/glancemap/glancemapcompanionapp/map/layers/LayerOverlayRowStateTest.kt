@@ -27,7 +27,7 @@ class LayerOverlayRowStateTest {
 
     @Test
     fun tilesThatAllFitNeedNoGridEvenWhenTheRowWasLeftOpen() {
-        val row = LayerOverlayRowState(specs().take(LAYER_SHORTCUT_COLUMNS), hiddenCount = 3, expanded = true)
+        val row = LayerOverlayRowState(specs().take(LAYER_SHORTCUT_COLUMNS), expanded = true)
 
         assertEquals(0, row.moreCount)
         assertFalse(row.showsGrid)

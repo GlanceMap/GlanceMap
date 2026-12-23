@@ -17,10 +17,11 @@ import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 /**
  * Map display shortcuts the Layers panel can show; the order of [entries] is the default order.
  * [addedInOrderVersion] is the saved-order version that first knew the shortcut, so older saved orders gain it;
- * the shortcuts from before versioned orders have 0.
+ * the shortcuts from before versioned orders have 0. One that is [hiddenByDefault] waits in the tile editor.
  */
 internal enum class PhoneLayerShortcut(
     val addedInOrderVersion: Int = 0,
+    val hiddenByDefault: Boolean = false,
 ) {
     ELEVATION,
     DISTANCE,
@@ -29,8 +30,8 @@ internal enum class PhoneLayerShortcut(
     TERRAIN_3D,
     HILLSHADE(addedInOrderVersion = 2),
     SLOPE(addedInOrderVersion = 3),
-    NIGHT,
-    CONTOURS,
+    NIGHT(hiddenByDefault = true),
+    CONTOURS(hiddenByDefault = true),
     MAGNIFIER(addedInOrderVersion = 4),
 }
 
@@ -38,34 +39,44 @@ internal enum class PhoneLayerShortcut(
  * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
  * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar,
  * lightning and heat hotspots. An overlay added later gets a higher [addedInOrderVersion] and
- * [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it.
+ * [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it. One that is [hiddenByDefault] waits in the tile editor.
  */
 internal enum class PhoneLayerOverlay(
     val id: String,
     val addedInOrderVersion: Int = 1,
     /** The name in saved orders of the overlay this one replaced, whose place in the row it takes. */
     val formerName: String? = null,
+    val hiddenByDefault: Boolean = false,
 ) {
     NAMES("names", addedInOrderVersion = 2),
-    BUILDINGS_3D("buildings_3d", addedInOrderVersion = 3),
+    BUILDINGS_3D("buildings_3d", addedInOrderVersion = 3, hiddenByDefault = true),
     HIKING_ROUTES(PhoneTileOverlay.HIKING_ROUTES.id),
     WINTER_ROUTES(PhoneTileOverlay.WINTER_ROUTES.id),
-    SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id),
-    GPS_TRACES(PhoneTileOverlay.GPS_TRACES.id),
-    PARKS(PhoneTileOverlay.PARKS.id, formerName = "PROTECTED_AREAS_FR"),
-    QUIET_ZONES(PhoneTileOverlay.QUIET_ZONES.id, formerName = "WILDLIFE_ZONES_CH"),
-    SEAMARKS(PhoneTileOverlay.SEAMARKS.id),
+    SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id, hiddenByDefault = true),
+    GPS_TRACES(PhoneTileOverlay.GPS_TRACES.id, hiddenByDefault = true),
+    PARKS(PhoneTileOverlay.PARKS.id, formerName = "PROTECTED_AREAS_FR", hiddenByDefault = true),
+    QUIET_ZONES(PhoneTileOverlay.QUIET_ZONES.id, formerName = "WILDLIFE_ZONES_CH", hiddenByDefault = true),
+    SEAMARKS(PhoneTileOverlay.SEAMARKS.id, hiddenByDefault = true),
     RADAR("radar"),
     LIGHTNING("lightning", addedInOrderVersion = 4),
-    HOTSPOTS("hotspots"),
+    HOTSPOTS("hotspots", hiddenByDefault = true),
 }
+
+/** The tiles a panel nobody has edited starts with; the others wait in the tile editor. */
+internal val defaultLayerShortcuts: List<PhoneLayerShortcut> =
+    PhoneLayerShortcut.entries.filterNot { it.hiddenByDefault }
+
+internal val defaultLayerOverlays: List<PhoneLayerOverlay> =
+    PhoneLayerOverlay.entries.filterNot { it.hiddenByDefault }
 
 /** Which shortcuts and overlays the Layers panel shows, in which order, and which maps were used last. */
 internal data class PhoneLayerPreferencesState(
-    val visibleShortcuts: List<PhoneLayerShortcut> = PhoneLayerShortcut.entries,
-    val visibleOverlays: List<PhoneLayerOverlay> = PhoneLayerOverlay.entries,
+    val visibleShortcuts: List<PhoneLayerShortcut> = defaultLayerShortcuts,
+    val visibleOverlays: List<PhoneLayerOverlay> = defaultLayerOverlays,
     val recentMapKeys: List<String> = emptyList(),
     val measureHintSeen: Boolean = false,
+    /** The one-time card saying that more tiles are available was read, or the tile editor was opened. */
+    val hiddenTilesHintSeen: Boolean = false,
     /** The Overlays row was left open, with every tile in a grid. */
     val overlaysExpanded: Boolean = false,
     /** The Measure card was left with its drawing open. */
@@ -76,6 +87,9 @@ internal data class PhoneLayerPreferencesState(
 
     val hiddenOverlays: List<PhoneLayerOverlay>
         get() = PhoneLayerOverlay.entries.filterNot { it in visibleOverlays }
+
+    val hiddenTileCount: Int
+        get() = hiddenShortcuts.size + hiddenOverlays.size
 }
 
 internal const val PHONE_LAYER_RECENT_MAP_LIMIT = 8
@@ -157,18 +171,22 @@ internal class PhoneLayerPreferences(
     )
 
     fun load(): PhoneLayerPreferencesState {
+        val shortcutVersion = preferences.getInt(KEY_SHORTCUT_ORDER, 0)
         val visible =
             preferences
                 .getString(KEY_VISIBLE_SHORTCUTS, null)
                 ?.let { parseTiles(it) { name -> PhoneLayerShortcut.entries.firstOrNull { it.name == name } } }
-                ?.upgradedShortcutOrder(preferences.getInt(KEY_SHORTCUT_ORDER, 0))
-                ?: PhoneLayerShortcut.entries
+                ?.upgradedShortcutOrder(shortcutVersion)
+                ?.takeUnless { it.isUneditedFullOrder(shortcutVersion, PhoneLayerShortcut.entries) }
+                ?: defaultLayerShortcuts
+        val overlayVersion = preferences.getInt(KEY_OVERLAY_ORDER, 0)
         val overlays =
             preferences
                 .getString(KEY_VISIBLE_OVERLAYS, null)
                 ?.let { parseTiles(it, ::savedOverlay) }
-                ?.upgradedOverlayOrder(preferences.getInt(KEY_OVERLAY_ORDER, 0))
-                ?: PhoneLayerOverlay.entries
+                ?.upgradedOverlayOrder(overlayVersion)
+                ?.takeUnless { it.isUneditedFullOrder(overlayVersion, PhoneLayerOverlay.entries) }
+                ?: defaultLayerOverlays
         val recent =
             preferences
                 .getString(KEY_RECENT_MAPS, null)
@@ -180,6 +198,7 @@ internal class PhoneLayerPreferences(
             visibleOverlays = overlays,
             recentMapKeys = recent,
             measureHintSeen = preferences.getBoolean(KEY_MEASURE_HINT_SEEN, false),
+            hiddenTilesHintSeen = preferences.getBoolean(KEY_HIDDEN_TILES_HINT_SEEN, false),
             overlaysExpanded = preferences.getBoolean(KEY_OVERLAYS_EXPANDED, false),
             measureDrawingOpen = preferences.getBoolean(KEY_MEASURE_DRAWING_OPEN, false),
         )
@@ -195,13 +214,14 @@ internal class PhoneLayerPreferences(
             .putInt(KEY_OVERLAY_ORDER, OVERLAY_ORDER_VERSION)
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
+            .putBoolean(KEY_HIDDEN_TILES_HINT_SEEN, state.hiddenTilesHintSeen)
             .putBoolean(KEY_OVERLAYS_EXPANDED, state.overlaysExpanded)
             .putBoolean(KEY_MEASURE_DRAWING_OPEN, state.measureDrawingOpen)
             .apply()
         return state
     }
 
-    /** Settings' Reset to defaults: every shortcut and overlay back, in the default order; recent maps stay. */
+    /** Settings' Reset to defaults: the default shortcuts and overlays, in the default order; recent maps stay. */
     fun resetTileOrders() {
         preferences
             .edit()
@@ -232,6 +252,7 @@ internal class PhoneLayerPreferences(
         const val KEY_OVERLAY_ORDER = "overlay_order"
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
+        const val KEY_HIDDEN_TILES_HINT_SEEN = "hidden_tiles_hint_seen"
         const val KEY_OVERLAYS_EXPANDED = "overlays_expanded"
         const val KEY_MEASURE_DRAWING_OPEN = "measure_drawing_open"
     }
@@ -244,6 +265,9 @@ internal class PhoneLayerPreferencesHolder private constructor(
 ) {
     var state by mutableStateOf(store.load())
         private set
+
+    /** Layers settings asked for the tile editors; the panel opens them when it shows and clears this. */
+    var tileEditRequested by mutableStateOf(false)
 
     fun update(preferences: PhoneLayerPreferencesState) {
         state = store.save(preferences)

@@ -75,4 +75,14 @@
     <string name="map_layer_overlays_hidden_count">Ukryte: %1$d</string>
     <string name="map_layer_quick_magnifier">Lupa</string>
     <string name="map_layer_magnifier_note">Gdy lupa jest włączona, przytrzymanie mapy powiększa ją zamiast zwykłego działania.</string>
+    <string name="map_layer_tiles_edit">Edytuj skróty i nakładki</string>
+    <string name="map_layer_tile_hidden">Ukryto kafelek „%1$s”. Przytrzymaj dowolny kafelek, aby go przywrócić.</string>
+    <string name="map_layer_tile_hidden_still_on">„%1$s” jest nadal w użyciu, więc kafelek zostanie tu, dopóki go nie wyłączysz.</string>
+    <string name="map_layer_tile_undo">Cofnij</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">Dostępny jest jeszcze %1$d kafelek. Przytrzymaj dowolny kafelek, aby go dodać.</item>
+        <item quantity="few">Dostępne są jeszcze %1$d kafelki. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+        <item quantity="many">Dostępnych jest jeszcze %1$d kafelków. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+        <item quantity="other">Dostępne jest jeszcze %1$d kafelka. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+    </plurals>
 </resources>

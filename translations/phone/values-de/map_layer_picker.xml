@@ -91,4 +91,12 @@
     <string name="map_layer_overlays_hidden_count">%1$d ausgeblendet</string>
     <string name="map_layer_quick_magnifier">Lupe</string>
     <string name="map_layer_magnifier_note">Solange die Lupe an ist, vergrößert langes Drücken die Karte, statt die übliche Aktion auszulösen.</string>
+    <string name="map_layer_tiles_edit">Schnellzugriffe und Overlays bearbeiten</string>
+    <string name="map_layer_tile_hidden">„%1$s“ ausgeblendet. Halte eine beliebige Kachel gedrückt, um sie zurückzuholen.</string>
+    <string name="map_layer_tile_hidden_still_on">„%1$s“ ist noch an. Die Kachel bleibt hier, bis du sie ausschaltest.</string>
+    <string name="map_layer_tile_undo">Rückgängig</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d weitere Kachel ist verfügbar. Halte eine beliebige Kachel gedrückt, um sie hinzuzufügen.</item>
+        <item quantity="other">%1$d weitere Kacheln sind verfügbar. Halte eine beliebige Kachel gedrückt, um sie hinzuzufügen.</item>
+    </plurals>
 </resources>

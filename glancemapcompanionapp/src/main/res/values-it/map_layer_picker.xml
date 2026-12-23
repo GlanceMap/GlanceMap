@@ -75,4 +75,13 @@
     <string name="map_layer_overlays_hidden_count">Nascoste: %1$d</string>
     <string name="map_layer_quick_magnifier">Lente</string>
     <string name="map_layer_magnifier_note">Con la lente attiva, tenere premuta la mappa la ingrandisce invece di eseguire l’azione abituale.</string>
+    <string name="map_layer_tiles_edit">Modifica scorciatoie e sovrapposizioni</string>
+    <string name="map_layer_tile_hidden">Pulsante «%1$s» nascosto. Tieni premuto un pulsante qualsiasi per ripristinarlo.</string>
+    <string name="map_layer_tile_hidden_still_on">«%1$s» è ancora in uso: il pulsante resta qui finché non lo disattivi.</string>
+    <string name="map_layer_tile_undo">Annulla</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">È disponibile %1$d altro pulsante. Tieni premuto un pulsante qualsiasi per aggiungerlo.</item>
+        <item quantity="many">Sono disponibili altri %1$d pulsanti. Tieni premuto un pulsante qualsiasi per aggiungerli.</item>
+        <item quantity="other">Sono disponibili altri %1$d pulsanti. Tieni premuto un pulsante qualsiasi per aggiungerli.</item>
+    </plurals>
 </resources>

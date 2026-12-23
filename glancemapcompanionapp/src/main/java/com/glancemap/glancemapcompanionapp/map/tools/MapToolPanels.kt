@@ -106,7 +106,11 @@ internal fun MapToolPanelContent(
                 MapTool.LAYER -> {
                     val layerPreferences = rememberPhoneLayerPreferences()
                     MapToolsLayerPanel(
-                        state = state.layer.copy(layerPreferences = layerPreferences.state),
+                        state =
+                            state.layer.copy(
+                                layerPreferences = layerPreferences.state,
+                                tileEditRequested = layerPreferences.tileEditRequested,
+                            ),
                         actions =
                             MapToolsLayerActions(
                                 onLayerChanged = actions.onComparisonLayerChanged,
@@ -119,6 +123,7 @@ internal fun MapToolPanelContent(
                                 onComparisonThemeChanged = actions.onComparisonThemeChanged,
                                 onOpenTerrainPreview = actions.onOpenTerrainPreview,
                                 onLayerPreferencesChanged = layerPreferences::update,
+                                onTileEditOpened = { layerPreferences.tileEditRequested = false },
                             ),
                     )
                 }

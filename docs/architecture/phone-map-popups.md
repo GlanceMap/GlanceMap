@@ -191,6 +191,9 @@ on). They share one card in the place of the Measure hint, with one row per gest
 The magnifier's waits until no other card is in that place. **Got it**, or switching the feature off, ends a hint
 for good (`phone_map_button_hints` preferences).
 
+The Layers panel's one-time card about its hidden tiles is part of the panel, not a map popup; see "Hidden tiles" in
+`phone-layer-panel.md`.
+
 ## Anchored callouts
 
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It

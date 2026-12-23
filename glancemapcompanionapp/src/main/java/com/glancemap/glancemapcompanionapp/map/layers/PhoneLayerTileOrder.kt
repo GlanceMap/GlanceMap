@@ -35,11 +35,23 @@ internal fun List<PhoneLayerOverlay>.upgradedOverlayOrder(savedVersion: Int): Li
     return withTilesAddedSince(savedVersion, entries) { it.addedInOrderVersion }
 }
 
+/**
+ * Until [FEWER_TILES_ORDER_VERSION] every tile was shown by default, and that full list was saved along with any other
+ * panel preference. Such a list was never edited, so it gives way to the shorter default.
+ */
+internal fun <T> List<T>.isUneditedFullOrder(
+    savedVersion: Int,
+    entries: List<T>,
+): Boolean = savedVersion < FEWER_TILES_ORDER_VERSION && this == entries
+
+/** The shortcut and overlay order version from which only some tiles show by default. */
+private const val FEWER_TILES_ORDER_VERSION = 5
+
 /** Raise when the default shortcut order changes or a shortcut is added, to apply it once to saved orders. */
-internal const val SHORTCUT_ORDER_VERSION = 4
+internal const val SHORTCUT_ORDER_VERSION = 5
 
 /** Raise when an overlay is added, with its [PhoneLayerOverlay.addedInOrderVersion], so saved orders gain it. */
-internal const val OVERLAY_ORDER_VERSION = 4
+internal const val OVERLAY_ORDER_VERSION = 5
 
 /** Moves the tile at [fromIndex] to [toIndex] within the visible list. */
 internal fun <T> List<T>.movedLayerTile(

@@ -14,10 +14,6 @@ import androidx.compose.material.icons.filled.Snowshoeing
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
@@ -93,6 +89,7 @@ internal fun layerOverlayMessages(
 @Composable
 internal fun LayerOverlays(
     state: MapToolsLayerState,
+    edit: LayerTileEditMode,
     onSettings: (PhoneMapSettings) -> Unit,
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
@@ -104,33 +101,48 @@ internal fun LayerOverlays(
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
     val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
     val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
-    var editing by rememberSaveable { mutableStateOf(false) }
     val preferences = state.layerPreferences
-    if (editing) {
+    val hiding = rememberLayerTileHiding<PhoneLayerOverlay>()
+    val saveOrder = { order: List<PhoneLayerOverlay> ->
+        hiding.orderChanged(preferences.visibleOverlays, order)
+        onPreferencesChanged(preferences.copy(visibleOverlays = order))
+    }
+    val hiddenMessage: @Composable () -> Unit = {
+        hiding.last?.let { hidden ->
+            specs[hidden.key.id]?.let { spec ->
+                LayerTileHiddenMessage(spec.label, spec.active) { saveOrder(hidden.before) }
+            }
+        }
+    }
+    if (edit.active) {
         val editor =
             PhoneLayerTileEditor(
                 tag = "layer-overlays",
                 order = preferences.visibleOverlays,
                 hidden = preferences.hiddenOverlays,
-                onOrder = { changed -> onPreferencesChanged(preferences.copy(visibleOverlays = changed)) },
-            ) { overlay, badge, modifier, onClick ->
+                defaultOrder = defaultLayerOverlays,
+                onOrder = saveOrder,
+            ) { overlay, mark, modifier, onClick ->
                 val spec = specs[overlay.id]
-                if (spec == null) Spacer(modifier) else LayerOverlayTile(spec, modifier, onClick, badge = badge)
+                if (spec == null) Spacer(modifier) else LayerOverlayTile(spec, modifier, onClick, mark = mark)
             }
-        LayerOverlayRowFrame { LayerTileEditor(editor) { editing = false } }
+        LayerOverlayRowFrame { LayerTileEditor(editor) { edit.onChange(false) } }
+        hiddenMessage()
         return
     }
+    val shown =
+        shownLayerTiles(preferences.visibleOverlays, preferences.hiddenOverlays) { specs[it.id]?.active == true }
     val row =
         LayerOverlayRowState(
-            specs = preferences.visibleOverlays.mapNotNull { specs[it.id] },
-            hiddenCount = preferences.hiddenOverlays.size,
+            specs = shown.mapNotNull { specs[it.id] },
             expanded = preferences.overlaysExpanded,
         )
     LayerOverlayRow(
         row,
         onExpanded = { expanded -> onPreferencesChanged(preferences.copy(overlaysExpanded = expanded)) },
-        onEdit = { editing = true },
+        onEdit = { edit.onChange(true) },
     )
+    hiddenMessage()
 }
 
 /** Rain radar, lightning and heat hotspots, over online and offline maps alike: choosing one turns the others off. */

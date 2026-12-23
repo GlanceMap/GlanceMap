@@ -58,4 +58,12 @@
     <string name="map_layer_overlays_hidden_count">%1$d hidden</string>
     <string name="map_layer_quick_magnifier">Magnifier</string>
     <string name="map_layer_magnifier_note">While Magnifier is on, a long press on the map enlarges it instead of its usual action.</string>
+    <string name="map_layer_tiles_edit">Edit shortcuts and overlays</string>
+    <string name="map_layer_tile_hidden">%1$s hidden. Hold any tile to bring it back.</string>
+    <string name="map_layer_tile_hidden_still_on">%1$s is still on, so its tile stays here until you turn it off.</string>
+    <string name="map_layer_tile_undo">Undo</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d more tile is available. Hold any tile to add it.</item>
+        <item quantity="other">%1$d more tiles are available. Hold any tile to add them.</item>
+    </plurals>
 </resources>

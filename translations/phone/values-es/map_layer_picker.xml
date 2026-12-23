@@ -75,4 +75,13 @@
     <string name="map_layer_overlays_hidden_count">Ocultas: %1$d</string>
     <string name="map_layer_quick_magnifier">Lupa</string>
     <string name="map_layer_magnifier_note">Con la lupa activada, mantener pulsado el mapa lo amplía en lugar de hacer la acción habitual.</string>
+    <string name="map_layer_tiles_edit">Editar atajos y capas superpuestas</string>
+    <string name="map_layer_tile_hidden">Se ha ocultado «%1$s». Mantén pulsado cualquier botón para recuperarlo.</string>
+    <string name="map_layer_tile_hidden_still_on">«%1$s» sigue en uso: su botón se queda aquí hasta que lo desactives.</string>
+    <string name="map_layer_tile_undo">Deshacer</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">Hay %1$d botón más. Mantén pulsado cualquier botón para añadirlo.</item>
+        <item quantity="many">Hay %1$d botones más. Mantén pulsado cualquier botón para añadirlos.</item>
+        <item quantity="other">Hay %1$d botones más. Mantén pulsado cualquier botón para añadirlos.</item>
+    </plurals>
 </resources>

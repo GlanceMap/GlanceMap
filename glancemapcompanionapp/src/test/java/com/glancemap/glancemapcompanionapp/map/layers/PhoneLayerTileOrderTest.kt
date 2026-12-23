@@ -81,7 +81,7 @@ class PhoneLayerTileOrderTest {
     @Test
     fun overlayOrderAndHiddenOverlaysAreSavedAndRead() {
         val store = PhoneLayerPreferences(stored)
-        assertEquals(Overlay.entries, store.load().visibleOverlays)
+        assertEquals(defaultLayerOverlays, store.load().visibleOverlays)
 
         store.save(PhoneLayerPreferencesState(visibleOverlays = listOf(Overlay.SEAMARKS, Overlay.NAMES)))
         val loaded = PhoneLayerPreferences(stored).load()
@@ -124,14 +124,14 @@ class PhoneLayerTileOrderTest {
     }
 
     @Test
-    fun resetBringsEveryShortcutAndOverlayBack() {
+    fun resetBringsTheDefaultShortcutsAndOverlaysBack() {
         val store = PhoneLayerPreferences(stored)
         store.save(PhoneLayerPreferencesState(visibleShortcuts = emptyList(), visibleOverlays = emptyList()))
 
         store.resetTileOrders()
 
-        assertEquals(Shortcut.entries, store.load().visibleShortcuts)
-        assertEquals(Overlay.entries, store.load().visibleOverlays)
+        assertEquals(defaultLayerShortcuts, store.load().visibleShortcuts)
+        assertEquals(defaultLayerOverlays, store.load().visibleOverlays)
     }
 
     @Test

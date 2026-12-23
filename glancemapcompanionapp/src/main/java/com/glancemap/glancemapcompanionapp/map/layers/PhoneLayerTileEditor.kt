@@ -9,11 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.RemoveCircle
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,7 +29,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -49,14 +43,16 @@ import com.glancemap.glancemapcompanionapp.R
 
 /**
  * One row of tiles the shared editor rearranges: [tag] prefixes its test tags, [order] are the visible tiles and
- * [hidden] the others. [tile] draws one tile with its corner [badge] and a tap that hides or adds it back.
+ * [hidden] the others; [defaultOrder] is what Reset to default shows. [tile] draws one tile with its corner mark and
+ * a tap that hides or adds it back.
  */
 internal class PhoneLayerTileEditor<K>(
     val tag: String,
     val order: List<K>,
     val hidden: List<K>,
+    val defaultOrder: List<K>,
     val onOrder: (List<K>) -> Unit,
-    val tile: @Composable (key: K, badge: ImageVector, modifier: Modifier, onClick: () -> Unit) -> Unit,
+    val tile: @Composable (key: K, mark: LayerTileEditMark, modifier: Modifier, onClick: () -> Unit) -> Unit,
 )
 
 /** Edit mode of the layer shortcuts: drag to reorder, tap to hide, tap a hidden one to add it back. */
@@ -64,7 +60,7 @@ internal class PhoneLayerTileEditor<K>(
 internal fun LayerShortcutEditor(
     preferences: PhoneLayerPreferencesState,
     specs: Map<PhoneLayerShortcut, LayerShortcutSpec>,
-    onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
+    onOrder: (List<PhoneLayerShortcut>) -> Unit,
     onDone: () -> Unit,
 ) {
     val row =
@@ -72,25 +68,25 @@ internal fun LayerShortcutEditor(
             tag = "layer-shortcuts",
             order = preferences.visibleShortcuts,
             hidden = preferences.hiddenShortcuts,
-            onOrder = { changed -> onPreferencesChanged(preferences.copy(visibleShortcuts = changed)) },
-        ) { shortcut, badge, modifier, onClick ->
+            defaultOrder = defaultLayerShortcuts,
+            onOrder = onOrder,
+        ) { shortcut, mark, modifier, onClick ->
             val spec = specs[shortcut]
             if (spec == null) {
                 Spacer(modifier)
             } else {
-                LayerShortcutTile(spec, modifier, onClick, onLongClick = null, badge = badge)
+                LayerShortcutTile(spec, modifier, onClick, onLongClick = null, mark = mark)
             }
         }
     LayerTileEditor(row, onDone)
 }
 
-/** Edit mode of a row of layer tiles, shared by the shortcuts and the overlays. */
+/** Edit mode of a row of layer tiles, shared by the shortcuts and the overlays: the hidden tiles end the same grid. */
 @Composable
 internal fun <K> LayerTileEditor(
     row: PhoneLayerTileEditor<K>,
     onDone: () -> Unit,
 ) {
-    val order = row.order
     Column(Modifier.testTag("${row.tag}-editor"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -104,19 +100,12 @@ internal fun <K> LayerTileEditor(
             }
         }
         ReorderableTiles(row)
-        if (row.hidden.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                HorizontalDivider(Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.map_layer_shortcuts_hidden),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
-                HorizontalDivider(Modifier.weight(1f))
-            }
-            LayerTileGrid(row.hidden) { key, modifier ->
-                row.tile(key, Icons.Filled.AddCircle, modifier) { row.onOrder(order + key) }
+        if (row.order != row.defaultOrder) {
+            TextButton(
+                onClick = { row.onOrder(row.defaultOrder) },
+                modifier = Modifier.align(Alignment.End).testTag("${row.tag}-reset"),
+            ) {
+                Text(stringResource(R.string.phone_rec_dashboard_reset))
             }
         }
     }
@@ -160,8 +149,8 @@ private class TileDrag<K> {
 }
 
 /**
- * The visible tiles. While one is held, the others slide aside to the order they would have, and a dashed slot
- * marks where it will land.
+ * The visible tiles, then the hidden ones, which only take taps. While a visible one is held, the other visible ones
+ * slide aside to the order they would have, and a dashed slot marks where it will land.
  */
 @Composable
 private fun <K> ReorderableTiles(row: PhoneLayerTileEditor<K>) {
@@ -172,10 +161,14 @@ private fun <K> ReorderableTiles(row: PhoneLayerTileEditor<K>) {
     val latestOnOrder by rememberUpdatedState(row.onOrder)
     val haptics = LocalHapticFeedback.current
     Box(Modifier.landingSlot(drag, order)) {
-        LayerTileGrid(order, held = drag.held) { key, modifier ->
+        LayerTileGrid(order + row.hidden, held = drag.held) { key, modifier ->
+            if (key !in order) {
+                row.tile(key, LayerTileEditMark.ADD, modifier) { row.onOrder(order + key) }
+                return@LayerTileGrid
+            }
             row.tile(
                 key,
-                Icons.Filled.RemoveCircle,
+                LayerTileEditMark.HIDE,
                 modifier
                     .onSizeChanged { drag.tile = it }
                     .tilePlace(drag, order, key)

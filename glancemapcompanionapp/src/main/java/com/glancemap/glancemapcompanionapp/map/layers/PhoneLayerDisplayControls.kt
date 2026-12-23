@@ -188,24 +188,40 @@ private fun layerMapFeatureSpecs(
 @Composable
 internal fun LayerShortcuts(
     state: MapToolsLayerState,
+    edit: LayerTileEditMode,
     onTerrainPreview: (() -> Unit)? = null,
     onSettings: (PhoneMapSettings) -> Unit,
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
-    var editing by rememberSaveable { mutableStateOf(false) }
     var explained by rememberSaveable { mutableStateOf<PhoneLayerShortcut?>(null) }
     LayerReasonTimeout(explained) { explained = null }
     val specs = layerShortcutSpecs(state, onTerrainPreview, onSettings)
     val preferences = state.layerPreferences
-    if (editing) {
-        LayerShortcutEditor(preferences, specs, onPreferencesChanged) { editing = false }
+    val hiding = rememberLayerTileHiding<PhoneLayerShortcut>()
+    val saveOrder = { order: List<PhoneLayerShortcut> ->
+        hiding.orderChanged(preferences.visibleShortcuts, order)
+        onPreferencesChanged(preferences.copy(visibleShortcuts = order))
+    }
+    val hiddenMessage: @Composable () -> Unit = {
+        hiding.last?.let { hidden ->
+            specs[hidden.key]?.let { spec ->
+                LayerTileHiddenMessage(spec.label, spec.checked) { saveOrder(hidden.before) }
+            }
+        }
+    }
+    if (edit.active) {
+        LayerShortcutEditor(preferences, specs, saveOrder) { edit.onChange(false) }
+        hiddenMessage()
         return
     }
-    val visible = preferences.visibleShortcuts.mapNotNull(specs::get)
+    val visible =
+        shownLayerTiles(preferences.visibleShortcuts, preferences.hiddenShortcuts) { specs[it]?.checked == true }
+            .mapNotNull(specs::get)
     if (visible.isEmpty()) {
-        TextButton(onClick = { editing = true }, modifier = Modifier.testTag("layer-shortcuts-edit")) {
+        TextButton(onClick = { edit.onChange(true) }, modifier = Modifier.testTag("layer-shortcuts-edit")) {
             Text(stringResource(R.string.map_layer_shortcuts_add))
         }
+        hiddenMessage()
         return
     }
     LayerTileGrid(visible) { spec, modifier ->
@@ -217,10 +233,11 @@ internal fun LayerShortcuts(
                 explained = layerExplainedAfterTap(explained, spec.shortcut, greyed)
                 if (spec.enabled) spec.onClick()
             },
-            onLongClick = { editing = true },
+            onLongClick = { edit.onChange(true) },
         )
     }
     LayerShortcutMessage(layerShortcutMessage(visible, explained))
+    hiddenMessage()
 }
 
 /** Tiles in rows of [LAYER_SHORTCUT_COLUMNS], as the shortcuts show and as the tile editor lays out either row. */
@@ -248,7 +265,7 @@ internal fun <T> LayerTileGrid(
 internal data class LayerTileState(
     val active: Boolean,
     val dimmed: Boolean,
-    /** A dashed outline, for a tile that is not a layer itself. */
+    /** A dashed outline, for a hidden tile in the editor. */
     val dashed: Boolean = false,
 )
 
@@ -259,18 +276,20 @@ internal fun LayerShortcutTile(
     modifier: Modifier,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
-    badge: ImageVector? = null,
+    mark: LayerTileEditMark? = null,
 ) {
     val description = stringResource(spec.description)
     val reason = spec.reason?.takeIf { !spec.enabled }?.let { stringResource(it) }
     val editLabel = stringResource(R.string.map_layer_shortcuts_edit)
+    val hiddenLabel = stringResource(R.string.map_layer_shortcuts_hidden)
     LayerTile(
         icon = spec.icon,
         label = stringResource(spec.label),
         state =
             LayerTileState(
-                active = spec.checked && badge == null,
-                dimmed = !spec.enabled && badge == null,
+                active = spec.checked && mark == null,
+                dimmed = !spec.enabled && mark == null,
+                dashed = mark == LayerTileEditMark.ADD,
             ),
         modifier =
             modifier
@@ -281,7 +300,8 @@ internal fun LayerShortcutTile(
                     onLongClickLabel = onLongClick?.let { editLabel },
                 ).semantics {
                     contentDescription = description
-                    if (badge == null) {
+                    if (mark == LayerTileEditMark.ADD) stateDescription = hiddenLabel
+                    if (mark == null) {
                         // Same semantics as the former filter chips: a checkbox that reports selection.
                         role = Role.Checkbox
                         selected = spec.checked
@@ -290,7 +310,7 @@ internal fun LayerShortcutTile(
                     }
                 },
     ) {
-        if (badge != null) LayerTileBadge(badge)
+        if (mark != null) LayerTileBadge(mark)
     }
 }
 

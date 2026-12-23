@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -73,7 +70,7 @@ internal fun LayerOverlayRowFrame(
 
 /**
  * The visible overlays: one row that scrolls sideways, or every tile in the shortcuts' grid once opened with the
- * title's button. [onEdit] (a long press, or the hidden count) opens edit mode.
+ * title's arrow. A long press ([onEdit]) opens edit mode.
  */
 @Composable
 internal fun LayerOverlayRow(
@@ -94,19 +91,13 @@ internal fun LayerOverlayRow(
             onLongClick = onEdit,
         )
     }
-    LayerOverlayRowFrame(action = { LayerOverlayRowAction(row, onExpanded, onEdit) }) {
+    LayerOverlayRowFrame(action = { LayerOverlayRowArrow(row, onExpanded) }) {
         when {
             row.specs.isEmpty() ->
                 TextButton(onClick = onEdit, modifier = Modifier.testTag("layer-overlays-edit")) {
                     Text(stringResource(R.string.map_layer_overlays_add))
                 }
-            row.showsGrid -> {
-                // The null at the end is the tile that counts the hidden overlays.
-                val tiles = if (row.hiddenCount > 0) row.specs + null else row.specs
-                LayerTileGrid(tiles) { spec, modifier ->
-                    if (spec == null) HiddenOverlaysTile(row.hiddenCount, modifier, onEdit) else tile(spec, modifier)
-                }
-            }
+            row.showsGrid -> LayerTileGrid(row.specs, tile = tile)
             else -> ScrollingOverlayTiles(row.specs, tile)
         }
         layerOverlayMessages(row.specs, explainedId).forEach { message ->
@@ -137,71 +128,36 @@ private fun ScrollingOverlayTiles(
     }
 }
 
-/** "6 more" or "Less" while some tiles do not fit; otherwise how many overlays are hidden, if any. */
+/** Opens or closes the row while some tiles do not fit; what is out of sight is said to screen readers only. */
 @Composable
-private fun LayerOverlayRowAction(
+private fun LayerOverlayRowArrow(
     row: LayerOverlayRowState,
     onExpanded: (Boolean) -> Unit,
-    onEdit: () -> Unit,
 ) {
-    when {
-        row.showsGrid ->
-            RowActionText(stringResource(R.string.map_layer_overlays_less), Icons.Filled.ExpandLess, "less") {
-                onExpanded(false)
-            }
-        row.moreCount > 0 -> {
-            val more = stringResource(R.string.map_layer_overlays_more, row.moreCount)
-            val on = stringResource(R.string.map_layer_overlays_more_on, row.moreActiveCount)
-            val text = if (row.moreActiveCount > 0) "$more · $on" else more
-            RowActionText(text, Icons.Filled.ExpandMore, "more") { onExpanded(true) }
+    if (row.moreCount == 0) return
+    val more = stringResource(R.string.map_layer_overlays_more, row.moreCount)
+    val on = stringResource(R.string.map_layer_overlays_more_on, row.moreActiveCount)
+    val description =
+        when {
+            row.showsGrid -> stringResource(R.string.map_layer_overlays_less)
+            row.moreActiveCount > 0 -> "$more · $on"
+            else -> more
         }
-        row.hiddenCount > 0 && row.specs.isNotEmpty() -> {
-            val hidden = stringResource(R.string.map_layer_overlays_hidden_count, row.hiddenCount)
-            RowActionText(hidden, Icons.Filled.VisibilityOff, "hidden", onEdit)
-        }
-    }
-}
-
-@Composable
-private fun RowActionText(
-    text: String,
-    icon: ImageVector,
-    tag: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    Icon(
+        if (row.showsGrid) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+        contentDescription = description,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             Modifier
-                .testTag("layer-overlays-$tag")
+                .testTag(if (row.showsGrid) "layer-overlays-less" else "layer-overlays-more")
                 .clip(layerShortcutShape)
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = 32.dp)
-                .padding(horizontal = 8.dp),
-    ) {
-        val color = MaterialTheme.colorScheme.primary
-        Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-    }
-}
-
-/** Ends the open grid with the number of overlays the user hid; a tap opens the editor, where they come back. */
-@Composable
-private fun HiddenOverlaysTile(
-    count: Int,
-    modifier: Modifier,
-    onEdit: () -> Unit,
-) {
-    LayerTile(
-        icon = Icons.Filled.VisibilityOff,
-        label = stringResource(R.string.map_layer_overlays_hidden_count, count),
-        state = LayerTileState(active = false, dimmed = false, dashed = true),
-        modifier = modifier.testTag("layer-overlays-hidden").clickable(role = Role.Button, onClick = onEdit),
+                .clickable(role = Role.Button) { onExpanded(!row.showsGrid) }
+                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .size(24.dp),
     )
 }
 
-/** An overlay tile; in edit mode it carries a [badge] and its tap hides or adds it back instead of toggling. */
+/** An overlay tile; in edit mode it carries a [mark] and its tap hides or adds it back instead of toggling. */
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun LayerOverlayTile(
@@ -209,15 +165,21 @@ internal fun LayerOverlayTile(
     modifier: Modifier,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    badge: ImageVector? = null,
+    mark: LayerTileEditMark? = null,
 ) {
     val label = stringResource(spec.label)
-    val reason = spec.block?.let { stringResource(it.reason) }.takeIf { badge == null }
+    val reason = spec.block?.let { stringResource(it.reason) }.takeIf { mark == null }
     val editLabel = stringResource(R.string.map_layer_overlays_edit)
+    val hiddenLabel = stringResource(R.string.map_layer_shortcuts_hidden)
     LayerTile(
         icon = spec.icon,
         label = label,
-        state = LayerTileState(active = spec.active && badge == null, dimmed = reason != null),
+        state =
+            LayerTileState(
+                active = spec.active && mark == null,
+                dimmed = reason != null,
+                dashed = mark == LayerTileEditMark.ADD,
+            ),
         modifier =
             modifier
                 .testTag("layer-overlay-${spec.id}")
@@ -227,7 +189,8 @@ internal fun LayerOverlayTile(
                     onLongClickLabel = onLongClick?.let { editLabel },
                 ).semantics {
                     contentDescription = label
-                    if (badge == null) {
+                    if (mark == LayerTileEditMark.ADD) stateDescription = hiddenLabel
+                    if (mark == null) {
                         role = Role.Checkbox
                         selected = spec.active
                         if (reason != null) {
@@ -237,6 +200,6 @@ internal fun LayerOverlayTile(
                     }
                 },
     ) {
-        if (badge != null) LayerTileBadge(badge)
+        if (mark != null) LayerTileBadge(mark)
     }
 }

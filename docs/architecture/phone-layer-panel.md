@@ -18,7 +18,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
    (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours and
-   magnifier). Labels shrink to stay whole. **Every shortcut that is not hidden
+   magnifier). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
    always shows**, so tiles keep their place when the map changes: one that cannot be used is greyed, and tapping it
    gives the reason under the grid. The reason goes away after 5 seconds (longer if the phone's accessibility settings
    ask for it) or on a second tap of the same tile; the note of a shortcut that is on stays (`LayerReasonTimeout`).
@@ -44,9 +44,8 @@ From top to bottom (`PhoneLayerPanel.kt`):
    shows under the shortcuts.
    **Contours** is only usable on a vector MBTiles base map in the OpenMapTiles scheme, with elevation data for
    some of its area; it turns the phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
-   `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default. A saved shortcut
-   list from before it existed lists it among the hidden shortcuts, so the contours still show and long-pressing
-   the grid adds the toggle.
+   `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default and its tile is
+   hidden by default, so the tile shows by itself on maps where contours are drawn, until they are switched off.
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
    Tapping the greyed tile shows its reason under the grid, as the Overlays row does
@@ -116,11 +115,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.
    Every overlay is fetched online, so the row's title carries one **Online** pill (`LayerMapKindTag`) and the
    tiles have no mark of their own.
-   When not every tile fits (`PhoneLayerOverlayRow.kt`), the end of the title line says how many more there are and
-   how many of those are on ("6 more · 1 on"). A tap opens the row as the shortcuts' 4-column grid and **Less**
-   closes it; the panel remembers which (`overlays_expanded`). Overlays the user hid are not in that count: the
-   open grid ends with a dashed "2 hidden" tile that opens the editor, and when all tiles fit the count stands at
-   the end of the title line instead.
+   When not every tile fits (`PhoneLayerOverlayRow.kt`), the title line ends with a small arrow, without text. It
+   opens the row as the shortcuts' 4-column grid and closes it again; the panel remembers which
+   (`overlays_expanded`). Screen readers hear how many more tiles there are and how many of those are on.
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
    the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
    was after **Done**. Without internet or in the 3D view a tile is greyed
@@ -167,6 +164,23 @@ The code is in `map/magnifier/`:
 - The bubble is above the finger, below it near the top edge and beside it on a very low map, never over the part
   it copies.
 - The first time the shortcut is switched on, a card explains the gesture (see `phone-map-popups.md`).
+
+## Hidden tiles
+
+The panel starts with few tiles (`hiddenByDefault` on `PhoneLayerShortcut` and `PhoneLayerOverlay`). Hidden at first:
+Night and Contours; 3D buildings, Ski pistes, GPS traces, Parks and reserves, Wildlife quiet zones, Sea marks and Heat
+hotspots. The panel does not count or mark hidden tiles; the ways back to them are (`PhoneLayerHiddenTiles.kt`):
+
+- a long press on any tile opens that row's editor, where the hidden tiles follow the visible ones in the same grid,
+  dashed and with a plus. **Reset to default** shows there once the row differs from the default;
+- after a tile is hidden, a line under the row says so for 5 seconds, with **Undo**, which puts back the order from before;
+- the first time the panel opens with hidden tiles, a card under the tiles says how many there are. **Got it** or
+  opening an editor ends it for good (`hidden_tiles_hint_seen`);
+- Layers settings (the gear) start with **Edit shortcuts and overlays** and the number hidden, which opens both
+  editors (`MapToolLayerSettings.kt`, `tileEditRequested`).
+
+A hidden tile whose layer is on still shows, after the visible ones, until it is switched off (`shownLayerTiles`), so
+nothing is drawn on the map without a visible way to turn it off. Hiding a tile that is on says that it stays.
 
 ## Map picker
 
@@ -291,7 +305,7 @@ sheet. Base and comparison themes stay independent.
 `PhoneLayerPreferences` (`phone_layer_panel` shared preferences) stores:
 
 - the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
-  edit: drag to reorder, tap to hide, tap a hidden tile to add it back. While a tile is held, the others
+  edit: drag to reorder, tap to hide, tap a hidden tile (dashed, after the others) to add it back. While a tile is held, the others
   slide aside and a dashed slot shows where it will land (`PhoneLayerTileEditor.kt`).
   Version 1 of the saved order (`SHORTCUT_ORDER_VERSION`) applied a changed default order once. From version 2 a
   shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2, Slope in version 3, Magnifier in version 4) joins an older saved order
@@ -301,7 +315,10 @@ sheet. Base and comparison themes stay independent.
   rule for overlays added later, so a new overlay appears for existing users. The editor is one generic
   `LayerTileEditor` driven by a `PhoneLayerTileEditor` (tiles, hidden tiles, how to draw a tile); the shortcuts and
   the overlays each pass their own. Hiding a tile does not switch its layer off, for either row. Settings' Reset to
-  defaults brings every shortcut and overlay back (`resetTileOrders`);
+  defaults brings the default shortcuts and overlays back (`resetTileOrders`).
+  Until version 5 every tile was shown by default, and that full list was saved along with any other panel
+  preference. So a list older than version 5 that shows every tile in the default order counts as never edited and
+  gets the shorter default once; any other saved list is kept (`isUneditedFullOrder`);
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
   the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
   comparison maps whenever they change, wherever they were chosen; No map is never recorded.

@@ -66,4 +66,13 @@
     <string name="map_layer_overlays_hidden_count">Masquées : %1$d</string>
     <string name="map_layer_quick_magnifier">Loupe</string>
     <string name="map_layer_magnifier_note">Quand la loupe est activée, un appui long agrandit la carte au lieu de l’action habituelle.</string>
+    <string name="map_layer_tiles_edit">Modifier les raccourcis et superpositions</string>
+    <string name="map_layer_tile_hidden">Bouton « %1$s » masqué. Maintenez n’importe quel bouton pour le retrouver.</string>
+    <string name="map_layer_tile_hidden_still_on">« %1$s » est encore en service : son bouton reste ici tant que vous ne le désactivez pas.</string>
+    <string name="map_layer_tile_undo">Annuler</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d autre bouton est disponible. Maintenez n’importe quel bouton pour l’ajouter.</item>
+        <item quantity="many">%1$d autres boutons sont disponibles. Maintenez n’importe quel bouton pour les ajouter.</item>
+        <item quantity="other">%1$d autres boutons sont disponibles. Maintenez n’importe quel bouton pour les ajouter.</item>
+    </plurals>
 </resources>

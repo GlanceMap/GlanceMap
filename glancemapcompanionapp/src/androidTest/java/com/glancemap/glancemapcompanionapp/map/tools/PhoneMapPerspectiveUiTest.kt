@@ -23,7 +23,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.camera.applyPhoneMapTilt
 import com.glancemap.glancemapcompanionapp.map.layers.LayerOverlays
+import com.glancemap.glancemapcompanionapp.map.layers.LayerTileEditMode
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerOverlay
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferencesState
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
@@ -88,6 +90,8 @@ class PhoneMapPerspectiveUiTest {
                     comparison = PhoneMapComparisonState(),
                     hasElevationData = false,
                     mapSettings = preferences.load(),
+                    layerPreferences =
+                        PhoneLayerPreferencesState(visibleOverlays = listOf(PhoneLayerOverlay.BUILDINGS_3D)),
                 ),
             )
         composeRule.setContent {
@@ -95,6 +99,7 @@ class PhoneMapPerspectiveUiTest {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     LayerOverlays(
                         state = state.value,
+                        edit = LayerTileEditMode(active = false) {},
                         onSettings = { settings ->
                             state.value = state.value.copy(mapSettings = preferences.save(settings))
                         },
