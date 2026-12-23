@@ -132,7 +132,7 @@ import, then refresh the map's POI sources. A file is skipped while its size and
 date match its last import and its POI file still exists. GPX files stay with the
 GPX folder, whose waypoints already reach the POIs. A file removed from the folder
 stays among the phone's POI files until deleted there, and clearing the folder
-keeps the imported files.
+keeps the imported files. A folder that cannot be read stays linked and the page says so.
 
 The POI import dialog (`refuges/RefugesImportDialog`) owns the form state: watch, source, area
 method, bbox, file name and the selected types. Its parts live beside it:
