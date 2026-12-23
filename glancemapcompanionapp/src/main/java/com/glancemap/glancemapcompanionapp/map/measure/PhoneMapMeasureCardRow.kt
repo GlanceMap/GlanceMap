@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -27,7 +29,8 @@ import com.glancemap.glancemapcompanionapp.R
 /**
  * Every value of a measurement in one low row, spread over the card. The numbers have the size of the other result
  * cards, or one size smaller when long values need the room. With a large text size the row wraps instead of
- * cutting a value.
+ * cutting a value. A column keeps the widest size it has had while the card is open, so the others do not shift and
+ * the text size does not change back and forth during a drag.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,24 +49,43 @@ internal fun PhoneMapMeasureCardRow(
     val normal = MeasureRowStyles(typography.titleMedium, typography.bodyLarge, label)
     val small = MeasureRowStyles(typography.titleSmall, typography.bodyMedium, label)
     val measurer = rememberTextMeasurer()
-    val gaps = with(LocalDensity.current) { (MIN_COLUMN_GAP * 3 + LETTER_GAP).roundToPx() }
+    val density = LocalDensity.current
+    val gaps = with(density) { (MIN_COLUMN_GAP * 3).roundToPx() }
+    val letterGap = with(density) { LETTER_GAP.roundToPx() }
+    val normalWidths = remember(density, typography) { MeasureWidestWidths() }
+    val smallWidths = remember(density, typography) { MeasureWidestWidths() }
     // The smaller size keeps the height of the normal one, so the card stays still while a point is dragged.
-    val rowHeight = with(LocalDensity.current) { (normal.height.lineHeight * 2).toDp() }
+    val rowHeight = with(density) { (normal.height.lineHeight * 2).toDp() }
     BoxWithConstraints(modifier) {
-        val fitting = listOf(normal, small).firstOrNull { content.width(measurer, it) + gaps <= constraints.maxWidth }
-        if (fitting != null) {
+        val room = constraints.maxWidth - gaps
+        val normalColumns = normalWidths.widen(content.widths(measurer, normal, letterGap))
+        val normalFits = normalColumns.sum() <= room
+        val styles = if (normalFits) normal else small
+        val columns = if (normalFits) normalColumns else smallWidths.widen(content.widths(measurer, small, letterGap))
+        if (columns.sum() <= room) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = rowHeight),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-            ) { MeasureColumns(content, fitting) }
+            ) { MeasureColumns(content, styles, columns) }
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
-            ) { MeasureColumns(content, small) }
+            ) { MeasureColumns(content, styles, columns) }
         }
+    }
+}
+
+/** The widest each of a set of texts has been, so what is placed around them stays still when a value gets shorter. */
+internal class MeasureWidestWidths {
+    private var widest = emptyList<Int>()
+
+    /** Takes the current [widths], always in the same order, and returns the widest so far. */
+    fun widen(widths: List<Int>): List<Int> {
+        widest = widths.mapIndexed { index, width -> maxOf(width, widest.getOrElse(index) { 0 }) }
+        return widest
     }
 }
 
@@ -80,20 +102,23 @@ private data class MeasureRowContent(
     val distanceLabel: String,
     val differenceLabel: String,
 ) {
-    /** The four columns without the gaps between them. */
-    fun width(
+    /** The width of each of the four columns, in their order on the card. */
+    fun widths(
         measurer: TextMeasurer,
         styles: MeasureRowStyles,
-    ): Int {
+        letterGap: Int,
+    ): List<Int> {
         fun widest(vararg parts: Pair<String, TextStyle>): Int {
             val widths = parts.map { (text, style) -> measurer.measure(text, style, maxLines = 1).size.width }
             return widths.max()
         }
-        return widest("A" to styles.value, "B" to styles.value) +
-            widest(texts.first to styles.height, texts.second to styles.height) +
-            widest(distanceLabel to styles.label, texts.distance to styles.value) +
-            widest(differenceLabel to styles.label, texts.difference to styles.value) +
-            widest(texts.percent to styles.value, texts.degrees to styles.value)
+        val letter = widest("A" to styles.value, "B" to styles.value) + letterGap
+        return listOf(
+            letter + widest(texts.first to styles.height, texts.second to styles.height),
+            widest(distanceLabel to styles.label, texts.distance to styles.value),
+            widest(differenceLabel to styles.label, texts.difference to styles.value),
+            widest(texts.percent to styles.value, texts.degrees to styles.value),
+        )
     }
 }
 
@@ -101,16 +126,18 @@ private data class MeasureRowContent(
 private fun MeasureColumns(
     content: MeasureRowContent,
     styles: MeasureRowStyles,
+    widths: List<Int>,
 ) {
     val texts = content.texts
-    Column {
+    val columns = with(LocalDensity.current) { widths.map { Modifier.widthIn(min = it.toDp()) } }
+    Column(columns[0]) {
         EndpointHeight("A", texts.first, stringResource(R.string.map_popup_stat_elevation_a), styles)
         EndpointHeight("B", texts.second, stringResource(R.string.map_popup_stat_elevation_b), styles)
     }
-    LabelledValue(content.distanceLabel, texts.distance, styles)
-    LabelledValue(content.differenceLabel, texts.difference, styles)
+    LabelledValue(content.distanceLabel, texts.distance, styles, columns[1])
+    LabelledValue(content.differenceLabel, texts.difference, styles, columns[2])
     val slope = stringResource(R.string.map_measure_average_slope, texts.percent, texts.degrees)
-    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = slope }) {
+    Column(columns[3].semantics(mergeDescendants = true) { contentDescription = slope }) {
         Text(text = texts.percent, style = styles.value, maxLines = 1)
         Text(text = texts.degrees, style = styles.value, maxLines = 1)
     }
@@ -137,8 +164,9 @@ private fun LabelledValue(
     label: String,
     value: String,
     styles: MeasureRowStyles,
+    modifier: Modifier,
 ) {
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(text = label, style = styles.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         Text(text = value, style = styles.value, maxLines = 1)
     }

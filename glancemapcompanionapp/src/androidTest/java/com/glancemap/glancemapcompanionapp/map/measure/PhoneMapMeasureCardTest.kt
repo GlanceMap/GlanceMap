@@ -63,6 +63,19 @@ class PhoneMapMeasureCardTest {
         }
     }
 
+    @Test
+    fun aShorterValueDoesNotMoveTheOtherColumns() {
+        slope.value = longDescent
+        showCard()
+        val distance = composeRule.activity.getString(R.string.map_popup_stat_distance)
+        val before = composeRule.onNodeWithText(distance).getUnclippedBoundsInRoot()
+
+        // Both heights unknown: every value but the distance becomes a dash.
+        composeRule.runOnIdle { slope.value = PhoneMapMeasureSlope(12_400.0, null, null) }
+        composeRule.waitForIdle()
+        assertEquals(before, composeRule.onNodeWithText(distance).getUnclippedBoundsInRoot())
+    }
+
     private fun showCard() {
         composeRule.setContent {
             MaterialTheme {

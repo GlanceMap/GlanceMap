@@ -222,6 +222,12 @@ read from the online DEM together, so neither waits for the other's download, an
 DEM again. `PhoneMapMeasurementElevationLoads` keeps each end point's tile download running while that point
 is dragged within its tile, and cancels a tile no end point needs any more.
 
+The card stays still during a drag. The end point that does not move keeps its height, and the moved one keeps its
+last height for up to 0.6 seconds while the new one is read; after that it shows a dash until the reading is there.
+A reading that says there is no height shows the dash at once, and changed elevation data starts without heights.
+Each column of the row, and each label the triangle is placed around, keeps the widest size it has had while the card
+or drawing is open (`MeasureWidestWidths`), so a value that gets shorter moves nothing and the text size stays the same.
+
 A measurement stays on the map until the card's Clear button is tapped. A single tap on
 the map leaves it in place and does nothing else (no toolbar toggle, POI or feature
 selection) while it is shown. Turning Measure off, starting route tools or adding a POI
