@@ -456,6 +456,19 @@ the 5 most recently used where possible, until the total is at most 100 MiB. Ope
 buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
 policy.
 
+### Hillshade
+
+`PhoneMapsforgeTerrainLayers` draws hillshade in its own transparent layer directly above the
+base tiles, so it also covers roads, contours and in-tile names. The base layer gets no hills
+config, so a theme's own `<hillshading>` element draws nothing. The layer can only darken: black
+at up to 50% (Mapsforge's default magnitude), light from the north-west.
+
+`phoneHillshadeAlgorithm` sets the asymmetry factor to 1. Mapsforge's default of 0.5 darkens
+slopes facing the light by half as much as shaded ones (24% against 47% on a 60% slope), a grey
+veil over mountain maps. With 1, flat and sunlit ground keep the map's colours. Tiles stay on
+disk between runs, so the factor is part of the cache id; add any other shading change to it.
+The watch still uses the default.
+
 ### Slope overlay
 
 `PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,
