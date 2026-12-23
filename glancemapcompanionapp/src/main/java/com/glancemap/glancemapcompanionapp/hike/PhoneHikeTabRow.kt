@@ -87,8 +87,10 @@ internal fun PhoneHikeTabRow(
             routeIndex < 0 -> routeIndex
             else -> routeIndex + leading
         }
+    // A jump, not animateScrollToItem: that one can crash inside Compose while the row is changing
+    // ("entered drag with non-zero pending scroll", seen on a Galaxy S8 Active when Find trails opened).
     LaunchedEffect(selectedIndex, ids.size, leading) {
-        if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex)
+        if (selectedIndex >= 0) list.scrollToItem(selectedIndex)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (ids.isEmpty() && leading == 0) {

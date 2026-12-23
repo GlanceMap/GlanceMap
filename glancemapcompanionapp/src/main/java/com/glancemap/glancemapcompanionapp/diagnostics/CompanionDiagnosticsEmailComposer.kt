@@ -33,7 +33,8 @@ object CompanionDiagnosticsEmailComposer {
             PhoneDebugCapture.buildReport(
                 context = appContext,
                 additionalSections =
-                    phoneDiagnosticsAdditionalSections(PhoneDebugCapture.sessionId(slot)) +
+                    PhoneCrashStore.reportSections(appContext) +
+                        phoneDiagnosticsAdditionalSections(PhoneDebugCapture.sessionId(slot)) +
                         phoneRecordingSettingsExportSection(appContext),
                 slot = slot,
             )

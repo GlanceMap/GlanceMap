@@ -125,7 +125,8 @@ internal fun LibraryBrowserList(
     // The search row sits at the top of the list: bring it into view and focus it when it opens.
     LaunchedEffect(state.searchOpen) {
         if (state.searchOpen && !searchWasOpen) {
-            listState.animateScrollToItem(librarySearchItemIndex(state.filter))
+            // A jump, not animateScrollToItem, which can crash inside Compose (see PhoneHikeTabRow).
+            listState.scrollToItem(librarySearchItemIndex(state.filter))
             withFrameNanos {}
             runCatching { searchFocus.requestFocus() }
         }

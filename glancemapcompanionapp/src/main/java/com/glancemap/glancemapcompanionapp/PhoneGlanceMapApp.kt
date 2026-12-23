@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp
 
 import android.app.Application
 import android.content.res.Configuration
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneCrashStore
 import com.glancemap.glancemapcompanionapp.health.HealthConnectAutoSend
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingWithRecording
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
@@ -14,6 +15,8 @@ import com.glancemap.glancemapcompanionapp.routes.StoredRecordingUpdates
 class PhoneGlanceMapApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // First, so a crash in anything below is kept for the next diagnostics report.
+        PhoneCrashStore.install(this)
         PhoneAppLanguageSettings.initialize(this)
         PhoneCustomThemes.initialize(this)
         // Publishes the stored elevation filter before guidance or a hike plan builds its first session.
