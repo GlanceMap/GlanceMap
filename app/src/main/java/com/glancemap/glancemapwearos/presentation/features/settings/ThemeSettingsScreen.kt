@@ -114,7 +114,7 @@ internal object ThemeOverlayGrouping {
     }
 }
 
-private data class OverlayGroupUi(
+internal data class OverlayGroupUi(
     val id: String,
     @StringRes val titleRes: Int,
     val overlays: List<ThemeListItem.Overlay>,
@@ -496,7 +496,8 @@ private fun buildOverlayRows(
     return rows
 }
 
-private fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<OverlayGroupUi> {
+/** Our groups; inside each, the settings stay in the order the theme's creator gave them. */
+internal fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<OverlayGroupUi> {
     val buckets =
         linkedMapOf(
             "winter" to mutableListOf<ThemeListItem.Overlay>(),
@@ -523,7 +524,7 @@ private fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<Over
             OverlayGroupUi(
                 id = id,
                 titleRes = titles.getValue(id),
-                overlays = list.sortedBy { it.name.lowercase(Locale.ROOT) },
+                overlays = list,
             )
         }
 }
