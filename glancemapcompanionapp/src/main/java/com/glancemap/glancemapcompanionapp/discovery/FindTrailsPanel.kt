@@ -100,6 +100,7 @@ internal fun FindTrailsPanel(
             actions.onHike(it.route, it.trip)
         }
     }
+    AskedTrailPlaceEffect(viewModel, actions)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(Modifier.weight(1f)) {
             open?.let { trail ->
@@ -133,6 +134,24 @@ internal fun FindTrailsPanel(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Does what the tab row's menu asked for. An opened trail is left first, as the list is for the new place. */
+@Composable
+private fun AskedTrailPlaceEffect(
+    viewModel: FindTrailsViewModel,
+    actions: FindTrailsPanelActions,
+) {
+    val asked = viewModel.placePick.asked
+    LaunchedEffect(asked) {
+        if (asked == null) return@LaunchedEffect
+        viewModel.placePick.answered()
+        viewModel.closeTrail()
+        when (asked) {
+            TrailPlaceWay.SEARCH -> actions.onSearchPlace()
+            TrailPlaceWay.PICK -> actions.onPickPlace()
+        }
     }
 }
 

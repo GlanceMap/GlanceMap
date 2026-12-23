@@ -46,6 +46,9 @@ The list follows the map, but the provider is asked as little as possible:
 - There, and where no trail is found, **Pick on map** closes the panel and takes the next map tap, on a place or a POI
   alike. The panel then opens again and the map zooms in on that place. The close button and Back only bring the panel
   back; opening another tool or the search ends the pick.
+- **Search a place** and **Pick on map** are also in the tab row's three-dot menu while the Find trails tab is
+  selected (`findPlaceOption`), so another place can be chosen from a list of results. The menu only leaves its wish in
+  `TrailPlacePick.asked`; the panel, which has the map's actions, leaves an opened trail and carries it out.
 - When there is no list, the title and its sentence come first and the buttons share one row that wraps
   (`FindTrailsMessage`). The panel is often under 200 dp high, so the icon is left out below 210 dp.
 - After a failure, or while offline, nothing is asked until **Try again**. There are no automatic retries.

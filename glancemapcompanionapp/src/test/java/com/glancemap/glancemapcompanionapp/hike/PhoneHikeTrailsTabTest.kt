@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.discovery.TrailPlaceWay
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +62,18 @@ class PhoneHikeTrailsTabTest {
         val closed = workspace.openTrails().closeAllTabs()
 
         assertFalse(closed.trailsOpen || closed.trailsSelected)
+    }
+
+    @Test
+    fun anotherPlaceIsOfferedOnlyWhileFindTrailsIsSelected() {
+        val asked = mutableListOf<TrailPlaceWay>()
+        val opened = workspace.openTrip("trip", "Croatie").openTrails()
+
+        opened.findPlaceOption(asked::add)?.invoke(TrailPlaceWay.SEARCH)
+        assertEquals(listOf(TrailPlaceWay.SEARCH), asked)
+        listOf(workspace, opened.selectTab(ridge), opened.selectTrip(), opened.closeTrails()).forEach {
+            assertNull(it.findPlaceOption(asked::add))
+        }
     }
 
     @Test

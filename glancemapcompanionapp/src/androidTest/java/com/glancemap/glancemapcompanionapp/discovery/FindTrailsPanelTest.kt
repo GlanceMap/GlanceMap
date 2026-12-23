@@ -39,6 +39,7 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -165,6 +166,23 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("No marked trails here").assertIsDisplayed()
         compose.onNodeWithText("Search a place").performClick()
         compose.runOnIdle { assertEquals(listOf("pick", "zoom", "library", "search"), events) }
+    }
+
+    @Test
+    fun theTabMenuLooksForAnotherPlaceEvenFromAnOpenTrail() {
+        val model = show { Panel(it) }
+        compose.runOnIdle {
+            model.showArea(area)
+            model.openTrail(lakeWalk, 100.0)
+        }
+        compose.runOnIdle { model.placePick.ask(TrailPlaceWay.SEARCH) }
+        compose.runOnIdle {
+            assertEquals(listOf("search"), events)
+            assertNull(model.open.value)
+            assertNull(model.placePick.asked)
+        }
+        compose.runOnIdle { model.placePick.ask(TrailPlaceWay.PICK) }
+        compose.runOnIdle { assertEquals(listOf("search", "pick"), events) }
     }
 
     @Test
