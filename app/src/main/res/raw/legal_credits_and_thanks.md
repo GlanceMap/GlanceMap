@@ -75,7 +75,7 @@ This page is the user-friendly credit summary for the main projects and communit
      Piedmont, South Tyrol, swisstopo and USGS.
    - OpenTopoMap, OpenFreeMap, CyclOSM and OpenStreetMap France, Esri, MapTiler, Tracestrack,
      Open Waters, VersaTiles, Mapterhorn, Waymarked Trails, OpenSnowMap, OpenSeaMap, FOEN, PatriNat,
-     the Bavarian and Norwegian environment agencies, NOAA/NWS, EUMETNET OPERA and NASA GIBS.
+     the Bavarian and Norwegian environment agencies, Land Tirol, NOAA/NWS, EUMETNET OPERA and NASA GIBS.
    - Links and licences: `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Additional thanks

@@ -32,9 +32,9 @@
     <string name="map_layer_overlay_parks">Parcs et réserves</string>
     <string name="map_layer_overlay_parks_note">Parcs nationaux et régionaux et réserves naturelles, seulement en France, en Suisse, en Bavière et en Norvège. L’absence de couleur ne veut pas dire l’absence de règles : vérifiez la réglementation locale.</string>
     <string name="map_layer_overlay_quiet_zones">Zones de tranquillité</string>
-    <string name="map_layer_overlay_quiet_zones_note">Zones de tranquillité pour la faune et districts francs suisses, de l’OFEV. N’y entrez pas ou restez sur les sentiers, souvent seulement en hiver. L’absence de couleur ne veut pas dire l’absence de règles : vérifiez la réglementation locale.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Zones de tranquillité pour la faune, seulement en Suisse et dans des parties du Tyrol. N’y entrez pas ou restez sur les sentiers, souvent seulement en hiver ; au Tyrol, c’est une recommandation du 1er décembre au 15 avril. L’absence de couleur ne veut pas dire l’absence de règles : vérifiez la réglementation locale.</string>
     <string name="map_layer_overlay_unavailable_parks_area">Les parcs ne sont affichés qu’en France, en Suisse, en Bavière et en Norvège, pas ici. Vérifiez la réglementation locale.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Les zones de tranquillité ne sont affichées qu’en Suisse, pas ici. Vérifiez la réglementation locale.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Les zones de tranquillité ne sont affichées qu’en Suisse et dans des parties du Tyrol, pas ici. Vérifiez la réglementation locale.</string>
     <string name="map_layer_overlay_slope_note">Pente calculée à partir des données d’altitude, dès 15°. Jugez toujours le terrain vous-même.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Nécessite des données d’altitude. Téléchargez-les avec une carte hors ligne ou activez l’altitude en ligne.</string>
 

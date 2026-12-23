@@ -4,11 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import com.glancemap.glancemapcompanionapp.map.conditions.phoneConditionsHttp
+import com.glancemap.glancemapcompanionapp.map.layers.IN_APP_TILE_DOMAIN
 import com.glancemap.glancemapcompanionapp.map.layers.PHONE_TILE_OVERLAY_BBOX
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapBox
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlaySource
 import com.glancemap.glancemapcompanionapp.map.layers.rememberShownPhoneOverlaySources
+import okhttp3.Request
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Point
@@ -22,8 +25,12 @@ import org.mapsforge.map.layer.download.TileDownloadLayer
 import org.mapsforge.map.layer.download.tilesource.OnlineTileSource
 import org.mapsforge.map.layer.queue.Job
 import org.mapsforge.map.util.LayerUtil
+import java.io.IOException
+import java.io.InputStream
 import java.net.URI
 import java.net.URL
+import java.net.URLConnection
+import java.net.URLStreamHandler
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -148,7 +155,10 @@ internal fun phoneTileOverlayUrl(
 internal fun phoneTileOverlaySource(source: PhoneOverlaySource): OnlineTileSource {
     val host = URI(source.url.substringBefore('?').substringBefore('{')).host
     return object : OnlineTileSource(arrayOf(host), 443) {
-        override fun getTileUrl(tile: Tile): URL = URI(phoneTileOverlayUrl(source.url, tile)).toURL()
+        override fun getTileUrl(tile: Tile): URL {
+            val url = phoneTileOverlayUrl(source.url, tile)
+            return if (host.endsWith(IN_APP_TILE_DOMAIN)) URL(null, url, InAppTiles) else URI(url).toURL()
+        }
     }.apply {
         setProtocol("https")
         setTileSize(256)
@@ -156,6 +166,20 @@ internal fun phoneTileOverlaySource(source: PhoneOverlaySource): OnlineTileSourc
         setAlpha(true)
         userAgent = "GlanceMapCompanion/1"
     }
+}
+
+/** Mapsforge reads tiles from a [URL]; this one hands those the app draws itself to the client that answers them. */
+private object InAppTiles : URLStreamHandler() {
+    override fun openConnection(url: URL): URLConnection =
+        object : URLConnection(url) {
+            override fun connect() = Unit
+
+            override fun getInputStream(): InputStream {
+                val response = phoneConditionsHttp.newCall(Request.Builder().url(url).build()).execute()
+                if (!response.isSuccessful) response.use { throw IOException("Tile unavailable: ${it.code}") }
+                return response.body.byteStream()
+            }
+        }
 }
 
 @Composable

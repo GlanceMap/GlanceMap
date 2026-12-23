@@ -94,7 +94,12 @@ From top to bottom (`PhoneLayerPanel.kt`):
      has one or more `PhoneOverlaySource`s, each with its own URL, credit, opacity and areas. Parks and reserves
      (usually open to walkers, with rules) uses IGN in France, FOEN in Switzerland, the Bavarian Environment Agency
      and the Norwegian Environment Agency; Wildlife quiet zones (stay out or keep to the trails, often only in
-     winter) uses FOEN. They are WMS services asked for each tile's Web Mercator box, and each keeps its own colours.
+     winter) uses FOEN and Land Tirol. All but the last are WMS services asked for each tile's Web Mercator box, and each keeps its own colours.
+     Tyrol publishes shapes without pictures: `TyrolQuietZoneTiles` reads all 270 once per app process (55 KB, the
+     same request wherever the map is) and draws the tiles itself, on a host that never resolves, in the yellow the
+     Swiss map uses for recommended zones. MapLibre reaches it through its HTTP client, Mapsforge through the
+     `InAppTiles` URL handler. The zones are recommendations for 1 December to 15 April, which the note says; they
+     are drawn all year, as the Swiss ones are.
      `PhoneOverlayCoverage` compares the visible map with every source's areas, which are bands of latitude around
      the country. Only sources in view are on the map, asked for tiles and credited, so near a border all that touch
      the view show together. The bands are coarser than the border: a view just outside a country can still count as

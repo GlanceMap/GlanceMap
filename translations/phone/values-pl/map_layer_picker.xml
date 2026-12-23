@@ -41,9 +41,9 @@
     <string name="map_layer_overlay_parks">Parki i rezerwaty</string>
     <string name="map_layer_overlay_parks_note">Parki narodowe i regionalne oraz rezerwaty przyrody, tylko we Francji, Szwajcarii, Bawarii i Norwegii. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
     <string name="map_layer_overlay_quiet_zones">Strefy ciszy</string>
-    <string name="map_layer_overlay_quiet_zones_note">Szwajcarskie strefy ciszy dla zwierząt i obszary zakazu polowań, z FOEN. Nie wchodź lub trzymaj się szlaków, często tylko zimą. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Strefy ciszy dla zwierząt, tylko w Szwajcarii i częściach Tyrolu. Nie wchodź lub trzymaj się szlaków, często tylko zimą; w Tyrolu to zalecenie od 1 grudnia do 15 kwietnia. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
     <string name="map_layer_overlay_unavailable_parks_area">Parki są pokazane tylko we Francji, Szwajcarii, Bawarii i Norwegii, nie tutaj. Sprawdź lokalne zasady.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Strefy ciszy są pokazane tylko w Szwajcarii, nie tutaj. Sprawdź lokalne zasady.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Strefy ciszy są pokazane tylko w Szwajcarii i częściach Tyrolu, nie tutaj. Sprawdź lokalne zasady.</string>
     <string name="map_layer_overlay_slope_note">Nachylenie obliczone z danych wysokościowych, od 15°. Zawsze oceniaj teren samodzielnie.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Wymaga danych wysokościowych. Pobierz je z mapą offline lub włącz wysokość online.</string>
 

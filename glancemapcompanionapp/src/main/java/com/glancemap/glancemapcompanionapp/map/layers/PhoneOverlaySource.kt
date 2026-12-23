@@ -31,6 +31,9 @@ internal data class PhoneOverlaySource(
         }
 }
 
+/** Ends the host names of tiles that the app draws itself: `.invalid` never resolves, so none leaves the phone. */
+internal const val IN_APP_TILE_DOMAIN = ".glancemap.invalid"
+
 /** A part of the map in degrees that does not cross the date line. */
 internal data class PhoneMapBox(
     val south: Double,

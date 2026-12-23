@@ -211,6 +211,9 @@ Off until you turn them on. They load online, also over an offline map.
 
 5. Wildlife quiet zones
    - Switzerland: Federal Office for the Environment (FOEN) and swisstopo, as for the parks
+   - Tyrol: Land Tirol (tiris), "Wald und Wildschutzzonen", CC0 1.0. GlanceMap draws the published
+     shapes. They are recommendations for 1 December to 15 April and cover parts of Tyrol.
+     https://data-tiris.opendata.arcgis.com/
 
 6. Sea marks: OpenSeaMap, not for navigation
    - https://tiles.openseamap.org/seamark/

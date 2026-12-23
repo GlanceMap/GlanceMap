@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.conditions
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.map.layers.TYROL_QUIET_ZONES_HOST
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
@@ -26,7 +27,7 @@ internal enum class PhoneOverlayKind(
     SKI_PISTES("ski_pistes", "tiles.opensnowmap.org"),
     GPS_TRACES("gps_traces", "gps.tile.openstreetmap.org"),
     PARKS("parks", "www.lfu.bayern.de", "kart.miljodirektoratet.no"),
-    QUIET_ZONES("quiet_zones", "wms.geo.admin.ch"),
+    QUIET_ZONES("quiet_zones", "wms.geo.admin.ch", TYROL_QUIET_ZONES_HOST),
     NAMES("names"),
     ;
 

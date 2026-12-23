@@ -57,9 +57,9 @@
     <string name="map_layer_overlay_parks">Parks und Reservate</string>
     <string name="map_layer_overlay_parks_note">National- und Regionalparks, Naturparks und Naturschutzgebiete, nur in Frankreich, der Schweiz, Bayern und Norwegen. Keine Farbe heißt nicht keine Regeln: örtliche Regeln prüfen.</string>
     <string name="map_layer_overlay_quiet_zones">Wildruhezonen</string>
-    <string name="map_layer_overlay_quiet_zones_note">Schweizer Wildruhezonen und Jagdbanngebiete, vom BAFU. Nicht betreten oder auf den Wegen bleiben, oft nur im Winter. Keine Farbe heißt nicht keine Regeln: örtliche Regeln prüfen.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Wildruhezonen, nur in der Schweiz und in Teilen Tirols. Nicht betreten oder auf den Wegen bleiben, oft nur im Winter; in Tirol eine Empfehlung vom 1. Dezember bis 15. April. Keine Farbe heißt nicht keine Regeln: örtliche Regeln prüfen.</string>
     <string name="map_layer_overlay_unavailable_parks_area">Parks werden nur in Frankreich, der Schweiz, Bayern und Norwegen gezeigt, nicht hier. Örtliche Regeln prüfen.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Wildruhezonen werden nur in der Schweiz gezeigt, nicht hier. Örtliche Regeln prüfen.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Wildruhezonen werden nur in der Schweiz und in Teilen Tirols gezeigt, nicht hier. Örtliche Regeln prüfen.</string>
     <string name="map_layer_overlay_slope_note">Hangneigung aus Höhendaten berechnet, ab 15°. Das Gelände immer selbst beurteilen.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Benötigt Höhendaten. Mit einer Offline-Karte herunterladen oder Online-Höhendaten einschalten.</string>
 

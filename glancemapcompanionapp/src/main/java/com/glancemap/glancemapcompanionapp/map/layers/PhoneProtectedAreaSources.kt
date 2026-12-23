@@ -57,6 +57,14 @@ private val NORWAY =
         PhoneMapBox(70.0, 71.3, 18.6, 31.2),
     )
 
+/** Around the published zones, not all of Tyrol: they come from single regions, East Tyrol among them. */
+private val TYROL_ZONES =
+    listOf(
+        PhoneMapBox(46.65, 46.95, 12.2, 12.9),
+        PhoneMapBox(46.95, 47.15, 11.05, 12.75),
+        PhoneMapBox(47.15, 47.6, 11.05, 12.6),
+    )
+
 /** National and regional parks and nature reserves; every service draws its areas in its own colours. */
 internal val PARK_SOURCES =
     listOf(
@@ -114,5 +122,12 @@ internal val QUIET_ZONE_SOURCES =
             attribution = SWISS_ATTRIBUTION,
             opacity = 0.7f,
             areas = SWITZERLAND,
+        ),
+        PhoneOverlaySource(
+            id = "quiet_zones_tyrol",
+            url = TYROL_QUIET_ZONE_TILE_URL,
+            attribution = "<a href=\"https://www.tirol.gv.at/data/\">Land Tirol</a> (CC0)",
+            opacity = 0.7f,
+            areas = TYROL_ZONES,
         ),
     )

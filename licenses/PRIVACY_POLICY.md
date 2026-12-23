@@ -90,6 +90,7 @@ Providers used by the current app configuration include:
 - `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Parks and reserves and Wildlife quiet zones overlays in Switzerland)
 - `www.lfu.bayern.de` (optional Parks and reserves overlay in Bavaria)
 - `kart.miljodirektoratet.no` (optional Parks and reserves overlay in Norway)
+- `services3.arcgis.com` (optional Wildlife quiet zones overlay in Tyrol; it is asked for all of Tyrol's zones at once, not for the viewed area)
 - `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Czechia), `wmtsod1.bayernwolke.de` (Bavaria), `geomap.reteunitaria.piemonte.it` (Piedmont), `geoservices.buergernetz.bz.it` (South Tyrol), `cache.kartverket.no` (Norway), `www.ign.es` (Spain), `geoserveis.icgc.cat` (Catalonia), `cyberjapandata.gsi.go.jp` (Japan), `maps.six.nsw.gov.au` (New South Wales), `basemap.nationalmap.gov` (United States) (national and regional online maps)
 - `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays, Find trails)
 - `tiles.opensnowmap.org` (optional ski pistes overlay)

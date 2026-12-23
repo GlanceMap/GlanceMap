@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.map.conditions.OperaRadarTiles
+import com.glancemap.glancemapcompanionapp.map.layers.TyrolQuietZoneTiles
 import com.google.android.gms.location.LocationServices
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -37,6 +38,7 @@ internal fun ensureMapLibreConfigured(context: Context) {
                     )
                 }.addInterceptor(PhoneOnlineSlopeTiles)
                 .addInterceptor(OperaRadarTiles)
+                .addInterceptor(TyrolQuietZoneTiles)
                 // After the slope tiles, whose elevation requests then get the same fallback.
                 .addInterceptor(PhoneMapterhornFallbackTiles)
                 .addInterceptor(PhoneOnlineMapRequestTiming)

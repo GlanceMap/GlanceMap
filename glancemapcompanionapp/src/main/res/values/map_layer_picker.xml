@@ -33,9 +33,9 @@
     <string name="map_layer_overlay_parks">Parks and reserves</string>
     <string name="map_layer_overlay_parks_note">National and regional parks and nature reserves in France, Switzerland, Bavaria and Norway only. No colour doesn’t mean no rules: check the local ones.</string>
     <string name="map_layer_overlay_quiet_zones">Wildlife quiet zones</string>
-    <string name="map_layer_overlay_quiet_zones_note">Swiss wildlife quiet zones and hunting-ban areas, from the FOEN. Stay out or keep to the trails, often only in winter. No colour doesn’t mean no rules: check the local ones.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Wildlife quiet zones in Switzerland and parts of Tyrol only. Stay out or keep to the trails, often only in winter; in Tyrol a recommendation from 1 December to 15 April. No colour doesn’t mean no rules: check the local ones.</string>
     <string name="map_layer_overlay_unavailable_parks_area">Parks are shown in France, Switzerland, Bavaria and Norway only, not here. Check the local rules.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Quiet zones are shown in Switzerland only, not here. Check the local rules.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Quiet zones are shown in Switzerland and parts of Tyrol only, not here. Check the local rules.</string>
     <string name="map_layer_overlay_slope_note">Slope steepness worked out from elevation data, from 15°. Always judge the terrain yourself.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Needs elevation data. Download it with an offline map, or turn on online elevation.</string>
     <string name="map_layer_quick_hillshade">Hillshade</string>

@@ -48,16 +48,24 @@ class PhoneProtectedAreasTest {
     fun nearABorderEveryServiceInViewIsShown() {
         assertEquals(listOf("parks_fr", "parks_ch", "quiet_zones_ch"), shownAt(46.2, 6.2))
         assertEquals(listOf("parks_ch", "parks_by", "quiet_zones_ch"), shownAt(47.55, 9.7))
-        assertEquals(PARK_SOURCES.map { it.id } + "quiet_zones_ch", shownAt(55.0, 10.0, half = 12.0))
+        assertEquals((PARK_SOURCES + QUIET_ZONE_SOURCES).map { it.id }, shownAt(55.0, 10.0, half = 12.0))
     }
 
     @Test
     fun aNeighbouringRegionWithoutAServiceIsNotTakenForCovered() {
-        listOf(47.2 to 11.4, 45.07 to 7.9, 46.5 to 11.35, 41.4 to 2.1).forEach { (latitude, longitude) ->
+        listOf(47.0 to 10.8, 45.07 to 7.9, 46.5 to 11.35, 41.4 to 2.1).forEach { (latitude, longitude) ->
             assertEquals(emptyList<String>(), shownAt(latitude, longitude, half = 0.04))
             assertEquals(LayerOverlayBlock.PARKS_AREA, block(PhoneTileOverlay.PARKS))
             assertEquals(LayerOverlayBlock.QUIET_ZONES_AREA, block(PhoneTileOverlay.QUIET_ZONES))
         }
+    }
+
+    @Test
+    fun tyrolHasQuietZonesButNoParks() {
+        assertEquals(listOf("quiet_zones_tyrol"), shownAt(47.2, 11.4, half = 0.04))
+        assertEquals(LayerOverlayBlock.PARKS_AREA, block(PhoneTileOverlay.PARKS))
+        assertNull(block(PhoneTileOverlay.QUIET_ZONES))
+        assertEquals(listOf("quiet_zones_tyrol"), shownAt(46.85, 12.6))
     }
 
     @Test

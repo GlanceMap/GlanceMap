@@ -41,9 +41,9 @@
     <string name="map_layer_overlay_parks">Parchi e riserve</string>
     <string name="map_layer_overlay_parks_note">Parchi nazionali e regionali e riserve naturali, solo in Francia, Svizzera, Baviera e Norvegia. Nessun colore non significa nessuna regola: verifica quelle locali.</string>
     <string name="map_layer_overlay_quiet_zones">Zone di quiete</string>
-    <string name="map_layer_overlay_quiet_zones_note">Zone di tranquillità per la fauna e bandite di caccia svizzere, dall’UFAM. Non entrare o resta sui sentieri, spesso solo in inverno. Nessun colore non significa nessuna regola: verifica quelle locali.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Zone di tranquillità per la fauna, solo in Svizzera e in parti del Tirolo. Non entrare o resta sui sentieri, spesso solo in inverno; in Tirolo è una raccomandazione dal 1° dicembre al 15 aprile. Nessun colore non significa nessuna regola: verifica quelle locali.</string>
     <string name="map_layer_overlay_unavailable_parks_area">I parchi sono mostrati solo in Francia, Svizzera, Baviera e Norvegia, non qui. Verifica le regole locali.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Le zone di quiete sono mostrate solo in Svizzera, non qui. Verifica le regole locali.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Le zone di quiete sono mostrate solo in Svizzera e in parti del Tirolo, non qui. Verifica le regole locali.</string>
     <string name="map_layer_overlay_slope_note">Pendenza calcolata dai dati di quota, da 15°. Valuta sempre il terreno di persona.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Servono dati di quota. Scaricali con una mappa offline o attiva la quota online.</string>
 

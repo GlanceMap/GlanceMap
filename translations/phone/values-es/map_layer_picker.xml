@@ -41,9 +41,9 @@
     <string name="map_layer_overlay_parks">Parques y reservas</string>
     <string name="map_layer_overlay_parks_note">Parques nacionales y regionales y reservas naturales, solo en Francia, Suiza, Baviera y Noruega. Sin color no significa sin normas: consulta las locales.</string>
     <string name="map_layer_overlay_quiet_zones">Zonas de tranquilidad</string>
-    <string name="map_layer_overlay_quiet_zones_note">Zonas de tranquilidad para la fauna y de prohibición de caza de Suiza, de la OFEV. No entres o no salgas de los senderos, a menudo solo en invierno. Sin color no significa sin normas: consulta las locales.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Zonas de tranquilidad para la fauna, solo en Suiza y partes del Tirol. No entres o no salgas de los senderos, a menudo solo en invierno; en el Tirol es una recomendación del 1 de diciembre al 15 de abril. Sin color no significa sin normas: consulta las locales.</string>
     <string name="map_layer_overlay_unavailable_parks_area">Los parques solo se muestran en Francia, Suiza, Baviera y Noruega, no aquí. Consulta las normas locales.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Las zonas de tranquilidad solo se muestran en Suiza, no aquí. Consulta las normas locales.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Las zonas de tranquilidad solo se muestran en Suiza y partes del Tirol, no aquí. Consulta las normas locales.</string>
     <string name="map_layer_overlay_slope_note">Pendiente calculada a partir de datos de elevación, desde 15°. Valora siempre el terreno tú mismo.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Necesita datos de elevación. Descárgalos con un mapa sin conexión o activa la elevación en línea.</string>
 
