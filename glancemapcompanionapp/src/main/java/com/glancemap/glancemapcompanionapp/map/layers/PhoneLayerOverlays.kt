@@ -22,7 +22,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.label
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
@@ -35,7 +34,7 @@ internal enum class LayerOverlayBlock(
     TERRAIN_3D(R.string.map_layer_overlay_unavailable_3d),
     NO_INTERNET(R.string.map_layer_overlay_unavailable_offline),
 
-    /** Rain radar and heat hotspots are drawn on the online base map. */
+    /** Names are drawn over online maps only. */
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
     RADAR_AREA(R.string.map_layer_overlay_unavailable_radar_area),
 
@@ -94,7 +93,7 @@ internal fun LayerOverlays(
     val tileOverlays = rememberPhoneTileOverlayPreferences()
     val online = rememberValidatedInternet()
     val block = layerOverlayBlock(state.terrain3dEnabled, online)
-    val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
+    val conditions = conditionsOverlaySpecs(block)
     val shownOnline = shownOnlineSources(state.base, state.baseOnlineSource, state.comparison.layer)
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
     val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
@@ -128,13 +127,7 @@ internal fun LayerOverlays(
     )
 }
 
-/** Any offline base map stops them, MBTiles included, although MapLibre draws that one too. */
-internal fun conditionsOverlayBlock(
-    base: PhoneMapSource,
-    block: LayerOverlayBlock?,
-): LayerOverlayBlock? = block ?: LayerOverlayBlock.OFFLINE_BASE.takeIf { base is PhoneMapSource.Offline }
-
-/** Rain radar and heat hotspots: choosing one turns the other off. */
+/** Rain radar and heat hotspots, over online and offline maps alike: choosing one turns the other off. */
 internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {
     fun spec(
         layer: PhoneConditionsLayer,

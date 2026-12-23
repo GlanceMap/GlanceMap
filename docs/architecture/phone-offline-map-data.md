@@ -46,7 +46,8 @@ before would stay refused: accepting vector files moved it from `phone_map_folde
 
 **On the map.** Raster and vector files behave the same. MapLibre shows these maps offline in either map slot, with the usual camera,
 GPX, POIs, location and comparison. An activity flyover plays on them in 2D, and sea marks can be
-shown over them; rain radar and heat hotspots need an online base map. On a vector map, sea marks sit above the
+shown over them, as can rain radar and heat hotspots while the phone has internet (see
+[live conditions](live-conditions-investigation.md)). On a vector map, sea marks sit above the
 style's labels, and the comparison slider fades every style layer. Themes, slope, 3D and elevation or routing downloads stay
 for Mapsforge maps only, and no online hillshade is requested; vector maps in the bundled style get local contours
 and hill shading instead. The file's `attribution` is

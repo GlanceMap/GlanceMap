@@ -23,8 +23,8 @@ class PhoneConditionsStateTest {
     private val newer = requireNotNull(radarImage(Instant.parse("2026-01-02T03:09:00Z"), now))
 
     @Before
-    fun openOnlineMap() {
-        state.beginOnlineBase(owner)
+    fun openMap() {
+        state.beginBase(owner)
         state.online = true
         state.updateView(DENVER)
         state.select(PhoneConditionsLayer.RADAR)
@@ -33,7 +33,8 @@ class PhoneConditionsStateTest {
     @After
     fun reset() {
         state.select(PhoneConditionsLayer.NONE)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
+        state.covered = false
     }
 
     @Test
@@ -61,6 +62,16 @@ class PhoneConditionsStateTest {
     }
 
     @Test
+    fun theOverlayStaysUnderLabelsTileOverlaysAndTheAppsOwnLayers() {
+        val names = "waterway-name" to true
+        val track = "companion-gpx-track-line" to false
+        assertEquals("waterway-name", conditionsLayerAbove(listOf("water" to false, names, track)))
+        assertEquals("companion-gpx-track-line", conditionsLayerAbove(listOf("mbtiles" to false, track, names)))
+        assertEquals("phone-overlay-seamarks", conditionsLayerAbove(listOf("phone-overlay-seamarks" to false, track)))
+        assertNull(conditionsLayerAbove(listOf("mbtiles" to false)))
+    }
+
+    @Test
     fun expiryRemovesOnlyItsOwnImage() {
         state.show(newer)
         state.expire(radar)
@@ -78,9 +89,11 @@ class PhoneConditionsStateTest {
         assertNull(state.issue)
         state.updateView(SYDNEY)
         assertEquals(PhoneConditionsIssue.OUTSIDE_COVERAGE, state.issue)
+        state.covered = true
+        assertEquals(PhoneConditionsIssue.COVERED, state.issue)
         state.online = false
         assertEquals(PhoneConditionsIssue.NO_INTERNET, state.issue)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
         assertEquals(PhoneConditionsIssue.MAP_UNSUPPORTED, state.issue)
     }
 
@@ -101,13 +114,13 @@ class PhoneConditionsStateTest {
     }
 
     @Test
-    fun onlyTheLastOnlineMapEndsTheOverlay() {
+    fun onlyTheLastMapEndsTheOverlay() {
         val next = Any()
-        state.beginOnlineBase(next)
+        state.beginBase(next)
         state.show(radar)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
         assertEquals(radar, state.image)
-        state.endOnlineBase(next)
+        state.endBase(next)
         assertNull(state.image)
         assertFalse(state.supported)
     }

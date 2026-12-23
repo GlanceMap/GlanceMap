@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
+import com.glancemap.glancemapcompanionapp.map.conditions.MaintainPhoneConditions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.mapsforge.OfflineMapSurface
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneOfflineMapSurfaceState
@@ -60,6 +61,7 @@ internal fun PhoneMapOfflineRenderer(
     presentation: PhoneMapOfflineRendererPresentation,
     compassSource: PhoneCompassSensorSource,
 ) {
+    if (presentation.role == PhoneOfflineMapRendererRole.BASE) MaintainPhoneConditions(presentation.visible)
     // No map has no file, so it always takes the Mapsforge surface below.
     val mbtilesMap = presentation.state.map?.takeIf { it.isMbtiles }
     if (mbtilesMap != null) {

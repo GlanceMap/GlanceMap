@@ -106,7 +106,9 @@ above the map search control; the renderer retains its own attribution control
 for any additional credits supplied by a style or terrain source. When the credits wrap onto
 more than one line, as with heat hotspots and sea marks both on a narrow phone,
 the top controls, the search with its scale bar and the overlay status move down
-by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them.
+by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them. Rain radar and
+heat hotspots add their provider's credit the same way over online and offline maps, only while an
+image is up.
 
 The renderer captures the original basemap paint opacity before adding GPX,
 POIs, location and other app overlays. Comparison opacity multiplies those

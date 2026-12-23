@@ -7,8 +7,9 @@
     <string name="map_conditions_radar_line">Radar %1$s · USA</string>
     <string name="map_conditions_radar_line_europe">Radar %1$s · Europa</string>
     <string name="map_conditions_hotspots_line">Hitzepunkte %1$s · UTC-Tag</string>
-    <string name="map_conditions_line_map">%1$s: benötigt eine 2D-Onlinekarte</string>
+    <string name="map_conditions_line_map">%1$s: benötigt eine 2D-Karte</string>
     <string name="map_conditions_line_offline">%1$s: kein Internet</string>
+    <string name="map_conditions_line_covered">%1$s: von der Vergleichskarte verdeckt</string>
     <string name="map_conditions_line_coverage">%1$s: nur USA und Europa, hier nichts</string>
     <string name="map_conditions_line_loading">%1$s: wird geladen</string>
     <string name="map_conditions_line_unavailable">%1$s: gerade nicht verfügbar, neuer Versuch folgt</string>
@@ -19,6 +20,6 @@
     <string name="map_conditions_hotspots_day">Satellitentag: %1$s. Das ist ein UTC-Tag, der bei dir an einem anderen Datum beginnen und enden kann.</string>
     <string name="map_conditions_hotspots_source">Vom Satelliten NOAA-20 erfasste Hitze, Bilder von der NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Er überfliegt ein Gebiet wenige Male am Tag; Polargebiete sind nicht abgedeckt.</string>
     <string name="map_conditions_hotspots_warning">Hitzepunkte können verspätet sein oder fehlen, und Hitze ist nicht immer ein Feuer. Sie zeigen nicht die Grenzen eines Feuers und sind keine Warnung. Eine leere Karte heißt nicht, dass es sicher ist.</string>
-    <string name="map_conditions_where">Wird auf 2D-Onlinekarten angezeigt. Eine Vergleichskarte kann es verdecken.</string>
+    <string name="map_conditions_where">Wird auf 2D-Karten angezeigt, online wie offline, solange das Telefon Internet hat. Eine Vergleichskarte kann es verdecken.</string>
     <string name="map_conditions_turn_off">Ausschalten</string>
 </resources>

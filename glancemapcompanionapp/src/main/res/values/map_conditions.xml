@@ -7,8 +7,9 @@
     <string name="map_conditions_radar_line">Radar %1$s · US</string>
     <string name="map_conditions_radar_line_europe">Radar %1$s · Europe</string>
     <string name="map_conditions_hotspots_line">Hotspots %1$s · UTC day</string>
-    <string name="map_conditions_line_map">%1$s: needs an online 2D map</string>
+    <string name="map_conditions_line_map">%1$s: needs a 2D map</string>
     <string name="map_conditions_line_offline">%1$s: no internet</string>
+    <string name="map_conditions_line_covered">%1$s: hidden by the map you compare with</string>
     <string name="map_conditions_line_coverage">%1$s: US and Europe only, none here</string>
     <string name="map_conditions_line_loading">%1$s: loading</string>
     <string name="map_conditions_line_unavailable">%1$s: not available now, trying again</string>
@@ -19,6 +20,6 @@
     <string name="map_conditions_hotspots_day">Satellite day: %1$s. This is a UTC day, so it can start and end on another date where you are.</string>
     <string name="map_conditions_hotspots_source">Heat seen by the NOAA-20 satellite, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). The satellite passes a few times a day, and polar areas are not covered.</string>
     <string name="map_conditions_hotspots_warning">Hotspots can be late or missing, and heat is not always a fire. They don’t show where a fire ends and are not an alert. An empty map doesn’t mean it is safe.</string>
-    <string name="map_conditions_where">Shown on online 2D maps. A map you compare with can cover it.</string>
+    <string name="map_conditions_where">Shown on 2D maps, online or offline, while the phone has internet. A map you compare with can cover it.</string>
     <string name="map_conditions_turn_off">Turn off</string>
 </resources>
