@@ -12,7 +12,9 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | OpenFreeMap | Global | `https://tiles.openfreemap.org/styles/liberty` |
 | Open Waters: Seamap | Global, uneven community data | `https://tiles.openwaters.io/seamap/style.json` (not for navigational use) |
 | IGN aerial | France and supported overseas areas | Géoplateforme WMTS, `ORTHOIMAGERY.ORTHOPHOTOS`, `PM_0_19` |
+| IGN topo 1950 | France and the overseas departments, map of around 1950 | Géoplateforme WMTS, `GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN50.1950`, `PM_3_15` |
 | swisstopo | Switzerland | `ch.swisstopo.pixelkarte-farbe`, Web Mercator XYZ |
+| swisstopo 1:10 000 | Switzerland | `ch.swisstopo.landeskarte-farbe-10`, Web Mercator XYZ |
 | swisstopo winter | Switzerland | `ch.swisstopo.pixelkarte-farbe-winter`, Web Mercator XYZ (ski and snowshoe routes) |
 | SWISSIMAGE | Switzerland | `ch.swisstopo.swissimage`, Web Mercator XYZ |
 | USGS Topo | US detailed mapping | National Map `USGSTopo` ArcGIS tiles |
@@ -26,12 +28,17 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | Kartverket topo | Norway | `cache.kartverket.no` `topo`, `webmercator` (`{z}/{y}/{x}`) |
 | IGN MTN, PNOA aerial | Spain, including the Canary Islands | IGN España WMTS `MTN` / `OI.OrthoimageCoverage`, `GoogleMapsCompatible` |
 | ICGC topo | Catalonia (Spain) | ICGC `mapa-base/wmts/topografic/MON3857NW` XYZ |
+| Piedmont topo | Piedmont (Italy) | Regione Piemonte MapProxy `regp_sfondo_bdtre_epsg3857_wmts` (`{z}/{x}/{y}`) |
+| South Tyrol topo | South Tyrol (Italy) | `geoservices.buergernetz.bz.it` `p_bz-BaseMap:Basemap-Standard`, `EPSG_3857` (`{z}/{x}/{y}`) |
+| NSW topo | New South Wales (Australia) | Spatial Services ArcGIS cache `NSW_Topo_Map` (`{z}/{y}/{x}`) |
 
 The national and regional providers live in `PhoneNationalOnlineProviders.kt`.
-Each is a keyless mapping-agency service under CC BY 4.0 or equivalent terms,
+Each is a keyless mapping-agency service under CC0, CC BY 4.0 or equivalent terms,
 has bounds for its published coverage, and caps its maximum zoom at the deepest
 level the service returns. Spain's MTN series stops at zoom 17 because deeper
-levels only upscale the 1:25,000 map. Finland (Maanmittauslaitos) and New
+levels only upscale the 1:25,000 map. Piedmont stops at 17 because its zooms 18 and
+19 are blank; the NSW cache ends at 16 and IGN's 1950 map at 15. The NSW server is slow:
+sample tiles took 2 to 13 seconds on 2026-12-22 and 23. Finland (Maanmittauslaitos) and New
 Zealand (LINZ) were left out because both require an API key; Norway's aerial
 imagery (Norge i bilder) and the Austrian BEV map were left out pending
 clearer terms.
@@ -41,14 +48,16 @@ Plan IGN V2, CyclOSM, OpenTopoMap and standard OSM were already configured.
 The enum declaration order is the default picker order: worldwide maps first
 (OpenTopoMap, OpenStreetMap, OpenFreeMap, CyclOSM, Esri World Imagery, TopPlusOpen,
 Tracestrack Topo, Satellite, Open Waters: Seamap), then national maps by country in
-alphabetical order. Regional maps (Bavaria, Catalonia) stay with their country.
+alphabetical order. Regional maps (Bavaria, Catalonia, Piedmont, South Tyrol, New South Wales)
+stay with their country.
 TopPlusOpen comes from Germany's agency but covers the world, so it is a worldwide
 map. OpenTopoMap stays the default map.
 Settings → Online maps lists the maps under a heading per country
 (`phoneOnlineMapGroups`), with country names and their order in the app's
 language. Holding a row and dragging it moves a map among its country's maps.
-Saved orders store source names and keep the user's arrangement; providers
-missing from a saved order are appended. Because loading always saves the
+Saved orders store source names and keep the user's arrangement. A worldwide map
+missing from a saved order is appended; a missing national map goes right after the map before it
+in the default order, so it joins its country (`normalizePhoneOnlineSourceOrder`). Because loading always saves the
 normalized order, a saved order identical to an earlier default
 (`LEGACY_DEFAULT_ONLINE_SOURCE_ORDER`, `LEGACY_GROUPED_ONLINE_SOURCE_ORDER`,
 `LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER`) was never rearranged and moves to the current order once.
@@ -56,15 +65,18 @@ normalized order, a saved order identical to an earlier default
 A new install shows the worldwide maps except Open Waters: Seamap; that one and every
 national map are off until the user turns them on (`DEFAULT_HIDDEN_ONLINE_MAP_SOURCES`).
 Seamap and the maps in `NATIONAL_SOURCES_ADDED_SWITCHED_ON` first appeared switched on for
-existing installs and are switched off once; the user's other choices are kept. When
-adding a national map, make sure existing installs do not get it switched on.
+existing installs and are switched off once; the user's other choices are kept. A national map
+missing from the saved order is new to that install and starts switched off, so later additions
+need no flag of their own (`parsePhoneHiddenOnlineSources`).
 
 The first time the map opens, `addCountryMapsOnce` switches on the maps of the phone's country and
 puts them first, in the map picker and in Settings. The country comes from the mobile network, else the
 SIM card, else the phone's region setting; no permission, position or request is involved. It happens
-once, so later choices and trips abroad change nothing. OpenTopoMap still opens first, because
+once, so later choices and trips abroad change nothing; a map added to the app later stays off
+where it already happened. OpenTopoMap still opens first, because
 national maps are blank abroad. Bavaria, Catalonia and the Swiss winter map stay off; in Germany
-TopPlusOpen moves to the top instead. A new national map needs an entry in `onlineMapsOfCountry`.
+TopPlusOpen moves to the top instead. Italy and Australia have only regional maps, so those are
+switched on there although they are blank in the rest of the country. A new national map needs an entry in `onlineMapsOfCountry`.
 
 TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns
 blank tiles above its native detail outside Germany.
@@ -189,7 +201,16 @@ panel both say that it is not for navigation, as does Open Waters: Seamap in the
 - [Mapterhorn](https://mapterhorn.com/data-access/) publishes terrain tiles from
   open datasets; retain its linked source attribution.
 - [IGN WMTS](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/diffusion/wmts/)
-  documents the public imagery service. Restricted SCAN layers are not added.
+  documents the public imagery service. Restricted SCAN layers (SCAN 25, SCAN 100) are not added.
+  The 1950 map is not one of them: its [record](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_SCAN-50-HISTO)
+  gives the Licence Ouverte and no constraints (checked 2026-12-23).
+- [Regione Piemonte](https://www.geoportale.piemonte.it/) publishes the BDTRE map services under
+  CC BY 4.0. That was read in the record of a BDTRE map edition, not of the background map itself.
+- [South Tyrol's record](https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:BaseMap:Basemap-Standard)
+  puts its base map under CC0; the credit shown is a courtesy.
+- [NSW Spatial Services](https://www.spatial.nsw.gov.au/products_and_services/web_services/terms_and_conditions)
+  offers its web services under CC BY with its own credit wording, which the map shows. The page now redirects
+  elsewhere; the terms were read in an archived copy on 2026-12-23. The service may be stopped at any time.
 - [swisstopo](https://www.swisstopo.admin.ch/en/faq-free-geodata) permits commercial
   use of its open data, subject to attribution and service fair use.
 - [USGS](https://apps.nationalmap.gov/services/) lists the National Map services.

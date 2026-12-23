@@ -7,19 +7,31 @@ import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import java.util.Locale
 
 /**
- * The maps to switch on and list first in [country], the most useful one on top. Left out are the maps that are
- * blank in the rest of their country (Bavaria, Catalonia) and the Swiss winter map.
+ * The maps to switch on and list first in [country], the most useful one on top. Left out are the Swiss winter map
+ * and the regional maps of a country that another map covers whole (Bavaria, Catalonia). Italy and Australia only
+ * have regional maps, so theirs are switched on although they are blank in the rest of the country.
  */
 internal fun onlineMapsOfCountry(country: String): List<PhoneOnlineMapSource> =
     when (country.uppercase(Locale.ROOT)) {
         "AT" -> listOf(PhoneOnlineMapSource.BASEMAP_AT, PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO)
-        "CH", "LI" -> listOf(PhoneOnlineMapSource.SWISS_TOPO, PhoneOnlineMapSource.SWISS_IMAGE)
+        "AU" -> listOf(PhoneOnlineMapSource.NSW_TOPO)
+        "CH", "LI" ->
+            listOf(
+                PhoneOnlineMapSource.SWISS_TOPO,
+                PhoneOnlineMapSource.SWISS_TOPO_10K,
+                PhoneOnlineMapSource.SWISS_IMAGE,
+            )
         "CZ" -> listOf(PhoneOnlineMapSource.CUZK_TOPO, PhoneOnlineMapSource.CUZK_ORTHOPHOTO)
         "DE" -> listOf(PhoneOnlineMapSource.BKG_TOPPLUS_OPEN)
         "ES" -> listOf(PhoneOnlineMapSource.IGN_SPAIN_TOPO, PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO)
         // With the overseas departments, whose mobile networks have their own codes.
         "FR", "GF", "GP", "MQ", "RE", "YT" ->
-            listOf(PhoneOnlineMapSource.PLAN_IGN_V2, PhoneOnlineMapSource.IGN_ORTHOPHOTO)
+            listOf(
+                PhoneOnlineMapSource.PLAN_IGN_V2,
+                PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+                PhoneOnlineMapSource.IGN_TOPO_1950,
+            )
+        "IT" -> listOf(PhoneOnlineMapSource.PIEDMONT_TOPO, PhoneOnlineMapSource.SOUTH_TYROL_TOPO)
         "JP" -> listOf(PhoneOnlineMapSource.GSI_TOPO, PhoneOnlineMapSource.GSI_ORTHOPHOTO)
         "NO" -> listOf(PhoneOnlineMapSource.KARTVERKET_TOPO)
         "US" -> listOf(PhoneOnlineMapSource.USGS_TOPO, PhoneOnlineMapSource.USGS_IMAGERY)

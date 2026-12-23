@@ -10,7 +10,12 @@ import org.junit.Test
 class PhoneCountryOnlineMapsTest {
     private val done = InMemorySharedPreferences()
     private val settings = PhoneMapSettingsPreferences(InMemorySharedPreferences())
-    private val french = listOf(PhoneOnlineMapSource.PLAN_IGN_V2, PhoneOnlineMapSource.IGN_ORTHOPHOTO)
+    private val french =
+        listOf(
+            PhoneOnlineMapSource.PLAN_IGN_V2,
+            PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+            PhoneOnlineMapSource.IGN_TOPO_1950,
+        )
 
     @Test
     fun theCountrysMapsAreOnAndFirstAndTheOthersAreUnchanged() {
@@ -48,7 +53,7 @@ class PhoneCountryOnlineMapsTest {
     fun anUnknownCountryIsTriedAgainNextTime() {
         listOf(null, "").forEach { addCountryMapsOnce(done, settings, it) }
         addCountryMapsOnce(done, settings, "FR")
-        assertEquals(french, settings.load().onlineSourceOrder.take(2))
+        assertEquals(french, settings.load().onlineSourceOrder.take(french.size))
     }
 
     @Test

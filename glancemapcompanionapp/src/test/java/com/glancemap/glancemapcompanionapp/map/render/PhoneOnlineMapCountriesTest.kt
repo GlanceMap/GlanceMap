@@ -12,8 +12,8 @@ class PhoneOnlineMapCountriesTest {
 
         assertEquals(null, groups.first().countryName)
         val countries = groups.drop(1).map { it.countryName }
-        assertEquals(9, countries.size)
-        assertEquals("Austria", countries.first())
+        assertEquals(11, countries.size)
+        assertEquals("Australia", countries.first())
         assertEquals("United States", countries.last())
         assertEquals(countries.sortedBy { it }, countries)
         assertEquals(PhoneOnlineMapSource.entries.toList(), groups.flatMap { it.sources })
@@ -23,8 +23,8 @@ class PhoneOnlineMapCountriesTest {
     fun countriesAreNamedAndSortedInTheAppsLanguage() {
         val german = phoneOnlineMapGroups(PhoneOnlineMapSource.entries, Locale.GERMAN).mapNotNull { it.countryName }
 
-        assertEquals(listOf("Deutschland", "Frankreich", "Japan"), german.take(3))
-        assertEquals("Österreich", german[4])
+        assertEquals(listOf("Australien", "Deutschland", "Frankreich", "Italien"), german.take(4))
+        assertEquals("Österreich", german[6])
     }
 
     @Test
@@ -65,6 +65,6 @@ class PhoneOnlineMapCountriesTest {
 
         val names = phoneOnlineMapGroups(order, Locale.ENGLISH).map { it.countryName }
 
-        assertEquals(listOf("United States", null, "Austria"), names.take(3))
+        assertEquals(listOf("United States", null, "Australia"), names.take(3))
     }
 }

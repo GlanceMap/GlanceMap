@@ -101,14 +101,18 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.TRACESTRACK_TOPO,
                 PhoneOnlineMapSource.SATELLITE,
                 PhoneOnlineMapSource.OPEN_WATERS_SEAMAP,
+                PhoneOnlineMapSource.NSW_TOPO,
                 PhoneOnlineMapSource.BASEMAP_AT,
                 PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO,
                 PhoneOnlineMapSource.CUZK_ORTHOPHOTO,
                 PhoneOnlineMapSource.CUZK_TOPO,
                 PhoneOnlineMapSource.IGN_ORTHOPHOTO,
+                PhoneOnlineMapSource.IGN_TOPO_1950,
                 PhoneOnlineMapSource.PLAN_IGN_V2,
                 PhoneOnlineMapSource.BAYERN_ORTHOPHOTO,
                 PhoneOnlineMapSource.BAYERN_TOPO,
+                PhoneOnlineMapSource.PIEDMONT_TOPO,
+                PhoneOnlineMapSource.SOUTH_TYROL_TOPO,
                 PhoneOnlineMapSource.GSI_ORTHOPHOTO,
                 PhoneOnlineMapSource.GSI_TOPO,
                 PhoneOnlineMapSource.KARTVERKET_TOPO,
@@ -117,6 +121,7 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
                 PhoneOnlineMapSource.SWISS_IMAGE,
                 PhoneOnlineMapSource.SWISS_TOPO,
+                PhoneOnlineMapSource.SWISS_TOPO_10K,
                 PhoneOnlineMapSource.SWISS_TOPO_WINTER,
                 PhoneOnlineMapSource.USGS_IMAGERY,
                 PhoneOnlineMapSource.USGS_TOPO,
@@ -208,6 +213,8 @@ class PhoneMapRendererCatalogTest {
                 PhoneOnlineMapSource.ESRI_WORLD_IMAGERY,
                 PhoneOnlineMapSource.BKG_TOPPLUS_OPEN,
                 PhoneOnlineMapSource.SWISS_TOPO_WINTER,
+                PhoneOnlineMapSource.SWISS_TOPO_10K,
+                PhoneOnlineMapSource.IGN_TOPO_1950,
             ) + nationalSources
         sources.forEach { source ->
             val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))
@@ -251,9 +258,26 @@ class PhoneMapRendererCatalogTest {
             PhoneOnlineMapSource.BASEMAP_AT,
             PhoneOnlineMapSource.CUZK_TOPO,
             PhoneOnlineMapSource.KARTVERKET_TOPO,
+            PhoneOnlineMapSource.NSW_TOPO,
         ).forEach { source ->
             val template = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source)).rasterTileUrlTemplate
             assertTrue(template.contains("{z}/{y}/{x}"))
+        }
+    }
+
+    @Test
+    fun mapsStopAtTheDeepestZoomTheirServiceDraws() {
+        val zooms =
+            mapOf(
+                PhoneOnlineMapSource.IGN_TOPO_1950 to 3..15,
+                PhoneOnlineMapSource.NSW_TOPO to 5..16,
+                PhoneOnlineMapSource.PIEDMONT_TOPO to 0..17,
+                PhoneOnlineMapSource.SOUTH_TYROL_TOPO to 0..20,
+                PhoneOnlineMapSource.SWISS_TOPO_10K to 0..19,
+            )
+        zooms.forEach { (source, range) ->
+            val provider = requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(source))
+            assertEquals(source.name, range, provider.minimumZoom..provider.maximumZoom)
         }
     }
 
@@ -335,5 +359,8 @@ class PhoneMapRendererCatalogTest {
             PhoneOnlineMapSource.IGN_SPAIN_TOPO,
             PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO,
             PhoneOnlineMapSource.ICGC_TOPO,
+            PhoneOnlineMapSource.PIEDMONT_TOPO,
+            PhoneOnlineMapSource.SOUTH_TYROL_TOPO,
+            PhoneOnlineMapSource.NSW_TOPO,
         )
 }

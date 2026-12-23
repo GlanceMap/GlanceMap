@@ -6,7 +6,7 @@ permalink: /privacy-policy/
 
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-12-17
+Last updated: 2026-12-23
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and
 its Android companion app, distributed under the GlanceMap name and package
@@ -121,6 +121,25 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
+When you show an online map in the companion app, or compare two of them, the
+app requests map images for the viewed area from that map's provider. The
+viewed area can include your own location. The Hiking routes, Winter routes,
+Ski pistes, GPS traces, Parks (France), Wildlife zones (CH) and Names overlays
+work the same way, also over an offline map. They are off until you turn them
+on, and stop requesting images when you turn them off. These providers do not
+receive your tracks or recorded location.
+
+When you open Find trails in the companion app, it asks Waymarked Trails for
+the hiking trails around the area shown on the map, and again when you move
+the map to another area. It then asks for the details of trails in the list,
+and of a trail you open. Waymarked Trails does not receive your tracks or
+recorded location.
+
+When online routing is on, the companion app sends the points of a route it
+has to calculate to BRouter (`brouter.de`). These can include your current
+position, for example when a route starts where you are. Online routing is off
+until you turn it on. When it is off, routes are calculated on the phone.
+
 When you turn on the Sea marks overlay in the companion app, the map requests
 sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off
 until you turn it on, and stops requesting tiles when you turn it off. When
@@ -152,17 +171,36 @@ The companion Library shows a small preview of each online map for the area your
 Providers used by the current app configuration include:
 
 - `photon.komoot.io` (online place search)
-- `data.geopf.fr` (French postal-address search)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `a.tile.opentopomap.org`, `tiles.openfreemap.org` (also the Names overlay),
+  `a.tile-cyclosm.openstreetmap.fr`, `server.arcgisonline.com` (Esri),
+  `sgx.geodatenzentrum.de` (TopPlusOpen) (worldwide online maps)
+- `tile.tracestrack.com`, `api.maptiler.com` (online maps, only in builds set
+  up for them)
+- `data.geopf.fr` (IGN maps of France and the Parks overlay, French
+  postal-address search)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Wildlife zones
+  overlay)
+- `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Czechia),
+  `wmtsod1.bayernwolke.de` (Bavaria), `geomap.reteunitaria.piemonte.it`
+  (Piedmont), `geoservices.buergernetz.bz.it` (South Tyrol),
+  `cache.kartverket.no` (Norway), `www.ign.es` (Spain), `geoserveis.icgc.cat`
+  (Catalonia), `cyberjapandata.gsi.go.jp` (Japan), `maps.six.nsw.gov.au` (New
+  South Wales), `basemap.nationalmap.gov` (United States) (national and
+  regional online maps)
+- `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays,
+  Find trails)
+- `tiles.opensnowmap.org` (optional ski pistes overlay)
+- `gps.tile.openstreetmap.org` (optional GPS traces overlay)
 - `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)
 - `tiles.openseamap.org` (optional sea marks overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
 - `opengeo.ncep.noaa.gov` (optional rain radar, United States)
 - `s3.r1.cloud.eumetsat.int` (optional rain radar, Europe)
 - `gibs.earthdata.nasa.gov` (optional heat hotspots)
-- `brouter.de`
+- `brouter.de` (routing files, optional online routing)
 - `download.mapsforge.org`
 - `arkluz.com`
 - `api.open-meteo.com` (when you request weather)

@@ -6,9 +6,9 @@ browsed inside that tab; a trail gets a tab of its own only once it is opened in
 hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is kept on the
 phone.
 
-> **Before a release:** the entries are visible in this build, but the privacy policy and the Play data-safety
-> checklist do not yet name `hiking.waymarkedtrails.org`, which receives the area shown on the map, and the operator
-> has not been asked whether an app may use the hosted service this way. Both have to be settled first.
+> **Before a release:** the operator has not been asked whether an app may use the hosted service this way. That has to
+> be settled first. The privacy policy and the Play privacy checklist name `hiking.waymarkedtrails.org`, which receives
+> the area shown on the map.
 
 ## Parts
 

@@ -296,6 +296,7 @@ internal class PhoneMapSettingsPreferences(
                 hiddenOnlineSources =
                     parsePhoneHiddenOnlineSources(
                         saved = preferences.getStringSet(KEY_HIDDEN_ONLINE_SOURCES, null),
+                        savedOrder = preferences.getString(KEY_ONLINE_SOURCE_ORDER, null),
                         nationalMapsOffApplied = preferences.getBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, false),
                         seaMapOffApplied = preferences.getBoolean(KEY_SEA_MAP_OFF_APPLIED, false),
                     ),

@@ -1,6 +1,6 @@
 # Compliance Status
 
-Last reviewed: 2026-05-07
+Last reviewed: 2026-12-23
 
 Status legend:
 - `DONE`: implemented and verified.
@@ -124,6 +124,15 @@ Status legend:
      - Keep attribution and share-alike obligations with the project docs.
      - Re-review before any commercial distribution model change.
 
+16. Online map and overlay service terms
+   - Status: `PENDING`
+   - Evidence:
+     - Every online map and overlay is listed in `licenses/COMPANION_EXTERNAL_SOURCES.md`, and its credit is shown on the map.
+   - Notes:
+     - Esri World Imagery: confirm that its terms allow use in this app, or remove it.
+     - Waymarked Trails (Find trails) and OpenSeaMap: ask the operators about use of their servers in an app.
+     - Tracestrack and Open-Meteo: their free plans are for non-commercial use. Re-review before any commercial distribution model change.
+
 ## Public repository and release gate
 
 For a public repository or public app release, resolve all `BLOCKER` items.
@@ -136,4 +145,5 @@ Current gate result:
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, with no remaining recorded redistribution blocker for the current theme set.
 - OpenAndroMaps/Elevate permission and source readme/license evidence are no longer blockers based on the project owner's confirmation and the checked-in source fallback readme.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary, and OS Map are no longer blockers based on recorded confirmations where applicable and the current noncommercial distribution model where relevant.
-- Remaining pre-public tasks are operational items in `docs/PUBLIC_REPO_CHECKLIST.md` such as GitHub metadata, Pages enablement, and security reporting.
+- Online map and overlay service terms (item 16) are still open. They concern online services, not bundled assets.
+- Other remaining pre-public tasks are operational items in `docs/PUBLIC_REPO_CHECKLIST.md` such as GitHub metadata, Pages enablement, and security reporting.

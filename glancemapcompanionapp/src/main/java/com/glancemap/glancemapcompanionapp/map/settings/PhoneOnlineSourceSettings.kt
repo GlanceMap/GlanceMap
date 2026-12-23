@@ -30,16 +30,21 @@ internal val NATIONAL_SOURCES_ADDED_SWITCHED_ON: Set<PhoneOnlineMapSource> =
 /**
  * The hidden maps from their [saved] names, or the defaults when none were saved. The maps that were added
  * switched on are hidden once, unless [nationalMapsOffApplied] or [seaMapOffApplied] says that was done;
- * every other choice is kept.
+ * every other choice is kept. A map missing from [savedOrder], which lists every map the app had when it was saved,
+ * is new to this install and starts as it does on a new one. Installs without an order had the maps of
+ * [LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER] at most.
  */
 internal fun parsePhoneHiddenOnlineSources(
     saved: Set<String>?,
+    savedOrder: String?,
     nationalMapsOffApplied: Boolean,
     seaMapOffApplied: Boolean,
 ): Set<PhoneOnlineMapSource> {
     if (saved == null) return DEFAULT_HIDDEN_ONLINE_MAP_SOURCES
+    val known = savedOrder?.split(',') ?: LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER
     return buildSet {
         PhoneOnlineMapSource.entries.filterTo(this) { it.name in saved }
+        DEFAULT_HIDDEN_ONLINE_MAP_SOURCES.filterTo(this) { it.name !in known }
         if (!nationalMapsOffApplied) addAll(NATIONAL_SOURCES_ADDED_SWITCHED_ON)
         if (!seaMapOffApplied) add(PhoneOnlineMapSource.OPEN_WATERS_SEAMAP)
     }
@@ -48,7 +53,7 @@ internal fun parsePhoneHiddenOnlineSources(
 /**
  * Default picker orders of earlier versions. Loading always saves the normalized order, so a saved list equal
  * to one of these was never rearranged by the user and moves to the current default order; any other saved
- * order is kept, with new maps appended.
+ * order is kept, with new maps added by [normalizePhoneOnlineSourceOrder].
  */
 internal val LEGACY_DEFAULT_ONLINE_SOURCE_ORDER =
     listOf(
@@ -148,11 +153,18 @@ internal fun parsePhoneOnlineSourceOrder(saved: String?): List<PhoneOnlineMapSou
         ?.mapNotNull { sourceName -> PhoneOnlineMapSource.entries.firstOrNull { it.name == sourceName } }
         .orEmpty()
 
-internal fun normalizePhoneOnlineSourceOrder(order: List<PhoneOnlineMapSource>): List<PhoneOnlineMapSource> =
-    (
-        order +
-            PhoneOnlineMapSource.entries
-    ).distinct()
+/**
+ * [order] with every map once. Missing worldwide maps go to the end; a missing national map goes right after the map
+ * before it in the default order, so it joins its country and an untouched order becomes the current default.
+ */
+internal fun normalizePhoneOnlineSourceOrder(order: List<PhoneOnlineMapSource>): List<PhoneOnlineMapSource> {
+    val all = PhoneOnlineMapSource.entries
+    val complete = (order + all.filter { it.countryCode == null }).distinct().toMutableList()
+    all.forEach { source ->
+        if (source !in complete) complete.add(complete.indexOf(all[source.ordinal - 1]) + 1, source)
+    }
+    return complete
+}
 
 internal fun reorderPhoneOnlineSourceOrder(
     order: List<PhoneOnlineMapSource>,
