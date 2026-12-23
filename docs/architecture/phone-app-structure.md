@@ -236,7 +236,7 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   (`openGeneralSettingsAtCurrentSize()`); the menu's General settings page still opens full.
 - General settings' main page has a magnifying glass right of its title. It opens the search page
   (`GENERAL_SEARCH`, `MapToolSettingsSearchPage.kt`) at full height, so the keyboard does not cover it. A result
-  opens the page its setting is on, also in the Maps, GPX and POI settings, and Back returns to the results
+  opens the page its setting is on, also in the Route, POI and Map settings, and Back returns to the results
   (`openedFromSearch` in `MapToolPanelState`). `MapToolSettingsSearchIndex.kt` and `MapToolSettingsSearchContentIndex.kt` list what can be found, by the
   labels the pages show, so it follows the app's language. A new setting or page needs its entry there, with
   its activity if it shows for hike or bike only; `MapToolSettingsSearchIndexTest` checks pages and labels.

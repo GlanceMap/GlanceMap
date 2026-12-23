@@ -169,7 +169,7 @@ internal class PhoneGpxToolPreferences(
 
 internal const val PHONE_ROUTE_TOOLS_PREFERENCES_NAME = "phone_route_tools"
 
-/** GPX settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
+/** Route settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
 @Composable
 internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
     val context = LocalContext.current

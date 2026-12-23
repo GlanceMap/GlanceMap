@@ -261,7 +261,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_maps_title">"Cartes"</string>
     <string name="map_tool_settings_title">"Paramètres"</string>
     <string name="map_tool_poi_settings_title">"Paramètres POI"</string>
-    <string name="map_tool_gpx_settings_title">"Paramètres GPX"</string>
+    <string name="map_tool_gpx_settings_title">Paramètres des itinéraires</string>
     <string name="map_tool_shortcut_poi">"POI"</string>
     <string name="map_tool_shortcut_rec">"Enregistrer"</string>
     <string name="map_tool_shortcut_route">"Itinéraire"</string>

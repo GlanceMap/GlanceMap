@@ -182,7 +182,7 @@ class MapToolPanelStateTest {
 
     @Test
     fun libraryShortcutsKeepExistingContentPanels() {
-        assertEquals(listOf(MapTool.POI, MapTool.GPX, MapTool.MAPS), libraryMapTools)
+        assertEquals(listOf(MapTool.GPX, MapTool.POI, MapTool.MAPS), libraryMapTools)
     }
 
     @Test
@@ -253,7 +253,7 @@ class MapToolPanelStateTest {
         assertEquals(MapToolFeatureSettingsSection.GPX_TOOLS, creation.toolPanel.featureSettingsSection)
         assertEquals(MapToolPanelMode.SPLIT, creation.toolPanel.mode)
 
-        // Its own folder goes back to it, and Back from it closes the panel instead of showing GPX settings.
+        // Its own folder goes back to it, and Back from it closes the panel instead of showing Route settings.
         val advanced =
             creation.copy(
                 toolPanel =

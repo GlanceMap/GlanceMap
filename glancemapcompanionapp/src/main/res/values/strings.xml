@@ -386,7 +386,7 @@
     <string name="map_tool_layer_title">Layer</string>
     <string name="map_tool_settings_title">Settings</string>
     <string name="map_tool_poi_settings_title">POI settings</string>
-    <string name="map_tool_gpx_settings_title">GPX settings</string>
+    <string name="map_tool_gpx_settings_title">Route settings</string>
     <string name="map_tool_maps_settings_title">Map settings</string>
     <string name="map_tool_launcher_label">New</string>
     <string name="map_tool_shortcut_add_poi">Add POI</string>

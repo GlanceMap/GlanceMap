@@ -67,7 +67,7 @@ files from a chosen GPX folder, follow saved placement only.
 
 ## Direction arrows
 
-When a route's arrows are on (general GPX settings or its folder's appearance; trip
+When a route's arrows are on (general Route settings or its folder's appearance; trip
 stages follow the general setting, while the GPX open sheet and trip overview draw none),
 the map draws white chevrons with a thin dark outline centred on the coloured line, so
 they read on every track colour. They are drawn in screen space, not as map geometry

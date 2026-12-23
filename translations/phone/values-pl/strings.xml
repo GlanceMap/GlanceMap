@@ -35,7 +35,7 @@
     <string name="map_tool_maps_title">"Mapy"</string>
     <string name="map_tool_settings_title">"Ustawienia"</string>
     <string name="map_tool_poi_settings_title">"Ustawienia POI"</string>
-    <string name="map_tool_gpx_settings_title">"Ustawienia GPX"</string>
+    <string name="map_tool_gpx_settings_title">Ustawienia tras</string>
     <string name="map_tool_shortcut_poi">"POI"</string>
     <string name="map_tool_shortcut_rec">"Nagraj"</string>
     <string name="map_tool_shortcut_route">"Trasa"</string>

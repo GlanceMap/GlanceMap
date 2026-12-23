@@ -57,8 +57,8 @@ private fun mapDisplaySettings(): List<MapToolSettingsSearchEntry> =
         searchSetting(R.string.map_tools_maps_north_indicator),
         searchSetting(R.string.map_tools_maps_zoom_buttons),
         searchSetting(R.string.phone_map_label_size),
-        searchSetting(R.string.phone_map_offline_upright_labels),
         searchSetting(R.string.map_tools_maps_marker_style),
+        searchSetting(R.string.phone_map_offline_upright_labels),
         searchSetting(R.string.map_tools_maps_accuracy_circle),
         searchSetting(R.string.phone_map_toolbar_icons_only),
         // Its rows are folded away until it is opened, so they lead to the section's own name.
