@@ -22,12 +22,23 @@ radar observations.
 ## Companion live overlays
 
 The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe) and one for
-**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D online
-base map only, below map labels, sea marks and the app's own layers; a compared map can cover
-them. A tile is greyed out, with the reason when tapped, in 3D, without internet, on an offline
-base map and, for radar, when the visible map is outside both the mainland US and Europe. The choice lasts until
-the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
+**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D base map, online or offline, below the
+app's own layers; a compared map can cover them, and once it hides the whole offline base map the
+requests stop and the line over the map says so. A tile is greyed out, with the reason when tapped, in 3D,
+without internet and, for radar, when the visible map is outside both the mainland US and Europe. The choice
+lasts until the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
 cached tiles, which is not offline availability.
+
+**On which maps.** `MaintainPhoneConditions` runs for the base map of either kind and holds the one state
+(region, age limit, internet, lifecycle) that both drawing paths read:
+
+- MapLibre draws online maps and MBTiles files: `PhoneConditionsRenderer`, below map labels and tile overlays.
+- Mapsforge draws `.map` files and No map: `PhoneConditionsTileLayer`, above the base map with its names,
+  hillshade, slope and tile overlays. It downloads through `phoneConditionsHttp`, an OkHttp client with the
+  same `OperaRadarTiles` interceptor as MapLibre's, so one path serves both radar services and the hotspots, and
+  the decoded parts of the European file are shared. Drawing only reads tiles in memory; downloads and decoding
+  run on the client's threads. Tiles that leave the view are cancelled, a failed one is asked for again after
+  30 seconds, and at most 48 tiles (12 MB) or two screens of them are kept.
 
 **Which radar.** `PhoneRadarRegion` picks the service from the visible map; with both in view, the one
 nearer the middle of the map. The user sees one overlay. Outside both, radar stays chosen but makes no requests and shows no image. Its
@@ -38,7 +49,7 @@ corners of the OPERA grid), which are not masks of real radar reach.
 **European radar.** OPERA publishes no map tiles, only a cloud-optimised GeoTIFF of all of Europe
 every five minutes: maximum reflectivity (`DBZH`), 1 km cells, equal-area projection.
 `OperaRadarFrames` lists the newest file, `OperaRadarLevel` reads its layout and decodes single
-blocks, `OperaRadarGrid` does the projection, and `OperaRadarTiles` answers MapLibre's tile
+blocks, `OperaRadarGrid` does the projection, and `OperaRadarTiles` answers the map's tile
 requests on a host that never resolves. Only the blocks and the resolution a tile needs are
 downloaded, with range requests; the last twelve blocks stay in memory (about 3 MB). Colours follow
 the US radar in steps of 5 dBZ from 10 dBZ. The file separates dry from "no radar", so areas
@@ -49,14 +60,17 @@ rather than drawn. Italy and Greece had no radar in the file on 22 December 2026
 again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
 the shortest retry the NWS asks for. The next time is set after a download, so one that was
 interrupted is due again as soon as the overlay is active. Requests run only while the map is
-visible, online and in the foreground.
+visible, online and in the foreground: over online and offline maps alike, the update checks stop when the app
+goes to the background and start again when it returns (`repeatOnLifecycle`, because Compose does not recompose in
+the background).
 
 **Age limits.** A US radar frame older than ten minutes, a European one older than twenty (it arrives about five
 minutes after its time, and the next one five minutes later) and a hotspot day more than seven days
 old, or either in the future, are never shown. Within those limits the current image stays up
 during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
 nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
-or when it becomes too old, whichever comes first.
+or when it becomes too old, whichever comes first. Over a Mapsforge map `PhoneConditionsTileMemory` keeps the
+same rule: the old image is drawn whole until every tile of the new one in view has loaded or failed.
 
 **Status.** One short line over the map gives the radar time in the phone's time zone and
 12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
@@ -66,7 +80,7 @@ image is up.
 
 The status cannot tell whether every tile arrived, so the details say that parts may be
 missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 and
-MapLibre enlarges beyond it, which limits requests and avoids a false impression of detail.
+the map enlarges them beyond it, which limits requests and avoids a false impression of detail.
 The URL includes the image time, so images do not share cache entries.
 
 ## Candidate sources

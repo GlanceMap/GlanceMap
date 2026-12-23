@@ -7,8 +7,9 @@
     <string name="map_conditions_radar_line">Radar %1$s · USA</string>
     <string name="map_conditions_radar_line_europe">Radar %1$s · Europa</string>
     <string name="map_conditions_hotspots_line">Punkty ciepła %1$s · doba UTC</string>
-    <string name="map_conditions_line_map">%1$s: wymaga mapy 2D online</string>
+    <string name="map_conditions_line_map">%1$s: wymaga mapy 2D</string>
     <string name="map_conditions_line_offline">%1$s: brak internetu</string>
+    <string name="map_conditions_line_covered">%1$s: zasłonięte przez porównywaną mapę</string>
     <string name="map_conditions_line_coverage">%1$s: tylko USA i Europa, tutaj brak danych</string>
     <string name="map_conditions_line_loading">%1$s: wczytywanie</string>
     <string name="map_conditions_line_unavailable">%1$s: teraz niedostępne, nastąpi kolejna próba</string>
@@ -19,6 +20,6 @@
     <string name="map_conditions_hotspots_day">Doba satelity: %1$s. To doba UTC, więc u Ciebie może zaczynać się i kończyć innego dnia.</string>
     <string name="map_conditions_hotspots_source">Ciepło wykryte przez satelitę NOAA-20, obrazy NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Satelita przelatuje kilka razy dziennie i nie obejmuje obszarów polarnych.</string>
     <string name="map_conditions_hotspots_warning">Punkty ciepła mogą być opóźnione lub nie pojawić się wcale, a ciepło nie zawsze oznacza pożar. Nie pokazują granic pożaru i nie są alarmem. Pusta mapa nie oznacza, że jest bezpiecznie.</string>
-    <string name="map_conditions_where">Widoczne na mapach 2D online. Porównywana mapa może je zasłonić.</string>
+    <string name="map_conditions_where">Widoczne na mapach 2D, online i offline, gdy telefon ma internet. Porównywana mapa może je zasłonić.</string>
     <string name="map_conditions_turn_off">Wyłącz</string>
 </resources>

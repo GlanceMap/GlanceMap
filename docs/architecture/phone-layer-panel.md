@@ -92,8 +92,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
      layers are WMS services asked for each tile's Web Mercator box; the national ones only request tiles
      inside their country. Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
      original `phone_seamark_overlay` key, so an earlier choice carries over.
-   - **Rain radar** and **Heat hotspots**. Only one of the two can be on; they need an online base map, and
-     Rain radar also a view of the mainland US or Europe.
+   - **Rain radar** and **Heat hotspots**. Only one of the two can be on. They are drawn over
+     online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
+     mainland US or Europe. See [live conditions](live-conditions-investigation.md).
 
    A tile is a `LayerOverlaySpec`; a new overlay adds a spec and a `PhoneLayerOverlay` entry with the spec's id
    (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.

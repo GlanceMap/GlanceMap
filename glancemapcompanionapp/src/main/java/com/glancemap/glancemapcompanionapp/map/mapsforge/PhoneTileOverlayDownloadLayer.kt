@@ -86,12 +86,13 @@ internal class PhoneTileOverlayDownloadLayer(
     }
 }
 
-private fun overlayParentTile(
+/** The tile to download for [tile]: itself, or the one over it at [maxZoom]. */
+internal fun overlayParentTile(
     tile: Tile,
     maxZoom: Int,
 ): Tile {
     val shift = (tile.zoomLevel - maxZoom).coerceAtLeast(0)
-    return Tile(tile.tileX shr shift, tile.tileY shr shift, maxZoom.toByte(), tile.tileSize)
+    return Tile(tile.tileX shr shift, tile.tileY shr shift, (tile.zoomLevel - shift).toByte(), tile.tileSize)
 }
 
 internal data class OverlayTileCrop(

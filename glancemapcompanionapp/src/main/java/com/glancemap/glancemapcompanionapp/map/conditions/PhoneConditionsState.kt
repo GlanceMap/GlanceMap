@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.discovery.TrailDiscoveryHttp
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
@@ -26,7 +26,14 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** Why the chosen overlay is not on the map. */
-internal enum class PhoneConditionsIssue { MAP_UNSUPPORTED, NO_INTERNET, OUTSIDE_COVERAGE, LOADING, UNAVAILABLE }
+internal enum class PhoneConditionsIssue {
+    MAP_UNSUPPORTED,
+    NO_INTERNET,
+    COVERED,
+    OUTSIDE_COVERAGE,
+    LOADING,
+    UNAVAILABLE,
+}
 
 /** The chosen live overlay and its current image. The choice lasts until the app closes. */
 internal object PhoneConditionsState {
@@ -36,36 +43,40 @@ internal object PhoneConditionsState {
         private set
     var online by mutableStateOf(true)
 
+    /** A compared map hides the whole base map, and the overlay with it. */
+    var covered by mutableStateOf(false)
+
     /** The radar service for the visible map; null where there is none. */
     var radarRegion by mutableStateOf<PhoneRadarRegion?>(PhoneRadarRegion.US)
         private set
     val radarInView: Boolean get() = radarRegion != null
 
-    /** Only the online 2D base map draws the overlays. */
+    /** Only the 2D base map draws the overlays, online or offline. */
     var supported by mutableStateOf(false)
         private set
     private var failed by mutableStateOf(false)
-    private var onlineBaseOwner: Any? = null
+    private var baseOwner: Any? = null
 
     val issue: PhoneConditionsIssue?
         get() =
             when {
                 !supported -> PhoneConditionsIssue.MAP_UNSUPPORTED
                 !online -> PhoneConditionsIssue.NO_INTERNET
+                covered -> PhoneConditionsIssue.COVERED
                 layer == PhoneConditionsLayer.RADAR && !radarInView -> PhoneConditionsIssue.OUTSIDE_COVERAGE
                 image != null -> null
                 failed -> PhoneConditionsIssue.UNAVAILABLE
                 else -> PhoneConditionsIssue.LOADING
             }
 
-    fun beginOnlineBase(owner: Any) {
-        onlineBaseOwner = owner
+    fun beginBase(owner: Any) {
+        baseOwner = owner
         supported = true
     }
 
-    fun endOnlineBase(owner: Any) {
-        if (onlineBaseOwner !== owner) return
-        onlineBaseOwner = null
+    fun endBase(owner: Any) {
+        if (baseOwner !== owner) return
+        baseOwner = null
         supported = false
         image = null
     }
@@ -157,22 +168,27 @@ private object PhoneConditionsFeeds {
 /** Asks the providers only while the map is visible, online and shows an area the chosen overlay covers. */
 @Composable
 internal fun MaintainPhoneConditions(visible: Boolean) {
-    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val online = rememberValidatedInternet()
     val layer = PhoneConditionsState.layer
     val image = PhoneConditionsState.image
     val owner = remember { Any() }
     DisposableEffect(owner) {
-        PhoneConditionsState.beginOnlineBase(owner)
-        onDispose { PhoneConditionsState.endOnlineBase(owner) }
+        PhoneConditionsState.beginBase(owner)
+        onDispose { PhoneConditionsState.endBase(owner) }
     }
-    SideEffect { PhoneConditionsState.online = online }
-    val covered = layer != PhoneConditionsLayer.RADAR || PhoneConditionsState.radarInView
-    val active = visible && online && covered && lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    SideEffect {
+        PhoneConditionsState.online = online
+        PhoneConditionsState.covered = !visible
+    }
+    val inArea = layer != PhoneConditionsLayer.RADAR || PhoneConditionsState.radarInView
+    val active = visible && online && inArea && layer != PhoneConditionsLayer.NONE
     val region = PhoneConditionsState.radarRegion.takeIf { layer == PhoneConditionsLayer.RADAR }
-    LaunchedEffect(layer, region, active) {
+    LaunchedEffect(lifecycle, layer, region, active) {
         PhoneConditionsState.show(null)
-        if (active) {
+        if (!active) return@LaunchedEffect
+        // Compose stops recomposing in the background, so the requests follow the lifecycle themselves.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             when (layer) {
                 PhoneConditionsLayer.NONE -> Unit
                 PhoneConditionsLayer.RADAR -> keepRadarCurrent(region)

@@ -138,6 +138,7 @@ private val PhoneConditionsIssue.line: Int
         when (this) {
             PhoneConditionsIssue.MAP_UNSUPPORTED -> R.string.map_conditions_line_map
             PhoneConditionsIssue.NO_INTERNET -> R.string.map_conditions_line_offline
+            PhoneConditionsIssue.COVERED -> R.string.map_conditions_line_covered
             PhoneConditionsIssue.OUTSIDE_COVERAGE -> R.string.map_conditions_line_coverage
             PhoneConditionsIssue.LOADING -> R.string.map_conditions_line_loading
             PhoneConditionsIssue.UNAVAILABLE -> R.string.map_conditions_line_unavailable
