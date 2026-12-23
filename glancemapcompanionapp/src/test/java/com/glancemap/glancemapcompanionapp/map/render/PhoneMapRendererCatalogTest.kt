@@ -345,6 +345,15 @@ class PhoneMapRendererCatalogTest {
         )
     }
 
+    @Test
+    fun bavariaTopoIsTheOfficialTopographicMapAndStopsBeforeTheLandRegisterPlan() {
+        val topo = PhoneNationalOnlineProviders.bayernTopo
+
+        assertTrue(topo.rasterTileUrlTemplate.orEmpty().contains("/by_amtl_karte/"))
+        assertEquals(17, topo.maximumZoom)
+        assertEquals(19, PhoneNationalOnlineProviders.bayernOrthophoto.maximumZoom)
+    }
+
     private val nationalSources =
         listOf(
             PhoneOnlineMapSource.BASEMAP_AT,

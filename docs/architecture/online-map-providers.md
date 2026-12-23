@@ -23,7 +23,7 @@ remain unchanged. Utility pickers continue to use standard OpenStreetMap.
 | BKG TopPlusOpen | Germany detailed; Europe and world coarser | `wmts_topplus_open`, `web_scale`, `WEBMERCATOR` (`{z}/{y}/{x}`) |
 | basemap.at, basemap.at aerial | Austria | `mapsneu.wien.gv.at` `geolandbasemap` / `bmaporthofoto30cm`, `google3857` (`{z}/{y}/{x}`) |
 | ČÚZK topo, ČÚZK aerial | Czechia | ArcGIS `ZTM_WM` / `ORTOFOTO_WM` Web Mercator caches (`{z}/{y}/{x}`) |
-| Bavaria topo, Bavaria aerial | Bavaria (Germany) | `wmtsod1.bayernwolke.de` `by_webkarte` / `by_dop`, `smerc` |
+| Bavaria topo, Bavaria aerial | Bavaria (Germany) | `wmtsod1.bayernwolke.de` `by_amtl_karte` / `by_dop`, `smerc` |
 | GSI topo, GSI aerial | Japan | `cyberjapandata.gsi.go.jp` `std` / `seamlessphoto` XYZ |
 | Kartverket topo | Norway | `cache.kartverket.no` `topo`, `webmercator` (`{z}/{y}/{x}`) |
 | IGN MTN, PNOA aerial | Spain, including the Canary Islands | IGN España WMTS `MTN` / `OI.OrthoimageCoverage`, `GoogleMapsCompatible` |
@@ -36,7 +36,8 @@ The national and regional providers live in `PhoneNationalOnlineProviders.kt`.
 Each is a keyless mapping-agency service under CC0, CC BY 4.0 or equivalent terms,
 has bounds for its published coverage, and caps its maximum zoom at the deepest
 level the service returns. Spain's MTN series stops at zoom 17 because deeper
-levels only upscale the 1:25,000 map. Piedmont stops at 17 because its zooms 18 and
+levels only upscale the 1:25,000 map. Bavaria's topographic map stops at 17 because the service
+switches to a land register plan beyond. Piedmont stops at 17 because its zooms 18 and
 19 are blank; the NSW cache ends at 16 and IGN's 1950 map at 15. The NSW server is slow:
 sample tiles took 2 to 13 seconds on 2026-12-22 and 23. Finland (Maanmittauslaitos) and New
 Zealand (LINZ) were left out because both require an API key; Norway's aerial

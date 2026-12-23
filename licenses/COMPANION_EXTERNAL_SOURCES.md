@@ -146,8 +146,9 @@ National and regional:
    - https://geoservices.ign.fr/
    - The 1950 map is under the Licence Ouverte.
 
-5. Germany, Bavaria: map and aerial images (Bayerische Vermessungsverwaltung)
+5. Germany, Bavaria: topographic map and aerial images (Bayerische Vermessungsverwaltung)
    - https://geodaten.bayern.de/
+   - The map also uses GeoBasis-DE / BKG data, changed; the aerial images also use Copernicus Sentinel-2 data 2018, processed by BKG.
    - CC BY 4.0
 
 6. Italy, Piedmont: BDTRE map (Regione Piemonte)

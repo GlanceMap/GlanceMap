@@ -59,22 +59,29 @@ internal object PhoneNationalOnlineProviders {
             maximumZoom = 20,
         )
 
+    /** The official topographic maps; past zoom 17 the service switches to a land register plan without relief. */
     val bayernTopo =
         OnlineMapProvider(
             id = "bayern_topo",
             displayName = "Bavaria topo (Germany)",
             attribution =
-                "<a href=\"https://geodaten.bayern.de/\">© Bayerische Vermessungsverwaltung</a> ($CC_BY_4)",
-            rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_webkarte/smerc/{z}/{x}/{y}",
+                "<a href=\"https://geodaten.bayern.de/\">© Datenquellen: Bayerische Vermessungsverwaltung, " +
+                    "GeoBasis-DE / BKG 2021/2023 – Daten verändert</a> ($CC_BY_4)",
+            rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_amtl_karte/smerc/{z}/{x}/{y}",
             bounds = bavariaBounds,
-            maximumZoom = 19,
+            maximumZoom = 17,
         )
 
     val bayernOrthophoto =
         bayernTopo.copy(
             id = "bayern_orthophoto",
             displayName = "Bavaria aerial (Germany)",
+            attribution =
+                "<a href=\"https://geodaten.bayern.de/\">© Datenquellen: Bayerische Vermessungsverwaltung, " +
+                    "Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das " +
+                    "Bundesamt für Kartographie und Geodäsie (BKG)</a> ($CC_BY_4)",
             rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}",
+            maximumZoom = 19,
         )
 
     val gsiTopo =
