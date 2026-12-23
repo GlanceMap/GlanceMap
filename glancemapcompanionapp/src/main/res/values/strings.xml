@@ -1646,6 +1646,7 @@
     <string name="tracking_notification_missing_live_tracking_settings">"Missing live tracking settings"</string>
     <string name="tracking_notification_starting_live_tracking">"Starting live tracking"</string>
     <string name="tracking_notification_live_tracking_paused">"Live tracking paused"</string>
+    <string name="tracking_notification_live_tracking_interrupted">"Android stopped live tracking. Tap Resume to continue."</string>
     <string name="tracking_notification_restoring_live_tracking">"Restoring live tracking"</string>
     <string name="tracking_notification_restoring_gps_tracking">"Restoring GPS tracking"</string>
     <string name="tracking_notification_location_permission_is_required">"Location permission is required"</string>
@@ -1689,6 +1690,7 @@
     <string name="transfer_notification_transfer_complete">"Transfer Complete"</string>
     <string name="transfer_notification_sent_value_to_value">"Sent %1$s to %2$s"</string>
     <string name="transfer_notification_transfer_failed">"Transfer Failed"</string>
+    <string name="transfer_notification_time_limit">"Android\'s time limit stopped the transfer. Send the files again to continue."</string>
     <string name="transfer_notification_transferring">"Transferring…"</string>
     <string name="offline_bundle_repair_needed">"Repair needed"</string>
     <string name="offline_bundle_update_available">"Update available"</string>

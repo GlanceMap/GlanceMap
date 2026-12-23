@@ -3442,6 +3442,7 @@
     <string name="tracking_notification_live_tracking_error">Error de seguimiento en vivo</string>
 
     <string name="tracking_notification_live_tracking_paused">Seguimiento en vivo en pausa</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android ha detenido el seguimiento en vivo. Toca Reanudar para continuar.</string>
 
     <string name="tracking_notification_live_tracking_running">Seguimiento en vivo en curso</string>
 
@@ -3581,6 +3582,7 @@
     <string name="transfer_notification_transfer_complete">"Transferencia completa"</string>
 
     <string name="transfer_notification_transfer_failed">"Transferencia fallida"</string>
+    <string name="transfer_notification_time_limit">"El límite de tiempo de Android ha detenido la transferencia. Vuelve a enviar los archivos para continuar."</string>
 
     <string name="transfer_notification_transferring">Transfiriendo…</string>
 

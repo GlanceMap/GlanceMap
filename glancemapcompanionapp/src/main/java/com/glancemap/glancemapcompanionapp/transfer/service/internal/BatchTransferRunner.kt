@@ -61,10 +61,19 @@ internal class BatchTransferRunner(
     private val historyIdCounter = AtomicLong(System.currentTimeMillis())
     private val freshHttpRetries = FreshHttpRetryBudget()
     private val preflight = BatchTransferPreflight(context, existenceChecker, deleteRequester)
+    private val timeLimit =
+        BatchTransferTimeLimit(
+            uiState = uiState,
+            showError = { message -> notificationHelper.showError(message = message) },
+            addFailure = { message ->
+                addHistoryItems(listOf(FileTransferHistoryItem(nextHistoryId(), "Batch", "Failed: $message", false)))
+            },
+        )
     private val control =
         BatchTransferControl(
             uiState = uiState,
             notificationHelper = notificationHelper,
+            timeLimit = timeLimit,
             requestPauseOnWatch = requestPauseOnWatch,
             addHistoryItems = addHistoryItems,
             nextHistoryId = ::nextHistoryId,
@@ -121,6 +130,7 @@ internal class BatchTransferRunner(
         val batchStartMs = SystemClock.elapsedRealtime()
         val batchId = UUID.randomUUID().toString()
         control.resetFlags()
+        timeLimit.reset()
         freshHttpRetries.clear()
         control.setActiveAttempt(strategy = null, transferId = null, targetNodeId = null, fileName = null)
         control.sharedHttpStrategyRef = null
@@ -725,6 +735,13 @@ internal class BatchTransferRunner(
     }
 
     fun requestCancel(): Boolean = control.requestCancel()
+
+    /** Ends the batch because Android's time limit for the foreground service is reached. */
+    fun requestTimeLimitStop(message: String): Boolean {
+        val isStopping = control.requestCancel()
+        if (isStopping) timeLimit.publish(message)
+        return isStopping
+    }
 
     fun abortActiveTransfer() = control.abortActiveTransfer()
 

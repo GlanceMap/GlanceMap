@@ -15,6 +15,12 @@ periodic queue reads once they are delivered. Network recovery and stop handling
 `LiveTrackingRecoveryRunner` owns the network watch, the upload recovery job and this retry worker.
 The service keeps the send mutex and the stop confirmation.
 
+`LiveTrackingForeground` owns the service's foreground state. Android 12 and later can refuse a foreground service that
+is restarted while the app is in the background, and Android 14 and later one without the location permission. The
+service then stops instead of crashing: it asks not to be redelivered, because Android would only refuse it again, keeps
+the saved session untouched and shows a notification with Resume and Stop. The Live Tracking page shows the same state,
+also after a restart of the app. A stop the user asked for goes on without the notification.
+
 The position queue migrates the existing preferences array into an atomic journal snapshot on
 first use. The old preferences remain as a recovery reference; once the journal exists it is
 authoritative and the old copy will not receive later updates. Enqueue, acknowledgement, and

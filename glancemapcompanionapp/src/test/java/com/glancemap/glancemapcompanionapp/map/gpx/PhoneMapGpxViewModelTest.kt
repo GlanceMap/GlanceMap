@@ -21,6 +21,7 @@ class PhoneMapGpxViewModelTest {
     private val routeSource = PhoneMapGpxSource(id = "lake", displayName = "lake.gpx")
     private val folderFile =
         PhoneGpxFolderFile(id = "folder-1", displayName = "ridge.gpx", documentUri = "content://ridge")
+    private val routeFailures = mutableMapOf<String, Exception>()
     private val routeReads = mutableListOf<String>()
     private val folderReads = mutableListOf<String>()
     private val folderRevisions = mutableMapOf<String, String>()
@@ -159,11 +160,59 @@ class PhoneMapGpxViewModelTest {
         assertEquals(listOf(broken.documentUri), folderReads)
     }
 
+    @Test
+    fun aDamagedLibraryRouteIsLeftOutAndTheOtherTracksLoad() {
+        val damaged =
+            mapOf(
+                "empty" to ByteArray(0),
+                "malformed" to "<gpx><trk><trkseg>".toByteArray(),
+                "not-gpx" to ByteArray(64),
+                "waypoints" to "<gpx><wpt lat=\"45.0\" lon=\"6.0\"/></gpx>".toByteArray(),
+            )
+        routes += damaged
+        val sources = damaged.keys.map { id -> PhoneMapGpxSource(id = id, displayName = "$id.gpx", revision = 1L) }
+        val viewModel = viewModel()
+
+        viewModel.synchronize(sources + routeSource, listOf(folderFile), initiallyEnabledId = "empty")
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("lake", "folder-1"), state.items.map { it.id })
+        assertTrue(state.hasLoaded)
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun aLibraryRouteThatIsTooLargeOrWhoseIndexCannotBeReadIsLeftOut() {
+        val failures =
+            mapOf(
+                "too-large" to IllegalArgumentException("GPX file is too large (maximum 32 MiB)."),
+                "bad-index" to com.google.gson.JsonSyntaxException("index"),
+                "no-access" to java.io.IOException("index"),
+            )
+        routeFailures += failures
+        val sources = failures.keys.map { id -> PhoneMapGpxSource(id = id, displayName = "$id.gpx", revision = 1L) }
+        val viewModel = viewModel()
+
+        viewModel.synchronize(sources + routeSource, listOf(folderFile), initiallyEnabledId = null)
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("lake", "folder-1"), state.items.map { it.id })
+        assertTrue(state.hasLoaded)
+
+        // The index can be read again: its routes are retried, while the oversized file waits for a change.
+        routeFailures.clear()
+        failures.keys.forEach { id -> routes[id] = gpx(47.0) }
+        routeReads.clear()
+        viewModel.synchronize(sources, listOf(folderFile), initiallyEnabledId = null)
+        assertEquals(listOf("bad-index", "no-access"), routeReads)
+    }
+
     private fun viewModel() =
         PhoneMapGpxViewModel(
             PhoneMapGpxDependencies(
                 routeMapBytes = { id ->
                     routeReads += id
+                    routeFailures[id]?.let { throw it }
                     routes[id]
                 },
                 openFolderFile = { file ->

@@ -1060,6 +1060,7 @@ Pourquoi cela serait utile :
     <string name="transfer_notification_transfer_complete">Transfert terminé</string>
     <string name="transfer_notification_sent_value_to_value">%1$s envoyé à %2$s</string>
     <string name="transfer_notification_transfer_failed">Échec du transfert</string>
+    <string name="transfer_notification_time_limit">"La limite de temps d\'Android a arrêté le transfert. Renvoyez les fichiers pour continuer."</string>
     <string name="transfer_notification_transferring">Transfert en cours…</string>
     <string name="transfer_status_verifying">Vérification…</string>
     <string name="transfer_status_preparing">Préparation…</string>
@@ -1117,6 +1118,7 @@ Pourquoi cela serait utile :
     <string name="tracking_notification_missing_live_tracking_settings">Paramètres de suivi en direct manquants</string>
     <string name="tracking_notification_starting_live_tracking">Démarrage du suivi en direct</string>
     <string name="tracking_notification_live_tracking_paused">Suivi en direct en pause</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android a arrêté le suivi en direct. Touchez Reprendre pour continuer.</string>
     <string name="tracking_notification_restoring_live_tracking">Restauration du suivi en direct</string>
     <string name="tracking_notification_restoring_gps_tracking">Restauration du suivi GPS</string>
     <string name="tracking_notification_location_permission_is_required">L’autorisation d’accéder à la position est nécessaire</string>

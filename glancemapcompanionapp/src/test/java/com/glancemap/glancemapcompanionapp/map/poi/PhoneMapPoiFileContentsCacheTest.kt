@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneRebuildableCacheFile
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -73,6 +75,81 @@ class PhoneMapPoiFileContentsCacheTest {
         contents(gone)
 
         assertEquals(listOf("a.poi", "b.poi", "b.poi"), reads)
+    }
+
+    @Test
+    fun theNextStartReadsOnlyNewAndChangedFiles() {
+        val unchanged = settledFile("alps.poi", "abc")
+        val changed = settledFile("jura.poi", "abc")
+        val category = PoiSqliteCategory(id = 3, name = "Fontaine d’eau", parentId = 1, directCount = 2)
+        val root = PoiSqliteCategory(id = 1, name = "root", parentId = null, directCount = 0)
+        val contents = PhoneMapPoiFileContents(isReadable = true, poiCount = 2, categories = listOf(root, category))
+        savedCache().run {
+            contents(unchanged) { contents }
+            contents(changed) { contents }
+            save()
+        }
+
+        changed.appendText("d")
+        val next = savedCache()
+
+        assertEquals(contents, next.contents(unchanged, read = ::read))
+        assertEquals(4, next.contents(changed, read = ::read).poiCount)
+        assertEquals(listOf("jura.poi"), reads)
+    }
+
+    @Test
+    fun aDamagedSavedCacheOrOneFromAnotherVersionIsReadAgain() {
+        val file = settledFile("alps.poi", "")
+        savedCache().run {
+            contents(file, read = ::read)
+            save()
+        }
+        val saved = directory.resolve("saved.bin")
+        val good = saved.readBytes()
+
+        savedCache(stamp = 2L).contents(file, read = ::read)
+        saved.writeBytes(good.copyOf(good.size - 3))
+        savedCache().contents(file, read = ::read)
+        saved.writeBytes(good.copyOf().also { it[good.size - 1] = 9 })
+        savedCache().contents(file, read = ::read)
+        saved.writeBytes(good)
+        savedCache().contents(file, read = ::read)
+
+        assertEquals(4, reads.size)
+    }
+
+    @Test
+    fun aFileThatDidNotOpenOrWasJustWrittenIsNotKeptForTheNextStart() {
+        val unreadable = settledFile("broken.poi", "abc")
+        val justWritten = directory.resolve("my-places.poi").apply { writeText("") }
+        savedCache().run {
+            contents(unreadable) {
+                PhoneMapPoiFileContents(isReadable = false, poiCount = null, categories = emptyList())
+            }
+            contents(justWritten) { read(it) }
+            save()
+        }
+        reads.clear()
+
+        val next = savedCache()
+        next.contents(unreadable, read = ::read)
+        next.contents(justWritten, read = ::read)
+
+        assertEquals(listOf("broken.poi", "my-places.poi"), reads)
+    }
+
+    private fun settledFile(
+        name: String,
+        text: String,
+    ) = directory.resolve(name).apply {
+        writeText(text)
+        setLastModified(lastModified() - 60_000)
+    }
+
+    private fun savedCache(stamp: Long = 1L): PhoneMapPoiFileContentsCache {
+        val saved = PhoneRebuildableCacheFile(directory.resolve("saved.bin"), stamp)
+        return PhoneMapPoiFileContentsCache(saved)
     }
 
     @Test

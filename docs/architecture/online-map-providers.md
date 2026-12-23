@@ -191,7 +191,11 @@ or prefetch feature.
 Layers also offers an independent OpenSeaMap seamark overlay on the 2D online and
 offline map renderers, including comparison maps. It is an online layer, not part of
 the offline basemap, and is unavailable in terrain preview. MapLibre adds a raster
-source to each style; Mapsforge uses an in-memory tile cache. GPX and POI annotations
+source to each style. Over an offline map, Mapsforge draws every tile overlay through one HTTP client with a 48 MB disk
+cache (`PhoneOverlayTileHttp`, `overlay-tiles` in the app's cache folder), so reopening the map does not download the
+same tiles again. It follows each service's own cache headers, as MapLibre does online: an expired tile is checked with
+the server and one marked `no-store` is not kept. Rain radar, lightning and heat hotspots use another client
+(`PhoneConditionsHttp.kt`) that keeps nothing on disk. GPX and POI annotations
 stay above it. Both renderers overzoom the last available tiles above zoom 18.
 Credits are visible with the map. [OpenSeaMap's FAQ](https://openseamap.org/index.php?L=1&id=faq)
 identifies chart tiles as CC BY-SA 2.0 and the underlying OSM data as ODbL. No published

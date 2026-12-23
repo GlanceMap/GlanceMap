@@ -12,9 +12,11 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSou
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.storage.portablePhoneFileName
+import com.glancemap.glancemapcompanionapp.map.storage.writeSynced
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
 import java.io.FileInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -61,19 +63,7 @@ internal class PhoneElevationStore(
             val name = displayName(contentResolver, uri) ?: return@forEach
             if (!name.isPhoneDemFileName()) return@forEach
             val destination = nextDestination(name)
-            val copied =
-                runCatching {
-                    val input = contentResolver.openInputStream(uri) ?: return@runCatching false
-                    input.use { source ->
-                        destination.outputStream().use { output -> source.copyTo(output) }
-                    }
-                    true
-                }.getOrDefault(false)
-            if (copied && destination.isFile && destination.length() > 0L) {
-                imported += 1
-            } else {
-                destination.delete()
-            }
+            if (installPhoneDemCopy(destination) { contentResolver.openInputStream(uri) }) imported += 1
         }
         return imported
     }
@@ -106,6 +96,28 @@ internal class PhoneElevationStore(
             if (!candidate.exists()) return candidate
             index += 1
         }
+    }
+}
+
+/**
+ * Copies one elevation file beside [destination] and moves it into place once it is complete, so an import that is
+ * interrupted never leaves a cut tile under a name the map reads.
+ */
+internal fun installPhoneDemCopy(
+    destination: File,
+    openInputStream: () -> InputStream?,
+): Boolean {
+    val temporary = File(destination.parentFile, ".${destination.name}.import.part")
+    return try {
+        val source = openInputStream()
+        source?.use { input -> temporary.writeSynced { output -> input.copyTo(output) } }
+        source != null && temporary.length() > 0L && temporary.renameTo(destination)
+    } catch (_: IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    } finally {
+        temporary.delete()
     }
 }
 

@@ -20,6 +20,7 @@ import com.glancemap.trailcore.profile.buildTrailRouteProfile
 import com.glancemap.trailcore.profile.windowFromDistance
 import com.glancemap.trailcore.routing.BRouterRouteOutput
 import com.google.gson.Gson
+import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -171,7 +172,6 @@ class RouteLibraryRepository(
             }
         }
 
-    @Suppress("LongMethod") // Import, parse, profile, and index updates are one atomic repository operation.
     private suspend fun importRoute(
         uri: Uri,
         displayName: String,
@@ -184,19 +184,11 @@ class RouteLibraryRepository(
             val id = UUID.randomUUID().toString()
             val storedFileName = "$id.gpx"
             val destination = File(routesDirectory, storedFileName)
-            appContext.contentResolver.openInputStream(uri)?.use { input ->
-                destination.outputStream().use { output -> input.copyTo(output) }
-            } ?: error(appContext.getString(R.string.route_library_cannot_read_the_selected_gpx_file))
-
+            val unreadable = appContext.getString(R.string.route_library_could_not_read_the_gpx_route)
             val parsed =
-                runCatching {
-                    destination.inputStream().use(CompanionGpxRouteParser::parse)
-                }.getOrElse { error ->
-                    destination.delete()
-                    throw IllegalArgumentException(
-                        error.message ?: appContext.getString(R.string.route_library_could_not_read_the_gpx_route),
-                        error,
-                    )
+                storeRouteGpx(destination, unreadable) { output ->
+                    appContext.contentResolver.openInputStream(uri)?.use { input -> input.copyTo(output) }
+                        ?: error(appContext.getString(R.string.route_library_cannot_read_the_selected_gpx_file))
                 }
             saveParsedRouteLocked(
                 destination = destination,
@@ -223,15 +215,10 @@ class RouteLibraryRepository(
                 stored.findWatchRoute(sha256)?.let { return@withLock WatchRouteImport.AlreadyInLibrary(it) }
                 routesDirectory.mkdirs()
                 val destination = File(routesDirectory, "${UUID.randomUUID()}.gpx")
-                file.copyTo(destination)
+                val unreadable = appContext.getString(R.string.route_library_could_not_read_the_gpx_route)
                 val parsed =
-                    runCatching {
-                        destination.inputStream().use(CompanionGpxRouteParser::parse)
-                    }.getOrElse { error ->
-                        destination.delete()
-                        val message =
-                            error.message ?: appContext.getString(R.string.route_library_could_not_read_the_gpx_route)
-                        throw IllegalArgumentException(message, error)
+                    storeRouteGpx(destination, unreadable) { output ->
+                        file.inputStream().use { input -> input.copyTo(output) }
                     }
                 val state =
                     saveParsedRouteLocked(
@@ -281,29 +268,8 @@ class RouteLibraryRepository(
             val id = replace?.routeId ?: UUID.randomUUID().toString()
             val destination = File(routesDirectory, "$id.gpx")
             replace?.let { CompanionGpxRouteParser.parse(gpxBytes.inputStream()) }
-            // Written beside the route and moved into place once complete, so a failed write never leaves a
-            // half-written GPX, nor destroys the one a replacement was meant to update.
-            val temporary = File(routesDirectory, ".$id.gpx.part")
-            val parsed =
-                try {
-                    temporary.writeBytes(gpxBytes)
-                    val parsed =
-                        runCatching {
-                            temporary.inputStream().use(CompanionGpxRouteParser::parse)
-                        }.getOrElse { error ->
-                            throw IllegalArgumentException(
-                                error.message
-                                    ?: appContext.getString(
-                                        R.string.route_library_could_not_read_the_generated_gpx_route,
-                                    ),
-                                error,
-                            )
-                        }
-                    check(temporary.renameTo(destination)) { "Could not save the GPX route." }
-                    parsed
-                } finally {
-                    temporary.delete()
-                }
+            val unreadable = appContext.getString(R.string.route_library_could_not_read_the_generated_gpx_route)
+            val parsed = storeRouteGpx(destination, unreadable) { output -> output.write(gpxBytes) }
             val saved =
                 saveParsedRouteLocked(
                     destination = destination,
@@ -578,7 +544,8 @@ class RouteLibraryRepository(
         val file = AtomicFile(indexFile)
         if (!indexFile.exists() && !File(indexFile.path + ".bak").exists()) return RouteLibraryIndex()
         return file.openRead().reader().use { reader ->
-            requireNotNull(gson.fromJson(reader, RouteLibraryIndex::class.java)) { "Route library index is empty" }
+            gson.fromJson(reader, RouteLibraryIndex::class.java)
+                ?: throw JsonParseException("Route library index is empty")
         }
     }
 

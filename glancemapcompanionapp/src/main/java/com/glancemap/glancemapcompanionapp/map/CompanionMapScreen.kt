@@ -193,7 +193,7 @@ internal fun CompanionMapScreen(
     val activeMapRuntime = if (mapActive) mapRuntime else MapRuntime()
     val activeComparisonMapRuntime = if (mapActive) comparisonMapRuntime else MapRuntime()
     val offlineRendererRefs by PhoneOfflineMapRendererDiagnostics.rendererRefs.collectAsStateWithLifecycle()
-    val phoneDebugCaptureState = PhoneDebugCapture.state.collectAsState()
+    val phoneDebugCaptureState = PhoneDebugCapture.state.collectAsStateWithLifecycle()
     // Log counters change per entry; the map only needs capture lifecycle changes.
     val captureSessionId by remember { derivedStateOf { phoneDebugCaptureState.value.sessionId } }
     val captureActive by remember { derivedStateOf { phoneDebugCaptureState.value.active } }

@@ -9,6 +9,7 @@ internal fun liveTrackingMessageResource(message: String): Int? =
         "Missing live tracking settings" -> R.string.tracking_notification_missing_live_tracking_settings
         "Starting live tracking" -> R.string.tracking_notification_starting_live_tracking
         "Live tracking paused" -> R.string.tracking_notification_live_tracking_paused
+        LIVE_TRACKING_INTERRUPTED -> R.string.tracking_notification_live_tracking_interrupted
         "Restoring live tracking" -> R.string.tracking_notification_restoring_live_tracking
         "Restoring GPS tracking" -> R.string.tracking_notification_restoring_gps_tracking
         "Location permission is required" -> R.string.tracking_notification_location_permission_is_required

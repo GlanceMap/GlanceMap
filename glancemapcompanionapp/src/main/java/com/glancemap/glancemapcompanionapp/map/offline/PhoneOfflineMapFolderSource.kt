@@ -54,9 +54,10 @@ internal class PhoneOfflineMapFolderSource(
             }
         }
         mbtilesMemory.clear()
-        forgetSelectedFolder()
+        preferences().edit().remove(KEY_FOLDER_URI).apply()
     }
 
+    /** A folder that cannot be read now, such as one on an SD card not mounted yet, stays selected. */
     @Suppress("CyclomaticComplexMethod", "ReturnCount", "TooGenericExceptionCaught")
     fun syncSelectedFolder(): PhoneOfflineMapFolderSyncResult {
         val treeUri = selectedFolderUri() ?: return PhoneOfflineMapFolderSyncResult()
@@ -64,14 +65,12 @@ internal class PhoneOfflineMapFolderSource(
         val folder = runCatching { DocumentFile.fromTreeUri(context, treeUri) }.getOrNull()
         val canRead = canReadForScan(folder, scan)
         if (folder == null || !canRead) {
-            forgetSelectedFolder()
             return scan.fail(PhoneOfflineMapError.FOLDER_PERMISSION_LOST)
         }
         val documents =
             try {
                 folder.listFiles()
             } catch (_: SecurityException) {
-                forgetSelectedFolder()
                 return scan.fail(PhoneOfflineMapError.FOLDER_PERMISSION_LOST)
             } catch (_: Exception) {
                 return scan.fail(PhoneOfflineMapError.FOLDER_SCAN_FAILED)
@@ -106,7 +105,6 @@ internal class PhoneOfflineMapFolderSource(
                 ),
             )
         } catch (_: SecurityException) {
-            forgetSelectedFolder()
             scan.fail(PhoneOfflineMapError.FOLDER_PERMISSION_LOST)
         } catch (_: Exception) {
             scan.fail(PhoneOfflineMapError.FOLDER_SCAN_FAILED)
@@ -156,10 +154,6 @@ internal class PhoneOfflineMapFolderSource(
         }
 
     private fun selectedFolderUri(): Uri? = preferences().getString(KEY_FOLDER_URI, null)?.let(Uri::parse)
-
-    private fun forgetSelectedFolder() {
-        preferences().edit().remove(KEY_FOLDER_URI).apply()
-    }
 
     private fun preferences() = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 

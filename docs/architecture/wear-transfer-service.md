@@ -108,7 +108,13 @@ It delegates:
 |---|---|
 | reading the picked files and asking the watch which it already has | `BatchTransferPreflight` |
 | pause, resume and cancel flags, the attempt in flight, the cancel/error outcomes | `BatchTransferControl` |
+| the outcome when Android's time limit ends the batch | `BatchTransferTimeLimit` |
 | how often a file may retry HTTP with a fresh endpoint, and which failures qualify | `FreshHttpRetryBudget` |
+
+Android 15 and later stop a `dataSync` foreground service after about six hours in the background. `FileTransferService.onTimeout`
+then ends the batch at once, tells the user and keeps the chosen files selected. Sending
+again skips the files already sent and continues a Wi-Fi transfer from the watch's `.part` file; a Bluetooth one starts
+over.
 
 `HttpTransferServer` (`transfer/strategy`) serves the file to the watch. Each download response
 starts an `HttpDownloadWatchdog`, which ends the request with an `HTTP_STALLED_RETRY:` or

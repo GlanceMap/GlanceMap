@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.PrivacyPolicyActivity
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
@@ -131,31 +132,31 @@ internal fun FilePickerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val hikeController: PhoneHikeViewModel = composeViewModel(factory = PhoneHikeViewModel.Factory)
 
-    val uiState by viewModel.uiState.collectAsState()
-    val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsState()
-    val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsState()
-    val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsState()
-    val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val activeHikeSnapshot by viewModel.activeHikeSnapshot.collectAsStateWithLifecycle()
+    val liveHikeSyncEnabled by viewModel.liveHikeSyncEnabled.collectAsStateWithLifecycle()
+    val routeLibraryUiState by routeLibraryViewModel.uiState.collectAsStateWithLifecycle()
+    val phoneMapPoiUiState by phoneMapPoiViewModel.uiState.collectAsStateWithLifecycle()
     val locationWeatherViewModel: LocationWeatherViewModel =
         composeViewModel(factory = LocationWeatherViewModel.Factory)
-    val tripPlanUiState by tripPlanViewModel.uiState.collectAsState()
+    val tripPlanUiState by tripPlanViewModel.uiState.collectAsStateWithLifecycle()
     // The trip open as the Hike panel's Trip tab, while that tab is selected.
     val tripTabId by remember(hikeController) {
         hikeController.state
             .map { hike -> hike.data.tripId.takeIf { hike.data.tripSelected } }
             .distinctUntilChanged()
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val tripMap = rememberTripMapState()
     val tripLayer = rememberTripMapLayer(tripMap, tripTabId, tripPlanUiState)
-    val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsState()
+    val phoneGuidanceState by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val lastTransferGpx =
         remember(uiState.selectedFileUris, uiState.selectedFileDisplayNames) {
             uiState.selectedFileUris
                 .zip(uiState.selectedFileDisplayNames)
                 .lastOrNull { (_, name) -> name.endsWith(".gpx", ignoreCase = true) }
         }
-    val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsState()
-    val debugCaptureState by viewModel.debugCaptureState.collectAsState()
+    val lastImportedPoiFile by viewModel.lastImportedPoiFile.collectAsStateWithLifecycle()
+    val debugCaptureState by viewModel.debugCaptureState.collectAsStateWithLifecycle()
 
     LaunchedEffect(lastImportedPoiFile?.uri) {
         if (lastImportedPoiFile != null) phoneMapPoiViewModel.refresh()
@@ -200,7 +201,7 @@ internal fun FilePickerScreen(
     )
     var libraryMapTool by rememberSaveable { mutableStateOf<MapTool?>(null) }
     val gpxOpenModel: PhoneGpxOpenViewModel = composeViewModel(factory = PhoneGpxOpenViewModel.Factory)
-    val gpxOpenState by gpxOpenModel.uiState.collectAsState()
+    val gpxOpenState by gpxOpenModel.uiState.collectAsStateWithLifecycle()
     val mapPois =
         remember(phoneMapPoiUiState.pois, gpxOpenState.preview) {
             phoneMapPoiUiState.pois + phoneGpxOpenPois(gpxOpenState.preview)
@@ -311,7 +312,7 @@ internal fun FilePickerScreen(
         handledSendToWatchToken = openSendToWatchToken
     }
 
-    val bundlePopupRequested by PhoneOfflineBundlePopupRequests.isRequested.collectAsState()
+    val bundlePopupRequested by PhoneOfflineBundlePopupRequests.isRequested.collectAsStateWithLifecycle()
     LaunchedEffect(bundlePopupRequested) {
         // The bundle popup belongs to the map, so a request from the notification brings the map forward.
         if (bundlePopupRequested && !activeHomeArea.usesMapDestination()) activeHomeArea = CompanionHomeArea.MAP

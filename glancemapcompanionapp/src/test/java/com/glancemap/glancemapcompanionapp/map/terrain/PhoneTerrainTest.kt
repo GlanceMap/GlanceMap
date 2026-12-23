@@ -11,6 +11,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mapsforge.core.model.BoundingBox
 import java.io.DataOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -35,6 +37,27 @@ class PhoneTerrainTest {
     fun demTileIdsUseHgtHemisphereNaming() {
         assertEquals("N46E006", phoneDemTileId(46, 6))
         assertEquals("S01W001", phoneDemTileId(-1, -1))
+    }
+
+    @Test
+    fun anImportedElevationFileTakesItsNameOnlyOnceItIsComplete() {
+        val folder = temporaryFolder.newFolder()
+        val destination = folder.resolve("N00E000.hgt")
+        val cutAfterFourBytes =
+            object : InputStream() {
+                private var served = 0
+
+                override fun read(): Int = if (served++ < 4) 1 else throw IOException("Storage went away")
+            }
+
+        assertFalse(installPhoneDemCopy(destination) { cutAfterFourBytes })
+        assertFalse(installPhoneDemCopy(destination) { ByteArray(0).inputStream() })
+        assertFalse(installPhoneDemCopy(destination) { null })
+        assertEquals(emptyList<String>(), folder.list().orEmpty().toList())
+
+        assertTrue(installPhoneDemCopy(destination) { byteArrayOf(1, 2, 3).inputStream() })
+        assertEquals(listOf("N00E000.hgt"), folder.list().orEmpty().toList())
+        assertEquals(listOf<Byte>(1, 2, 3), destination.readBytes().toList())
     }
 
     @Test

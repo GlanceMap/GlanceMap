@@ -145,7 +145,9 @@ reads only its own file, so the results are the same as checking one by one); th
 then reads the cached results. This mostly shortens the first scan after a reinstall, when
 the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans run one at
 a time: a refresh that supersedes a running scan stops it at the next file, and the next
-scan reuses the checks already made.
+scan reuses the checks already made. The linked elevation folder's scan, which runs at each map start, uses the same
+results for the tiles already installed, so it decompresses only new or changed ones; a damaged tile is still replaced
+from the folder, and a damaged tile in the folder is still rejected.
 
 ### Data already on the phone
 
@@ -265,7 +267,8 @@ so every folder scan leaves it out, and Delete file. A read-only folder offers o
 settings show how many files are hidden and bring them all back; changing or clearing the folder also forgets
 them. Deleting a Library folder still deletes the GPX folder files inside it, with a warning. Map and POI
 folders are import sources: deleting in the app removes only the app's copy, which a later folder scan imports
-again.
+again. A folder that cannot be read, such as one on an SD card that is not mounted yet, stays linked in all five folder
+settings: the scan reports the error and the next one tries again. Only clearing the folder forgets it.
 
 `PhoneGpxFolderSource` keeps the last GPX folder scan for the app process
 (`PhoneGpxFolderScanCache`). Opening the map or Library again reuses it while a single query of the

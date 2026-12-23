@@ -10,6 +10,8 @@ internal class PhoneGpxContentCache(
     private val maxEntries: Int = MAX_ENTRIES,
     private val maxPoints: Int = MAX_POINTS,
     private val maxBytes: Int = MAX_BYTES,
+    /** Keeps parsed files between starts of the app; null keeps them in memory only. */
+    private val store: PhoneGpxParsedStore? = null,
 ) {
     private data class Entry(
         val parsed: ParsedCompanionRoute,
@@ -33,10 +35,20 @@ internal class PhoneGpxContentCache(
     fun parseContents(bytes: ByteArray): ParsedCompanionRoute {
         val key = MessageDigest.getInstance("SHA-256").digest(bytes).toList()
         entries[key]?.let { return it.parsed }
-        val entry = Entry(CompanionGpxRouteParser.parseContents(bytes.inputStream()), bytes.size)
+        val entry = Entry(storedOrParsed(key, bytes), bytes.size)
         // Admission uses the same combined point budget as eviction, so an oversized file cannot flush the cache.
         if (entry.points <= maxPoints && entry.bytes <= maxBytes) retain(key, entry)
         return entry.parsed
+    }
+
+    private fun storedOrParsed(
+        key: List<Byte>,
+        bytes: ByteArray,
+    ): ParsedCompanionRoute {
+        if (store == null) return CompanionGpxRouteParser.parseContents(bytes.inputStream())
+        val hash = key.joinToString("") { byte -> "%02x".format(byte) }
+        return store.load(hash)
+            ?: CompanionGpxRouteParser.parseContents(bytes.inputStream()).also { parsed -> store.save(hash, parsed) }
     }
 
     private fun retain(

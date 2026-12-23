@@ -43,6 +43,18 @@ Moving a route sets `folderChosen` on its entry, and that choice wins over autom
 sorting from then on, including a move back to the root. Entries saved before
 auto-sorting count as chosen only when they already held a folder.
 
+## Stored route files
+
+Every saved GPX goes through `storeRouteGpx`: it is written beside the route, forced to disk, read back and only
+then moved into place. Recordings do the same in `saveRecordedGpx`. If the phone shuts down during a save, no cut or
+empty route is left under the final name.
+
+A stored route can still be damaged. The map then leaves it out and loads the other tracks, as it does for a GPX
+in a linked folder (`phoneGpxTrackLoad`). The `gpx_load` diagnostic gives the reason: `no_track` for an empty file
+or one of waypoints only, `parse_error`, `too_large` above 32 MiB, and `read_error` when the file or the Library
+index cannot be read. Only `read_error` and `unavailable` are tried again at the next load. The user's file is
+never deleted or changed.
+
 ## Preset folder appearance
 
 Preset folders offer Customize appearance like user folders; only rename and delete

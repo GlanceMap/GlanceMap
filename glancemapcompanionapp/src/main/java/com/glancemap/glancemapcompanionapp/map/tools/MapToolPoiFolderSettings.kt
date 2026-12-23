@@ -71,10 +71,7 @@ internal fun MapToolsPoiFolderSettings() {
         Text(stringResource(R.string.phone_poi_folder_select))
     }
     Text(stringResource(R.string.phone_poi_folder_summary))
-    if (!hasFolder) {
-        result?.takeIf { it.permissionLost }?.let { Text(stringResource(R.string.phone_poi_folder_permission_lost)) }
-        return
-    }
+    if (!hasFolder) return
     MapToolsPoiFolderStatus(result, scans)
     OutlinedButton(onClick = sync, enabled = !scanning, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.phone_poi_folder_rescan))
@@ -105,6 +102,7 @@ private fun MapToolsPoiFolderStatus(
     rememberPhoneSourceFolderFileCount(PhoneSourceFolder.POI, refreshKey = scans)?.let { count ->
         Text(pluralStringResource(R.plurals.phone_folder_poi_file_count, count, count))
     }
+    if (result?.folderUnreadable == true) Text(stringResource(R.string.phone_poi_folder_permission_lost))
     result?.takeIf { it.importedCount > 0 || it.failedCount > 0 }?.let {
         Text(stringResource(R.string.phone_poi_folder_scan_result, it.importedCount, it.failedCount))
     }

@@ -6424,6 +6424,7 @@
 
 
     <string name="tracking_notification_live_tracking_paused">Live-Tracking pausiert</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android hat das Live-Tracking gestoppt. Tippe auf „Fortsetzen“, um weiterzumachen.</string>
 
 
 
@@ -6699,6 +6700,7 @@
 
 
     <string name="transfer_notification_transfer_failed">"Übertragung fehlgeschlagen"</string>
+    <string name="transfer_notification_time_limit">"Das Zeitlimit von Android hat die Übertragung gestoppt. Sende die Dateien erneut, um fortzufahren."</string>
 
 
 

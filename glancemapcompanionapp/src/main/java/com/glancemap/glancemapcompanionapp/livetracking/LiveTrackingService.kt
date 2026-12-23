@@ -4,19 +4,15 @@ package com.glancemap.glancemapcompanionapp.livetracking
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.ServiceInfo
 import android.location.Location
-import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.ActivityCompat
-import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.*
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingServiceIntents.ACTION_UPDATE_ALERT_SETTINGS
@@ -85,6 +81,7 @@ class LiveTrackingService : Service() {
     @Volatile
     private var isStopping = false
     private val notifications = LiveTrackingNotifications(this, { isPaused }, { isStopping })
+    private val foreground = LiveTrackingForeground(this, notifications)
 
     @Volatile
     private var pauseRequested = false
@@ -173,18 +170,12 @@ class LiveTrackingService : Service() {
         startId: Int,
     ): Int =
         when (intent?.action) {
-            ACTION_PAUSE -> {
-                if (restoreActiveSessionIfNeeded()) pauseTracking()
-                START_REDELIVER_INTENT
-            }
+            ACTION_PAUSE -> restoreActiveSessionIfNeeded().also { if (it.isRunning) pauseTracking() }.startResult
 
-            ACTION_RESUME -> {
-                if (restoreActiveSessionIfNeeded()) resumeTracking()
-                START_REDELIVER_INTENT
-            }
+            ACTION_RESUME -> restoreActiveSessionIfNeeded().also { if (it.isRunning) resumeTracking() }.startResult
 
             ACTION_UPDATE_ALERT_SETTINGS -> {
-                if (!restoreActiveSessionIfNeeded()) {
+                if (!restoreActiveSessionIfNeeded().isRunning) {
                     stopSelf(startId)
                     START_NOT_STICKY
                 } else {
@@ -194,7 +185,8 @@ class LiveTrackingService : Service() {
             }
 
             ACTION_STOP -> {
-                if (restoreActiveSessionIfNeeded(startUpdates = false)) stopTracking() else finishStopped("Stopped")
+                val restored = restoreActiveSessionIfNeeded(startUpdates = false)
+                if (restored.isRunning) stopTracking() else finishStopped("Stopped")
                 START_REDELIVER_INTENT
             }
 
@@ -214,9 +206,11 @@ class LiveTrackingService : Service() {
         super.onDestroy()
     }
 
-    private fun startOrRestoreTracking(intent: Intent?): Int =
-        if (restoreActiveSessionIfNeeded()) {
-            START_REDELIVER_INTENT
+    private fun startOrRestoreTracking(intent: Intent?): Int {
+        val restored = restoreActiveSessionIfNeeded()
+        // After a refusal the saved session waits for the user; this intent must not start a new one over it.
+        return if (restored != LiveTrackingRestore.NO_SESSION) {
+            restored.startResult
         } else {
             val parsedSettings = intent?.toLiveTrackingSettings()
             if (parsedSettings == null) {
@@ -235,21 +229,28 @@ class LiveTrackingService : Service() {
                 LiveTrackingControlQueue.clear(this)
                 persistActiveSession()
                 LiveTrackingSessionStore.setStarting()
-                startForegroundNotification("Starting live tracking")
-                startTracking()
-                START_REDELIVER_INTENT
+                if (foreground.start("Starting live tracking")) startTracking() else interruptSession()
+                (if (settings != null) LiveTrackingRestore.RUNNING else LiveTrackingRestore.REFUSED).startResult
             }
         }
+    }
 
-    private fun restoreActiveSessionIfNeeded(startUpdates: Boolean = true): Boolean =
+    private fun restoreActiveSessionIfNeeded(startUpdates: Boolean = true): LiveTrackingRestore =
         if (settings != null) {
-            true
+            LiveTrackingRestore.RUNNING
         } else {
             restoreSavedSession(startUpdates)
         }
 
-    private fun restoreSavedSession(startUpdates: Boolean): Boolean {
-        val session = LiveTrackingActiveSessionStore.load(this) ?: return false
+    /** Leaves the saved session for the user to resume; without settings this instance never writes over it. */
+    private fun interruptSession(): LiveTrackingRestore {
+        settings = null
+        foreground.reportInterrupted()
+        return LiveTrackingRestore.REFUSED
+    }
+
+    private fun restoreSavedSession(startUpdates: Boolean): LiveTrackingRestore {
+        val session = LiveTrackingActiveSessionStore.load(this) ?: return LiveTrackingRestore.NO_SESSION
         settings = session.settings
         isPaused = session.isPaused || session.pausePending
         sentStart = session.sentStart
@@ -267,24 +268,34 @@ class LiveTrackingService : Service() {
                 durationMillis = (System.currentTimeMillis() - session.savedAtEpochMilliseconds).coerceAtLeast(0L),
             ),
         )
-        when (liveTrackingRecoveryMode(isPaused, isStopping)) {
+        val mode = liveTrackingRecoveryMode(isPaused, isStopping)
+        // A stop asked for by the user goes on without the notification, so a session can always be ended.
+        return if (foreground.start(mode.restoringMessage) || !startUpdates) {
+            continueRestoredSession(mode, startUpdates)
+            LiveTrackingRestore.RUNNING
+        } else {
+            interruptSession()
+        }
+    }
+
+    private fun continueRestoredSession(
+        mode: LiveTrackingRecoveryMode,
+        startUpdates: Boolean,
+    ) {
+        when (mode) {
             LiveTrackingRecoveryMode.STOPPING -> {
-                startForegroundNotification("Waiting to confirm stop")
                 recoveryRunner.startNetworkMonitoring()
                 startStopRetry()
             }
             LiveTrackingRecoveryMode.PAUSED -> {
-                startForegroundNotification("Live tracking paused")
                 LiveTrackingSessionStore.setPaused()
                 recoveryRunner.startNetworkMonitoring()
             }
             LiveTrackingRecoveryMode.ACTIVE -> {
-                startForegroundNotification("Restoring live tracking")
                 LiveTrackingSessionStore.setActive(status = "Restoring GPS tracking")
                 if (startUpdates) startTracking() else recoveryRunner.startNetworkMonitoring()
             }
         }
-        return true
     }
 
     private fun updateAlertSettings(intent: Intent) {
@@ -1953,29 +1964,11 @@ class LiveTrackingService : Service() {
             LiveTrackingPreferences.clearDraft(this)
         }
         LiveTrackingSessionStore.setStopped(status)
-        ServiceCompat.stopForeground(this@LiveTrackingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        foreground.stop()
         stopSelf()
     }
 
-    private fun startForegroundNotification(text: String) {
-        val type =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-            } else {
-                0
-            }
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            notifications.buildNotification(text).build(),
-            type,
-        )
-    }
-
-    private fun updateNotification(text: String) {
-        val notificationManager = getSystemService(NotificationManager::class.java)
-        notificationManager.notify(NOTIFICATION_ID, notifications.buildNotification(text).build())
-    }
+    private fun updateNotification(text: String) = foreground.update(text)
 
     private fun hasLocationPermission(): Boolean =
         ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -2007,18 +2000,7 @@ class LiveTrackingService : Service() {
         }
     }
 
-    private fun ArkluzLocationUpdate.toAndroidLocation(): Location =
-        Location("saved_live_tracking").also {
-            it.latitude = latitude
-            it.longitude = longitude
-            it.time = epochMilliseconds
-            it.accuracy = accuracyMeters
-            altitudeMeters?.let { value -> it.altitude = value }
-            speedMetersPerSecond?.let { value -> it.speed = value }
-        }
-
     companion object {
-        private const val NOTIFICATION_ID = 42
         private const val STOP_RETRY_DELAY_MS = 30_000L
         private const val ACQUISITION_CLEANUP_TIMEOUT_MS = 500L
 

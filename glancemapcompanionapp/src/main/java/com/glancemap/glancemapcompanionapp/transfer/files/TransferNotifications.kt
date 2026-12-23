@@ -164,6 +164,7 @@ class TransferNotifications(
                 .Builder(service, CHANNEL_ID)
                 .setContentTitle(title)
                 .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setSmallIcon(smallNotificationIconRes)
                 .setOngoing(false)
                 .setAutoCancel(true)

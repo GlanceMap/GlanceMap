@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.transfer.service.internal
 
 import android.net.Uri
+import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyFactory
 import com.glancemap.glancemapcompanionapp.transfer.TransferStrategyKind
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
@@ -225,6 +226,17 @@ internal fun buildManualPauseProgressText(
 }
 
 internal fun terminalTransferErrorProgressText(errorMessage: String): String = "Error: $errorMessage"
+
+/** The batch ended with [errorMessage]. The chosen files stay selected, so they can be sent again. */
+internal fun FileTransferUiState.stoppedByError(errorMessage: String): FileTransferUiState =
+    copy(
+        statusMessage = "Error: $errorMessage",
+        isTransferring = false,
+        isPaused = false,
+        canResume = false,
+        pauseReason = "",
+        progressText = terminalTransferErrorProgressText(errorMessage),
+    )
 
 internal fun toUserFacingTransferError(result: TransferResult): String {
     val normalized = result.message.lowercase()

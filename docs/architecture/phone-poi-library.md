@@ -76,7 +76,10 @@ applies them to the loaded source list. A read still running is neither waited f
 the choices saved when it lands, not those it started with.
 A full re-read of the sources, which an import, a download, opening the Library or a new map screen still
 starts, opens only new or changed files: `PhoneMapPoiFileContentsCache` keeps each file's readability, POI
-count and categories while its path, size and modified time stay the same, for the whole process. The user's
+count and categories while its path, size and modified time stay the same. They are also saved for the next start
+of the app (`PhoneRebuildableCacheFile`): the saved copy has a checksum and belongs to one installed version, so after
+an update or damage the files are simply read again. A file that did not open, or changed in the last few seconds, is
+not saved. The user's
 choices (shown files, hidden categories, POIs switched one by one) are applied again on every read.
 `refresh(changedFileName)` always reads that file again. On a Galaxy S8, reading ten region files' categories
 took 5 to 9 s each time.
@@ -132,7 +135,7 @@ import, then refresh the map's POI sources. A file is skipped while its size and
 date match its last import and its POI file still exists. GPX files stay with the
 GPX folder, whose waypoints already reach the POIs. A file removed from the folder
 stays among the phone's POI files until deleted there, and clearing the folder
-keeps the imported files.
+keeps the imported files. A folder that cannot be read stays linked and the page says so.
 
 The POI import dialog (`refuges/RefugesImportDialog`) owns the form state: watch, source, area
 method, bbox, file name and the selected types. Its parts live beside it:

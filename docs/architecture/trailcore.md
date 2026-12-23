@@ -56,8 +56,12 @@ The phone map reuses parsed GPX data in memory across library reloads only after
 bounded file contents. A changed file is parsed again even when its name and metadata are unchanged.
 The cache retains at most 16 entries, 100,000 points and waypoints, and 8 MiB of source data as a
 retention budget; files over either budget are parsed but not retained. The source-byte budget is
-not a measurement of heap use. Files are still read on every reload, and process restart clears the
-cache.
+not a measurement of heap use. Files are still read on every reload.
+
+`PhoneGpxParsedStore` keeps the parsed files between starts of the app, in `parsed-gpx` in the app's cache folder,
+so a file is still read and hashed but its XML is not parsed again. A stored file is found by the checksum of the GPX
+contents and belongs to one installed version of the app; a damaged one is ignored and written again. The least
+recently used files go above 48 MB.
 
 MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
 is still submitted on each overlay update.
