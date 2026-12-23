@@ -61,6 +61,8 @@ internal class TrailSearch(
     private val result: TrailSearchResult,
     /** The sources that have trails here, asked or not. */
     private val covering: Set<TrailOrigin> = setOf(TrailOrigin.OPEN_STREET_MAP),
+    /** Those that could be downloaded for it. */
+    private val offers: Set<TrailOrigin> = emptySet(),
 ) {
     private val query = view.query()
 
@@ -84,7 +86,13 @@ internal class TrailSearch(
 
     fun shownIn(next: TrailMapView): TrailResultsState {
         val trails = trailsIn(next)
-        return TrailResultsState(trails, loading = false, origins = covering, failed = result.failed)
+        return TrailResultsState(
+            trails,
+            loading = false,
+            origins = covering,
+            failed = result.failed,
+            offers = offers,
+        )
     }
 
     private companion object {

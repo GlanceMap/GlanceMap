@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -33,6 +34,7 @@ class FindTrailsViewModelTest {
     private val provider = FakeTrailProvider()
     private val library = mutableMapOf<String, String>()
     private val libraryChanges = MutableSharedFlow<Unit>()
+    private val downloaded = MutableStateFlow(emptySet<TrailOrigin>())
     private var online = true
     private var saveFails = false
     private var saves = 0
@@ -269,6 +271,67 @@ class FindTrailsViewModelTest {
         }
 
     @Test
+    fun aSourceToDownloadIsOfferedFirstAndAskedOnceItIsThere() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.showArea(MUNICH)
+            runCurrent()
+            assertEquals(setOf(TrailOrigin.BAVARIA), model.results.value.offers)
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), model.results.value.origins)
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), provider.searches.last().origins)
+
+            downloaded.value = setOf(TrailOrigin.BAVARIA)
+            runCurrent()
+            assertTrue(TrailOrigin.BAVARIA in provider.searches.last().origins)
+            assertTrue(
+                model.results.value.offers
+                    .isEmpty(),
+            )
+
+            // Nowhere near Bavaria.
+            model.showArea(view(7.0))
+            runCurrent()
+            assertFalse(TrailOrigin.BAVARIA in provider.searches.last().origins)
+            assertFalse(TrailOrigin.BAVARIA in model.results.value.offers + model.results.value.origins)
+        }
+
+    @Test
+    fun aDownloadThatEndsWhileThePanelIsClosedAsksNothingUntilItOpens() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.showArea(MUNICH)
+            runCurrent()
+            model.stopSearch()
+            downloaded.value = setOf(TrailOrigin.BAVARIA)
+            runCurrent()
+            assertEquals(1, provider.searches.size)
+
+            model.showArea(MUNICH)
+            runCurrent()
+            assertTrue(TrailOrigin.BAVARIA in provider.searches.last().origins)
+        }
+
+    @Test
+    fun offlineTheDownloadedTrailsAreFoundAndTheOthersAreNamed() =
+        runTest(dispatcher) {
+            online = false
+            downloaded.value = setOf(TrailOrigin.BAVARIA)
+            val here = listOf(MUNICH.center, GeoPoint(48.15, 11.58))
+            provider.found = listOf(FoundTrail(testTrail("a"), listOf(here)))
+            val model = viewModel()
+            model.showArea(MUNICH)
+            runCurrent()
+            assertEquals(setOf(TrailOrigin.BAVARIA), provider.searches.single().origins)
+            assertEquals(listOf("a"), model.listed())
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), model.results.value.failed)
+
+            val trail = testTrail("a")
+            model.openTrail(trail.copy(source = trail.source.copy(origin = TrailOrigin.BAVARIA)), null)
+            runCurrent()
+            assertNull(model.open.value?.problem)
+        }
+
+    @Test
     fun pickedTrailsStayUntilTheHikerGoesBackOrTheyLeaveTheList() =
         runTest(dispatcher) {
             provider.found = listOf(found("a", 7.0), found("b", 7.0), found("c", 7.01))
@@ -493,9 +556,14 @@ class FindTrailsViewModelTest {
                             route = { id -> libraryRoute(id).takeIf { id in library.values } },
                         ),
                     filters = TrailFilterPreferences(InMemorySharedPreferences()),
+                    downloaded = downloaded,
                 ),
             )
         runCurrent()
         return model
+    }
+
+    private companion object {
+        val MUNICH = TrailMapView(GeoPoint(48.14, 11.58), 5000.0)
     }
 }

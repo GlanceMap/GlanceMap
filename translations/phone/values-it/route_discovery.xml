@@ -11,6 +11,7 @@
     <string name="trails_row_train">Include un treno</string>
     <string name="trails_credit">Sentieri da Waymarked Trails, © collaboratori di OpenStreetMap</string>
     <string name="trails_credit_swiss">Sentieri da SvizzeraMobile, © Ufficio federale delle strade USTRA</string>
+    <string name="trails_credit_bavaria">Sentieri della Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0</string>
     <string name="trails_empty_title">Nessun sentiero segnalato qui</string>
     <string name="trails_empty_text">Sposta la mappa o cerca un altro luogo.</string>
     <string name="trails_zoom_title">Ingrandisci per vedere i sentieri</string>
@@ -99,4 +100,22 @@
         <item quantity="many">%1$d sentieri qui</item>
         <item quantity="other">%1$d sentieri qui</item>
     </plurals>
+    <string name="bavaria_title">Sentieri ufficiali della Baviera</string>
+    <string name="bavaria_offer">Circa 15.000 escursioni segnalate da comuni, parchi naturali e club escursionistici, anche senza connessione.</string>
+    <string name="bavaria_size">Il download è di %1$s, circa %2$s restano sul telefono.</string>
+    <string name="bavaria_metered">Stai usando i dati mobili.</string>
+    <string name="bavaria_waiting">Connessione…</string>
+    <string name="bavaria_downloading">Scaricati %1$s di %2$s</string>
+    <string name="bavaria_converting">Preparazione dei sentieri…</string>
+    <string name="bavaria_on_phone">%1$,d sentieri, %2$s, dati del %3$s</string>
+    <string name="bavaria_problem_network">Il download si è interrotto. Controlla la connessione e riprova.</string>
+    <string name="bavaria_problem_space">Sul telefono non c’è abbastanza spazio libero.</string>
+    <string name="bavaria_problem_file">Impossibile leggere il file. Riprova più tardi.</string>
+    <string name="bavaria_check_running">Ricerca di un file più recente…</string>
+    <string name="bavaria_check_newest">Questo è il file più recente.</string>
+    <string name="bavaria_check_newer">È disponibile un file più recente.</string>
+    <string name="bavaria_check_failed">Controllo non riuscito. Riprova più tardi.</string>
+    <string name="bavaria_not_now">Non ora</string>
+    <string name="bavaria_delete_title">Eliminare i sentieri della Baviera?</string>
+    <string name="bavaria_delete_text">I sentieri salvati nella Libreria restano. Puoi scaricare di nuovo quelli della Baviera.</string>
 </resources>

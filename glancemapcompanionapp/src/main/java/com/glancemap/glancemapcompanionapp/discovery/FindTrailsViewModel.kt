@@ -8,16 +8,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.bavaria.BavariaTrailProvider
+import com.glancemap.glancemapcompanionapp.discovery.bavaria.BavariaTrails
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUpdates
 import com.glancemap.glancemapcompanionapp.weather.hasValidatedInternet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,6 +39,8 @@ internal data class TrailResultsState(
     val origins: Set<TrailOrigin> = setOf(TrailOrigin.OPEN_STREET_MAP),
     /** Sources that did not answer; the trails of the others are shown. */
     val failed: Set<TrailOrigin> = emptySet(),
+    /** Sources with trails here that the hiker could download first. */
+    val offers: Set<TrailOrigin> = emptySet(),
 ) {
     /** Whose data is shown. */
     fun creditedOrigins(): Set<TrailOrigin> =
@@ -62,6 +68,8 @@ internal class FindTrailsDependencies(
     val isOnline: () -> Boolean,
     val library: TrailLibraryAccess,
     val filters: TrailFilterPreferences,
+    /** The sources whose trails were downloaded; the others that need it are only offered. */
+    val downloaded: StateFlow<Set<TrailOrigin>> = MutableStateFlow(emptySet()),
 )
 
 /** Finds marked trails for the area on the map, opens one and saves it to the Library. */
@@ -89,11 +97,14 @@ internal class FindTrailsViewModel(
 
     init {
         viewModelScope.launch {
-            filtering.filters
-                .map { it.sourcesOff }
+            combine(filtering.filters, deps.downloaded) { filters, downloaded -> filters.sourcesOff to downloaded }
                 .distinctUntilChanged()
                 .drop(1)
-                .collect { retry() }
+                .collect {
+                    // Also true while the panel is closed, when nothing is asked: the next [showArea] searches again.
+                    search = null
+                    retry()
+                }
         }
     }
 
@@ -131,19 +142,26 @@ internal class FindTrailsViewModel(
         searchJob?.cancel()
         filtering.stop()
         failed = emptySet()
+        view = null
         library.forgetHike()
     }
 
     private fun searchArea(next: TrailMapView) {
         searchJob?.cancel()
+        val (offers, covering) =
+            TrailOrigin.covering(next.query()).partition { it.isDownload && it !in deps.downloaded.value }.toSets()
+        val wanted = covering.without(filtering.filters.value.sourcesOff)
         if (!deps.isOnline()) {
-            mutableResults.value = TrailResultsState(loading = false, problem = FindTrailsProblem.OFFLINE)
-            return
+            if (wanted.none { it.isDownload }) {
+                mutableResults.value = TrailResultsState(loading = false, problem = FindTrailsProblem.OFFLINE)
+                return
+            }
+            // Downloaded trails are found all the same; the others need a retry, as after a failure.
+            failed = failed + wanted.filterNot { it.isDownload }
         }
-        val covering = TrailOrigin.covering(next.query())
-        val asked = covering.without(filtering.filters.value.sourcesOff) - failed
+        val asked = wanted - failed
         if (asked.isEmpty()) {
-            showNoAnswer(covering)
+            showNoAnswer(covering, offers)
             return
         }
         searching = TrailSearch(next, TrailSearchResult())
@@ -153,12 +171,12 @@ internal class FindTrailsViewModel(
                 attempt(
                     onFailure = {
                         failed = failed + asked
-                        showNoAnswer(covering)
+                        showNoAnswer(covering, offers)
                     },
                 ) {
                     val answer = deps.repository.discover(next.query().copy(origins = asked))
                     failed = failed + answer.failed
-                    val found = TrailSearch(next, answer.copy(failed = failed intersect covering), covering)
+                    val found = TrailSearch(next, answer.copy(failed = failed intersect covering), covering, offers)
                     val latest = view ?: next
                     search = found
                     mutableResults.value = found.shownIn(latest)
@@ -169,7 +187,10 @@ internal class FindTrailsViewModel(
     }
 
     /** While a source is switched off the filters stay in reach, as it may be the one that answers. */
-    private fun showNoAnswer(covering: Set<TrailOrigin>) {
+    private fun showNoAnswer(
+        covering: Set<TrailOrigin>,
+        offers: Set<TrailOrigin>,
+    ) {
         val othersOff = !failed.containsAll(covering)
         mutableResults.value =
             TrailResultsState(
@@ -177,6 +198,7 @@ internal class FindTrailsViewModel(
                 problem = if (othersOff) null else FindTrailsProblem.SERVICE,
                 origins = covering,
                 failed = failed intersect covering,
+                offers = offers,
             )
     }
 
@@ -185,7 +207,7 @@ internal class FindTrailsViewModel(
         metersAway: Double?,
     ) {
         openJob?.cancel()
-        if (!deps.isOnline()) {
+        if (!trail.source.origin.isDownload && !deps.isOnline()) {
             mutableOpen.value = OpenTrailState(trail, metersAway, false, OpenTrailProblem.OFFLINE)
             return
         }
@@ -225,9 +247,13 @@ internal class FindTrailsViewModel(
     }
 }
 
+private fun Pair<List<TrailOrigin>, List<TrailOrigin>>.toSets() = first.toSet() to second.toSet()
+
 private fun findTrailsDependencies(application: Application): FindTrailsDependencies {
     val library = RouteLibraryRepository(application)
     val http = TrailDiscoveryHttp()
+    val bavaria = BavariaTrails.get(application)
+    val heights = PhoneElevationRepository(application, logTileFailures = false, includeFine = true)
     val provider =
         CombinedTrailProvider(
             mapOf(
@@ -239,6 +265,11 @@ private fun findTrailsDependencies(application: Application): FindTrailsDependen
                         application.resources.configuration.locales[0]
                             .language,
                     ),
+                TrailOrigin.BAVARIA to
+                    BavariaTrailProvider(
+                        file = { bavaria.state.value.file },
+                        heightAt = { heights.elevationAt(it.latitude, it.longitude) },
+                    ),
             ),
         )
     return FindTrailsDependencies(
@@ -249,6 +280,7 @@ private fun findTrailsDependencies(application: Application): FindTrailsDependen
             TrailFilterPreferences(
                 application.getSharedPreferences(TrailFilterPreferences.FILE, Context.MODE_PRIVATE),
             ),
+        downloaded = bavaria.ready,
     )
 }
 

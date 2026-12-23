@@ -260,7 +260,16 @@ Off until you turn them on. They load online, also over an offline map.
    - Open use, the source must be named: https://opendata.swiss/en/terms-of-use
    - The service asks for fair use: one request per searched area, no bulk downloads.
 
-3. Climbing areas and free-flying takeoffs and landings
+3. Find trails in Bavaria: "Wanderwege", an optional download
+   - https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=bvv_wanderwege
+   - Credit: "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de"
+   - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+   - Changed by the app: trail networks are left out, the pieces of a trail are joined, and its line is
+     simplified by at most 4 m.
+   - The outline of Bavaria that decides where the download is offered is simplified from Natural Earth,
+     public domain: https://www.naturalearthdata.com/
+
+4. Climbing areas and free-flying takeoffs and landings
    - Imported from OpenStreetMap through the Overpass API above, for the chosen area only.
 
 - A mapped trail, climbing or flying place does not mean that access, climbing or flying is

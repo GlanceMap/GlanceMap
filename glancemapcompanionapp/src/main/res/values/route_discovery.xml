@@ -10,6 +10,7 @@
     <string name="trails_row_train">Includes a train</string>
     <string name="trails_credit">Trails from Waymarked Trails, © OpenStreetMap contributors</string>
     <string name="trails_credit_swiss">Trails from SchweizMobil, © Federal Roads Office FEDRO</string>
+    <string name="trails_credit_bavaria">Trails from the Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0</string>
     <string name="trails_empty_title">No marked trails here</string>
     <string name="trails_empty_text">Move the map or search for another place.</string>
     <string name="trails_zoom_title">Zoom in to see trails</string>
@@ -104,4 +105,22 @@
     <string name="trails_filter_unit_ft" translatable="false">ft</string>
     <string name="trails_filter_between" translatable="false">%1$s–%2$s</string>
     <string name="trails_filter_from" translatable="false">%1$s+</string>
+    <string name="bavaria_title">Bavaria’s official trails</string>
+    <string name="bavaria_offer">About 15,000 signed walks of towns, nature parks and hiking clubs, also without a connection.</string>
+    <string name="bavaria_size">The download is %1$s, about %2$s stay on the phone.</string>
+    <string name="bavaria_metered">You are using mobile data.</string>
+    <string name="bavaria_waiting">Connecting…</string>
+    <string name="bavaria_downloading">Downloaded %1$s of %2$s</string>
+    <string name="bavaria_converting">Preparing the trails…</string>
+    <string name="bavaria_on_phone">%1$,d trails, %2$s, as of %3$s</string>
+    <string name="bavaria_problem_network">The download stopped. Check your connection and try again.</string>
+    <string name="bavaria_problem_space">There is not enough free space on the phone.</string>
+    <string name="bavaria_problem_file">The file could not be read. Please try again later.</string>
+    <string name="bavaria_check_running">Looking for a newer file…</string>
+    <string name="bavaria_check_newest">This is the newest file.</string>
+    <string name="bavaria_check_newer">A newer file is available.</string>
+    <string name="bavaria_check_failed">Could not check. Please try again later.</string>
+    <string name="bavaria_not_now">Not now</string>
+    <string name="bavaria_delete_title">Delete Bavaria’s trails?</string>
+    <string name="bavaria_delete_text">Trails you saved to the Library stay. You can download Bavaria’s trails again.</string>
 </resources>

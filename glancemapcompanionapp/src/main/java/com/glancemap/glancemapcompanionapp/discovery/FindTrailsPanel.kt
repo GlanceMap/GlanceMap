@@ -101,6 +101,8 @@ internal class TrailSources(
     val covering: Set<TrailOrigin>,
     /** Those that did not answer. */
     val failed: Set<TrailOrigin>,
+    /** Those the hiker could download for this area. */
+    val offers: Set<TrailOrigin>,
     val onRetry: () -> Unit,
 )
 
@@ -203,7 +205,7 @@ private fun rememberTrailRows(
         isMetric = isMetric,
         filters = filters,
         onFilters = viewModel.filtering::change,
-        sources = TrailSources(results.origins, results.failed, viewModel::retry),
+        sources = TrailSources(results.origins, results.failed, results.offers, viewModel::retry),
         onOpen = viewModel::openTrail,
     )
 }
@@ -249,8 +251,8 @@ private fun FindTrailsResults(
                 listOf(retry, library),
             )
         state.trails.isEmpty() && state.loading -> TrailListLoading(actions.onClose)
-        // With a source switched off, the filters stay in reach to switch it on again.
-        state.trails.isEmpty() && !rows.isFiltered && state.failed.isEmpty() ->
+        // The list also holds what may bring trails here: a source to switch on, ask again or download.
+        state.trails.isEmpty() && !rows.isFiltered && state.failed.isEmpty() && state.offers.isEmpty() ->
             FindTrailsMessage(
                 TrailsMessage(
                     Icons.Filled.Signpost,

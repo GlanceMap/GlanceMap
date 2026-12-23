@@ -3,12 +3,14 @@
 **Find trails** lists the marked hiking trails of the area on the map. It is one tab of the Activity panel, beside the
 Trip tab, and opens from the left menu, the Activity's "+" menu and its empty state. Trails are browsed inside that tab;
 a trail gets a tab of its own only once it is opened in Activity. Trails come from Waymarked Trails, which publishes the
-hiking routes of OpenStreetMap, and in Switzerland and Liechtenstein also from SchweizMobil. The Route Library stays the
-only store for saved routes: nothing else is kept on the phone.
+hiking routes of OpenStreetMap, and in Switzerland and Liechtenstein also from SchweizMobil. Bavaria's official
+trails can be downloaded. The Route Library stays the only store for saved routes; besides them only that download is
+kept on the phone.
 
 > **Before a release:** the operator of Waymarked Trails has not been asked whether an app may use the hosted service
 > this way. That has to be settled first. The privacy policy and the Play privacy checklist name
-> `hiking.waymarkedtrails.org` and `api3.geo.admin.ch`, which receive the area shown on the map.
+> `hiking.waymarkedtrails.org` and `api3.geo.admin.ch`, which receive the area shown on the map, and
+> `geodaten.bayern.de`, which receives a download request only.
 
 ## Parts
 
@@ -16,6 +18,7 @@ only store for saved routes: nothing else is kept on the phone.
 | --- | --- |
 | Waymarked Trails: requests and parsing | `discovery/Waymarked*.kt`, `TrailLines.kt`, `TrailSign.kt`, `TrailTerrain.kt` |
 | SchweizMobil: requests, parsing, border, heights | `discovery/Swiss*.kt`, `TrailBounds.kt` |
+| Bavaria: download, conversion, store, cards | `discovery/bavaria/` |
 | Which sources to ask, and their answers together | `discovery/TrailOrigin.kt`, `CombinedTrailProvider.kt`, `SameTrails.kt` |
 | Recent results and time limits | `discovery/TrailDiscoveryRepository.kt` |
 | When to ask, what to list | `discovery/FindTrailsViewModel.kt`, `TrailSearchArea.kt` |
@@ -64,13 +67,19 @@ always in the head of an opened trail. The credit below the panel names the sour
 
 - **Only where it has trails.** A source is asked when the searched area reaches the ground it covers. For SchweizMobil
   that is a simplified outline of Switzerland and Liechtenstein, 3 km wider than the border (`touchesSwissTrails`).
+- **A source to download** (`TrailOrigin.isDownload`) covers an area only while its trails are on the phone. Before
+  that the results only name it in `offers`, and the list shows its card. When the download ends or is deleted, an open
+  panel searches again; a closed one asks nothing.
+- **Offline**, downloaded trails are searched and opened all the same. The other sources are named as not answering,
+  with Try again.
 - **Source filter.** Offered only where several sources have trails, all on by default, kept like the other filters. A
   source that is switched off is not asked. The last one cannot be switched off, and where only a switched-off source
   has trails it is asked all the same, as there would be nothing to show. Each source's last answer is kept for five
   minutes, so switching one does not ask the others again.
 - **A source that fails** is named above the list, with Try again, and the trails of the others are shown. It has 18
   seconds. It is then left alone until Try again or the tab is opened again, and the incomplete result is not kept.
-- **The same walk once** (`trailsShownOnce`). Two entries are the same when they have the same number and at least 90%
+- **The same walk once** (`trailsShownOnce`). Two entries are the same when they have the same number, or the same name
+  without conflicting numbers, and at least 90%
   of each line lies within 60 m of the other, compared inside the searched area over at least 500 m. A stage must also
   start and end within 300 m of the other trail's ends, as it runs along its whole route too. Anything less certain
   keeps both. OpenStreetMap's entry is kept, as its mappers note difficulty and surfaces, unless its line is in pieces.
@@ -201,6 +210,32 @@ federal geoportal, `api3.geo.admin.ch`. It needs no key. Its data is open, and i
   difficulty stays unknown and is never guessed.
 - **View source** opens the route's page at schweizmobil.ch in the app's language, which tells about closures.
 
+## Bavaria
+
+"Wanderwege" of the Bavarian surveying authority is one ZIP of 79 MB for the whole state, renewed about once a month,
+CC BY 4.0. There is no service to ask for one area, so the hiker downloads it once and the phone keeps about 5 MB.
+
+- **Nothing is asked before the hiker agrees.** The card in Find trails tells the size, says so on mobile data, and can
+  be turned down ("Not now"); the Library's offline areas then still offer it. There the trails can also be deleted and
+  checked for a newer file, which is never done by itself.
+- **Download** (`BavariaDownload`, run by a unique WorkManager job, so it goes on after the app is closed). It reads size
+  and date first, checks for free space, and resumes after a failure unless the server has another file by then. Every
+  state is a file of its own, so a killed app goes on from there. The trails in use are only replaced by a finished file.
+- **Conversion** (`BavariaConverter`) reads the shape files as streams and treats them as untrusted: sizes, counts,
+  coordinates and checksums are checked. Then the ZIP is deleted. The debug capture has a `BavariaTrails` line with
+  `downloadMs` and `convertMs`; no phone has been timed yet.
+- **Left out:** entries named "Wegenetz", and trails whose pieces meet at more than 40 junctions, which are networks and
+  no walk. On 2026-12-23 that left 15,260 trails.
+- **Pieces are joined into one walk** where they meet; 86% of the trails become one line. A short way to a round, at
+  most half as long as the round, is walked in and out. What does not join stays in pieces, without start, length or
+  climb, like a trail in pieces from any other source.
+- Length is measured on the full line. The kept line is at most 4 m off it, and drawn to 10 m on the map.
+- **Heights** come from the elevation data on the phone, read every 40 m along the trail, and only count when all of the
+  trail has them. Otherwise there is no climb and no time. The source has no difficulty; it stays unknown.
+- **Signs** are read from names such as "weiß auf rot W2 (Achrundweg)" or "642" (`bavariaName`), only when the name is
+  exactly that. Symbols such as "rotes Kreuz auf weiß" give no sign, and the name stays whole.
+- Searching is local: the store is divided into blocks with their bounds, and only those near the area are read.
+
 ## Requests and failures
 
 HTTP uses HTTPS, no redirects, an 8-second connect timeout, a 22-second call timeout, a 25-second limit per step and a
@@ -233,6 +268,7 @@ and give it a `TrailOrigin`.
 Unit tests use local fixtures, never live endpoints. `WaymarkedTrailDataTest` and `WaymarkedNearestTrailsTest` cover the
 Waymarked rules, including a captured real trail; `FindTrailsViewModelTest` when a request is made; `TrailEndsTest`
 starts and loops; `SwissTrailProviderTest` and `SwissGroundTest` the Swiss routes, their border and heights;
+`discovery/bavaria/` the download, conversion, store and names, with small made-up archives;
 `CombinedTrailProviderTest` failures and duplicates; `PhoneMapFindTrailsTest` taps, zoom limits, lines and signs. Live
 service behaviour, map readability outdoors and saving to a real watch need checks on devices.
 
