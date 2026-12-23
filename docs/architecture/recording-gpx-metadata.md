@@ -86,6 +86,15 @@ point, unless the pause is joined into one continuous line (see below). Manual p
 values without suitable historical measurements remain unknown. Auto-pause thresholds
 and active-time backdating are unchanged.
 
+## Recovery draft
+
+The watch saves the running recording to `current.json` about once a minute and on important changes
+(`RecordingDraftPersistScheduler`, `TraceRecordingDraftStore`). Each save rewrites the whole recording:
+it goes to a temporary file, is synced to storage and then replaces the old draft in one step, so an
+interrupted save leaves the previous draft usable. Points are encoded and written one at a time instead
+of being held in memory as one document. Fields without a value are left out; drafts from earlier
+versions, which wrote them as `null`, read back the same.
+
 ## Reading GPX files
 
 The watch GPX parser treats a value that is missing, not a number, `NaN` or infinite as missing, and
