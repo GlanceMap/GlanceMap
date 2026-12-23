@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.transfer.service
 
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Binder
@@ -8,8 +9,10 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
@@ -324,6 +327,28 @@ class FileTransferService : LifecycleService() {
     fun cancelTransfer() {
         if (!batchRunner.requestCancel()) return
         PhoneTransferDiagnostics.warn("Service", "Cancel requested by user")
+        stopActiveTransfer(reason = "user_cancel")
+    }
+
+    /**
+     * Android 15 limits how long a data transfer may run in the background. Sending the files again skips those already
+     * on the watch and continues a file that was going over Wi-Fi.
+     */
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    override fun onTimeout(
+        startId: Int,
+        fgsType: Int,
+    ) {
+        super.onTimeout(startId, fgsType)
+        if (fgsType and ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC == 0) return
+        if (batchRunner.requestTimeLimitStop(getString(R.string.transfer_notification_time_limit))) {
+            stopActiveTransfer(reason = "time_limit")
+        } else {
+            notificationHelper.stopForeground()
+        }
+    }
+
+    private fun stopActiveTransfer(reason: String) {
         cancelReconnectPauseEscalation()
         val transferId = activeTransferId
         val nodeId = activeTargetNodeId
@@ -331,13 +356,13 @@ class FileTransferService : LifecycleService() {
             existenceChecker.markNodeRecovering(
                 nodeId = nodeId,
                 durationMs = WATCH_RECOVERY_WINDOW_MS,
-                reason = "user_cancel",
+                reason = reason,
             )
         }
         ackRegistry.completeAll(TransferResult(false, "Cancelled"))
         batchRunner.abortActiveTransfer()
         sendCancelToWatchBestEffort(nodeId, transferId)
-        transferJob?.cancel(CancellationException("Cancelled by user"))
+        transferJob?.cancel(CancellationException("Cancelled: $reason"))
     }
 
     fun pauseTransfer() {

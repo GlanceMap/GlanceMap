@@ -24,5 +24,4 @@
     <string name="route_builder_new_route_name">"Route %1$s"</string>
     <string name="route_builder_saved">"Route gespeichert"</string>
     <string name="route_builder_rename">"Umbenennen"</string>
-    <string name="route_builder_open_hike">"In Wandern öffnen"</string>
 </resources>

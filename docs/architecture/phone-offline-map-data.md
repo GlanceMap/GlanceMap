@@ -46,7 +46,8 @@ before would stay refused: accepting vector files moved it from `phone_map_folde
 
 **On the map.** Raster and vector files behave the same. MapLibre shows these maps offline in either map slot, with the usual camera,
 GPX, POIs, location and comparison. An activity flyover plays on them in 2D, and sea marks can be
-shown over them; rain radar and heat hotspots need an online base map. On a vector map, sea marks sit above the
+shown over them, as can rain radar and heat hotspots while the phone has internet (see
+[live conditions](live-conditions-investigation.md)). On a vector map, sea marks sit above the
 style's labels, and the comparison slider fades every style layer. Themes, slope, 3D and elevation or routing downloads stay
 for Mapsforge maps only, and no online hillshade is requested; vector maps in the bundled style get local contours
 and hill shading instead. The file's `attribution` is
@@ -63,10 +64,14 @@ shading made on the phone from the `.hgt` files it already has: the bundle's Sta
 terrain, read through `PhoneElevationRepository`. Nothing is downloaded for them. Raster files and the plain
 vector style are left alone. `MbtilesRelief` owns the feature and is called from `MbtilesMapContent`.
 
-- **When.** The Layers panel's Contours shortcut (`PhoneMapSettings.contoursEnabled`, on by default, shown on
-  MBTiles base maps) turns both on and off. They need elevation data (`hasTerrainData`); without it, or where no
-  `.hgt` tile covers the view, nothing is drawn and no error shows: the elevation download stays the way to get
-  data. The older `hillShadingEnabled` setting has no control in the app and is not used here. Night mode dims
+- **When.** The Layers panel's Contours shortcut (`PhoneMapSettings.contoursEnabled`, on by default) turns both on
+  and off. It is greyed with its reason on raster files and on vector files in another scheme, which draw none
+  (`PhoneMbtilesKind`, read in the background from the metadata table; until then the shortcut stays usable).
+  They need elevation data. The shortcut is also greyed when no usable elevation file covers any part of the map's
+  area, and its reason points to the map's download in the Library: `rememberMapHasElevation` asks the same coverage
+  count as the map's elevation badge (`phoneLibraryMapHasElevation`), in the background. A map covered in part keeps
+  the shortcut; where no `.hgt` tile covers the view, or below the first zoom, nothing is drawn and no message shows.
+  The older `hillShadingEnabled` setting has no control in the app and is not used here. Night mode dims
   them with the rest of the map (`PhoneMapNightDim`); MBTiles has no dark style. The A/B blend fades them.
 - **Contours.** A MapLibre `CustomGeometrySource` (`MbtilesContourProvider`) asks for one tile at a time on
   MapLibre's worker threads, from zoom 12 to 15, and enlarges zoom 15 beyond. MapLibre keeps the tiles it has,
@@ -109,10 +114,10 @@ No timing has been measured yet. To check on a Galaxy S8: smooth panning and zoo
 over a long session, and whether the hill shading flashes when a new area appears.
 `ContourTracerTest`, `ContourTilesTest`, `TerrariumTilesTest` and `MbtilesReliefCountersTest` cover the pure parts.
 
-## Elevation and routing for Mapsforge maps
+## Elevation and routing for offline maps
 
 The phone library shows small elevation and BRouter status badges on each installed
-Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,
+map row, `.map` and `.mbtiles` alike. Either badge, or "Download elevation and routing" in the row's menu,
 opens the same download choices. The choice starts the existing offline-bundle foreground service with the local
 map filename and only the requested data components. Map bounds determine tile
 coverage; the map and POI files are never fetched by this action. Existing valid
@@ -121,7 +126,12 @@ tiles are reused and remain shared across maps.
 If the map belongs to a known OpenAndroMaps bundle, its existing bundle metadata is
 updated. For an independently imported map, a stable local operation identity lets
 the service persist, pause and resume without inventing a downloadable map URL or
-adding a synthetic catalog bundle. The completed files live in the normal elevation
+adding a synthetic catalog bundle.
+
+An MBTiles map's area comes from `readMbtilesCoverage`: its declared `bounds`, or the area of its tiles when it
+declares none or the whole world, as files made for a small area often do. The area stays unknown, and nothing can
+be downloaded, for a map that really covers the world or a file over 64 MB without a tile index: unlike where the
+map opens, a guess here would download the wrong files. The completed files live in the normal elevation
 and routing stores and the library refreshes coverage on completion. A saved or
 active offline download must be finished or cancelled before another is started.
 
@@ -135,7 +145,9 @@ reads only its own file, so the results are the same as checking one by one); th
 then reads the cached results. This mostly shortens the first scan after a reinstall, when
 the cache is empty and every `.hgt.gz` tile is decompressed again. Library scans run one at
 a time: a refresh that supersedes a running scan stops it at the next file, and the next
-scan reuses the checks already made.
+scan reuses the checks already made. The linked elevation folder's scan, which runs at each map start, uses the same
+results for the tiles already installed, so it decompresses only new or changed ones; a damaged tile is still replaced
+from the folder, and a damaged tile in the folder is still rejected.
 
 ### Data already on the phone
 
@@ -255,7 +267,8 @@ so every folder scan leaves it out, and Delete file. A read-only folder offers o
 settings show how many files are hidden and bring them all back; changing or clearing the folder also forgets
 them. Deleting a Library folder still deletes the GPX folder files inside it, with a warning. Map and POI
 folders are import sources: deleting in the app removes only the app's copy, which a later folder scan imports
-again.
+again. A folder that cannot be read, such as one on an SD card that is not mounted yet, stays linked in all five folder
+settings: the scan reports the error and the next one tries again. Only clearing the folder forgets it.
 
 `PhoneGpxFolderSource` keeps the last GPX folder scan for the app process
 (`PhoneGpxFolderScanCache`). Opening the map or Library again reuses it while a single query of the
@@ -450,6 +463,19 @@ unused for 14 days. Above 150 MiB in total, it deletes the oldest buckets first,
 the 5 most recently used where possible, until the total is at most 100 MiB. Open
 buckets are never deleted. Hillshade buckets (`phone-hillshade-*`) are outside this
 policy.
+
+### Hillshade
+
+`PhoneMapsforgeTerrainLayers` draws hillshade in its own transparent layer directly above the
+base tiles, so it also covers roads, contours and in-tile names. The base layer gets no hills
+config, so a theme's own `<hillshading>` element draws nothing. The layer can only darken: black
+at up to 50% (Mapsforge's default magnitude), light from the north-west.
+
+`phoneHillshadeAlgorithm` sets the asymmetry factor to 1. Mapsforge's default of 0.5 darkens
+slopes facing the light by half as much as shaded ones (24% against 47% on a 60% slope), a grey
+veil over mountain maps. With 1, flat and sunlit ground keep the map's colours. Tiles stay on
+disk between runs, so the factor is part of the cache id; add any other shading change to it.
+The watch still uses the default.
 
 ### Slope overlay
 

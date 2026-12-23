@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -76,6 +77,12 @@ class MapLayerPanelTest {
                 comparison = PhoneMapComparisonState(),
                 hasElevationData = true,
                 mapSettings = PhoneMapSettings(),
+                // Every tile, so each can be tested; the default panel has its own test.
+                layerPreferences =
+                    PhoneLayerPreferencesState(
+                        visibleShortcuts = PhoneLayerShortcut.entries,
+                        visibleOverlays = PhoneLayerOverlay.entries,
+                    ),
             ),
         )
     private val progress = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
@@ -131,41 +138,46 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun shortcutsOmitPoiAndAddNightForOfflineBaseAndSwitchSlope() {
+    fun shortcutsOmitPoiAndGreyNightOnAnOnlineBaseAndSwitchSlope() {
         setContent()
         composeRule
             .onNodeWithContentDescription(composeRule.activity.getString(R.string.map_tools_poi_global_visibility))
             .assertDoesNotExist()
         val night = composeRule.activity.getString(R.string.map_tools_maps_night_mode)
-        composeRule.onNodeWithContentDescription(night).assertDoesNotExist()
+        composeRule
+            .onNodeWithContentDescription(night)
+            .performScrollTo()
+            .assertIsNotEnabled()
+            .performClick()
+        composeRule.onNodeWithTag("layer-shortcut-reason").assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(6_000)
+        composeRule.onNodeWithTag("layer-shortcut-reason").assertDoesNotExist()
+        composeRule.runOnIdle { assertFalse(state.value.mapSettings.nightModeEnabled) }
         composeRule.runOnIdle {
             state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap), hasElevationData = true)
         }
-        composeRule.onNodeWithContentDescription(night).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(night).assertIsDisplayed().assertIsEnabled()
         shortcut(PhoneLayerShortcut.SLOPE).performScrollTo().performClick()
         composeRule.runOnIdle { assertTrue(state.value.mapSettings.reliefOverlayEnabled) }
     }
 
     @Test
-    fun measureShortcutHidesWhile3dTerrainIsOn() {
+    fun measureShortcutStaysWhile3dTerrainIsOn() {
         setContent()
         shortcut(PhoneLayerShortcut.MEASURE).assertIsDisplayed()
 
         composeRule.runOnIdle { state.value = state.value.copy(terrain3dEnabled = true) }
-        shortcut(PhoneLayerShortcut.MEASURE).assertDoesNotExist()
-
-        composeRule.runOnIdle { state.value = state.value.copy(terrain3dEnabled = false) }
-        shortcut(PhoneLayerShortcut.MEASURE).assertIsDisplayed()
+        shortcut(PhoneLayerShortcut.MEASURE).assertIsDisplayed().assertIsEnabled()
     }
 
     @Test
-    fun buildingsShortcutOnlyAppearsWithOpenFreeMapOnEitherSide() {
+    fun buildingsOverlayIsGreyWithoutOpenFreeMapOnEitherSide() {
         val freeMap = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_FREE_MAP)
         setContent()
-        shortcut(PhoneLayerShortcut.TILT).assertDoesNotExist()
+        overlay(PhoneLayerOverlay.BUILDINGS_3D).performScrollTo().assertIsNotEnabled()
 
         composeRule.runOnIdle { state.value = state.value.copy(comparison = PhoneMapComparisonState(freeMap)) }
-        shortcut(PhoneLayerShortcut.TILT).assertIsDisplayed().assertIsEnabled()
+        overlay(PhoneLayerOverlay.BUILDINGS_3D).performScrollTo().assertIsEnabled()
 
         composeRule.runOnIdle {
             state.value =
@@ -174,7 +186,7 @@ class MapLayerPanelTest {
                     comparison = PhoneMapComparisonState(),
                 )
         }
-        shortcut(PhoneLayerShortcut.TILT).assertIsDisplayed().performClick()
+        overlay(PhoneLayerOverlay.BUILDINGS_3D).performScrollTo().performClick()
         composeRule.runOnIdle { assertTrue(state.value.mapSettings.tiltedViewEnabled) }
     }
 
@@ -222,22 +234,66 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun overlaysOpenAsAGridThatIsRememberedAndEndsWithTheHiddenCount() {
-        val visible = PhoneLayerOverlay.entries - PhoneLayerOverlay.RADAR
-        val preferences = state.value.layerPreferences.copy(visibleOverlays = visible)
-        state.value = state.value.copy(layerPreferences = preferences)
+    fun theOverlaysArrowOpensAGridThatIsRemembered() {
         setContent()
-        composeRule.onNodeWithTag("layer-overlays-hidden").assertDoesNotExist()
-
         composeRule.onNodeWithTag("layer-overlays-more").performScrollTo().performClick()
         composeRule.runOnIdle { assertTrue(state.value.layerPreferences.overlaysExpanded) }
-        composeRule.onNodeWithTag("layer-overlays-hidden").performScrollTo().performClick()
-        composeRule.onNodeWithTag("layer-overlays-editor").assertExists()
-        composeRule.onNodeWithTag("layer-overlays-done").performScrollTo().performClick()
-
         composeRule.onNodeWithTag("layer-overlays-less").performScrollTo().performClick()
         composeRule.runOnIdle { assertFalse(state.value.layerPreferences.overlaysExpanded) }
         composeRule.onNodeWithTag("layer-overlays-more").assertExists()
+    }
+
+    @Test
+    fun hidingATileOffersUndoAndTheHiddenTileStaysInTheEditorsGrid() {
+        setContent()
+        val order = state.value.layerPreferences.visibleShortcuts
+        shortcut(PhoneLayerShortcut.MEASURE).performTouchInput { longClick() }
+        shortcut(PhoneLayerShortcut.MEASURE).performClick()
+        shortcut(PhoneLayerShortcut.MEASURE).assertExists()
+        composeRule.onNodeWithTag("layer-tile-hidden-undo").performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(order, state.value.layerPreferences.visibleShortcuts) }
+        composeRule.onNodeWithTag("layer-tile-hidden-message").assertDoesNotExist()
+    }
+
+    @Test
+    fun aHiddenShortcutThatIsOnShowsUntilItIsSwitchedOff() {
+        state.value =
+            state.value.copy(
+                base = PhoneMapSource.Offline(offlineMap),
+                mapSettings = PhoneMapSettings(nightModeEnabled = true),
+                layerPreferences = PhoneLayerPreferencesState(),
+            )
+        setContent()
+        shortcut(PhoneLayerShortcut.CONTOURS).assertDoesNotExist()
+        shortcut(PhoneLayerShortcut.NIGHT).performClick()
+        composeRule.runOnIdle { assertFalse(state.value.mapSettings.nightModeEnabled) }
+        shortcut(PhoneLayerShortcut.NIGHT).assertDoesNotExist()
+    }
+
+    @Test
+    fun aNewPanelSaysOnceThatMoreTilesExistAndResetReturnsToIt() {
+        state.value = state.value.copy(layerPreferences = PhoneLayerPreferencesState())
+        setContent()
+        overlay(PhoneLayerOverlay.PARKS).assertDoesNotExist()
+        composeRule.onNodeWithTag("layer-hidden-tiles-hint-seen").performScrollTo().performClick()
+        composeRule.onNodeWithTag("layer-hidden-tiles-hint").assertDoesNotExist()
+
+        shortcut(PhoneLayerShortcut.MEASURE).performScrollTo().performTouchInput { longClick() }
+        composeRule.onNodeWithTag("layer-shortcuts-reset").assertDoesNotExist()
+        shortcut(PhoneLayerShortcut.CONTOURS).performScrollTo().performClick()
+        composeRule.onNodeWithTag("layer-shortcuts-reset").performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertEquals(PhoneLayerPreferencesState().visibleShortcuts, state.value.layerPreferences.visibleShortcuts)
+        }
+    }
+
+    @Test
+    fun layersSettingsOpenBothEditors() {
+        state.value = state.value.copy(tileEditRequested = true)
+        setContent()
+        composeRule.onNodeWithTag("layer-shortcuts-editor").assertExists()
+        composeRule.onNodeWithTag("layer-overlays-editor").assertExists()
+        composeRule.runOnIdle { assertFalse(state.value.tileEditRequested) }
     }
 
     @Test
@@ -271,14 +327,14 @@ class MapLayerPanelTest {
     }
 
     @Test
-    fun hillshadeShortcutTogglesHillShadingAndIsHiddenOnMbtiles() {
+    fun hillshadeShortcutTogglesHillShadingAndIsGreyOnMbtiles() {
         setContent()
         shortcut(PhoneLayerShortcut.HILLSHADE).assertIsDisplayed().performClick()
         composeRule.runOnIdle { assertTrue(state.value.mapSettings.hillShadingEnabled) }
 
         val mbtiles = PhoneOfflineMap(File("Alps.mbtiles"))
         composeRule.runOnIdle { state.value = state.value.copy(base = PhoneMapSource.Offline(mbtiles)) }
-        shortcut(PhoneLayerShortcut.HILLSHADE).assertDoesNotExist()
+        shortcut(PhoneLayerShortcut.HILLSHADE).assertIsDisplayed().assertIsNotEnabled()
     }
 
     @Test
@@ -595,5 +651,6 @@ class MapLayerPanelTest {
             onBaseThemeChanged = { state.value = state.value.copy(baseThemeConfig = it) },
             onComparisonThemeChanged = { state.value = state.value.copy(comparisonThemeConfig = it) },
             onLayerPreferencesChanged = { state.value = state.value.copy(layerPreferences = it) },
+            onTileEditOpened = { state.value = state.value.copy(tileEditRequested = false) },
         )
 }

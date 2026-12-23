@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.data.repository
 import android.content.Context
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.data.repository.internal.AtomicStreamWriter
+import com.glancemap.glancemapwearos.data.repository.internal.wouldReplaceOnRenameTo
 import com.glancemap.glancemapwearos.data.repository.maps.theme.MapThemePreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -106,13 +107,12 @@ class MapRepositoryImpl(
             require(normalizedTitle.isNotBlank()) { context.getString(R.string.map_enter_a_map_name_first) }
 
             val targetFileName = buildRenamedMapFileName(normalizedTitle)
-            val targetMatchesSource = targetFileName.equals(sourceFile.name, ignoreCase = true)
-            if (!targetMatchesSource && fileExists(targetFileName)) {
+            val targetFile = File(mapDir, targetFileName)
+            if (sourceFile.wouldReplaceOnRenameTo(targetFile)) {
                 error(context.getString(R.string.map_a_map_with_that_name_already_exists))
             }
 
-            val targetFile = File(mapDir, targetFileName)
-            if (!targetMatchesSource) {
+            if (targetFileName != sourceFile.name) {
                 if (!sourceFile.renameTo(targetFile)) {
                     sourceFile.copyTo(targetFile, overwrite = true)
                     require(

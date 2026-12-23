@@ -15,15 +15,17 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.camera.applyPhoneMapTilt
-import com.glancemap.glancemapcompanionapp.map.layers.LayerShortcuts
+import com.glancemap.glancemapcompanionapp.map.layers.LayerOverlays
+import com.glancemap.glancemapcompanionapp.map.layers.LayerTileEditMode
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerOverlay
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneLayerPreferencesState
 import com.glancemap.glancemapcompanionapp.map.maplibre.ensureMapLibreConfigured
 import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
@@ -88,13 +90,16 @@ class PhoneMapPerspectiveUiTest {
                     comparison = PhoneMapComparisonState(),
                     hasElevationData = false,
                     mapSettings = preferences.load(),
+                    layerPreferences =
+                        PhoneLayerPreferencesState(visibleOverlays = listOf(PhoneLayerOverlay.BUILDINGS_3D)),
                 ),
             )
         composeRule.setContent {
             MaterialTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    LayerShortcuts(
+                    LayerOverlays(
                         state = state.value,
+                        edit = LayerTileEditMode(active = false) {},
                         onSettings = { settings ->
                             state.value = state.value.copy(mapSettings = preferences.save(settings))
                         },
@@ -103,7 +108,7 @@ class PhoneMapPerspectiveUiTest {
                 }
             }
         }
-        val toggle = composeRule.onNodeWithContentDescription(context.getString(R.string.map_tools_maps_tilted_view))
+        val toggle = composeRule.onNodeWithTag("layer-overlay-${PhoneLayerOverlay.BUILDINGS_3D.id}")
         toggle
             .performScrollTo()
             .assertIsNotSelected()

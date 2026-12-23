@@ -8,6 +8,8 @@ import com.glancemap.glancemapwearos.core.routing.RouteGeometryPoint
 import com.glancemap.glancemapwearos.core.routing.RoutePlanner
 import com.glancemap.glancemapwearos.core.routing.RoutePlannerRequest
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
+import com.glancemap.glancemapwearos.data.repository.internal.isSameStoredFileAs
+import com.glancemap.glancemapwearos.data.repository.internal.wouldReplaceOnRenameTo
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteCreateMode
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteModifyMode
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteReshapeBounds
@@ -518,8 +520,7 @@ internal class GpxRouteToolOperations(
         require(parsed.points.isNotEmpty()) { resources.getString(R.string.gpx_the_gpx_does_not_contain_any_points) }
 
         val targetFileName = buildRenamedGpxFileName(normalizedTitle)
-        val targetMatchesSource = targetFileName.equals(sourceFile.name, ignoreCase = true)
-        if (!targetMatchesSource && gpxRepository.fileExists(targetFileName)) {
+        if (sourceFile.wouldReplaceOnRenameTo(File(gpxRepository.absolutePathForFileName(targetFileName)))) {
             error(resources.getString(R.string.gpx_a_gpx_with_that_name_already_exists))
         }
 
@@ -532,9 +533,7 @@ internal class GpxRouteToolOperations(
         )
 
         val savedFile =
-            gpxRepository
-                .listGpxFiles()
-                .firstOrNull { it.name.equals(targetFileName, ignoreCase = true) }
+            File(gpxRepository.absolutePathForFileName(targetFileName)).takeIf(File::exists)
                 ?: error(resources.getString(R.string.gpx_the_renamed_gpx_was_not_found_after_saving))
 
         val currentActive = gpxRepository.getActiveGpxFiles().first()
@@ -543,7 +542,7 @@ internal class GpxRouteToolOperations(
             gpxRepository.setActiveGpxFiles(updatedActive)
         }
 
-        if (!sourceFile.absolutePath.equals(savedFile.absolutePath, ignoreCase = true)) {
+        if (!sourceFile.isSameStoredFileAs(savedFile)) {
             gpxRepository.deleteGpxFile(sourceFile.absolutePath)
         }
 

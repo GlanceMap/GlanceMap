@@ -155,7 +155,7 @@ internal fun MapControls(
                     bottomCenter.then(phoneMapGuardedBounds(PhoneMapGuardedControl.MODE)),
             )
         }
-        PhoneMapButtonHints(hints, mapSettings.autoRecenterEnabled, state.fullscreen)
+        PhoneMapButtonHints(hints, mapSettings, state.fullscreen)
     }
 }
 

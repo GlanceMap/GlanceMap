@@ -1,12 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
 import java.io.File
-import java.io.FileOutputStream
 import java.util.Properties
 
 /**
  * Reads and writes the migration journal and the manifest of the final tree. Both are written to a
- * temporary file first and then renamed into place, so a crash never leaves a half-written file.
+ * temporary file first, forced to disk and then renamed over the old one, so a crash or a phone that shuts down
+ * leaves either the old or the new file, never a half-written or missing one.
  */
 internal object PhoneOfflineStorageMigrationJournalStore {
     fun writeManifest(
@@ -25,10 +25,7 @@ internal object PhoneOfflineStorageMigrationJournalStore {
                     entry.modifiedMillis?.let { setProperty("entry.$index.modified", it.toString()) }
                 }
             }
-        FileOutputStream(temporary).use { output ->
-            properties.store(output, "GlanceMap storage migration manifest")
-        }
-        if (file.exists()) file.delete()
+        temporary.writeSynced { output -> properties.store(output, "GlanceMap storage migration manifest") }
         check(temporary.renameTo(file)) { "Could not persist the storage migration manifest." }
     }
 
@@ -67,8 +64,7 @@ internal object PhoneOfflineStorageMigrationJournalStore {
                 setProperty("phase", journal.phase.name)
                 journal.manifestPath?.let { path -> setProperty("manifestPath", path) }
             }
-        FileOutputStream(temporary).use { output -> properties.store(output, "GlanceMap storage migration") }
-        if (file.exists()) file.delete()
+        temporary.writeSynced { output -> properties.store(output, "GlanceMap storage migration") }
         check(temporary.renameTo(file)) { "Could not persist the storage migration journal." }
     }
 

@@ -187,5 +187,5 @@ private fun formatThousands(value: Long): String {
 }
 
 private const val EARTH_RADIUS_METERS = 6_371_008.8
-private const val METERS_TO_FEET = 3.28084
+internal const val METERS_TO_FEET = 3.28084
 private const val FEET_PER_MILE = 5_280.0

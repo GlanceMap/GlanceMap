@@ -41,21 +41,13 @@ internal fun TrailSignBadge(sign: TrailSign?) {
         } else {
             Text(
                 sign.label,
-                color = signTextColor(sign),
+                color = Color(sign.labelColor.argb),
                 fontSize = if (sign.label.length > SHORT_LABEL) 10.sp else 13.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
             )
         }
     }
-}
-
-/** The painted text colour, unless it would disappear on the background. */
-private fun signTextColor(sign: TrailSign): Color {
-    val background = sign.background ?: TrailSignColor.WHITE
-    val text = sign.text?.takeIf { it != background }
-    val light = background in setOf(TrailSignColor.WHITE, TrailSignColor.YELLOW, TrailSignColor.ORANGE)
-    return Color((text ?: if (light) TrailSignColor.BLACK else TrailSignColor.WHITE).argb)
 }
 
 internal val SIGN_SIZE = 36.dp

@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.measure
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.TouchApp
@@ -71,6 +72,9 @@ internal fun BoxScope.PhoneMapMeasureHint(
         }
         PhoneMapHintRow(R.string.map_measure_hint_drag, R.string.map_measure_hint_drag_detail) {
             MeasureHintRowIcon(Icons.Filled.OpenWith)
+        }
+        PhoneMapHintRow(R.string.map_measure_hint_card, R.string.map_measure_hint_card_detail) {
+            MeasureHintRowIcon(Icons.Filled.KeyboardArrowDown)
         }
     }
 }

@@ -219,22 +219,9 @@ internal class PhoneHikeViewModel(
                     }
                 if (openedPlan != plan) updatePlan(openedPlan)
                 showSelected(frameCamera = true)
-                if (token == generation) follow(then, route.id)
+                if (token == generation && then == PhoneHikeOpened.ACTIVATE) requestActivate()
                 PhoneDebugCapture.log("PhoneHike", "event=route_preview_loaded")
             }
-        }
-    }
-
-    private fun follow(
-        then: PhoneHikeOpened,
-        routeId: String,
-    ) {
-        when {
-            then == PhoneHikeOpened.SHOW -> Unit
-            then == PhoneHikeOpened.ACTIVATE -> requestActivate()
-            // Guidance on another route is only stopped after asking.
-            PhoneGuidanceSessionStore.state.value.session != null -> requestActivate(startGuidance = true)
-            else -> mutableState.value = state.value.copy(guidanceStartRequest = routeId)
         }
     }
 

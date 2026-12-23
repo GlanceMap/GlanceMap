@@ -8,4 +8,7 @@
     <string name="map_button_hint_fullscreen_title">Botón de pantalla completa</string>
     <string name="map_button_hint_fullscreen_tap">salir de la pantalla completa</string>
     <string name="map_button_hint_fullscreen_hold">activar el modo automático: la pantalla completa se inicia sola</string>
+    <string name="map_button_hint_slide">Deslizar</string>
+    <string name="map_button_hint_magnifier_hold">ver el mapa ampliado en una burbuja sobre el dedo</string>
+    <string name="map_button_hint_magnifier_slide">recorrer el mapa; levanta el dedo para cerrar</string>
 </resources>

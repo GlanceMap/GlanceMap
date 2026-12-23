@@ -138,6 +138,10 @@ internal data class MapToolsLayerState(
     val comparisonThemeConfig: PhoneOfflineThemeConfig = PhoneOfflineThemeCatalog.defaultConfig,
     val terrain3dEnabled: Boolean = false,
     val layerPreferences: PhoneLayerPreferencesState = PhoneLayerPreferencesState(),
+    /** Layers settings asked to open both tile editors. */
+    val tileEditRequested: Boolean = false,
+    /** Changes when elevation files are added or removed. */
+    val terrainDataVersion: Long = 0L,
 )
 
 internal data class MapToolsPanelState(
@@ -186,6 +190,7 @@ internal data class MapToolsLayerActions(
     val onComparisonThemeChanged: (PhoneOfflineThemeConfig) -> Unit = {},
     val onOpenTerrainPreview: (() -> Unit)? = null,
     val onLayerPreferencesChanged: (PhoneLayerPreferencesState) -> Unit = {},
+    val onTileEditOpened: () -> Unit = {},
 )
 
 internal data class MapToolsPanelActions(

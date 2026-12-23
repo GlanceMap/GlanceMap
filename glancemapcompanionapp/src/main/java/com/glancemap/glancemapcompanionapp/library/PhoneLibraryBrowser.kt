@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.bavaria.BavariaTrailsOnPhone
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 
@@ -125,7 +126,8 @@ internal fun LibraryBrowserList(
     // The search row sits at the top of the list: bring it into view and focus it when it opens.
     LaunchedEffect(state.searchOpen) {
         if (state.searchOpen && !searchWasOpen) {
-            listState.animateScrollToItem(librarySearchItemIndex(state.filter))
+            // A jump, not animateScrollToItem, which can crash inside Compose (see PhoneHikeTabRow).
+            listState.scrollToItem(librarySearchItemIndex(state.filter))
             withFrameNanos {}
             runCatching { searchFocus.requestFocus() }
         }
@@ -198,6 +200,9 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     if (state.filter == PhoneLibraryFilter.BUNDLES) {
         item(key = "offline-controls") {
             LibraryOfflineControls(browse, state.isImporting, actions, mapState.maps, mapActions.maps)
+        }
+        if (browse.offlineSection == PhoneLibraryOfflineSection.AREAS) {
+            item(key = "bavaria-trails") { BavariaTrailsOnPhone() }
         }
     }
     actions.watchSync

@@ -236,7 +236,7 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   (`openGeneralSettingsAtCurrentSize()`); the menu's General settings page still opens full.
 - General settings' main page has a magnifying glass right of its title. It opens the search page
   (`GENERAL_SEARCH`, `MapToolSettingsSearchPage.kt`) at full height, so the keyboard does not cover it. A result
-  opens the page its setting is on, also in the Maps, GPX and POI settings, and Back returns to the results
+  opens the page its setting is on, also in the Route, POI and Map settings, and Back returns to the results
   (`openedFromSearch` in `MapToolPanelState`). `MapToolSettingsSearchIndex.kt` and `MapToolSettingsSearchContentIndex.kt` list what can be found, by the
   labels the pages show, so it follows the app's language. A new setting or page needs its entry there, with
   its activity if it shows for hike or bike only; `MapToolSettingsSearchIndexTest` checks pages and labels.
@@ -347,7 +347,8 @@ worked on:
   (`PhoneRecordingNotifications`, same request codes and channels; while guidance and recording
   both run, the foreground notification shows guidance with its pause and stop, and recording has
   its own notification, id 4204, with pause/resume and save, because Android shows at most three
-  actions per notification) and the `fix_summary` counts
+  actions per notification; id 4205, `PhoneRecordingInterruptedNotice`, says that Android stopped the
+  recording), the reading of a saved draft (`PhoneRecordingDraftRecovery`) and the `fix_summary` counts
   (`PhoneRecordingCounters`; for fixes rejected as too early it also logs how soon after the last
   accepted point they came, their accuracy, and the gap until the next accepted point) have their own files, and the guidance voice and vibration output
   (`PhoneGuidanceFeedbackOutput`, `map.guidance`) with the decisions on when to give it

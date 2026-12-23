@@ -124,8 +124,9 @@ internal fun PhoneHikePlanTripChip(
     }
 }
 
+/** The Plan as a trip dialog, for the open GPX and for a found trail. */
 @Composable
-private fun PhoneHikePlanTripDialog(
+internal fun PhoneHikePlanTripDialog(
     route: PhoneHikeTripRoute,
     onDismiss: () -> Unit,
     onCreate: (PhoneHikeTripRequest) -> Unit,

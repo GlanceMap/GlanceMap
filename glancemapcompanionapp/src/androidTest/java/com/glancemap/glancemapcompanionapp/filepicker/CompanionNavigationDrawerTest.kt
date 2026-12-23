@@ -106,7 +106,6 @@ class CompanionNavigationDrawerTest {
         composeRule.onNodeWithTag("menu_watch_enabled").assertIsOff()
         composeRule.onNodeWithText(sendToWatch).assertDoesNotExist()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_live_hike)).assertDoesNotExist()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.menu_watch_off_hint)).assertIsDisplayed()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.map_navigation_watch)).performClick()
         composeRule.runOnIdle { assertTrue(watchEnabled.value) }
     }

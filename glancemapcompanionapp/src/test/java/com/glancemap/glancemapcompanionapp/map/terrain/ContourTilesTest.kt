@@ -7,6 +7,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.file.Files
 import kotlin.math.hypot
 
 class ContourTilesTest {
@@ -117,6 +120,23 @@ class ContourTilesTest {
     }
 
     @Test
+    fun aMapIsTracedOnlyFromTheHgtFileOfItsOwnArea() {
+        val folder = Files.createTempDirectory("contours").toFile()
+        try {
+            val andorra = reliefTileAt(12, 42.55, 1.55)
+            writeSlope(File(folder, "N47E011.hgt"))
+            val elsewhere = DemReliefElevations(PhoneElevationRepository(listOf(folder)))
+            assertTrue(contourTileLines(andorra, 50, elsewhere).isEmpty())
+
+            writeSlope(File(folder, "N42E001.hgt"))
+            val covered = DemReliefElevations(PhoneElevationRepository(listOf(folder)))
+            assertTrue(contourTileLines(andorra, 50, covered).isNotEmpty())
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
     fun neighbouringTilesMeetAtTheSamePoints() {
         val west = reliefTileAt(14, 45.9, 6.9)
         val east = west.copy(x = west.x + 1)
@@ -154,6 +174,13 @@ class ContourTilesTest {
                 assertFalse(longitude > voidWest + 1e-4 && longitude < voidEast - 1e-4)
             }
         }
+    }
+
+    /** A 3" tile that climbs 2 m per column. */
+    private fun writeSlope(file: File) {
+        val samples = ByteBuffer.allocate(1201 * 1201 * 2)
+        repeat(1201) { repeat(1201) { column -> samples.putShort((column * 2).toShort()) } }
+        file.writeBytes(samples.array())
     }
 
     private fun endsOnEdge(

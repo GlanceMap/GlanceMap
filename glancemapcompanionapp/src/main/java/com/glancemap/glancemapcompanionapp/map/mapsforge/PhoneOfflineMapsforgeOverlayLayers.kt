@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import com.glancemap.glancemapcompanionapp.discovery.TrailSign
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
@@ -17,8 +18,10 @@ import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_LIN
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.overlays.createBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.phoneAccuracyCircleRadiusMeters
 import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerRadiusDp
+import com.glancemap.glancemapcompanionapp.map.poi.PHONE_MAP_KEPT_MARKER_IMAGES
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiMarkerAppearanceKey
@@ -26,7 +29,6 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStack
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
-import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.markerAppearanceKey
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
@@ -88,6 +90,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             if (disposed) return@mutateLayers
             if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
                 syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
+                orderPhoneOfflineTrailLines(layers, state.gpxOverlays, gpxLayersById)
             }
             if (appliedRouteAnalysis != state.routeAnalysis) {
                 syncRouteAnalysisMarkers(layers, state.routeAnalysis)
@@ -187,14 +190,14 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             while (current.size < segments.size) {
-                current += Polyline(createTrackPaint(settings, density), AndroidGraphicFactory.INSTANCE)
+                current += overlay.newOfflineLine(createTrackPaint(settings, density), mapView.model.mapViewPosition)
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
                 val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
-                layer.setPaintStroke(createTrackPaint(settings, density, segment.colorArgb))
+                overlay.styleOfflineLine(layer, createTrackPaint(settings, density, segment.colorArgb), density)
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -294,6 +297,10 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     ) {
         pointSelectionMarkers.forEach(layers::remove)
         pointSelectionMarkers.clear()
+        // Every region has other trail signs. The map may still be drawing these, so they are left to be collected.
+        if (pointSelectionMarkerBitmaps.size > PHONE_MAP_KEPT_MARKER_IMAGES) {
+            pointSelectionMarkerBitmaps.keys.removeAll { it.kind == PhoneMapPointSelectionMarkerKind.TRAIL_SIGN }
+        }
         markers.forEach { marker ->
             val latLong = LatLong(marker.point.latitude, marker.point.longitude)
             val bitmapKey =
@@ -302,18 +309,11 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                     marker.label,
                     marker.isDraggedMeasurementEndpoint,
                     marker.colorArgb,
+                    marker.trailSign,
                 )
             val bitmap =
                 pointSelectionMarkerBitmaps.getOrPut(bitmapKey) {
-                    AndroidBitmap(
-                        createPhoneMapPointSelectionMarkerBitmap(
-                            marker.kind,
-                            marker.label,
-                            measurementPalette,
-                            marker.isDraggedMeasurementEndpoint,
-                            marker.colorArgb ?: marker.kind.colorArgb,
-                        ),
-                    )
+                    AndroidBitmap(marker.createBitmap(measurementPalette))
                 }
             // A plain Mapsforge marker would grow and blur between zoom levels.
             pointSelectionMarkers +=
@@ -428,7 +428,9 @@ private fun addPhoneGpxLayer(
             baseIndex =
                 phoneGpxBaseIndex(
                     baseLayer?.let(layers::indexOf) ?: -1,
-                    layers.getLayers().indexOfLast { it is PhoneTileOverlayDownloadLayer },
+                    layers.getLayers().indexOfLast {
+                        it is PhoneTileOverlayDownloadLayer || it is PhoneConditionsTileLayer
+                    },
                 ),
             layerCount = layers.size(),
             belowIndices = below.map(layers::indexOf),
@@ -436,7 +438,7 @@ private fun addPhoneGpxLayer(
     layers.add(index, layer)
 }
 
-/** GPX goes above the base map and above every tile overlay drawn over it. */
+/** GPX goes above the base map and above every online overlay drawn over it. */
 internal fun phoneGpxBaseIndex(
     baseIndex: Int,
     topTileOverlayIndex: Int,
@@ -579,4 +581,5 @@ private data class PointSelectionMarkerKey(
     val label: String?,
     val isDraggedMeasurementEndpoint: Boolean,
     val colorArgb: Int?,
+    val trailSign: TrailSign?,
 )

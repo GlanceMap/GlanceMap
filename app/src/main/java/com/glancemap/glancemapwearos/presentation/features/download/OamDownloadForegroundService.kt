@@ -179,21 +179,52 @@ class OamDownloadForegroundService : Service() {
         val session = operationGate.begin(startId)
         stopRequest = null
         foregroundStartId = startId
-        startOrUpdateForeground(
-            title = resources.getString(R.string.download_downloading_offline_bundle),
-            detail =
-                resources.getQuantityString(
-                    R.plurals.download_preparing_area_s,
-                    initialPlan.areaIds.size,
-                    initialPlan.areaIds.size,
-                ),
-            bytesDone = 0L,
-            totalBytes = null,
-        )
-        operationJob =
-            serviceScope.launch {
-                runPersistedOperation(initialPlan, session)
-            }
+        if (enterForeground(initialPlan, session)) {
+            operationJob =
+                serviceScope.launch {
+                    runPersistedOperation(initialPlan, session)
+                }
+        }
+    }
+
+    /** False when Android refused the foreground; the download is then paused. */
+    private fun enterForeground(
+        plan: OamPersistedDownloadPlan,
+        session: OamDownloadOperationSession,
+    ): Boolean =
+        try {
+            startOrUpdateForeground(
+                title = resources.getString(R.string.download_downloading_offline_bundle),
+                detail =
+                    resources.getQuantityString(
+                        R.plurals.download_preparing_area_s,
+                        plan.areaIds.size,
+                        plan.areaIds.size,
+                    ),
+                bytesDone = 0L,
+                totalBytes = null,
+            )
+            true
+        } catch (refused: RuntimeException) {
+            pauseRefusedOperation(plan, session, refused)
+            false
+        }
+
+    /**
+     * Android 12 and later can refuse the foreground when they restart the service in the background. The download
+     * then waits as paused, with its notification, instead of closing the app and meeting the same refusal again.
+     */
+    private fun pauseRefusedOperation(
+        plan: OamPersistedDownloadPlan,
+        session: OamDownloadOperationSession,
+        refused: RuntimeException,
+    ) {
+        DebugTelemetry.log("OamDownload", "event=foreground_refused error=${refused.javaClass.simpleName}")
+        if (operationGate.claim(session, OamDownloadOperationEnd.PAUSE) != null) {
+            stopRequest = OwnedStopRequest.PAUSE
+            handleOwnedCancellation(plan, session)
+        }
+        operationGate.finish(session)
     }
 
     private suspend fun runPersistedOperation(

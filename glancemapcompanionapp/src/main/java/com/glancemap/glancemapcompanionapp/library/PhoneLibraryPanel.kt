@@ -95,6 +95,7 @@ internal data class PhoneLibraryPanelInputs(
 /** Where the Library page leads outside the map panel. */
 internal data class PhoneLibraryPanelActions(
     val onSendToWatch: () -> Unit,
+    val onDownloadPois: () -> Unit,
 )
 
 /** Everything the Library page's actions read, gathered so each action builder stays small. */
@@ -215,7 +216,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
         },
         onOpenMapTools = mapActions.onOpenTool,
         onOpenSettings = mapActions.onFeatureSettings,
-        onMapAction = { action -> runMapLibraryAction(action, mapActions) },
+        onMapAction = { action -> runMapLibraryAction(action, mapActions, actions.onDownloadPois) },
         onSendGpx = { item -> sendLibraryGpx(item) },
         onFilterChanged = { library.filter = it },
     )
@@ -264,9 +265,11 @@ private fun PhoneLibraryActions.withGuidance(
 private fun runMapLibraryAction(
     action: MapLibraryAction,
     mapActions: MapToolsPanelActions,
+    onDownloadPois: () -> Unit,
 ) {
     when (action) {
         MapLibraryAction.ADD_POI -> mapActions.onAddPoi()
+        MapLibraryAction.DOWNLOAD_POI -> onDownloadPois()
         MapLibraryAction.IMPORT_MAP -> mapActions.maps.onImportMap()
         MapLibraryAction.DOWNLOAD_BUNDLE -> mapActions.onOpenBundleDownload()
     }

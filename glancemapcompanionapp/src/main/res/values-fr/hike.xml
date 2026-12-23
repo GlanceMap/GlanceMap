@@ -154,4 +154,6 @@
         <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
+    <string name="hike_empty_open_route">Ouvrir un itinéraire de la bibliothèque</string>
+    <string name="hike_empty_create_route">Créer un nouvel itinéraire</string>
 </resources>

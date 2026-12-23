@@ -114,6 +114,17 @@ class PhoneOfflineThemeCatalogTest {
     }
 
     @Test
+    fun themeSettingsKeepTheCreatorsOrderInsideTheirGroup() {
+        val overlays =
+            listOf("placenames" to "places", "ski" to "winter", "tracks" to "tracks", "hiking" to "paths")
+                .map { (id, label) -> PhoneOfflineThemeOverlay(id, label, enabledByDefault = true) }
+
+        val groups = phoneOfflineThemeOverlayGroups(overlays).map { (id, items) -> id to items.map { it.id } }
+
+        assertEquals(listOf("winter" to listOf("ski"), "routes" to listOf("placenames", "tracks", "hiking")), groups)
+    }
+
+    @Test
     fun overlayPresetsUseDefaultsMinimalRulesAndAllAvailableLayers() {
         val overlays =
             listOf(

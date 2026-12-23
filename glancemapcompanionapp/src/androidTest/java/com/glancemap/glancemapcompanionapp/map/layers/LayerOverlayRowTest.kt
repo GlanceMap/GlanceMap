@@ -56,6 +56,26 @@ class LayerOverlayRowTest {
         composeRule.onNodeWithText(reason).assertDoesNotExist()
     }
 
+    @Test
+    fun theReasonClosesOnASecondTapAndByItself() {
+        chosen.value = true
+        block.value = LayerOverlayBlock.NO_INTERNET
+        composeRule.setContent { MaterialTheme { LayerOverlayRow(LayerOverlayRowState(listOf(spec()))) } }
+        val tile = composeRule.onNodeWithTag("layer-overlay-marks")
+        val reason = composeRule.activity.getString(LayerOverlayBlock.NO_INTERNET.reason)
+
+        tile.performTouchInput { click() }
+        composeRule.onNodeWithText(reason).assertIsDisplayed()
+        tile.performTouchInput { click() }
+        composeRule.onNodeWithText(reason).assertDoesNotExist()
+
+        tile.performTouchInput { click() }
+        composeRule.mainClock.advanceTimeBy(3_000)
+        composeRule.onNodeWithText(reason).assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(3_000)
+        composeRule.onNodeWithText(reason).assertDoesNotExist()
+    }
+
     private fun spec() =
         LayerOverlaySpec(
             id = "marks",

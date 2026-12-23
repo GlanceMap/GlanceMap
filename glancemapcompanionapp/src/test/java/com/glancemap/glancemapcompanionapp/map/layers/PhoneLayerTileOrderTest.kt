@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.layers
 
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -26,20 +27,25 @@ class PhoneLayerTileOrderTest {
         val saved = listOf(Shortcut.TERRAIN_3D, Shortcut.ELEVATION, Shortcut.NIGHT)
 
         assertEquals(
-            listOf(Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.ELEVATION, Shortcut.NIGHT),
+            listOf(Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.ELEVATION, Shortcut.NIGHT, M),
             saved.upgradedShortcutOrder(savedVersion = 1),
         )
         // With 3D hidden it follows the nearest shown shortcut before it in the default order.
         assertEquals(
-            listOf(Shortcut.MEASURE, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT),
+            listOf(Shortcut.MEASURE, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
             listOf(Shortcut.MEASURE, Shortcut.NIGHT).upgradedShortcutOrder(savedVersion = 1),
         )
         assertEquals(
-            listOf(Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.TILT),
-            listOf(Shortcut.TILT).upgradedShortcutOrder(1),
+            listOf(Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.CONTOURS, M),
+            listOf(Shortcut.CONTOURS).upgradedShortcutOrder(1),
         )
         // Version 2 already knew Hillshade, so one hidden there stays hidden while Slope joins.
-        assertEquals(listOf(Shortcut.TERRAIN_3D, Shortcut.SLOPE), listOf(Shortcut.TERRAIN_3D).upgradedShortcutOrder(2))
+        assertEquals(
+            listOf(Shortcut.TERRAIN_3D, Shortcut.SLOPE, M),
+            listOf(Shortcut.TERRAIN_3D).upgradedShortcutOrder(2),
+        )
+        // Version 3 lacked only the magnifier.
+        assertEquals(listOf(Shortcut.NIGHT, M), listOf(Shortcut.NIGHT).upgradedShortcutOrder(3))
     }
 
     @Test
@@ -47,14 +53,14 @@ class PhoneLayerTileOrderTest {
         val saved = listOf(Shortcut.NIGHT, Shortcut.TERRAIN_3D, Shortcut.ELEVATION)
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
             saved.upgradedShortcutOrder(savedVersion = 0),
         )
     }
 
     @Test
     fun aCurrentOrderIsLeftAloneSoAHiddenHillshadeStaysHidden() {
-        val saved = listOf(Shortcut.TILT, Shortcut.ELEVATION)
+        val saved = listOf(Shortcut.CONTOURS, Shortcut.ELEVATION)
 
         assertEquals(saved, saved.upgradedShortcutOrder(SHORTCUT_ORDER_VERSION))
         assertEquals(listOf(Overlay.RADAR), listOf(Overlay.RADAR).upgradedOverlayOrder(OVERLAY_ORDER_VERSION))
@@ -75,7 +81,7 @@ class PhoneLayerTileOrderTest {
     @Test
     fun overlayOrderAndHiddenOverlaysAreSavedAndRead() {
         val store = PhoneLayerPreferences(stored)
-        assertEquals(Overlay.entries, store.load().visibleOverlays)
+        assertEquals(defaultLayerOverlays, store.load().visibleOverlays)
 
         store.save(PhoneLayerPreferencesState(visibleOverlays = listOf(Overlay.SEAMARKS, Overlay.NAMES)))
         val loaded = PhoneLayerPreferences(stored).load()
@@ -86,10 +92,16 @@ class PhoneLayerTileOrderTest {
     }
 
     @Test
-    fun aSavedOverlayOrderGainsNamesOnceAndKeepsItHiddenAfterwards() {
+    fun aSavedOverlayOrderGainsLaterOverlaysOnceAndKeepsThemHiddenAfterwards() {
         val saved = listOf(Overlay.RADAR, Overlay.SEAMARKS)
 
-        assertEquals(listOf(Overlay.NAMES) + saved, saved.upgradedOverlayOrder(savedVersion = 1))
+        val lightning = listOf(Overlay.RADAR, Overlay.LIGHTNING, Overlay.SEAMARKS)
+        assertEquals(
+            listOf(Overlay.NAMES, Overlay.BUILDINGS_3D) + lightning,
+            saved.upgradedOverlayOrder(savedVersion = 1),
+        )
+        assertEquals(listOf(Overlay.BUILDINGS_3D) + lightning, saved.upgradedOverlayOrder(savedVersion = 2))
+        assertEquals(lightning, saved.upgradedOverlayOrder(savedVersion = 3))
         assertEquals(saved, saved.upgradedOverlayOrder(OVERLAY_ORDER_VERSION))
     }
 
@@ -104,7 +116,7 @@ class PhoneLayerTileOrderTest {
         val loaded = PhoneLayerPreferences(stored).load()
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
             loaded.visibleShortcuts,
         )
         PhoneLayerPreferences(stored).save(loaded.copy(visibleShortcuts = loaded.visibleShortcuts - Shortcut.HILLSHADE))
@@ -112,14 +124,14 @@ class PhoneLayerTileOrderTest {
     }
 
     @Test
-    fun resetBringsEveryShortcutAndOverlayBack() {
+    fun resetBringsTheDefaultShortcutsAndOverlaysBack() {
         val store = PhoneLayerPreferences(stored)
         store.save(PhoneLayerPreferencesState(visibleShortcuts = emptyList(), visibleOverlays = emptyList()))
 
         store.resetTileOrders()
 
-        assertEquals(Shortcut.entries, store.load().visibleShortcuts)
-        assertEquals(Overlay.entries, store.load().visibleOverlays)
+        assertEquals(defaultLayerShortcuts, store.load().visibleShortcuts)
+        assertEquals(defaultLayerOverlays, store.load().visibleOverlays)
     }
 
     @Test
@@ -138,20 +150,47 @@ class PhoneLayerTileOrderTest {
         assertFalse(offlineWithout.checked)
 
         val online = layerHillshadeSpec(layerState(PhoneMapSource.Online, hasElevation = false)) { changed = it }
-        assertTrue(online.enabled && online.shown)
+        assertTrue(online.enabled)
         online.onClick()
         assertEquals(true, changed?.hillShadingEnabled)
 
         val mbtilesSpec = layerHillshadeSpec(layerState(mbtiles, hasElevation = true)) {}
-        assertFalse(mbtilesSpec.shown)
+        assertFalse(mbtilesSpec.enabled || mbtilesSpec.checked)
+        assertEquals(R.string.map_layer_hillshade_unavailable, mbtilesSpec.reason)
         assertEquals(R.string.map_tools_maps_hill_shading, mbtilesSpec.description)
+    }
+
+    @Test
+    fun contoursSayWhichMapsTheyAreFor() {
+        val otherMaps = R.string.map_layer_contours_unavailable
+        assertEquals(otherMaps, contoursUnavailableReason(PhoneMapSource.Online, null, mapHasElevation = true))
+        assertEquals(otherMaps, contoursUnavailableReason(mapsforge, null, mapHasElevation = true))
+        // Where they are drawn, and while the file has not been read yet.
+        listOf(PhoneMbtilesKind.VECTOR, null).forEach { kind ->
+            assertEquals(null, contoursUnavailableReason(mbtiles, kind, mapHasElevation = true))
+            val withoutData = contoursUnavailableReason(mbtiles, kind, mapHasElevation = false)
+            assertEquals(R.string.map_layer_contours_unavailable_no_elevation, withoutData)
+        }
+    }
+
+    @Test
+    fun contoursAreGreyedOnMbtilesFilesThatDrawNone() {
+        listOf(PhoneMbtilesKind.RASTER, PhoneMbtilesKind.PLAIN_VECTOR).forEach { kind ->
+            // Elevation data would not help here, so its absence is never the reason given.
+            listOf(true, false).forEach { mapHasElevation ->
+                assertEquals(
+                    R.string.map_layer_contours_unavailable_mbtiles,
+                    contoursUnavailableReason(mbtiles, kind, mapHasElevation),
+                )
+            }
+        }
     }
 
     @Test
     fun everyOverlayTileHasAnOrderEntryInTheRowsDefaultOrder() {
         val tiles = PhoneTileOverlayPreferences(stored)
         val specs =
-            listOf(namesOverlaySpec(tiles, block = null)) +
+            listOf(namesOverlaySpec(tiles, block = null), buildingsOverlaySpec(layerState(mbtiles, false)) {}) +
                 tileOverlaySpecs(tiles, block = null) + conditionsOverlaySpecs(block = null)
 
         assertEquals(specs.map { it.id }, Overlay.entries.map { it.id })
@@ -170,10 +209,13 @@ class PhoneLayerTileOrderTest {
         val loaded = PhoneLayerPreferences(stored).load()
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
             loaded.visibleShortcuts,
         )
-        assertEquals(listOf(Overlay.NAMES, Overlay.HIKING_ROUTES), loaded.visibleOverlays)
+        assertEquals(
+            listOf(Overlay.NAMES, Overlay.BUILDINGS_3D, Overlay.HIKING_ROUTES, Overlay.LIGHTNING),
+            loaded.visibleOverlays,
+        )
     }
 
     @Test
@@ -187,10 +229,28 @@ class PhoneLayerTileOrderTest {
         assertEquals(null, layerShortcutMessage(listOf(greyed), explained = null))
 
         val shown = layerSlopeSpec(offline.copy(hasElevationData = true), online = false) { changed = it }
-        assertTrue(shown.enabled && shown.checked && shown.shown)
+        assertTrue(shown.enabled && shown.checked)
         assertEquals(R.string.map_layer_overlay_slope_note, layerShortcutMessage(listOf(shown), explained = null))
         shown.onClick()
         assertEquals(false, changed?.reliefOverlayEnabled)
+    }
+
+    @Test
+    fun buildingsNeedOpenFreeMapAndKeepTheSavedChoiceElsewhere() {
+        var changed: PhoneMapSettings? = null
+        val on = PhoneMapSettings(tiltedViewEnabled = true)
+        val topo = layerState(PhoneMapSource.Online, hasElevation = false).copy(mapSettings = on)
+        val greyed = buildingsOverlaySpec(topo) { changed = it }
+        assertTrue(greyed.chosen)
+        assertFalse(greyed.active)
+        assertEquals(LayerOverlayBlock.OPEN_FREE_MAP_ONLY, greyed.block)
+
+        val freeMap = topo.copy(baseOnlineSource = PhoneOnlineMapSource.OPEN_FREE_MAP)
+        assertEquals(LayerOverlayBlock.TERRAIN_3D, buildingsOverlaySpec(freeMap.copy(terrain3dEnabled = true)) {}.block)
+        val shown = buildingsOverlaySpec(freeMap) { changed = it }
+        assertTrue(shown.active)
+        shown.onChange(false)
+        assertEquals(false, changed?.tiltedViewEnabled)
     }
 
     private fun layerState(
@@ -205,4 +265,8 @@ class PhoneLayerTileOrderTest {
         hasElevationData = hasElevation,
         mapSettings = PhoneMapSettings(),
     )
+
+    private companion object {
+        val M = Shortcut.MAGNIFIER
+    }
 }

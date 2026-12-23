@@ -54,13 +54,15 @@ internal data class PhoneMapGpxOverlay(
     val renderBaseRevision: Long? = null,
     val renderStartIndex: Int = 0,
     val settings: PhoneMapGpxSettings? = null,
+    /** Set for the lines of Find trails only. */
+    val trailLook: PhoneMapTrailLook? = null,
 ) {
     override fun equals(other: Any?): Boolean =
         if (this === other) {
             true
         } else if (other !is PhoneMapGpxOverlay || id != other.id || displayName != other.displayName) {
             false
-        } else if (settings != other.settings) {
+        } else if (settings != other.settings || trailLook != other.trailLook) {
             false
         } else if (renderRevision != null || other.renderRevision != null) {
             renderRevision == other.renderRevision
@@ -72,7 +74,7 @@ internal data class PhoneMapGpxOverlay(
         31 * (
             31 * (31 * id.hashCode() + displayName.hashCode()) +
                 (renderRevision?.hashCode() ?: segments.hashCode())
-        ) + (settings?.hashCode() ?: 0)
+        ) + 31 * (settings?.hashCode() ?: 0) + (trailLook?.hashCode() ?: 0)
 }
 
 /** Small route metadata passed into the phone map without coupling its panel UI to Route Library. */

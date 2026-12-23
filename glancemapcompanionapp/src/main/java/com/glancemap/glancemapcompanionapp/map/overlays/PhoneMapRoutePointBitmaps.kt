@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 
 /** A small unlabelled route point; both renderers keep it at this size on screen. */
@@ -21,23 +22,46 @@ internal fun createPhoneMapCircleMarkerBitmap(
     density: Float = Resources.getSystem().displayMetrics.density,
 ): Bitmap =
     createPhoneMapDiscBitmap(colorArgb, Color.WHITE, LABELLED_DISC_DIAMETER_DP, density).also { bitmap ->
-        val center = bitmap.width / 2f
-        val textPaint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                textAlign = Paint.Align.CENTER
-                textSize =
-                    density *
-                    when (label.length) {
-                        1 -> DISC_TEXT_DP
-                        2 -> DISC_TEXT_TWO_CHARS_DP
-                        else -> DISC_TEXT_LONG_DP
-                    }
-                typeface = Typeface.DEFAULT_BOLD
-            }
-        val baseline = center - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        Canvas(bitmap).drawText(label, center, baseline, textPaint)
+        drawDiscLabel(bitmap, label, density)
     }
+
+/** Start and end in one point: the left half in the start's colour, the right half in the end's. */
+internal fun createPhoneMapSplitMarkerBitmap(
+    startArgb: Int,
+    endArgb: Int,
+    label: String,
+    density: Float = Resources.getSystem().displayMetrics.density,
+): Bitmap =
+    createPhoneMapDiscBitmap(startArgb, Color.WHITE, LABELLED_DISC_DIAMETER_DP, density).also { bitmap ->
+        val inset = DISC_STROKE_DP * density
+        val disc = RectF(inset, inset, bitmap.width - inset, bitmap.height - inset)
+        val end = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = endArgb }
+        Canvas(bitmap).drawArc(disc, -90f, 180f, true, end)
+        drawDiscLabel(bitmap, label, density)
+    }
+
+private fun drawDiscLabel(
+    bitmap: Bitmap,
+    label: String,
+    density: Float,
+) {
+    val center = bitmap.width / 2f
+    val textPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textAlign = Paint.Align.CENTER
+            textSize =
+                density *
+                when (label.length) {
+                    1 -> DISC_TEXT_DP
+                    2 -> DISC_TEXT_TWO_CHARS_DP
+                    else -> DISC_TEXT_LONG_DP
+                }
+            typeface = Typeface.DEFAULT_BOLD
+        }
+    val baseline = center - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
+    Canvas(bitmap).drawText(label, center, baseline, textPaint)
+}
 
 private fun createPhoneMapDiscBitmap(
     fillArgb: Int,

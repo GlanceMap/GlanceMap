@@ -1485,6 +1485,7 @@
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Akkutest ungültig · Detailerfassung genutzt"</string>
     <string name="settings_battery_benchmark_running">"Akkutest läuft"</string>
     <string name="settings_best_trace">"Bester Track"</string>
+    <string name="settings_best_trace_recommended">"Bester Track · empfohlen"</string>
     <string name="settings_big">"Groß"</string>
     <string name="settings_bike">"Rad %1$s"</string>
     <string name="settings_bike_dashboard">"Rad-Dashboard"</string>
@@ -1659,6 +1660,9 @@
     <string name="settings_kb">"%1$.0f KB"</string>
     <string name="settings_keep_gps_for_alerts_while_screen_is_off">"GPS für Hinweise bei Display aus aktiv lassen"</string>
     <string name="settings_keep_rec_running">"REC weiterlaufen lassen"</string>
+    <string name="settings_rec_no_gps_saver">"Sparen ohne GPS-Signal"</string>
+    <string name="settings_rec_no_gps_saver_on">"GPS nach 5 Min. ohne Signal seltener prüfen"</string>
+    <string name="settings_rec_no_gps_saver_off">"Weiter nach GPS suchen"</string>
     <string name="settings_keep_watch_still">"Uhr stillhalten: %1$s"</string>
     <string name="settings_kg">"%1$s kg"</string>
     <string name="settings_km">"%1$.1f km"</string>

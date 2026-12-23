@@ -26,7 +26,20 @@ internal class LiveTrackingNotifications(
     private val isPaused get() = paused()
     private val isStopping get() = stopping()
 
-    fun buildNotification(text: String): NotificationCompat.Builder {
+    fun buildNotification(text: String): NotificationCompat.Builder = buildNotification(text, isPaused, isStopping)
+
+    /** For a session Android stopped: it can be swiped away, and offers Resume and Stop. */
+    fun buildInterruptedNotification(text: String): NotificationCompat.Builder =
+        buildNotification(text, isPaused = true, isStopping = false)
+            .setContentTitle(getString(R.string.live_tracking_title))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(localizedLiveTrackingMessage(text, ::getString)))
+            .setOngoing(false)
+
+    private fun buildNotification(
+        text: String,
+        isPaused: Boolean,
+        isStopping: Boolean,
+    ): NotificationCompat.Builder {
         val openIntent =
             PendingIntent.getActivity(
                 this,

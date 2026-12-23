@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.hike
 
+import com.glancemap.glancemapcompanionapp.discovery.TrailPlaceWay
 import kotlinx.coroutines.flow.first
 
 /** Opens Find trails as its tab, or selects it when it is open. */
@@ -17,6 +18,11 @@ internal fun PhoneHikeWorkspaceData.closeTrails(): PhoneHikeWorkspaceData =
         trailsSelected = false,
         tripSelected = tripSelected || trailsSelected && tripId != null && !previewSelected,
     )
+
+internal typealias AskTrailPlace = (TrailPlaceWay) -> Unit
+
+/** The menu offers another place for the trails only while their tab is selected; null otherwise. */
+internal fun PhoneHikeWorkspaceData.findPlaceOption(ask: AskTrailPlace): AskTrailPlace? = ask.takeIf { trailsSelected }
 
 internal fun PhoneHikeViewModel.openTrails() = changeSpecialTab(PhoneHikeWorkspaceData::openTrails)
 

@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -17,6 +19,9 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.tools.MapTool
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
+import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -122,6 +127,25 @@ internal fun rememberCheckpointPick(
         pick.selectNamed = { point, name, id -> controller?.checkpointAt(point, name, id, requireOnRoute = false) }
     }
     return pick
+}
+
+/** A pick needs the map beside the Hike panel: a full panel shrinks, and closing the panel ends the pick. */
+@Composable
+internal fun PhoneMapCheckpointPanelEffect(
+    controller: PhoneHikeViewModel?,
+    picking: Boolean,
+    ui: MutableState<PhoneMapUiState>,
+) {
+    val panel = ui.value.toolPanel
+    LaunchedEffect(picking, panel) {
+        if (picking) {
+            if (panel.activeTool != MapTool.HIKE || panel.mode == MapToolPanelMode.CLOSED) {
+                controller?.cancelCheckpoint()
+            } else if (panel.mode == MapToolPanelMode.EXPANDED) {
+                ui.value = ui.value.copy(toolPanel = panel.collapse())
+            }
+        }
+    }
 }
 
 private suspend fun identifyOnIo(query: PhoneOfflineMapFeatureQuery): PhoneOfflineMapFeature? =

@@ -8,4 +8,7 @@
     <string name="map_button_hint_fullscreen_title">Full screen button</string>
     <string name="map_button_hint_fullscreen_tap">leave full screen</string>
     <string name="map_button_hint_fullscreen_hold">turn on auto mode: full screen starts by itself</string>
+    <string name="map_button_hint_slide">Slide</string>
+    <string name="map_button_hint_magnifier_hold">see the map larger in a round bubble above your finger</string>
+    <string name="map_button_hint_magnifier_slide">move around the map; lift your finger to close</string>
 </resources>

@@ -4,17 +4,21 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxColorMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.layers.PHONE_TILE_OVERLAY_BBOX
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapBox
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneTileOverlay
+import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Tile
 
 class PhoneOfflineMapsforgeOverlayLayersTest {
     @Test
     fun seamarkTilesUseTransparentHttpsSource() {
-        val source = phoneTileOverlaySource(PhoneTileOverlay.SEAMARKS)
+        val source = phoneTileOverlaySource(PhoneTileOverlay.SEAMARKS.sources.single(), OkHttpClient())
         assertEquals(
             "https://tiles.openseamap.org/seamark/5/3/4.png",
             source.getTileUrl(Tile(3, 4, 5, 256)).toString(),
@@ -30,10 +34,19 @@ class PhoneOfflineMapsforgeOverlayLayersTest {
         // Zoom 1, tile (1, 0): the north-east quarter of the world.
         val url = phoneTileOverlayUrl("https://example.org/wms?BBOX=$PHONE_TILE_OVERLAY_BBOX&W=256", Tile(1, 0, 1, 256))
         assertEquals("https://example.org/wms?BBOX=0.000,0.000,20037508.343,20037508.343&W=256", url)
-        val source = phoneTileOverlaySource(PhoneTileOverlay.WILDLIFE_ZONES_CH)
+        val source = phoneTileOverlaySource(PhoneTileOverlay.QUIET_ZONES.sources.first(), OkHttpClient())
         val tileUrl = source.getTileUrl(Tile(2135, 1446, 12, 256)).toString()
         assertTrue(tileUrl.startsWith("https://wms.geo.admin.ch/?SERVICE=WMS"))
         assertTrue(tileUrl.contains("BBOX=851202.747,5880147.712,860986.687,5889931.652"))
+    }
+
+    @Test
+    fun aNationalServiceIsAskedOnlyForItsPartOfTheView() {
+        val alps = BoundingBox(45.0, 5.0, 48.0, 12.0)
+        val area = PhoneMapBox(south = 45.8, north = 49.0, west = 5.9, east = 10.5)
+        assertEquals(BoundingBox(45.8, 5.9, 48.0, 10.5), overlayPartInView(alps, area))
+        assertEquals(alps, overlayPartInView(alps, area = null))
+        assertNull(overlayPartInView(BoundingBox(40.0, 5.0, 45.0, 12.0), area))
     }
 
     private val solid = PhoneMapGpxSettings(colorMode = PhoneMapGpxColorMode.SOLID, directionArrowsEnabled = false)

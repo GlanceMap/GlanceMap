@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlayCoverage
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
@@ -28,7 +29,10 @@ internal fun SynchronizePhoneConditions(runtime: MapRuntime) {
     val image = PhoneConditionsState.image
     val currentRuntime by rememberUpdatedState(runtime)
     val shown = remember { ShownConditions() }
-    ObservePoiViewport(runtime, isVisible = true, PhoneConditionsState::updateView)
+    ObservePoiViewport(runtime, isVisible = true) { view ->
+        PhoneConditionsState.updateView(view)
+        PhoneOverlayCoverage.updateView(view)
+    }
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, image) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, mapView, style ->
             if (!isActive || image != PhoneConditionsState.image) return@withCurrentLoadedStyle
@@ -58,7 +62,10 @@ internal fun conditionsImageToKeep(
     shown: PhoneConditionsImage?,
     next: PhoneConditionsImage?,
     now: Instant,
-): PhoneConditionsImage? = shown?.takeIf { it != next && it.layer == next?.layer && now.isBefore(it.expiresAt) }
+): PhoneConditionsImage? =
+    shown?.takeIf {
+        it != next && it.layer == next?.layer && it.region == next.region && now.isBefore(it.expiresAt)
+    }
 
 /** A followed map may never be idle, so the old image goes after [MAX_OVERLAP_MILLIS] or when it is too old. */
 internal fun conditionsOverlapMillis(
@@ -91,22 +98,31 @@ private fun Style.addConditions(
 ) {
     val tiles =
         TileSet("2.2.0", image.tileUrl).apply {
-            maxZoom = 9f
-            attribution = phoneConditionsAttribution(image.layer)
+            maxZoom = CONDITIONS_MAX_ZOOM.toFloat()
+            attribution = phoneConditionsAttribution(image)
         }
     addSource(RasterSource(image.mapId, tiles, 256))
     val layer = RasterLayer(image.mapId, image.mapId).withProperties(rasterOpacity(opacity))
-    val firstLabel = layers.firstOrNull { it is SymbolLayer }
+    val above = conditionsLayerAbove(layers.map { it.id to (it is SymbolLayer) })
     when {
         getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null ->
             addLayerAbove(layer, PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID)
-        firstLabel != null -> addLayerBelow(layer, firstLabel.id)
+        above != null -> addLayerBelow(layer, above)
         else -> addLayer(layer)
     }
 }
 
+/**
+ * The layer to stay under, from ids in drawing order and whether each draws labels: the lowest label, tile overlay
+ * or layer of the app. A raster MBTiles map has no labels of its own, so the app's lines must count too.
+ */
+internal fun conditionsLayerAbove(layers: List<Pair<String, Boolean>>): String? {
+    val ownPrefixes = listOf("companion-", "phone-overlay-", "mapbox-location-")
+    return layers.firstOrNull { (id, isLabel) -> isLabel || ownPrefixes.any(id::startsWith) }?.first
+}
+
 private val PhoneConditionsImage.mapId: String
-    get() = "$CONDITIONS_PREFIX${layer.name}-${frame ?: day}"
+    get() = "$CONDITIONS_PREFIX${layer.name}-${region?.name}-${frame ?: day}"
 
 private suspend fun MapView.awaitIdle() =
     suspendCancellableCoroutine { continuation ->
@@ -122,6 +138,9 @@ private suspend fun MapView.awaitIdle() =
     }
 
 private const val CONDITIONS_PREFIX = "phone-live-conditions-"
-private const val CONDITIONS_OPACITY = 0.7f
+internal const val CONDITIONS_OPACITY = 0.7f
+
+/** Closer in, the tiles are enlarged: no source is finer. */
+internal const val CONDITIONS_MAX_ZOOM = 9
 private const val LOADING_OPACITY = 0.01f
 private const val MAX_OVERLAP_MILLIS = 10_000L

@@ -79,6 +79,7 @@ internal fun RefugesImportDialog(
     watchInstalledMapsStatusMessage: String?,
     lastImportedPoiFile: GeneratedPhoneFile?,
     saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
+    forLibrary: Boolean,
     onDismiss: () -> Unit,
 ) {
     val pointTypeOptions =
@@ -155,7 +156,7 @@ internal fun RefugesImportDialog(
     var watchMenuExpanded by remember { mutableStateOf(false) }
     var areaMethodMenuExpanded by remember { mutableStateOf(false) }
     var showBboxMapPicker by remember { mutableStateOf(false) }
-    var areaMethod by remember { mutableStateOf(PoiAreaMethod.WATCH_MAP) }
+    var areaMethod by remember { mutableStateOf(initialPoiAreaMethod(forLibrary)) }
     var lastSuggestedPoiFileName by remember { mutableStateOf("") }
     var selectedWatchMapKey by remember(uiState.selectedWatch?.id) {
         mutableStateOf("")
@@ -288,7 +289,7 @@ internal fun RefugesImportDialog(
         onDismissRequest = {
             if (!isImportingRefuges) onDismiss()
         },
-        title = { Text(stringResource(R.string.refuges_import_title)) },
+        title = { Text(stringResource(poiImportTitle(forLibrary))) },
         text = {
             Box(
                 modifier =
@@ -855,7 +856,12 @@ internal fun RefugesImportDialog(
             }
         },
         confirmButton = {
-            if (importCompletedSuccessfully) {
+            if (importCompletedSuccessfully && forLibrary) {
+                PoiLibraryDownloadDoneButton {
+                    viewModel.resetPoiImportProgress()
+                    onDismiss()
+                }
+            } else if (importCompletedSuccessfully) {
                 TextButton(
                     onClick = {
                         onDismiss()
@@ -870,16 +876,16 @@ internal fun RefugesImportDialog(
                     onClick = {
                         viewModel.resetPoiImportProgress()
                         viewModel.importPoiByBbox(
-                            context = context,
-                            bbox = resolvedImportBbox,
-                            fileName = fileNameInput,
-                            source = selectedSource,
-                            enrichWithOsm =
-                                selectedSource == PoiImportSource.REFUGES &&
-                                    enrichWithOsm,
-                            selectedRefugesTypeIds = selectedTypeIds,
-                            selectedOsmCategoryIds = selectedOsmCategoryIds,
-                            appendToSelection = true,
+                            context,
+                            PoiBboxImportRequest(
+                                bbox = resolvedImportBbox,
+                                fileName = fileNameInput,
+                                source = selectedSource,
+                                enrichWithOsm = selectedSource == PoiImportSource.REFUGES && enrichWithOsm,
+                                refugesTypeIds = selectedTypeIds,
+                                osmCategoryIds = selectedOsmCategoryIds,
+                                selectForSending = !forLibrary,
+                            ),
                         )
                     },
                     enabled = canImport && !isImportingRefuges,
@@ -897,7 +903,9 @@ internal fun RefugesImportDialog(
             }
         },
         dismissButton = {
-            if (importCompletedSuccessfully) {
+            if (importCompletedSuccessfully && forLibrary) {
+                Unit
+            } else if (importCompletedSuccessfully) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         onClick = {

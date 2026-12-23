@@ -34,6 +34,22 @@ internal fun readMbtilesStartBounds(file: File): MbtilesBounds? =
             }
     }
 
+/**
+ * The area the map really covers, or null when that is unknown. Unlike [readMbtilesStartBounds] it is not a guess
+ * to open the map at: elevation and routing files are downloaded for all of it. Files made for a small area often
+ * declare the whole world, so then their tiles are asked instead.
+ */
+internal fun readMbtilesCoverage(file: File): MbtilesBounds? =
+    readMbtilesDatabase(file) { db ->
+        val index = MbtilesDatabaseIndex(db)
+        val declared = mbtilesMetadata(db.mbtilesValues())?.bounds
+        declared?.takeUnless { it.isWholeWorld() }
+            ?: index
+                .takeIf { file.length() <= MAX_UNINDEXED_BYTES || it.isIndexed() }
+                ?.let(::mbtilesTileBounds)
+                ?.takeUnless { it.isWholeWorld() }
+    }
+
 private fun <T> readMbtilesDatabase(
     file: File,
     read: (SQLiteDatabase) -> T?,

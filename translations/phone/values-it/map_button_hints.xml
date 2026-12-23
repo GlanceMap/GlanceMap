@@ -8,4 +8,7 @@
     <string name="map_button_hint_fullscreen_title">Pulsante schermo intero</string>
     <string name="map_button_hint_fullscreen_tap">esci dallo schermo intero</string>
     <string name="map_button_hint_fullscreen_hold">attiva la modalità automatica: lo schermo intero si avvia da solo</string>
+    <string name="map_button_hint_slide">Scorri</string>
+    <string name="map_button_hint_magnifier_hold">vedi la mappa ingrandita in una bolla sopra il dito</string>
+    <string name="map_button_hint_magnifier_slide">esplora la mappa; solleva il dito per chiudere</string>
 </resources>

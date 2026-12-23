@@ -18,7 +18,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -53,6 +57,8 @@ class GpxViewModelFlowTest {
     private val sentToPhone = mutableListOf<Pair<String, String>>()
     private var sendResult: Result<Unit> = Result.success(Unit)
 
+    private var demSource: Flow<DemSource> = flowOf(DemSource.DEFAULT)
+
     private val settings =
         FakeSettingsRepository(
             mapOf(
@@ -73,7 +79,7 @@ class GpxViewModelFlowTest {
                 "userWeightKg" to SettingsRepository.DEFAULT_USER_WEIGHT_KG,
                 "backpackWeightKg" to SettingsRepository.DEFAULT_BACKPACK_WEIGHT_KG,
                 "bikeWeightKg" to SettingsRepository.DEFAULT_BIKE_WEIGHT_KG,
-                "demSource" to DemSource.DEFAULT,
+                "demSource" to flow { emitAll(demSource) },
                 "linkGpxWaypointPoiFolders" to false,
                 "turnByTurnActiveTrackPath" to null,
                 "turnByTurnActiveTrackReversed" to false,
@@ -126,6 +132,7 @@ class GpxViewModelFlowTest {
     private fun writeGpx(
         name: String,
         title: String,
+        secondElevation: String = "<ele>1050</ele>",
     ): File =
         File(context.getDir("gpx", 0), name).apply {
             writeText(
@@ -135,7 +142,7 @@ class GpxViewModelFlowTest {
                   <metadata><name>$title</name></metadata>
                   <trk><name>$title</name><trkseg>
                     <trkpt lat="45.0000" lon="6.0000"><ele>1000</ele></trkpt>
-                    <trkpt lat="45.0050" lon="6.0000"><ele>1050</ele></trkpt>
+                    <trkpt lat="45.0050" lon="6.0000">$secondElevation</trkpt>
                     <trkpt lat="45.0100" lon="6.0000"><ele>1080</ele></trkpt>
                   </trkseg></trk>
                 </gpx>
@@ -170,6 +177,47 @@ class GpxViewModelFlowTest {
             assertEquals("Alpha", alpha.title)
             assertTrue("distance ${alpha.distance}", alpha.distance > 0.0)
             assertFalse(viewModel.gpxFiles.value.any { it.isActive })
+            shutdown()
+        }
+
+    @Test
+    fun aGpxWithANonNumericElevationIsListedWithTheOthersAndStartsGuidance() =
+        runTest {
+            writeGpx("alpha.gpx", "Alpha")
+            val bad = writeGpx("bad.gpx", "Bad", secondElevation = "<ele>NaN</ele>")
+            createViewModel()
+
+            awaitCondition { viewModel.gpxFiles.value.size == 2 }
+            val listed = viewModel.gpxFiles.value.first { it.path == bad.absolutePath }
+            assertTrue("distance ${listed.distance}", listed.distance > 0.0)
+            assertTrue(listed.estimatedDurationSec?.isFinite() == true)
+
+            viewModel.startTurnByTurnGuidance(bad.absolutePath) {}
+            awaitCondition { viewModel.turnByTurnGuidanceSession.value?.trackId == bad.absolutePath }
+            shutdown()
+        }
+
+    @Test
+    fun aFileThatFailsToLoadStaysListedAndNeverHidesTheOthers() =
+        runTest {
+            demSource = flow { error("terrain source unavailable") }
+            writeGpx("alpha.gpx", "Alpha")
+            // Only an activity without elevations reads the terrain source.
+            val failing = File(context.getDir("gpx", 0), "Recording-broken.gpx")
+            failing.writeText(writeGpx("beta.gpx", "Beta").readText().replace(Regex("<ele>.*?</ele>"), ""))
+            gpxRepository.setActiveGpxFiles(setOf(failing.absolutePath))
+            createViewModel()
+
+            awaitCondition { viewModel.gpxFiles.value.size == 3 }
+            val placeholder = viewModel.gpxFiles.value.first { it.path == failing.absolutePath }
+            assertEquals("Recording-broken", placeholder.name)
+            assertTrue(placeholder.isActive)
+            assertTrue(placeholder.isActivity)
+            assertTrue(
+                viewModel.gpxFiles.value
+                    .filter { it.path != failing.absolutePath }
+                    .all { it.distance > 0.0 },
+            )
             shutdown()
         }
 

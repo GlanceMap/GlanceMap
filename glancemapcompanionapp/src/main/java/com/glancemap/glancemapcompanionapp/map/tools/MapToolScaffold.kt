@@ -86,7 +86,6 @@ internal data class MapToolScaffoldActions(
     val onAddPoi: () -> Unit,
     val onOpenRecording: () -> Unit,
     val onOpenGpxTools: () -> Unit,
-    val onOpenTrails: () -> Unit = {},
     val onCycleSize: () -> Unit,
     val onResize: (Float) -> Unit,
     val onResizeFinished: () -> Unit,

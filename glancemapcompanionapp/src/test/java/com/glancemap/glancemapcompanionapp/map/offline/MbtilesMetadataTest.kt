@@ -41,6 +41,19 @@ class MbtilesMetadataTest {
     }
 
     @Test
+    fun aMapThatDeclaresTheWholeWorldIsRecognized() {
+        assertTrue(MbtilesBounds(-180.0, -85.0511, 180.0, 85.0511).isWholeWorld())
+        assertFalse(MbtilesBounds(1.4, 42.4, 1.8, 42.7).isWholeWorld())
+    }
+
+    @Test
+    fun aPausedDataDownloadKeepsAnMbtilesMapName() {
+        assertTrue(isPhoneOfflineMapFileName("MBtiles_Andorra.mbtiles"))
+        assertTrue(isPhoneOfflineMapFileName("alps.map"))
+        assertFalse(isPhoneOfflineMapFileName("alps.zip"))
+    }
+
+    @Test
     fun smallTilesShowOneMapZoomEarlier() {
         assertEquals(9.0, MbtilesMetadata(null, tileSize = 256, minZoom = 10).minCameraZoom, 0.0)
         assertEquals(10.0, MbtilesMetadata(null, tileSize = 512, minZoom = 10).minCameraZoom, 0.0)

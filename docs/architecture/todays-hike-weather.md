@@ -232,6 +232,7 @@ watch never waits: only the Active switch does. The three-dot menu after it, pla
 always shows. It holds, on the Trip tab, Show GPX and checkpoints, which hides or shows the trip's own
 map layer (its stage lines, start and night markers), since the Library's Hide all does not reach it
 (`TripMapState.shownOnMap`). The Layers GPX switch also hides that layer, lines and markers alike; and Close all tabs, disabled while no route tab is open.
+On the Find trails tab it first offers Search a place and Pick on map (see [Find trails](route-discovery.md)).
 Every tab can close, the Active one included (confirmed only while phone guidance follows it), which leaves no
 Active activity. Closing never deletes a plan. Opening or selecting a tab shows its route: the Layers GPX switch
 comes on and so does the route's Library track (the Library switch, `PhoneMapGpxViewModel`). Closing the tab turns
@@ -284,9 +285,9 @@ guidance card, and watch progress is on its own screen.
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-With no activity open, the header says so and the panel only explains how to open a GPX (the Library, or +),
-then offers **Plan a multi-day trip**, which opens Trip Plan on its trip list to start a trip there
-(`PhoneHikeEmptyState.kt`, `PhoneHikeTodayTab(onPlanMultiDayHike)`).
+With no activity open, the header says so and the panel offers four buttons, in this order: **Open route from Library**
+(the GPX picker), **Create a new route** (the route builder, as New > Route), **Trip Plan** (its trip list) and
+**Find trails** (its Activity tab) (`PhoneHikeEmptyState.kt`, `PhoneHikeEmptyActions`).
 
 **Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
 saved to the Library first, without becoming its selected route, because a trip's days point at Library routes; a received copy

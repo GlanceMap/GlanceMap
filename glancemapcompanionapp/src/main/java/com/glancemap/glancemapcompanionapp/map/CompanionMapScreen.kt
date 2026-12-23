@@ -30,7 +30,6 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.discovery.*
 import com.glancemap.glancemapcompanionapp.gpxopen.*
 import com.glancemap.glancemapcompanionapp.hike.*
-import com.glancemap.glancemapcompanionapp.hike.openTrails
 import com.glancemap.glancemapcompanionapp.hike.openTrailsWhenReady
 import com.glancemap.glancemapcompanionapp.library.*
 import com.glancemap.glancemapcompanionapp.map.camera.*
@@ -47,6 +46,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.*
 import com.glancemap.glancemapcompanionapp.map.guidance.*
 import com.glancemap.glancemapcompanionapp.map.layers.*
 import com.glancemap.glancemapcompanionapp.map.location.*
+import com.glancemap.glancemapcompanionapp.map.magnifier.*
 import com.glancemap.glancemapcompanionapp.map.maplibre.*
 import com.glancemap.glancemapcompanionapp.map.mapsforge.*
 import com.glancemap.glancemapcompanionapp.map.measure.*
@@ -107,7 +107,7 @@ internal fun CompanionMapScreen(
     onCancelWeatherPoint: () -> Unit = {},
     navigation: MapNavigationActions = MapNavigationActions(),
     hikeController: PhoneHikeViewModel? = null,
-    hikeContent: @Composable () -> Unit = {},
+    hikeContent: @Composable (onCreateRoute: () -> Unit) -> Unit = {},
     hikeHeaderAction: @Composable () -> Unit = {},
     libraryContent: @Composable (MapToolsPanelState, MapToolsPanelActions) -> Unit = { _, _ -> },
     libraryHeaderContent: @Composable () -> Unit = {},
@@ -193,7 +193,7 @@ internal fun CompanionMapScreen(
     val activeMapRuntime = if (mapActive) mapRuntime else MapRuntime()
     val activeComparisonMapRuntime = if (mapActive) comparisonMapRuntime else MapRuntime()
     val offlineRendererRefs by PhoneOfflineMapRendererDiagnostics.rendererRefs.collectAsStateWithLifecycle()
-    val phoneDebugCaptureState = PhoneDebugCapture.state.collectAsState()
+    val phoneDebugCaptureState = PhoneDebugCapture.state.collectAsStateWithLifecycle()
     // Log counters change per entry; the map only needs capture lifecycle changes.
     val captureSessionId by remember { derivedStateOf { phoneDebugCaptureState.value.sessionId } }
     val captureActive by remember { derivedStateOf { phoneDebugCaptureState.value.active } }
@@ -239,6 +239,7 @@ internal fun CompanionMapScreen(
                     recordingState.locationIntervalMillis ?: preferredLocationProfile.expectedIntervalMillis,
             )
         }
+    PhoneMapRegionalMapsEffect(mapLocation, mapSettingsSlot, mapSettingsPreferences)
     LaunchedEffect(mapLocation != null, mapUiState.mapMode.isOffline) {
         // GPS-off stops tracking, so the next session must start from a fresh fix again.
         if (mapUiState.mapMode.isOffline) {
@@ -277,17 +278,7 @@ internal fun CompanionMapScreen(
         if (phoneHikeInspectionEndsOnPanelChange(wasHikePanelOpen, hikePanelOpen)) hikeController?.stopInspecting()
         wasHikePanelOpen = hikePanelOpen
     }
-    LaunchedEffect(hikeUi.pickingCheckpoint, mapUiState.toolPanel) {
-        if (hikeUi.pickingCheckpoint) {
-            if (mapUiState.toolPanel.activeTool != MapTool.HIKE ||
-                mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED
-            ) {
-                hikeController?.cancelCheckpoint()
-            } else if (mapUiState.toolPanel.mode == MapToolPanelMode.EXPANDED) {
-                mapUiState = mapUiState.copy(toolPanel = mapUiState.toolPanel.collapse())
-            }
-        }
-    }
+    PhoneMapCheckpointPanelEffect(hikeController, hikeUi.pickingCheckpoint, mapUiStateSlot)
     val mapSourcePreferenceSlot = remember(mapSourcePreferences) { mutableStateOf(mapSourcePreferences.load()) }
     var mapSourcePreference by mapSourcePreferenceSlot
     val selectedOnlineSource =
@@ -338,8 +329,7 @@ internal fun CompanionMapScreen(
     val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
     val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
-    val mapToolbarHidden by mapToolbarHiddenSlot
-    val mapToolbarVisible = !mapToolbarHidden
+    val mapToolbarVisible = !mapToolbarHiddenSlot.value
     val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot, mapSettingsSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
     PhoneMapFullscreenEffects(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)
@@ -1174,7 +1164,7 @@ internal fun CompanionMapScreen(
             PhoneMapTapActions(
                 guarded = { mapTapGuard.isLastTouchGuarded() },
                 storageMoveActive = { storageMove.isActive },
-                pickStartPoint = pickedStart::pickAt,
+                pickStartPoint = { findTrailsViewModel.placePick.take(it.toGeoPoint()) || pickedStart.pickAt(it) },
                 dismissAddressPopup = interactionState::dismissFeatureForMapTap,
                 clearSelection = interactionState::clearForMapTap,
                 checkpointAt = { tap ->
@@ -1221,7 +1211,11 @@ internal fun CompanionMapScreen(
                 selectWeather = onWeatherPointSelected,
                 selectCheckpoint = checkpointPick::pickPoi,
                 selectPoiPoint = onSelectPoiPoint,
-                showPoi = { interactionState.showPoi(it, hikeUi.plan?.checkpoints.orEmpty()) },
+                showPoi = {
+                    if (!findTrailsViewModel.placePick.take(it.location)) {
+                        interactionState.showPoi(it, hikeUi.plan?.checkpoints.orEmpty())
+                    }
+                },
             ),
         )
     }
@@ -1275,9 +1269,8 @@ internal fun CompanionMapScreen(
         )
     }
     // Map tools read or write the data being moved, so the map stays view-only during a move.
-    val onMapLongPress: (PhoneMapCoordinate) -> Unit = { point ->
-        if (!storageMove.isActive) handleMapLongPress(point)
-    }
+    val lens = rememberMapMagnifier(mapSettings, measureInput) { weatherPointSelection || hikeUi.pickingCheckpoint }
+    val onMapLongPress = { p: PhoneMapCoordinate -> if (!storageMove.isActive && !lens.armed) handleMapLongPress(p) }
     val backNavigation =
         PhoneMapBackNavigation(
             inputs =
@@ -1663,6 +1656,7 @@ internal fun CompanionMapScreen(
             onCancelPoi = { poiCreationActive = false },
             onSelectWeather = { onWeatherPointSelected(it, null) },
             onCancelWeather = onCancelWeatherPoint,
+            trailPlacePick = findTrailsViewModel.placePick,
         )
 
     fun commonOverlayState(
@@ -1697,6 +1691,7 @@ internal fun CompanionMapScreen(
                         onMapLegend = { mapUiState = mapUiState.showMapLegend() },
                         onRouteToolSettings = routeToolsActions.onOpenSettings,
                         onEnterFullscreen = fullscreen::enter,
+                        onOpenLiveTracking = navigation.onOpenLiveTracking,
                     ),
             )
         },
@@ -1725,7 +1720,6 @@ internal fun CompanionMapScreen(
                     onOpenGpxTools = onOpenRouteTools,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,
-                    openTrails = { hikeController?.openTrails() },
                     general = generalSettingsSlot,
                     saveGeneral = generalSettingsPreferences::save,
                 ),
@@ -1977,9 +1971,11 @@ internal fun CompanionMapScreen(
                         .fillMaxSize()
                         .onSizeChanged { hikeMapViewport = it }
                         .observePhoneMapTouchDowns(mapTapGuard)
-                        .observePhoneMapFullscreenTouches(fullscreen),
+                        .observePhoneMapFullscreenTouches(fullscreen)
+                        .phoneMapMagnifierBubble(lens),
             ) {
                 PhoneMap2DRendererLayers(
+                    magnifier = lens,
                     state =
                         PhoneMap2DRendererState(
                             hidden =
@@ -2219,13 +2215,17 @@ internal fun CompanionMapScreen(
                             navigation = navigation,
                             map =
                                 phoneMapFindTrailsMapActions(mapCamera, hikeMapViewport, focusActions, hikeController) {
-                                    onlinePlaceSearchEnabled = true
-                                    searchViewModel.controller.setContext(true, poiSources.enabledFileNames())
-                                    searchOpen = true
+                                    if (it) {
+                                        onlinePlaceSearchEnabled = true
+                                        searchViewModel.controller.setContext(true, poiSources.enabledFileNames())
+                                    } else {
+                                        searchViewModel.controller.cancel()
+                                    }
+                                    searchOpen = it
                                 },
                         )
                     } else {
-                        hikeContent()
+                        hikeContent(onOpenRouteTools)
                     }
                 },
                 routeToolsContent = {

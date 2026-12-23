@@ -24,7 +24,12 @@ internal fun rememberPhoneMapPreferences(context: Context): PhoneMapPreferences 
     val general = remember(context) { PhoneGeneralSettingsPreferences(context.applicationContext) }
     val recording = remember(context) { PhoneRecordingSettingsPreferences(context.applicationContext) }
     val offlineTheme = remember(context) { PhoneOfflineThemePreferences(context.applicationContext) }
-    val map = remember(context) { PhoneMapSettingsPreferences(context.applicationContext) }
+    val map =
+        remember(context) {
+            PhoneMapSettingsPreferences(context.applicationContext).also {
+                addCountryMapsOnce(context.applicationContext, it)
+            }
+        }
     val source = remember(context) { PhoneMapSourcePreferences(context.applicationContext) }
     val poi = remember(context) { PhoneMapPoiSettingsPreferences(context.applicationContext) }
     return PhoneMapPreferences(compass, general, recording, offlineTheme, map, source, poi)

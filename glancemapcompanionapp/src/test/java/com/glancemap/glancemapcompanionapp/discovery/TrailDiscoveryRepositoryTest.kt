@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.discovery
 
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -93,6 +94,37 @@ class TrailDiscoveryRepositoryTest {
             assertEquals(2, provider.details.size)
         }
 
+    @Test
+    fun aReplyThatCannotBeReadFailsLikeALostConnection() =
+        runTest {
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDetail = { trail ->
+                parseWaymarkedDetail("""{"type":"way","id":7}""", trail)
+            }
+
+            assertNull(repository.summary(testTrail("a")))
+            assertNull(repository.summary(testTrail("a"), heights = true))
+            assertTrue(runCatching { repository.detail(testTrail("a")) }.exceptionOrNull() is IOException)
+
+            provider.onDetail = { trail -> parseWaymarkedDetail("<html>busy</html>", trail) }
+            assertNull(repository.summary(testTrail("b")))
+
+            // The row is read again later, so a passing problem does not stay.
+            provider.onDetail = { it.copy(geometry = flatLine(500.0), geometryComplete = true) }
+            assertTrue(repository.summary(testTrail("a")) != null)
+        }
+
+    @Test
+    fun cancellingARowStillCancelsIt() =
+        runTest {
+            val repository = repository(StandardTestDispatcher(testScheduler))
+            provider.onDetail = { throw CancellationException("closed") }
+
+            val failure = runCatching { repository.summary(testTrail("a")) }.exceptionOrNull()
+
+            assertTrue(failure is CancellationException)
+        }
+
     private fun repository(io: CoroutineDispatcher) = TrailDiscoveryRepository(provider, io) { now }
 }
 
@@ -101,6 +133,7 @@ internal class FakeTrailProvider : PublishedTrailProvider {
     val details = mutableListOf<Pair<String, Boolean>>()
     var found = emptyList<FoundTrail>()
     var complete = true
+    var failed = emptySet<TrailOrigin>()
     var onDiscover: suspend () -> Unit = {}
     var onDetail: suspend (PublishedTrail) -> PublishedTrail = {
         it.copy(geometry = flatLine(500.0), geometryComplete = true)
@@ -109,7 +142,7 @@ internal class FakeTrailProvider : PublishedTrailProvider {
     override suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult {
         searches += query
         onDiscover()
-        return TrailSearchResult(found, complete)
+        return TrailSearchResult(found, complete, failed)
     }
 
     override suspend fun detail(

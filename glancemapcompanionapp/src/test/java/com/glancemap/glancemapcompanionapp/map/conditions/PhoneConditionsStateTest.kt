@@ -23,8 +23,8 @@ class PhoneConditionsStateTest {
     private val newer = requireNotNull(radarImage(Instant.parse("2026-01-02T03:09:00Z"), now))
 
     @Before
-    fun openOnlineMap() {
-        state.beginOnlineBase(owner)
+    fun openMap() {
+        state.beginBase(owner)
         state.online = true
         state.updateView(DENVER)
         state.select(PhoneConditionsLayer.RADAR)
@@ -33,7 +33,8 @@ class PhoneConditionsStateTest {
     @After
     fun reset() {
         state.select(PhoneConditionsLayer.NONE)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
+        state.covered = false
     }
 
     @Test
@@ -61,6 +62,16 @@ class PhoneConditionsStateTest {
     }
 
     @Test
+    fun theOverlayStaysUnderLabelsTileOverlaysAndTheAppsOwnLayers() {
+        val names = "waterway-name" to true
+        val track = "companion-gpx-track-line" to false
+        assertEquals("waterway-name", conditionsLayerAbove(listOf("water" to false, names, track)))
+        assertEquals("companion-gpx-track-line", conditionsLayerAbove(listOf("mbtiles" to false, track, names)))
+        assertEquals("phone-overlay-seamarks", conditionsLayerAbove(listOf("phone-overlay-seamarks" to false, track)))
+        assertNull(conditionsLayerAbove(listOf("mbtiles" to false)))
+    }
+
+    @Test
     fun expiryRemovesOnlyItsOwnImage() {
         state.show(newer)
         state.expire(radar)
@@ -76,17 +87,19 @@ class PhoneConditionsStateTest {
         assertEquals(PhoneConditionsIssue.UNAVAILABLE, state.issue)
         state.show(radar, lastRequestFailed = true)
         assertNull(state.issue)
-        state.updateView(CHAMONIX)
+        state.updateView(SYDNEY)
         assertEquals(PhoneConditionsIssue.OUTSIDE_COVERAGE, state.issue)
+        state.covered = true
+        assertEquals(PhoneConditionsIssue.COVERED, state.issue)
         state.online = false
         assertEquals(PhoneConditionsIssue.NO_INTERNET, state.issue)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
         assertEquals(PhoneConditionsIssue.MAP_UNSUPPORTED, state.issue)
     }
 
     @Test
-    fun hotspotsCoverPlacesOutsideTheUs() {
-        state.updateView(CHAMONIX)
+    fun hotspotsCoverPlacesWithoutRadar() {
+        state.updateView(SYDNEY)
         state.select(PhoneConditionsLayer.HOTSPOTS)
         assertEquals(PhoneConditionsIssue.LOADING, state.issue)
     }
@@ -101,24 +114,41 @@ class PhoneConditionsStateTest {
     }
 
     @Test
-    fun onlyTheLastOnlineMapEndsTheOverlay() {
+    fun onlyTheLastMapEndsTheOverlay() {
         val next = Any()
-        state.beginOnlineBase(next)
+        state.beginBase(next)
         state.show(radar)
-        state.endOnlineBase(owner)
+        state.endBase(owner)
         assertEquals(radar, state.image)
-        state.endOnlineBase(next)
+        state.endBase(next)
         assertNull(state.image)
         assertFalse(state.supported)
     }
 
     @Test
-    fun radarCoverageFollowsTheVisibleMap() {
-        assertTrue(radarCovers(DENVER))
-        assertFalse(radarCovers(CHAMONIX))
-        assertFalse(radarCovers(view(-34.0, 151.0)))
-        assertTrue(radarCovers(view(40.0, 254.0)))
-        assertTrue(radarCovers(PhoneMapViewport(-80.0, 80.0, -180.0, 180.0, 1.0)))
+    fun theRadarFollowsTheVisibleMap() {
+        assertEquals(PhoneRadarRegion.US, PhoneRadarRegion.of(DENVER))
+        assertEquals(PhoneRadarRegion.US, PhoneRadarRegion.of(view(40.0, 254.0)))
+        assertEquals(PhoneRadarRegion.EUROPE, PhoneRadarRegion.of(CHAMONIX))
+        assertEquals(PhoneRadarRegion.EUROPE, PhoneRadarRegion.of(view(52.5, 13.4 + 360.0)))
+        assertEquals(PhoneRadarRegion.EUROPE, PhoneRadarRegion.of(view(64.1, -21.9)))
+        assertNull(PhoneRadarRegion.of(SYDNEY))
+        assertNull(PhoneRadarRegion.of(view(40.0, -50.0)))
+        assertEquals(PhoneRadarRegion.EUROPE, PhoneRadarRegion.of(PhoneMapViewport(-80.0, 80.0, -180.0, 180.0, 1.0)))
+        assertEquals(PhoneRadarRegion.US, PhoneRadarRegion.of(PhoneMapViewport(10.0, 70.0, -150.0, 0.0, 2.0)))
+    }
+
+    @Test
+    fun crossingTheAtlanticChangesTheRadarButNotTheOverlay() {
+        state.updateView(CHAMONIX)
+        assertEquals(PhoneConditionsLayer.RADAR, state.layer)
+        assertEquals(PhoneRadarRegion.EUROPE, state.radarRegion)
+        assertEquals(PhoneConditionsIssue.LOADING, state.issue)
+        val europe = requireNotNull(europeRadarImage(Instant.parse("2026-01-02T03:00:00Z"), now))
+        assertEquals(Instant.parse("2026-01-02T03:20:00Z"), europe.expiresAt)
+        assertNull(conditionsImageToKeep(radar, europe, now))
+        assertTrue(phoneConditionsAttribution(europe).contains("EUMETNET OPERA"))
+        assertTrue(phoneConditionsAttribution(radar).contains("NOAA"))
     }
 
     @Test
@@ -134,6 +164,7 @@ class PhoneConditionsStateTest {
     private companion object {
         val DENVER = view(39.7, -105.0)
         val CHAMONIX = view(45.9, 6.9)
+        val SYDNEY = view(-34.0, 151.0)
 
         fun view(
             latitude: Double,

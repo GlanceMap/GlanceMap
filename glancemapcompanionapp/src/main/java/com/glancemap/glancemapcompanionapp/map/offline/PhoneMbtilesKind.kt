@@ -7,12 +7,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** What the 3D view needs to know about an MBTiles file: raster images can be draped, vector tiles cannot. */
-internal enum class PhoneMbtilesKind { RASTER, VECTOR, INVALID }
+/**
+ * What an MBTiles file holds, from its metadata alone. The 3D view can drape raster images but not vector tiles, and
+ * only [VECTOR] gets contours and hill shading from the phone's elevation data (`PreparedMbtiles.drawsRelief`).
+ */
+internal enum class PhoneMbtilesKind {
+    RASTER,
+
+    /** OpenMapTiles layers, drawn with the bundled style. */
+    VECTOR,
+
+    /** Vector tiles with other layers, drawn plainly. */
+    PLAIN_VECTOR,
+    INVALID,
+}
 
 internal fun phoneMbtilesKind(values: Map<String, String>): PhoneMbtilesKind =
     when {
-        isVectorMbtiles(values) -> PhoneMbtilesKind.VECTOR
+        isVectorMbtiles(values) ->
+            when (mbtilesVectorScheme(mbtilesVectorLayers(values["json"]).orEmpty())) {
+                MbtilesVectorScheme.OPEN_MAP_TILES -> PhoneMbtilesKind.VECTOR
+                MbtilesVectorScheme.OTHER -> PhoneMbtilesKind.PLAIN_VECTOR
+            }
         rasterMbtilesMetadata(values) != null -> PhoneMbtilesKind.RASTER
         else -> PhoneMbtilesKind.INVALID
     }
@@ -21,7 +37,18 @@ internal fun phoneMbtilesKind(values: Map<String, String>): PhoneMbtilesKind =
  * Only a file known to hold vector tiles is refused up front. One not read yet opens, and the 3D view
  * shows its own notice if the file then turns out not to be a raster map.
  */
-internal fun phoneMbtilesSupports3d(kind: PhoneMbtilesKind?): Boolean = kind != PhoneMbtilesKind.VECTOR
+internal fun phoneMbtilesSupports3d(kind: PhoneMbtilesKind?): Boolean =
+    when (kind) {
+        PhoneMbtilesKind.VECTOR, PhoneMbtilesKind.PLAIN_VECTOR -> false
+        PhoneMbtilesKind.RASTER, PhoneMbtilesKind.INVALID, null -> true
+    }
+
+/** Contours stay available until the file is read, like 3D, and then only where they are drawn. */
+internal fun phoneMbtilesDrawsContours(kind: PhoneMbtilesKind?): Boolean =
+    when (kind) {
+        PhoneMbtilesKind.VECTOR, null -> true
+        PhoneMbtilesKind.RASTER, PhoneMbtilesKind.PLAIN_VECTOR, PhoneMbtilesKind.INVALID -> false
+    }
 
 /** Mapsforge maps always open in 3D; MBTiles maps unless they are known to be vector files. */
 internal fun PhoneOfflineMap.supportsTerrain3d(): Boolean {

@@ -17,7 +17,8 @@ import java.util.Locale
 internal data class PhonePoiFolderSyncResult(
     val importedCount: Int = 0,
     val failedCount: Int = 0,
-    val permissionLost: Boolean = false,
+    /** The folder could not be read; it stays selected, since its SD card may only not be mounted yet. */
+    val folderUnreadable: Boolean = false,
 )
 
 /** `.poi` and `.geojson` files in the POI folder; GPX waypoints come from the GPX folder instead. */
@@ -57,10 +58,7 @@ internal class PhonePoiFolderSource(
             val documents =
                 runCatching { DocumentFile.fromTreeUri(context, treeUri)?.takeIf { it.canRead() }?.listFiles() }
                     .getOrNull()
-            if (documents == null) {
-                preferences().edit().remove(PHONE_SOURCE_FOLDER_URI_KEY).apply()
-                return@withContext PhonePoiFolderSyncResult(permissionLost = true)
-            }
+            if (documents == null) return@withContext PhonePoiFolderSyncResult(folderUnreadable = true)
             var imported = 0
             var failed = 0
             documents

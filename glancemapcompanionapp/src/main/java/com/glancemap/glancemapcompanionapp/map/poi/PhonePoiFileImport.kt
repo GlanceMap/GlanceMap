@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.diagnostics.elapsedMillisSince
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
+import com.glancemap.glancemapcompanionapp.refuges.importedPoiFileName
 import com.glancemap.glancemapcompanionapp.transfer.readTextWithLimit
 import com.glancemap.glancemapcompanionapp.transfer.resolveUriDisplayName
 import kotlinx.coroutines.CancellationException
@@ -46,7 +47,7 @@ internal fun phonePoiFileKind(
     }
 }
 
-/** `points-refuges.gpx` → `points-refuges.poi`, kept to the characters a POI file name allows. */
+/** `points-refuges.gpx` → `points-refuges.poi`, kept to the characters and names a POI file may have. */
 internal fun phonePoiImportFileName(displayName: String): String {
     val base =
         File(displayName)
@@ -55,7 +56,7 @@ internal fun phonePoiImportFileName(displayName: String): String {
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_', '.')
             .ifBlank { "imported-places" }
-    return "$base.poi"
+    return importedPoiFileName("$base.poi")
 }
 
 /**

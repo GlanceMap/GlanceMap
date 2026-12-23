@@ -8,12 +8,29 @@ import kotlin.math.roundToInt
 /** How hard a path is, easiest first, from the Swiss hiking scale its mappers use. */
 internal enum class TrailDifficulty(
     @param:StringRes val nameResource: Int,
+    @param:StringRes val shortResource: Int,
     @param:StringRes val adviceResource: Int,
 ) {
-    HIKING(R.string.trails_difficulty_hiking, R.string.trails_difficulty_hiking_advice),
-    MOUNTAIN(R.string.trails_difficulty_mountain, R.string.trails_difficulty_mountain_advice),
-    DEMANDING(R.string.trails_difficulty_demanding, R.string.trails_difficulty_demanding_advice),
-    ALPINE(R.string.trails_difficulty_alpine, R.string.trails_difficulty_alpine_advice),
+    HIKING(
+        R.string.trails_difficulty_hiking,
+        R.string.trails_difficulty_hiking_short,
+        R.string.trails_difficulty_hiking_advice,
+    ),
+    MOUNTAIN(
+        R.string.trails_difficulty_mountain,
+        R.string.trails_difficulty_mountain_short,
+        R.string.trails_difficulty_mountain_advice,
+    ),
+    DEMANDING(
+        R.string.trails_difficulty_demanding,
+        R.string.trails_difficulty_demanding_short,
+        R.string.trails_difficulty_demanding_advice,
+    ),
+    ALPINE(
+        R.string.trails_difficulty_alpine,
+        R.string.trails_difficulty_alpine_short,
+        R.string.trails_difficulty_alpine_advice,
+    ),
 }
 
 internal enum class TrailSurface(

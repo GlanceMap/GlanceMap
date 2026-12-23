@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WatchOff
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -69,13 +68,6 @@ internal fun CompanionWatchMenu(
                     },
             )
             WatchRecRow(state, actions)
-        } else {
-            Text(
-                text = stringResource(R.string.menu_watch_off_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 44.dp, end = 10.dp, bottom = 8.dp),
-            )
         }
     }
 }

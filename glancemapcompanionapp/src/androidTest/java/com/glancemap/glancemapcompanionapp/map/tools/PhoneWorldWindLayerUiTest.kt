@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.layers.LayerShortcuts
+import com.glancemap.glancemapcompanionapp.map.layers.LayerTileEditMode
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -40,6 +41,7 @@ class PhoneWorldWindLayerUiTest {
             MaterialTheme {
                 LayerShortcuts(
                     state = state.value,
+                    edit = LayerTileEditMode(active = false) {},
                     onTerrainPreview = { state.value = state.value.copy(terrain3dEnabled = !state.value.terrain3dEnabled) },
                     onSettings = {},
                     onPreferencesChanged = {},

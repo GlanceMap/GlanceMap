@@ -21,8 +21,8 @@ internal class PhoneHikeRouteActions(
     val tripDay: PhoneHikeTripDayLink? = null,
     /** On a trip day: ticks it done, or back to not done; null elsewhere. */
     val tripDayDone: PhoneHikeTripDayDone? = null,
-    /** With no activity open: opens Trip Plan to plan a multi-day trip; null hides the button. */
-    val onPlanMultiDayHike: (() -> Unit)? = null,
+    /** What the panel offers with no activity open. */
+    val empty: PhoneHikeEmptyActions = PhoneHikeEmptyActions(),
 )
 
 /** The trip day a tab shows, and back to the Trip tab with all its days. */

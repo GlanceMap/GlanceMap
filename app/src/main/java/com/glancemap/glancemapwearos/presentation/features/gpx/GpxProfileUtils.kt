@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.gpx
 
 import com.glancemap.glancemapwearos.core.gpx.GpxElevationFilterConfig
 import com.glancemap.glancemapwearos.core.gpx.GpxElevationFilterDefaults
+import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.trailcore.recording.RecordingElevationProfileConfig
 import com.glancemap.trailcore.recording.RecordingElevationProfilePoint
 import com.glancemap.trailcore.recording.buildRecordingElevationProfileCumulative
@@ -445,7 +446,7 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                             }
                             "ele" -> {
                                 if (inGeometryPoint) {
-                                    currentElevation = parser.nextText()?.trim()?.toDoubleOrNull()
+                                    currentElevation = parser.nextTextDouble()
                                 }
                             }
                             "desc" -> {
@@ -482,12 +483,12 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                             }
                             "accuracyMeters" -> {
                                 if (inGeometryPoint) {
-                                    currentAccuracyMeters = parser.nextText()?.trim()?.toFloatOrNull()
+                                    currentAccuracyMeters = parser.nextTextFloat()
                                 }
                             }
                             "effectiveAccuracyMeters" -> {
                                 if (inGeometryPoint) {
-                                    currentEffectiveAccuracyMeters = parser.nextText()?.trim()?.toFloatOrNull()
+                                    currentEffectiveAccuracyMeters = parser.nextTextFloat()
                                 }
                             }
                             "accuracyInterpretation" -> {
@@ -498,7 +499,7 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                             }
                             "speedMps" -> {
                                 if (inGeometryPoint) {
-                                    currentSpeedMps = parser.nextText()?.trim()?.toFloatOrNull()
+                                    currentSpeedMps = parser.nextTextFloat()
                                 }
                             }
                             "segmentStartReason" -> {
@@ -509,7 +510,7 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                             "gapDistanceMeters" -> {
                                 if (inGeometryPoint) {
                                     currentGapDistanceMeters =
-                                        parser.nextTextDouble()?.takeIf { it.isFinite() && it >= 0.0 }
+                                        parser.nextTextDouble()?.takeIf { it >= 0.0 }
                                 }
                             }
                             "heartRateBpm" -> {
@@ -578,7 +579,7 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                                 if (inMetadataExtensions) {
                                     summaryPressureHpa = parser.nextTextDouble()
                                 } else if (inGeometryPoint) {
-                                    currentPressureHpa = parser.nextText()?.trim()?.toDoubleOrNull()
+                                    currentPressureHpa = parser.nextTextDouble()
                                 }
                             }
                         }
@@ -597,10 +598,15 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                             "trkpt", "rtept" -> {
                                 val closingTrackPoint = parser.name.localXmlName() == "trkpt"
                                 if (inGeometryPoint && currentPointIsTrack == closingTrackPoint) {
-                                    val lat = currentLat
-                                    val lon = currentLon
-                                    if (lat != null && lon != null) {
-                                        val latLong = LatLong(lat, lon)
+                                    val latLong = gpxLatLongOrNull(currentLat, currentLon)
+                                    if (latLong == null) {
+                                        // The next valid point then starts the segment instead.
+                                        if (currentStartsNewSegment && currentPointIsTrack) {
+                                            nextTrackPointStartsNewSegment = true
+                                        } else if (currentStartsNewSegment) {
+                                            nextRoutePointStartsNewSegment = true
+                                        }
+                                    } else {
                                         val point =
                                             TrackPoint(
                                                 latLong = latLong,
@@ -750,7 +756,15 @@ internal fun parseGpxData(file: File): ParsedGpxData {
                     barometricPressureHpa = summaryPressureHpa,
                 ),
         )
-    } catch (_: Exception) {
+    } catch (
+        // Damaged GPX content fails with many exception types; each one is logged.
+        @Suppress("TooGenericExceptionCaught") error: Exception,
+    ) {
+        DebugTelemetry.log(
+            "GpxParser",
+            "event=gpx_parse_failed error=${error.javaClass.simpleName} bytes=${file.length()} " +
+                "trackPoints=${trackPoints.size} routePoints=${routePoints.size}",
+        )
         ParsedGpxData(
             title = null,
             points = emptyList(),
@@ -852,6 +866,17 @@ private fun buildGpxActivitySummary(
     )
 }
 
+/** Null for a missing, non-numeric, non-finite or out-of-range coordinate, so only that point is dropped. */
+private fun gpxLatLongOrNull(
+    latitude: Double?,
+    longitude: Double?,
+): LatLong? {
+    val validLatitude = latitude?.takeIf { it in -90.0..90.0 }
+    val validLongitude = longitude?.takeIf { it in -180.0..180.0 }
+    return if (validLatitude == null || validLongitude == null) null else LatLong(validLatitude, validLongitude)
+}
+
+// "NaN" and "Infinity" parse as numbers; the shared route engine needs them read as missing.
 private fun XmlPullParser.nextTextDouble(): Double? =
     nextText()
         ?.trim()

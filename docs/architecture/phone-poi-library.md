@@ -63,7 +63,10 @@ composition straight away. Only `my-places.poi` is re-read afterwards, and the
 other sources and markers stay as they are: rescanning every region file and
 clearing all markers is what made each delete slow. A reload of the same
 category keeps its rows until it is done. If the write fails, every source is
-re-read, the place comes back and a message says so.
+re-read, the place comes back and a message says so. The new file is written beside the old one, synced and
+renamed over it (`replaceUserPoiFile`); deleting the last place deletes the file, since a POI file cannot be empty.
+No import, download or linked folder can take the name `my-places.poi` (`importedPoiFileName`): such a file
+is stored as `my-places-imported.poi`, next to the user's own places.
 Creating a place on the map works the same way: `refresh(changedFileName)` re-reads
 only `my-places.poi` (adding it in name order when it is the first place) and
 leaves the other markers on screen, so the new place appears without a rescan.
@@ -76,7 +79,10 @@ applies them to the loaded source list. A read still running is neither waited f
 the choices saved when it lands, not those it started with.
 A full re-read of the sources, which an import, a download, opening the Library or a new map screen still
 starts, opens only new or changed files: `PhoneMapPoiFileContentsCache` keeps each file's readability, POI
-count and categories while its path, size and modified time stay the same, for the whole process. The user's
+count and categories while its path, size and modified time stay the same. They are also saved for the next start
+of the app (`PhoneRebuildableCacheFile`): the saved copy has a checksum and belongs to one installed version, so after
+an update or damage the files are simply read again. A file that did not open, or changed in the last few seconds, is
+not saved. The user's
 choices (shown files, hidden categories, POIs switched one by one) are applied again on every read.
 `refresh(changedFileName)` always reads that file again. On a Galaxy S8, reading ten region files' categories
 took 5 to 9 s each time.
@@ -103,6 +109,11 @@ and water point — then `tourism=wilderness_hut` / `amenity=shelter`, lodging
 `tourism` values and `natural=cave_entrance`, otherwise the type's own icon.
 The new SVGs live in the companion's `assets/osm/`.
 
+The POIs menu has Download POIs under Add POI. It opens the same downloader as Send to watch
+(`RefugesImportDialog`, Refuges.info and OpenStreetMap), starting with the map to pick the area on instead of the
+maps on the watch. The file is written to the POI library either way; opened from here
+(`CompanionDialogsState.poiDownloadForLibrary`) it ends with Done and is not added to what is picked for the watch.
+
 Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
 way becomes a POI file named after it, with each waypoint filed under its
@@ -127,7 +138,7 @@ import, then refresh the map's POI sources. A file is skipped while its size and
 date match its last import and its POI file still exists. GPX files stay with the
 GPX folder, whose waypoints already reach the POIs. A file removed from the folder
 stays among the phone's POI files until deleted there, and clearing the folder
-keeps the imported files.
+keeps the imported files. A folder that cannot be read stays linked and the page says so.
 
 The POI import dialog (`refuges/RefugesImportDialog`) owns the form state: watch, source, area
 method, bbox, file name and the selected types. Its parts live beside it:

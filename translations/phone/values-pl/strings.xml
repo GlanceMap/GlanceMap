@@ -35,7 +35,7 @@
     <string name="map_tool_maps_title">"Mapy"</string>
     <string name="map_tool_settings_title">"Ustawienia"</string>
     <string name="map_tool_poi_settings_title">"Ustawienia POI"</string>
-    <string name="map_tool_gpx_settings_title">"Ustawienia GPX"</string>
+    <string name="map_tool_gpx_settings_title">Ustawienia tras</string>
     <string name="map_tool_shortcut_poi">"POI"</string>
     <string name="map_tool_shortcut_rec">"Nagraj"</string>
     <string name="map_tool_shortcut_route">"Trasa"</string>
@@ -204,6 +204,13 @@
     <string name="live_tracking_action_start_anyway">"Rozpocznij mimo to"</string>
     <string name="live_tracking_action_start">"Start"</string>
     <string name="live_tracking_notifications_title">"Powiadomienia"</string>
+    <string name="live_tracking_recording_title">Nagrywanie</string>
+    <string name="live_tracking_start_with_rec">Uruchamiaj z REC</string>
+    <string name="live_tracking_start_with_rec_hint">Śledzenie na żywo włącza się z nagrywaniem i kończy razem z nim. Wstrzymanie REC nie przerywa udostępniania pozycji.</string>
+    <string name="live_tracking_rec_off">Śledzenie na żywo nie włącza się z REC</string>
+    <string name="live_tracking_rec_ready">Śledzenie na żywo włącza się z REC</string>
+    <string name="live_tracking_rec_live">Śledzenie na żywo jest włączone</string>
+    <string name="live_tracking_rec_start_failed">Nie udało się uruchomić śledzenia na żywo</string>
     <string name="live_tracking_action_select_gpx">"Wybierz GPX"</string>
     <string name="refuges_source_label">"Źródło"</string>
     <string name="refuges_area_method_map_picker">"Wybierz na mapie"</string>
@@ -459,7 +466,6 @@
     <string name="hike_checkpoints">Punkty kontrolne</string>
     <plurals name="hike_checkpoint_count"><item quantity="one">%1$d punkt kontrolny</item><item quantity="few">%1$d punkty kontrolne</item><item quantity="many">%1$d punktów kontrolnych</item><item quantity="other">%1$d punktu kontrolnego</item></plurals>
 
-    <string name="hike_choose_route">Stuknij pozycję GPX w Bibliotece lub użyj + powyżej, aby ją otworzyć.</string>
 
     <string name="hike_close_tab">Zamknij kartę aktywności</string>
 
@@ -1940,6 +1946,7 @@
     <string name="map_tool_resize_increase">Zwiększ rozmiar panelu</string>
 
     <string name="map_tool_shortcut_add_poi">Dodaj POI</string>
+    <string name="library_download_pois">Pobierz POI</string>
 
     <string name="map_tool_size_full_screen">Rozmiar panelu: pełny ekran</string>
 
@@ -2266,7 +2273,6 @@
 
     <string name="menu_watch_enabled">Użyj zegarka</string>
 
-    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki na zegarek z Wear OS i śledzić go na żywo.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Dodaj datę podczas edycji dnia, aby wczytać prognozę dla tej planowanej wędrówki.</string>
 
@@ -2821,6 +2827,7 @@
     <string name="phone_rec_notification_channel">Rejestracja aktywności</string>
 
     <string name="phone_rec_notification_paused">Rejestracja wstrzymana</string>
+    <string name="phone_rec_notification_interrupted">Android zatrzymał rejestrację. Otwórz GlanceMap, aby ją kontynuować.</string>
 
     <string name="phone_rec_notification_recording">Rejestrowanie aktywności</string>
 
@@ -2865,6 +2872,7 @@
     <string name="phone_rec_status_permission">Do rejestracji potrzebne jest uprawnienie do lokalizacji.</string>
 
     <string name="phone_rec_status_save_failed">Zapis nie powiódł się. Szkic jest nadal dostępny; spróbuj ponownie.</string>
+    <string name="phone_rec_status_draft_unreadable">Nie można odczytać niedokończonej rejestracji. Możesz rozpocząć nową.</string>
 
     <string name="phone_rec_status_saved">Rejestracja zapisana w bibliotece.</string>
 
@@ -3432,6 +3440,7 @@
     <string name="tracking_notification_live_tracking_error">"Błąd śledzenia na żywo"</string>
 
     <string name="tracking_notification_live_tracking_paused">Śledzenie na żywo wstrzymane</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android zatrzymał śledzenie na żywo. Dotknij „Wznów”, aby kontynuować.</string>
 
     <string name="tracking_notification_live_tracking_running">Śledzenie na żywo trwa</string>
 
@@ -3571,6 +3580,7 @@
     <string name="transfer_notification_transfer_complete">Transfer zakończony</string>
 
     <string name="transfer_notification_transfer_failed">"Transfer nie powiódł się"</string>
+    <string name="transfer_notification_time_limit">"Limit czasu Androida zatrzymał transfer. Wyślij pliki ponownie, aby kontynuować."</string>
 
     <string name="transfer_notification_transferring">Przesyłanie…</string>
 

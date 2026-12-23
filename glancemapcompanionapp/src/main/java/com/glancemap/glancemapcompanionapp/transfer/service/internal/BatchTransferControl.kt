@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class BatchTransferControl(
     private val uiState: MutableStateFlow<FileTransferUiState>,
     private val notificationHelper: TransferNotifications,
+    private val timeLimit: BatchTransferTimeLimit,
     private val requestPauseOnWatch: (nodeId: String, transferId: String) -> Unit,
     private val addHistoryItems: (List<FileTransferHistoryItem>) -> Unit,
     private val nextHistoryId: () -> Long,
@@ -109,6 +110,7 @@ internal class BatchTransferControl(
         cancelRequested.set(false)
         activeStrategy = null
         sharedHttpStrategyRef = null
+        if (timeLimit.keepOutcome()) return
         PhoneTransferDiagnostics.warn("Batch", "Cancelled label=${label ?: "Batch"}")
         uiState.update {
             it.copy(
@@ -148,6 +150,7 @@ internal class BatchTransferControl(
         cancelRequested.set(false)
         activeStrategy = null
         sharedHttpStrategyRef = null
+        if (timeLimit.keepOutcome()) return
         val errorMessage =
             e.localizedMessage?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: "Unknown transfer error"
@@ -163,16 +166,7 @@ internal class BatchTransferControl(
             ),
         )
 
-        uiState.update {
-            it.copy(
-                statusMessage = "Error: $errorMessage",
-                isTransferring = false,
-                isPaused = false,
-                canResume = false,
-                pauseReason = "",
-                progressText = terminalTransferErrorProgressText(errorMessage),
-            )
-        }
+        uiState.update { it.stoppedByError(errorMessage) }
         notificationHelper.showError(message = errorMessage)
     }
 

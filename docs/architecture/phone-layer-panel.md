@@ -17,13 +17,17 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, 3D buildings and
-   contours). Labels shrink to stay whole. Night only appears on an offline base.
+   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours and
+   magnifier). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
+   always shows**, so tiles keep their place when the map changes: one that cannot be used is greyed, and tapping it
+   gives the reason under the grid. The reason goes away after 5 seconds (longer if the phone's accessibility settings
+   ask for it) or on a second tap of the same tile; the note of a shortcut that is on stays (`LayerReasonTimeout`).
+   Night needs an offline base.
    Slope was in the Overlays row for a while; it is a shortcut again because it also works offline.
    **Hillshade** (`PhoneLayerHillshade.kt`) toggles the one existing hill shading setting
    (`PhoneMapSettings.hillShadingEnabled`, also in Maps settings), which both renderers read: the online map
    shades from Mapterhorn's online elevation tiles (`MapLibreHillshade.kt`) and a Mapsforge map from the offline
-   elevation data. There is no separate online and offline setting. The tile only shows where something can shade,
+   elevation data. There is no separate online and offline setting. The tile is only usable where something can shade,
    decided by `phoneMapCanHillshade`: online maps and Mapsforge offline maps, not MBTiles (raster or vector) and not
    No map. On an offline map it is disabled without elevation data; the online map does not need it.
    **Slope** (`PhoneLayerSlopeOverlay.kt`) toggles the existing slope setting (`reliefOverlayEnabled`), with the same colour bands everywhere.
@@ -38,15 +42,10 @@ From top to bottom (`PhoneLayerPanel.kt`):
    bands are unchanged; very fine data can show short steep steps (walls, banks) that coarser data smoothed.
    Where it cannot be drawn the tile is greyed and tapping it gives the reason; while it is on, its safety note
    shows under the shortcuts.
-   **Contours** only appears on an MBTiles base map and is disabled without elevation data; it turns the
-   phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
-   `phone-offline-map-data.md`), so on MBTiles it stands in for Hillshade. It is on by default. A saved shortcut
-   list from before it existed lists it among the hidden shortcuts, so the contours still show and long-pressing
-   the grid adds the toggle.
-   **3D buildings** (the 45° tilted view) only appears when OpenFreeMap is map A or B,
-   because its vector style is the only one that extrudes buildings. It is disabled while
-   an offline map is on either side. On any other selection the map stays flat, and the
-   saved preference is kept for the next time OpenFreeMap is shown (`PhoneMapPerspective.kt`).
+   **Contours** is only usable on a vector MBTiles base map in the OpenMapTiles scheme, with elevation data for
+   some of its area; it turns the phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
+   `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default and its tile is
+   hidden by default, so the tile shows by itself on maps where contours are drawn, until they are switched off.
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
    Tapping the greyed tile shows its reason under the grid, as the Overlays row does
@@ -79,31 +78,50 @@ From top to bottom (`PhoneLayerPanel.kt`):
      app's tracks and POIs. Vector online maps draw their own names, and offline maps have theirs, so there the
      tile is unavailable and says why. With two maps it needs one online image map, and only that one gets names.
      Huts are not included; the app's POIs show those. The choice is saved as `names` in `phone_tile_overlays`.
+   - **3D buildings** (`PhoneBuildingsOverlay.kt`): the 45° tilted view, a shortcut before. It is only usable when
+     OpenFreeMap is map A or B, because its vector style is the only one that extrudes buildings, and not beside an
+     offline map or in the 3D view. Elsewhere the map stays flat and the saved preference is kept for the next time
+     OpenFreeMap is shown (`PhoneMapPerspective.kt`). A missing connection does not grey it.
    - **Tile overlays** (`PhoneTileOverlay`): **Hiking routes** and **Winter routes** (Waymarked Trails),
-     **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks (France)** (IGN
-     Géoplateforme, national and regional parks and nature reserves, drawn at 35 %), **Wildlife zones (CH)**
-     (FOEN wildlife rest areas and hunting-ban zones, drawn at 70 %) and **Sea marks** (OpenSeaMap). Each can
+     **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks and reserves**,
+     **Wildlife quiet zones** and **Sea marks** (OpenSeaMap). Each can
      be on with any other. They are drawn over online, MBTiles and offline maps alike, under the app's tracks
-     and POIs (`PhoneMapLibreTileOverlays.kt`, `PhoneTileOverlayDownloadLayer.kt`). The French and Swiss
-     layers are WMS services asked for each tile's Web Mercator box; the national ones only request tiles
-     inside their country. Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
+     and POIs (`PhoneMapLibreTileOverlays.kt`, `PhoneTileOverlayDownloadLayer.kt`).
+     Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
      original `phone_seamark_overlay` key, so an earlier choice carries over.
-   - **Rain radar** and **Heat hotspots**. Only one of the two can be on; they need an online base map, and
-     Rain radar also a view of the mainland US.
+   - **Overlays with several services** (`PhoneOverlaySource.kt`, `PhoneProtectedAreaSources.kt`). A tile overlay
+     has one or more `PhoneOverlaySource`s, each with its own URL, credit, opacity and areas. Parks and reserves
+     (usually open to walkers, with rules) uses IGN in France, FOEN in Switzerland, the Bavarian Environment Agency
+     and the Norwegian Environment Agency; Wildlife quiet zones (stay out or keep to the trails, often only in
+     winter) uses FOEN and Land Tirol. All but the last are WMS services asked for each tile's Web Mercator box, and each keeps its own colours.
+     Tyrol publishes shapes without pictures: `TyrolQuietZoneTiles` reads all 270 once per app process (55 KB, the
+     same request wherever the map is) and draws the tiles itself, on a host that never resolves, in the yellow the
+     Swiss map uses for recommended zones. MapLibre reaches it through its HTTP client, Mapsforge through the
+     `InAppTiles` URL handler. The zones are recommendations for 1 December to 15 April, which the note says; they
+     are drawn all year, as the Swiss ones are.
+     `PhoneOverlayCoverage` compares the visible map with every source's areas, which are bands of latitude around
+     the country. Only sources in view are on the map, asked for tiles and credited, so near a border all that touch
+     the view show together. The bands are coarser than the border: a view just outside a country can still count as
+     covered. Where none is in view, the tile is greyed and its reason names the countries. The notes say the same
+     and that no colour does not mean no rules. The two overlays replaced "Parks (France)" and "Wildlife zones
+     (CH)" and take over their saved choice (`formerKeys`) and place in the row (`formerName`).
+     Checked on 23 December 2026 and not usable then: the services of Spain (refused), Italy's national list (server
+     error), Germany as a whole (error) and the European agency (refused).
+   - **Rain radar**, **Lightning** and **Heat hotspots**. Only one of the three can be on. They are drawn over
+     online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
+     mainland US or Europe, and Lightning one of Europe or Africa. See [live conditions](live-conditions-investigation.md).
 
    A tile is a `LayerOverlaySpec`; a new overlay adds a spec and a `PhoneLayerOverlay` entry with the spec's id
    (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.
    Every overlay is fetched online, so the row's title carries one **Online** pill (`LayerMapKindTag`) and the
    tiles have no mark of their own.
-   When not every tile fits (`PhoneLayerOverlayRow.kt`), the end of the title line says how many more there are and
-   how many of those are on ("6 more · 1 on"). A tap opens the row as the shortcuts' 4-column grid and **Less**
-   closes it; the panel remembers which (`overlays_expanded`). Overlays the user hid are not in that count: the
-   open grid ends with a dashed "2 hidden" tile that opens the editor, and when all tiles fit the count stands at
-   the end of the title line instead.
+   When not every tile fits (`PhoneLayerOverlayRow.kt`), the title line ends with a small arrow, without text. It
+   opens the row as the shortcuts' 4-column grid and closes it again; the panel remembers which
+   (`overlays_expanded`). Screen readers hear how many more tiles there are and how many of those are on.
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
    the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
    was after **Done**. Without internet or in the 3D view a tile is greyed
-   out and shown as off, and tapping it shows the reason under the row. Accessibility services
+   out and shown as off, and tapping it shows the reason under the row, for as long as a shortcut's. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. While an overlay is on, the line under the row
    gives its note: sea marks are not for navigation, and the live overlays say that an empty map
@@ -129,6 +147,40 @@ Its guide icon opens the Map legend quick guide (`MapNavigationActions.onOpenLeg
 
 While comparing, the Map row becomes a **Compare** card with an **A · Base map** row, a
 **B · Compare with** row, swap and clear. Clearing keeps the last blend value.
+
+## Magnifier
+
+With the Magnifier shortcut on (`PhoneMapSettings.magnifierEnabled`, off by default), a long press on the 2D or 3D map
+opens a round bubble that shows the map 2.5 times larger. It follows the finger and closes when it is lifted.
+The code is in `map/magnifier/`:
+
+- `phoneMapMagnifierGesture` sits on the box that holds only the renderers, so buttons and cards keep their own
+  presses. Once the magnifier opens it consumes the touch, which cancels the map's own gesture.
+- It replaces the usual long press (route analysis, moving a trip's night), which the note under the shortcuts says.
+  Picking a weather point or checkpoint by long press still works, as does dragging a measure handle.
+- The picture is a copy of the screen (`PhoneMapMagnifierCamera`, `PixelCopy`): the surfaces of the online, MBTiles
+  and 3D maps first, then the window over them. It enlarges what is drawn, so it needs no second map and works
+  offline, but shows no more detail. Android's own magnifier is round only from Android 10.
+- The bubble is above the finger, below it near the top edge and beside it on a very low map, never over the part
+  it copies.
+- The first time the shortcut is switched on, a card explains the gesture (see `phone-map-popups.md`).
+
+## Hidden tiles
+
+The panel starts with few tiles (`hiddenByDefault` on `PhoneLayerShortcut` and `PhoneLayerOverlay`). Hidden at first:
+Night and Contours; 3D buildings, Ski pistes, GPS traces, Parks and reserves, Wildlife quiet zones, Sea marks and Heat
+hotspots. The panel does not count or mark hidden tiles; the ways back to them are (`PhoneLayerHiddenTiles.kt`):
+
+- a long press on any tile opens that row's editor, where the hidden tiles follow the visible ones in the same grid,
+  dashed and with a plus. **Reset to default** shows there once the row differs from the default;
+- after a tile is hidden, a line under the row says so for 5 seconds, with **Undo**, which puts back the order from before;
+- the first time the panel opens with hidden tiles, a card under the tiles says how many there are. **Got it** or
+  opening an editor ends it for good (`hidden_tiles_hint_seen`);
+- Layers settings (the gear) start with **Edit shortcuts and overlays** and the number hidden, which opens both
+  editors (`MapToolLayerSettings.kt`, `tileEditRequested`).
+
+A hidden tile whose layer is on still shows, after the visible ones, until it is switched off (`shownLayerTiles`), so
+nothing is drawn on the map without a visible way to turn it off. Hiding a tile that is on says that it stays.
 
 ## Map picker
 
@@ -245,7 +297,7 @@ credited; an online base keeps running because it follows the location.
 
 Theme settings are hidden by default. An offline map's row shows a one-line theme summary
 and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
-picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups and presets sit under **Advanced theme settings** in that
+picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups, each in the order the theme's creator gave its settings (on the watch too), and presets sit under **Advanced theme settings** in that
 sheet. Base and comparison themes stay independent.
 
 ## Saved preferences
@@ -253,17 +305,20 @@ sheet. Base and comparison themes stay independent.
 `PhoneLayerPreferences` (`phone_layer_panel` shared preferences) stores:
 
 - the visible shortcuts in order (everything else is hidden). Long-press a shortcut to
-  edit: drag to reorder, tap to hide, tap a hidden tile to add it back. While a tile is held, the others
+  edit: drag to reorder, tap to hide, tap a hidden tile (dashed, after the others) to add it back. While a tile is held, the others
   slide aside and a dashed slot shows where it will land (`PhoneLayerTileEditor.kt`).
   Version 1 of the saved order (`SHORTCUT_ORDER_VERSION`) applied a changed default order once. From version 2 a
-  shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2, Slope in version 3) joins an older saved order
+  shortcut added later (`PhoneLayerShortcut.addedInOrderVersion`, Hillshade in version 2, Slope in version 3, Magnifier in version 4) joins an older saved order
   right after the nearest shortcut before it in the default order, keeping the user's arrangement
   (`PhoneLayerTileOrder.kt`); hidden ones stay hidden, and one hidden after the upgrade stays hidden;
 - the visible overlays in order (`visible_overlays`, `OVERLAY_ORDER_VERSION`), with the same editor and the same
   rule for overlays added later, so a new overlay appears for existing users. The editor is one generic
   `LayerTileEditor` driven by a `PhoneLayerTileEditor` (tiles, hidden tiles, how to draw a tile); the shortcuts and
   the overlays each pass their own. Hiding a tile does not switch its layer off, for either row. Settings' Reset to
-  defaults brings every shortcut and overlay back (`resetTileOrders`);
+  defaults brings the default shortcuts and overlays back (`resetTileOrders`).
+  Until version 5 every tile was shown by default, and that full list was saved along with any other panel
+  preference. So a list older than version 5 that shows every tile in the default order counts as never edited and
+  gets the shorter default once; any other saved list is kept (`isUneditedFullOrder`);
 - up to eight recent map keys (`online:<source>` or `offline:<absolute path>`, ignoring
   the file's content revision), which order each picker tab. `PhoneLayerRecentMapsEffect` records the base and
   comparison maps whenever they change, wherever they were chosen; No map is never recorded.

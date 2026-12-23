@@ -46,6 +46,14 @@ class PhoneMapButtonHintsStateTest {
     }
 
     @Test
+    fun everyHintExplainsAtLeastTwoGesturesAndIsRememberedApart() {
+        PhoneMapButtonHint.entries.forEach { hint ->
+            assertEquals(hint.name, 1, listOfNotNull(hint.tap, hint.slide).size)
+        }
+        assertEquals(PhoneMapButtonHint.entries.size, PhoneMapButtonHint.entries.distinctBy { it.seenKey }.size)
+    }
+
+    @Test
     fun closingAHintThatIsNotOpenDoesNotMarkItSeen() {
         hints.close(PhoneMapButtonHint.FULLSCREEN)
 

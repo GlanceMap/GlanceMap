@@ -39,8 +39,8 @@ phone's offline bundle dialog uses it to list the areas covering the map's curre
 the country and region folders. Without a location fix or permission the phone shows no
 suggestion, and its manual list is unchanged.
 
-The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
-geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
+The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary, once per guidance
+session, and delegates geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
 private GPX route library. The phone library also calculates profiles for selected-folder and received
 GPX files on a background dispatcher, reusing in-memory results for unchanged sources and pacing settings.
 Folder and received files keep their original storage; unreadable received files retain their file-size
@@ -56,8 +56,12 @@ The phone map reuses parsed GPX data in memory across library reloads only after
 bounded file contents. A changed file is parsed again even when its name and metadata are unchanged.
 The cache retains at most 16 entries, 100,000 points and waypoints, and 8 MiB of source data as a
 retention budget; files over either budget are parsed but not retained. The source-byte budget is
-not a measurement of heap use. Files are still read on every reload, and process restart clears the
-cache.
+not a measurement of heap use. Files are still read on every reload.
+
+`PhoneGpxParsedStore` keeps the parsed files between starts of the app, in `parsed-gpx` in the app's cache folder,
+so a file is still read and hashed but its XML is not parsed again. A stored file is found by the checksum of the GPX
+contents and belongs to one installed version of the app; a damaged one is ignored and written again. The least
+recently used files go above 48 MB.
 
 MapLibre retains prepared features for unchanged overlays for the life of a style; the full source
 is still submitted on each overlay update.
@@ -164,7 +168,11 @@ chunks. Unchanged chunks are reused, and the previous index remains readable unt
 is committed. Chunks the committed index no longer references, including ones left by an
 interrupted checkpoint, are deleted after each successful checkpoint, so a long active recording
 keeps only its current chunks. Existing single-file drafts are read and migrate on their next
-checkpoint. The phone
+checkpoint. A draft that cannot be read is reported when the map opens and stays where it is; starting
+a recording moves it to `phone-rec-draft-unreadable` (only the latest one is kept) and records normally
+(`PhoneRecordingDraftRecovery`). If Android 12 or later refuses to restart the recording service in the
+background, the recording stops, its draft is kept and a notification (id 4205) asks the user to open
+GlanceMap, which resumes it. The time in between is not recorded. The phone
 checkpoints ordinary guidance position progress on accepted fixes at most once every 30 seconds;
 route direction, start, pause, off-route, alert and dismissal changes still save immediately.
 After a process loss, recovery can omit roughly 30 seconds of accepted guidance progress, or more

@@ -8,7 +8,7 @@ review). New map popups should pick one of these rather than build their own car
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results, GPX tracks (own layout, same shell and position) |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
-| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
+| Result | `PhoneMapResultCard` (Distance measurement has its own content in the same shell) | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
 | Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
@@ -183,6 +183,17 @@ on the bar: tap left switches between full and back to custom (your size), tap r
 arrows under the card point down at the bar's grips, which are outlined while it shows. **Got it**
 hides it for good (`tool_panel_grip_hint_seen`).
 
+## Long-press hints
+
+`PhoneMapButtonHints` explains once each long press that nothing on screen shows: the centre button (offered on a tap),
+the full-screen button (when full screen is first entered) and the magnifier (when its shortcut is first switched
+on). They share one card in the place of the Measure hint, with one row per gesture, and only one is open at a time.
+The magnifier's waits until no other card is in that place. **Got it**, or switching the feature off, ends a hint
+for good (`phone_map_button_hints` preferences).
+
+The Layers panel's one-time card about its hidden tiles is part of the panel, not a map popup; see "Hidden tiles" in
+`phone-layer-panel.md`.
+
 ## Anchored callouts
 
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It
@@ -197,10 +208,28 @@ around the ring during a drag. MapLibre and Mapsforge use the same light and dar
 and draw the thin connector over a contrasting casing. The existing 36 dp grab
 radius and two-finger gesture also apply to the smaller markers.
 
+The card is one low row: the heights of A and B, the distance, the height difference from A to B, and the average
+slope in percent and degrees together, so there is no unit to choose. The slope is the height difference over the
+straight-line distance, without a sign. It shows a dash when a height is unknown or the points are less than 30 m
+apart, where the error of the height data is larger than the slope. The height difference is taken from the two
+rounded heights on the card, so the numbers add up. The numbers have the size of the other result
+cards, or one size smaller when long values need the room. With a large text size the row wraps instead of cutting a value.
+A tap on the card opens or closes a drawing of the same values on a triangle (`PhoneMapMeasureDrawing.kt`), and the
+choice is kept in the Layers preferences. The triangle is steeper for a steeper slope, in nine steps
+(`PhoneMapMeasureStep`) and not to scale, and turns around when B is lower than A. A slope shown as 0% is a plain line,
+even when the heights differ by a few metres, and a dashed line means a height is unknown. A small arrow at the
+bottom shows that the card opens. Screen readers skip it, because the row says the same.
+
 The card's A and B heights come from the offline DEM first. End points without an offline height are
 read from the online DEM together, so neither waits for the other's download, and without asking the offline
 DEM again. `PhoneMapMeasurementElevationLoads` keeps each end point's tile download running while that point
 is dragged within its tile, and cancels a tile no end point needs any more.
+
+The card stays still during a drag. The end point that does not move keeps its height, and the moved one keeps its
+last height for up to 0.6 seconds while the new one is read; after that it shows a dash until the reading is there.
+A reading that says there is no height shows the dash at once, and changed elevation data starts without heights.
+Each column of the row, and each label the triangle is placed around, keeps the widest size it has had while the card
+or drawing is open (`MeasureWidestWidths`), so a value that gets shorter moves nothing and the text size stays the same.
 
 A measurement stays on the map until the card's Clear button is tapped. A single tap on
 the map leaves it in place and does nothing else (no toolbar toggle, POI or feature

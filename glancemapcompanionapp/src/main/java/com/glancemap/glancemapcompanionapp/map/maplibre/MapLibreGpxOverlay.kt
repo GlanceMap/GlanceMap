@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_ARROW_MAX_WIDTH_DP
+import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_MAP_TRAIL_DASHES
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxRenderSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
@@ -22,6 +23,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.lineCap
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
+import org.maplibre.android.style.layers.PropertyFactory.lineDasharray
 import org.maplibre.android.style.layers.PropertyFactory.lineJoin
 import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
 import org.maplibre.android.style.layers.PropertyFactory.lineWidth
@@ -35,6 +37,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 private val renderedPoints = Collections.synchronizedMap(WeakHashMap<GeoPoint, Point>())
+private val isDashed by lazy { Expression.eq(Expression.get(GPX_TRACK_DASHED_PROPERTY), true) }
 private val featureCaches = Collections.synchronizedMap(WeakHashMap<Style, MapLibreGpxFeatureCache>())
 
 internal class MapLibreGpxFeatureCache {
@@ -63,7 +66,9 @@ internal class MapLibreGpxFeatureCache {
                         overlay,
                         effective,
                         overlay.segments.toPhoneMapGpxRenderSegments(effective).map { segment ->
-                            segment.toGeoJsonFeature(effective, overlay.renderRevision != null)
+                            segment.toGeoJsonFeature(effective, overlay.renderRevision != null).also {
+                                it.addBooleanProperty(GPX_TRACK_DASHED_PROPERTY, overlay.trailLook?.dashed == true)
+                            }
                         },
                         overlay.segments.phoneGpxDirectionArrowRuns(effective).map { points ->
                             points.toArrowRunFeature(effective, overlay.renderRevision != null)
@@ -94,16 +99,31 @@ internal fun Style.renderGpxOverlays(
     val layer = getLayerAs<LineLayer>(GPX_TRACK_LAYER_ID)
     if (layer == null) {
         addLayer(
-            LineLayer(GPX_TRACK_LAYER_ID, GPX_TRACK_SOURCE_ID).withProperties(
-                lineCap(Property.LINE_CAP_ROUND),
-                lineColor(Expression.get(GPX_TRACK_COLOR_PROPERTY)),
-                lineJoin(Property.LINE_JOIN_ROUND),
-                lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
-                lineWidth(Expression.get(GPX_TRACK_WIDTH_PROPERTY)),
-                visibility(visibility),
-            ),
+            LineLayer(GPX_TRACK_LAYER_ID, GPX_TRACK_SOURCE_ID)
+                .withProperties(
+                    lineCap(Property.LINE_CAP_ROUND),
+                    lineColor(Expression.get(GPX_TRACK_COLOR_PROPERTY)),
+                    lineJoin(Property.LINE_JOIN_ROUND),
+                    lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
+                    lineWidth(Expression.get(GPX_TRACK_WIDTH_PROPERTY)),
+                    visibility(visibility),
+                ).withFilter(Expression.not(isDashed)),
+        )
+        // MapLibre has no dashes per line, so dashed lines have a layer of their own, over the whole ones.
+        addLayerAbove(
+            LineLayer(GPX_DASHED_LAYER_ID, GPX_TRACK_SOURCE_ID)
+                .withProperties(
+                    lineColor(Expression.get(GPX_TRACK_COLOR_PROPERTY)),
+                    lineDasharray(PHONE_MAP_TRAIL_DASHES.toTypedArray()),
+                    lineJoin(Property.LINE_JOIN_ROUND),
+                    lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
+                    lineWidth(Expression.get(GPX_TRACK_WIDTH_PROPERTY)),
+                    visibility(visibility),
+                ).withFilter(isDashed),
+            GPX_TRACK_LAYER_ID,
         )
     } else {
+        getLayer(GPX_DASHED_LAYER_ID)?.setProperties(visibility(visibility))
         layer.setProperties(
             lineColor(Expression.get(GPX_TRACK_COLOR_PROPERTY)),
             lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
@@ -228,8 +248,10 @@ private fun MapView.fitBoundsWhenLaidOut(
 }
 
 private const val GPX_TRACK_LAYER_ID = "companion-gpx-track-line"
+private const val GPX_DASHED_LAYER_ID = "companion-gpx-track-dashed"
 private const val GPX_TRACK_SOURCE_ID = "companion-gpx-track"
 private const val GPX_TRACK_COLOR_PROPERTY = "gpx_color"
+private const val GPX_TRACK_DASHED_PROPERTY = "gpx_dashed"
 private const val GPX_TRACK_WIDTH_PROPERTY = "gpx_width"
 private const val GPX_TRACK_OPACITY_PROPERTY = "gpx_opacity"
 private const val MAP_LATITUDE_LIMIT_MAX = 85.0

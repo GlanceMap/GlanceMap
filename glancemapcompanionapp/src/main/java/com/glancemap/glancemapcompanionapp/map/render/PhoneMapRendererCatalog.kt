@@ -28,6 +28,9 @@ internal enum class PhoneOnlineMapSource {
     SATELLITE,
     OPEN_WATERS_SEAMAP,
 
+    // Australia (New South Wales)
+    NSW_TOPO,
+
     // Austria
     BASEMAP_AT,
     BASEMAP_AT_ORTHOPHOTO,
@@ -38,11 +41,16 @@ internal enum class PhoneOnlineMapSource {
 
     // France
     IGN_ORTHOPHOTO,
+    IGN_TOPO_1950,
     PLAN_IGN_V2,
 
     // Germany (Bavaria)
     BAYERN_ORTHOPHOTO,
     BAYERN_TOPO,
+
+    // Italy (Piedmont, South Tyrol)
+    PIEDMONT_TOPO,
+    SOUTH_TYROL_TOPO,
 
     // Japan
     GSI_ORTHOPHOTO,
@@ -59,6 +67,7 @@ internal enum class PhoneOnlineMapSource {
     // Switzerland
     SWISS_IMAGE,
     SWISS_TOPO,
+    SWISS_TOPO_10K,
     SWISS_TOPO_WINTER,
 
     // USA
@@ -259,6 +268,22 @@ internal object PhoneMapRendererCatalog {
                     "TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg",
         )
 
+    /**
+     * IGN's 1:50,000 map of around 1950, for old paths. Without bounds, like Plan IGN: it also covers the overseas
+     * departments.
+     */
+    private val ignTopo1950Provider =
+        planIgnV2Provider.copy(
+            id = "ign_topo_1950",
+            displayName = "IGN topo 1950 (France)",
+            rasterTileUrlTemplate =
+                "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&" +
+                    "LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN50.1950&STYLE=SCAN50_1950&TILEMATRIXSET=PM_3_15&" +
+                    "TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg",
+            minimumZoom = 3,
+            maximumZoom = 15,
+        )
+
     private val swissTopoProvider =
         OnlineMapProvider(
             id = "swiss_topo",
@@ -269,6 +294,17 @@ internal object PhoneMapRendererCatalog {
                     "default/current/3857/{z}/{x}/{y}.jpeg",
             bounds = listOf(5.140242, 45.398181, 11.47757, 48.230651),
             maximumZoom = 18,
+        )
+
+    /** The most detailed national map, with single buildings and trees. */
+    private val swissTopo10kProvider =
+        swissTopoProvider.copy(
+            id = "swiss_topo_10k",
+            displayName = "swisstopo 1:10 000 (Switzerland)",
+            rasterTileUrlTemplate =
+                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.landeskarte-farbe-10/" +
+                    "default/current/3857/{z}/{x}/{y}.png",
+            maximumZoom = 19,
         )
 
     /** swisstopo's winter edition: ski and snowshoe routes and avalanche-prone slopes on the national map. */
@@ -383,7 +419,9 @@ internal object PhoneMapRendererCatalog {
             PhoneOnlineMapSource.OPEN_FREE_MAP to openFreeMapProvider,
             PhoneOnlineMapSource.OPEN_WATERS_SEAMAP to openWatersSeamapProvider,
             PhoneOnlineMapSource.IGN_ORTHOPHOTO to ignOrthophotoProvider,
+            PhoneOnlineMapSource.IGN_TOPO_1950 to ignTopo1950Provider,
             PhoneOnlineMapSource.SWISS_TOPO to swissTopoProvider,
+            PhoneOnlineMapSource.SWISS_TOPO_10K to swissTopo10kProvider,
             PhoneOnlineMapSource.SWISS_TOPO_WINTER to swissTopoWinterProvider,
             PhoneOnlineMapSource.SWISS_IMAGE to swissImageProvider,
             PhoneOnlineMapSource.USGS_TOPO to usgsTopoProvider,
@@ -402,6 +440,9 @@ internal object PhoneMapRendererCatalog {
             PhoneOnlineMapSource.IGN_SPAIN_TOPO to PhoneNationalOnlineProviders.ignSpainTopo,
             PhoneOnlineMapSource.IGN_SPAIN_ORTHOPHOTO to PhoneNationalOnlineProviders.ignSpainOrthophoto,
             PhoneOnlineMapSource.ICGC_TOPO to PhoneNationalOnlineProviders.icgcTopo,
+            PhoneOnlineMapSource.PIEDMONT_TOPO to PhoneNationalOnlineProviders.piedmontTopo,
+            PhoneOnlineMapSource.SOUTH_TYROL_TOPO to PhoneNationalOnlineProviders.southTyrolTopo,
+            PhoneOnlineMapSource.NSW_TOPO to PhoneNationalOnlineProviders.nswTopo,
         )
 
     fun providerForOnlineSource(source: PhoneOnlineMapSource): OnlineMapProvider? = onlineProviders[source]

@@ -32,6 +32,8 @@ import com.glancemap.trailcore.recording.RecordingSessionPhase
 internal class PhoneRecordingNotifications(
     context: Context,
 ) : ContextWrapper(context) {
+    val interruptedNotice = PhoneRecordingInterruptedNotice(this, CHANNEL_ID, ::openAppIntent)
+
     fun buildNotification(): NotificationCompat.Builder {
         val open = openAppIntent()
         val guidanceUi = PhoneGuidanceSessionStore.state.value
@@ -108,9 +110,13 @@ internal class PhoneRecordingNotifications(
         return posted
     }
 
-    /** Shows recording's own notification while guidance holds the foreground one, and removes it otherwise. */
-    fun updateSeparateRecordingNotification() {
+    /**
+     * Shows recording's own notification while guidance holds the foreground one, and removes it otherwise. Once the
+     * service has [foregroundStarted], an old [interruptedNotice] goes too.
+     */
+    fun updateSeparateRecordingNotification(foregroundStarted: Boolean = false) {
         val manager = getSystemService(NotificationManager::class.java)
+        if (foregroundStarted) interruptedNotice.cancel()
         try {
             val recordingActive = PhoneRecordingSessionStore.state.value.session.isActive
             if (showsSeparateRecordingNotification(PhoneGuidanceSessionStore.state.value, recordingActive)) {
@@ -123,8 +129,14 @@ internal class PhoneRecordingNotifications(
         }
     }
 
-    fun cancelSeparateRecordingNotification() {
-        getSystemService(NotificationManager::class.java).cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
+    /**
+     * Removes the notifications of a running service, including [foregroundId], which Android keeps when it was posted
+     * without the foreground start being accepted. The [interruptedNotice] stays.
+     */
+    fun cancelRunning(foregroundId: Int) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.cancel(foregroundId)
+        manager.cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
     }
 
     private fun openAppIntent(): PendingIntent =

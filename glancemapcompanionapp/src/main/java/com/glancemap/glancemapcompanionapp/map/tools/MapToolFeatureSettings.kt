@@ -76,7 +76,9 @@ internal fun MapToolFeatureSettingsContent(
                 isMetric = state.general.settings.isMetric,
                 actions = actions,
             )
-        MapTool.MAPS, MapTool.LAYER ->
+        // The Layers panel's gear opens the maps' Display page, with the panel's own tiles first.
+        MapTool.LAYER -> MapToolsLayerSettings(state.maps, actions)
+        MapTool.MAPS ->
             mapToolsMapsSettingsPanel(section, state.maps, actions.maps, state.layer.terrain3dEnabled)
         MapTool.REC -> PhoneRecordingPanel(state.general)
         MapTool.HIKE -> PhoneHikeSettingsPages(section, actions.onFeatureSettingsSection)
@@ -142,12 +144,7 @@ private fun mapToolsMapsSettingsPanel(
             mapToolsOnlineMapSettings(state.settings, actions.onSettingsChanged)
         MapToolFeatureSettingsSection.MAP_DATA -> MapToolsMapsDataSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_DISPLAY ->
-            MapToolPanelColumn {
-                MapToolsMapDisplayOptions(state.settings, actions.onSettingsChanged)
-                // Full screen lives in Display, with the watch's auto mode and kept controls.
-                HorizontalDivider()
-                MapToolsMapFullscreenSettings(state.settings, actions.onSettingsChanged)
-            }
+            MapToolPanelColumn { MapToolsMapDisplaySettings(state, actions) }
         MapToolFeatureSettingsSection.MAP_TERRAIN -> MapToolsMapsTerrainSettings(state, actions)
         MapToolFeatureSettingsSection.MAP_3D ->
             MapToolPanelColumn { MapToolsMap3dSettings(state.settings, terrain3dEnabled, actions.onSettingsChanged) }

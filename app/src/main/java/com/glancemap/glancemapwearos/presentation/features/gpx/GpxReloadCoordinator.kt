@@ -55,9 +55,12 @@ internal class GpxReloadCoordinator(
     }
 }
 
+/** Loads every file; one that fails becomes [onFileFailure]'s result, so it never hides the others. */
+@Suppress("TooGenericExceptionCaught") // File providers and GPX content fail with different exception types.
 internal suspend fun <T, R> processFilesUntilCurrent(
     files: List<T>,
     isCurrent: () -> Boolean,
+    onFileFailure: (T, Exception) -> R = { _, error -> throw error },
     processFile: suspend (T) -> R,
 ): List<R>? {
     val coroutineContext = currentCoroutineContext()
@@ -65,7 +68,14 @@ internal suspend fun <T, R> processFilesUntilCurrent(
     for (file in files) {
         coroutineContext.ensureActive()
         if (!isCurrent()) return null
-        processed += processFile(file)
+        processed +=
+            try {
+                processFile(file)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onFileFailure(file, error)
+            }
     }
     coroutineContext.ensureActive()
     return processed.takeIf { isCurrent() }

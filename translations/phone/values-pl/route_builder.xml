@@ -24,5 +24,4 @@
     <string name="route_builder_new_route_name">"Trasa %1$s"</string>
     <string name="route_builder_saved">"Trasa zapisana"</string>
     <string name="route_builder_rename">"Zmień nazwę"</string>
-    <string name="route_builder_open_hike">"Otwórz w: Pieszo"</string>
 </resources>

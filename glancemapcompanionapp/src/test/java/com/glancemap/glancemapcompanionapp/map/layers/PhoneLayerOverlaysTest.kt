@@ -67,10 +67,12 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun radarAndHotspotsExcludeEachOtherAndLeaveSeaMarksOn() {
+    fun liveOverlaysExcludeEachOtherAndLeaveSeaMarksOn() {
         preference.update(PhoneTileOverlay.SEAMARKS, true)
         conditionsOverlaySpecs(block = null).first { it.id == "radar" }.onChange(true)
         assertEquals(listOf("radar"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
+        conditionsOverlaySpecs(block = null).first { it.id == "lightning" }.onChange(true)
+        assertEquals(listOf("lightning"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
         conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(true)
         assertEquals(listOf("hotspots"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
         assertTrue(seamarks(block = null).active)
@@ -79,27 +81,24 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun offlineMapsIncludingMbtilesStopRadarAndHotspots() {
-        listOf("a.map", "a.mbtiles").forEach { name ->
-            val base = PhoneMapSource.Offline(PhoneOfflineMap(File(name)))
-            assertEquals(LayerOverlayBlock.OFFLINE_BASE, conditionsOverlayBlock(base, null))
-            assertEquals(LayerOverlayBlock.NO_INTERNET, conditionsOverlayBlock(base, LayerOverlayBlock.NO_INTERNET))
-        }
-        assertNull(conditionsOverlayBlock(PhoneMapSource.Online, null))
-    }
-
-    @Test
-    fun onlyRadarIsLimitedToTheUs() {
+    fun radarAndLightningAreLimitedToTheAreasTheyCover() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
-        PhoneConditionsState.updateView(PhoneMapViewport(45.0, 46.0, 6.0, 7.0, 10.0))
+        PhoneConditionsState.updateView(PhoneMapViewport(-34.0, -33.0, 151.0, 152.0, 10.0))
 
-        val (radar, hotspots) = conditionsOverlaySpecs(block = null)
-        assertEquals(LayerOverlayBlock.US_ONLY, radar.block)
+        val (radar, lightning, hotspots) = conditionsOverlaySpecs(block = null)
+        assertEquals(LayerOverlayBlock.RADAR_AREA, radar.block)
         assertTrue(radar.chosen)
         assertFalse(radar.active)
+        assertEquals(LayerOverlayBlock.LIGHTNING_AREA, lightning.block)
         assertNull(hotspots.block)
-        val offline = conditionsOverlaySpecs(LayerOverlayBlock.OFFLINE_BASE).map { it.block }
-        assertEquals(listOf(LayerOverlayBlock.OFFLINE_BASE, LayerOverlayBlock.OFFLINE_BASE), offline)
+        // Without internet, going elsewhere would not help, so that reason comes first.
+        val offline = conditionsOverlaySpecs(LayerOverlayBlock.NO_INTERNET).map { it.block }.distinct()
+        assertEquals(listOf(LayerOverlayBlock.NO_INTERNET), offline)
+        PhoneConditionsState.updateView(PhoneMapViewport(-1.0, 0.0, 36.0, 37.0, 10.0))
+        assertEquals(
+            listOf(LayerOverlayBlock.RADAR_AREA, null, null),
+            conditionsOverlaySpecs(block = null).map { it.block },
+        )
     }
 
     @Test
@@ -120,10 +119,17 @@ class PhoneLayerOverlaysTest {
         assertEquals(PhoneTileOverlay.entries.map { it.id }, specs.map { it.id })
         assertEquals(specs.size, specs.map { it.id }.toSet().size)
         PhoneTileOverlay.entries.forEach { overlay ->
-            assertTrue(overlay.attribution.contains("https://"))
-            assertTrue(overlay.tileUrl.startsWith("https://"))
-            assertTrue(overlay.opacity in 0.1f..1f)
+            assertTrue(overlay.sources.isNotEmpty())
+            // Only an overlay with national services alone can be out of reach, and it then says so.
+            assertEquals(overlay.sources.all { it.areas.isNotEmpty() }, overlay.outsideBlock != null)
+            overlay.sources.forEach { source ->
+                assertTrue(source.attribution.contains("https://"))
+                assertTrue(source.url.startsWith("https://"))
+                assertTrue(source.opacity in 0.1f..1f)
+            }
         }
+        val sourceIds = PhoneTileOverlay.entries.flatMap { it.sources }.map { it.id }
+        assertEquals(sourceIds.size, sourceIds.toSet().size)
     }
 
     @Test

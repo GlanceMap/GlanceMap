@@ -21,32 +21,74 @@ radar observations.
 
 ## Companion live overlays
 
-The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS) and one for
-**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D online
-base map only, below map labels, sea marks and the app's own layers; a compared map can cover
-them. A tile is greyed out, with the reason when tapped, in 3D, without internet, on an offline
-base map and, for radar, when the visible map is outside the mainland US. The choice lasts until
-the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
+The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe), one for
+**Lightning** (EUMETSAT, Europe and Africa) and one for **Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D base map, online or offline, below the
+app's own layers; a compared map can cover them, and once it hides the whole offline base map the
+requests stop and the line over the map says so. A tile is greyed out, with the reason when tapped, in 3D,
+without internet and, for radar and lightning, when the visible map is outside the area they cover. The choice
+lasts until the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
 cached tiles, which is not offline availability.
 
-**Panning out of the US.** Radar stays chosen but makes no requests and shows no image. Its
-tile is greyed out, the line over the map says so, and it comes back when the US is in view
-again. The check uses the service's published box (130°W to 60°W, 20°N to 55°N), which is
-not a mask of real radar reach.
+**On which maps.** `MaintainPhoneConditions` runs for the base map of either kind and holds the one state
+(region, age limit, internet, lifecycle) that both drawing paths read:
+
+- MapLibre draws online maps and MBTiles files: `PhoneConditionsRenderer`, below map labels and tile overlays.
+- Mapsforge draws `.map` files and No map: `PhoneConditionsTileLayer`, above the base map with its names,
+  hillshade, slope and tile overlays. It downloads through `phoneConditionsHttp`, an OkHttp client with the
+  same `OperaRadarTiles` interceptor as MapLibre's, so one path serves both radar services and the hotspots, and
+  the decoded parts of the European file are shared. Drawing only reads tiles in memory; downloads and decoding
+  run on the client's threads. Tiles that leave the view are cancelled, a failed one is asked for again after
+  30 seconds, and at most 48 tiles (12 MB) or two screens of them are kept.
+
+**Which radar.** `PhoneRadarRegion` picks the service from the visible map; with both in view, the one
+nearer the middle of the map. The user sees one overlay. Outside both, radar stays chosen but makes no requests and shows no image. Its
+tile is greyed out, the line over the map says so, and it comes back when one of them is in
+view again. The check uses the published boxes (US: 130°W to 60°W, 20°N to 55°N; Europe: the
+corners of the OPERA grid), which are not masks of real radar reach.
+
+**European radar.** OPERA publishes no map tiles, only a cloud-optimised GeoTIFF of all of Europe
+every five minutes: maximum reflectivity (`DBZH`), 1 km cells, equal-area projection.
+`OperaRadarFrames` lists the newest file, `OperaRadarLevel` reads its layout and decodes single
+blocks, `OperaRadarGrid` does the projection, and `OperaRadarTiles` answers the map's tile
+requests on a host that never resolves. Only the blocks and the resolution a tile needs are
+downloaded, with range requests; the last twelve blocks stay in memory (about 3 MB). Colours follow
+the US radar in steps of 5 dBZ from 10 dBZ. The file separates dry from "no radar", so areas
+without a radar are light grey; the US images cannot show this. An unknown file layout is refused
+rather than drawn. Italy and Greece had no radar in the file on 22 December 2026.
+
+**Lightning.** `SatelliteLightning` shows EUMETSAT's picture of the accumulated flash area from Meteosat's
+Lightning Imager (WMS layer `mtg_fd:li_afa`): 2 km cells of cloud that flashed within five minutes, from yellow (1)
+to dark red (20 or more). It shows light from cloud tops, not strikes. The newest time comes from the capabilities of
+that single layer (2 KB compressed; the whole service's are 280 KB). The service answers a time it does not have
+with the nearest one, so only an advertised time is requested. The area is a box around Europe and
+Africa, 40°S to 70°N and 25°W to 60°E. In 48 images from January to November 2026 flashes appeared
+all over it; west of it coverage has gaps. Terms: the
+[EUMETSAT Data Policy](https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf) of 25 November 2025 lists
+derived Lightning Imager products as Core data under CC BY 4.0 (articles 4 and 5) and sets the credit (article 6).
+The texts say that it is delayed, shows cloud flashes and is not a warning; keep it that way.
+
+**Why not radar and lightning together.** Both pictures use yellow to red for "stronger", so one drawn over the
+other could not be read. It would also need two images, two age limits and two status lines in every place that
+now holds one: the state, both drawing paths, the line over the map and the credits.
 
 **Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
-again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
+again: two minutes for radar and lightning, one hour for hotspots and one minute after a failure, which is
 the shortest retry the NWS asks for. The next time is set after a download, so one that was
 interrupted is due again as soon as the overlay is active. Requests run only while the map is
-visible, online and in the foreground.
+visible, online and in the foreground: over online and offline maps alike, the update checks stop when the app
+goes to the background and start again when it returns (`repeatOnLifecycle`, because Compose does not recompose in
+the background).
 
-**Age limits.** A radar frame older than ten minutes and a hotspot day more than seven days
+**Age limits.** A US radar frame older than ten minutes, a European one older than twenty (it arrives about five
+minutes after its time, and the next one five minutes later), a lightning image older than thirty (it arrives ten to
+fifteen minutes after its time) and a hotspot day more than seven days
 old, or either in the future, are never shown. Within those limits the current image stays up
 during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
 nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
-or when it becomes too old, whichever comes first.
+or when it becomes too old, whichever comes first. Over a Mapsforge map `PhoneConditionsTileMemory` keeps the
+same rule: the old image is drawn whole until every tile of the new one in view has loaded or failed.
 
-**Status.** One short line over the map gives the radar time in the phone's time zone and
+**Status.** One short line over the map gives the radar or lightning time in the phone's time zone and
 12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
 another one. A tap opens the details: source, coverage, limits and a button to turn the overlay
 off, which also works while its tile is greyed out. Provider credits stay visible while an
@@ -54,7 +96,7 @@ image is up.
 
 The status cannot tell whether every tile arrived, so the details say that parts may be
 missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 and
-MapLibre enlarges beyond it, which limits requests and avoids a false impression of detail.
+the map enlarges them beyond it, which limits requests and avoids a false impression of detail.
 The URL includes the image time, so images do not share cache entries.
 
 ## Candidate sources
@@ -63,6 +105,8 @@ The URL includes the image time, so images do not share cache entries.
 | --- | --- | --- |
 | [RainViewer Weather Maps](https://www.rainviewer.com/api/weather-maps-api.html) | Coverage depends on participating radars. The returned frame time is when a composite was generated, not the observation time of every pixel. | The [free API](https://www.rainviewer.com/api.html) is for personal or educational use. Its [transition notice](https://www.rainviewer.com/api/transition-faq.html) says the retained service has past frames only, maximum zoom 7 and 100 requests per IP per minute. Do not ship it on an assumption that public access permits production use; obtain applicable terms first. |
 | [NWS radar services](https://www.weather.gov/gis/cloudgiswebservices) | US regional products; the [NCEP directory](https://opengeo.ncep.noaa.gov/geoserver/index.html) lists separate regional layers. The selected CONUS product advertises frame times and a broad footprint. | Recheck current service capabilities, request and caching policies, and production reliability before release. No offline download right or availability is assumed here. |
+| [EUMETNET OPERA](https://www.eumetnet.eu/observations/weather-radar-network/) | Composite of the radars most European countries share, German ones included, every five minutes. In use for Europe. | Public bucket at EUMETSAT holding the last 24 hours, without a key. The files state CC BY 4.0, credited on the map and in the details. No availability promise was found. |
+| DWD `Niederschlagsradar` WMS | Germany and its surroundings, also 1 km and five minutes. | Not used: OPERA already contains the German radars, and a separate source would change colours and turn grey at the edge of its area. |
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/content/academy/data_api/firms_api_use.html) | Global polar-orbiting thermal detections are delayed and intermittent; each detection has its own acquisition time. Absence of a detection does not establish absence of fire. [NASA describes limitations](https://forum.earthdata.nasa.gov/viewtopic.php?t=5188), including cloud, canopy and non-fire heat sources. | A MAP_KEY is required for its API and map services and is rate limited. Check the applicable data citation, disclaimer, production service and caching terms before integration; do not embed a credential in the repository. |
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/) | Offers time-indexed imagery and thermal-anomaly visualizations. A selected date or composite is not necessarily the observation time at each place. | NASA requests a [GIBS acknowledgement](https://nasa-gibs.github.io/gibs-api-docs/) and publishes [bulk-use guidance](https://nasa-gibs.github.io/gibs-api-docs/map-library-usage/). Recheck the selected dataset's terms before release; offline use is not offered. |
 

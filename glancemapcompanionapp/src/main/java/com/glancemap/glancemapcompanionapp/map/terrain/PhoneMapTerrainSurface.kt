@@ -10,6 +10,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
+import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierBubble
+import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierGesture
+import com.glancemap.glancemapcompanionapp.map.magnifier.rememberMapMagnifier
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindCallbacks
@@ -58,17 +61,20 @@ private fun PhoneMapTerrainSurfaceContent(
     actions: PhoneMapTerrainSurfaceActions,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(Modifier.fillMaxSize()) {
+    val magnifier = rememberMapMagnifier(state.live.mapSettings, state.live.measure)
+    Box(Modifier.fillMaxSize().phoneMapMagnifierBubble(magnifier)) {
         DisposableEffect(Unit) {
             onDispose { actions.onHidden() }
         }
-        PhoneWorldWindSurface(
-            preview = state.preview,
-            onlineElevation = state.onlineElevation,
-            tiltControl = state.tiltControl,
-            live = state.live,
-            callbacks = state.callbacks,
-        )
+        Box(Modifier.fillMaxSize().phoneMapMagnifierGesture(magnifier)) {
+            PhoneWorldWindSurface(
+                preview = state.preview,
+                onlineElevation = state.onlineElevation,
+                tiltControl = state.tiltControl,
+                live = state.live,
+                callbacks = state.callbacks,
+            )
+        }
         PhoneMapTerrainViewportEffect(
             camera = state.camera,
             visible = state.poisVisible,

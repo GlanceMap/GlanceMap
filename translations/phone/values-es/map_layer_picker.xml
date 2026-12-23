@@ -29,7 +29,8 @@
     <string name="map_layer_overlay_unavailable_3d">Las capas superpuestas no se muestran en la vista 3D.</string>
     <string name="map_layer_picker_not_for_navigation">No usar para navegar</string>
     <string name="map_layer_overlay_unavailable_offline_base">Solo en mapas en línea. Elige primero un mapa base en línea.</string>
-    <string name="map_layer_overlay_unavailable_us_only">Solo EE. UU. Mueve el mapa al territorio continental de EE. UU.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Solo sobre el territorio continental de EE. UU. y Europa. Mueve el mapa hasta allí.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Solo sobre Europa y África. Mueve el mapa hasta allí.</string>
     <string name="map_layer_overlay_hiking_routes">Rutas de senderismo</string>
     <string name="map_layer_overlay_hiking_routes_note">Rutas de senderismo señalizadas de Waymarked Trails, cargadas en línea.</string>
     <string name="map_layer_overlay_winter_routes">Rutas de invierno</string>
@@ -38,10 +39,12 @@
     <string name="map_layer_overlay_ski_pistes_note">Pistas y remontes de OpenSnowMap, cargados en línea. Consulta los cierres en el plano de la estación.</string>
     <string name="map_layer_overlay_gps_traces">Trazas GPS</string>
     <string name="map_layer_overlay_gps_traces_note">Trazas GPS públicas de OpenStreetMap: por dónde ha pasado la gente, no siempre un camino.</string>
-    <string name="map_layer_overlay_protected_areas_fr">Parques (Francia)</string>
-    <string name="map_layer_overlay_protected_areas_fr_note">Parques nacionales y regionales y reservas naturales de Francia, del IGN. Consulta las normas locales.</string>
-    <string name="map_layer_overlay_wildlife_zones_ch">Fauna (Suiza)</string>
-    <string name="map_layer_overlay_wildlife_zones_ch_note">Zonas de tranquilidad de fauna y de prohibición de caza de Suiza, de la OFEV. Pueden cerrarse en invierno.</string>
+    <string name="map_layer_overlay_parks">Parques y reservas</string>
+    <string name="map_layer_overlay_parks_note">Parques nacionales y regionales y reservas naturales, solo en Francia, Suiza, Baviera y Noruega. Sin color no significa sin normas: consulta las locales.</string>
+    <string name="map_layer_overlay_quiet_zones">Zonas de tranquilidad</string>
+    <string name="map_layer_overlay_quiet_zones_note">Zonas de tranquilidad para la fauna, solo en Suiza y partes del Tirol. No entres o no salgas de los senderos, a menudo solo en invierno; en el Tirol es una recomendación del 1 de diciembre al 15 de abril. Sin color no significa sin normas: consulta las locales.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Los parques solo se muestran en Francia, Suiza, Baviera y Noruega, no aquí. Consulta las normas locales.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Las zonas de tranquilidad solo se muestran en Suiza y partes del Tirol, no aquí. Consulta las normas locales.</string>
     <string name="map_layer_overlay_slope_note">Pendiente calculada a partir de datos de elevación, desde 15°. Valora siempre el terreno tú mismo.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Necesita datos de elevación. Descárgalos con un mapa sin conexión o activa la elevación en línea.</string>
 
@@ -57,6 +60,12 @@
 
     <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">El 3D no está disponible para mapas MBTiles vectoriales. Usa un mapa sin conexión (OAM), ráster o en línea.</string>
+    <string name="map_layer_night_unavailable">Solo en mapas sin conexión.</string>
+    <string name="map_layer_contours_unavailable">Solo en mapas MBTiles. Los demás mapas traen sus propias curvas de nivel o no tienen.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">No disponible en este mapa MBTiles. Las curvas de nivel necesitan un mapa vectorial en formato OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">No hay datos de altitud de la zona de este mapa. En la Biblioteca, abre el menú del mapa y toca «Descargar datos de altitud y de rutas».</string>
+    <string name="map_layer_hillshade_unavailable">No disponible en mapas MBTiles ni sin mapa. En mapas MBTiles vectoriales, usa «Curvas».</string>
+    <string name="map_layer_buildings_unavailable">Solo en el mapa en línea OpenFreeMap y no junto a un mapa sin conexión.</string>
     <string name="map_layer_overlay_names">Nombres</string>
     <string name="map_layer_overlay_names_note">Nombres de cimas con su altitud, collados, lugares y lagos de OpenFreeMap, cargados en línea.</string>
     <string name="map_layer_overlay_unavailable_own_names">Este mapa ya muestra sus propios nombres. Úsalo con mapas satélite u otros mapas de imágenes.</string>
@@ -64,4 +73,15 @@
     <string name="map_layer_overlays_more_on">activas: %1$d</string>
     <string name="map_layer_overlays_less">Menos</string>
     <string name="map_layer_overlays_hidden_count">Ocultas: %1$d</string>
+    <string name="map_layer_quick_magnifier">Lupa</string>
+    <string name="map_layer_magnifier_note">Con la lupa activada, mantener pulsado el mapa lo amplía en lugar de hacer la acción habitual.</string>
+    <string name="map_layer_tiles_edit">Editar atajos y capas superpuestas</string>
+    <string name="map_layer_tile_hidden">Se ha ocultado «%1$s». Mantén pulsado cualquier botón para recuperarlo.</string>
+    <string name="map_layer_tile_hidden_still_on">«%1$s» sigue en uso: su botón se queda aquí hasta que lo desactives.</string>
+    <string name="map_layer_tile_undo">Deshacer</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">Hay %1$d botón más. Mantén pulsado cualquier botón para añadirlo.</item>
+        <item quantity="many">Hay %1$d botones más. Mantén pulsado cualquier botón para añadirlos.</item>
+        <item quantity="other">Hay %1$d botones más. Mantén pulsado cualquier botón para añadirlos.</item>
+    </plurals>
 </resources>

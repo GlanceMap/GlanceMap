@@ -25,7 +25,6 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.Tur
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.computeTurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.haversineMeters
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.isGuidanceStartReached
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.toTrailSession
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.updateGuidanceOffRouteConfirmation
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceStartDecision
@@ -240,12 +239,13 @@ internal fun rememberNavigateGuidanceRuntime(
             dismissedGuideBackPromptTrackId = null
         }
     }
+    val guideBackRoute = remember(brouterGuideBackRoute) { GuideBackRoute(brouterGuideBackRoute) }
     val brouterGuideBackState =
-        remember(guideBackToRouteActive, brouterGuideBackRoute, guidanceLocation, state) {
+        remember(guideBackToRouteActive, guideBackRoute, guidanceLocation, state) {
             buildBrouterGuideBackState(
                 baseState = state,
                 active = guideBackToRouteActive,
-                route = brouterGuideBackRoute,
+                route = guideBackRoute,
                 currentLocation = guidanceLocation,
             )
         }
@@ -314,7 +314,7 @@ internal fun rememberNavigateGuidanceRuntime(
         }
         val decisionResult =
             evaluateTrailGuidanceStartDecision(
-                session = currentSession.toTrailSession(),
+                session = currentSession.trailSession,
                 location = GeoPoint(location.latitude, location.longitude),
                 locationAccuracyMeters = rawCurrentLocation?.accuracy,
                 hasFreshLocationFix = rawCurrentLocation != null,

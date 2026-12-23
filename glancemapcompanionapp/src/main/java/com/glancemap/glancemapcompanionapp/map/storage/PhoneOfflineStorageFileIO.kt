@@ -22,6 +22,7 @@ internal suspend fun copyPhoneOfflineStorageFile(
     FileInputStream(source).use { input ->
         FileOutputStream(temporary).use { output ->
             copyStorageStream(input, output, onBytesCopied)
+            output.fd.sync()
         }
     }
     currentCoroutineContext().ensureActive()

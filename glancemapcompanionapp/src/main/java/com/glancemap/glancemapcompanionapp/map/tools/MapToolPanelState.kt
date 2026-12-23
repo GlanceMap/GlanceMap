@@ -25,7 +25,7 @@ internal enum class MapTool {
 }
 
 /** Content tools with dedicated settings and existing management pages. */
-internal val libraryMapTools = listOf(MapTool.POI, MapTool.GPX, MapTool.MAPS)
+internal val libraryMapTools = listOf(MapTool.GPX, MapTool.POI, MapTool.MAPS)
 
 internal enum class MapToolPanelMode {
     CLOSED,

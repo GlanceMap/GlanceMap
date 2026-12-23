@@ -73,6 +73,22 @@ class OamDownloadForegroundServiceTimeoutTest {
         assertSame(restarted, gate.claimTimeout(startId = 47))
     }
 
+    @Test
+    fun `refused foreground start pauses at the same area and leaves the next start free`() {
+        val gate = OamDownloadOperationGate()
+        val refused = gate.begin(startId = 48)
+        val paused = runningPlan(nextAreaIndex = 1).copy(status = OamPersistedDownloadStatus.PAUSED)
+
+        assertSame(refused, gate.claim(refused, OamDownloadOperationEnd.PAUSE))
+        assertTrue(gate.finish(refused))
+        assertNull(gate.claimTimeout(startId = 48))
+
+        val resumed = resumedOrNewDownloadPlan(paused, paused.areaIds, paused.selection)
+        val next = gate.begin(startId = 49)
+        assertEquals(1, resumed.nextAreaIndex)
+        assertTrue(gate.owns(next))
+    }
+
     private fun runningPlan(nextAreaIndex: Int = 0): OamPersistedDownloadPlan =
         OamPersistedDownloadPlan(
             areaIds = listOf("area"),

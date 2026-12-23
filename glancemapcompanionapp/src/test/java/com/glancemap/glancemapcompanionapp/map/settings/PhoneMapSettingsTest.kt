@@ -48,6 +48,7 @@ class PhoneMapSettingsTest {
         assertFalse(settings.liveElevationEnabled)
         assertFalse(settings.liveDistanceEnabled)
         assertFalse(settings.distanceMeasurementEnabled)
+        assertFalse(settings.magnifierEnabled)
         assertFalse(settings.hillShadingEnabled)
         assertFalse(settings.tiltedViewEnabled)
         assertTrue(settings.onlineElevationEnabled)
@@ -95,7 +96,8 @@ class PhoneMapSettingsTest {
 
         val custom = listOf("CYCLOSM") + LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.filterNot { it == "CYCLOSM" }
         val restored = normalizePhoneOnlineSourceOrder(parsePhoneOnlineSourceOrder(custom.joinToString(",")))
-        assertEquals(custom, restored.take(custom.size).map { it.name })
+        assertEquals(custom, restored.map { it.name }.filter { it in custom })
+        assertEquals(PhoneOnlineMapSource.entries.toSet(), restored.toSet())
 
         assertTrue(parsePhoneOnlineSourceOrder(null).isEmpty())
         assertEquals(listOf(PhoneOnlineMapSource.CYCLOSM), parsePhoneOnlineSourceOrder("CYCLOSM,REMOVED_MAP"))
@@ -116,7 +118,7 @@ class PhoneMapSettingsTest {
 
     @Test
     fun aNewInstallShowsTheWorldwideMapsExceptTheSeaMap() {
-        val shown = PhoneOnlineMapSource.entries - parsePhoneHiddenOnlineSources(null, false, false)
+        val shown = PhoneOnlineMapSource.entries - parsePhoneHiddenOnlineSources(null, null, false, false)
 
         assertEquals(
             setOf(
@@ -141,7 +143,7 @@ class PhoneMapSettingsTest {
 
         val updated = PhoneMapSettingsPreferences(preferences).load()
         val turnedOff = NATIONAL_SOURCES_ADDED_SWITCHED_ON + PhoneOnlineMapSource.OPEN_WATERS_SEAMAP
-        assertEquals(turnedOff + PhoneOnlineMapSource.CYCLOSM, updated.hiddenOnlineSources)
+        assertEquals(turnedOff + newMaps + PhoneOnlineMapSource.CYCLOSM, updated.hiddenOnlineSources)
 
         val shown = updated.hiddenOnlineSources - PhoneOnlineMapSource.BASEMAP_AT
         PhoneMapSettingsPreferences(preferences).save(updated.copy(hiddenOnlineSources = shown))
@@ -159,7 +161,7 @@ class PhoneMapSettingsTest {
             .apply()
 
         val updated = PhoneMapSettingsPreferences(preferences).load()
-        assertEquals(setOf(PhoneOnlineMapSource.CYCLOSM, seaMap), updated.hiddenOnlineSources)
+        assertEquals(newMaps + PhoneOnlineMapSource.CYCLOSM + seaMap, updated.hiddenOnlineSources)
 
         // Turned on again by the user, it stays on.
         PhoneMapSettingsPreferences(preferences).save(updated.copy(hiddenOnlineSources = emptySet()))
@@ -169,13 +171,55 @@ class PhoneMapSettingsTest {
     @Test
     fun anUntouchedAlphabeticalOrderGetsTheOldWorldwideOrderBack() {
         val saved = LEGACY_ALPHABETICAL_ONLINE_SOURCE_ORDER
-        assertEquals(PhoneOnlineMapSource.entries.map { it.name }.toSet(), saved.toSet())
+        assertEquals((PhoneOnlineMapSource.entries - newMaps).map { it.name }.toSet(), saved.toSet())
         assertTrue(parsePhoneOnlineSourceOrder(saved.joinToString(",")).isEmpty())
         assertEquals(
             LEGACY_DEFAULT_ONLINE_SOURCE_ORDER.filter { it in worldwideNames },
             PhoneOnlineMapSource.entries.map { it.name }.filter { it in worldwideNames },
         )
     }
+
+    @Test
+    fun newNationalMapsJoinTheirCountryAndStayOffOnAnExistingInstall() {
+        val before = PhoneOnlineMapSource.entries - newMaps
+        val french = listOf(PhoneOnlineMapSource.PLAN_IGN_V2, PhoneOnlineMapSource.IGN_ORTHOPHOTO)
+        val hidden = setOf(PhoneOnlineMapSource.SWISS_TOPO, PhoneOnlineMapSource.CYCLOSM)
+
+        fun updated(order: List<PhoneOnlineMapSource>): PhoneMapSettings {
+            val preferences = InMemorySharedPreferences()
+            preferences
+                .edit()
+                .putStringSet("hidden_online_sources", hidden.map { it.name }.toSet())
+                .putString("online_source_order", order.joinToString(",") { it.name })
+                .putBoolean("national_maps_off_applied", true)
+                .putBoolean("sea_map_off_applied", true)
+                .apply()
+            val loaded = PhoneMapSettingsPreferences(preferences).load()
+            assertEquals(hidden + newMaps, loaded.hiddenOnlineSources)
+
+            // Turned on by the user, they stay on.
+            PhoneMapSettingsPreferences(preferences).save(loaded.copy(hiddenOnlineSources = hidden))
+            assertEquals(hidden, PhoneMapSettingsPreferences(preferences).load().hiddenOnlineSources)
+            return loaded
+        }
+
+        assertEquals(PhoneOnlineMapSource.entries, updated(before).onlineSourceOrder)
+        val frenchFirst = french + PhoneOnlineMapSource.IGN_TOPO_1950
+        assertEquals(
+            frenchFirst + (PhoneOnlineMapSource.entries - frenchFirst.toSet()),
+            updated(french + (before - french.toSet())).onlineSourceOrder,
+        )
+    }
+
+    /** National maps added after the last change of the default order. */
+    private val newMaps =
+        setOf(
+            PhoneOnlineMapSource.IGN_TOPO_1950,
+            PhoneOnlineMapSource.NSW_TOPO,
+            PhoneOnlineMapSource.PIEDMONT_TOPO,
+            PhoneOnlineMapSource.SOUTH_TYROL_TOPO,
+            PhoneOnlineMapSource.SWISS_TOPO_10K,
+        )
 
     private val worldwideNames = PhoneOnlineMapSource.entries.filter { it.countryCode == null }.map { it.name }
 

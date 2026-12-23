@@ -6,6 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.mapsforge.core.model.BoundingBox
 import java.io.File
+import java.nio.file.Files
 
 class PhoneLibraryMapCoverageTest {
     @Test fun separatelyImportedTilesProvideCoverageOnlyForTheirMapArea() {
@@ -22,6 +23,37 @@ class PhoneLibraryMapCoverageTest {
         val elsewhere = phoneLibraryMapCoverage(BoundingBox(55.0, 10.0, 56.0, 11.0), data)
         assertEquals(0, elsewhere.availableElevationTiles)
         assertEquals(0, elsewhere.availableRoutingFiles)
+    }
+
+    @Test fun aMapHasElevationOnlyFromUsableTilesOfItsOwnArea() {
+        val root = Files.createTempDirectory("map-elevation").toFile()
+        try {
+            val routing = File(root, "routing")
+            val elevation = File(root, "elevation")
+            val folder = File(elevation, "mapsforge_dem3/N47").apply { mkdirs() }
+            File(folder, "N47E011.hgt.zip").writeText("bavaria")
+            val checked = mutableListOf<String>()
+            var usable = true
+            val hasElevation = { bounds: BoundingBox? ->
+                phoneLibraryMapHasElevation(bounds, elevation, routing) { file ->
+                    checked += file.name
+                    usable
+                }
+            }
+            val andorra = BoundingBox(42.33, 1.148, 42.732, 2.002)
+            assertEquals(false, hasElevation(andorra))
+            assertEquals(emptyList<String>(), checked)
+            assertNull(hasElevation(null))
+
+            // Andorra's file reaches just past 2°E, so one of its two tiles is enough.
+            File(elevation, "N42E001.hgt").writeText("andorra")
+            assertEquals(true, hasElevation(andorra))
+            assertEquals(listOf("N42E001.hgt"), checked)
+            usable = false
+            assertEquals(false, hasElevation(andorra))
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test fun partialCoverageDoesNotCountDuplicatesOrInvalidTilesAsReady() {

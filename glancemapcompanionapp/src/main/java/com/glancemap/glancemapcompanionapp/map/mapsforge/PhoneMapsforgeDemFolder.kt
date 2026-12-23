@@ -84,9 +84,12 @@ private class PhoneCachedDemFile(
     override fun asRawStream(): InputStream = openInputStream(DemFile.BufferSizeRaw)
 }
 
-private fun limitPhoneHillshadeDemFileInput(source: DemFile): DemFile {
+internal fun limitPhoneHillshadeDemFileInput(
+    source: DemFile,
+    maxAxisLength: Int = PHONE_HILLSHADE_MAX_INPUT_AXIS,
+): DemFile {
     val sourceAxis = HgtFileInfo.computeAxisLen(source.size)
-    val stride = phoneHillshadeDownsamplingStride(sourceAxis)
+    val stride = phoneHillshadeDownsamplingStride(sourceAxis, maxAxisLength)
     return if (stride == 1) source else PhoneDownsampledDemFile(source, sourceAxis, stride)
 }
 
@@ -231,7 +234,8 @@ private class PhoneDownsamplingInputStream(
     private fun ensureRow(): Boolean {
         if (outputOffset < outputRow.size) return true
         if (row >= outputRowLength) return false
-        repeat(stride - 1) { readFully(sourceRow) }
+        // Rows are skipped between output rows only, so the first and last source rows are both kept.
+        if (row > 0) repeat(stride - 1) { readFully(sourceRow) }
         readFully(sourceRow)
         var sourceOffset = 0
         var outputOffset = 0

@@ -154,6 +154,8 @@ internal data class PhoneMapSettings(
     val liveDistanceEnabled: Boolean = false,
     val liveRoutingEnabled: Boolean = false,
     val distanceMeasurementEnabled: Boolean = false,
+    /** A long press on the map opens the magnifier instead of what it does otherwise. */
+    val magnifierEnabled: Boolean = false,
     val hillShadingEnabled: Boolean = false,
     val tiltedViewEnabled: Boolean = false,
     val onlineElevationEnabled: Boolean = true,
@@ -271,6 +273,7 @@ internal class PhoneMapSettingsPreferences(
                 liveDistanceEnabled = preferences.getBoolean(KEY_LIVE_DISTANCE_ENABLED, false),
                 liveRoutingEnabled = preferences.getBoolean(KEY_LIVE_ROUTING_ENABLED, false),
                 distanceMeasurementEnabled = preferences.getBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, false),
+                magnifierEnabled = preferences.getBoolean(KEY_MAGNIFIER_ENABLED, false),
                 hillShadingEnabled = preferences.getBoolean(KEY_HILL_SHADING_ENABLED, false),
                 tiltedViewEnabled = preferences.getBoolean(KEY_TILTED_VIEW_ENABLED, false),
                 onlineElevationEnabled = preferences.getBoolean(KEY_ONLINE_ELEVATION_ENABLED, true),
@@ -293,6 +296,7 @@ internal class PhoneMapSettingsPreferences(
                 hiddenOnlineSources =
                     parsePhoneHiddenOnlineSources(
                         saved = preferences.getStringSet(KEY_HIDDEN_ONLINE_SOURCES, null),
+                        savedOrder = preferences.getString(KEY_ONLINE_SOURCE_ORDER, null),
                         nationalMapsOffApplied = preferences.getBoolean(KEY_NATIONAL_MAPS_OFF_APPLIED, false),
                         seaMapOffApplied = preferences.getBoolean(KEY_SEA_MAP_OFF_APPLIED, false),
                     ),
@@ -337,6 +341,7 @@ internal class PhoneMapSettingsPreferences(
             .putBoolean(KEY_LIVE_DISTANCE_ENABLED, normalized.liveDistanceEnabled)
             .putBoolean(KEY_LIVE_ROUTING_ENABLED, normalized.liveRoutingEnabled)
             .putBoolean(KEY_DISTANCE_MEASUREMENT_ENABLED, normalized.distanceMeasurementEnabled)
+            .putBoolean(KEY_MAGNIFIER_ENABLED, normalized.magnifierEnabled)
             .putBoolean(KEY_HILL_SHADING_ENABLED, normalized.hillShadingEnabled)
             .putBoolean(KEY_TILTED_VIEW_ENABLED, normalized.tiltedViewEnabled)
             .putBoolean(KEY_ONLINE_ELEVATION_ENABLED, normalized.onlineElevationEnabled)
@@ -398,6 +403,7 @@ internal class PhoneMapSettingsPreferences(
         const val KEY_LIVE_DISTANCE_ENABLED = "live_distance_enabled"
         const val KEY_LIVE_ROUTING_ENABLED = "live_routing_enabled"
         const val KEY_DISTANCE_MEASUREMENT_ENABLED = "distance_measurement_enabled"
+        const val KEY_MAGNIFIER_ENABLED = "magnifier_enabled"
         const val KEY_HILL_SHADING_ENABLED = "hill_shading_enabled"
         const val KEY_TILTED_VIEW_ENABLED = "tilted_view_enabled"
         const val KEY_ONLINE_ELEVATION_ENABLED = "online_elevation_enabled"

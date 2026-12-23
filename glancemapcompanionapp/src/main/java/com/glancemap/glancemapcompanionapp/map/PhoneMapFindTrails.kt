@@ -79,6 +79,7 @@ internal fun PhoneMapFindTrailsEffects(
     }
     FindTrailsSearchEffect(viewModel, panel, inputs)
     FindTrailsCameraEffect(viewModel, panel, inputs, moveCamera)
+    PhoneMapTrailPlacePickEffect(viewModel.placePick, ui, inputs, openTab, moveCamera)
 }
 
 @Composable
@@ -93,13 +94,15 @@ private fun FindTrailsSearchEffect(
     val followsMap = inputs.shown && panel.mode == MapToolPanelMode.SPLIT
     val view = if (followsMap) inputs.camera().trailMapView(inputs.viewport) else lastView
     val latestView by rememberUpdatedState(view)
+    val density = LocalDensity.current.density
     val searching = inputs.mapActive && inputs.shown && open == null
     LaunchedEffect(searching, view?.settledKey()) {
         if (!searching || view == null) return@LaunchedEffect
         delay(MAP_SETTLE_MILLIS)
         val settled = latestView ?: return@LaunchedEffect
         lastView = settled
-        viewModel.showArea(settled)
+        val metersPerPixel = settled.radiusMeters * 2 / inputs.viewport.width.coerceAtLeast(1)
+        viewModel.showArea(settled.copy(metersPerDp = metersPerPixel * density))
     }
 }
 
@@ -180,14 +183,19 @@ internal fun PhoneMapFindTrailsPanel(
                 onClose = map.closeTab,
                 onSearchPlace = {
                     ui.value = ui.value.collapseTool()
-                    map.searchPlace()
+                    map.search(true)
+                },
+                onPickPlace = {
+                    ui.value = ui.value.closeTool()
+                    map.search(false)
+                    viewModel.placePick.start()
                 },
                 onZoomIn = {
                     ui.value = ui.value.collapseTool()
                     map.zoomIn()
                 },
                 onOpenLibrary = { ui.value = ui.value.openToolPage(MapTool.LIBRARY, featureSettings = false) },
-                onMoreInfo = { ui.value = ui.value.expandTool() },
+                onMoreInfo = { more -> ui.value = ui.value.run { if (more) expandTool() else collapseTool() } },
                 onHike = navigation.onHikeTrail,
                 onSendRoute = navigation.onSendRoute,
             ),
@@ -195,7 +203,8 @@ internal fun PhoneMapFindTrailsPanel(
 }
 
 internal class PhoneMapFindTrailsMapActions(
-    val searchPlace: () -> Unit,
+    /** Opens the place search, or closes it. */
+    val search: (Boolean) -> Unit,
     val zoomIn: () -> Unit,
     val closeTab: () -> Unit,
 )
@@ -205,9 +214,9 @@ internal fun phoneMapFindTrailsMapActions(
     viewport: IntSize,
     focus: PhoneMapFocusActions,
     tabs: PhoneHikeViewModel?,
-    searchPlace: () -> Unit,
+    search: (Boolean) -> Unit,
 ) = PhoneMapFindTrailsMapActions(
-    searchPlace = searchPlace,
+    search = search,
     zoomIn = {
         val shown = camera()
         focus.onTrailFit(PhoneMapCoordinate(shown.latitude, shown.longitude), shown.trailSearchZoom(viewport))

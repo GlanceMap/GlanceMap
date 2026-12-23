@@ -27,7 +27,7 @@ class LayerOverlayRowStateTest {
 
     @Test
     fun tilesThatAllFitNeedNoGridEvenWhenTheRowWasLeftOpen() {
-        val row = LayerOverlayRowState(specs().take(LAYER_SHORTCUT_COLUMNS), hiddenCount = 3, expanded = true)
+        val row = LayerOverlayRowState(specs().take(LAYER_SHORTCUT_COLUMNS), expanded = true)
 
         assertEquals(0, row.moreCount)
         assertFalse(row.showsGrid)
@@ -43,5 +43,16 @@ class LayerOverlayRowStateTest {
         store.resetTileOrders()
 
         assertTrue(PhoneLayerPreferences(stored).load().overlaysExpanded)
+    }
+
+    @Test
+    fun theOpenMeasureDrawingIsRememberedAndSurvivesResettingTheTiles() {
+        val store = PhoneLayerPreferences(stored)
+        assertFalse(store.load().measureDrawingOpen)
+
+        store.save(store.load().copy(measureDrawingOpen = true))
+        store.resetTileOrders()
+
+        assertTrue(PhoneLayerPreferences(stored).load().measureDrawingOpen)
     }
 }

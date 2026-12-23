@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.conditions
 
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
+import com.glancemap.glancemapcompanionapp.map.layers.TYROL_QUIET_ZONES_HOST
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
@@ -11,26 +12,28 @@ import java.time.temporal.ChronoUnit
 internal enum class PhoneOverlayKind(
     val label: String,
     /**
-     * The host its tiles come from, which tells its requests apart without recording a URL. Null when the host
-     * also serves base maps, or another overlay already claims it: the two winter and hiking route layers share
-     * Waymarked Trails' host, so its tile summaries cover both.
+     * The hosts its tiles come from, which tell its requests apart without recording a URL. A host is left out when
+     * it also serves base maps, or when another overlay already claims it: the winter and hiking route layers share
+     * Waymarked Trails' host, and the Swiss parks and quiet zones another, so those tile summaries cover both.
      */
-    val tileHost: String?,
+    vararg val tileHosts: String,
 ) {
-    RADAR("radar", "opengeo.ncep.noaa.gov"),
+    /** The European radar reads parts of files from its own host. */
+    RADAR("radar", "opengeo.ncep.noaa.gov", OPERA_RADAR_HOST),
+    LIGHTNING("lightning", LIGHTNING_HOST),
     HOTSPOTS("hotspots", "gibs.earthdata.nasa.gov"),
     SEAMARKS("seamarks", "tiles.openseamap.org"),
     HIKING_ROUTES("hiking_routes", "tile.waymarkedtrails.org"),
-    WINTER_ROUTES("winter_routes", null),
+    WINTER_ROUTES("winter_routes"),
     SKI_PISTES("ski_pistes", "tiles.opensnowmap.org"),
     GPS_TRACES("gps_traces", "gps.tile.openstreetmap.org"),
-    PROTECTED_AREAS_FR("protected_areas_fr", null),
-    WILDLIFE_ZONES_CH("wildlife_zones_ch", "wms.geo.admin.ch"),
-    NAMES("names", null),
+    PARKS("parks", "www.lfu.bayern.de", "kart.miljodirektoratet.no"),
+    QUIET_ZONES("quiet_zones", "wms.geo.admin.ch", TYROL_QUIET_ZONES_HOST),
+    NAMES("names"),
     ;
 
     companion object {
-        fun ofHost(host: String): PhoneOverlayKind? = entries.firstOrNull { it.tileHost == host }
+        fun ofHost(host: String): PhoneOverlayKind? = entries.firstOrNull { host in it.tileHosts }
     }
 }
 
@@ -39,14 +42,15 @@ internal val PhoneConditionsLayer.overlayKind: PhoneOverlayKind?
         when (this) {
             PhoneConditionsLayer.NONE -> null
             PhoneConditionsLayer.RADAR -> PhoneOverlayKind.RADAR
+            PhoneConditionsLayer.LIGHTNING -> PhoneOverlayKind.LIGHTNING
             PhoneConditionsLayer.HOTSPOTS -> PhoneOverlayKind.HOTSPOTS
         }
 
 /**
- * Short `[PhoneOverlay]` capture events for rain radar, heat hotspots and the tile overlays: switched on or off, the
- * provider's list of images read or failed with its error type, the image shown and its age, radar leaving or
- * entering the area it covers, and summaries of tile download times. Never a position, a place or a URL, since
- * the overlays' request URLs hold the map area.
+ * Short `[PhoneOverlay]` capture events for the live overlays and the tile overlays: switched on or off, the
+ * provider's list of images read or failed with its error type, the image shown and its age, radar or lightning
+ * leaving or entering the area it covers, and summaries of tile download times. Never a position, a place or a
+ * URL, since the overlays' request URLs hold the map area.
  */
 internal object PhoneOverlayDiagnostics {
     private const val TAG = "PhoneOverlay"
@@ -59,9 +63,13 @@ internal object PhoneOverlayDiagnostics {
         log("event=layer_${if (on) "on" else "off"} layer=${kind.label}")
     }
 
-    /** Radar covers the mainland US only, so elsewhere it is not asked for and the map says so. */
-    fun radarCoverage(inside: Boolean) {
-        log("event=radar_${if (inside) "inside" else "outside"}_coverage")
+    /** Radar and lightning cover a part of the world, so elsewhere they are not asked for and the map says so. */
+    fun coverage(
+        layer: PhoneConditionsLayer,
+        inside: Boolean,
+    ) {
+        val kind = layer.overlayKind ?: return
+        log("event=${kind.label}_${if (inside) "inside" else "outside"}_coverage")
     }
 
     fun feedRead(

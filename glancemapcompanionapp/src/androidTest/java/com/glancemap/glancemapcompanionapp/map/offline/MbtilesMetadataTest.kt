@@ -120,6 +120,19 @@ class MbtilesMetadataTest {
         assertEquals(MbtilesBounds(6.0, 45.0, 7.0, 46.0), readMbtilesStartBounds(declared))
     }
 
+    @Test
+    fun coverageAsksTheTilesWhenTheWholeWorldIsDeclared() {
+        val world = mapOf("format" to "png", "bounds" to "-180,-85.0511,180,85.0511")
+        val local = File(directory, "local.mbtiles")
+        writeTestMbtiles(local, world, listOf(MbtilesTestTile(12, 2125, 2637, testTileImage())), indexed = true)
+        val bounds = requireNotNull(readMbtilesCoverage(local))
+        assertTrue(bounds.east - bounds.west < 0.5)
+
+        assertNull(readMbtilesCoverage(write("world", world, testTileImage())))
+        val declared = write("declared-area", mapOf("format" to "png", "bounds" to "6,45,7,46"), testTileImage())
+        assertEquals(MbtilesBounds(6.0, 45.0, 7.0, 46.0), readMbtilesCoverage(declared))
+    }
+
     private fun write(
         name: String,
         metadata: Map<String, String>,

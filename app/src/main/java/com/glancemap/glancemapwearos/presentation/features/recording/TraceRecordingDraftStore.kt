@@ -4,13 +4,14 @@ import android.content.Context
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.data.repository.internal.readWithTempFallback
 import com.glancemap.glancemapwearos.data.repository.internal.replaceAtomically
-import com.glancemap.glancemapwearos.data.repository.internal.writeBytesDurably
+import com.glancemap.glancemapwearos.data.repository.internal.writeDurably
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.mapsforge.core.model.LatLong
 import java.io.File
+import java.io.OutputStream
 
 data class TraceRecordingDraftPersistStats(
     val jsonBytesWritten: Int,
@@ -51,7 +52,7 @@ class TraceRecordingDraftStore(
         if (!draftDir.exists()) {
             draftDir.mkdirs()
         }
-        val json =
+        val header =
             JSONObject()
                 .put("active", state.active)
                 .put("paused", state.paused)
@@ -76,20 +77,12 @@ class TraceRecordingDraftStore(
                     state.heartRateStatistics?.let { JSONObject(encodeRecordingHeartRateStatistics(it)) }
                         ?: JSONObject.NULL,
                 ).put("lastUiAction", lastUiAction ?: JSONObject.NULL)
-                .put(
-                    "points",
-                    JSONArray().also { array ->
-                        state.points.forEach { point ->
-                            array.put(point.toJson())
-                        }
-                    },
-                )
-        val jsonBytes = json.toString().toByteArray(Charsets.UTF_8)
-        metadataTempFile.writeBytesDurably(jsonBytes)
+        metadataTempFile.writeDurably { output -> output.writeDraft(header, state.points) }
+        val jsonBytesWritten = metadataTempFile.length().toInt()
         metadataTempFile.replaceAtomically(metadataFile)
         deleteLegacyGpxArtifacts()
         TraceRecordingDraftPersistStats(
-            jsonBytesWritten = jsonBytes.size,
+            jsonBytesWritten = jsonBytesWritten,
             gpxBytesWritten = 0,
             pointCount = state.points.size,
         )
@@ -108,6 +101,25 @@ class TraceRecordingDraftStore(
         legacyGpxFile.delete()
         legacyGpxTempFile.delete()
     }
+}
+
+/**
+ * Writes one JSON object: the [header] fields followed by "points". A long recording has tens of
+ * thousands of points, so each one is encoded and released before the next instead of building the
+ * whole document in memory every minute.
+ */
+private fun OutputStream.writeDraft(
+    header: JSONObject,
+    points: List<RecordedTracePoint>,
+) {
+    fun writeText(text: String) = write(text.toByteArray(Charsets.UTF_8))
+
+    writeText(header.toString().removeSuffix("}") + ",\"points\":[")
+    points.forEachIndexed { index, point ->
+        if (index > 0) writeText(",")
+        writeText(point.toJson().toString())
+    }
+    writeText("]}")
 }
 
 private object TraceRecordingDraftJson {
@@ -214,33 +226,34 @@ data class TraceRecordingDraft(
     val heartRateStatistics: RecordingHeartRateStatisticsState? = null,
 )
 
+/** Absent values are left out: a missing key and a null read back the same, and a draft repeats them per point. */
 private fun RecordedTracePoint.toJson(): JSONObject =
     JSONObject()
         .put("lat", latLong.latitude)
         .put("lon", latLong.longitude)
-        .put("elevationMeters", elevationMeters ?: JSONObject.NULL)
+        .putOpt("elevationMeters", elevationMeters)
         .put("timeMillis", timeMillis)
-        .put("accuracyMeters", accuracyMeters ?: JSONObject.NULL)
-        .put("speedMps", speedMps ?: JSONObject.NULL)
-        .put("effectiveAccuracyMeters", effectiveAccuracyMeters ?: JSONObject.NULL)
+        .putOpt("accuracyMeters", accuracyMeters)
+        .putOpt("speedMps", speedMps)
+        .putOpt("effectiveAccuracyMeters", effectiveAccuracyMeters)
         .put("accuracyInterpretation", accuracyInterpretation)
-        .put("elevationSource", elevationSource ?: JSONObject.NULL)
-        .put("heartRateBpm", heartRateBpm ?: JSONObject.NULL)
-        .put("stepCount", stepCount ?: JSONObject.NULL)
-        .put("cadenceSpm", cadenceSpm ?: JSONObject.NULL)
-        .put("powerWatts", powerWatts ?: JSONObject.NULL)
-        .put("barometricPressureHpa", barometricPressureHpa ?: JSONObject.NULL)
+        .putOpt("elevationSource", elevationSource)
+        .putOpt("heartRateBpm", heartRateBpm)
+        .putOpt("stepCount", stepCount)
+        .putOpt("cadenceSpm", cadenceSpm)
+        .putOpt("powerWatts", powerWatts)
+        .putOpt("barometricPressureHpa", barometricPressureHpa)
         .put("startsNewSegment", startsNewSegment)
-        .put("segmentStartReason", segmentStartReason ?: JSONObject.NULL)
-        .put("gapDistanceMeters", gapDistanceMeters ?: JSONObject.NULL)
+        .putOpt("segmentStartReason", segmentStartReason)
+        .putOpt("gapDistanceMeters", gapDistanceMeters)
         .putRawLatLong(rawLatLong)
         .put("trajectoryFinalized", trajectoryFinalized)
-        .put("locationQuality", locationQuality?.toJson() ?: JSONObject.NULL)
+        .putOpt("locationQuality", locationQuality?.toJson())
 
-/** Diagnostics-only raw position; absent values stay explicit nulls like other optional fields. */
+/** Diagnostics-only raw position; absent values are left out like other optional fields. */
 private fun JSONObject.putRawLatLong(rawLatLong: LatLong?): JSONObject =
-    put("rawLatitude", rawLatLong?.latitude ?: JSONObject.NULL)
-        .put("rawLongitude", rawLatLong?.longitude ?: JSONObject.NULL)
+    putOpt("rawLatitude", rawLatLong?.latitude)
+        .putOpt("rawLongitude", rawLatLong?.longitude)
 
 private fun JSONObject.optionalDouble(key: String): Double? =
     if (isNull(key)) {

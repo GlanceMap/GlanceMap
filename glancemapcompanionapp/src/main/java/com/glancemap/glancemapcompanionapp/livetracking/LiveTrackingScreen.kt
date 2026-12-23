@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.layout.companionAdaptiveSpec
 
 /**
@@ -36,7 +37,8 @@ fun LiveTrackingScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val sessionState by LiveTrackingSessionStore.state.collectAsState()
+    LaunchedEffect(Unit) { LiveTrackingActiveSessionStore.showInterrupted(context) }
+    val sessionState by LiveTrackingSessionStore.state.collectAsStateWithLifecycle()
     val state = rememberLiveTrackingScreenState()
     val activeSessionTrackingUrl = LiveTrackingActiveSessionStore.load(context)?.settings?.trackingUrl
     val effectiveTrackingUrl = ArkluzTrackingEndpoint.resolveUrl(activeSessionTrackingUrl, state.trackingEndpoint)

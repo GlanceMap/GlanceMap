@@ -29,7 +29,6 @@ import com.glancemap.glancemapcompanionapp.refuges.RefugesImportRequest
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPreset
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPresetMode
 import com.glancemap.glancemapcompanionapp.refuges.RefugesRegionPresetRepository
-import com.glancemap.glancemapcompanionapp.refuges.defaultOsmPoiCategoryIds
 import com.glancemap.glancemapcompanionapp.transfer.TransferSelectionController
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsController
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
@@ -448,47 +447,11 @@ class FileTransferViewModel : ViewModel() {
         )
     }
 
-    fun importRefugesByBbox(
+    internal fun importPoiByBbox(
         context: Context,
-        bbox: String,
-        fileName: String,
-        selectedTypeIds: Set<Int> = RefugesGeoJsonPoiImporter.defaultPointTypeIds(),
-        appendToSelection: Boolean = true,
+        request: PoiBboxImportRequest,
     ) {
-        importPoiByBbox(
-            context = context,
-            bbox = bbox,
-            fileName = fileName,
-            source = PoiImportSource.REFUGES,
-            enrichWithOsm = false,
-            selectedRefugesTypeIds = selectedTypeIds,
-            appendToSelection = appendToSelection,
-        )
-    }
-
-    fun importPoiByBbox(
-        context: Context,
-        bbox: String,
-        fileName: String,
-        source: PoiImportSource,
-        enrichWithOsm: Boolean,
-        selectedRefugesTypeIds: Set<Int> = RefugesGeoJsonPoiImporter.defaultPointTypeIds(),
-        selectedOsmCategoryIds: Set<String> = defaultOsmPoiCategoryIds(),
-        appendToSelection: Boolean = true,
-    ) {
-        poiImport.importPoiByBbox(
-            context = context,
-            request =
-                PoiBboxImportRequest(
-                    bbox = bbox,
-                    fileName = fileName,
-                    source = source,
-                    enrichWithOsm = enrichWithOsm,
-                    refugesTypeIds = selectedRefugesTypeIds,
-                    osmCategoryIds = selectedOsmCategoryIds,
-                ),
-            appendToSelection = appendToSelection,
-        )
+        poiImport.importPoiByBbox(context, request, appendToSelection = true)
     }
 
     fun refreshLastRefuges(

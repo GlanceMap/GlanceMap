@@ -87,7 +87,7 @@ class PhoneMbtilesRasterReaderTest {
         val damaged = File(directory, "damaged.mbtiles").apply { writeText("not a database") }
 
         assertNull(PhoneMbtilesRasterTiles.open(vector))
-        assertEquals(PhoneMbtilesKind.VECTOR, PhoneMbtilesKinds.read(vector))
+        assertEquals(PhoneMbtilesKind.PLAIN_VECTOR, PhoneMbtilesKinds.read(vector))
         assertNull(PhoneMbtilesRasterTiles.open(damaged))
         assertEquals(PhoneMbtilesKind.INVALID, PhoneMbtilesKinds.read(damaged))
         assertEquals("not a database", damaged.readText())

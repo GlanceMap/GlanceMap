@@ -25,6 +25,10 @@ class PhoneRecordingPanelStatusTest {
             panelStatus(RecordingSessionPhase.RECORDING, PhoneRecordingMessage.LOCATION_UNAVAILABLE),
         )
         assertEquals(
+            R.string.phone_rec_status_draft_unreadable,
+            panelStatus(RecordingSessionPhase.IDLE, PhoneRecordingMessage.DRAFT_UNREADABLE),
+        )
+        assertEquals(
             R.string.phone_rec_status_saving,
             panelStatus(RecordingSessionPhase.SAVING, PhoneRecordingMessage.SAVING),
         )

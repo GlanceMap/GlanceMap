@@ -39,6 +39,7 @@ internal enum class PhoneRecordingMessage {
     PAUSED,
     SAVING,
     SAVE_FAILED,
+    DRAFT_UNREADABLE,
     SAVED,
     PERMISSION_REQUIRED,
     LOCATION_UNAVAILABLE,

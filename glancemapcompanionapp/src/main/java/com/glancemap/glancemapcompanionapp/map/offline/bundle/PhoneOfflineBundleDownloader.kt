@@ -8,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.brouter.BRouterTileMath
 import com.glancemap.glancemapcompanionapp.brouter.RoutingTileDownloadResult
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
 import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
+import com.glancemap.glancemapcompanionapp.library.readLibraryMapBounds
 import com.glancemap.glancemapcompanionapp.map.PHONE_LOCAL_MAP_AREA_PREFIX
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapStore
 import com.glancemap.glancemapcompanionapp.map.offline.availablePhoneRoutingFiles
@@ -23,7 +24,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.BoundingBox
-import org.mapsforge.map.reader.MapFile
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -711,12 +711,7 @@ internal class PhoneOfflineBundleDownloader(
 
     private fun mapBounds(fileName: String): BoundingBox? {
         val map = mapStore.findValidBundleMap(fileName) ?: return null
-        val mapFile = MapFile(map.file)
-        return try {
-            mapFile.boundingBox()
-        } finally {
-            runCatching { mapFile.close() }
-        }
+        return readLibraryMapBounds(map)
     }
 
     private suspend fun downloadRouting(

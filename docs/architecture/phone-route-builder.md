@@ -69,7 +69,7 @@ Sections are read back from BRouter's GPX to keep its turn hints. Only the last 
 Hints are written for new routes; extended and modified routes are written without hints, as before, because a
 changed or reversed line can contradict them. BRouter's from, via and to waypoints are not saved.
 
-The saved card then offers Rename and Open in Hike.
+The saved card then offers Rename and Open in Activity.
 
 ## Snap to trails
 

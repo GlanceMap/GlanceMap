@@ -35,6 +35,11 @@ ending. This note explains how to read a capture whose process ended while it ra
   thread, logs `[UncaughtException] class=… errno=… thread=… stack=…` (no message) (24 frames) and writes the capture
   synchronously before the previous handler runs (`installCrashCaptureHook`). No such line means the process
   did not end through an uncaught JVM exception.
+- The same kind of crash is also kept when no capture runs: `PhoneCrashStore`, installed when the process starts,
+  writes `files/diagnostics/phone-last-crash.txt`, replaced by the next crash. Every report exported afterwards,
+  whichever capture it is for, has a `Last Crash` section with its time (`CrashedAt`, which can be long before the
+  capture), the version and build that crashed, the thread, and the exception classes with their stacks and
+  errno, without messages. Read a release stack with the `mapping.txt` of the build named there.
 - A native crash (for example in MapLibre) or a low-memory kill leaves no line. Android 9 and older keep no
   exit reason, so `PhoneMemoryPressureDiagnostics` logs the memory warnings the app received:
   `[PhoneMemory] event=trim_memory level=NAME(n)` or `event=low_memory`, with Java heap, native heap and the
@@ -44,7 +49,7 @@ ending. This note explains how to read a capture whose process ended while it ra
   map list requests, service bind and restore, GPX selection parsing, network address lookups, unhandled transfer
   coroutine failures (`[PhoneTransfer]`), WorldWind start-up, DEM read/unpack and offline theme loading. The
   logcat line keeps its detail; the capture line leaves out file names, URIs and DEM tile ids.
-- Nothing is logged outside a capture, and no line carries a location or personal data.
+- Nothing but that last crash is written outside a capture, and no line carries a location or personal data.
 
 ## What a capture line leaves out
 
@@ -194,11 +199,11 @@ sea marks:
   for the radar's and hotspots' list of images, with the exception type only;
 - `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
 - `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
-  out of or back into the mainland US, the only area the radar covers;
+  out of or back into the areas the radar covers, the mainland US and Europe;
 - `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
   the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
-  host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an
-  offline map are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
+  host in the network hook of MapLibre and of the radar and hotspot tiles over offline maps; sea marks and the
+  other tile overlays over a `.map` file are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
 
 `[PhoneBattery] event=phone_state` is written when the capture starts and stops and every minute between, with the
 fields of `event=battery_sample` below. A hot phone (`temp_c`, the battery's temperature) or battery saver (`saver`)

@@ -22,45 +22,63 @@ internal data class TrailFilters(
     val distanceMeters: TrailRange = TrailRange(),
     val seconds: TrailRange = TrailRange(),
     val ascentMeters: TrailRange = TrailRange(),
-    /** The hardest part may be this hard at most; null allows any. */
+    /** The hardest part of the trail lies between these grades; null leaves that end open. */
+    val easiest: TrailDifficulty? = null,
     val hardest: TrailDifficulty? = null,
+    /** Only loops, or only trails that go from A to B; null shows both. */
+    val loop: Boolean? = null,
+    /** Sources the hiker switched off: these are not asked, so they do not filter what was found. */
+    val sourcesOff: Set<TrailOrigin> = emptySet(),
 ) {
     /** Time and climb take one more request per trail than the rest. */
     val needsHeights: Boolean
         get() = seconds.isActive || ascentMeters.isActive
     private val needsLine: Boolean
-        get() = distanceMeters.isActive || hardest != null
+        get() = distanceMeters.isActive || filtersGrade
+    private val filtersGrade: Boolean
+        get() = easiest != null || hardest != null
     val isActive: Boolean
-        get() = needsHeights || needsLine
+        get() = needsHeights || needsLine || loop != null
 
-    /** Null when what is known about [trail] does not settle it. */
+    /** Null when what is known about [nearby] does not settle it. */
     fun fits(
-        trail: PublishedTrail,
+        nearby: NearbyTrail,
         summary: TrailSummary?,
     ): Boolean? {
+        val trail = nearby.trail
         // Its length is not read, but it is longer than any walk the filters can ask for.
         val endless = Double.POSITIVE_INFINITY.takeIf { trail.longDistance || summary?.tooLong == true }
         val checks =
             listOf(
+                if (loop == null) true else nearby.endsWith(summary)?.isLoop?.let { it == loop },
                 distanceMeters.fits(endless ?: summary?.distanceMeters),
                 seconds.fits(endless ?: summary?.climb?.seconds),
                 ascentMeters.fits(endless ?: summary?.climb?.ascentMeters),
-                if (hardest == null) true else summary?.difficulty?.let { it <= hardest },
+                if (filtersGrade) summary?.difficulty?.let(::fitsGrade) else true,
             )
         return if (false in checks) false else true.takeUnless { null in checks }
     }
 
-    /** The next thing to ask about [trail], the cheaper request first; null when nothing more would settle it. */
+    private fun fitsGrade(grade: TrailDifficulty): Boolean {
+        val grades = (easiest ?: TrailDifficulty.entries.first())..(hardest ?: TrailDifficulty.entries.last())
+        return grade in grades
+    }
+
+    /** The next thing to ask about [nearby], the cheaper request first; null when nothing more would settle it. */
     fun reading(
-        trail: PublishedTrail,
+        nearby: NearbyTrail,
         summary: TrailSummary?,
-    ): TrailReading? =
-        when {
-            trail.longDistance || fits(trail, summary) != null -> null
-            summary == null -> TrailReading(trail, heights = !needsLine)
+    ): TrailReading? {
+        val trail = nearby.trail
+        // The search itself already tells most loops apart, so few trails are read for that.
+        val needsEnds = loop != null && nearby.ends?.isLoop == null
+        return when {
+            trail.longDistance || fits(nearby, summary) != null -> null
+            summary == null -> TrailReading(trail, heights = !needsLine && !needsEnds)
             needsHeights && !summary.heightsRead && !summary.tooLong -> TrailReading(trail, heights = true)
             else -> null
         }
+    }
 }
 
 internal data class TrailReading(

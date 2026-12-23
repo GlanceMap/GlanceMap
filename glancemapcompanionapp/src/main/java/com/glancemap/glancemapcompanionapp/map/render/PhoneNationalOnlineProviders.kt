@@ -2,7 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.render
 
 /**
  * Keyless national and regional base maps published by mapping agencies under open licences
- * (CC BY 4.0 or equivalent) that require only attribution. Bounds keep tile requests inside each
+ * (CC0, CC BY 4.0 or equivalent) that require at most attribution. Bounds keep tile requests inside each
  * agency's published coverage; maximum zooms are the deepest level each service returns tiles for.
  */
 internal object PhoneNationalOnlineProviders {
@@ -15,6 +15,9 @@ internal object PhoneNationalOnlineProviders {
     private val norwayBounds = listOf(3.0, 57.5, 32.0, 81.5)
     private val spainBounds = listOf(-18.5, 27.5, 4.5, 44.0)
     private val cataloniaBounds = listOf(0.1, 40.5, 3.4, 42.9)
+    private val piedmontBounds = listOf(6.6, 44.0, 9.3, 46.5)
+    private val southTyrolBounds = listOf(10.36, 46.2, 12.52, 47.13)
+    private val newSouthWalesBounds = listOf(140.9, -37.6, 153.7, -28.1)
 
     /** basemap.at serves `{z}/{y}/{x}`. */
     val basemapAt =
@@ -56,22 +59,29 @@ internal object PhoneNationalOnlineProviders {
             maximumZoom = 20,
         )
 
+    /** The official topographic maps; past zoom 17 the service switches to a land register plan without relief. */
     val bayernTopo =
         OnlineMapProvider(
             id = "bayern_topo",
             displayName = "Bavaria topo (Germany)",
             attribution =
-                "<a href=\"https://geodaten.bayern.de/\">© Bayerische Vermessungsverwaltung</a> ($CC_BY_4)",
-            rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_webkarte/smerc/{z}/{x}/{y}",
+                "<a href=\"https://geodaten.bayern.de/\">© Datenquellen: Bayerische Vermessungsverwaltung, " +
+                    "GeoBasis-DE / BKG 2021/2023 – Daten verändert</a> ($CC_BY_4)",
+            rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_amtl_karte/smerc/{z}/{x}/{y}",
             bounds = bavariaBounds,
-            maximumZoom = 19,
+            maximumZoom = 17,
         )
 
     val bayernOrthophoto =
         bayernTopo.copy(
             id = "bayern_orthophoto",
             displayName = "Bavaria aerial (Germany)",
+            attribution =
+                "<a href=\"https://geodaten.bayern.de/\">© Datenquellen: Bayerische Vermessungsverwaltung, " +
+                    "Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das " +
+                    "Bundesamt für Kartographie und Geodäsie (BKG)</a> ($CC_BY_4)",
             rasterTileUrlTemplate = "https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}",
+            maximumZoom = 19,
         )
 
     val gsiTopo =
@@ -144,5 +154,48 @@ internal object PhoneNationalOnlineProviders {
                 "https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png",
             bounds = cataloniaBounds,
             maximumZoom = 19,
+        )
+
+    /** The region's background map, white outside Piedmont. Zooms 18 and 19 are advertised but blank. */
+    val piedmontTopo =
+        OnlineMapProvider(
+            id = "piedmont_topo",
+            displayName = "Piedmont topo (Italy)",
+            attribution = "<a href=\"https://www.geoportale.piemonte.it/\">© Regione Piemonte - BDTRE</a> ($CC_BY_4)",
+            rasterTileUrlTemplate =
+                "https://geomap.reteunitaria.piemonte.it/mapproxy/wmts/regp_sfondo_bdtre_epsg3857_wmts/" +
+                    "grid_global_mercator_3857_nw/{z}/{x}/{y}.png",
+            bounds = piedmontBounds,
+            maximumZoom = 17,
+        )
+
+    /** Published under CC0; the credit is a courtesy. */
+    val southTyrolTopo =
+        OnlineMapProvider(
+            id = "south_tyrol_topo",
+            displayName = "South Tyrol topo (Italy)",
+            attribution =
+                "<a href=\"https://geoportal.buergernetz.bz.it/\">" +
+                    "© Autonome Provinz Bozen - Provincia autonoma di Bolzano</a>",
+            rasterTileUrlTemplate =
+                "https://geoservices.buergernetz.bz.it/mapproxy/root/wmts/p_bz-BaseMap:Basemap-Standard/" +
+                    "EPSG_3857/{z}/{x}/{y}.jpeg",
+            bounds = southTyrolBounds,
+            maximumZoom = 20,
+        )
+
+    /** Spatial Services' terms ask for this credit, with a date. Its ArcGIS cache serves `{z}/{y}/{x}`. */
+    val nswTopo =
+        OnlineMapProvider(
+            id = "nsw_topo",
+            displayName = "NSW topo (Australia)",
+            attribution =
+                "<a href=\"https://www.spatial.nsw.gov.au/\">NSW Spatial Services " +
+                    "© Department of Customer Service ${java.time.Year.now()}</a> ($CC_BY_4)",
+            rasterTileUrlTemplate =
+                "https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+            bounds = newSouthWalesBounds,
+            minimumZoom = 5,
+            maximumZoom = 16,
         )
 }

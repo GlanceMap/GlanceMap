@@ -21,7 +21,8 @@
     <string name="map_layer_overlay_unavailable_3d">Overlays aren’t shown in the 3D view.</string>
     <string name="map_layer_picker_not_for_navigation">Not for navigation</string>
     <string name="map_layer_overlay_unavailable_offline_base">Only on online maps. Choose an online base map first.</string>
-    <string name="map_layer_overlay_unavailable_us_only">US only. Move the map to the mainland US.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Only over the mainland US and Europe. Move the map there.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Only over Europe and Africa. Move the map there.</string>
     <string name="map_layer_overlay_hiking_routes">Hiking routes</string>
     <string name="map_layer_overlay_hiking_routes_note">Marked hiking routes from Waymarked Trails, loaded online.</string>
     <string name="map_layer_overlay_winter_routes">Winter routes</string>
@@ -30,16 +31,24 @@
     <string name="map_layer_overlay_ski_pistes_note">Ski pistes and lifts from OpenSnowMap, loaded online. Check the resort’s own map for closures.</string>
     <string name="map_layer_overlay_gps_traces">GPS traces</string>
     <string name="map_layer_overlay_gps_traces_note">Public GPS traces shared on OpenStreetMap: where people have walked, not always a path.</string>
-    <string name="map_layer_overlay_protected_areas_fr">Parks (France)</string>
-    <string name="map_layer_overlay_protected_areas_fr_note">National and regional parks and nature reserves in France, from IGN. Check the local rules.</string>
-    <string name="map_layer_overlay_wildlife_zones_ch">Wildlife zones (CH)</string>
-    <string name="map_layer_overlay_wildlife_zones_ch_note">Swiss wildlife rest areas and hunting-ban zones, from the FOEN. Rest areas can be closed in winter.</string>
+    <string name="map_layer_overlay_parks">Parks and reserves</string>
+    <string name="map_layer_overlay_parks_note">National and regional parks and nature reserves in France, Switzerland, Bavaria and Norway only. No colour doesn’t mean no rules: check the local ones.</string>
+    <string name="map_layer_overlay_quiet_zones">Wildlife quiet zones</string>
+    <string name="map_layer_overlay_quiet_zones_note">Wildlife quiet zones in Switzerland and parts of Tyrol only. Stay out or keep to the trails, often only in winter; in Tyrol a recommendation from 1 December to 15 April. No colour doesn’t mean no rules: check the local ones.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Parks are shown in France, Switzerland, Bavaria and Norway only, not here. Check the local rules.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Quiet zones are shown in Switzerland and parts of Tyrol only, not here. Check the local rules.</string>
     <string name="map_layer_overlay_slope_note">Slope steepness worked out from elevation data, from 15°. Always judge the terrain yourself.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Needs elevation data. Download it with an offline map, or turn on online elevation.</string>
     <string name="map_layer_quick_hillshade">Hillshade</string>
     <string name="map_layer_overlays_add">Add overlays</string>
     <string name="map_layer_overlays_edit">Edit overlays</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D isn’t available for vector MBTiles maps. Use an offline (OAM), raster or online map.</string>
+    <string name="map_layer_night_unavailable">Only on offline maps.</string>
+    <string name="map_layer_contours_unavailable">Only on MBTiles maps. Other maps come with their own contour lines or have none.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Not on this MBTiles map. Contours need a vector map in the OpenMapTiles format.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">No elevation data for this map’s area. In the Library, open the map’s menu and tap “Download elevation and routing”.</string>
+    <string name="map_layer_hillshade_unavailable">Not on MBTiles maps or without a map. On vector MBTiles maps, use “Contours”.</string>
+    <string name="map_layer_buildings_unavailable">Only on the online OpenFreeMap map, and not beside an offline map.</string>
     <string name="map_layer_overlay_names">Names</string>
     <string name="map_layer_overlay_names_note">Names of peaks with their height, passes, places and lakes from OpenFreeMap, loaded online.</string>
     <string name="map_layer_overlay_unavailable_own_names">This map already shows its own names. Use it with satellite or other image maps.</string>
@@ -47,4 +56,14 @@
     <string name="map_layer_overlays_more_on">%1$d on</string>
     <string name="map_layer_overlays_less">Less</string>
     <string name="map_layer_overlays_hidden_count">%1$d hidden</string>
+    <string name="map_layer_quick_magnifier">Magnifier</string>
+    <string name="map_layer_magnifier_note">While Magnifier is on, a long press on the map enlarges it instead of its usual action.</string>
+    <string name="map_layer_tiles_edit">Edit shortcuts and overlays</string>
+    <string name="map_layer_tile_hidden">%1$s hidden. Hold any tile to bring it back.</string>
+    <string name="map_layer_tile_hidden_still_on">%1$s is still on, so its tile stays here until you turn it off.</string>
+    <string name="map_layer_tile_undo">Undo</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d more tile is available. Hold any tile to add it.</item>
+        <item quantity="other">%1$d more tiles are available. Hold any tile to add them.</item>
+    </plurals>
 </resources>

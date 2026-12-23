@@ -95,6 +95,22 @@ class PhoneLibraryMapDataUiTest {
     }
 
     @Test
+    fun anMbtilesMapOffersTheSameDataAsAMapsforgeMap() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val mapState = mutableStateOf(libraryTestMapState(context))
+        val map = PhoneOfflineMap(File("/maps/andorra.mbtiles"))
+        val item = PhoneLibraryItem.OfflineMap(map, 1, PhoneLibraryMapCoverage(BoundingBox(42.4, 1.4, 42.7, 1.8), 1, 0, 1, 0))
+        compose.setContent {
+            LibraryItemRow(PhoneLibraryRowState(item, enabled = true), mapState.value, libraryTestMapActions(mapState)) {}
+        }
+
+        compose.onNodeWithTag("library-map-data-elevation-${item.key}").assertExists()
+        compose.onNodeWithTag("library-map-data-routing-${item.key}").assertExists()
+        compose.onNodeWithTag("library-map-details-${item.key}").performClick()
+        compose.onNodeWithTag("library-map-data").assertExists()
+    }
+
+    @Test
     fun unknownMapBoundsCannotStartADataDownload() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val mapState = mutableStateOf(libraryTestMapState(context))

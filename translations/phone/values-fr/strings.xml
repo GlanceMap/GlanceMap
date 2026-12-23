@@ -261,7 +261,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_maps_title">"Cartes"</string>
     <string name="map_tool_settings_title">"Paramètres"</string>
     <string name="map_tool_poi_settings_title">"Paramètres POI"</string>
-    <string name="map_tool_gpx_settings_title">"Paramètres GPX"</string>
+    <string name="map_tool_gpx_settings_title">Paramètres des itinéraires</string>
     <string name="map_tool_shortcut_poi">"POI"</string>
     <string name="map_tool_shortcut_rec">"Enregistrer"</string>
     <string name="map_tool_shortcut_route">"Itinéraire"</string>
@@ -430,6 +430,13 @@ Pourquoi cela serait utile :
     <string name="live_tracking_action_start_anyway">"Démarrer quand même"</string>
     <string name="live_tracking_action_start">"Démarrer"</string>
     <string name="live_tracking_notifications_title">"Notifications"</string>
+    <string name="live_tracking_recording_title">Enregistrement</string>
+    <string name="live_tracking_start_with_rec">Démarrer avec REC</string>
+    <string name="live_tracking_start_with_rec_hint">Le suivi en direct démarre avec un enregistrement et s\'arrête avec lui. Mettre REC en pause continue de partager votre position.</string>
+    <string name="live_tracking_rec_off">Le suivi en direct ne démarre pas avec REC</string>
+    <string name="live_tracking_rec_ready">Le suivi en direct démarre avec REC</string>
+    <string name="live_tracking_rec_live">Le suivi en direct est activé</string>
+    <string name="live_tracking_rec_start_failed">Le suivi en direct n\'a pas pu démarrer</string>
     <string name="live_tracking_action_select_gpx">"Sélectionner un GPX"</string>
     <string name="refuges_source_label">"Source"</string>
     <string name="refuges_area_method_map_picker">"Choisir sur la carte"</string>
@@ -778,7 +785,6 @@ Pourquoi cela serait utile :
     <string name="menu_live_hike">Montre en direct</string>
     <string name="menu_trip_plan">Plan de séjour</string>
     <string name="menu_footer_debug">Débogage</string>
-    <string name="menu_watch_off_hint">Activez pour envoyer des fichiers vers une montre Wear OS et la suivre en direct.</string>
 
     <string name="home_debug_capture_start_content_description">Diagnostics du téléphone</string>
     <string name="home_debug_capture_stop_content_description">Diagnostics du téléphone</string>
@@ -1006,7 +1012,6 @@ Pourquoi cela serait utile :
     <string name="hike_switch_active_title">Arrêter le guidage du téléphone ?</string>
     <string name="hike_switch_active_message">Le guidage du téléphone suit l’activité en cours actuelle et s’arrêtera. Cette activité devient l’activité en cours ; l’autre reste ouverte dans un onglet. REC et le guidage de la montre continueront séparément.</string>
     <string name="hike_switch_active">Arrêter le guidage</string>
-    <string name="hike_choose_route">Touchez un GPX dans la bibliothèque ou utilisez + ci-dessus pour en ouvrir une.</string>
     <string name="hike_route_details">Actions et détails de l’itinéraire</string>
     <string name="hike_checkpoint_leg">%1$s → %2$s · %3$s · %4$s</string>
     <string name="hike_times_estimated">Les temps de marche utilisent les paramètres d’allure de votre GPX. Les pauses prévues influent sur l’heure d’arrivée et la météo.</string>
@@ -1051,6 +1056,7 @@ Pourquoi cela serait utile :
     <string name="transfer_notification_transfer_complete">Transfert terminé</string>
     <string name="transfer_notification_sent_value_to_value">%1$s envoyé à %2$s</string>
     <string name="transfer_notification_transfer_failed">Échec du transfert</string>
+    <string name="transfer_notification_time_limit">"La limite de temps d\'Android a arrêté le transfert. Renvoyez les fichiers pour continuer."</string>
     <string name="transfer_notification_transferring">Transfert en cours…</string>
     <string name="transfer_status_verifying">Vérification…</string>
     <string name="transfer_status_preparing">Préparation…</string>
@@ -1108,6 +1114,7 @@ Pourquoi cela serait utile :
     <string name="tracking_notification_missing_live_tracking_settings">Paramètres de suivi en direct manquants</string>
     <string name="tracking_notification_starting_live_tracking">Démarrage du suivi en direct</string>
     <string name="tracking_notification_live_tracking_paused">Suivi en direct en pause</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android a arrêté le suivi en direct. Touchez Reprendre pour continuer.</string>
     <string name="tracking_notification_restoring_live_tracking">Restauration du suivi en direct</string>
     <string name="tracking_notification_restoring_gps_tracking">Restauration du suivi GPS</string>
     <string name="tracking_notification_location_permission_is_required">L’autorisation d’accéder à la position est nécessaire</string>
@@ -1200,6 +1207,7 @@ Pourquoi cela serait utile :
     <string name="map_tool_maps_settings_title">Paramètres des cartes</string>
     <string name="map_tool_launcher_label">Nouveau</string>
     <string name="map_tool_shortcut_add_poi">Ajouter un POI</string>
+    <string name="library_download_pois">Télécharger des POI</string>
     <string name="map_poi_add_title">Ajouter un POI</string>
     <string name="map_poi_tap_to_add_compact">Déplacez la carte ou touchez-la pour choisir un point.</string>
     <string name="map_poi_tap_to_add">Déplacez la carte pour placer le repère, puis choisissez « Utiliser le repère ». Vous pouvez aussi toucher la carte.</string>
@@ -1561,6 +1569,7 @@ Pourquoi cela serait utile :
     <string name="phone_rec_status_auto_paused">En pause automatique</string>
     <string name="phone_rec_status_saving">Enregistrement dans la bibliothèque…</string>
     <string name="phone_rec_status_save_failed">Échec de l’enregistrement. Votre brouillon est toujours disponible ; réessayez.</string>
+    <string name="phone_rec_status_draft_unreadable">L’enregistrement non terminé est illisible. Vous pouvez en démarrer un nouveau.</string>
     <string name="phone_rec_status_saved">Enregistrement sauvegardé dans la bibliothèque.</string>
     <string name="phone_rec_status_permission">L’autorisation d’accéder à la position est nécessaire pour enregistrer.</string>
     <string name="phone_rec_settings_title">Paramètres d’enregistrement</string>
@@ -1577,6 +1586,7 @@ Pourquoi cela serait utile :
     <string name="phone_rec_notification_title">Enregistrement GlanceMap</string>
     <string name="phone_rec_notification_recording">Enregistrement de l’activité</string>
     <string name="phone_rec_notification_paused">Enregistrement en pause</string>
+    <string name="phone_rec_notification_interrupted">Android a arrêté l’enregistrement. Ouvrez GlanceMap pour le continuer.</string>
     <string name="phone_rec_notification_channel">Enregistrement de l’activité</string>
     <string name="phone_rec_elevation_auto">Automatique</string>
     <string name="phone_rec_elevation_dem">MNT local</string>

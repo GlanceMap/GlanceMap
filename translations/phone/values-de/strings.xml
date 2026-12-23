@@ -37,7 +37,7 @@
     <string name="map_tool_maps_title">"Karten"</string>
     <string name="map_tool_settings_title">"Einstellungen"</string>
     <string name="map_tool_poi_settings_title">"Einstellungen für POI"</string>
-    <string name="map_tool_gpx_settings_title">"GPX-Einstellungen"</string>
+    <string name="map_tool_gpx_settings_title">Routeneinstellungen</string>
     <string name="map_tool_shortcut_poi">"POI"</string>
     <string name="map_tool_shortcut_rec">"Aufzeichnen"</string>
     <string name="map_tool_shortcut_route">"Route"</string>
@@ -206,6 +206,13 @@
     <string name="live_tracking_action_start_anyway">"Trotzdem starten"</string>
     <string name="live_tracking_action_start">"Starten"</string>
     <string name="live_tracking_notifications_title">"Benachrichtigungen"</string>
+    <string name="live_tracking_recording_title">Aufzeichnung</string>
+    <string name="live_tracking_start_with_rec">Mit REC starten</string>
+    <string name="live_tracking_start_with_rec_hint">Live-Tracking startet mit einer Aufzeichnung und endet mit ihr. Eine REC-Pause teilt deine Position weiter.</string>
+    <string name="live_tracking_rec_off">Live-Tracking startet nicht mit REC</string>
+    <string name="live_tracking_rec_ready">Live-Tracking startet mit REC</string>
+    <string name="live_tracking_rec_live">Live-Tracking ist an</string>
+    <string name="live_tracking_rec_start_failed">Live-Tracking konnte nicht gestartet werden</string>
     <string name="live_tracking_action_select_gpx">"GPX wählen"</string>
     <string name="refuges_source_label">"Quelle"</string>
     <string name="refuges_area_method_map_picker">"Auf Karte wählen"</string>
@@ -702,7 +709,6 @@
 
 
 
-    <string name="hike_choose_route">Tippe in der Bibliothek auf ein GPX oder verwende + oben, um eine zu öffnen.</string>
 
 
 
@@ -3396,6 +3402,7 @@
 
 
     <string name="map_tool_shortcut_add_poi">POI hinzufügen</string>
+    <string name="library_download_pois">POIs herunterladen</string>
 
 
 
@@ -4040,7 +4047,6 @@
 
 
 
-    <string name="menu_watch_off_hint">Einschalten, um Dateien an eine Wear-OS-Uhr zu senden und die Uhr live zu verfolgen.</string>
 
 
 
@@ -5167,6 +5173,7 @@
 
 
     <string name="phone_rec_notification_paused">Aufzeichnung pausiert</string>
+    <string name="phone_rec_notification_interrupted">Android hat die Aufzeichnung gestoppt. Öffne GlanceMap, um sie fortzusetzen.</string>
 
 
 
@@ -5263,6 +5270,7 @@
 
 
     <string name="phone_rec_status_save_failed">Speichern fehlgeschlagen. Dein Entwurf ist noch verfügbar; versuche es erneut.</string>
+    <string name="phone_rec_status_draft_unreadable">Die nicht beendete Aufzeichnung kann nicht gelesen werden. Du kannst eine neue starten.</string>
 
 
 
@@ -6418,6 +6426,7 @@
 
 
     <string name="tracking_notification_live_tracking_paused">Live-Tracking pausiert</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android hat das Live-Tracking gestoppt. Tippe auf „Fortsetzen“, um weiterzumachen.</string>
 
 
 
@@ -6693,6 +6702,7 @@
 
 
     <string name="transfer_notification_transfer_failed">"Übertragung fehlgeschlagen"</string>
+    <string name="transfer_notification_time_limit">"Das Zeitlimit von Android hat die Übertragung gestoppt. Sende die Dateien erneut, um fortzufahren."</string>
 
 
 

@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.UploadFile
@@ -44,19 +46,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.FindTrailsViewModel
+import com.glancemap.glancemapcompanionapp.discovery.TrailPlaceWay
+import com.glancemap.glancemapcompanionapp.discovery.TrailTabCount
+import com.glancemap.glancemapcompanionapp.discovery.trailTabCount
 
 /**
  * The Hike panel's first row: one tab per open activity (the Active one first, marked with a green navigation
  * arrow), each closable, a "+" menu that opens a route in a new tab or imports one, and a three-dot menu, always
- * shown in the same place as the Library's list menu: the open trip's GPX and checkpoints on the map, and Close
- * all tabs.
+ * shown in the same place as the Library's list menu: another place for Find trails, the open trip's GPX and
+ * checkpoints on the map, and Close all tabs.
  */
 @Composable
 internal fun PhoneHikeTabRow(
@@ -79,8 +87,10 @@ internal fun PhoneHikeTabRow(
             routeIndex < 0 -> routeIndex
             else -> routeIndex + leading
         }
+    // A jump, not animateScrollToItem: that one can crash inside Compose while the row is changing
+    // ("entered drag with non-zero pending scroll", seen on a Galaxy S8 Active when Find trails opened).
     LaunchedEffect(selectedIndex, ids.size, leading) {
-        if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex)
+        if (selectedIndex >= 0) list.scrollToItem(selectedIndex)
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (ids.isEmpty() && leading == 0) {
@@ -132,7 +142,13 @@ private fun LazyListScope.specialTabs(
         item(key = "trails") {
             val title = stringResource(R.string.trails_title)
             HikeTab(
-                TabInfo(title, active = false, selected = data.trailsSelected, kind = TabKind.TRAILS),
+                TabInfo(
+                    title,
+                    active = false,
+                    selected = data.trailsSelected,
+                    kind = TabKind.TRAILS,
+                    count = if (data.trailsSelected) trailTabCount() else null,
+                ),
                 onSelect = controller::openTrails,
                 onClose = controller::closeTrails,
                 tag = "hike-trails-tab",
@@ -148,6 +164,7 @@ private data class TabInfo(
     val active: Boolean,
     val selected: Boolean,
     val kind: TabKind = TabKind.ROUTE,
+    val count: TrailTabCount? = null,
 )
 
 @Composable
@@ -161,7 +178,13 @@ private fun HikeTab(
         selected = info.selected,
         onClick = onSelect,
         label = {
-            Text(info.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp))
+            Row {
+                Text(info.title, Modifier.widthIn(max = 132.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                info.count?.let { count ->
+                    val spoken = Modifier.semantics { contentDescription = count.description }
+                    Text(" · ${count.text}", spoken, maxLines = 1)
+                }
+            }
         },
         leadingIcon =
             when {
@@ -244,8 +267,10 @@ private fun TabOptionsMenu(
     tripOnMap: PhoneHikeMapToggle?,
 ) {
     val ui by controller.state.collectAsStateWithLifecycle()
-    TabOptionsMenu(
-        TabOptions(
+    val trails: FindTrailsViewModel = viewModel(factory = FindTrailsViewModel.Factory)
+    PhoneHikeTabOptionsMenu(
+        PhoneHikeTabOptions(
+            findPlace = ui.data.findPlaceOption(trails.placePick::ask),
             tripOnMap = tripOnMap,
             canCloseAll = ui.data.openRouteIds.isNotEmpty(),
             onCloseAll = controller::requestCloseAllTabs,
@@ -253,7 +278,9 @@ private fun TabOptionsMenu(
     )
 }
 
-private class TabOptions(
+internal class PhoneHikeTabOptions(
+    /** Set while Find trails is the selected tab: looks for trails around another place. */
+    val findPlace: ((TrailPlaceWay) -> Unit)?,
     val tripOnMap: PhoneHikeMapToggle?,
     val canCloseAll: Boolean,
     val onCloseAll: () -> Unit,
@@ -261,7 +288,7 @@ private class TabOptions(
 
 /** Actions on the open activity and tabs; sized and placed like the Library's three-dot list menu. */
 @Composable
-private fun TabOptionsMenu(options: TabOptions) {
+internal fun PhoneHikeTabOptionsMenu(options: PhoneHikeTabOptions) {
     var expanded by remember { mutableStateOf(false) }
     val choose = { action: () -> Unit ->
         expanded = false
@@ -286,7 +313,19 @@ private fun TabOptionsMenu(options: TabOptions) {
                         },
                 )
             }
-            if (options.tripOnMap != null) HorizontalDivider()
+            options.findPlace?.let { find ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.trails_action_search)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    onClick = { choose { find(TrailPlaceWay.SEARCH) } },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.trails_action_pick)) },
+                    leadingIcon = { Icon(Icons.Default.Place, null) },
+                    onClick = { choose { find(TrailPlaceWay.PICK) } },
+                )
+            }
+            if (options.tripOnMap != null || options.findPlace != null) HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.hike_close_all_tabs), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Default.ClearAll, null, tint = MaterialTheme.colorScheme.error) },

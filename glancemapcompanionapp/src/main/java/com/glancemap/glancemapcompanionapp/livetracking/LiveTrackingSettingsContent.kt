@@ -147,6 +147,8 @@ internal fun ColumnScope.SettingsContent(
             )
         }
 
+        LiveTrackingWithRecordingPanel()
+
         TrackingPanel(title = stringResource(R.string.live_tracking_notifications_title)) {
             Text(
                 text =

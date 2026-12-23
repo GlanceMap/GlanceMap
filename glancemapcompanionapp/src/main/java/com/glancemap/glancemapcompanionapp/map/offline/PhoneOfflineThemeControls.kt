@@ -28,7 +28,6 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
-import java.util.Locale
 
 @Composable
 internal fun PhoneOfflineThemeOverlayControls(
@@ -173,12 +172,13 @@ private fun PhoneOfflineThemeOverlayGroup(
     }
 }
 
-private fun phoneOfflineThemeOverlayGroups(
+/** Our groups; inside each, the settings stay in the order the theme's creator gave them. */
+internal fun phoneOfflineThemeOverlayGroups(
     overlays: List<PhoneOfflineThemeOverlay>,
 ): List<Pair<String, List<PhoneOfflineThemeOverlay>>> =
     listOf("winter", "routes", "poi", "map").mapNotNull { id ->
         val items = overlays.filter { PhoneOfflineThemeOverlayCatalog.groupIdForOverlay(it.id) == id }
-        if (items.isEmpty()) null else id to items.sortedBy { it.label.lowercase(Locale.ROOT) }
+        if (items.isEmpty()) null else id to items
     }
 
 @Composable

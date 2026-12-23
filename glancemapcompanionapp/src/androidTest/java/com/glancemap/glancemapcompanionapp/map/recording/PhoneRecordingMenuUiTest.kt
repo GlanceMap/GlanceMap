@@ -178,7 +178,9 @@ class PhoneRecordingMenuUiTest {
                         mapContent = { Box(Modifier.fillMaxSize()) },
                         panelContent = { _, _, _ -> },
                         headerContent = { tool ->
-                            if (tool == MapTool.REC) PhoneRecordingHeaderActions(PhoneGeneralSettings()) {}
+                            if (tool == MapTool.REC) {
+                                PhoneRecordingHeaderActions(PhoneGeneralSettings(), onSettingsChanged = {})
+                            }
                         },
                     )
                 }
@@ -189,6 +191,7 @@ class PhoneRecordingMenuUiTest {
             compose.onNodeWithContentDescription(label(R.string.phone_rec_pause)),
             compose.onNodeWithContentDescription(label(R.string.phone_rec_stop)),
             compose.onNodeWithTag("recording-activity"),
+            compose.onNodeWithTag("recording-live-tracking"),
         ).forEach {
             val node = it.assertIsDisplayed()
             val bounds = node.fetchSemanticsNode().boundsInRoot

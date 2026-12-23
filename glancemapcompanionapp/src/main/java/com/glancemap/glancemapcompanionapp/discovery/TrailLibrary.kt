@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTripRequest
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -9,10 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** A found trail to open as an activity, now that it is in the Library; [start] also starts guidance. */
+/** A found trail, now in the Library, to open as an activity, or to plan as [trip]. */
 internal data class TrailHike(
     val route: RouteLibraryRoute,
-    val start: Boolean,
+    val trip: PhoneHikeTripRequest? = null,
 )
 
 /** The phone's route Library, as far as found trails need it. */
@@ -59,12 +60,12 @@ internal class TrailLibrary(
         if (trail.id !in saved.value) keep {}
     }
 
-    /** Opens the open trail as an activity, saving it first if needed. */
-    fun hike(start: Boolean) {
+    /** Opens the open trail as an activity, or plans it as [trip], saving it first if needed. */
+    fun hike(trip: PhoneHikeTripRequest? = null) {
         val asked = ++request
         keep { routeId ->
             val route = checkNotNull(library.route(routeId))
-            if (asked == request) mutableHike.value = TrailHike(route, start)
+            if (asked == request) mutableHike.value = TrailHike(route, trip)
         }
     }
 

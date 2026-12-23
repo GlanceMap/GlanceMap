@@ -15,14 +15,19 @@ internal class TrailSummaries(
     val values = mutableValues.asStateFlow()
     private val requests = Semaphore(TRAIL_READS_AT_ONCE)
 
+    /** Trails read for their row; one whose heights could not be read is not asked about at every scroll. */
+    private val rowsRead = mutableSetOf<String>()
+
     /**
-     * Reads a listed trail's length and difficulty. Called by its row while that is on screen, after a pause, so
+     * Reads everything a listed trail's row can say. Called by the row while it is on screen, after a pause, so
      * scrolling past asks for nothing. Long-distance trails are skipped: they are large downloads for one line.
      */
     suspend fun loadRow(trail: PublishedTrail) {
-        if (trail.longDistance || trail.id in values.value) return
+        if (trail.longDistance || trail.id in rowsRead) return
         delay(ROW_DELAY_MILLIS)
-        read(trail, heights = false)
+        val known = values.value[trail.id]
+        val complete = known != null && (known.heightsRead || known.tooLong)
+        if (complete || read(trail, heights = true) != null) rowsRead += trail.id
     }
 
     suspend fun read(

@@ -28,6 +28,15 @@ import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
 import java.io.File
 
+/**
+ * How much less Mapsforge darkens slopes that face the light (north-west). Its default of 0.5 still
+ * gives them half the shade, a grey veil over sunlit ground; 1 leaves them clear.
+ */
+private const val PHONE_HILLSHADE_ASYMMETRY = 1.0
+
+/** Part of the saved tile cache id: raise it when the same DEM files are read differently. */
+private const val PHONE_HILLSHADE_INPUT_VERSION = 2
+
 /** The base layer the terrain layers are drawn over; No map has no [sourceFile], so it gets no hillshade. */
 internal data class PhoneMapsforgeTerrainBase(
     val sourceFile: File?,
@@ -223,7 +232,8 @@ internal class PhoneMapsforgeTerrainLayers(
     ): String =
         "phone-hillshade-${phoneMapsforgeIdentityHash(
             "${sourceFile.absolutePath}|${requestedSettings.demSource.id}|" +
-                "$requestedDataVersion|${demFiles.joinToString { it.name }}",
+                "$requestedDataVersion|${demFiles.joinToString { it.name }}|" +
+                "asymmetry=$PHONE_HILLSHADE_ASYMMETRY|input=$PHONE_HILLSHADE_INPUT_VERSION",
         )}"
 
     private fun attachReliefOverlay(
@@ -255,26 +265,27 @@ internal class PhoneMapsforgeTerrainLayers(
     }
 }
 
-private fun phoneHillshadeRenderConfig(demFolder: PhoneMapsforgeDemFolder): HillsRenderConfig {
-    val algorithm =
-        AdaptiveClasyHillShading(
-            AClasyHillShading
-                .ClasyParams()
-                .setReadingThreadsCount(1)
-                .setComputingThreadsCount(1)
-                .setPreprocess(false),
-            false,
-        ).setAdaptiveZoomEnabled(true)
-            .setCustomQualityScale(0.5)
-            .setZoomMinOverride(10)
-    return HillsRenderConfig(
+internal fun phoneHillshadeAlgorithm(): AdaptiveClasyHillShading =
+    AdaptiveClasyHillShading(
+        AClasyHillShading
+            .ClasyParams()
+            .setAsymmetryFactor(PHONE_HILLSHADE_ASYMMETRY)
+            .setReadingThreadsCount(1)
+            .setComputingThreadsCount(1)
+            .setPreprocess(false),
+        false,
+    ).setAdaptiveZoomEnabled(true)
+        .setCustomQualityScale(0.5)
+        .setZoomMinOverride(10)
+
+private fun phoneHillshadeRenderConfig(demFolder: PhoneMapsforgeDemFolder): HillsRenderConfig =
+    HillsRenderConfig(
         MemoryCachingHgtReaderTileSource(
             demFolder,
-            algorithm,
+            phoneHillshadeAlgorithm(),
             AndroidGraphicFactory.INSTANCE,
         ),
     ).setMagnitudeScaleFactor(1f).setExternal(true).indexOnThread()
-}
 
 private fun phoneHillshadeTileLayer(
     cache: TileCache,

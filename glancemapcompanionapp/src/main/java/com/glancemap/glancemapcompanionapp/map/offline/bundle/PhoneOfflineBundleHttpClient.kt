@@ -31,6 +31,7 @@ private const val PROGRESS_STEP_BYTES = 256L * 1024L
  */
 internal class PhoneOfflineBundleHttpClient(
     context: Context,
+    private val userAgent: String = USER_AGENT,
 ) {
     private val applicationContext = context.applicationContext
     private val activeConnections = Collections.synchronizedSet(mutableSetOf<HttpURLConnection>())
@@ -177,7 +178,7 @@ internal class PhoneOfflineBundleHttpClient(
                         instanceFollowRedirects = true
                         useCaches = false
                         setRequestProperty("Accept-Encoding", "identity")
-                        setRequestProperty("User-Agent", USER_AGENT)
+                        setRequestProperty("User-Agent", userAgent)
                     }
                 activeConnections += connection
                 try {
@@ -220,7 +221,7 @@ internal class PhoneOfflineBundleHttpClient(
             instanceFollowRedirects = true
             useCaches = false
             setRequestProperty("Accept-Encoding", "identity")
-            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("User-Agent", userAgent)
             if (resumeOffset > 0L) setRequestProperty("Range", "bytes=$resumeOffset-")
         }
 }

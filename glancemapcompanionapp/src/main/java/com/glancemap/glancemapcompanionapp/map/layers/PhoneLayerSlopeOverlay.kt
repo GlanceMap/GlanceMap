@@ -43,7 +43,6 @@ internal fun layerSlopeSpec(
         Icons.Filled.Landscape,
         checked = block == null && settings.reliefOverlayEnabled,
         enabled = block == null,
-        shown = true,
         reason = block?.reason,
         note = R.string.map_layer_overlay_slope_note,
     ) { onSettings(settings.copy(reliefOverlayEnabled = !settings.reliefOverlayEnabled)) }

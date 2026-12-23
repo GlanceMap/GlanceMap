@@ -5,9 +5,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import com.glancemap.glancemapcompanionapp.map.layers.PHONE_TILE_OVERLAY_BBOX
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapBox
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
-import com.glancemap.glancemapcompanionapp.map.layers.PhoneTileOverlay
-import com.glancemap.glancemapcompanionapp.map.layers.rememberEnabledPhoneTileOverlays
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlaySource
+import com.glancemap.glancemapcompanionapp.map.layers.rememberShownPhoneOverlaySources
+import okhttp3.Call
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Point
@@ -28,29 +30,30 @@ import kotlin.math.roundToInt
 
 private const val WEB_MERCATOR_HALF_WORLD = 20_037_508.342789244
 
-/** A tile overlay over the offline map; beyond the overlay's deepest level its tiles are enlarged. */
+/** One overlay source over the offline map; beyond its deepest level its tiles are enlarged. */
 internal class PhoneTileOverlayDownloadLayer(
     mapView: MapView,
     cache: InMemoryTileCache,
-    val overlay: PhoneTileOverlay,
+    private val source: PhoneOverlaySource,
 ) : TileDownloadLayer(
         cache,
         mapView.model.mapViewPosition,
-        phoneTileOverlaySource(overlay),
+        phoneTileOverlaySource(source, PhoneOverlayTileHttp.client(mapView.context)),
         AndroidGraphicFactory.INSTANCE,
     ) {
     init {
-        alpha = overlay.opacity
+        alpha = source.opacity
     }
 
     override fun draw(
-        bounds: BoundingBox,
+        view: BoundingBox,
         zoom: Byte,
         canvas: Canvas,
         topLeft: Point,
         rotation: Rotation,
     ) {
-        val maxZoom = overlay.maxZoom
+        val bounds = overlayPartInView(view, source.bounds) ?: return
+        val maxZoom = source.maxZoom
         if (zoom <= maxZoom) {
             super.draw(bounds, zoom, canvas, topLeft, rotation)
             return
@@ -86,12 +89,26 @@ internal class PhoneTileOverlayDownloadLayer(
     }
 }
 
-private fun overlayParentTile(
+/** The part of [view] that a service with data in [area] is asked for; null when that is none of it. */
+internal fun overlayPartInView(
+    view: BoundingBox,
+    area: PhoneMapBox?,
+): BoundingBox? {
+    if (area == null) return view
+    val south = maxOf(view.minLatitude, area.south)
+    val north = minOf(view.maxLatitude, area.north)
+    val west = maxOf(view.minLongitude, area.west)
+    val east = minOf(view.maxLongitude, area.east)
+    return if (south <= north && west <= east) BoundingBox(south, west, north, east) else null
+}
+
+/** The tile to download for [tile]: itself, or the one over it at [maxZoom]. */
+internal fun overlayParentTile(
     tile: Tile,
     maxZoom: Int,
 ): Tile {
     val shift = (tile.zoomLevel - maxZoom).coerceAtLeast(0)
-    return Tile(tile.tileX shr shift, tile.tileY shr shift, maxZoom.toByte(), tile.tileSize)
+    return Tile(tile.tileX shr shift, tile.tileY shr shift, (tile.zoomLevel - shift).toByte(), tile.tileSize)
 }
 
 internal data class OverlayTileCrop(
@@ -129,14 +146,18 @@ internal fun phoneTileOverlayUrl(
         .replace(PHONE_TILE_OVERLAY_BBOX, box)
 }
 
-internal fun phoneTileOverlaySource(overlay: PhoneTileOverlay): OnlineTileSource {
-    val host = URI(overlay.tileUrl.substringBefore('?').substringBefore('{')).host
+internal fun phoneTileOverlaySource(
+    source: PhoneOverlaySource,
+    http: Call.Factory,
+): OnlineTileSource {
+    val host = URI(source.url.substringBefore('?').substringBefore('{')).host
+    val streams = PhoneOverlayTileStreams(http)
     return object : OnlineTileSource(arrayOf(host), 443) {
-        override fun getTileUrl(tile: Tile): URL = URI(phoneTileOverlayUrl(overlay.tileUrl, tile)).toURL()
+        override fun getTileUrl(tile: Tile): URL = URL(null, phoneTileOverlayUrl(source.url, tile), streams)
     }.apply {
         setProtocol("https")
         setTileSize(256)
-        setZoomLevelMax(overlay.maxZoom.toByte())
+        setZoomLevelMax(source.maxZoom.toByte())
         setAlpha(true)
         userAgent = "GlanceMapCompanion/1"
     }
@@ -147,12 +168,12 @@ internal fun PhoneMapsforgeTileOverlays(
     holder: PhoneOfflineMapsforgeView?,
     active: Boolean,
 ) {
-    val enabled = rememberEnabledPhoneTileOverlays()
+    val shown = rememberShownPhoneOverlaySources()
     val owner =
         remember(holder) {
             (holder?.getChildAt(0) as? MapView)?.let(::PhoneMapsforgeTileOverlayOwner)
         }
-    SideEffect { owner?.show(if (active) enabled else emptyList()) }
+    SideEffect { owner?.show(if (active) shown else emptyList()) }
     DisposableEffect(owner) {
         onDispose { owner?.dispose() }
     }
@@ -161,21 +182,21 @@ internal fun PhoneMapsforgeTileOverlays(
 private class PhoneMapsforgeTileOverlayOwner(
     private val view: MapView,
 ) {
-    private var shown: List<PhoneTileOverlay> = emptyList()
+    private var shown: List<PhoneOverlaySource> = emptyList()
     private var disposed = false
-    private val layers = mutableMapOf<PhoneTileOverlay, Pair<PhoneTileOverlayDownloadLayer, InMemoryTileCache>>()
+    private val layers = mutableMapOf<PhoneOverlaySource, Pair<PhoneTileOverlayDownloadLayer, InMemoryTileCache>>()
 
-    fun show(overlays: List<PhoneTileOverlay>) {
-        if (disposed || shown == overlays) return
-        shown = overlays
+    fun show(sources: List<PhoneOverlaySource>) {
+        if (disposed || shown == sources) return
+        shown = sources
         PhoneMapLayerMutationCoordinator.mutateLayers(view, MUTATION_KEY) { mapLayers ->
             if (!disposed) {
-                (layers.keys - overlays.toSet()).forEach { removeLayer(mapLayers, it) }
-                overlays.forEachIndexed { index, overlay ->
-                    if (overlay !in layers) {
+                (layers.keys - sources.toSet()).forEach { removeLayer(mapLayers, it) }
+                sources.forEachIndexed { index, source ->
+                    if (source !in layers) {
                         val cache = InMemoryTileCache(64)
-                        val layer = PhoneTileOverlayDownloadLayer(view, cache, overlay)
-                        layers[overlay] = layer to cache
+                        val layer = PhoneTileOverlayDownloadLayer(view, cache, source)
+                        layers[source] = layer to cache
                         // Just above the base map, in drawing order, under tracks and POIs.
                         mapLayers.add((1 + index).coerceAtMost(mapLayers.size()), layer)
                         layer.start()
@@ -195,9 +216,9 @@ private class PhoneMapsforgeTileOverlayOwner(
 
     private fun removeLayer(
         mapLayers: Layers,
-        overlay: PhoneTileOverlay,
+        source: PhoneOverlaySource,
     ) {
-        val (layer, cache) = layers.remove(overlay) ?: return
+        val (layer, cache) = layers.remove(source) ?: return
         mapLayers.remove(layer)
         layer.onDestroy()
         cache.destroy()

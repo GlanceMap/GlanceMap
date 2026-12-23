@@ -75,13 +75,7 @@ internal fun MapToolsLayerPanel(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LayerShortcuts(
-            state = state,
-            onTerrainPreview = actions.onOpenTerrainPreview,
-            onSettings = actions.onMapSettingsChanged,
-            onPreferencesChanged = actions.onLayerPreferencesChanged,
-        )
-        LayerOverlays(state, actions.onLayerPreferencesChanged)
+        LayerTileSections(state, actions)
         if (state.comparison.layer == null) {
             LayerMapSlot(
                 state,

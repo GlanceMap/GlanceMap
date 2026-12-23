@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DownhillSkiing
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -13,16 +14,12 @@ import androidx.compose.material.icons.filled.Snowshoeing
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.label
-import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
 import java.util.Locale
@@ -34,12 +31,20 @@ internal enum class LayerOverlayBlock(
     TERRAIN_3D(R.string.map_layer_overlay_unavailable_3d),
     NO_INTERNET(R.string.map_layer_overlay_unavailable_offline),
 
-    /** Rain radar and heat hotspots are drawn on the online base map. */
+    /** Names are drawn over online maps only. */
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
-    US_ONLY(R.string.map_layer_overlay_unavailable_us_only),
+    RADAR_AREA(R.string.map_layer_overlay_unavailable_radar_area),
+    LIGHTNING_AREA(R.string.map_layer_overlay_unavailable_lightning_area),
+
+    /** No colour would look like "no rules", so these name the countries that are covered. */
+    PARKS_AREA(R.string.map_layer_overlay_unavailable_parks_area),
+    QUIET_ZONES_AREA(R.string.map_layer_overlay_unavailable_quiet_zones_area),
 
     /** Names over a vector map would repeat the map's own. */
     OWN_NAMES(R.string.map_layer_overlay_unavailable_own_names),
+
+    /** Only OpenFreeMap draws buildings in 3D. */
+    OPEN_FREE_MAP_ONLY(R.string.map_layer_buildings_unavailable),
 
     /** Slope over an offline map or No map is worked out from downloaded elevation files. */
     NO_ELEVATION(R.string.map_layer_overlay_unavailable_no_elevation),
@@ -84,74 +89,96 @@ internal fun layerOverlayMessages(
 @Composable
 internal fun LayerOverlays(
     state: MapToolsLayerState,
+    edit: LayerTileEditMode,
+    onSettings: (PhoneMapSettings) -> Unit,
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
     val tileOverlays = rememberPhoneTileOverlayPreferences()
     val online = rememberValidatedInternet()
     val block = layerOverlayBlock(state.terrain3dEnabled, online)
-    val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
+    val conditions = conditionsOverlaySpecs(block)
     val shownOnline = shownOnlineSources(state.base, state.baseOnlineSource, state.comparison.layer)
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
-    val specs = (listOf(names) + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
-    var editing by rememberSaveable { mutableStateOf(false) }
+    val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
+    val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
     val preferences = state.layerPreferences
-    if (editing) {
+    val hiding = rememberLayerTileHiding<PhoneLayerOverlay>()
+    val saveOrder = { order: List<PhoneLayerOverlay> ->
+        hiding.orderChanged(preferences.visibleOverlays, order)
+        onPreferencesChanged(preferences.copy(visibleOverlays = order))
+    }
+    val hiddenMessage: @Composable () -> Unit = {
+        hiding.last?.let { hidden ->
+            specs[hidden.key.id]?.let { spec ->
+                LayerTileHiddenMessage(spec.label, spec.active) { saveOrder(hidden.before) }
+            }
+        }
+    }
+    if (edit.active) {
         val editor =
             PhoneLayerTileEditor(
                 tag = "layer-overlays",
                 order = preferences.visibleOverlays,
                 hidden = preferences.hiddenOverlays,
-                onOrder = { changed -> onPreferencesChanged(preferences.copy(visibleOverlays = changed)) },
-            ) { overlay, badge, modifier, onClick ->
+                defaultOrder = defaultLayerOverlays,
+                onOrder = saveOrder,
+            ) { overlay, mark, modifier, onClick ->
                 val spec = specs[overlay.id]
-                if (spec == null) Spacer(modifier) else LayerOverlayTile(spec, modifier, onClick, badge = badge)
+                if (spec == null) Spacer(modifier) else LayerOverlayTile(spec, modifier, onClick, mark = mark)
             }
-        LayerOverlayRowFrame { LayerTileEditor(editor) { editing = false } }
+        LayerOverlayRowFrame { LayerTileEditor(editor) { edit.onChange(false) } }
+        hiddenMessage()
         return
     }
+    val shown =
+        shownLayerTiles(preferences.visibleOverlays, preferences.hiddenOverlays) { specs[it.id]?.active == true }
     val row =
         LayerOverlayRowState(
-            specs = preferences.visibleOverlays.mapNotNull { specs[it.id] },
-            hiddenCount = preferences.hiddenOverlays.size,
+            specs = shown.mapNotNull { specs[it.id] },
             expanded = preferences.overlaysExpanded,
         )
     LayerOverlayRow(
         row,
         onExpanded = { expanded -> onPreferencesChanged(preferences.copy(overlaysExpanded = expanded)) },
-        onEdit = { editing = true },
+        onEdit = { edit.onChange(true) },
     )
+    hiddenMessage()
 }
 
-/** Any offline base map stops them, MBTiles included, although MapLibre draws that one too. */
-internal fun conditionsOverlayBlock(
-    base: PhoneMapSource,
-    block: LayerOverlayBlock?,
-): LayerOverlayBlock? = block ?: LayerOverlayBlock.OFFLINE_BASE.takeIf { base is PhoneMapSource.Offline }
-
-/** Rain radar and heat hotspots: choosing one turns the other off. */
+/** Rain radar, lightning and heat hotspots, over online and offline maps alike: choosing one turns the others off. */
 internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {
     fun spec(
         layer: PhoneConditionsLayer,
         icon: ImageVector,
-        blockedBy: LayerOverlayBlock?,
+        outsideBlock: LayerOverlayBlock?,
         @StringRes note: Int,
     ) = LayerOverlaySpec(
         id = layer.name.lowercase(Locale.ROOT),
         label = layer.label,
         icon = icon,
         chosen = PhoneConditionsState.layer == layer,
-        block = blockedBy,
+        block = block ?: outsideBlock.takeIf { !PhoneConditionsState.covers(layer) },
         note = note,
         onChange = { on -> PhoneConditionsState.select(if (on) layer else PhoneConditionsLayer.NONE) },
     )
-    val outsideUs = LayerOverlayBlock.US_ONLY.takeIf { !PhoneConditionsState.radarInView }
     return listOf(
-        spec(PhoneConditionsLayer.RADAR, Icons.Filled.Umbrella, block ?: outsideUs, R.string.map_conditions_radar_note),
+        spec(
+            PhoneConditionsLayer.RADAR,
+            Icons.Filled.Umbrella,
+            LayerOverlayBlock.RADAR_AREA,
+            R.string.map_conditions_radar_note,
+        ),
+        spec(
+            PhoneConditionsLayer.LIGHTNING,
+            Icons.Filled.Bolt,
+            LayerOverlayBlock.LIGHTNING_AREA,
+            R.string.map_conditions_lightning_note,
+        ),
         spec(
             PhoneConditionsLayer.HOTSPOTS,
             Icons.Filled.LocalFireDepartment,
-            block,
-            R.string.map_conditions_hotspots_note,
+            outsideBlock = null,
+            note = R.string.map_conditions_hotspots_note,
         ),
     )
 }
@@ -167,7 +194,7 @@ internal fun tileOverlaySpecs(
             label = overlay.label,
             icon = overlay.icon(),
             chosen = preferences.isEnabled(overlay),
-            block = block,
+            block = block ?: overlay.outsideBlock.takeIf { overlay.sources.none(PhoneOverlayCoverage::covers) },
             note = overlay.note,
             onChange = { on -> preferences.update(overlay, on) },
         )
@@ -179,7 +206,7 @@ private fun PhoneTileOverlay.icon(): ImageVector =
         PhoneTileOverlay.WINTER_ROUTES -> Icons.Filled.Snowshoeing
         PhoneTileOverlay.SKI_PISTES -> Icons.Filled.DownhillSkiing
         PhoneTileOverlay.GPS_TRACES -> Icons.Filled.Timeline
-        PhoneTileOverlay.PROTECTED_AREAS_FR -> Icons.Filled.Park
-        PhoneTileOverlay.WILDLIFE_ZONES_CH -> Icons.Filled.Pets
+        PhoneTileOverlay.PARKS -> Icons.Filled.Park
+        PhoneTileOverlay.QUIET_ZONES -> Icons.Filled.Pets
         PhoneTileOverlay.SEAMARKS -> Icons.Filled.Anchor
     }

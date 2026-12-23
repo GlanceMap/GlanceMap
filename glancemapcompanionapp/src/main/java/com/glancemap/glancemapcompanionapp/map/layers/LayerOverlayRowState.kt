@@ -1,9 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.layers
 
-/** The overlays to show, how many the user hid, and whether the row is open as a grid. */
+/** The overlays to show and whether the row is open as a grid. */
 internal data class LayerOverlayRowState(
     val specs: List<LayerOverlaySpec>,
-    val hiddenCount: Int = 0,
     val expanded: Boolean = false,
 ) {
     /** Tiles beyond the ones that fit the panel's width. */
