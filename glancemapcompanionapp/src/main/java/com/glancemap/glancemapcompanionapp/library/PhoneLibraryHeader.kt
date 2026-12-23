@@ -67,7 +67,11 @@ internal fun PhoneLibraryHeader(
                 Icon(Icons.Filled.Settings, stringResource(tool.titleResource(MapToolContentMode.FEATURE_SETTINGS)))
             }
         }
-        actions.menu?.content?.invoke()
+        actions.menu?.takeIf { libraryListMenuShown(selected) }?.let { menu ->
+            // The list publishes its menu one frame after the header is drawn, for example back from settings:
+            // keep its place, or the tabs start too wide and visibly shrink.
+            Box(Modifier.size(40.dp)) { menu.content?.invoke() }
+        }
     }
 }
 

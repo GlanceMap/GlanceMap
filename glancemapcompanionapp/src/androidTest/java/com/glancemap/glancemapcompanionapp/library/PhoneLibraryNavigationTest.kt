@@ -3,10 +3,12 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
@@ -105,6 +107,22 @@ class PhoneLibraryNavigationTest {
         assertEquals(1, searchToggles)
         composeRule.onNodeWithTag("library-settings").assertIsDisplayed()
         composeRule.onNodeWithTag("library-controls-menu").assertDoesNotExist()
+    }
+
+    @Test
+    fun tabsKeepTheirPlaceWhenTheListMenuArrivesAfterTheHeader() {
+        val menu = PhoneLibraryHeaderMenuSlot()
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.width(320.dp)) {
+                    PhoneLibraryHeader(PhoneLibraryFilter.GPX, actions = PhoneLibraryHeaderActions(menu = menu)) {}
+                }
+            }
+        }
+        val before = composeRule.onNodeWithTag("library-tabs").getUnclippedBoundsInRoot()
+        composeRule.runOnIdle { menu.content = { Box(Modifier.size(40.dp).testTag("list-menu")) } }
+        composeRule.onNodeWithTag("list-menu").assertIsDisplayed()
+        assertEquals(before, composeRule.onNodeWithTag("library-tabs").getUnclippedBoundsInRoot())
     }
 
     private fun label(id: Int): String = composeRule.activity.getString(id)

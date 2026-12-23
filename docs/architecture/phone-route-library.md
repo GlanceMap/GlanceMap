@@ -8,6 +8,8 @@ folders, and the user moves them with Move to folder. Placement is stored in
 The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add GPX,
 which opens the file picker, or Add POI and Download POIs) and New folder, in the open folder. The bar shows there only while
 routes are selected, with Move to folder. The Maps tab keeps its bottom bar with Import map and Download map.
+The header keeps the ⋮ button's place before the list publishes its menu, so the tabs do not move when the
+Library opens or comes back from settings.
 
 ## Preset folders
 
