@@ -46,6 +46,7 @@
     <string name="map_layer_picker_not_for_navigation">Nicht zur Navigation</string>
     <string name="map_layer_overlay_unavailable_offline_base">Nur auf Onlinekarten. Wähle zuerst eine Onlinekarte als Basiskarte.</string>
     <string name="map_layer_overlay_unavailable_radar_area">Nur über dem Festland der USA und Europa. Verschiebe die Karte dorthin.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Nur über Europa und Afrika. Verschiebe die Karte dorthin.</string>
     <string name="map_layer_overlay_hiking_routes">Wanderrouten</string>
     <string name="map_layer_overlay_hiking_routes_note">Markierte Wanderrouten von Waymarked Trails, online geladen.</string>
     <string name="map_layer_overlay_winter_routes">Winterrouten</string>

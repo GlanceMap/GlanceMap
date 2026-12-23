@@ -20,6 +20,12 @@
     <string name="map_conditions_hotspots_day">Giorno del satellite: %1$s. È un giorno UTC, quindi da te può iniziare e finire in un’altra data.</string>
     <string name="map_conditions_hotspots_source">Calore rilevato dal satellite NOAA-20, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Passa poche volte al giorno e non copre le zone polari.</string>
     <string name="map_conditions_hotspots_warning">I punti di calore possono essere in ritardo o mancare, e il calore non è sempre un incendio. Non mostrano i confini di un incendio e non sono un allarme. Una mappa vuota non significa che sia sicuro.</string>
+    <string name="map_conditions_lightning">Fulmini</string>
+    <string name="map_conditions_lightning_note">Lampi nelle nubi visti dal satellite su Europa e Africa, con 10-30 minuti di ritardo. Nessun lampo sulla mappa non significa nessun pericolo.</string>
+    <string name="map_conditions_lightning_line">Fulmini %1$s · satellite, in ritardo</string>
+    <string name="map_conditions_lightning_line_coverage">%1$s: solo Europa e Africa, niente qui</string>
+    <string name="map_conditions_lightning_source">Lampi visti dallo spazio dal Lightning Imager del satellite Meteosat di EUMETSAT (CC BY 4.0). Ogni immagine copre 5 minuti e colora le parti delle nubi in cui ci sono stati lampi, in celle di circa 2 km: più scuro è il rosso, più lampi ci sono stati. Non mostra dove sono caduti i fulmini.</string>
+    <string name="map_conditions_lightning_warning">Questo non è un avviso. L’immagine ha di solito 10-20 minuti, alcuni lampi mancano e alcune parti potrebbero non caricarsi. Nessun lampo sulla mappa non significa nessun pericolo: osserva il cielo e le previsioni ufficiali.</string>
     <string name="map_conditions_where">Visibile sulle mappe 2D, online o offline, finché il telefono ha internet. Una mappa di confronto può coprirlo.</string>
     <string name="map_conditions_turn_off">Disattiva</string>
 </resources>

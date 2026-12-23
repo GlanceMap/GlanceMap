@@ -5,9 +5,9 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** The live overlays, of which the map shows one at most. */
-internal enum class PhoneConditionsLayer { NONE, RADAR, HOTSPOTS }
+internal enum class PhoneConditionsLayer { NONE, RADAR, LIGHTNING, HOTSPOTS }
 
-/** One radar frame or hotspot day, as it is drawn on the map. */
+/** One radar or lightning frame or hotspot day, as it is drawn on the map. */
 internal data class PhoneConditionsImage(
     val layer: PhoneConditionsLayer,
     val tileUrl: String,
@@ -15,11 +15,11 @@ internal data class PhoneConditionsImage(
     val expiresAt: Instant,
     val frame: Instant? = null,
     val day: LocalDate? = null,
-    /** Whose radar it is. */
+    /** Whose radar it is; null for the other overlays. */
     val region: PhoneRadarRegion? = null,
 )
 
-private const val COMMON_WMS =
+internal const val CONDITIONS_WMS =
     "SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image%2Fpng&STYLES=&" +
         "WIDTH=256&HEIGHT=256&SRS=EPSG%3A3857&BBOX={bbox-epsg-3857}&TRANSPARENT=TRUE"
 
@@ -27,12 +27,12 @@ internal const val NOAA_RADAR_URL = "https://opengeo.ncep.noaa.gov/geoserver/con
 
 internal fun noaaRadarTileTemplate(frame: Instant): String {
     val image = "LAYERS=conus_bref_qcd&TIME=$frame"
-    return "$NOAA_RADAR_URL$COMMON_WMS&$image"
+    return "$NOAA_RADAR_URL$CONDITIONS_WMS&$image"
 }
 
 internal fun nasaHotspotTileTemplate(day: LocalDate): String =
     "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?" +
-        "$COMMON_WMS&LAYERS=VIIRS_NOAA20_Thermal_Anomalies_375m_All&TIME=$day"
+        "$CONDITIONS_WMS&LAYERS=VIIRS_NOAA20_Thermal_Anomalies_375m_All&TIME=$day"
 
 internal fun radarImage(
     frame: Instant?,

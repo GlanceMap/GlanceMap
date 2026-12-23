@@ -39,7 +39,7 @@ internal fun List<PhoneLayerOverlay>.upgradedOverlayOrder(savedVersion: Int): Li
 internal const val SHORTCUT_ORDER_VERSION = 4
 
 /** Raise when an overlay is added, with its [PhoneLayerOverlay.addedInOrderVersion], so saved orders gain it. */
-internal const val OVERLAY_ORDER_VERSION = 3
+internal const val OVERLAY_ORDER_VERSION = 4
 
 /** Moves the tile at [fromIndex] to [toIndex] within the visible list. */
 internal fun <T> List<T>.movedLayerTile(

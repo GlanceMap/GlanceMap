@@ -22,6 +22,7 @@
     <string name="map_layer_picker_not_for_navigation">Not for navigation</string>
     <string name="map_layer_overlay_unavailable_offline_base">Only on online maps. Choose an online base map first.</string>
     <string name="map_layer_overlay_unavailable_radar_area">Only over the mainland US and Europe. Move the map there.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Only over Europe and Africa. Move the map there.</string>
     <string name="map_layer_overlay_hiking_routes">Hiking routes</string>
     <string name="map_layer_overlay_hiking_routes_note">Marked hiking routes from Waymarked Trails, loaded online.</string>
     <string name="map_layer_overlay_winter_routes">Winter routes</string>

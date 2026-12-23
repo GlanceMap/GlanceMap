@@ -36,9 +36,9 @@ internal enum class PhoneLayerShortcut(
 
 /**
  * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
- * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat
- * hotspots. An overlay added later gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so
- * saved orders gain it.
+ * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar,
+ * lightning and heat hotspots. An overlay added later gets a higher [addedInOrderVersion] and
+ * [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it.
  */
 internal enum class PhoneLayerOverlay(
     val id: String,
@@ -56,6 +56,7 @@ internal enum class PhoneLayerOverlay(
     QUIET_ZONES(PhoneTileOverlay.QUIET_ZONES.id, formerName = "WILDLIFE_ZONES_CH"),
     SEAMARKS(PhoneTileOverlay.SEAMARKS.id),
     RADAR("radar"),
+    LIGHTNING("lightning", addedInOrderVersion = 4),
     HOTSPOTS("hotspots"),
 }
 

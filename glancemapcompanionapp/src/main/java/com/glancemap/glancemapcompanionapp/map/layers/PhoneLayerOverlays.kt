@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DownhillSkiing
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -37,6 +38,7 @@ internal enum class LayerOverlayBlock(
     /** Names are drawn over online maps only. */
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
     RADAR_AREA(R.string.map_layer_overlay_unavailable_radar_area),
+    LIGHTNING_AREA(R.string.map_layer_overlay_unavailable_lightning_area),
 
     /** No colour would look like "no rules", so these name the countries that are covered. */
     PARKS_AREA(R.string.map_layer_overlay_unavailable_parks_area),
@@ -131,35 +133,40 @@ internal fun LayerOverlays(
     )
 }
 
-/** Rain radar and heat hotspots, over online and offline maps alike: choosing one turns the other off. */
+/** Rain radar, lightning and heat hotspots, over online and offline maps alike: choosing one turns the others off. */
 internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {
     fun spec(
         layer: PhoneConditionsLayer,
         icon: ImageVector,
-        blockedBy: LayerOverlayBlock?,
+        outsideBlock: LayerOverlayBlock?,
         @StringRes note: Int,
     ) = LayerOverlaySpec(
         id = layer.name.lowercase(Locale.ROOT),
         label = layer.label,
         icon = icon,
         chosen = PhoneConditionsState.layer == layer,
-        block = blockedBy,
+        block = block ?: outsideBlock.takeIf { !PhoneConditionsState.covers(layer) },
         note = note,
         onChange = { on -> PhoneConditionsState.select(if (on) layer else PhoneConditionsLayer.NONE) },
     )
-    val noRadarHere = LayerOverlayBlock.RADAR_AREA.takeIf { !PhoneConditionsState.radarInView }
     return listOf(
         spec(
             PhoneConditionsLayer.RADAR,
             Icons.Filled.Umbrella,
-            block ?: noRadarHere,
+            LayerOverlayBlock.RADAR_AREA,
             R.string.map_conditions_radar_note,
+        ),
+        spec(
+            PhoneConditionsLayer.LIGHTNING,
+            Icons.Filled.Bolt,
+            LayerOverlayBlock.LIGHTNING_AREA,
+            R.string.map_conditions_lightning_note,
         ),
         spec(
             PhoneConditionsLayer.HOTSPOTS,
             Icons.Filled.LocalFireDepartment,
-            block,
-            R.string.map_conditions_hotspots_note,
+            outsideBlock = null,
+            note = R.string.map_conditions_hotspots_note,
         ),
     )
 }

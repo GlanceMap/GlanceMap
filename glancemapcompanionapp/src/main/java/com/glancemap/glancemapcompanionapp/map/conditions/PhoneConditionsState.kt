@@ -51,6 +51,10 @@ internal object PhoneConditionsState {
         private set
     val radarInView: Boolean get() = radarRegion != null
 
+    /** Whether the visible map shows a part of [LIGHTNING_AREA]. */
+    var lightningInView by mutableStateOf(false)
+        private set
+
     /** Only the 2D base map draws the overlays, online or offline. */
     var supported by mutableStateOf(false)
         private set
@@ -63,7 +67,7 @@ internal object PhoneConditionsState {
                 !supported -> PhoneConditionsIssue.MAP_UNSUPPORTED
                 !online -> PhoneConditionsIssue.NO_INTERNET
                 covered -> PhoneConditionsIssue.COVERED
-                layer == PhoneConditionsLayer.RADAR && !radarInView -> PhoneConditionsIssue.OUTSIDE_COVERAGE
+                !covers(layer) -> PhoneConditionsIssue.OUTSIDE_COVERAGE
                 image != null -> null
                 failed -> PhoneConditionsIssue.UNAVAILABLE
                 else -> PhoneConditionsIssue.LOADING
@@ -85,7 +89,7 @@ internal object PhoneConditionsState {
         if (layer == value) return
         layer.overlayKind?.let { PhoneOverlayDiagnostics.layer(it, on = false) }
         value.overlayKind?.let { PhoneOverlayDiagnostics.layer(it, on = true) }
-        if (value == PhoneConditionsLayer.RADAR && !radarInView) PhoneOverlayDiagnostics.radarCoverage(inside = false)
+        if (!covers(value)) PhoneOverlayDiagnostics.coverage(value, inside = false)
         image = null
         failed = false
         layer = value
@@ -106,11 +110,20 @@ internal object PhoneConditionsState {
     }
 
     fun updateView(view: PhoneMapViewport) {
-        val region = PhoneRadarRegion.of(view)
-        val inView = region != null
-        if (inView != radarInView && layer == PhoneConditionsLayer.RADAR) PhoneOverlayDiagnostics.radarCoverage(inView)
-        radarRegion = region
+        val before = covers(layer)
+        radarRegion = PhoneRadarRegion.of(view)
+        lightningInView = LIGHTNING_AREA.touches(view)
+        val now = covers(layer)
+        if (now != before) PhoneOverlayDiagnostics.coverage(layer, inside = now)
     }
+
+    /** Whether the provider of [value] publishes something for the visible map. */
+    fun covers(value: PhoneConditionsLayer): Boolean =
+        when (value) {
+            PhoneConditionsLayer.RADAR -> radarInView
+            PhoneConditionsLayer.LIGHTNING -> lightningInView
+            PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> true
+        }
 }
 
 private const val NASA_DOMAINS_URL =
@@ -118,6 +131,9 @@ private const val NASA_DOMAINS_URL =
         "REQUEST=DescribeDomains&VERSION=1.0.0&LAYER=VIIRS_NOAA20_Thermal_Anomalies_375m_All&" +
         "TILEMATRIXSET=250m&TIME=2020-01-01/"
 private const val RADAR_REFRESH_MILLIS = 120_000L
+
+/** A new image comes every five minutes, at no fixed moment. */
+private const val LIGHTNING_REFRESH_MILLIS = 120_000L
 private const val HOTSPOT_REFRESH_MILLIS = 3_600_000L
 
 /** Kept for the app process, so that turning an overlay off and on does not ask the provider again. */
@@ -137,6 +153,11 @@ private object PhoneConditionsFeeds {
             operaFrameListUrls(now).firstNotNullOfOrNull { url ->
                 read(PhoneOverlayKind.RADAR, url) { parseOperaFrame(it, now) }
             }
+        }
+
+    val lightning =
+        PhoneConditionsFeed(LIGHTNING_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            read(PhoneOverlayKind.LIGHTNING, LIGHTNING_TIMES_URL, ::parseLightningFrame)
         }
 
     val hotspots =
@@ -181,8 +202,7 @@ internal fun MaintainPhoneConditions(visible: Boolean) {
         PhoneConditionsState.online = online
         PhoneConditionsState.covered = !visible
     }
-    val inArea = layer != PhoneConditionsLayer.RADAR || PhoneConditionsState.radarInView
-    val active = visible && online && inArea && layer != PhoneConditionsLayer.NONE
+    val active = visible && online && PhoneConditionsState.covers(layer) && layer != PhoneConditionsLayer.NONE
     val region = PhoneConditionsState.radarRegion.takeIf { layer == PhoneConditionsLayer.RADAR }
     LaunchedEffect(lifecycle, layer, region, active) {
         PhoneConditionsState.show(null)
@@ -192,6 +212,7 @@ internal fun MaintainPhoneConditions(visible: Boolean) {
             when (layer) {
                 PhoneConditionsLayer.NONE -> Unit
                 PhoneConditionsLayer.RADAR -> keepRadarCurrent(region)
+                PhoneConditionsLayer.LIGHTNING -> keepCurrent(PhoneConditionsFeeds.lightning, ::lightningImage)
                 PhoneConditionsLayer.HOTSPOTS -> keepCurrent(PhoneConditionsFeeds.hotspots, ::hotspotImage)
             }
         }

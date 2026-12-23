@@ -30,6 +30,7 @@
     <string name="map_layer_picker_not_for_navigation">Nie do nawigacji</string>
     <string name="map_layer_overlay_unavailable_offline_base">Tylko na mapach online. Najpierw wybierz mapę bazową online.</string>
     <string name="map_layer_overlay_unavailable_radar_area">Tylko nad kontynentalną częścią USA i Europą. Przesuń tam mapę.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Tylko nad Europą i Afryką. Przesuń tam mapę.</string>
     <string name="map_layer_overlay_hiking_routes">Szlaki piesze</string>
     <string name="map_layer_overlay_hiking_routes_note">Znakowane szlaki piesze z Waymarked Trails, ładowane online.</string>
     <string name="map_layer_overlay_winter_routes">Trasy zimowe</string>

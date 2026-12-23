@@ -140,7 +140,7 @@ private suspend fun MapView.awaitIdle() =
 private const val CONDITIONS_PREFIX = "phone-live-conditions-"
 internal const val CONDITIONS_OPACITY = 0.7f
 
-/** Closer in, the tiles are enlarged: neither source is finer. */
+/** Closer in, the tiles are enlarged: no source is finer. */
 internal const val CONDITIONS_MAX_ZOOM = 9
 private const val LOADING_OPACITY = 0.01f
 private const val MAX_OVERLAP_MILLIS = 10_000L

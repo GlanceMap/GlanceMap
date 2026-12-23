@@ -45,8 +45,8 @@ import java.time.Instant
 import kotlin.math.roundToInt
 
 /**
- * Rain radar or heat hotspots over an offline map. Drawing only reads the tiles in memory; downloads and decoding
- * run on the HTTP client's threads and ask for a redraw, so the map never waits for them.
+ * Rain radar, lightning or heat hotspots over an offline map. Drawing only reads the tiles in memory; downloads
+ * and decoding run on the HTTP client's threads and ask for a redraw, so the map never waits for them.
  */
 internal class PhoneConditionsTileLayer(
     private val http: Call.Factory = phoneConditionsHttp,

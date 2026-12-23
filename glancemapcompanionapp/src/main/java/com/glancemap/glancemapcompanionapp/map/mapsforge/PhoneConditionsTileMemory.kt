@@ -5,7 +5,7 @@ import com.glancemap.glancemapcompanionapp.map.conditions.conditionsImageToKeep
 import org.mapsforge.core.model.Tile
 import java.time.Instant
 
-/** One tile of one radar frame or hotspot day. */
+/** One tile of one radar or lightning frame or hotspot day. */
 internal data class PhoneConditionsTileKey(
     val image: PhoneConditionsImage,
     val tile: Tile,

@@ -11,7 +11,13 @@ import java.time.temporal.ChronoUnit
 import javax.xml.parsers.DocumentBuilderFactory
 
 /** Read the latest explicit frame advertised for the selected NWS product. */
-internal fun parseNoaaRadarFrame(xml: String): Instant? =
+internal fun parseNoaaRadarFrame(xml: String): Instant? = parseWmsFrame(xml, "conus_bref_qcd")
+
+/** The latest time a WMS advertises for the layer called [name], from a list of times or of start/end/step ranges. */
+internal fun parseWmsFrame(
+    xml: String,
+    name: String,
+): Instant? =
     runCatching {
         val document = parseConditionsXml(xml)
         val layers = document.getElementsByTagNameNS("*", "Layer")
@@ -19,12 +25,13 @@ internal fun parseNoaaRadarFrame(xml: String): Instant? =
             .asSequence()
             .mapNotNull { layers.item(it) as? Element }
             .firstOrNull { layer ->
-                layer.directChildren().any { it.localName == "Name" && it.textContent.trim() == "conus_bref_qcd" }
+                layer.directChildren().any { it.localName == "Name" && it.textContent.trim() == name }
             }?.directChildren()
             ?.firstOrNull { it.localName == "Dimension" && it.getAttribute("name") == "time" }
             ?.textContent
             ?.split(',')
-            ?.mapNotNull { runCatching { Instant.parse(it.trim()) }.getOrNull() }
+            ?.map { period -> period.trim().split('/').let { it.getOrNull(1) ?: it.first() } }
+            ?.mapNotNull { runCatching { Instant.parse(it) }.getOrNull() }
             ?.maxOrNull()
     }.getOrNull()
 

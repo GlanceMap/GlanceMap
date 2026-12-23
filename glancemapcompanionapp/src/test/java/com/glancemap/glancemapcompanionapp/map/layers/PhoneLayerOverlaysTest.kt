@@ -67,10 +67,12 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun radarAndHotspotsExcludeEachOtherAndLeaveSeaMarksOn() {
+    fun liveOverlaysExcludeEachOtherAndLeaveSeaMarksOn() {
         preference.update(PhoneTileOverlay.SEAMARKS, true)
         conditionsOverlaySpecs(block = null).first { it.id == "radar" }.onChange(true)
         assertEquals(listOf("radar"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
+        conditionsOverlaySpecs(block = null).first { it.id == "lightning" }.onChange(true)
+        assertEquals(listOf("lightning"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
         conditionsOverlaySpecs(block = null).first { it.id == "hotspots" }.onChange(true)
         assertEquals(listOf("hotspots"), conditionsOverlaySpecs(block = null).filter { it.chosen }.map { it.id })
         assertTrue(seamarks(block = null).active)
@@ -79,18 +81,24 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun onlyRadarIsLimitedToTheAreasItCovers() {
+    fun radarAndLightningAreLimitedToTheAreasTheyCover() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
         PhoneConditionsState.updateView(PhoneMapViewport(-34.0, -33.0, 151.0, 152.0, 10.0))
 
-        val (radar, hotspots) = conditionsOverlaySpecs(block = null)
+        val (radar, lightning, hotspots) = conditionsOverlaySpecs(block = null)
         assertEquals(LayerOverlayBlock.RADAR_AREA, radar.block)
         assertTrue(radar.chosen)
         assertFalse(radar.active)
+        assertEquals(LayerOverlayBlock.LIGHTNING_AREA, lightning.block)
         assertNull(hotspots.block)
         // Without internet, going elsewhere would not help, so that reason comes first.
-        val offline = conditionsOverlaySpecs(LayerOverlayBlock.NO_INTERNET).map { it.block }
-        assertEquals(listOf(LayerOverlayBlock.NO_INTERNET, LayerOverlayBlock.NO_INTERNET), offline)
+        val offline = conditionsOverlaySpecs(LayerOverlayBlock.NO_INTERNET).map { it.block }.distinct()
+        assertEquals(listOf(LayerOverlayBlock.NO_INTERNET), offline)
+        PhoneConditionsState.updateView(PhoneMapViewport(-1.0, 0.0, 36.0, 37.0, 10.0))
+        assertEquals(
+            listOf(LayerOverlayBlock.RADAR_AREA, null, null),
+            conditionsOverlaySpecs(block = null).map { it.block },
+        )
     }
 
     @Test

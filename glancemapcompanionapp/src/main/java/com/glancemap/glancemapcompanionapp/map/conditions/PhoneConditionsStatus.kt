@@ -25,6 +25,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -58,10 +59,10 @@ private fun conditionsStatusLine(
     val frame = image?.frame
     val day = image?.day
     return when {
-        issue != null -> stringResource(issue.line, stringResource(layer.label))
-        frame != null -> stringResource(image.radarLine, conditionsFrameTime(frame))
+        issue != null -> stringResource(issue.lineFor(layer), stringResource(layer.label))
+        frame != null -> stringResource(image.frameLine, conditionsFrameTime(frame))
         day != null -> stringResource(R.string.map_conditions_hotspots_line, conditionsDayLabel(day))
-        else -> stringResource(PhoneConditionsIssue.LOADING.line, stringResource(layer.label))
+        else -> stringResource(PhoneConditionsIssue.LOADING.lineFor(layer), stringResource(layer.label))
     }
 }
 
@@ -71,13 +72,6 @@ private fun PhoneConditionsDetails(
     onDismiss: () -> Unit,
 ) {
     val image = PhoneConditionsState.image
-    val radar = layer == PhoneConditionsLayer.RADAR
-    val radarSource =
-        if (PhoneConditionsState.radarRegion == PhoneRadarRegion.US) {
-            R.string.map_conditions_radar_source
-        } else {
-            R.string.map_conditions_radar_source_europe
-        }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(layer.label)) },
@@ -86,23 +80,15 @@ private fun PhoneConditionsDetails(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PhoneConditionsState.issue?.let { Text(stringResource(it.line, stringResource(layer.label))) }
+                PhoneConditionsState.issue?.let { Text(stringResource(it.lineFor(layer), stringResource(layer.label))) }
                 image?.frame?.let {
                     Text(stringResource(R.string.map_conditions_radar_time, conditionsFrameTime(it)))
                 }
                 image?.day?.let {
                     Text(stringResource(R.string.map_conditions_hotspots_day, conditionsDayLabel(it)))
                 }
-                Text(
-                    stringResource(
-                        if (radar) radarSource else R.string.map_conditions_hotspots_source,
-                    ),
-                )
-                Text(
-                    stringResource(
-                        if (radar) R.string.map_conditions_radar_warning else R.string.map_conditions_hotspots_warning,
-                    ),
-                )
+                Text(stringResource(layer.source(PhoneConditionsState.radarRegion)))
+                Text(stringResource(layer.limits))
                 Text(stringResource(R.string.map_conditions_where))
             }
         },
@@ -121,16 +107,48 @@ private fun PhoneConditionsDetails(
 @get:StringRes
 internal val PhoneConditionsLayer.label: Int
     get() =
-        if (this == PhoneConditionsLayer.RADAR) R.string.map_conditions_radar else R.string.map_conditions_hotspots
+        when (this) {
+            PhoneConditionsLayer.RADAR -> R.string.map_conditions_radar
+            PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning
+            PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> R.string.map_conditions_hotspots
+        }
+
+/** Who saw it, how, and where. */
+@StringRes
+private fun PhoneConditionsLayer.source(radarRegion: PhoneRadarRegion?): Int =
+    when {
+        this == PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_source
+        this != PhoneConditionsLayer.RADAR -> R.string.map_conditions_hotspots_source
+        radarRegion == PhoneRadarRegion.US -> R.string.map_conditions_radar_source
+        else -> R.string.map_conditions_radar_source_europe
+    }
+
+/** What the image cannot tell. */
+@get:StringRes
+private val PhoneConditionsLayer.limits: Int
+    get() =
+        when (this) {
+            PhoneConditionsLayer.RADAR -> R.string.map_conditions_radar_warning
+            PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_warning
+            PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> R.string.map_conditions_hotspots_warning
+        }
 
 @get:StringRes
-private val PhoneConditionsImage.radarLine: Int
+private val PhoneConditionsImage.frameLine: Int
     get() =
-        if (region == PhoneRadarRegion.EUROPE) {
-            R.string.map_conditions_radar_line_europe
-        } else {
-            R.string.map_conditions_radar_line
+        when {
+            layer == PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_line
+            region == PhoneRadarRegion.EUROPE -> R.string.map_conditions_radar_line_europe
+            else -> R.string.map_conditions_radar_line
         }
+
+@StringRes
+private fun PhoneConditionsIssue.lineFor(layer: PhoneConditionsLayer): Int =
+    if (this == PhoneConditionsIssue.OUTSIDE_COVERAGE && layer == PhoneConditionsLayer.LIGHTNING) {
+        R.string.map_conditions_lightning_line_coverage
+    } else {
+        line
+    }
 
 @get:StringRes
 private val PhoneConditionsIssue.line: Int
@@ -144,7 +162,7 @@ private val PhoneConditionsIssue.line: Int
             PhoneConditionsIssue.UNAVAILABLE -> R.string.map_conditions_line_unavailable
         }
 
-/** The radar time on the phone's own clock, in the user's 12- or 24-hour style. */
+/** The image time on the phone's own clock, in the user's 12- or 24-hour style. */
 internal fun conditionsFrameTime(
     frame: Instant,
     zone: ZoneId = ZoneId.systemDefault(),
@@ -166,6 +184,11 @@ internal fun phoneConditionsAttribution(image: PhoneConditionsImage): String =
     when {
         image.region == PhoneRadarRegion.EUROPE ->
             "<a href=\"https://www.eumetnet.eu/\">EUMETNET OPERA</a> " +
+                "<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>"
+        // The words the EUMETSAT data policy asks for, with the year of the image.
+        image.layer == PhoneConditionsLayer.LIGHTNING ->
+            "<a href=\"https://www.eumetsat.int/\">EUMETSAT Meteosat product " +
+                "${image.frame?.atZone(ZoneOffset.UTC)?.year}</a> " +
                 "<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>"
         image.layer == PhoneConditionsLayer.RADAR -> "<a href=\"https://www.weather.gov/\">NOAA / NWS</a>"
         // The full names NASA asks for are in the details; here they would cover the scale bar.

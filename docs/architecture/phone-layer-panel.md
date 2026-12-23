@@ -108,9 +108,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
      (CH)" and take over their saved choice (`formerKeys`) and place in the row (`formerName`).
      Checked on 23 December 2026 and not usable then: the services of Spain (refused), Italy's national list (server
      error), Germany as a whole (error) and the European agency (refused).
-   - **Rain radar** and **Heat hotspots**. Only one of the two can be on. They are drawn over
+   - **Rain radar**, **Lightning** and **Heat hotspots**. Only one of the three can be on. They are drawn over
      online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
-     mainland US or Europe. See [live conditions](live-conditions-investigation.md).
+     mainland US or Europe, and Lightning one of Europe or Africa. See [live conditions](live-conditions-investigation.md).
 
    A tile is a `LayerOverlaySpec`; a new overlay adds a spec and a `PhoneLayerOverlay` entry with the spec's id
    (a unit test checks the two lists match), and a new reason for being unavailable adds a `LayerOverlayBlock`.

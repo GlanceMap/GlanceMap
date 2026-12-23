@@ -229,13 +229,19 @@ Off until you turn them on. They load online, also over an offline map.
    - https://www.eumetnet.eu/
    - CC BY 4.0
 
-9. Heat hotspots: NASA GIBS, VIIRS NOAA-20 thermal anomalies
+9. Lightning over Europe and Africa: EUMETSAT, Meteosat Third Generation Lightning Imager, accumulated flash area
+   - https://view.eumetsat.int/
+   - CC BY 4.0 (EUMETSAT Data Policy of 25 November 2025, articles 4 and 5). Credited on the map in the
+     words of article 6: "EUMETSAT Meteosat product" and the year.
+
+10. Heat hotspots: NASA GIBS, VIIRS NOAA-20 thermal anomalies
    - https://nasa-gibs.github.io/gibs-api-docs/ asks for an acknowledgement.
      GlanceMap credits "NASA GIBS / ESDIS" on the map, with the full names in the details.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Rain radar and heat hotspots can be late or incomplete: an empty map does not mean dry or
-  safe, and hotspots are neither fire perimeters nor an alert.
+- Rain radar, lightning and heat hotspots can be late or incomplete: an empty map does not mean dry or
+  safe, lightning shows flashes in clouds and is not a warning, and hotspots are neither fire perimeters
+  nor an alert.
 
 ## 10) Trails and OpenStreetMap activity places (reviewed 2026-12-23)
 

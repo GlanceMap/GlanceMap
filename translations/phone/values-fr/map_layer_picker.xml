@@ -21,6 +21,7 @@
     <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
     <string name="map_layer_overlay_unavailable_offline_base">Seulement sur les cartes en ligne. Choisissez d’abord une carte de base en ligne.</string>
     <string name="map_layer_overlay_unavailable_radar_area">Seulement sur la partie continentale des États-Unis et en Europe. Déplacez-y la carte.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Seulement en Europe et en Afrique. Déplacez-y la carte.</string>
     <string name="map_layer_overlay_hiking_routes">Randonnée</string>
     <string name="map_layer_overlay_hiking_routes_note">Itinéraires de randonnée balisés de Waymarked Trails, chargés en ligne.</string>
     <string name="map_layer_overlay_winter_routes">Itinéraires d’hiver</string>

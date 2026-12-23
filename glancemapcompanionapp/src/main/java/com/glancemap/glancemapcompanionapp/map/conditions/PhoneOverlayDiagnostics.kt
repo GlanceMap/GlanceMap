@@ -20,6 +20,7 @@ internal enum class PhoneOverlayKind(
 ) {
     /** The European radar reads parts of files from its own host. */
     RADAR("radar", "opengeo.ncep.noaa.gov", OPERA_RADAR_HOST),
+    LIGHTNING("lightning", LIGHTNING_HOST),
     HOTSPOTS("hotspots", "gibs.earthdata.nasa.gov"),
     SEAMARKS("seamarks", "tiles.openseamap.org"),
     HIKING_ROUTES("hiking_routes", "tile.waymarkedtrails.org"),
@@ -41,14 +42,15 @@ internal val PhoneConditionsLayer.overlayKind: PhoneOverlayKind?
         when (this) {
             PhoneConditionsLayer.NONE -> null
             PhoneConditionsLayer.RADAR -> PhoneOverlayKind.RADAR
+            PhoneConditionsLayer.LIGHTNING -> PhoneOverlayKind.LIGHTNING
             PhoneConditionsLayer.HOTSPOTS -> PhoneOverlayKind.HOTSPOTS
         }
 
 /**
- * Short `[PhoneOverlay]` capture events for rain radar, heat hotspots and the tile overlays: switched on or off, the
- * provider's list of images read or failed with its error type, the image shown and its age, radar leaving or
- * entering the area it covers, and summaries of tile download times. Never a position, a place or a URL, since
- * the overlays' request URLs hold the map area.
+ * Short `[PhoneOverlay]` capture events for the live overlays and the tile overlays: switched on or off, the
+ * provider's list of images read or failed with its error type, the image shown and its age, radar or lightning
+ * leaving or entering the area it covers, and summaries of tile download times. Never a position, a place or a
+ * URL, since the overlays' request URLs hold the map area.
  */
 internal object PhoneOverlayDiagnostics {
     private const val TAG = "PhoneOverlay"
@@ -61,9 +63,13 @@ internal object PhoneOverlayDiagnostics {
         log("event=layer_${if (on) "on" else "off"} layer=${kind.label}")
     }
 
-    /** Radar covers the mainland US and much of Europe, so elsewhere it is not asked for and the map says so. */
-    fun radarCoverage(inside: Boolean) {
-        log("event=radar_${if (inside) "inside" else "outside"}_coverage")
+    /** Radar and lightning cover a part of the world, so elsewhere they are not asked for and the map says so. */
+    fun coverage(
+        layer: PhoneConditionsLayer,
+        inside: Boolean,
+    ) {
+        val kind = layer.overlayKind ?: return
+        log("event=${kind.label}_${if (inside) "inside" else "outside"}_coverage")
     }
 
     fun feedRead(

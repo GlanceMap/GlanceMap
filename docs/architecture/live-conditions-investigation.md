@@ -21,11 +21,11 @@ radar observations.
 
 ## Companion live overlays
 
-The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe) and one for
-**Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D base map, online or offline, below the
+The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe), one for
+**Lightning** (EUMETSAT, Europe and Africa) and one for **Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D base map, online or offline, below the
 app's own layers; a compared map can cover them, and once it hides the whole offline base map the
 requests stop and the line over the map says so. A tile is greyed out, with the reason when tapped, in 3D,
-without internet and, for radar, when the visible map is outside both the mainland US and Europe. The choice
+without internet and, for radar and lightning, when the visible map is outside the area they cover. The choice
 lasts until the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
 cached tiles, which is not offline availability.
 
@@ -56,8 +56,23 @@ the US radar in steps of 5 dBZ from 10 dBZ. The file separates dry from "no rada
 without a radar are light grey; the US images cannot show this. An unknown file layout is refused
 rather than drawn. Italy and Greece had no radar in the file on 22 December 2026.
 
+**Lightning.** `SatelliteLightning` shows EUMETSAT's picture of the accumulated flash area from Meteosat's
+Lightning Imager (WMS layer `mtg_fd:li_afa`): 2 km cells of cloud that flashed within five minutes, from yellow (1)
+to dark red (20 or more). It shows light from cloud tops, not strikes. The newest time comes from the capabilities of
+that single layer (2 KB compressed; the whole service's are 280 KB). The service answers a time it does not have
+with the nearest one, so only an advertised time is requested. The area is a box around Europe and
+Africa, 40°S to 70°N and 25°W to 60°E. In 48 images from January to November 2026 flashes appeared
+all over it; west of it coverage has gaps. Terms: the
+[EUMETSAT Data Policy](https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf) of 25 November 2025 lists
+derived Lightning Imager products as Core data under CC BY 4.0 (articles 4 and 5) and sets the credit (article 6).
+The texts say that it is delayed, shows cloud flashes and is not a warning; keep it that way.
+
+**Why not radar and lightning together.** Both pictures use yellow to red for "stronger", so one drawn over the
+other could not be read. It would also need two images, two age limits and two status lines in every place that
+now holds one: the state, both drawing paths, the line over the map and the credits.
+
 **Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
-again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
+again: two minutes for radar and lightning, one hour for hotspots and one minute after a failure, which is
 the shortest retry the NWS asks for. The next time is set after a download, so one that was
 interrupted is due again as soon as the overlay is active. Requests run only while the map is
 visible, online and in the foreground: over online and offline maps alike, the update checks stop when the app
@@ -65,14 +80,15 @@ goes to the background and start again when it returns (`repeatOnLifecycle`, bec
 the background).
 
 **Age limits.** A US radar frame older than ten minutes, a European one older than twenty (it arrives about five
-minutes after its time, and the next one five minutes later) and a hotspot day more than seven days
+minutes after its time, and the next one five minutes later), a lightning image older than thirty (it arrives ten to
+fifteen minutes after its time) and a hotspot day more than seven days
 old, or either in the future, are never shown. Within those limits the current image stays up
 during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
 nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
 or when it becomes too old, whichever comes first. Over a Mapsforge map `PhoneConditionsTileMemory` keeps the
 same rule: the old image is drawn whole until every tile of the new one in view has loaded or failed.
 
-**Status.** One short line over the map gives the radar time in the phone's time zone and
+**Status.** One short line over the map gives the radar or lightning time in the phone's time zone and
 12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
 another one. A tap opens the details: source, coverage, limits and a button to turn the overlay
 off, which also works while its tile is greyed out. Provider credits stay visible while an
