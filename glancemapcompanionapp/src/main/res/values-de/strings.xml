@@ -6428,6 +6428,7 @@
 
 
     <string name="tracking_notification_live_tracking_paused">Live-Tracking pausiert</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android hat das Live-Tracking gestoppt. Tippe auf „Fortsetzen“, um weiterzumachen.</string>
 
 
 

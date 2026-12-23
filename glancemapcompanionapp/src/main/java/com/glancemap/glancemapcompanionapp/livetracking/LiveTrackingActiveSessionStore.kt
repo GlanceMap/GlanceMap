@@ -31,6 +31,7 @@ internal object LiveTrackingActiveSessionStore {
     private const val KEY_PAUSE_PENDING = "pause_pending"
     private const val KEY_LAST_POSITION = "last_position"
     private const val KEY_SAVED_AT = "saved_at"
+    private const val KEY_INTERRUPTED = "interrupted"
 
     internal data class Session(
         val settings: LiveTrackingSettings,
@@ -76,6 +77,27 @@ internal object LiveTrackingActiveSessionStore {
                 .putLong(KEY_SAVED_AT, session.savedAtEpochMilliseconds)
                 .commit()
         if (!saved) throw LiveTrackingQueueException("Unable to save tracking recovery state")
+    }
+
+    /** Whether Android refused to run the saved session, so nothing restarts it until the user does. */
+    fun setInterrupted(
+        context: Context,
+        interrupted: Boolean,
+    ) {
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_INTERRUPTED, interrupted)
+            .commit()
+    }
+
+    /** Shows a session that was interrupted before this process started; the page then offers Resume and Stop. */
+    fun showInterrupted(context: Context) {
+        val interrupted =
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_INTERRUPTED, false)
+        if (interrupted && !LiveTrackingSessionStore.state.value.isTracking && load(context) != null) {
+            LiveTrackingSessionStore.setPaused(status = LIVE_TRACKING_INTERRUPTED)
+        }
     }
 
     fun load(context: Context): Session? {

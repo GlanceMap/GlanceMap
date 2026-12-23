@@ -3368,6 +3368,7 @@
     <string name="tracking_notification_live_tracking_error">"Errore di tracciamento dal vivo"</string>
 
     <string name="tracking_notification_live_tracking_paused">Tracciamento dal vivo in pausa</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android ha interrotto il tracciamento dal vivo. Tocca Riprendi per continuare.</string>
 
     <string name="tracking_notification_live_tracking_running">Tracciamento dal vivo in corso</string>
 

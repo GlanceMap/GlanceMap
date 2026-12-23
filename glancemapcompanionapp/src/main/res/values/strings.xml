@@ -1646,6 +1646,7 @@
     <string name="tracking_notification_missing_live_tracking_settings">"Missing live tracking settings"</string>
     <string name="tracking_notification_starting_live_tracking">"Starting live tracking"</string>
     <string name="tracking_notification_live_tracking_paused">"Live tracking paused"</string>
+    <string name="tracking_notification_live_tracking_interrupted">"Android stopped live tracking. Tap Resume to continue."</string>
     <string name="tracking_notification_restoring_live_tracking">"Restoring live tracking"</string>
     <string name="tracking_notification_restoring_gps_tracking">"Restoring GPS tracking"</string>
     <string name="tracking_notification_location_permission_is_required">"Location permission is required"</string>

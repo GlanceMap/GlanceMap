@@ -3438,6 +3438,7 @@
     <string name="tracking_notification_live_tracking_error">Error de seguimiento en vivo</string>
 
     <string name="tracking_notification_live_tracking_paused">Seguimiento en vivo en pausa</string>
+    <string name="tracking_notification_live_tracking_interrupted">Android ha detenido el seguimiento en vivo. Toca Reanudar para continuar.</string>
 
     <string name="tracking_notification_live_tracking_running">Seguimiento en vivo en curso</string>
 

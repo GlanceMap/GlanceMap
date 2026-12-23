@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +37,7 @@ fun LiveTrackingScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { LiveTrackingActiveSessionStore.showInterrupted(context) }
     val sessionState by LiveTrackingSessionStore.state.collectAsStateWithLifecycle()
     val state = rememberLiveTrackingScreenState()
     val activeSessionTrackingUrl = LiveTrackingActiveSessionStore.load(context)?.settings?.trackingUrl
