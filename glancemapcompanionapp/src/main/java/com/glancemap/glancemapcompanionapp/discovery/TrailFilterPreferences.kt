@@ -17,6 +17,7 @@ internal class TrailFilterPreferences(
             ascentMeters = range(CLIMB),
             easiest = grade(EASIEST),
             hardest = grade(HARDEST),
+            sourcesOff = sourcesOff(),
         )
     }
 
@@ -30,6 +31,9 @@ internal class TrailFilterPreferences(
             put(CLIMB, filters.ascentMeters)
             filters.easiest?.let { putString(EASIEST, it.name) }
             filters.hardest?.let { putString(HARDEST, it.name) }
+            if (filters.sourcesOff.isNotEmpty()) {
+                putString(SOURCES_OFF, filters.sourcesOff.joinToString(",") { it.name })
+            }
         }
 
     private fun range(key: String) = TrailRange(value(key + MIN), value(key + MAX))
@@ -37,6 +41,11 @@ internal class TrailFilterPreferences(
     private fun grade(key: String): TrailDifficulty? {
         val name = preferences.getString(key, null)
         return TrailDifficulty.entries.find { it.name == name }
+    }
+
+    private fun sourcesOff(): Set<TrailOrigin> {
+        val names = preferences.getString(SOURCES_OFF, null).orEmpty().split(',')
+        return TrailOrigin.entries.filter { it.name in names }.toSet()
     }
 
     private fun value(key: String): Double? {
@@ -60,6 +69,7 @@ internal class TrailFilterPreferences(
         private const val CLIMB = "climb_m"
         private const val EASIEST = "easiest"
         private const val HARDEST = "hardest"
+        private const val SOURCES_OFF = "sources_off"
         private const val FORMAT = "format"
         private const val CURRENT_FORMAT = 2
         private const val MIN = "_min"

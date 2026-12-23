@@ -76,12 +76,32 @@ internal class TrailDetailsEdits(
 )
 
 internal class TrailRowInputs(
-    val summaries: Map<String, TrailSummary>,
+    val summaries: TrailRowSummaries,
     val isMetric: Boolean,
-    val loadSummary: suspend (PublishedTrail) -> Unit,
     val filters: TrailFilters,
     val onFilters: (TrailFilters) -> Unit,
+    val sources: TrailSources,
     val onOpen: (trail: PublishedTrail, metersAway: Double?) -> Unit,
+) {
+    val origins = sources.covering
+
+    /** One source leaves nothing to choose. */
+    val filterKinds = TrailFilterKind.entries.filter { it != TrailFilterKind.SOURCE || origins.size > 1 }
+    val isFiltered = filters.isActive || origins.without(filters.sourcesOff) != origins
+}
+
+/** What is known of the listed trails, by their ID, and how a row on screen asks for more. */
+internal class TrailRowSummaries(
+    val known: Map<String, TrailSummary>,
+    val load: suspend (PublishedTrail) -> Unit,
+)
+
+internal class TrailSources(
+    /** Those that have trails in this area, switched off or not. */
+    val covering: Set<TrailOrigin>,
+    /** Those that did not answer. */
+    val failed: Set<TrailOrigin>,
+    val onRetry: () -> Unit,
 )
 
 /** All trails that fit the filters, and those [picked] on the map, which are listed instead until [onLeavePicked]. */
@@ -136,13 +156,14 @@ internal fun FindTrailsPanel(
                         picked = onMap.picked,
                         onLeavePicked = { viewModel.onMap.leavePick() },
                     ),
-                rows = rememberTrailRows(viewModel, display.isMetric),
+                rows = rememberTrailRows(viewModel, results, display.isMetric),
                 onRetry = viewModel::retry,
                 actions = actions,
             )
         }
+        val credited = open?.let { setOf(it.trail.source.origin) } ?: results.creditedOrigins()
         Text(
-            stringResource(R.string.trails_credit),
+            credited.map { stringResource(it.credit) }.joinToString("\n"),
             modifier = Modifier.padding(vertical = 8.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -172,16 +193,17 @@ private fun AskedTrailPlaceEffect(
 @Composable
 private fun rememberTrailRows(
     viewModel: FindTrailsViewModel,
+    results: TrailResultsState,
     isMetric: Boolean,
 ): TrailRowInputs {
     val summaries by viewModel.summaries.values.collectAsStateWithLifecycle()
     val filters by viewModel.filtering.filters.collectAsStateWithLifecycle()
     return TrailRowInputs(
-        summaries = summaries,
+        summaries = TrailRowSummaries(summaries, viewModel.summaries::loadRow),
         isMetric = isMetric,
-        loadSummary = viewModel.summaries::loadRow,
         filters = filters,
         onFilters = viewModel.filtering::change,
+        sources = TrailSources(results.origins, results.failed, viewModel::retry),
         onOpen = viewModel::openTrail,
     )
 }
@@ -227,7 +249,8 @@ private fun FindTrailsResults(
                 listOf(retry, library),
             )
         state.trails.isEmpty() && state.loading -> TrailListLoading(actions.onClose)
-        state.trails.isEmpty() ->
+        // With a source switched off, the filters stay in reach to switch it on again.
+        state.trails.isEmpty() && !rows.isFiltered && state.failed.isEmpty() ->
             FindTrailsMessage(
                 TrailsMessage(
                     Icons.Filled.Signpost,

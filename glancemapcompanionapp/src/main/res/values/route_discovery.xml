@@ -9,6 +9,7 @@
     <string name="trails_row_ferry">Includes a ferry</string>
     <string name="trails_row_train">Includes a train</string>
     <string name="trails_credit">Trails from Waymarked Trails, © OpenStreetMap contributors</string>
+    <string name="trails_credit_swiss">Trails from SchweizMobil, © Federal Roads Office FEDRO</string>
     <string name="trails_empty_title">No marked trails here</string>
     <string name="trails_empty_text">Move the map or search for another place.</string>
     <string name="trails_zoom_title">Zoom in to see trails</string>
@@ -71,6 +72,8 @@
     <string name="trails_filter_shape">Loop or A to B</string>
     <string name="trails_filter_distance">Distance</string>
     <string name="trails_filter_difficulty">Difficulty</string>
+    <string name="trails_filter_source">Source</string>
+    <string name="trails_source_failed">No answer from %1$s</string>
     <string name="trails_filter_up_to">Up to %1$s</string>
     <string name="trails_filter_checking">Checked %1$d of %2$d</string>
     <string name="trails_filter_none">No trails match your filters</string>

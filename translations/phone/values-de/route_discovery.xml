@@ -10,6 +10,7 @@
     <string name="trails_row_ferry">Mit Fähre</string>
     <string name="trails_row_train">Mit Zugfahrt</string>
     <string name="trails_credit">Wanderwege von Waymarked Trails, © OpenStreetMap-Mitwirkende</string>
+    <string name="trails_credit_swiss">Wanderwege von SchweizMobil, © Bundesamt für Strassen ASTRA</string>
     <string name="trails_empty_title">Keine markierten Wanderwege hier</string>
     <string name="trails_empty_text">Verschiebe die Karte oder suche einen anderen Ort.</string>
     <string name="trails_zoom_title">Zoome hinein, um Wanderwege zu sehen</string>
@@ -72,6 +73,8 @@
     <string name="trails_filter_shape">Rundweg oder A nach B</string>
     <string name="trails_filter_distance">Distanz</string>
     <string name="trails_filter_difficulty">Schwierigkeit</string>
+    <string name="trails_filter_source">Quelle</string>
+    <string name="trails_source_failed">Keine Antwort von %1$s</string>
     <string name="trails_filter_up_to">Bis %1$s</string>
     <string name="trails_filter_checking">%1$d von %2$d geprüft</string>
     <string name="trails_filter_none">Keine Wege passen zu deinen Filtern</string>

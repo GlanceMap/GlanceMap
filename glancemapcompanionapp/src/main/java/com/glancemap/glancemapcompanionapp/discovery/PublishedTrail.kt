@@ -12,6 +12,7 @@ internal data class TrailSource(
     val attribution: String,
     val license: String,
     val publisherName: String? = null,
+    val origin: TrailOrigin = TrailOrigin.OPEN_STREET_MAP,
 )
 
 /**
@@ -26,6 +27,8 @@ internal data class PublishedTrail(
     val named: Boolean = true,
     /** An international or national trail: far longer than a walk, so its length is not worth a large download. */
     val longDistance: Boolean = false,
+    /** One of the walks a longer signed route is made of. */
+    val isStage: Boolean = false,
     val sign: TrailSign? = null,
     val signDescription: String = "",
     val description: String = "",
@@ -71,6 +74,8 @@ internal const val MAX_DISCOVERY_RADIUS_METERS = 25000
 internal data class TrailDiscoveryQuery(
     val center: GeoPoint,
     val radiusMeters: Int = 10000,
+    /** The sources to ask; the same area with other sources is another search. */
+    val origins: Set<TrailOrigin> = setOf(TrailOrigin.OPEN_STREET_MAP),
 ) {
     init {
         require(radiusMeters in MIN_DISCOVERY_RADIUS_METERS..MAX_DISCOVERY_RADIUS_METERS)

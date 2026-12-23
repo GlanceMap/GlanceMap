@@ -10,6 +10,7 @@
     <string name="trails_row_ferry">Include un traghetto</string>
     <string name="trails_row_train">Include un treno</string>
     <string name="trails_credit">Sentieri da Waymarked Trails, © collaboratori di OpenStreetMap</string>
+    <string name="trails_credit_swiss">Sentieri da SvizzeraMobile, © Ufficio federale delle strade USTRA</string>
     <string name="trails_empty_title">Nessun sentiero segnalato qui</string>
     <string name="trails_empty_text">Sposta la mappa o cerca un altro luogo.</string>
     <string name="trails_zoom_title">Ingrandisci per vedere i sentieri</string>
@@ -72,6 +73,8 @@
     <string name="trails_filter_shape">Anello o da A a B</string>
     <string name="trails_filter_distance">Distanza</string>
     <string name="trails_filter_difficulty">Difficoltà</string>
+    <string name="trails_filter_source">Fonte</string>
+    <string name="trails_source_failed">Nessuna risposta da %1$s</string>
     <string name="trails_filter_up_to">Fino a %1$s</string>
     <string name="trails_filter_checking">%1$d controllati su %2$d</string>
     <string name="trails_filter_none">Nessun sentiero corrisponde ai tuoi filtri</string>

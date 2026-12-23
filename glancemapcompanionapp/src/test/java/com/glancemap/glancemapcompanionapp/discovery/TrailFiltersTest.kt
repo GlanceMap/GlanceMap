@@ -98,6 +98,22 @@ class TrailFiltersTest {
     }
 
     @Test
+    fun aSourceIsSwitchedOffAndOnButNeverTheLastOne() {
+        val osm = TrailOrigin.OPEN_STREET_MAP
+        val swiss = TrailOrigin.SWITZERLAND
+        val offered = setOf(osm, swiss)
+        val off = TrailFilters().toggled(osm, offered)
+        assertEquals(setOf(osm), off.sourcesOff)
+        // It is not asked at all, so nothing has to be read or filtered for it.
+        assertFalse(off.isActive)
+        assertEquals(setOf(swiss), offered.without(off.sourcesOff))
+        assertEquals(TrailFilters(), off.toggled(osm, offered))
+        assertEquals(TrailFilters(), off.toggled(swiss, offered))
+        // Abroad only OpenStreetMap has trails, so it is asked there.
+        assertEquals(setOf(osm), setOf(osm).without(off.sourcesOff))
+    }
+
+    @Test
     fun aGradeFilterCanStartAtAHarderGrade() {
         val demanding = TrailFilters().withGrades(2..3)
         assertEquals(TrailFilters(easiest = TrailDifficulty.DEMANDING), demanding)
@@ -178,6 +194,7 @@ class TrailFiltersTest {
                 easiest = TrailDifficulty.MOUNTAIN,
                 hardest = TrailDifficulty.DEMANDING,
                 loop = false,
+                sourcesOff = setOf(TrailOrigin.OPEN_STREET_MAP),
             )
         TrailFilterPreferences(stored).save(filters)
         assertEquals(filters, TrailFilterPreferences(stored).load())

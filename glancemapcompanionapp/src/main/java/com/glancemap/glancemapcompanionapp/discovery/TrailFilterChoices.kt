@@ -63,6 +63,7 @@ internal fun TrailFilterChoices(
         when (kind) {
             TrailFilterKind.SHAPE -> ShapeCells(inputs)
             TrailFilterKind.DIFFICULTY -> GradeCells(inputs)
+            TrailFilterKind.SOURCE -> SourceCells(inputs)
             else -> RangeCells(kind, inputs)
         }
     }
@@ -78,6 +79,18 @@ private fun RowScope.ShapeCells(inputs: TrailRowInputs) {
             inputs.onFilters(inputs.filters.copy(loop = loop.takeIf { it != chosen }))
         }
         if (loop) VerticalDivider()
+    }
+}
+
+/** The sources in use; the others are not asked. */
+@Composable
+private fun RowScope.SourceCells(inputs: TrailRowInputs) {
+    val used = inputs.origins.without(inputs.filters.sourcesOff)
+    inputs.origins.forEachIndexed { index, origin ->
+        if (index > 0) VerticalDivider()
+        ChoiceCell(origin.label, origin.label, selected = origin in used, modifier = Modifier.weight(1f)) {
+            inputs.onFilters(inputs.filters.toggled(origin, inputs.origins))
+        }
     }
 }
 

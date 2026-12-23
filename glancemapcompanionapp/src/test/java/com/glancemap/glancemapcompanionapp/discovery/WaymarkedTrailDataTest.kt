@@ -259,6 +259,10 @@ class WaymarkedTrailDataTest {
             listOf(TrailSignColor.YELLOW),
             sign(""""symbol_id":"osmc_LOC_white_yellow-bar"""")?.stripes,
         )
+        assertEquals(
+            TrailSign("342", TrailSignColor.GREEN),
+            sign(""""ref":"342","symbol_id":"swiss_LOC_003300340032""""),
+        )
         assertNull(sign(""""symbol_id":"None""""))
         assertNull(sign(""""ref":"""""))
         // Too long for the badge: no number rather than half of one.

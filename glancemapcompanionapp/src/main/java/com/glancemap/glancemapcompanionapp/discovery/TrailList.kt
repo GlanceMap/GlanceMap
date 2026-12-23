@@ -23,6 +23,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,14 +59,17 @@ internal fun TrailList(
         TrailListProgress(loading || shown.pending > 0)
         LazyColumn(Modifier.fillMaxSize().testTag("trail-list")) {
             item(key = "filters") { TrailFilterBar(shown, inputs, menu) }
+            if (inputs.sources.failed.isNotEmpty()) item(key = "failed") { TrailSourcesFailedNote(inputs.sources) }
             trailRows(shown.matching, inputs)
             if (shown.matching.isEmpty() && shown.pending == 0) {
                 item(key = "none") {
                     TrailListNote(
-                        R.string.trails_filter_none,
+                        if (inputs.isFiltered) R.string.trails_filter_none else R.string.trails_empty_title,
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
-                    OutlinedButton(clear) { Text(stringResource(R.string.trails_filter_clear)) }
+                    if (inputs.isFiltered) {
+                        OutlinedButton(clear) { Text(stringResource(R.string.trails_filter_clear)) }
+                    }
                 }
             }
             if (shown.unknown.isNotEmpty()) {
@@ -110,10 +114,10 @@ private fun LazyListScope.trailRows(
     inputs: TrailRowInputs,
 ) {
     items(trails, key = { it.trail.id }) { nearby ->
-        LaunchedEffect(nearby.trail.id) { inputs.loadSummary(nearby.trail) }
+        LaunchedEffect(nearby.trail.id) { inputs.summaries.load(nearby.trail) }
         TrailRow(
             nearby.trail,
-            trailRowFacts(nearby, inputs.summaries[nearby.trail.id], inputs.isMetric),
+            trailRowFacts(nearby, inputs),
         ) { inputs.onOpen(nearby.trail, nearby.metersAway) }
         HorizontalDivider()
     }
@@ -130,6 +134,20 @@ private fun TrailListNote(
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** The trails of the other sources are listed below it. */
+@Composable
+private fun TrailSourcesFailedNote(sources: TrailSources) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.trails_source_failed, sources.failed.joinToString(" + ") { it.label }),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(sources.onRetry) { Text(stringResource(R.string.trails_action_retry)) }
+    }
 }
 
 /** Grey rows in the shape of the list to come. */

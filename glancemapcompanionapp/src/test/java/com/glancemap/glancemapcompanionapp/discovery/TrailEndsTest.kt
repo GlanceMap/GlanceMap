@@ -67,3 +67,16 @@ class TrailEndsTest {
 
     private fun north(meters: Double) = GeoPoint(start.latitude + meters / 111_195.0, start.longitude)
 }
+
+class SimplifiedLineTest {
+    @Test
+    fun aDrawnLineKeepsItsEndsAndItsTurns() {
+        val straight = (0..100).map { GeoPoint(47.0 + it * 0.0001, 11.0) }
+        val turned = straight + (1..100).map { GeoPoint(47.01, 11.0 + it * 0.0001) }
+        assertEquals(listOf(straight.first(), straight.last()), straight.simplified(10.0))
+        assertEquals(listOf(turned.first(), GeoPoint(47.01, 11.0), turned.last()), turned.simplified(10.0))
+        // A round walk starts and ends at the same point, so its chord is that point.
+        val round = listOf(GeoPoint(47.0, 11.0), GeoPoint(47.01, 11.0), GeoPoint(47.01, 11.01), GeoPoint(47.0, 11.0))
+        assertEquals(round, round.simplified(10.0))
+    }
+}

@@ -62,7 +62,7 @@ When you request weather in the companion app, it sends the chosen forecast coor
 
 When you show an online map in the companion app, or compare two of them, the app requests map images for the viewed area from that map's provider. The viewed area can include your own location. The Hiking routes, Winter routes, Ski pistes, GPS traces, Parks (France), Wildlife zones (CH) and Names overlays work the same way, also over an offline map. They are off until you turn them on, and stop requesting images when you turn them off. These providers do not receive your tracks or recorded location.
 
-When you open Find trails in the companion app, it asks Waymarked Trails for the hiking trails around the area shown on the map, and again when you move the map to another area. It then asks for the details of trails in the list, and of a trail you open. Waymarked Trails does not receive your tracks or recorded location.
+When you open Find trails in the companion app, it asks Waymarked Trails for the hiking trails around the area shown on the map, and again when you move the map to another area. It then asks for the details of trails in the list, and of a trail you open. Waymarked Trails does not receive your tracks or recorded location. Where that area reaches Switzerland or Liechtenstein, Find trails also asks the Swiss federal geoportal (`api3.geo.admin.ch`) for the SchweizMobil routes of the area, and for the heights along those routes. It does not receive your tracks or recorded location either. You can switch either source off with the Source filter.
 
 When online routing is on, the companion app sends the points of a route it has to calculate to BRouter (`brouter.de`). These can include your current position, for example when a route starts where you are. Online routing is off until you turn it on. When it is off, routes are calculated on the phone.
 
@@ -90,6 +90,7 @@ Providers used by the current app configuration include:
 - `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Wildlife zones overlay)
 - `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Czechia), `wmtsod1.bayernwolke.de` (Bavaria), `geomap.reteunitaria.piemonte.it` (Piedmont), `geoservices.buergernetz.bz.it` (South Tyrol), `cache.kartverket.no` (Norway), `www.ign.es` (Spain), `geoserveis.icgc.cat` (Catalonia), `cyberjapandata.gsi.go.jp` (Japan), `maps.six.nsw.gov.au` (New South Wales), `basemap.nationalmap.gov` (United States) (national and regional online maps)
 - `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays, Find trails)
+- `api3.geo.admin.ch` (Find trails in Switzerland and Liechtenstein)
 - `tiles.opensnowmap.org` (optional ski pistes overlay)
 - `gps.tile.openstreetmap.org` (optional GPS traces overlay)
 - `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)

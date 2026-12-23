@@ -40,7 +40,8 @@ internal val TrailSign.labelColor: TrailSignColor
  * the label as UTF-16 hexadecimal, and the label's colour. Unknown parts are left out.
  */
 internal fun JsonObject.waymarkedSign(): TrailSign? {
-    val parts = trailText("symbol_id").split('_').drop(2)
+    val symbol = trailText("symbol_id").split('_')
+    val parts = symbol.drop(2)
     val labelAt = parts.indexOfFirst { it.matches(signLabelPattern) }
     val shapes = if (labelAt < 0) parts else parts.take(labelAt)
     val background = shapes.firstOrNull()?.signColor()
@@ -52,7 +53,8 @@ internal fun JsonObject.waymarkedSign(): TrailSign? {
         TrailSign(
             // A cut number would be another trail's number.
             label = label.takeIf { it.length <= SIGN_LABEL_LIMIT }.orEmpty(),
-            background = background,
+            // The numbered signs of Swiss routes are green, which their symbol name leaves out.
+            background = background ?: TrailSignColor.GREEN.takeIf { symbol.first() == "swiss" },
             text = if (labelAt < 0) null else parts.getOrNull(labelAt + 1)?.signColor(),
             stripes = shapes.drop(1).mapNotNull { it.signColor() }.take(2),
         )

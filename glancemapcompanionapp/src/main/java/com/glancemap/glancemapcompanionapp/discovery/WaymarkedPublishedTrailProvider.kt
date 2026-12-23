@@ -2,15 +2,12 @@ package com.glancemap.glancemapcompanionapp.discovery
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Request
 
 /** The most trails the provider lists for one area, most important networks first. */
 internal const val WAYMARKED_LIST_LIMIT = 100
 internal const val WAYMARKED_NAME = "Waymarked Trails"
 private const val WAYMARKED_AREA_STEPS = 3
-private const val OPTIONAL_REQUEST_TIMEOUT_MILLIS = 10_000L
 
 internal class WaymarkedPublishedTrailProvider(
     private val http: TrailDiscoveryHttp,
@@ -77,19 +74,6 @@ internal class WaymarkedPublishedTrailProvider(
         return parseWaymarkedDetail(detail, trail, elevations)
     }
 }
-
-/** For requests that only improve a result: a failure or a slow answer gives null instead of failing the trail. */
-@Suppress("TooGenericExceptionCaught") // Any provider failure means the same here; cancellation always propagates.
-private suspend fun <T> optionalTrailRequest(request: suspend () -> T): T? =
-    withTimeoutOrNull(OPTIONAL_REQUEST_TIMEOUT_MILLIS) {
-        try {
-            request()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
-    }
 
 internal fun waymarkedTrailId(relationId: String) = "osm:$relationId"
 

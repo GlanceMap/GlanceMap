@@ -67,3 +67,22 @@ private fun distanceFromOrigin(
         if (lengthSquared == 0.0) 0.0 else (-(from.first * dx + from.second * dy) / lengthSquared).coerceIn(0.0, 1.0)
     return hypot(from.first + share * dx, from.second + share * dy)
 }
+
+/** The lines with fewer points, none of them more than [errorMeters] away from where it was. */
+internal fun List<GeoPoint>.simplified(errorMeters: Double): List<GeoPoint> {
+    val kept = BooleanArray(size)
+    kept[0] = true
+    kept[lastIndex] = true
+    val open = ArrayDeque(listOf(0 to lastIndex))
+    while (open.isNotEmpty()) {
+        val (from, to) = open.removeLast()
+        val chord = listOf(listOf(this[from], this[to]))
+        val farthest = (from + 1 until to).maxByOrNull { chord.metersFrom(this[it]) ?: 0.0 } ?: continue
+        if ((chord.metersFrom(this[farthest]) ?: 0.0) > errorMeters) {
+            kept[farthest] = true
+            open += from to farthest
+            open += farthest to to
+        }
+    }
+    return filterIndexed { index, _ -> kept[index] }
+}

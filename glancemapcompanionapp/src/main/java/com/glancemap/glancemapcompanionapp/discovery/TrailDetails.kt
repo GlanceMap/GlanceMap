@@ -112,14 +112,13 @@ private fun TrailDetailsHeader(
                 listOfNotNull(
                     state.trail.difficulty?.let { stringResource(it.nameResource) },
                     state.metersAway?.let { trailDistanceAway(it, isMetric) },
+                    state.trail.source.origin.label,
                 )
-            if (facts.isNotEmpty()) {
-                Text(
-                    facts.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                facts.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         TrailSignBadge(state.trail.sign)
     }

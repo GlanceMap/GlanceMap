@@ -67,14 +67,15 @@ internal fun trailTitle(trail: PublishedTrail): String {
 
 /**
  * What is known, the most useful first, as the end is cut where two lines are not enough: length, time and climb, loop
- * or A to B, a ride or the difficulty, and how far it is from the middle of the map.
+ * or A to B, a ride or the difficulty, how far it is from the middle of the map, and who publishes it where several do.
  */
 @Composable
 internal fun trailRowFacts(
     nearby: NearbyTrail,
-    summary: TrailSummary?,
-    isMetric: Boolean,
+    inputs: TrailRowInputs,
 ): String {
+    val summary = inputs.summaries.known[nearby.trail.id]
+    val isMetric = inputs.isMetric
     val ride = summary?.transport?.firstOrNull()?.shortResource
     val kind =
         when {
@@ -90,6 +91,9 @@ internal fun trailRowFacts(
         nearby.endsWith(summary)?.isLoop?.let { stringResource(trailShapeName(it)) },
         kind?.let { stringResource(it) },
         nearby.metersAway?.let { trailDistanceAway(it, isMetric) },
+        // Where all trails come from one source, the credit below the list already names it.
+        nearby.trail.source.origin.label
+            .takeIf { inputs.origins.size > 1 },
     ).joinToString(" · ") { it.replace(' ', NO_BREAK_SPACE) }
 }
 

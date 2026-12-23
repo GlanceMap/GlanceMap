@@ -2,19 +2,21 @@
 
 **Find trails** lists the marked hiking trails of the area on the map. It is one tab of the Activity panel, beside the
 Trip tab, and opens from the left menu, the Activity's "+" menu and its empty state. Trails are browsed inside that tab;
-a trail gets a tab of its own only once it is opened in Activity. Trails come from one provider, Waymarked Trails, which
-publishes the hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is
-kept on the phone.
+a trail gets a tab of its own only once it is opened in Activity. Trails come from Waymarked Trails, which publishes the
+hiking routes of OpenStreetMap, and in Switzerland and Liechtenstein also from SchweizMobil. The Route Library stays the
+only store for saved routes: nothing else is kept on the phone.
 
-> **Before a release:** the operator has not been asked whether an app may use the hosted service this way. That has to
-> be settled first. The privacy policy and the Play privacy checklist name `hiking.waymarkedtrails.org`, which receives
-> the area shown on the map.
+> **Before a release:** the operator of Waymarked Trails has not been asked whether an app may use the hosted service
+> this way. That has to be settled first. The privacy policy and the Play privacy checklist name
+> `hiking.waymarkedtrails.org` and `api3.geo.admin.ch`, which receive the area shown on the map.
 
 ## Parts
 
 | Part | Where |
 | --- | --- |
-| Provider requests and parsing | `discovery/Waymarked*.kt`, `TrailLines.kt`, `TrailSign.kt`, `TrailTerrain.kt` |
+| Waymarked Trails: requests and parsing | `discovery/Waymarked*.kt`, `TrailLines.kt`, `TrailSign.kt`, `TrailTerrain.kt` |
+| SchweizMobil: requests, parsing, border, heights | `discovery/Swiss*.kt`, `TrailBounds.kt` |
+| Which sources to ask, and their answers together | `discovery/TrailOrigin.kt`, `CombinedTrailProvider.kt`, `SameTrails.kt` |
 | Recent results and time limits | `discovery/TrailDiscoveryRepository.kt` |
 | When to ask, what to list | `discovery/FindTrailsViewModel.kt`, `TrailSearchArea.kt` |
 | The tab itself | `hike/PhoneHikeTrailsTab.kt` |
@@ -53,9 +55,32 @@ dashes per line. Offline, new lines always enter under the others, so `orderPhon
 afterwards. Mapsforge stretches its drawing up to 2x between two zoom levels; `PhoneOfflineTrailLine` scales the width
 back, so the thin lines are as wide as online. Saved tracks still get wider that way.
 
+## Several sources
+
+`TrailOrigin` names each source, its credit and the ground it covers; `CombinedTrailProvider` asks them at the same
+time. A new source is one more entry and one more `PublishedTrailProvider`. Trails look the same whatever their source:
+a fact a source lacks is left out. The source's name ends the facts of a row where the area has several sources, and is
+always in the head of an opened trail. The credit below the panel names the sources of the trails shown.
+
+- **Only where it has trails.** A source is asked when the searched area reaches the ground it covers. For SchweizMobil
+  that is a simplified outline of Switzerland and Liechtenstein, 3 km wider than the border (`touchesSwissTrails`).
+- **Source filter.** Offered only where several sources have trails, all on by default, kept like the other filters. A
+  source that is switched off is not asked. The last one cannot be switched off, and where only a switched-off source
+  has trails it is asked all the same, as there would be nothing to show. Each source's last answer is kept for five
+  minutes, so switching one does not ask the others again.
+- **A source that fails** is named above the list, with Try again, and the trails of the others are shown. It has 18
+  seconds. It is then left alone until Try again or the tab is opened again, and the incomplete result is not kept.
+- **The same walk once** (`trailsShownOnce`). Two entries are the same when they have the same number and at least 90%
+  of each line lies within 60 m of the other, compared inside the searched area over at least 500 m. A stage must also
+  start and end within 300 m of the other trail's ends, as it runs along its whole route too. Anything less certain
+  keeps both. OpenStreetMap's entry is kept, as its mappers note difficulty and surfaces, unless its line is in pieces.
+  Near Grindelwald on 2026-12-23 all six single-section routes in the area with a numbered twin overlapped by at least
+  97%.
+- The limit of 40 trails counts all sources together.
+
 ## Live search
 
-The list follows the map, but the provider is asked as little as possible:
+The list follows the map, but the providers are asked as little as possible:
 
 - A search starts 0.6 s after the map comes to rest, only while the panel is open with no trail opened. Movements under
   about a twentieth of the map's width do not count, so following a walker still lets the map settle.
@@ -76,11 +101,11 @@ The list follows the map, but the provider is asked as little as possible:
   difficulty of 400 listed trails, all in memory.
 
 A row says what is known, most useful first: length, time, climb, loop or A to B, a ride or the difficulty, distance
-away. Unknown facts are left out. The facts always take two lines, so the list stays still when they arrive; what does
-not fit is cut at the end. The distance away and most loops are known at once. The rest needs the trail's details and
-heights, **two requests per row**, only for rows on screen for 0.4 s and two at a time. With a filter on, these rows
-also get what the filter did not need. Long-distance trails (`INT` and `NAT` networks) are skipped, as they can be
-several megabytes. A trail whose only name is the number on its sign is called "Trail 22".
+away, the source. Unknown facts are left out. The facts always take two lines, so the list stays still when they arrive;
+what does not fit is cut at the end. The distance away and most loops are known at once. The rest needs the trail's
+details and heights, **two requests per row**, only for rows on screen for 0.4 s and two at a time. With a filter on,
+these rows also get what the filter did not need. Long-distance trails (`INT` and `NAT` networks) are skipped, as they
+can be several megabytes. A trail whose only name is the number on its sign is called "Trail 22".
 
 Up to 40 trails are listed: named ones first, then nearest first, by how close the line passes to the middle of the
 map. A trail whose mappers gave no name, number or places comes last, as "Unnamed trail".
@@ -109,6 +134,7 @@ the agreement still to be made with its operator.
   under "Not enough data to filter" instead of being hidden. A failed request is tried again when the filters change or
   the tab is opened again.
 - Leaving the tab stops the reading.
+- **Source** is no filter of the list: it chooses which sources are asked (see "Several sources").
 
 ## Waymarked Trails
 
@@ -158,6 +184,23 @@ The hosted API is an external dependency with no established SLA or permission a
 not establish a hosted-service guarantee. Production deployment must confirm acceptable use with the operator or use
 an approved compatible backend.
 
+## SchweizMobil
+
+"Wanderland Schweiz", the signed national, regional and local routes, is the layer `ch.astra.wanderland` of the Swiss
+federal geoportal, `api3.geo.admin.ch`. It needs no key. Its data is open, and its source must be named.
+
+- A search is one `identify` request for at most 60 routes with their whole lines, a few hundred kilobytes compressed.
+  They come in the order of their numbers, so a full list is asked again closer to the centre, twice at most.
+- A long route comes as its **stages**, which are the trails listed. All 138 routes around the Bernese Oberland came in
+  one piece on 2026-12-23. The lines are kept packed in memory (200 trails), so the length needs no further request.
+  They are drawn simplified to 10 m.
+- Heights take one request to the profile service of the same host, with the line as points 20 m apart, 600 at most. The
+  answer has to follow the points sent, else the trail has no heights. On a stage of 19.7 km this gave the same climb as
+  the full line (1,177 m and 1,179 m before smoothing). They are smoothed like those of the other source.
+- The source has no difficulty, time or surfaces. Climb and time are the app's own estimate from the heights; the
+  difficulty stays unknown and is never guessed.
+- **View source** opens the route's page at schweizmobil.ch in the app's language, which tells about closures.
+
 ## Requests and failures
 
 HTTP uses HTTPS, no redirects, an 8-second connect timeout, a 22-second call timeout, a 25-second limit per step and a
@@ -178,18 +221,20 @@ Activity's own path. Saved trails work offline because they are ordinary Library
 
 ## Removed sources
 
-Overpass, Geotrek, Wanderer and DATAtourisme, their settings page, the merging of sources and the separate Downloaded
+Overpass, Geotrek, Wanderer and DATAtourisme, their settings page, their merging of sources and the separate Downloaded
 list were removed on 2026-12-17: they were never offered to users, and most needed an endpoint, key or agreement that
 the app does not have. The `DATATOURISME_API_KEY` build property is no longer read. A test phone that used the hidden
 screen may keep an unused `route-discovery/offline.json`; its saved routes are still in the Library. To add a source,
-implement `PublishedTrailProvider` with bounded HTTPS requests, complete geometry, its attribution and fixture tests.
+implement `PublishedTrailProvider` with bounded HTTPS requests, complete geometry, its attribution and fixture tests,
+and give it a `TrailOrigin`.
 
 ## Validation
 
 Unit tests use local fixtures, never live endpoints. `WaymarkedTrailDataTest` and `WaymarkedNearestTrailsTest` cover the
 Waymarked rules, including a captured real trail; `FindTrailsViewModelTest` when a request is made; `TrailEndsTest`
-starts and loops; `PhoneMapFindTrailsTest` taps, zoom limits, lines and signs. Live service behaviour, map readability
-outdoors and saving to a real watch need checks on devices.
+starts and loops; `SwissTrailProviderTest` and `SwissGroundTest` the Swiss routes, their border and heights;
+`CombinedTrailProviderTest` failures and duplicates; `PhoneMapFindTrailsTest` taps, zoom limits, lines and signs. Live
+service behaviour, map readability outdoors and saving to a real watch need checks on devices.
 
 References: [Waymarked Trails API source](https://github.com/waymarkedtrails/waymarkedtrails-api),
 [OSM attribution and ODbL](https://www.openstreetmap.org/copyright),

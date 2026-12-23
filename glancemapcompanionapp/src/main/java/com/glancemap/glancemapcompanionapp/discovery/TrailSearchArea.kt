@@ -40,6 +40,8 @@ internal data class TrailSearchResult(
     val trails: List<FoundTrail> = emptyList(),
     /** False when the area has more trails than the provider lists, so another part of it needs its own search. */
     val complete: Boolean = true,
+    /** Sources that were asked and did not answer. */
+    val failed: Set<TrailOrigin> = emptySet(),
 )
 
 /** A trail in the list, with how far it passes from the middle of the map. */
@@ -57,6 +59,8 @@ internal fun NearbyTrail.endsWith(summary: TrailSummary?): TrailEnds? = summary?
 internal class TrailSearch(
     private val view: TrailMapView,
     private val result: TrailSearchResult,
+    /** The sources that have trails here, asked or not. */
+    private val covering: Set<TrailOrigin> = setOf(TrailOrigin.OPEN_STREET_MAP),
 ) {
     private val query = view.query()
 
@@ -77,6 +81,11 @@ internal class TrailSearch(
             .filter { it.metersAway == null || it.metersAway <= next.radiusMeters * VISIBLE_REACH }
             .sortedWith(compareBy({ !it.trail.named }, { it.metersAway ?: Double.MAX_VALUE }))
             .take(DISCOVERY_RESULT_LIMIT)
+
+    fun shownIn(next: TrailMapView): TrailResultsState {
+        val trails = trailsIn(next)
+        return TrailResultsState(trails, loading = false, origins = covering, failed = result.failed)
+    }
 
     private companion object {
         const val METERS_PER_LATITUDE_DEGREE = 111195.0

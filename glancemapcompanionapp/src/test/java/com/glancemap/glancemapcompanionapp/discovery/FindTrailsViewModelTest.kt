@@ -203,6 +203,72 @@ class FindTrailsViewModelTest {
         }
 
     @Test
+    fun aSourceSwitchedOffIsNoLongerAskedAndTheChoiceStays() =
+        runTest(dispatcher) {
+            provider.found = listOf(found("a", 7.0))
+            val model = viewModel()
+            model.showArea(view(7.0))
+            runCurrent()
+            val both = setOf(TrailOrigin.OPEN_STREET_MAP, TrailOrigin.SWITZERLAND)
+            assertEquals(both, model.results.value.origins)
+            assertEquals(both, provider.searches.last().origins)
+
+            model.filtering.change(TrailFilters(sourcesOff = setOf(TrailOrigin.OPEN_STREET_MAP)))
+            runCurrent()
+            assertEquals(2, provider.searches.size)
+            assertEquals(setOf(TrailOrigin.SWITZERLAND), provider.searches.last().origins)
+            assertEquals(both, model.results.value.origins)
+
+            // Outside Switzerland only the other one has trails.
+            model.showArea(TrailMapView(GeoPoint(47.27, 11.39), 5000.0))
+            runCurrent()
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), provider.searches.last().origins)
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), model.results.value.origins)
+        }
+
+    @Test
+    fun aSourceThatFailedIsLeftAloneUntilTheHikerRetries() =
+        runTest(dispatcher) {
+            provider.found = listOf(found("a", 7.0))
+            provider.failed = setOf(TrailOrigin.SWITZERLAND)
+            val model = viewModel()
+            model.showArea(view(7.0))
+            runCurrent()
+            assertEquals(listOf("a"), model.listed())
+            assertEquals(setOf(TrailOrigin.SWITZERLAND), model.results.value.failed)
+
+            provider.failed = emptySet()
+            model.showArea(view(7.3))
+            runCurrent()
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), provider.searches.last().origins)
+            assertEquals(setOf(TrailOrigin.SWITZERLAND), model.results.value.failed)
+
+            model.retry()
+            runCurrent()
+            assertTrue(TrailOrigin.SWITZERLAND in provider.searches.last().origins)
+            assertTrue(
+                model.results.value.failed
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun whenTheOnlySourceLeftFailsTheFiltersStayInReach() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.filtering.change(TrailFilters(sourcesOff = setOf(TrailOrigin.OPEN_STREET_MAP)))
+            provider.onDiscover = { throw IOException("fixture") }
+            model.showArea(view(7.0))
+            runCurrent()
+            assertNull(model.results.value.problem)
+            assertEquals(setOf(TrailOrigin.SWITZERLAND), model.results.value.failed)
+            val asked = provider.searches.size
+            model.showArea(view(7.3))
+            runCurrent()
+            assertEquals(asked, provider.searches.size)
+        }
+
+    @Test
     fun pickedTrailsStayUntilTheHikerGoesBackOrTheyLeaveTheList() =
         runTest(dispatcher) {
             provider.found = listOf(found("a", 7.0), found("b", 7.0), found("c", 7.01))

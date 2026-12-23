@@ -10,6 +10,7 @@
     <string name="trails_row_ferry">Obejmuje prom</string>
     <string name="trails_row_train">Obejmuje przejazd pociągiem</string>
     <string name="trails_credit">Szlaki z Waymarked Trails, © współtwórcy OpenStreetMap</string>
+    <string name="trails_credit_swiss">Szlaki z SchweizMobil, © Szwajcarski Federalny Urząd Dróg (ASTRA)</string>
     <string name="trails_empty_title">Brak oznakowanych szlaków</string>
     <string name="trails_empty_text">Przesuń mapę lub wyszukaj inne miejsce.</string>
     <string name="trails_zoom_title">Przybliż, aby zobaczyć szlaki</string>
@@ -72,6 +73,8 @@
     <string name="trails_filter_shape">Pętla lub z A do B</string>
     <string name="trails_filter_distance">Dystans</string>
     <string name="trails_filter_difficulty">Trudność</string>
+    <string name="trails_filter_source">Źródło</string>
+    <string name="trails_source_failed">Brak odpowiedzi: %1$s</string>
     <string name="trails_filter_up_to">Do %1$s</string>
     <string name="trails_filter_checking">Sprawdzono %1$d z %2$d</string>
     <string name="trails_filter_none">Żaden szlak nie pasuje do filtrów</string>

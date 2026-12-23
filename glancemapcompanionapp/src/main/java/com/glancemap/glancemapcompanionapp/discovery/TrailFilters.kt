@@ -27,6 +27,8 @@ internal data class TrailFilters(
     val hardest: TrailDifficulty? = null,
     /** Only loops, or only trails that go from A to B; null shows both. */
     val loop: Boolean? = null,
+    /** Sources the hiker switched off: these are not asked, so they do not filter what was found. */
+    val sourcesOff: Set<TrailOrigin> = emptySet(),
 ) {
     /** Time and climb take one more request per trail than the rest. */
     val needsHeights: Boolean

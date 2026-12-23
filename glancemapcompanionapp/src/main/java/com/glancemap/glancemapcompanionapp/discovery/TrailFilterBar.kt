@@ -40,7 +40,7 @@ internal fun TrailFilterBar(
 ) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (inputs.filters.isActive) {
+            if (inputs.isFiltered) {
                 IconButton(menu.onClear, Modifier.iconAtStart().testTag("trail-filters-clear")) {
                     Icon(Icons.Filled.FilterAltOff, stringResource(R.string.trails_filter_clear))
                 }
@@ -50,17 +50,17 @@ internal fun TrailFilterBar(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TrailFilterKind.entries.forEach { kind ->
+                inputs.filterKinds.forEach { kind ->
                     TrailFilterChip(
                         label = stringResource(kind.label),
-                        value = inputs.filters.value(kind, inputs.isMetric),
+                        value = inputs.filters.value(kind, inputs),
                         open = menu.open == kind,
                         modifier = Modifier.testTag("trail-filter-${kind.name}"),
                     ) { menu.onOpen(kind.takeIf { it != menu.open }) }
                 }
             }
         }
-        menu.open?.let { TrailFilterChoices(it, inputs) }
+        menu.open?.takeIf { it in inputs.filterKinds }?.let { TrailFilterChoices(it, inputs) }
         if (shown.pending > 0) {
             Text(
                 stringResource(R.string.trails_filter_checking, shown.total - shown.pending, shown.total),

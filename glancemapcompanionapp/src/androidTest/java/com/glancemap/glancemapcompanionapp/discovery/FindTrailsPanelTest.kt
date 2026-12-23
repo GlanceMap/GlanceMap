@@ -108,6 +108,22 @@ class FindTrailsPanelTest {
     }
 
     @Test
+    fun theSourceFilterShowsWhereSeveralSourcesHaveTrailsAndStaysInReachWithoutAny() {
+        val model = show { Panel(it) }
+        compose.runOnIdle { model.showArea(area) }
+        compose.onNodeWithText("OpenStreetMap", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("trail-filter-SOURCE").performScrollTo().performClick()
+        provider.empty = true
+        compose.onNodeWithText("OpenStreetMap").performClick()
+        compose.runOnIdle {
+            assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), model.filtering.filters.value.sourcesOff)
+        }
+        compose.onNodeWithText("No trails match your filters").assertExists()
+        compose.onNodeWithTag("trail-filters-clear").performClick()
+        compose.runOnIdle { assertEquals(TrailFilters(), model.filtering.filters.value) }
+    }
+
+    @Test
     fun aRowKeepsItsHeightWhenItsFactsArrive() {
         val answer = CompletableDeferred<Unit>()
         provider.beforeDetail = { answer.await() }
