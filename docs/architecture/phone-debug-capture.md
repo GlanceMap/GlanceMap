@@ -35,6 +35,11 @@ ending. This note explains how to read a capture whose process ended while it ra
   thread, logs `[UncaughtException] class=… errno=… thread=… stack=…` (no message) (24 frames) and writes the capture
   synchronously before the previous handler runs (`installCrashCaptureHook`). No such line means the process
   did not end through an uncaught JVM exception.
+- The same kind of crash is also kept when no capture runs: `PhoneCrashStore`, installed when the process starts,
+  writes `files/diagnostics/phone-last-crash.txt`, replaced by the next crash. Every report exported afterwards,
+  whichever capture it is for, has a `Last Crash` section with its time (`CrashedAt`, which can be long before the
+  capture), the version and build that crashed, the thread, and the exception classes with their stacks and
+  errno, without messages. Read a release stack with the `mapping.txt` of the build named there.
 - A native crash (for example in MapLibre) or a low-memory kill leaves no line. Android 9 and older keep no
   exit reason, so `PhoneMemoryPressureDiagnostics` logs the memory warnings the app received:
   `[PhoneMemory] event=trim_memory level=NAME(n)` or `event=low_memory`, with Java heap, native heap and the
@@ -44,7 +49,7 @@ ending. This note explains how to read a capture whose process ended while it ra
   map list requests, service bind and restore, GPX selection parsing, network address lookups, unhandled transfer
   coroutine failures (`[PhoneTransfer]`), WorldWind start-up, DEM read/unpack and offline theme loading. The
   logcat line keeps its detail; the capture line leaves out file names, URIs and DEM tile ids.
-- Nothing is logged outside a capture, and no line carries a location or personal data.
+- Nothing but that last crash is written outside a capture, and no line carries a location or personal data.
 
 ## What a capture line leaves out
 

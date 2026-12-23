@@ -39,6 +39,7 @@ internal fun ensureMapLibreConfigured(context: Context) {
                 .addInterceptor(OperaRadarTiles)
                 // After the slope tiles, whose elevation requests then get the same fallback.
                 .addInterceptor(PhoneMapterhornFallbackTiles)
+                .addInterceptor(PhoneSeamapIconSheets)
                 .addInterceptor(PhoneOnlineMapRequestTiming)
                 .build(),
         )

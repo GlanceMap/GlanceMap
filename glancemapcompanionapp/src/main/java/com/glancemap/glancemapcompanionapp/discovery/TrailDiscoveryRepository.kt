@@ -86,8 +86,19 @@ internal class TrailDiscoveryRepository(
         }
 
     private suspend fun <T : Any> withinDeadline(request: suspend () -> T): T =
-        withTimeoutOrNull(REQUEST_DEADLINE_MILLIS) { request() }
+        withTimeoutOrNull(REQUEST_DEADLINE_MILLIS) { readable(request) }
             ?: throw TrailDiscoveryException(TrailDiscoveryFailure.TIMED_OUT)
+
+    /** A reply that is not what the parser expects fails like any other request, instead of closing the app. */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") // Parser errors can quote the reply: drop them.
+    private suspend fun <T : Any> readable(request: suspend () -> T): T =
+        try {
+            request()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            throw IOException("Unreadable trail reply")
+        }
 
     private fun PublishedTrail.summary() =
         TrailSummary(

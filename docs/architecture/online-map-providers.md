@@ -116,11 +116,17 @@ on; tiles of the app's own tracks, overlays and relief do not count. A style loa
 
 Online maps normally replace each other's style in the same MapLibre view. Leaving a map that has its own style
 (`styleUrl`) opens a fresh view instead (`rememberPhoneMapLibreShownStyle`). MapLibre 13.6.1 keeps the icon sheet
-requests of a replaced style and adds the icons to the next style each time they arrive. Seamap's sheet is 1.4 MB
-and must be revalidated on every use: in a Galaxy S8 Active capture maps shown after it kept the render thread
-busy for 13 to 19 seconds with requests answered in under 0.4 seconds, against about 1 second to draw in a new view. Destroying a view makes the UI thread wait for its render thread,
+requests of a replaced style and adds the icons to the next style each time they arrive. Seamap's sheet
+is 1.8 MB, and its server marks it for revalidation on every use: in a Galaxy S8 Active capture maps shown after it
+kept the render thread busy for 13 to 19 seconds with requests answered in under 0.4 seconds, against about 1 second
+to draw in a new view. Destroying a view makes the UI thread wait for its render thread,
 so the old map stays until that thread answers, for at most 30 seconds. The maps' first draw after Seamap still
 has to be measured on the phone with this change.
+
+That server also answers a revalidation with the whole sheet instead of "not modified", so MapLibre downloaded it
+again about every 30 seconds while Seamap was shown, even with the map still (about 190 MB an hour in a Galaxy S8
+Active capture). `PhoneSeamapIconSheets` gives the sheet's image and index a lifetime of one day before MapLibre
+reads the response; MapLibre keeps them in its own cache until then. Nothing else of the style is changed.
 
 ## Mapterhorn hillshade
 

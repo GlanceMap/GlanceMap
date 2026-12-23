@@ -120,8 +120,10 @@ an approved compatible backend.
 
 HTTP uses HTTPS, no redirects, an 8-second connect timeout, a 22-second call timeout, a 25-second limit per step and a
 4 MiB decompressed response limit. Cancelling cancels the call. URLs, response bodies and exception messages are never
-logged or shown. External text is shown as text, never as HTML. A malformed record or line only loses its own trail;
-invalid geometry makes a trail impossible to save rather than connecting across the missing part.
+logged or shown. A reply the parser cannot read fails like a lost connection (`TrailDiscoveryRepository`): the list
+row stays short, or the trail page offers **Try again**. External text is shown as text, never as HTML. A malformed
+record or line only loses its own trail; invalid geometry makes a trail impossible to save rather than connecting
+across the missing part.
 
 ## Saving
 

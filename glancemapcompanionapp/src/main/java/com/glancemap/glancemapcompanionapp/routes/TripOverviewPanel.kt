@@ -190,7 +190,8 @@ private fun TripOverviewDayChips(
     val haptics = LocalHapticFeedback.current
     val list = rememberLazyListState()
     val selectedIndex = stages.indexOfFirst { it.day.id == selectedDayId }
-    LaunchedEffect(selectedIndex) { if (selectedIndex >= 0) list.animateScrollToItem(selectedIndex) }
+    // A jump, not animateScrollToItem, which can crash inside Compose (see PhoneHikeTabRow).
+    LaunchedEffect(selectedIndex) { if (selectedIndex >= 0) list.scrollToItem(selectedIndex) }
     LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(stages, key = { it.day.id }) { stage ->
             val selected = stage.day.id == selectedDayId
