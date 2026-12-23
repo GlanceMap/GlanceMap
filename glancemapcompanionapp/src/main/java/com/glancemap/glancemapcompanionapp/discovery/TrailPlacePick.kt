@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.glancemap.trailcore.geo.GeoPoint
 
+/** The two ways to look for trails somewhere else. */
+internal enum class TrailPlaceWay { SEARCH, PICK }
+
 /** How a pick ended: the tapped place, or null when the hiker gave it up. */
 internal class TrailPlacePickEnd(
     val place: GeoPoint?,
@@ -20,6 +23,18 @@ internal class TrailPlacePick {
     /** Waits until the map has opened the panel again. */
     var ended by mutableStateOf<TrailPlacePickEnd?>(null)
         private set
+
+    /** Chosen in the tab row's menu, until the panel, which has the map's actions, does it. */
+    var asked by mutableStateOf<TrailPlaceWay?>(null)
+        private set
+
+    fun ask(way: TrailPlaceWay) {
+        asked = way
+    }
+
+    fun answered() {
+        asked = null
+    }
 
     fun start() {
         ended = null

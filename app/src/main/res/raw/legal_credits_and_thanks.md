@@ -76,6 +76,7 @@ This page is the user-friendly credit summary for the main projects and communit
    - OpenTopoMap, OpenFreeMap, CyclOSM and OpenStreetMap France, Esri, MapTiler, Tracestrack,
      Open Waters, VersaTiles, Mapterhorn, Waymarked Trails, OpenSnowMap, OpenSeaMap, FOEN, PatriNat,
      NOAA/NWS, EUMETNET OPERA and NASA GIBS.
+   - SchweizMobil and the Swiss Federal Roads Office FEDRO, for the hiking routes of Switzerland.
    - Links and licences: `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Additional thanks

@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Znajdź szlaki</string>
     <string name="trails_unnamed">Szlak bez nazwy</string>
+    <string name="trails_numbered">Szlak %1$s</string>
     <string name="trails_loading">Szukanie szlaków…</string>
     <string name="trails_row_away">%1$s stąd</string>
     <string name="trails_row_long_distance">Szlak długodystansowy</string>
@@ -9,6 +10,7 @@
     <string name="trails_row_ferry">Obejmuje prom</string>
     <string name="trails_row_train">Obejmuje przejazd pociągiem</string>
     <string name="trails_credit">Szlaki z Waymarked Trails, © współtwórcy OpenStreetMap</string>
+    <string name="trails_credit_swiss">Szlaki z SchweizMobil, © Szwajcarski Federalny Urząd Dróg (ASTRA)</string>
     <string name="trails_empty_title">Brak oznakowanych szlaków</string>
     <string name="trails_empty_text">Przesuń mapę lub wyszukaj inne miejsce.</string>
     <string name="trails_zoom_title">Przybliż, aby zobaczyć szlaki</string>
@@ -24,6 +26,7 @@
     <string name="trails_action_library">Otwórz Bibliotekę</string>
     <string name="trails_action_retry">Spróbuj ponownie</string>
     <string name="trails_action_more">Więcej informacji</string>
+    <string name="trails_action_less">Mniej informacji</string>
     <string name="trails_action_save">Zapisz w Bibliotece</string>
     <string name="trails_action_show">Pokaż w Bibliotece</string>
     <string name="trails_action_source">Zobacz źródło</string>
@@ -42,7 +45,7 @@
     <string name="trails_fact_marked">Oznakowanie</string>
     <string name="trails_fact_conditions">Warunki</string>
     <string name="trails_type_loop">Pętla</string>
-    <string name="trails_type_one_way">W jedną stronę</string>
+    <string name="trails_type_one_way">Z A do B</string>
     <string name="trails_conditions_text">Niesprawdzone. Przed wyjściem sprawdź śnieg, zamknięcia i pogodę.</string>
     <string name="trails_estimates">Czas, podejście i zejście są szacunkowe.</string>
     <string name="trails_gaps">Część tego szlaku nie jest zmapowana. Długość jest niepełna, a czas i podejście nie są pokazywane.</string>
@@ -67,8 +70,11 @@
     <string name="discovery_use_center">Użyj środka mapy</string>
     <string name="trails_row_climb">%1$s podejścia</string>
     <string name="trails_count_filtered">Szlaki: %1$d z %2$d</string>
+    <string name="trails_filter_shape">Pętla lub z A do B</string>
     <string name="trails_filter_distance">Dystans</string>
     <string name="trails_filter_difficulty">Trudność</string>
+    <string name="trails_filter_source">Źródło</string>
+    <string name="trails_source_failed">Brak odpowiedzi: %1$s</string>
     <string name="trails_filter_up_to">Do %1$s</string>
     <string name="trails_filter_checking">Sprawdzono %1$d z %2$d</string>
     <string name="trails_filter_none">Żaden szlak nie pasuje do filtrów</string>
@@ -88,5 +94,11 @@
         <item quantity="few">%1$d szlaki</item>
         <item quantity="many">%1$d szlaków</item>
         <item quantity="other">%1$d szlaku</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d szlak tutaj</item>
+        <item quantity="few">%1$d szlaki tutaj</item>
+        <item quantity="many">%1$d szlaków tutaj</item>
+        <item quantity="other">%1$d szlaku tutaj</item>
     </plurals>
 </resources>

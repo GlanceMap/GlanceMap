@@ -60,7 +60,37 @@ internal fun TrailFilterChoices(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .testTag("trail-filter-choices"),
     ) {
-        if (kind == TrailFilterKind.DIFFICULTY) GradeCells(inputs) else RangeCells(kind, inputs)
+        when (kind) {
+            TrailFilterKind.SHAPE -> ShapeCells(inputs)
+            TrailFilterKind.DIFFICULTY -> GradeCells(inputs)
+            TrailFilterKind.SOURCE -> SourceCells(inputs)
+            else -> RangeCells(kind, inputs)
+        }
+    }
+}
+
+/** Loop or A to B; tapping the chosen one again shows both. */
+@Composable
+private fun RowScope.ShapeCells(inputs: TrailRowInputs) {
+    val chosen = inputs.filters.loop
+    listOf(true, false).forEach { loop ->
+        val name = stringResource(trailShapeName(loop))
+        ChoiceCell(name, name, selected = chosen == loop, modifier = Modifier.weight(1f)) {
+            inputs.onFilters(inputs.filters.copy(loop = loop.takeIf { it != chosen }))
+        }
+        if (loop) VerticalDivider()
+    }
+}
+
+/** The sources in use; the others are not asked. */
+@Composable
+private fun RowScope.SourceCells(inputs: TrailRowInputs) {
+    val used = inputs.origins.without(inputs.filters.sourcesOff)
+    inputs.origins.forEachIndexed { index, origin ->
+        if (index > 0) VerticalDivider()
+        ChoiceCell(origin.label, origin.label, selected = origin in used, modifier = Modifier.weight(1f)) {
+            inputs.onFilters(inputs.filters.toggled(origin, inputs.origins))
+        }
     }
 }
 

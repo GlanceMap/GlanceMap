@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +14,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,21 +32,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.guidance.formatGuidanceDuration
-import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
-import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
 
 /** The filters scroll away with the list, as half a screen has little room for both. */
 @Composable
@@ -61,14 +59,17 @@ internal fun TrailList(
         TrailListProgress(loading || shown.pending > 0)
         LazyColumn(Modifier.fillMaxSize().testTag("trail-list")) {
             item(key = "filters") { TrailFilterBar(shown, inputs, menu) }
+            if (inputs.sources.failed.isNotEmpty()) item(key = "failed") { TrailSourcesFailedNote(inputs.sources) }
             trailRows(shown.matching, inputs)
             if (shown.matching.isEmpty() && shown.pending == 0) {
                 item(key = "none") {
                     TrailListNote(
-                        R.string.trails_filter_none,
+                        if (inputs.isFiltered) R.string.trails_filter_none else R.string.trails_empty_title,
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
-                    OutlinedButton(clear) { Text(stringResource(R.string.trails_filter_clear)) }
+                    if (inputs.isFiltered) {
+                        OutlinedButton(clear) { Text(stringResource(R.string.trails_filter_clear)) }
+                    }
                 }
             }
             if (shown.unknown.isNotEmpty()) {
@@ -81,15 +82,42 @@ internal fun TrailList(
     }
 }
 
+/** The trails under the hiker's finger where several share the ground, instead of the whole list. */
+@Composable
+internal fun PickedTrails(
+    picked: List<NearbyTrail>,
+    inputs: TrailRowInputs,
+    onBack: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_action_back))
+            }
+            Text(
+                pluralStringResource(R.plurals.trails_here, picked.size, picked.size),
+                Modifier
+                    .padding(start = 4.dp)
+                    .semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        LazyColumn(Modifier.fillMaxSize().testTag("trails-here")) { trailRows(picked, inputs) }
+    }
+}
+
 private fun LazyListScope.trailRows(
     trails: List<NearbyTrail>,
     inputs: TrailRowInputs,
 ) {
     items(trails, key = { it.trail.id }) { nearby ->
-        LaunchedEffect(nearby.trail.id, inputs.filters.isActive) { inputs.loadSummary(nearby.trail) }
+        LaunchedEffect(nearby.trail.id) { inputs.summaries.load(nearby.trail) }
         TrailRow(
             nearby.trail,
-            trailRowFacts(nearby, inputs.summaries[nearby.trail.id], inputs.isMetric),
+            trailRowFacts(nearby, inputs),
         ) { inputs.onOpen(nearby.trail, nearby.metersAway) }
         HorizontalDivider()
     }
@@ -106,6 +134,20 @@ private fun TrailListNote(
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** The trails of the other sources are listed below it. */
+@Composable
+private fun TrailSourcesFailedNote(sources: TrailSources) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.trails_source_failed, sources.failed.joinToString(" + ") { it.label }),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(sources.onRetry) { Text(stringResource(R.string.trails_action_retry)) }
+    }
 }
 
 /** Grey rows in the shape of the list to come. */
@@ -150,71 +192,5 @@ private fun TrailListProgress(loading: Boolean) {
     }
 }
 
-@Composable
-private fun TrailRow(
-    trail: PublishedTrail,
-    facts: String,
-    onOpen: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpen)
-            .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TrailSignBadge(trail.sign)
-        Column(Modifier.weight(1f)) {
-            Text(
-                trail.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                facts,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** Length, time and climb when known, then a ride or the difficulty, then how far it is from the middle of the map. */
-@Composable
-private fun trailRowFacts(
-    nearby: NearbyTrail,
-    summary: TrailSummary?,
-    isMetric: Boolean,
-): String {
-    val ride = summary?.transport?.firstOrNull()?.shortResource
-    val kind =
-        when {
-            nearby.trail.longDistance -> R.string.trails_row_long_distance
-            else -> ride ?: summary?.difficulty?.nameResource
-        }
-    return listOfNotNull(
-        summary?.distanceMeters?.let { formatPhoneMapMeasuredDistance(it, isMetric) },
-        summary?.climb?.let { formatGuidanceDuration(LocalContext.current, it.seconds.toLong()) },
-        summary?.climb?.let {
-            stringResource(R.string.trails_row_climb, formatPhoneMapElevation(it.ascentMeters, isMetric))
-        },
-        kind?.let { stringResource(it) },
-        nearby.metersAway?.let { trailDistanceAway(it, isMetric) },
-    ).joinToString(" · ")
-}
-
-@Composable
-internal fun trailDistanceAway(
-    meters: Double,
-    isMetric: Boolean,
-): String = stringResource(R.string.trails_row_away, formatPhoneMapMeasuredDistance(roundedAway(meters), isMetric))
-
-/** The lines are simplified, so the last metres mean nothing. */
-private fun roundedAway(meters: Double): Double = (meters / AWAY_STEP_METERS).toLong() * AWAY_STEP_METERS
-
 private val PROGRESS_HEIGHT = 4.dp
 private const val SECOND_LINE = 0.7f
-private const val AWAY_STEP_METERS = 50.0

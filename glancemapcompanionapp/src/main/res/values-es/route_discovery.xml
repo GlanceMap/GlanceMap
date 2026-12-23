@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Buscar senderos</string>
     <string name="trails_unnamed">Sendero sin nombre</string>
+    <string name="trails_numbered">Sendero %1$s</string>
     <string name="trails_loading">Buscando senderos…</string>
     <string name="trails_row_away">a %1$s</string>
     <string name="trails_row_long_distance">Sendero de gran recorrido</string>
@@ -9,6 +10,7 @@
     <string name="trails_row_ferry">Incluye un ferri</string>
     <string name="trails_row_train">Incluye un tren</string>
     <string name="trails_credit">Senderos de Waymarked Trails, © colaboradores de OpenStreetMap</string>
+    <string name="trails_credit_swiss">Senderos de SchweizMobil, © Oficina Federal de Carreteras de Suiza (ASTRA)</string>
     <string name="trails_empty_title">No hay senderos señalizados aquí</string>
     <string name="trails_empty_text">Mueve el mapa o busca otro lugar.</string>
     <string name="trails_zoom_title">Acerca el mapa para ver senderos</string>
@@ -24,6 +26,7 @@
     <string name="trails_action_library">Abrir Biblioteca</string>
     <string name="trails_action_retry">Reintentar</string>
     <string name="trails_action_more">Más información</string>
+    <string name="trails_action_less">Menos información</string>
     <string name="trails_action_save">Guardar en Biblioteca</string>
     <string name="trails_action_show">Ver en Biblioteca</string>
     <string name="trails_action_source">Ver fuente</string>
@@ -42,7 +45,7 @@
     <string name="trails_fact_marked">Señalización</string>
     <string name="trails_fact_conditions">Condiciones</string>
     <string name="trails_type_loop">Circular</string>
-    <string name="trails_type_one_way">Solo ida</string>
+    <string name="trails_type_one_way">De A a B</string>
     <string name="trails_conditions_text">Sin comprobar. Consulta la nieve, los cierres y el tiempo antes de salir.</string>
     <string name="trails_estimates">El tiempo, la subida y la bajada son estimaciones.</string>
     <string name="trails_gaps">Parte de este sendero no está cartografiada. Su longitud está incompleta y no se muestran el tiempo ni la subida.</string>
@@ -67,8 +70,11 @@
     <string name="discovery_use_center">Usar el centro del mapa</string>
     <string name="trails_row_climb">%1$s de subida</string>
     <string name="trails_count_filtered">%1$d de %2$d senderos</string>
+    <string name="trails_filter_shape">Circular o de A a B</string>
     <string name="trails_filter_distance">Distancia</string>
     <string name="trails_filter_difficulty">Dificultad</string>
+    <string name="trails_filter_source">Fuente</string>
+    <string name="trails_source_failed">Sin respuesta de %1$s</string>
     <string name="trails_filter_up_to">Hasta %1$s</string>
     <string name="trails_filter_checking">%1$d de %2$d comprobados</string>
     <string name="trails_filter_none">Ningún sendero coincide con tus filtros</string>
@@ -87,5 +93,10 @@
         <item quantity="one">%1$d sendero</item>
         <item quantity="many">%1$d senderos</item>
         <item quantity="other">%1$d senderos</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d sendero aquí</item>
+        <item quantity="many">%1$d senderos aquí</item>
+        <item quantity="other">%1$d senderos aquí</item>
     </plurals>
 </resources>

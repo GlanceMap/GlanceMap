@@ -11,17 +11,34 @@ import java.util.Locale
 internal enum class TrailFilterKind(
     val label: Int,
 ) {
+    /** Loop or A to B. */
+    SHAPE(R.string.trails_filter_shape),
     DISTANCE(R.string.trails_filter_distance),
     TIME(R.string.trails_fact_time),
     CLIMB(R.string.trails_fact_climb),
     DIFFICULTY(R.string.trails_filter_difficulty),
+
+    /** Only offered where several sources have trails. */
+    SOURCE(R.string.trails_filter_source),
 }
 
 @Composable
 internal fun TrailFilters.value(
     kind: TrailFilterKind,
-    isMetric: Boolean,
-): String? = if (kind == TrailFilterKind.DIFFICULTY) difficultyText() else rangeText(kind, range(kind), isMetric)
+    inputs: TrailRowInputs,
+): String? =
+    when (kind) {
+        TrailFilterKind.SHAPE -> loop?.let { stringResource(trailShapeName(it)) }
+        TrailFilterKind.DIFFICULTY -> difficultyText()
+        TrailFilterKind.SOURCE ->
+            inputs.origins
+                .without(sourcesOff)
+                .takeIf { it != inputs.origins }
+                ?.names()
+        else -> rangeText(kind, range(kind), inputs.isMetric)
+    }
+
+internal fun trailShapeName(loop: Boolean): Int = if (loop) R.string.trails_type_loop else R.string.trails_type_one_way
 
 @Composable
 private fun TrailFilters.difficultyText(): String? {
@@ -77,7 +94,7 @@ internal fun TrailFilters.range(kind: TrailFilterKind): TrailRange =
         TrailFilterKind.DISTANCE -> distanceMeters
         TrailFilterKind.TIME -> seconds
         TrailFilterKind.CLIMB -> ascentMeters
-        TrailFilterKind.DIFFICULTY -> TrailRange()
+        TrailFilterKind.SHAPE, TrailFilterKind.DIFFICULTY, TrailFilterKind.SOURCE -> TrailRange()
     }
 
 internal fun TrailFilters.with(
@@ -88,7 +105,7 @@ internal fun TrailFilters.with(
         TrailFilterKind.DISTANCE -> copy(distanceMeters = range)
         TrailFilterKind.TIME -> copy(seconds = range)
         TrailFilterKind.CLIMB -> copy(ascentMeters = range)
-        TrailFilterKind.DIFFICULTY -> this
+        TrailFilterKind.SHAPE, TrailFilterKind.DIFFICULTY, TrailFilterKind.SOURCE -> this
     }
 
 /** The selected grades, as places in [TrailDifficulty]. */
