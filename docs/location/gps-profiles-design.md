@@ -1,10 +1,11 @@
 # GPS Profiles Tuned To The Watch Chip (Design)
 
-Status: proposal, updated 2026-12-13. The profile, TBT and Advanced changes below are not
-implemented. Built on `codex/gps-chip-sleep-profiles` and listed under "Already built": the GPS
-chip test, the screen-off batching check, sparse-cadence jump confirmation, satellite-aware point
-spacing, the No GPS signal saver and Battery-capture delivery counts. Values marked *(run X)* are
-set by the battery runs below.
+Status: partly built, updated 2026-12-23. Built: Best trace as the default (1 s with the screen on
+and off, hike and bike), 1 s with the screen on for Long battery, the end of Balanced with its
+settings migration, and everything under "Already built". Not built: Long battery's screen-off
+target (still 20 s hike, 10 s bike), any tuning from the chip-test result, the TBT GPS mode names
+(Level 2) and the Advanced additions (Level 3). Runs A and B are done; C and D are still to do.
+Values marked *(run X)* are set by the battery runs below.
 
 ## Problem
 
@@ -176,7 +177,7 @@ quality. A run that is mostly indoors or under one 1% step on the OnePlus does n
 
 | Run | GPS Source | REC screen off | Decides |
 |---|---|---|---|
-| **A** | Watch Only | 1 s (Advanced) | Best trace cost |
+| **A** (done) | Watch Only | 1 s (Advanced) | Best trace cost |
 | **B** (done) | Watch Only | 10 s (Balanced) | Balanced dropped: no measurable saving |
 | **C** | Watch Only | 15 s (Advanced; about 31 s delivered) | Long battery saving and target; checks sparse jump confirmation |
 | **D** | Auto, phone connected | 1 s (Advanced) | Phone-location cost; whether holding works (`screenOffLocationFixCount` against `screenOffLocationCallbackCount`) |
