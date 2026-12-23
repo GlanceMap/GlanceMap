@@ -193,7 +193,7 @@ internal fun PhoneMapFindTrailsPanel(
                     map.zoomIn()
                 },
                 onOpenLibrary = { ui.value = ui.value.openToolPage(MapTool.LIBRARY, featureSettings = false) },
-                onMoreInfo = { ui.value = ui.value.expandTool() },
+                onMoreInfo = { more -> ui.value = ui.value.run { if (more) expandTool() else collapseTool() } },
                 onHike = navigation.onHikeTrail,
                 onSendRoute = navigation.onSendRoute,
             ),

@@ -23,23 +23,19 @@ import com.glancemap.glancemapcompanionapp.hike.hikeDuration
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeElevationText
 import com.glancemap.trailcore.profile.TrailRouteProfile
 
-/** A trail's numbers, height graph and notices; the expanded panel adds everything else known about it. */
+/** A trail's numbers, height graph and notices. */
 @Composable
 internal fun TrailFacts(
     trail: PublishedTrail,
-    display: FindTrailsDisplay,
+    isMetric: Boolean,
 ) {
     val profile = trail.profile ?: return
     val climb = profile.takeIf { trail.hasReliableClimb }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TrailNumbers(profile, climb, display.isMetric)
-        climb?.let { TrailHeightGraph(it, display.isMetric) }
+        TrailNumbers(profile, climb, isMetric)
+        climb?.let { TrailHeightGraph(it, isMetric) }
         trail.transport.forEach { TrailNotice(it.messageResource) }
         if (trail.hasGaps) TrailNotice(R.string.trails_gaps)
-        if (display.expanded) {
-            TrailMoreFacts(trail, climb, display.isMetric)
-            if (climb != null) TrailNotice(R.string.trails_estimates)
-        }
     }
 }
 
@@ -86,12 +82,13 @@ private fun TrailNotice(message: Int) {
     Text(stringResource(message), style = MaterialTheme.typography.bodySmall)
 }
 
+/** Everything else known about a trail, for the expanded panel. */
 @Composable
-private fun TrailMoreFacts(
+internal fun TrailMoreFacts(
     trail: PublishedTrail,
-    climb: TrailRouteProfile?,
     metric: Boolean,
 ) {
+    val climb = trail.profile?.takeIf { trail.hasReliableClimb }
     if (trail.description.isNotBlank()) Text(trail.description, style = MaterialTheme.typography.bodyMedium)
     trail.difficulty?.let {
         val text = "${stringResource(it.nameResource)}. ${stringResource(it.adviceResource)}"
@@ -111,6 +108,7 @@ private fun TrailMoreFacts(
     val marking = listOfNotNull(trail.sign?.label, trail.signDescription).filter(String::isNotBlank)
     if (marking.isNotEmpty()) TrailFactLine(R.string.trails_fact_marked, marking.joinToString(", "))
     TrailFactLine(R.string.trails_fact_conditions, stringResource(R.string.trails_conditions_text))
+    if (climb != null) TrailNotice(R.string.trails_estimates)
 }
 
 @Composable

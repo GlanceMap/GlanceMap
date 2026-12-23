@@ -56,7 +56,8 @@ internal data class FindTrailsPanelActions(
     val onPickPlace: () -> Unit,
     val onZoomIn: () -> Unit,
     val onOpenLibrary: () -> Unit,
-    val onMoreInfo: () -> Unit,
+    /** Shows everything known about the opened trail on the full screen, or the short view again. */
+    val onMoreInfo: (more: Boolean) -> Unit,
     /** Opens the trail in its own Activity tab, or creates the trip planned from it. */
     val onHike: (route: RouteLibraryRoute, trip: PhoneHikeTripRequest?) -> Unit,
     /** Null when the hiker uses no watch. */

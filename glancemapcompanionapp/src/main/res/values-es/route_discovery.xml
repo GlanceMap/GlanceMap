@@ -24,6 +24,7 @@
     <string name="trails_action_library">Abrir Biblioteca</string>
     <string name="trails_action_retry">Reintentar</string>
     <string name="trails_action_more">Más información</string>
+    <string name="trails_action_less">Menos información</string>
     <string name="trails_action_save">Guardar en Biblioteca</string>
     <string name="trails_action_show">Ver en Biblioteca</string>
     <string name="trails_action_source">Ver fuente</string>

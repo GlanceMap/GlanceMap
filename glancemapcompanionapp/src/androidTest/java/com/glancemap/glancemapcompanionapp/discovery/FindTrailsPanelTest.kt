@@ -6,9 +6,12 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -112,17 +115,24 @@ class FindTrailsPanelTest {
     }
 
     @Test
-    fun moreInfoShowsConditionsAndTheSource() {
+    fun moreInfoShowsConditionsAndTheSourceAndClosesAgain() {
         val model = show { Panel(it) }
         compose.runOnIdle { model.openTrail(lakeWalk, 100.0) }
-        compose.onNodeWithText("More info").performScrollTo().performClick()
-        compose.runOnIdle {
-            assertEquals(listOf("more"), events)
-            expanded.value = true
-        }
-        compose.onNodeWithText("Conditions").performScrollTo().assertIsDisplayed()
+        val control = compose.onNodeWithTag("trail-more")
+        control.performScrollTo().assertTextEquals("More info").assert(hasStateDescription("Collapsed"))
+        compose.onNodeWithText("Conditions").assertDoesNotExist()
+
+        control.performClick()
+        control.performScrollTo().assertTextEquals("Less info").assert(hasStateDescription("Expanded"))
         compose.onNodeWithText("Hardest part").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Conditions").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("View source").performScrollTo().assertIsDisplayed()
+
+        control.performScrollTo().performClick()
+        compose.onNodeWithText("Conditions").assertDoesNotExist()
+        compose.onNodeWithTag("trail-numbers").assertIsDisplayed()
+        control.performScrollTo().assertTextEquals("More info")
+        compose.runOnIdle { assertEquals(listOf("more", "less"), events) }
     }
 
     @Test
@@ -216,7 +226,10 @@ class FindTrailsPanelTest {
             onPickPlace = { events += "pick" },
             onZoomIn = { events += "zoom" },
             onOpenLibrary = { events += "library" },
-            onMoreInfo = { events += "more" },
+            onMoreInfo = {
+                events += if (it) "more" else "less"
+                expanded.value = it
+            },
             onHike = { route, trip -> events += (trip?.let { "trip:${it.days}:" } ?: "open:") + route.id },
             onSendRoute = { events += "send:$it" },
         )

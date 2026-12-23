@@ -30,6 +30,9 @@ The lines are on the map while the Activity panel is open with the Find trails t
 is saved with the other tabs, the opened trail is not. `PhoneMapBackNavigation` goes from the expanded panel to
 the trail, then to the list, then to the map.
 
+An opened trail shows its numbers and height graph. **More info** below them fills the screen with the panel and shows
+the rest; it stays in place as **Less info**, which brings back the short view from its top.
+
 ## Live search
 
 The list follows the map, but the provider is asked as little as possible:

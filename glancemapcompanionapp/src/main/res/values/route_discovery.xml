@@ -23,6 +23,7 @@
     <string name="trails_action_library">Open Library</string>
     <string name="trails_action_retry">Try again</string>
     <string name="trails_action_more">More info</string>
+    <string name="trails_action_less">Less info</string>
     <string name="trails_action_save">Save to Library</string>
     <string name="trails_action_show">Show in Library</string>
     <string name="trails_action_source">View source</string>
