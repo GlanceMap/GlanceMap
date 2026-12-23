@@ -39,8 +39,8 @@ phone's offline bundle dialog uses it to list the areas covering the map's curre
 the country and region folders. Without a location fix or permission the phone shows no
 suggestion, and its manual list is unchanged.
 
-The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary and delegates
-geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
+The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary, once per guidance
+session, and delegates geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
 private GPX route library. The phone library also calculates profiles for selected-folder and received
 GPX files on a background dispatcher, reusing in-memory results for unchanged sources and pacing settings.
 Folder and received files keep their original storage; unreadable received files retain their file-size

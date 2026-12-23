@@ -229,6 +229,8 @@ A dedicated `GuidanceViewModel` is cleaner if this grows beyond a first pass, be
 
 Current implementation: the session (build, start, pause/resume, reverse, restore after restart and the persisted settings) lives in `GpxTurnByTurnGuidanceController`, which `GpxViewModel` owns and delegates to. It shares the ViewModel's profile cache and the list's display titles. The BRouter guide-back route stays in `GpxViewModel`.
 
+Route preparation happens once, not on every GPS fix: `GpxGuidanceSession.trailSession` converts the route to the shared engine's types on first use, and that `TrailGuidanceSession` splits it into continuous segments and measures them once (`TrailRouteMatcher`). A fix then only scans the prepared route. Code that runs per fix must not copy `trackPoints`, rebuild distances or call `projectTrailLocationToRoute`, which prepares the whole route for a single location. Changing a session with `copy` (for example when the start is reached) prepares it again.
+
 Do not reuse this play button as a recording control. Recording should have its own start/stop affordance when that feature is designed.
 
 ## Persistence

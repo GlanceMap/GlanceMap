@@ -1,7 +1,9 @@
 package com.glancemap.glancemapwearos.data.repository.internal
 
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -11,12 +13,19 @@ import java.nio.file.StandardCopyOption
 // a write that was interrupted before the move.
 
 /** Writes and fsyncs, so a power loss cannot leave a partly written file to be moved into place. */
-internal fun File.writeBytesDurably(bytes: ByteArray) {
+internal fun File.writeBytesDurably(bytes: ByteArray) = writeDurably { it.write(bytes) }
+
+/** [writeBytesDurably] for content produced piece by piece, so it is never held in memory whole. */
+internal fun File.writeDurably(write: (OutputStream) -> Unit) {
     FileOutputStream(this).use { stream ->
-        stream.write(bytes)
+        val buffered = BufferedOutputStream(stream, WRITE_BUFFER_BYTES)
+        write(buffered)
+        buffered.flush()
         stream.fd.sync()
     }
 }
+
+private const val WRITE_BUFFER_BYTES = 64 * 1024
 
 /**
  * Replaces [target] in one step; the existing file is never deleted first. If the move

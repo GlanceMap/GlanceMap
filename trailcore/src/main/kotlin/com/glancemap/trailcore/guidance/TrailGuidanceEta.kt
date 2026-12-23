@@ -65,27 +65,65 @@ data class TrailGuidanceEtaProjection(
         return cumulativeSeconds[index] + t * (cumulativeSeconds[index + 1] - cumulativeSeconds[index])
     }
 
-    @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
     fun remainingSecondsAtDistance(
         cumulativeDistancesMeters: List<Double>,
         distanceFromStartMeters: Double?,
+    ): Long? =
+        if (distanceFromStartMeters == null || cumulativeDistancesMeters.size < 2) {
+            null
+        } else {
+            val distance = distanceFromStartMeters.coerceIn(0.0, cumulativeDistancesMeters.last())
+            val segmentIndex =
+                routeSegmentIndex(cumulativeDistancesMeters.binarySearch(distance), cumulativeDistancesMeters.size)
+            remainingSeconds(
+                distance = distance,
+                segmentIndex = segmentIndex,
+                start = cumulativeDistancesMeters[segmentIndex],
+                end = cumulativeDistancesMeters[segmentIndex + 1],
+            )
+        }
+
+    /** The same lookup for distances kept as primitives, so a GPS fix does not box the whole route. */
+    fun remainingSecondsAtDistance(
+        cumulativeDistancesMeters: DoubleArray,
+        distanceFromStartMeters: Double?,
+    ): Long? =
+        if (distanceFromStartMeters == null || cumulativeDistancesMeters.size < 2) {
+            null
+        } else {
+            val distance = distanceFromStartMeters.coerceIn(0.0, cumulativeDistancesMeters.last())
+            val segmentIndex =
+                routeSegmentIndex(cumulativeDistancesMeters.binarySearch(distance), cumulativeDistancesMeters.size)
+            remainingSeconds(
+                distance = distance,
+                segmentIndex = segmentIndex,
+                start = cumulativeDistancesMeters[segmentIndex],
+                end = cumulativeDistancesMeters[segmentIndex + 1],
+            )
+        }
+
+    private fun routeSegmentIndex(
+        searchResult: Int,
+        pointCount: Int,
+    ): Int {
+        val lastSegment = pointCount - 2
+        return if (searchResult >= 0) {
+            searchResult.coerceAtMost(lastSegment)
+        } else {
+            (-searchResult - 2).coerceIn(0, lastSegment)
+        }
+    }
+
+    private fun remainingSeconds(
+        distance: Double,
+        segmentIndex: Int,
+        start: Double,
+        end: Double,
     ): Long? {
-        if (distanceFromStartMeters == null || cumulativeDistancesMeters.size < 2) return null
-        val total = totalSeconds ?: return null
-        val distance = distanceFromStartMeters.coerceIn(0.0, cumulativeDistancesMeters.last())
-        val segmentIndex =
-            cumulativeDistancesMeters.binarySearch(distance).let { index ->
-                if (index >= 0) {
-                    index.coerceAtMost(cumulativeDistancesMeters.lastIndex - 1)
-                } else {
-                    (-index - 2).coerceIn(0, cumulativeDistancesMeters.lastIndex - 1)
-                }
-            }
-        val start = cumulativeDistancesMeters[segmentIndex]
-        val end = cumulativeDistancesMeters[segmentIndex + 1]
+        val total = totalSeconds
         val fraction = if (end > start) ((distance - start) / (end - start)).coerceIn(0.0, 1.0) else 0.0
-        val elapsed = secondsAtRoutePosition(segmentIndex, fraction) ?: return null
-        return (total - elapsed).toLong().coerceAtLeast(0L)
+        val elapsed = secondsAtRoutePosition(segmentIndex, fraction)
+        return if (total == null || elapsed == null) null else (total - elapsed).toLong().coerceAtLeast(0L)
     }
 }
 

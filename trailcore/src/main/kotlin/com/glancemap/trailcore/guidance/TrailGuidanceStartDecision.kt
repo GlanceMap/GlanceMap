@@ -1,7 +1,6 @@
 package com.glancemap.trailcore.guidance
 
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.profile.TrailPoint
 
 const val TRAIL_GUIDANCE_ROUTE_START_NEAREST_POINT = "NEAREST_POINT"
 const val TRAIL_GUIDANCE_ROUTE_START_ASK = "ASK"
@@ -35,14 +34,12 @@ fun evaluateTrailGuidanceStartDecision(
     tuning: TrailGuidanceTuning = TrailGuidanceTuning(),
 ): TrailGuidanceStartDecisionResult {
     if (location == null || session.startReached) return TrailGuidanceStartDecisionResult(0)
-    val points = session.trackPoints.map(TrailPoint::location)
-    val start = points.firstOrNull() ?: return TrailGuidanceStartDecisionResult(0)
-    val end = points.lastOrNull() ?: return TrailGuidanceStartDecisionResult(0)
+    val start = session.trackPoints.firstOrNull()?.location ?: return TrailGuidanceStartDecisionResult(0)
+    val end = session.trackPoints.last().location
     val projection =
-        projectTrailLocationToRoute(
-            trackPoints = session.trackPoints,
-            cumulativeDistancesMeters = session.cumulativeDistancesMeters,
+        session.routeMatcher.project(
             location = location,
+            previousDistanceFromStartMeters = null,
         ) ?: return TrailGuidanceStartDecisionResult(0)
     val distanceToStart = haversineMeters(location, start)
     val distanceToEnd = haversineMeters(location, end)

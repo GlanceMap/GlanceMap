@@ -29,7 +29,7 @@
     },
     "function": {
       "ComplexCondition": 11,
-      "CyclomaticComplexMethod": 152,
+      "CyclomaticComplexMethod": 151,
       "LargeClass": 15,
       "LongMethod": 175,
       "LongParameterList": 176,

@@ -529,6 +529,10 @@ class GpxViewModel(
                 processFilesUntilCurrent(
                     files = files,
                     isCurrent = { reloadCoordinator.isCurrent(requestId) },
+                    onFileFailure = { file, error ->
+                        logGpxFileFailure("list", error)
+                        unreadableGpxFileState(file, isActive = file.absolutePath in activePaths)
+                    },
                     processFile = { file ->
                         val path = file.absolutePath
                         val sig = sigOf(file)
@@ -1140,12 +1144,15 @@ class GpxViewModel(
 
                     val path = file.absolutePath
                     val profile =
-                        getOrBuildProfile(
-                            path = path,
-                            file = file,
-                            sig = sigOf(file),
-                            cacheGeneration = reloadId,
-                        )
+                        runCatching {
+                            getOrBuildProfile(
+                                path = path,
+                                file = file,
+                                sig = sigOf(file),
+                                cacheGeneration = reloadId,
+                            )
+                        }.onFailure { error -> logGpxFileFailure("map", error) }
+                            .getOrNull() ?: return@mapNotNull null
 
                     val start = profile.points.firstOrNull()?.latLong
                     val end = profile.points.lastOrNull()?.latLong

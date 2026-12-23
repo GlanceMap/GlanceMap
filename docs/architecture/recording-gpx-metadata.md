@@ -86,6 +86,23 @@ point, unless the pause is joined into one continuous line (see below). Manual p
 values without suitable historical measurements remain unknown. Auto-pause thresholds
 and active-time backdating are unchanged.
 
+## Recovery draft
+
+The watch saves the running recording to `current.json` about once a minute and on important changes
+(`RecordingDraftPersistScheduler`, `TraceRecordingDraftStore`). Each save rewrites the whole recording:
+it goes to a temporary file, is synced to storage and then replaces the old draft in one step, so an
+interrupted save leaves the previous draft usable. Points are encoded and written one at a time instead
+of being held in memory as one document. Fields without a value are left out; drafts from earlier
+versions, which wrote them as `null`, read back the same.
+
+## Reading GPX files
+
+The watch GPX parser treats a value that is missing, not a number, `NaN` or infinite as missing, and
+drops only the point when its coordinates are unusable; a segment break on that point moves to the next
+one. A file that still cannot be loaded stays in the list without a distance, and the other files load
+normally. The debug log records the kind of error, the file size and the number of points read, never the
+name or content.
+
 ## GPS-gap segments
 
 The rule and the segment-transition distance live in `:trailcore`

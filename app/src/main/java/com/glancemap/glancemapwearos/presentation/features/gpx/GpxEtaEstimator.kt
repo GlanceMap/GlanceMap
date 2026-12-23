@@ -34,7 +34,7 @@ internal data class GpxEtaProjection(
     ): Double? = trailProjection.secondsAtRoutePosition(position.segmentIndex, position.t)
 
     fun remainingSecondsAtDistance(
-        cumulativeDistancesMeters: List<Double>,
+        cumulativeDistancesMeters: DoubleArray,
         distanceFromStartMeters: Double?,
     ): Long? = trailProjection.remainingSecondsAtDistance(cumulativeDistancesMeters, distanceFromStartMeters)
 }
@@ -84,7 +84,7 @@ internal data class GpxRouteEtaProjection(
 ) {
     fun remainingSecondsAtDistance(
         distanceFromStartMeters: Double?,
-    ): Long? = etaProjection.remainingSecondsAtDistance(cumulativeDistancesMeters.toList(), distanceFromStartMeters)
+    ): Long? = etaProjection.remainingSecondsAtDistance(cumulativeDistancesMeters, distanceFromStartMeters)
 }
 
 internal fun buildRouteEtaProjection(
