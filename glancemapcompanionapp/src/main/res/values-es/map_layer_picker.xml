@@ -59,6 +59,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">El 3D no está disponible para mapas MBTiles vectoriales. Usa un mapa sin conexión (OAM), ráster o en línea.</string>
     <string name="map_layer_night_unavailable">Solo en mapas sin conexión.</string>
     <string name="map_layer_contours_unavailable">Solo en mapas MBTiles. Los demás mapas traen sus propias curvas de nivel o no tienen.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">No disponible en este mapa MBTiles. Las curvas de nivel necesitan un mapa vectorial en formato OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">No hay datos de altitud de la zona de este mapa. En la Biblioteca, abre el menú del mapa y toca «Descargar datos de altitud y de rutas».</string>
     <string name="map_layer_hillshade_unavailable">No disponible en mapas MBTiles ni sin mapa. En mapas MBTiles vectoriales, usa «Curvas».</string>
     <string name="map_layer_buildings_unavailable">Solo en el mapa en línea OpenFreeMap y no junto a un mapa sin conexión.</string>
     <string name="map_layer_overlay_names">Nombres</string>

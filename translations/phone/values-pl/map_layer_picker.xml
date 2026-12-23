@@ -59,6 +59,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">Widok 3D nie jest dostępny dla wektorowych map MBTiles. Użyj mapy offline (OAM), rastrowej lub online.</string>
     <string name="map_layer_night_unavailable">Tylko na mapach offline.</string>
     <string name="map_layer_contours_unavailable">Tylko na mapach MBTiles. Inne mapy mają własne poziomice albo nie mają ich wcale.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Nie na tej mapie MBTiles. Poziomice wymagają mapy wektorowej w formacie OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Brak danych wysokościowych dla obszaru tej mapy. W Bibliotece otwórz menu mapy i dotknij „Pobierz dane wysokości i wyznaczania tras”.</string>
     <string name="map_layer_hillshade_unavailable">Niedostępne na mapach MBTiles i bez mapy. Na wektorowych mapach MBTiles użyj „Poziomice”.</string>
     <string name="map_layer_buildings_unavailable">Tylko na mapie online OpenFreeMap i nie obok mapy offline.</string>
     <string name="map_layer_overlay_names">Nazwy</string>

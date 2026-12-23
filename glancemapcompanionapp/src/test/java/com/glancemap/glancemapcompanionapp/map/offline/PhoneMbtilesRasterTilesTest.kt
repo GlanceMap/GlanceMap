@@ -56,8 +56,11 @@ class PhoneMbtilesRasterTilesTest {
     fun rasterAndVectorFilesAreToldApartFromTheirMetadata() {
         assertEquals(PhoneMbtilesKind.RASTER, phoneMbtilesKind(mapOf("format" to "png")))
         assertEquals(PhoneMbtilesKind.RASTER, phoneMbtilesKind(mapOf("format" to "webp", "maxzoom" to "16")))
-        assertEquals(PhoneMbtilesKind.VECTOR, phoneMbtilesKind(mapOf("format" to "pbf")))
-        assertEquals(PhoneMbtilesKind.VECTOR, phoneMbtilesKind(mapOf("json" to "{\"vector_layers\":[]}")))
+        assertEquals(PhoneMbtilesKind.PLAIN_VECTOR, phoneMbtilesKind(mapOf("format" to "pbf")))
+        assertEquals(PhoneMbtilesKind.PLAIN_VECTOR, phoneMbtilesKind(mapOf("json" to "{\"vector_layers\":[]}")))
+        val layers = listOf("water", "transportation", "place", "landuse").joinToString(",") { "{\"id\":\"$it\"}" }
+        val openMapTiles = mapOf("format" to "pbf", "json" to "{\"vector_layers\":[$layers]}")
+        assertEquals(PhoneMbtilesKind.VECTOR, phoneMbtilesKind(openMapTiles))
         assertEquals(PhoneMbtilesKind.INVALID, phoneMbtilesKind(mapOf("format" to "tiff")))
         assertEquals(PhoneMbtilesKind.INVALID, phoneMbtilesKind(emptyMap()))
     }
@@ -67,6 +70,7 @@ class PhoneMbtilesRasterTilesTest {
         assertTrue(phoneMbtilesSupports3d(PhoneMbtilesKind.RASTER))
         assertTrue(phoneMbtilesSupports3d(null))
         assertFalse(phoneMbtilesSupports3d(PhoneMbtilesKind.VECTOR))
+        assertFalse(phoneMbtilesSupports3d(PhoneMbtilesKind.PLAIN_VECTOR))
 
         val vector = PhoneOfflineMap(File("kind-vector.mbtiles"))
         val raster = PhoneOfflineMap(File("kind-raster.mbtiles"))

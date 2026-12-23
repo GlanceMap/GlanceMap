@@ -63,10 +63,14 @@ shading made on the phone from the `.hgt` files it already has: the bundle's Sta
 terrain, read through `PhoneElevationRepository`. Nothing is downloaded for them. Raster files and the plain
 vector style are left alone. `MbtilesRelief` owns the feature and is called from `MbtilesMapContent`.
 
-- **When.** The Layers panel's Contours shortcut (`PhoneMapSettings.contoursEnabled`, on by default, shown on
-  MBTiles base maps) turns both on and off. They need elevation data (`hasTerrainData`); without it, or where no
-  `.hgt` tile covers the view, nothing is drawn and no error shows: the elevation download stays the way to get
-  data. The older `hillShadingEnabled` setting has no control in the app and is not used here. Night mode dims
+- **When.** The Layers panel's Contours shortcut (`PhoneMapSettings.contoursEnabled`, on by default) turns both on
+  and off. It is greyed with its reason on raster files and on vector files in another scheme, which draw none
+  (`PhoneMbtilesKind`, read in the background from the metadata table; until then the shortcut stays usable).
+  They need elevation data. The shortcut is also greyed when no usable elevation file covers any part of the map's
+  area, and its reason points to the map's download in the Library: `rememberMapHasElevation` asks the same coverage
+  count as the map's elevation badge (`phoneLibraryMapHasElevation`), in the background. A map covered in part keeps
+  the shortcut; where no `.hgt` tile covers the view, or below the first zoom, nothing is drawn and no message shows.
+  The older `hillShadingEnabled` setting has no control in the app and is not used here. Night mode dims
   them with the rest of the map (`PhoneMapNightDim`); MBTiles has no dark style. The A/B blend fades them.
 - **Contours.** A MapLibre `CustomGeometrySource` (`MbtilesContourProvider`) asks for one tile at a time on
   MapLibre's worker threads, from zoom 12 to 15, and enlarges zoom 15 beyond. MapLibre keeps the tiles it has,

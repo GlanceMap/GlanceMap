@@ -42,9 +42,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    bands are unchanged; very fine data can show short steep steps (walls, banks) that coarser data smoothed.
    Where it cannot be drawn the tile is greyed and tapping it gives the reason; while it is on, its safety note
    shows under the shortcuts.
-   **Contours** is only usable on an MBTiles base map with elevation data; it turns the
-   phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
-   `phone-offline-map-data.md`), so on MBTiles it stands in for Hillshade. It is on by default. A saved shortcut
+   **Contours** is only usable on a vector MBTiles base map in the OpenMapTiles scheme, with elevation data for
+   some of its area; it turns the phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
+   `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default. A saved shortcut
    list from before it existed lists it among the hidden shortcuts, so the contours still show and long-pressing
    the grid adds the toggle.
    Tiles keep the former chips' semantics (checkbox role with a selected state).

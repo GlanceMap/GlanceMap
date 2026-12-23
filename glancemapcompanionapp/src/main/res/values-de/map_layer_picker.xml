@@ -75,6 +75,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D ist für Vektor-MBTiles-Karten nicht verfügbar. Wähle eine Offlinekarte (OAM), eine Rasterkarte oder eine Onlinekarte.</string>
     <string name="map_layer_night_unavailable">Nur auf Offlinekarten.</string>
     <string name="map_layer_contours_unavailable">Nur auf MBTiles-Karten. Andere Karten haben eigene Höhenlinien oder keine.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Nicht auf dieser MBTiles-Karte. Höhenlinien brauchen eine Vektorkarte im OpenMapTiles-Format.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Keine Höhendaten für das Gebiet dieser Karte. Öffne in der Bibliothek das Menü der Karte und tippe auf „Höhen- und Routingdaten herunterladen“.</string>
     <string name="map_layer_hillshade_unavailable">Nicht auf MBTiles-Karten oder ohne Karte. Nutze auf Vektor-MBTiles-Karten „Höhenlinien“.</string>
     <string name="map_layer_buildings_unavailable">Nur auf der Onlinekarte OpenFreeMap und nicht neben einer Offlinekarte.</string>
     <string name="map_layer_overlay_names">Namen</string>

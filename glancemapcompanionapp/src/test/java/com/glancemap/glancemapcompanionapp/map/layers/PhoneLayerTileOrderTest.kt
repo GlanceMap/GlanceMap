@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.layers
 
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -156,10 +157,28 @@ class PhoneLayerTileOrderTest {
 
     @Test
     fun contoursSayWhichMapsTheyAreFor() {
-        assertEquals(R.string.map_layer_contours_unavailable, contoursUnavailableReason(PhoneMapSource.Online, true))
-        assertEquals(R.string.map_layer_contours_unavailable, contoursUnavailableReason(mapsforge, true))
-        assertEquals(LayerOverlayBlock.NO_ELEVATION.reason, contoursUnavailableReason(mbtiles, false))
-        assertEquals(null, contoursUnavailableReason(mbtiles, true))
+        val otherMaps = R.string.map_layer_contours_unavailable
+        assertEquals(otherMaps, contoursUnavailableReason(PhoneMapSource.Online, null, mapHasElevation = true))
+        assertEquals(otherMaps, contoursUnavailableReason(mapsforge, null, mapHasElevation = true))
+        // Where they are drawn, and while the file has not been read yet.
+        listOf(PhoneMbtilesKind.VECTOR, null).forEach { kind ->
+            assertEquals(null, contoursUnavailableReason(mbtiles, kind, mapHasElevation = true))
+            val withoutData = contoursUnavailableReason(mbtiles, kind, mapHasElevation = false)
+            assertEquals(R.string.map_layer_contours_unavailable_no_elevation, withoutData)
+        }
+    }
+
+    @Test
+    fun contoursAreGreyedOnMbtilesFilesThatDrawNone() {
+        listOf(PhoneMbtilesKind.RASTER, PhoneMbtilesKind.PLAIN_VECTOR).forEach { kind ->
+            // Elevation data would not help here, so its absence is never the reason given.
+            listOf(true, false).forEach { mapHasElevation ->
+                assertEquals(
+                    R.string.map_layer_contours_unavailable_mbtiles,
+                    contoursUnavailableReason(mbtiles, kind, mapHasElevation),
+                )
+            }
+        }
     }
 
     @Test

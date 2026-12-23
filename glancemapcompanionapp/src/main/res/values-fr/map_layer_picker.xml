@@ -50,6 +50,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">La 3D n’est pas disponible pour les cartes MBTiles vectorielles. Utilisez une carte hors ligne (OAM), raster ou en ligne.</string>
     <string name="map_layer_night_unavailable">Uniquement sur les cartes hors ligne.</string>
     <string name="map_layer_contours_unavailable">Uniquement sur les cartes MBTiles. Les autres cartes ont leurs propres courbes de niveau ou n’en ont pas.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Pas sur cette carte MBTiles. Les courbes de niveau nécessitent une carte vectorielle au format OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Pas de données d’altitude pour la zone de cette carte. Dans la Bibliothèque, ouvrez le menu de la carte et touchez « Télécharger les données d’altitude et d’itinéraire ».</string>
     <string name="map_layer_hillshade_unavailable">Pas sur les cartes MBTiles ni sans carte. Sur les cartes MBTiles vectorielles, utilisez « Courbes ».</string>
     <string name="map_layer_buildings_unavailable">Uniquement sur la carte en ligne OpenFreeMap, et pas à côté d’une carte hors ligne.</string>
     <string name="map_layer_overlay_names">Noms</string>

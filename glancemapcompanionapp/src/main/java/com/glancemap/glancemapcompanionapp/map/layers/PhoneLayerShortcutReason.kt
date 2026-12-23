@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
+import com.glancemap.glancemapcompanionapp.map.offline.phoneMbtilesDrawsContours
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMbtilesSupports3d
 import kotlinx.coroutines.delay
 
@@ -27,15 +28,17 @@ internal fun terrain3dUnavailableReason(mbtilesKind: PhoneMbtilesKind?): Int? {
     return if (vector) R.string.map_layer_terrain_unavailable_vector_mbtiles else null
 }
 
-/** Why Contours is greyed: only MBTiles maps get phone-made lines, and those come from elevation data. */
+/** Why Contours is greyed: only OpenMapTiles MBTiles maps get phone-made lines, from its own area's elevation. */
 @StringRes
 internal fun contoursUnavailableReason(
     base: PhoneMapSource,
-    hasElevationData: Boolean,
+    mbtilesKind: PhoneMbtilesKind?,
+    mapHasElevation: Boolean,
 ): Int? =
     when {
         (base as? PhoneMapSource.Offline)?.map?.isMbtiles != true -> R.string.map_layer_contours_unavailable
-        !hasElevationData -> LayerOverlayBlock.NO_ELEVATION.reason
+        !phoneMbtilesDrawsContours(mbtilesKind) -> R.string.map_layer_contours_unavailable_mbtiles
+        !mapHasElevation -> R.string.map_layer_contours_unavailable_no_elevation
         else -> null
     }
 
