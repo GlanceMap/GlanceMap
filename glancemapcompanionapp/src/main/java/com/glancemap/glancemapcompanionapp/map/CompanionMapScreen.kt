@@ -239,6 +239,7 @@ internal fun CompanionMapScreen(
                     recordingState.locationIntervalMillis ?: preferredLocationProfile.expectedIntervalMillis,
             )
         }
+    PhoneMapRegionalMapsEffect(mapLocation, mapSettingsSlot, mapSettingsPreferences)
     LaunchedEffect(mapLocation != null, mapUiState.mapMode.isOffline) {
         // GPS-off stops tracking, so the next session must start from a fresh fix again.
         if (mapUiState.mapMode.isOffline) {
@@ -328,8 +329,7 @@ internal fun CompanionMapScreen(
     val offlineThemeConfigSlot = remember(offlineThemePreferences) { mutableStateOf(offlineThemePreferences.load()) }
     var offlineThemeConfig by offlineThemeConfigSlot
     val mapToolbarHiddenSlot = rememberSaveable { mutableStateOf(false) }
-    val mapToolbarHidden by mapToolbarHiddenSlot
-    val mapToolbarVisible = !mapToolbarHidden
+    val mapToolbarVisible = !mapToolbarHiddenSlot.value
     val fullscreen = rememberPhoneMapFullscreenState(mapToolbarHiddenSlot, mapUiStateSlot, mapSettingsSlot)
     val mapIdleForFullscreen = mapActive && mapUiState.toolPanel.mode == MapToolPanelMode.CLOSED && !searchOpen
     PhoneMapFullscreenEffects(fullscreen, mapSettings, mapIdleForFullscreen && !mapUiState.toolLauncherExpanded)

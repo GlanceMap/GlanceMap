@@ -101,6 +101,8 @@ Worldwide:
 2. OpenStreetMap standard map
    - https://www.openstreetmap.org/copyright
    - Tile usage policy: https://operations.osmfoundation.org/policies/tiles/
+   - The app also contains rough outlines of the regions that have their own map, simplified from OpenStreetMap
+     (© OpenStreetMap contributors, ODbL)
 
 3. OpenFreeMap, also used by the Names overlay
    - https://openfreemap.org/
