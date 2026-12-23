@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.width
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionHomeArea
@@ -75,6 +77,21 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("Clear filters").performScrollTo().performClick()
         compose.onNodeWithText("Lake walk").assertIsDisplayed()
         compose.onNodeWithTag("trail-filter-choices").assertDoesNotExist()
+    }
+
+    @Test
+    fun theClearButtonLinesUpWithTheListAndKeepsItsTouchArea() {
+        val model = show { Panel(it) }
+        compose.runOnIdle {
+            model.showArea(area)
+            model.filtering.change(TrailFilters(distanceMeters = TrailRange(max = 5_000.0)))
+        }
+        val button = compose.onNodeWithTag("trail-filters-clear").getUnclippedBoundsInRoot()
+        val chip = compose.onNodeWithTag("trail-filter-DISTANCE").getUnclippedBoundsInRoot()
+        assertEquals(48f, button.width.value, 0.5f)
+        // The panel's margin is 16 dp and the icon starts 12 dp into the button.
+        assertEquals(4f, button.left.value, 0.5f)
+        assertEquals(button.right.value, chip.left.value, 0.5f)
     }
 
     @Test

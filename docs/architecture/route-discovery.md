@@ -56,7 +56,7 @@ map. A trail whose mappers gave no name, number or places comes last, as "Unname
 
 ## Filters
 
-One row of chips opens the ready-made ranges of a filter (`TrailFilterPresets`). Ranges side by side combine, and a tap
+One row of chips, after a button that clears them all once one is on, opens the ready-made ranges of a filter (`TrailFilterPresets`). Ranges side by side combine, and a tap
 on a selected end takes it off. The pencil opens a small window for the hiker's own From and To, in the units of the
 app's settings; it is a window because the keyboard would cover the half-screen panel. Nothing is selected until the
 hiker chooses it, and what the former sliders had stored is dropped once. The number of trails is in the tab

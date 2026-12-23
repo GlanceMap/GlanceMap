@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -27,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** One row with a chip per filter; a tapped chip opens its ready-made ranges below the row. */
+/** One row with a chip per filter, after a fixed button that clears them all; a tapped chip opens its ready-made ranges below the row. */
 @Composable
 internal fun TrailFilterBar(
     shown: FilteredTrails,
@@ -35,23 +36,25 @@ internal fun TrailFilterBar(
     menu: TrailFilterMenuState,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (inputs.filters.isActive) {
-                IconButton(menu.onClear, Modifier.testTag("trail-filters-clear")) {
+                IconButton(menu.onClear, Modifier.iconAtStart().testTag("trail-filters-clear")) {
                     Icon(Icons.Filled.FilterAltOff, stringResource(R.string.trails_filter_clear))
                 }
             }
-            TrailFilterKind.entries.forEach { kind ->
-                TrailFilterChip(
-                    label = stringResource(kind.label),
-                    value = inputs.filters.value(kind, inputs.isMetric),
-                    open = menu.open == kind,
-                    modifier = Modifier.testTag("trail-filter-${kind.name}"),
-                ) { menu.onOpen(kind.takeIf { it != menu.open }) }
+            Row(
+                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TrailFilterKind.entries.forEach { kind ->
+                    TrailFilterChip(
+                        label = stringResource(kind.label),
+                        value = inputs.filters.value(kind, inputs.isMetric),
+                        open = menu.open == kind,
+                        modifier = Modifier.testTag("trail-filter-${kind.name}"),
+                    ) { menu.onOpen(kind.takeIf { it != menu.open }) }
+                }
             }
         }
         menu.open?.let { TrailFilterChoices(it, inputs) }
@@ -65,6 +68,17 @@ internal fun TrailFilterBar(
         }
     }
 }
+
+/**
+ * Lines the icon up with the list's left edge. The button keeps its whole touch area: the empty part left of the icon
+ * reaches into the panel's margin, which is why the button is outside the scrolling chips, as those are clipped.
+ */
+private fun Modifier.iconAtStart(): Modifier =
+    layout { measurable, constraints ->
+        val button = measurable.measure(constraints)
+        val inset = ICON_INSET.roundToPx()
+        layout(button.width - inset, button.height) { button.placeRelative(-inset, 0) }
+    }
 
 @Composable
 private fun TrailFilterChip(
@@ -88,3 +102,6 @@ private fun TrailFilterChip(
             },
     )
 }
+
+/** The empty part of a 48 dp button on each side of its 24 dp icon. */
+private val ICON_INSET = 12.dp
