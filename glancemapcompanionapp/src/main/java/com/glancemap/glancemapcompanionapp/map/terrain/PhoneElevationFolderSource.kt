@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneFolderSourceDiagnostics
 import com.glancemap.glancemapcompanionapp.map.diagnostics.diagnosticSummary
 import com.glancemap.glancemapcompanionapp.map.diagnostics.elapsedMillisSince
@@ -38,12 +39,17 @@ internal data class PhoneElevationFolderInput(
     val openInputStream: () -> InputStream?,
 )
 
-/** Imports selected SAF elevation content into the canonical private elevation tree. */
+/**
+ * Imports selected SAF elevation content into the canonical private elevation tree. A tile that is already there is
+ * checked in full once: [checks] keeps the result until the file's size or modification time changes.
+ */
 internal class PhoneElevationFolderImporter(
     private val elevationDirectory: File,
     /** Receives the tile file name and why it was not installed; diagnostics only. */
     private val onFileNotInstalled: (fileName: String, reason: String) -> Unit = { _, _ -> },
-    private val isUsableDemFile: (File) -> Boolean = ::isUsablePhoneDemFile,
+    private val checks: PhoneOfflineDataCheckCache? = null,
+    /** Checks a file's contents as the tile of the given name, which a temporary copy does not carry itself. */
+    private val isUsableDemFile: (file: File, tileName: String) -> Boolean = ::isUsablePhoneDemFile,
 ) {
     // Promotion keeps a valid canonical DEM intact until its replacement validates.
     @Suppress("CyclomaticComplexMethod")
@@ -55,11 +61,12 @@ internal class PhoneElevationFolderImporter(
         var reused = 0
         var invalid = 0
         var firstError: PhoneElevationFolderError? = null
+        val installedFiles = installedElevationFiles()
         inputs.forEach { input ->
             val fileName = phoneElevationFolderFileName(input.name)
             if (!input.isFile || fileName == null) return@forEach
-            val target = existingElevationFile(fileName) ?: File(elevationDirectory, fileName)
-            if (isUsableDemFile(target)) {
+            val target = installedFiles.getOrPut(fileName) { File(elevationDirectory, fileName) }
+            if (isInstalledTileUsable(target)) {
                 reused += 1
                 return@forEach
             }
@@ -76,6 +83,7 @@ internal class PhoneElevationFolderImporter(
                 }
             }
         }
+        checks?.save()
         return PhoneElevationFolderSyncResult(
             folderName = folderName,
             validCount = imported + reused,
@@ -98,23 +106,39 @@ internal class PhoneElevationFolderImporter(
             input.openInputStream()?.use { source ->
                 temporary.outputStream().use { destination -> source.copyTo(destination) }
             } ?: return@runCatching "stream_unavailable"
-            if (!isUsableDemFile(temporary)) return@runCatching "$INVALID_DEM_REASON bytes=${temporary.length()}"
+            if (!isUsableDemFile(temporary, target.name)) {
+                return@runCatching "$INVALID_DEM_REASON bytes=${temporary.length()}"
+            }
             if (target.exists() && !target.delete()) return@runCatching "replace_failed"
-            if (temporary.renameTo(target)) null else "rename_failed"
+            if (!temporary.renameTo(target)) return@runCatching "rename_failed"
+            checks?.recordUsable(target)
+            null
         }.getOrElse { failure -> "copy_failed ${failure.diagnosticSummary()}" }
 
-    private fun existingElevationFile(fileName: String): File? =
+    private fun isInstalledTileUsable(file: File): Boolean {
+        if (!file.isFile) return false
+        val check = { tile: File -> isUsableDemFile(tile, tile.name) }
+        return checks?.isUsable(file, check) ?: check(file)
+    }
+
+    /** The first file of each name in the elevation tree, found in one walk for the whole folder. */
+    private fun installedElevationFiles(): MutableMap<String, File> {
+        val files = mutableMapOf<String, File>()
         elevationDirectory
             .takeIf(File::isDirectory)
             ?.walkTopDown()
             ?.maxDepth(ELEVATION_FOLDER_TARGET_SCAN_MAX_DEPTH)
-            ?.firstOrNull { file -> file.isFile && file.name == fileName }
+            ?.filter(File::isFile)
+            ?.forEach { file -> files.getOrPut(file.name) { file } }
+        return files
+    }
 }
 
 /** Persists a direct SAF import source; Mapsforge continues to read only [PhoneElevationStore]. */
 internal class PhoneElevationFolderSource(
     private val context: Context,
     private val elevationStore: PhoneElevationStore = PhoneElevationStore(context),
+    private val checks: PhoneOfflineDataCheckCache = PhoneOfflineDataCheckCache.shared(context),
 ) {
     fun hasSelectedFolder(): Boolean = selectedFolderUri() != null
 
@@ -168,18 +192,7 @@ internal class PhoneElevationFolderSource(
         }
         return try {
             val documents = folder.listFiles()
-            val importer =
-                PhoneElevationFolderImporter(
-                    elevationDirectory = elevationStore.directory,
-                    onFileNotInstalled = { fileName, reason ->
-                        PhoneFolderSourceDiagnostics.log(
-                            DIAGNOSTIC_SOURCE,
-                            "file_not_installed",
-                            "tile=$fileName reason=$reason",
-                        )
-                    },
-                )
-            importer
+            importer()
                 .synchronize(
                     inputs =
                         documents.map { document ->
@@ -207,6 +220,19 @@ internal class PhoneElevationFolderSource(
             PhoneElevationFolderSyncResult(error = PhoneElevationFolderError.SCAN_FAILED)
         }
     }
+
+    private fun importer() =
+        PhoneElevationFolderImporter(
+            elevationDirectory = elevationStore.directory,
+            onFileNotInstalled = { fileName, reason ->
+                PhoneFolderSourceDiagnostics.log(
+                    DIAGNOSTIC_SOURCE,
+                    "file_not_installed",
+                    "tile=$fileName reason=$reason",
+                )
+            },
+            checks = checks,
+        )
 
     private fun logScanFailure(
         error: PhoneElevationFolderError,
