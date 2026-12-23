@@ -17,7 +17,6 @@ import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapDotBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapNightMoonBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapProfileCursorBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapSplitMarkerBitmap
-import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapTrailSignBitmap
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteCreationMode
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteModificationMode
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
@@ -437,20 +436,6 @@ internal fun phoneMapDistanceMeasurementMarkers(
                 ),
             )
         }.orEmpty()
-
-/** The marker's picture, the same on the online and the offline map. */
-internal fun PhoneMapPointSelectionMarker.createBitmap(measurementPalette: PhoneMapMeasurementPalette): Bitmap =
-    if (kind == PhoneMapPointSelectionMarkerKind.TRAIL_SIGN) {
-        createPhoneMapTrailSignBitmap(trailSign, label)
-    } else {
-        createPhoneMapPointSelectionMarkerBitmap(
-            kind,
-            label,
-            measurementPalette,
-            isDraggedMeasurementEndpoint,
-            colorArgb ?: kind.colorArgb,
-        )
-    }
 
 internal fun createPhoneMapPointSelectionMarkerBitmap(
     kind: PhoneMapPointSelectionMarkerKind,

@@ -84,6 +84,13 @@ internal class TrailRowInputs(
     val onOpen: (trail: PublishedTrail, metersAway: Double?) -> Unit,
 )
 
+/** All trails that fit the filters, and those [picked] on the map, which are listed instead until [onLeavePicked]. */
+internal class TrailLists(
+    val shown: FilteredTrails,
+    val picked: List<NearbyTrail>,
+    val onLeavePicked: () -> Unit,
+)
+
 @Composable
 internal fun FindTrailsPanel(
     viewModel: FindTrailsViewModel,
@@ -120,13 +127,16 @@ internal fun FindTrailsPanel(
                 )
             } ?: FindTrailsResults(
                 state = results,
-                shown =
-                    viewModel.filtering.shown
-                        .collectAsStateWithLifecycle()
-                        .value,
-                picked = onMap.picked,
+                lists =
+                    TrailLists(
+                        shown =
+                            viewModel.filtering.shown
+                                .collectAsStateWithLifecycle()
+                                .value,
+                        picked = onMap.picked,
+                        onLeavePicked = { viewModel.onMap.leavePick() },
+                    ),
                 rows = rememberTrailRows(viewModel, display.isMetric),
-                onLeavePicked = { viewModel.onMap.leavePick() },
                 onRetry = viewModel::retry,
                 actions = actions,
             )
@@ -179,10 +189,8 @@ private fun rememberTrailRows(
 @Composable
 private fun FindTrailsResults(
     state: TrailResultsState,
-    shown: FilteredTrails,
-    picked: List<NearbyTrail>,
+    lists: TrailLists,
     rows: TrailRowInputs,
-    onLeavePicked: () -> Unit,
     onRetry: () -> Unit,
     actions: FindTrailsPanelActions,
 ) {
@@ -228,8 +236,8 @@ private fun FindTrailsResults(
                 ),
                 listOf(searchPlace, pickPlace),
             )
-        picked.isNotEmpty() -> PickedTrails(picked, rows, onLeavePicked)
-        else -> TrailList(shown, state.loading, rows)
+        lists.picked.isNotEmpty() -> PickedTrails(lists.picked, rows, lists.onLeavePicked)
+        else -> TrailList(lists.shown, state.loading, rows)
     }
 }
 

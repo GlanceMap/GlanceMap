@@ -60,7 +60,10 @@ class PhoneMapFindTrailsTest {
         val c = trail("c", 7.01).startingAt(46.0)
         val unknown = trail("unknown", 7.0)
 
-        fun signs(meters: Double) = listOf(c, b, unknown, a).starts(meters).map { sign -> sign.trails.map { it.trail.id } }
+        fun signs(meters: Double): List<List<String>> {
+            val starts = listOf(c, b, unknown, a).starts(meters)
+            return starts.map { sign -> sign.trails.map { it.trail.id } }
+        }
         assertEquals(listOf(listOf("a", "b"), listOf("c")), signs(50.0))
         assertEquals(listOf(listOf("a"), listOf("b"), listOf("c")), signs(10.0))
         // At a real start, whatever order the list is in.

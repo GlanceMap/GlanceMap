@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map
 
 import com.glancemap.glancemapcompanionapp.discovery.FindTrailsViewModel
+import com.glancemap.glancemapcompanionapp.discovery.NearbyTrail
 import com.glancemap.glancemapcompanionapp.discovery.TrailsMapState
 import com.glancemap.glancemapcompanionapp.discovery.trailsAt
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
@@ -16,16 +17,13 @@ internal fun openPhoneMapTrailAt(
     shown: Boolean,
     reachMeters: Double?,
 ): Boolean {
-    if (!shown || reachMeters == null) return false
+    val under = if (shown && reachMeters != null) viewModel.trailsUnder(point, reachMeters) else emptyList()
+    val nearest = under.firstOrNull() ?: return false
     val onMap = viewModel.onMap.state.value
     val openId =
         viewModel.open.value
             ?.trail
             ?.id
-    // Beside an opened trail there are only faded lines, without signs.
-    val tappable = if (openId == null) onMap else TrailsMapState(onMap.trails)
-    val under = tappable.trailsAt(GeoPoint(point.latitude, point.longitude), reachMeters)
-    val nearest = under.firstOrNull() ?: return false
     when {
         under.any { it.trail.id == openId } -> Unit
         openId == null && under.size > 1 -> viewModel.onMap.pick(under)
@@ -35,6 +33,15 @@ internal fun openPhoneMapTrailAt(
         }
     }
     return true
+}
+
+private fun FindTrailsViewModel.trailsUnder(
+    point: PhoneMapCoordinate,
+    reachMeters: Double,
+): List<NearbyTrail> {
+    // Beside an opened trail there are only faded lines, without signs.
+    val drawn = onMap.state.value.let { if (open.value == null) it else TrailsMapState(it.trails) }
+    return drawn.trailsAt(GeoPoint(point.latitude, point.longitude), reachMeters)
 }
 
 /** Back from a trail to its list, then from the trails of one place to all of them; false when all are shown. */

@@ -28,7 +28,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-/** One row with a chip per filter, after a fixed button that clears them all; a tapped chip opens its ready-made ranges below the row. */
+/**
+ * One row with a chip per filter, after a fixed button that clears them all; a tapped chip opens its ready-made ranges
+ * below the row.
+ */
 @Composable
 internal fun TrailFilterBar(
     shown: FilteredTrails,

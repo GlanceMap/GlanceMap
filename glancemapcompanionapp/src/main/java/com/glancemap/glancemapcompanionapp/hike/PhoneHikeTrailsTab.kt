@@ -19,8 +19,10 @@ internal fun PhoneHikeWorkspaceData.closeTrails(): PhoneHikeWorkspaceData =
         tripSelected = tripSelected || trailsSelected && tripId != null && !previewSelected,
     )
 
+internal typealias AskTrailPlace = (TrailPlaceWay) -> Unit
+
 /** The menu offers another place for the trails only while their tab is selected; null otherwise. */
-internal fun PhoneHikeWorkspaceData.findPlaceOption(ask: (TrailPlaceWay) -> Unit): ((TrailPlaceWay) -> Unit)? = ask.takeIf { trailsSelected }
+internal fun PhoneHikeWorkspaceData.findPlaceOption(ask: AskTrailPlace): AskTrailPlace? = ask.takeIf { trailsSelected }
 
 internal fun PhoneHikeViewModel.openTrails() = changeSpecialTab(PhoneHikeWorkspaceData::openTrails)
 

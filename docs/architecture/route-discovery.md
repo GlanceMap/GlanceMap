@@ -22,8 +22,8 @@ kept on the phone.
 | Where a trail starts, and whether it is a loop | `discovery/TrailEnds.kt` |
 | Filters | `discovery/TrailFilters.kt`, `TrailFiltering.kt`, `TrailFilterPreferences.kt`, `TrailFilterBar.kt`, `TrailFilterMenuState.kt`, `TrailFilterChoices.kt`, `TrailFilterPresets.kt` |
 | Saving, opening and planning | `discovery/TrailLibrary.kt` |
-| Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailDetails.kt`, `TrailFacts.kt`, `TrailHeightGraph.kt` |
-| Map side: live area, framing, taps | `map/PhoneMapFindTrails.kt` |
+| Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailRow.kt`, `TrailDetails.kt`, `TrailFacts.kt`, `TrailHeightGraph.kt` |
+| Map side: live area, framing, taps | `map/PhoneMapFindTrails.kt`, `PhoneMapFindTrailsTaps.kt` |
 | Pick on map | `discovery/TrailPlacePick.kt`, `map/PhoneMapTrailPlacePick.kt` |
 | Signs and picked trails | `discovery/TrailsOnMap.kt`, `map/overlays/PhoneMapTrailSignBitmap.kt` |
 | Trail lines | `map/overlays/PhoneFindTrailOverlays.kt`, `map/gpx/PhoneMapTrailLook.kt`, `map/mapsforge/PhoneOfflineTrailLine.kt` |

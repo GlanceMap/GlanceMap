@@ -18,6 +18,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PHONE_MAP_MEASUREMENT_LIN
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.overlays.createBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.phoneAccuracyCircleRadiusMeters
 import com.glancemap.glancemapcompanionapp.map.overlays.phoneLocationMarkerRadiusDp
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_MAP_KEPT_MARKER_IMAGES
@@ -28,7 +29,6 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiStack
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
-import com.glancemap.glancemapcompanionapp.map.poi.createBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.markerAppearanceKey
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiMarkerBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStacks
@@ -90,6 +90,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             if (disposed) return@mutateLayers
             if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
                 syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
+                orderPhoneOfflineTrailLines(layers, state.gpxOverlays, gpxLayersById)
             }
             if (appliedRouteAnalysis != state.routeAnalysis) {
                 syncRouteAnalysisMarkers(layers, state.routeAnalysis)
@@ -189,25 +190,14 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 layer.latLongs.clear()
             }
             while (current.size < segments.size) {
-                val paint = createTrackPaint(settings, density)
-                current +=
-                    if (overlay.trailLook == null) {
-                        Polyline(paint, AndroidGraphicFactory.INSTANCE)
-                    } else {
-                        PhoneOfflineTrailLine(paint, mapView.model.mapViewPosition)
-                    }
+                current += overlay.newOfflineLine(createTrackPaint(settings, density), mapView.model.mapViewPosition)
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
                 val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
-                val paint = createTrackPaint(settings, density, segment.colorArgb)
-                if (layer is PhoneOfflineTrailLine) {
-                    layer.setLook(paint, settings.trackWidth * density, overlay.trailLook?.dashed == true)
-                } else {
-                    layer.setPaintStroke(paint)
-                }
+                overlay.styleOfflineLine(layer, createTrackPaint(settings, density, segment.colorArgb), density)
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
                 val firstChangedInSegment =
@@ -230,7 +220,6 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 pointsBeforeSegment += segment.points.size
             }
         }
-        orderPhoneOfflineTrailLines(layers, gpxOverlays, gpxLayersById)
         gpxArrowLayer.sync(layers, gpxOverlays, gpxSettings, gpxLayersById.values)
     }
 

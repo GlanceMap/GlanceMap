@@ -50,6 +50,27 @@ internal class PhoneOfflineTrailLine(
     }
 }
 
+internal fun PhoneMapGpxOverlay.newOfflineLine(
+    paint: Paint,
+    position: MapViewPosition,
+): Polyline {
+    val isTrail = trailLook != null
+    return if (isTrail) PhoneOfflineTrailLine(paint, position) else Polyline(paint, AndroidGraphicFactory.INSTANCE)
+}
+
+internal fun PhoneMapGpxOverlay.styleOfflineLine(
+    line: Polyline,
+    paint: Paint,
+    density: Float,
+) {
+    // The lines of Find trails always bring their own settings.
+    if (line is PhoneOfflineTrailLine && settings != null) {
+        line.setLook(paint, settings.trackWidth * density, trailLook?.dashed == true)
+    } else {
+        line.setPaintStroke(paint)
+    }
+}
+
 /**
  * Puts the lines of Find trails in the order of [overlays], as on the online map: casings under the lines, and the
  * trails that matter over the faded ones. New lines always enter at the bottom, so the order has to be made afterwards.

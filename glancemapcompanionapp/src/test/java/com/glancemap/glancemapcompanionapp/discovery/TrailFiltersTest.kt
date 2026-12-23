@@ -60,7 +60,8 @@ class TrailFiltersTest {
         val both = TrailFilters(distanceMeters = TrailRange(max = 5_000.0), seconds = TrailRange(max = 7_200.0))
         assertEquals(TrailReading(trail.trail, heights = false), both.reading(trail, null))
         assertNull(both.reading(trail, TrailSummary(distanceMeters = 9_000.0)))
-        assertEquals(TrailReading(trail.trail, heights = true), both.reading(trail, TrailSummary(distanceMeters = 4_000.0)))
+        val short = TrailSummary(distanceMeters = 4_000.0)
+        assertEquals(TrailReading(trail.trail, heights = true), both.reading(trail, short))
         val timeOnly = both.copy(distanceMeters = TrailRange())
         assertEquals(TrailReading(trail.trail, heights = true), timeOnly.reading(trail, null))
     }

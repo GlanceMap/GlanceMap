@@ -172,7 +172,10 @@ private class TrailLineStyles(
 
 private fun NearbyTrail.segments() = lines.map { PhoneMapRouteSegment(points = it) }
 
-private fun GeoPoint.marker(kind: PhoneMapPointSelectionMarkerKind) = PhoneMapPointSelectionMarker(kind, PhoneMapCoordinate(latitude, longitude))
+private fun GeoPoint.marker(kind: PhoneMapPointSelectionMarkerKind): PhoneMapPointSelectionMarker {
+    val place = PhoneMapCoordinate(latitude, longitude)
+    return PhoneMapPointSelectionMarker(kind, place)
+}
 
 /** One marker where a loop starts and finishes, else S and E. */
 private fun TrailEnds?.endMarkers(): List<PhoneMapPointSelectionMarker> =

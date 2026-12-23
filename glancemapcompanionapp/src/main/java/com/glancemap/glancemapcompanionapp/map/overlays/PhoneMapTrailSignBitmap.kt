@@ -9,6 +9,24 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import com.glancemap.glancemapcompanionapp.discovery.TrailSign
 import com.glancemap.glancemapcompanionapp.discovery.labelColor
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
+
+/** The marker's picture, the same on the online and the offline map. */
+internal fun PhoneMapPointSelectionMarker.createBitmap(measurementPalette: PhoneMapMeasurementPalette): Bitmap =
+    if (kind == PhoneMapPointSelectionMarkerKind.TRAIL_SIGN) {
+        createPhoneMapTrailSignBitmap(trailSign, label)
+    } else {
+        createPhoneMapPointSelectionMarkerBitmap(
+            kind,
+            label,
+            measurementPalette,
+            isDraggedMeasurementEndpoint,
+            colorArgb ?: kind.colorArgb,
+        )
+    }
 
 /**
  * The sign of the list's row, small, for the place where the trail starts. [count] is drawn on its corner when several

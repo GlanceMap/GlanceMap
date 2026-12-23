@@ -37,6 +37,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 private val renderedPoints = Collections.synchronizedMap(WeakHashMap<GeoPoint, Point>())
+private val isDashed by lazy { Expression.eq(Expression.get(GPX_TRACK_DASHED_PROPERTY), true) }
 private val featureCaches = Collections.synchronizedMap(WeakHashMap<Style, MapLibreGpxFeatureCache>())
 
 internal class MapLibreGpxFeatureCache {
@@ -106,7 +107,7 @@ internal fun Style.renderGpxOverlays(
                     lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
                     lineWidth(Expression.get(GPX_TRACK_WIDTH_PROPERTY)),
                     visibility(visibility),
-                ).withFilter(Expression.not(isDashed())),
+                ).withFilter(Expression.not(isDashed)),
         )
         // MapLibre has no dashes per line, so dashed lines have a layer of their own, over the whole ones.
         addLayerAbove(
@@ -118,7 +119,7 @@ internal fun Style.renderGpxOverlays(
                     lineOpacity(Expression.get(GPX_TRACK_OPACITY_PROPERTY)),
                     lineWidth(Expression.get(GPX_TRACK_WIDTH_PROPERTY)),
                     visibility(visibility),
-                ).withFilter(isDashed()),
+                ).withFilter(isDashed),
             GPX_TRACK_LAYER_ID,
         )
     } else {
@@ -132,8 +133,6 @@ internal fun Style.renderGpxOverlays(
     }
     renderGpxDirectionArrows(cache.arrowFeatures, isVisible, GPX_TRACK_LAYER_ID)
 }
-
-private fun isDashed(): Expression = Expression.eq(Expression.get(GPX_TRACK_DASHED_PROPERTY), true)
 
 internal fun MapLibreMap.fitGpxTrackBounds(
     mapView: MapView,
