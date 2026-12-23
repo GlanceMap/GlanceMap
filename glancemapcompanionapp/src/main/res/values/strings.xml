@@ -1690,6 +1690,7 @@
     <string name="transfer_notification_transfer_complete">"Transfer Complete"</string>
     <string name="transfer_notification_sent_value_to_value">"Sent %1$s to %2$s"</string>
     <string name="transfer_notification_transfer_failed">"Transfer Failed"</string>
+    <string name="transfer_notification_time_limit">"Android\'s time limit stopped the transfer. Send the files again to continue."</string>
     <string name="transfer_notification_transferring">"Transferring…"</string>
     <string name="offline_bundle_repair_needed">"Repair needed"</string>
     <string name="offline_bundle_update_available">"Update available"</string>

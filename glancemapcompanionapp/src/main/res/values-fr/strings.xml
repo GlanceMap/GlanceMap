@@ -1060,6 +1060,7 @@ Pourquoi cela serait utile :
     <string name="transfer_notification_transfer_complete">Transfert terminé</string>
     <string name="transfer_notification_sent_value_to_value">%1$s envoyé à %2$s</string>
     <string name="transfer_notification_transfer_failed">Échec du transfert</string>
+    <string name="transfer_notification_time_limit">"La limite de temps d\'Android a arrêté le transfert. Renvoyez les fichiers pour continuer."</string>
     <string name="transfer_notification_transferring">Transfert en cours…</string>
     <string name="transfer_status_verifying">Vérification…</string>
     <string name="transfer_status_preparing">Préparation…</string>

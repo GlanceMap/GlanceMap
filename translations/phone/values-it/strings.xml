@@ -3504,6 +3504,7 @@
     <string name="transfer_notification_transfer_complete">Trasferimento completato</string>
 
     <string name="transfer_notification_transfer_failed">Trasferimento non riuscito</string>
+    <string name="transfer_notification_time_limit">"Il limite di tempo di Android ha interrotto il trasferimento. Invia di nuovo i file per continuare."</string>
 
     <string name="transfer_notification_transferring">Trasferimento in corso…</string>
 
