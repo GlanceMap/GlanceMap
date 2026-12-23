@@ -84,14 +84,25 @@ From top to bottom (`PhoneLayerPanel.kt`):
      offline map or in the 3D view. Elsewhere the map stays flat and the saved preference is kept for the next time
      OpenFreeMap is shown (`PhoneMapPerspective.kt`). A missing connection does not grey it.
    - **Tile overlays** (`PhoneTileOverlay`): **Hiking routes** and **Winter routes** (Waymarked Trails),
-     **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks (France)** (IGN
-     Géoplateforme, national and regional parks and nature reserves, drawn at 35 %), **Wildlife zones (CH)**
-     (FOEN wildlife rest areas and hunting-ban zones, drawn at 70 %) and **Sea marks** (OpenSeaMap). Each can
+     **Ski pistes** (OpenSnowMap), **GPS traces** (public OpenStreetMap traces), **Parks and reserves**,
+     **Wildlife quiet zones** and **Sea marks** (OpenSeaMap). Each can
      be on with any other. They are drawn over online, MBTiles and offline maps alike, under the app's tracks
-     and POIs (`PhoneMapLibreTileOverlays.kt`, `PhoneTileOverlayDownloadLayer.kt`). The French and Swiss
-     layers are WMS services asked for each tile's Web Mercator box; the national ones only request tiles
-     inside their country. Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
+     and POIs (`PhoneMapLibreTileOverlays.kt`, `PhoneTileOverlayDownloadLayer.kt`).
+     Choices are saved per overlay in `phone_tile_overlays`; sea marks keep their
      original `phone_seamark_overlay` key, so an earlier choice carries over.
+   - **Overlays with several services** (`PhoneOverlaySource.kt`, `PhoneProtectedAreaSources.kt`). A tile overlay
+     has one or more `PhoneOverlaySource`s, each with its own URL, credit, opacity and areas. Parks and reserves
+     (usually open to walkers, with rules) uses IGN in France, FOEN in Switzerland, the Bavarian Environment Agency
+     and the Norwegian Environment Agency; Wildlife quiet zones (stay out or keep to the trails, often only in
+     winter) uses FOEN. They are WMS services asked for each tile's Web Mercator box, and each keeps its own colours.
+     `PhoneOverlayCoverage` compares the visible map with every source's areas, which are bands of latitude around
+     the country. Only sources in view are on the map, asked for tiles and credited, so near a border all that touch
+     the view show together. The bands are coarser than the border: a view just outside a country can still count as
+     covered. Where none is in view, the tile is greyed and its reason names the countries. The notes say the same
+     and that no colour does not mean no rules. The two overlays replaced "Parks (France)" and "Wildlife zones
+     (CH)" and take over their saved choice (`formerKeys`) and place in the row (`formerName`).
+     Checked on 23 December 2026 and not usable then: the services of Spain (refused), Italy's national list (server
+     error), Germany as a whole (error) and the European agency (refused).
    - **Rain radar** and **Heat hotspots**. Only one of the two can be on. They are drawn over
      online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
      mainland US or Europe. See [live conditions](live-conditions-investigation.md).

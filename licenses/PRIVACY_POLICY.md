@@ -60,7 +60,7 @@ When you request online POI, routing, elevation, map-picker previews, or similar
 
 When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can use a point on a GPX route, a location selected on the map or through place search, or explicitly choose your current phone location. Current location requests ask for foreground location permission and use a single recent fix; they do not enable background tracking or recording. Weather is requested only after you choose to load, select, or refresh it. Current location acquisition stops when you leave the weather page or the app goes into the background.
 
-When you show an online map in the companion app, or compare two of them, the app requests map images for the viewed area from that map's provider. The viewed area can include your own location. The Hiking routes, Winter routes, Ski pistes, GPS traces, Parks (France), Wildlife zones (CH) and Names overlays work the same way, also over an offline map. They are off until you turn them on, and stop requesting images when you turn them off. These providers do not receive your tracks or recorded location.
+When you show an online map in the companion app, or compare two of them, the app requests map images for the viewed area from that map's provider. The viewed area can include your own location. The Hiking routes, Winter routes, Ski pistes, GPS traces, Parks and reserves, Wildlife quiet zones and Names overlays work the same way, also over an offline map. Parks and reserves and Wildlife quiet zones only ask the services of the countries on the visible map. The overlays are off until you turn them on, and stop requesting images when you turn them off. These providers do not receive your tracks or recorded location.
 
 When you open Find trails in the companion app, it asks Waymarked Trails for the hiking trails around the area shown on the map, and again when you move the map to another area. It then asks for the details of trails in the list, and of a trail you open. Waymarked Trails does not receive your tracks or recorded location.
 
@@ -86,8 +86,10 @@ Providers used by the current app configuration include:
 - `tile.openstreetmap.org`
 - `a.tile.opentopomap.org`, `tiles.openfreemap.org` (also the Names overlay), `a.tile-cyclosm.openstreetmap.fr`, `server.arcgisonline.com` (Esri), `sgx.geodatenzentrum.de` (TopPlusOpen) (worldwide online maps)
 - `tile.tracestrack.com`, `api.maptiler.com` (online maps, only in builds set up for them)
-- `data.geopf.fr` (IGN maps of France and the Parks overlay, French postal-address search)
-- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Wildlife zones overlay)
+- `data.geopf.fr` (IGN maps of France and the Parks and reserves overlay in France, French postal-address search)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Parks and reserves and Wildlife quiet zones overlays in Switzerland)
+- `www.lfu.bayern.de` (optional Parks and reserves overlay in Bavaria)
+- `kart.miljodirektoratet.no` (optional Parks and reserves overlay in Norway)
 - `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Czechia), `wmtsod1.bayernwolke.de` (Bavaria), `geomap.reteunitaria.piemonte.it` (Piedmont), `geoservices.buergernetz.bz.it` (South Tyrol), `cache.kartverket.no` (Norway), `www.ign.es` (Spain), `geoserveis.icgc.cat` (Catalonia), `cyberjapandata.gsi.go.jp` (Japan), `maps.six.nsw.gov.au` (New South Wales), `basemap.nationalmap.gov` (United States) (national and regional online maps)
 - `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays, Find trails)
 - `tiles.opensnowmap.org` (optional ski pistes overlay)

@@ -11,30 +11,27 @@ import java.time.temporal.ChronoUnit
 internal enum class PhoneOverlayKind(
     val label: String,
     /**
-     * The host its tiles come from, which tells its requests apart without recording a URL. Null when the host
-     * also serves base maps, or another overlay already claims it: the two winter and hiking route layers share
-     * Waymarked Trails' host, so its tile summaries cover both.
+     * The hosts its tiles come from, which tell its requests apart without recording a URL. A host is left out when
+     * it also serves base maps, or when another overlay already claims it: the winter and hiking route layers share
+     * Waymarked Trails' host, and the Swiss parks and quiet zones another, so those tile summaries cover both.
      */
-    val tileHost: String?,
+    vararg val tileHosts: String,
 ) {
-    RADAR("radar", "opengeo.ncep.noaa.gov"),
+    /** The European radar reads parts of files from its own host. */
+    RADAR("radar", "opengeo.ncep.noaa.gov", OPERA_RADAR_HOST),
     HOTSPOTS("hotspots", "gibs.earthdata.nasa.gov"),
     SEAMARKS("seamarks", "tiles.openseamap.org"),
     HIKING_ROUTES("hiking_routes", "tile.waymarkedtrails.org"),
-    WINTER_ROUTES("winter_routes", null),
+    WINTER_ROUTES("winter_routes"),
     SKI_PISTES("ski_pistes", "tiles.opensnowmap.org"),
     GPS_TRACES("gps_traces", "gps.tile.openstreetmap.org"),
-    PROTECTED_AREAS_FR("protected_areas_fr", null),
-    WILDLIFE_ZONES_CH("wildlife_zones_ch", "wms.geo.admin.ch"),
-    NAMES("names", null),
+    PARKS("parks", "www.lfu.bayern.de", "kart.miljodirektoratet.no"),
+    QUIET_ZONES("quiet_zones", "wms.geo.admin.ch"),
+    NAMES("names"),
     ;
 
     companion object {
-        /** The European radar reads parts of files from its own host. */
-        fun ofHost(host: String): PhoneOverlayKind? {
-            if (host == OPERA_RADAR_HOST) return RADAR
-            return entries.firstOrNull { it.tileHost == host }
-        }
+        fun ofHost(host: String): PhoneOverlayKind? = entries.firstOrNull { host in it.tileHosts }
     }
 }
 

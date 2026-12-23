@@ -197,12 +197,20 @@ Off until you turn them on. They load online, also over an offline map.
 3. GPS traces: public traces uploaded to OpenStreetMap
    - https://www.openstreetmap.org/traces
 
-4. Parks in France: IGN Géoplateforme and PatriNat (OFB, MNHN)
-   - https://www.patrinat.fr/
+4. Parks and reserves
+   - France: IGN Géoplateforme and PatriNat (OFB, MNHN), https://www.patrinat.fr/
+   - Switzerland: Federal Office for the Environment (FOEN) and swisstopo, https://www.bafu.admin.ch/
+     Open use, with the source named: https://opendata.swiss/terms-of-use#terms_open
+     Service terms: https://www.geo.admin.ch/en/general-terms-of-use-fsdi
+   - Bavaria: Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de, CC BY 4.0
+   - Norway: contains data under the Norwegian Licence for Open Government Data (NLOD), made available by
+     the Norwegian Environment Agency (Miljødirektoratet), https://www.miljodirektoratet.no/
+     Licence: https://data.norge.no/nlod/en/2.0
+   - The services draw the areas; they are not the legal boundaries. An area without colour can still
+     have rules.
 
-5. Wildlife zones in Switzerland: Federal Office for the Environment (FOEN) and swisstopo
-   - https://www.bafu.admin.ch/
-   - Service terms: https://www.geo.admin.ch/en/general-terms-of-use-fsdi
+5. Wildlife quiet zones
+   - Switzerland: Federal Office for the Environment (FOEN) and swisstopo, as for the parks
 
 6. Sea marks: OpenSeaMap, not for navigation
    - https://tiles.openseamap.org/seamark/

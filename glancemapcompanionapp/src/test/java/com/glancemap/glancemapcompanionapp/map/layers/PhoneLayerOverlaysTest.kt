@@ -111,10 +111,17 @@ class PhoneLayerOverlaysTest {
         assertEquals(PhoneTileOverlay.entries.map { it.id }, specs.map { it.id })
         assertEquals(specs.size, specs.map { it.id }.toSet().size)
         PhoneTileOverlay.entries.forEach { overlay ->
-            assertTrue(overlay.attribution.contains("https://"))
-            assertTrue(overlay.tileUrl.startsWith("https://"))
-            assertTrue(overlay.opacity in 0.1f..1f)
+            assertTrue(overlay.sources.isNotEmpty())
+            // Only an overlay with national services alone can be out of reach, and it then says so.
+            assertEquals(overlay.sources.all { it.areas.isNotEmpty() }, overlay.outsideBlock != null)
+            overlay.sources.forEach { source ->
+                assertTrue(source.attribution.contains("https://"))
+                assertTrue(source.url.startsWith("https://"))
+                assertTrue(source.opacity in 0.1f..1f)
+            }
         }
+        val sourceIds = PhoneTileOverlay.entries.flatMap { it.sources }.map { it.id }
+        assertEquals(sourceIds.size, sourceIds.toSet().size)
     }
 
     @Test

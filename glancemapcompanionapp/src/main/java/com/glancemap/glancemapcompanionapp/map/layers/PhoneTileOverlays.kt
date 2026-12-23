@@ -30,33 +30,31 @@ private const val WAYMARKED_ATTRIBUTION =
         "(<a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>) | " +
         OPEN_STREET_MAP_ATTRIBUTION
 
-private const val WMS_TILE =
-    "STYLES=&CRS=EPSG:3857&BBOX=$PHONE_TILE_OVERLAY_BBOX&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true"
-
 /**
  * Transparent online layers drawn over the base map, online or offline, under the app's own tracks and POIs.
- * Each is either an XYZ template or a WMS request for [PHONE_TILE_OVERLAY_BBOX]. [maxZoom] is the deepest
- * level the service draws; closer in, its tiles are enlarged. [bounds] (west, south, east, north) keeps
- * requests inside a national service's coverage.
+ * An overlay shows every one of its [sources] that covers a part of the visible map.
  */
 internal enum class PhoneTileOverlay(
     val id: String,
     @param:StringRes val label: Int,
     @param:StringRes val note: Int,
-    val tiles: PhoneOverlayTiles,
-    val attribution: String,
+    val sources: List<PhoneOverlaySource>,
     val diagnosticKind: PhoneOverlayKind,
+    /** Why the overlay cannot be shown where none of its [sources] has data; null when one covers the world. */
+    val outsideBlock: LayerOverlayBlock? = null,
 ) {
     HIKING_ROUTES(
         id = "hiking_routes",
         label = R.string.map_layer_overlay_hiking_routes,
         note = R.string.map_layer_overlay_hiking_routes_note,
-        tiles =
-            PhoneOverlayTiles(
-                url = "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",
-                maxZoom = 18,
+        sources =
+            listOf(
+                PhoneOverlaySource(
+                    id = "hiking_routes",
+                    url = "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",
+                    attribution = WAYMARKED_ATTRIBUTION,
+                ),
             ),
-        attribution = WAYMARKED_ATTRIBUTION,
         diagnosticKind = PhoneOverlayKind.HIKING_ROUTES,
     ),
 
@@ -65,27 +63,31 @@ internal enum class PhoneTileOverlay(
         id = "winter_routes",
         label = R.string.map_layer_overlay_winter_routes,
         note = R.string.map_layer_overlay_winter_routes_note,
-        tiles =
-            PhoneOverlayTiles(
-                url = "https://tile.waymarkedtrails.org/slopes/{z}/{x}/{y}.png",
-                maxZoom = 18,
+        sources =
+            listOf(
+                PhoneOverlaySource(
+                    id = "winter_routes",
+                    url = "https://tile.waymarkedtrails.org/slopes/{z}/{x}/{y}.png",
+                    attribution = WAYMARKED_ATTRIBUTION,
+                ),
             ),
-        attribution = WAYMARKED_ATTRIBUTION,
         diagnosticKind = PhoneOverlayKind.WINTER_ROUTES,
     ),
     SKI_PISTES(
         id = "ski_pistes",
         label = R.string.map_layer_overlay_ski_pistes,
         note = R.string.map_layer_overlay_ski_pistes_note,
-        tiles =
-            PhoneOverlayTiles(
-                url = "https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png",
-                maxZoom = 18,
+        sources =
+            listOf(
+                PhoneOverlaySource(
+                    id = "ski_pistes",
+                    url = "https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png",
+                    attribution =
+                        "<a href=\"https://www.opensnowmap.org/\">© OpenSnowMap</a> " +
+                            "(<a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC BY-SA 2.0</a>) | " +
+                            OPEN_STREET_MAP_ATTRIBUTION,
+                ),
             ),
-        attribution =
-            "<a href=\"https://www.opensnowmap.org/\">© OpenSnowMap</a> " +
-                "(<a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC BY-SA 2.0</a>) | " +
-                OPEN_STREET_MAP_ATTRIBUTION,
         diagnosticKind = PhoneOverlayKind.SKI_PISTES,
     ),
 
@@ -94,80 +96,53 @@ internal enum class PhoneTileOverlay(
         id = "gps_traces",
         label = R.string.map_layer_overlay_gps_traces,
         note = R.string.map_layer_overlay_gps_traces_note,
-        tiles =
-            PhoneOverlayTiles(
-                url = "https://gps.tile.openstreetmap.org/lines/{z}/{x}/{y}.png",
-                maxZoom = 20,
+        sources =
+            listOf(
+                PhoneOverlaySource(
+                    id = "gps_traces",
+                    url = "https://gps.tile.openstreetmap.org/lines/{z}/{x}/{y}.png",
+                    maxZoom = 20,
+                    attribution =
+                        "<a href=\"https://www.openstreetmap.org/traces\">GPS traces © OpenStreetMap contributors</a>",
+                ),
             ),
-        attribution = "<a href=\"https://www.openstreetmap.org/traces\">GPS traces © OpenStreetMap contributors</a>",
         diagnosticKind = PhoneOverlayKind.GPS_TRACES,
     ),
 
-    /** National and regional parks and nature reserves; the service fills each area, so it is drawn see-through. */
-    PROTECTED_AREAS_FR(
-        id = "protected_areas_fr",
-        label = R.string.map_layer_overlay_protected_areas_fr,
-        note = R.string.map_layer_overlay_protected_areas_fr_note,
-        tiles =
-            PhoneOverlayTiles(
-                url =
-                    "https://data.geopf.fr/wms-v/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=" +
-                        "Patrinat_PNR_France,Patrinat_PN2_France,Patrinat_RNN_France,Patrinat_RNR_France," +
-                        "Patrinat_RNC_France&$WMS_TILE",
-                maxZoom = 18,
-                opacity = 0.35f,
-                bounds = listOf(-5.5, 41.2, 10.0, 51.2),
-            ),
-        attribution =
-            "<a href=\"https://geoservices.ign.fr/\">© IGN - Géoplateforme</a>, " +
-                "<a href=\"https://www.patrinat.fr/\">PatriNat (OFB, MNHN)</a>",
-        diagnosticKind = PhoneOverlayKind.PROTECTED_AREAS_FR,
+    /** Usually open to walkers, with rules of their own. */
+    PARKS(
+        id = "parks",
+        label = R.string.map_layer_overlay_parks,
+        note = R.string.map_layer_overlay_parks_note,
+        sources = PARK_SOURCES,
+        diagnosticKind = PhoneOverlayKind.PARKS,
+        outsideBlock = LayerOverlayBlock.PARKS_AREA,
     ),
-    WILDLIFE_ZONES_CH(
-        id = "wildlife_zones_ch",
-        label = R.string.map_layer_overlay_wildlife_zones_ch,
-        note = R.string.map_layer_overlay_wildlife_zones_ch_note,
-        tiles =
-            PhoneOverlayTiles(
-                url =
-                    "https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=" +
-                        "ch.bafu.wrz-wildruhezonen_portal,ch.bafu.wrz-jagdbanngebiete_select&$WMS_TILE",
-                maxZoom = 18,
-                opacity = 0.7f,
-                bounds = listOf(5.140242, 45.398181, 11.47757, 48.230651),
-            ),
-        attribution =
-            "<a href=\"https://www.bafu.admin.ch/\">© FOEN</a>, " +
-                "<a href=\"https://www.swisstopo.admin.ch/\">© swisstopo</a>",
-        diagnosticKind = PhoneOverlayKind.WILDLIFE_ZONES_CH,
+
+    /** Stay out or keep to the trails: the opposite of a park for a walker, so an overlay of its own. */
+    QUIET_ZONES(
+        id = "quiet_zones",
+        label = R.string.map_layer_overlay_quiet_zones,
+        note = R.string.map_layer_overlay_quiet_zones_note,
+        sources = QUIET_ZONE_SOURCES,
+        diagnosticKind = PhoneOverlayKind.QUIET_ZONES,
+        outsideBlock = LayerOverlayBlock.QUIET_ZONES_AREA,
     ),
     SEAMARKS(
         id = "seamarks",
         label = R.string.map_layer_overlay_seamarks,
         note = R.string.map_layer_overlay_seamarks_note,
-        tiles =
-            PhoneOverlayTiles(
-                url = PHONE_SEAMARK_TILE_URL,
-                maxZoom = 18,
+        sources =
+            listOf(
+                PhoneOverlaySource(
+                    id = "seamarks",
+                    url = PHONE_SEAMARK_TILE_URL,
+                    attribution = PHONE_SEAMARK_ATTRIBUTION,
+                ),
             ),
-        attribution = PHONE_SEAMARK_ATTRIBUTION,
         diagnosticKind = PhoneOverlayKind.SEAMARKS,
     ),
-    ;
-
-    val tileUrl: String get() = tiles.url
-    val maxZoom: Int get() = tiles.maxZoom
-    val opacity: Float get() = tiles.opacity
-    val bounds: List<Double>? get() = tiles.bounds
 }
-
-/** Where an overlay's tiles come from and how they are drawn; see [PhoneTileOverlay]. */
-internal data class PhoneOverlayTiles(
-    val url: String,
-    val maxZoom: Int,
-    val opacity: Float = 1f,
-    val bounds: List<Double>? = null,
-)
 
 /**
  * The saved choice of tile overlays. A choice is kept while the overlay cannot be shown. Sea marks keep their
@@ -205,7 +180,11 @@ internal class PhoneTileOverlayPreferences(
     }
 
     private fun load(): Set<PhoneTileOverlay> {
-        val chosen = PhoneTileOverlay.entries.filter { storeFor(it).getBoolean(keyFor(it), false) }
+        val chosen =
+            PhoneTileOverlay.entries.filter { overlay ->
+                val formerChoice = formerKeys[overlay]?.let { preferences.getBoolean(it, false) } ?: false
+                storeFor(overlay).getBoolean(keyFor(overlay), formerChoice)
+            }
         return chosen.toSet()
     }
 
@@ -222,6 +201,13 @@ internal class PhoneTileOverlayPreferences(
     companion object {
         private const val SEAMARK_KEY = "enabled"
         private const val NAMES_KEY = "names"
+
+        /** The overlays these replaced, whose saved choice counts until a new one is made. */
+        private val formerKeys =
+            mapOf(
+                PhoneTileOverlay.PARKS to "protected_areas_fr",
+                PhoneTileOverlay.QUIET_ZONES to "wildlife_zones_ch",
+            )
 
         @Volatile private var instance: PhoneTileOverlayPreferences? = null
 
@@ -244,15 +230,20 @@ internal fun rememberPhoneTileOverlayPreferences(): PhoneTileOverlayPreferences 
     return remember(context) { PhoneTileOverlayPreferences.get(context) }
 }
 
-/** The chosen overlays, in drawing order from the bottom. */
+/** The sources to draw for the chosen overlays and the visible map, in drawing order from the bottom. */
 @Composable
-internal fun rememberEnabledPhoneTileOverlays(): List<PhoneTileOverlay> {
+internal fun rememberShownPhoneOverlaySources(): List<PhoneOverlaySource> {
     val enabled = rememberPhoneTileOverlayPreferences().enabled
-    return PhoneTileOverlay.entries.filter { it in enabled }
+    return shownPhoneOverlaySources(enabled)
+}
+
+internal fun shownPhoneOverlaySources(enabled: Set<PhoneTileOverlay>): List<PhoneOverlaySource> {
+    val chosen = PhoneTileOverlay.entries.filter { it in enabled }
+    return chosen.flatMap { it.sources }.filter(PhoneOverlayCoverage::covers)
 }
 
 @Composable
 internal fun phoneTileOverlayAttributions(available: Boolean): List<String> {
-    val shown = rememberEnabledPhoneTileOverlays()
+    val shown = rememberShownPhoneOverlaySources()
     return if (available) shown.map { it.attribution }.distinct() else emptyList()
 }

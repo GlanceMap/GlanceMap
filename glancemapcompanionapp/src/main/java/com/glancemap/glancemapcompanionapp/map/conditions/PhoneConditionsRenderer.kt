@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlayCoverage
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID
 import com.glancemap.glancemapcompanionapp.map.poi.ObservePoiViewport
@@ -28,7 +29,10 @@ internal fun SynchronizePhoneConditions(runtime: MapRuntime) {
     val image = PhoneConditionsState.image
     val currentRuntime by rememberUpdatedState(runtime)
     val shown = remember { ShownConditions() }
-    ObservePoiViewport(runtime, isVisible = true, PhoneConditionsState::updateView)
+    ObservePoiViewport(runtime, isVisible = true) { view ->
+        PhoneConditionsState.updateView(view)
+        PhoneOverlayCoverage.updateView(view)
+    }
     LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, image) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, mapView, style ->
             if (!isActive || image != PhoneConditionsState.image) return@withCurrentLoadedStyle

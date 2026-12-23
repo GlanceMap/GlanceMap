@@ -16,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.conditionsOverlapMillis
 import com.glancemap.glancemapcompanionapp.map.conditions.phoneConditionsHttp
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneMapLayerMutationCoordinator
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlayCoverage
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMapRendererRole
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneReliefOverlayLayer
 import kotlinx.coroutines.channels.awaitClose
@@ -170,7 +171,7 @@ internal fun PhoneMapsforgeOnlineOverlays(
     if (rendererRole == PhoneOfflineMapRendererRole.BASE) PhoneMapsforgeConditions(holder)
 }
 
-/** Shows the live overlay on the offline base map in [holder], and tells which radar covers the visible part. */
+/** Shows the live overlay on the offline base map in [holder], and tells which services cover the visible part. */
 @Composable
 private fun PhoneMapsforgeConditions(holder: PhoneOfflineMapsforgeView?) {
     val view = holder?.getChildAt(0) as? MapView ?: return
@@ -180,7 +181,10 @@ private fun PhoneMapsforgeConditions(holder: PhoneOfflineMapsforgeView?) {
     DisposableEffect(owner) { onDispose(owner::dispose) }
     LaunchedEffect(view) {
         view.cameraChanges().collect {
-            view.phoneMapViewportOrNull()?.let(PhoneConditionsState::updateView)
+            view.phoneMapViewportOrNull()?.let { visible ->
+                PhoneConditionsState.updateView(visible)
+                PhoneOverlayCoverage.updateView(visible)
+            }
             delay(VIEW_CHECK_MILLIS)
         }
     }

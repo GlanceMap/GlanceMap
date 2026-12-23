@@ -29,10 +29,12 @@
     <string name="map_layer_overlay_ski_pistes_note">Pistes et remontées d’OpenSnowMap, chargées en ligne. Vérifiez les fermetures sur le plan de la station.</string>
     <string name="map_layer_overlay_gps_traces">Traces GPS</string>
     <string name="map_layer_overlay_gps_traces_note">Traces GPS publiques d’OpenStreetMap : là où des gens sont passés, pas toujours un sentier.</string>
-    <string name="map_layer_overlay_protected_areas_fr">Parcs (France)</string>
-    <string name="map_layer_overlay_protected_areas_fr_note">Parcs nationaux et régionaux et réserves naturelles en France, de l’IGN. Respectez la réglementation locale.</string>
-    <string name="map_layer_overlay_wildlife_zones_ch">Faune (Suisse)</string>
-    <string name="map_layer_overlay_wildlife_zones_ch_note">Zones de tranquillité et districts francs fédéraux suisses, de l’OFEV. Les zones de tranquillité peuvent être fermées en hiver.</string>
+    <string name="map_layer_overlay_parks">Parcs et réserves</string>
+    <string name="map_layer_overlay_parks_note">Parcs nationaux et régionaux et réserves naturelles, seulement en France, en Suisse, en Bavière et en Norvège. L’absence de couleur ne veut pas dire l’absence de règles : vérifiez la réglementation locale.</string>
+    <string name="map_layer_overlay_quiet_zones">Zones de tranquillité</string>
+    <string name="map_layer_overlay_quiet_zones_note">Zones de tranquillité pour la faune et districts francs suisses, de l’OFEV. N’y entrez pas ou restez sur les sentiers, souvent seulement en hiver. L’absence de couleur ne veut pas dire l’absence de règles : vérifiez la réglementation locale.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Les parcs ne sont affichés qu’en France, en Suisse, en Bavière et en Norvège, pas ici. Vérifiez la réglementation locale.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Les zones de tranquillité ne sont affichées qu’en Suisse, pas ici. Vérifiez la réglementation locale.</string>
     <string name="map_layer_overlay_slope_note">Pente calculée à partir des données d’altitude, dès 15°. Jugez toujours le terrain vous-même.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Nécessite des données d’altitude. Téléchargez-les avec une carte hors ligne ou activez l’altitude en ligne.</string>
 

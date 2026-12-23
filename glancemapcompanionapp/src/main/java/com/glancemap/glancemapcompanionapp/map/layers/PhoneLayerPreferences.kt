@@ -43,6 +43,8 @@ internal enum class PhoneLayerShortcut(
 internal enum class PhoneLayerOverlay(
     val id: String,
     val addedInOrderVersion: Int = 1,
+    /** The name in saved orders of the overlay this one replaced, whose place in the row it takes. */
+    val formerName: String? = null,
 ) {
     NAMES("names", addedInOrderVersion = 2),
     BUILDINGS_3D("buildings_3d", addedInOrderVersion = 3),
@@ -50,8 +52,8 @@ internal enum class PhoneLayerOverlay(
     WINTER_ROUTES(PhoneTileOverlay.WINTER_ROUTES.id),
     SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id),
     GPS_TRACES(PhoneTileOverlay.GPS_TRACES.id),
-    PROTECTED_AREAS_FR(PhoneTileOverlay.PROTECTED_AREAS_FR.id),
-    WILDLIFE_ZONES_CH(PhoneTileOverlay.WILDLIFE_ZONES_CH.id),
+    PARKS(PhoneTileOverlay.PARKS.id, formerName = "PROTECTED_AREAS_FR"),
+    QUIET_ZONES(PhoneTileOverlay.QUIET_ZONES.id, formerName = "WILDLIFE_ZONES_CH"),
     SEAMARKS(PhoneTileOverlay.SEAMARKS.id),
     RADAR("radar"),
     HOTSPOTS("hotspots"),
@@ -157,13 +159,13 @@ internal class PhoneLayerPreferences(
         val visible =
             preferences
                 .getString(KEY_VISIBLE_SHORTCUTS, null)
-                ?.let { parseTiles(it, PhoneLayerShortcut.entries) }
+                ?.let { parseTiles(it) { name -> PhoneLayerShortcut.entries.firstOrNull { it.name == name } } }
                 ?.upgradedShortcutOrder(preferences.getInt(KEY_SHORTCUT_ORDER, 0))
                 ?: PhoneLayerShortcut.entries
         val overlays =
             preferences
                 .getString(KEY_VISIBLE_OVERLAYS, null)
-                ?.let { parseTiles(it, PhoneLayerOverlay.entries) }
+                ?.let { parseTiles(it, ::savedOverlay) }
                 ?.upgradedOverlayOrder(preferences.getInt(KEY_OVERLAY_ORDER, 0))
                 ?: PhoneLayerOverlay.entries
         val recent =
@@ -212,12 +214,13 @@ internal class PhoneLayerPreferences(
 
     private fun <T : Enum<T>> parseTiles(
         value: String,
-        entries: List<T>,
-    ): List<T> =
-        value
-            .split(',')
-            .mapNotNull { name -> entries.firstOrNull { it.name == name } }
-            .distinct()
+        tileNamed: (String) -> T?,
+    ): List<T> = value.split(',').mapNotNull(tileNamed).distinct()
+
+    private fun savedOverlay(name: String): PhoneLayerOverlay? {
+        val overlays = PhoneLayerOverlay.entries
+        return overlays.firstOrNull { it.name == name || it.formerName == name }
+    }
 
     private companion object {
         const val PREFERENCES_NAME = "phone_layer_panel"

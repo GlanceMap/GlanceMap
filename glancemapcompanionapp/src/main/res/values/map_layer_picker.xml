@@ -30,10 +30,12 @@
     <string name="map_layer_overlay_ski_pistes_note">Ski pistes and lifts from OpenSnowMap, loaded online. Check the resort’s own map for closures.</string>
     <string name="map_layer_overlay_gps_traces">GPS traces</string>
     <string name="map_layer_overlay_gps_traces_note">Public GPS traces shared on OpenStreetMap: where people have walked, not always a path.</string>
-    <string name="map_layer_overlay_protected_areas_fr">Parks (France)</string>
-    <string name="map_layer_overlay_protected_areas_fr_note">National and regional parks and nature reserves in France, from IGN. Check the local rules.</string>
-    <string name="map_layer_overlay_wildlife_zones_ch">Wildlife zones (CH)</string>
-    <string name="map_layer_overlay_wildlife_zones_ch_note">Swiss wildlife rest areas and hunting-ban zones, from the FOEN. Rest areas can be closed in winter.</string>
+    <string name="map_layer_overlay_parks">Parks and reserves</string>
+    <string name="map_layer_overlay_parks_note">National and regional parks and nature reserves in France, Switzerland, Bavaria and Norway only. No colour doesn’t mean no rules: check the local ones.</string>
+    <string name="map_layer_overlay_quiet_zones">Wildlife quiet zones</string>
+    <string name="map_layer_overlay_quiet_zones_note">Swiss wildlife quiet zones and hunting-ban areas, from the FOEN. Stay out or keep to the trails, often only in winter. No colour doesn’t mean no rules: check the local ones.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Parks are shown in France, Switzerland, Bavaria and Norway only, not here. Check the local rules.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Quiet zones are shown in Switzerland only, not here. Check the local rules.</string>
     <string name="map_layer_overlay_slope_note">Slope steepness worked out from elevation data, from 15°. Always judge the terrain yourself.</string>
     <string name="map_layer_overlay_unavailable_no_elevation">Needs elevation data. Download it with an offline map, or turn on online elevation.</string>
     <string name="map_layer_quick_hillshade">Hillshade</string>

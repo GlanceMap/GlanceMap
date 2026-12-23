@@ -124,10 +124,12 @@ weather page or the app goes into the background.
 When you show an online map in the companion app, or compare two of them, the
 app requests map images for the viewed area from that map's provider. The
 viewed area can include your own location. The Hiking routes, Winter routes,
-Ski pistes, GPS traces, Parks (France), Wildlife zones (CH) and Names overlays
-work the same way, also over an offline map. They are off until you turn them
-on, and stop requesting images when you turn them off. These providers do not
-receive your tracks or recorded location.
+Ski pistes, GPS traces, Parks and reserves, Wildlife quiet zones and Names
+overlays work the same way, also over an offline map. Parks and reserves and
+Wildlife quiet zones only ask the services of the countries on the visible map.
+The overlays are off until you turn them on, and stop requesting images when
+you turn them off. These providers do not receive your tracks or recorded
+location.
 
 When you open Find trails in the companion app, it asks Waymarked Trails for
 the hiking trails around the area shown on the map, and again when you move
@@ -179,10 +181,12 @@ Providers used by the current app configuration include:
   `sgx.geodatenzentrum.de` (TopPlusOpen) (worldwide online maps)
 - `tile.tracestrack.com`, `api.maptiler.com` (online maps, only in builds set
   up for them)
-- `data.geopf.fr` (IGN maps of France and the Parks overlay, French
-  postal-address search)
-- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Wildlife zones
-  overlay)
+- `data.geopf.fr` (IGN maps of France and the Parks and reserves overlay in
+  France, French postal-address search)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo maps, Parks and reserves
+  and Wildlife quiet zones overlays in Switzerland)
+- `www.lfu.bayern.de` (optional Parks and reserves overlay in Bavaria)
+- `kart.miljodirektoratet.no` (optional Parks and reserves overlay in Norway)
 - `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Czechia),
   `wmtsod1.bayernwolke.de` (Bavaria), `geomap.reteunitaria.piemonte.it`
   (Piedmont), `geoservices.buergernetz.bz.it` (South Tyrol),

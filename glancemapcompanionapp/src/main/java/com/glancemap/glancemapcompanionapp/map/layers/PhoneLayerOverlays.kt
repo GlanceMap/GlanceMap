@@ -38,6 +38,10 @@ internal enum class LayerOverlayBlock(
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
     RADAR_AREA(R.string.map_layer_overlay_unavailable_radar_area),
 
+    /** No colour would look like "no rules", so these name the countries that are covered. */
+    PARKS_AREA(R.string.map_layer_overlay_unavailable_parks_area),
+    QUIET_ZONES_AREA(R.string.map_layer_overlay_unavailable_quiet_zones_area),
+
     /** Names over a vector map would repeat the map's own. */
     OWN_NAMES(R.string.map_layer_overlay_unavailable_own_names),
 
@@ -171,7 +175,7 @@ internal fun tileOverlaySpecs(
             label = overlay.label,
             icon = overlay.icon(),
             chosen = preferences.isEnabled(overlay),
-            block = block,
+            block = block ?: overlay.outsideBlock.takeIf { overlay.sources.none(PhoneOverlayCoverage::covers) },
             note = overlay.note,
             onChange = { on -> preferences.update(overlay, on) },
         )
@@ -183,7 +187,7 @@ private fun PhoneTileOverlay.icon(): ImageVector =
         PhoneTileOverlay.WINTER_ROUTES -> Icons.Filled.Snowshoeing
         PhoneTileOverlay.SKI_PISTES -> Icons.Filled.DownhillSkiing
         PhoneTileOverlay.GPS_TRACES -> Icons.Filled.Timeline
-        PhoneTileOverlay.PROTECTED_AREAS_FR -> Icons.Filled.Park
-        PhoneTileOverlay.WILDLIFE_ZONES_CH -> Icons.Filled.Pets
+        PhoneTileOverlay.PARKS -> Icons.Filled.Park
+        PhoneTileOverlay.QUIET_ZONES -> Icons.Filled.Pets
         PhoneTileOverlay.SEAMARKS -> Icons.Filled.Anchor
     }
