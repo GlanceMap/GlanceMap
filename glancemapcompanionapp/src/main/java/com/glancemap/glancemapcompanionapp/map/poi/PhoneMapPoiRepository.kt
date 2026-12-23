@@ -36,11 +36,14 @@ internal data class PhoneMapPoiQueryResult(
 /** Reads the companion's canonical locally-imported POI files without involving the watch. */
 internal class PhoneMapPoiRepository(
     private val poiDirectoryProvider: () -> File,
-    private val contentsCache: PhoneMapPoiFileContentsCache = PhoneMapPoiFileContentsCache.shared,
+    private val contentsCache: PhoneMapPoiFileContentsCache = PhoneMapPoiFileContentsCache(),
 ) : PhoneMapPoiFiles {
     constructor(directory: File) : this({ directory })
 
-    constructor(context: Context) : this({ PhoneOfflineStorage(context).poiDirectory() })
+    constructor(context: Context) : this(
+        { PhoneOfflineStorage(context).poiDirectory() },
+        PhoneMapPoiFileContentsCache.shared(context),
+    )
 
     override suspend fun queryViewport(
         viewport: PhoneMapViewport,
@@ -126,7 +129,10 @@ internal class PhoneMapPoiRepository(
                             .contents(file, timing::reused) { readPoiFileContents(it, timing) }
                             .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
                     }
-                }.also { timing.log(files.size) }
+                }.also {
+                    timing.log(files.size)
+                    contentsCache.save()
+                }
         }
 
     override suspend fun source(

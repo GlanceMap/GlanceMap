@@ -106,7 +106,7 @@ internal class PhoneMapGpxViewModel(
     private val routeMapBytes = deps.routeMapBytes
     private val openFolderFile = deps.openFolderFile
     private val folderRevision = deps.folderRevision
-    private val contentCache = PhoneGpxContentCache()
+    private val contentCache = PhoneGpxContentCache(store = deps.parsedStore)
     private val sourceLoads = PhoneMapGpxSourceLoads()
     private val enabledPreferences = deps.enabledPreferences
     private val io = deps.io
@@ -379,6 +379,8 @@ internal class PhoneMapGpxDependencies(
     val folderRevision: (PhoneGpxFolderFile) -> String? = { null },
     val enabledPreferences: PhoneMapGpxEnabledPreferences,
     val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Parsed GPX files kept from earlier starts of the app. */
+    val parsedStore: PhoneGpxParsedStore? = null,
 )
 
 internal fun phoneMapGpxDependencies(application: Application): PhoneMapGpxDependencies {
@@ -389,6 +391,7 @@ internal fun phoneMapGpxDependencies(application: Application): PhoneMapGpxDepen
         openFolderFile = folderSource::openInputStream,
         folderRevision = { file -> phoneGpxFolderFileRevision(application, file) },
         enabledPreferences = PhoneMapGpxEnabledPreferences(application),
+        parsedStore = PhoneGpxParsedStore.of(application),
     )
 }
 
