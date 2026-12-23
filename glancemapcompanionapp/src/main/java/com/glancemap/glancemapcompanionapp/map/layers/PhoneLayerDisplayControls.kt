@@ -143,8 +143,11 @@ private fun layerMapFeatureSpecs(
 ): List<LayerShortcutSpec> {
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
-    val contoursBlock = contoursUnavailableReason(state.base, state.hasElevationData)
-    val baseMbtilesKind = rememberPhoneMbtilesKind((state.base as? PhoneMapSource.Offline)?.map)
+    val baseMbtiles = (state.base as? PhoneMapSource.Offline)?.map?.takeIf { it.isMbtiles }
+    val baseMbtilesKind = rememberPhoneMbtilesKind(baseMbtiles)
+    // Elevation of other areas draws nothing here. Until the files are read, any elevation keeps the tile usable.
+    val mapHasElevation = rememberMapHasElevation(baseMbtiles, state.terrainDataVersion) ?: state.hasElevationData
+    val contoursBlock = contoursUnavailableReason(state.base, baseMbtilesKind, mapHasElevation)
     val terrainBlock = terrain3dUnavailableReason(baseMbtilesKind)
     return listOf(
         // Night only applies to the offline renderer.
@@ -191,6 +194,7 @@ internal fun LayerShortcuts(
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     var explained by rememberSaveable { mutableStateOf<PhoneLayerShortcut?>(null) }
+    LayerReasonTimeout(explained) { explained = null }
     val specs = layerShortcutSpecs(state, onTerrainPreview, onSettings)
     val preferences = state.layerPreferences
     if (editing) {
@@ -209,7 +213,8 @@ internal fun LayerShortcuts(
             spec = spec,
             modifier = modifier,
             onClick = {
-                explained = spec.shortcut.takeIf { !spec.enabled && spec.reason != null }
+                val greyed = !spec.enabled && spec.reason != null
+                explained = layerExplainedAfterTap(explained, spec.shortcut, greyed)
                 if (spec.enabled) spec.onClick()
             },
             onLongClick = { editing = true },

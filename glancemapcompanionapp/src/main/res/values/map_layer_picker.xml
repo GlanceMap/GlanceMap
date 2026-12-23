@@ -42,6 +42,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D isn’t available for vector MBTiles maps. Use an offline (OAM), raster or online map.</string>
     <string name="map_layer_night_unavailable">Only on offline maps.</string>
     <string name="map_layer_contours_unavailable">Only on MBTiles maps. Other maps come with their own contour lines or have none.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Not on this MBTiles map. Contours need a vector map in the OpenMapTiles format.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">No elevation data for this map’s area. In the Library, open the map’s menu and tap “Download elevation and routing”.</string>
     <string name="map_layer_hillshade_unavailable">Not on MBTiles maps or without a map. On vector MBTiles maps, use “Contours”.</string>
     <string name="map_layer_buildings_unavailable">Only on the online OpenFreeMap map, and not beside an offline map.</string>
     <string name="map_layer_overlay_names">Names</string>

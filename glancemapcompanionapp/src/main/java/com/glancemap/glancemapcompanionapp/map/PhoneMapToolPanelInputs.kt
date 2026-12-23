@@ -165,6 +165,7 @@ private fun phoneMapToolsLayerState(inputs: PhoneMapToolPanelInputs): MapToolsLa
         hasElevationData = inputs.hasElevationData,
         mapSettings = inputs.mapSettings,
         terrain3dEnabled = inputs.terrainPreviewActive,
+        terrainDataVersion = inputs.terrainDataVersion,
     )
 
 private fun phoneMapToolsGeneralState(inputs: PhoneMapToolPanelInputs): MapToolsGeneralState =

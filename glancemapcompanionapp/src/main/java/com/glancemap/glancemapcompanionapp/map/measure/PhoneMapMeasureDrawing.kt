@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -49,6 +50,7 @@ internal fun PhoneMapMeasureDrawing(texts: PhoneMapMeasureTexts) {
                 fill = MaterialTheme.colorScheme.secondaryContainer,
                 guide = MaterialTheme.colorScheme.outline,
             )
+        val widest = remember(capped, style) { MeasureWidestWidths() }
         val height = 56.dp + with(capped) { style.lineHeight.toDp() } * 2
         Canvas(
             Modifier
@@ -56,7 +58,7 @@ internal fun PhoneMapMeasureDrawing(texts: PhoneMapMeasureTexts) {
                 .height(height)
                 .clearAndSetSemantics { testTag = "map-measure-drawing" },
         ) {
-            val labels = MeasureDrawingLabels(measurer, style, texts)
+            val labels = MeasureDrawingLabels(measurer, style, texts, widest)
             when (val shape = texts.shape) {
                 PhoneMapMeasureShape.Unknown -> drawLevel(labels, colors, known = false)
                 PhoneMapMeasureShape.Level -> drawLevel(labels, colors, known = true)
@@ -77,6 +79,7 @@ private class MeasureDrawingLabels(
     measurer: TextMeasurer,
     style: TextStyle,
     texts: PhoneMapMeasureTexts,
+    widest: MeasureWidestWidths,
 ) {
     val first = measurer.measure("A ${texts.first}", style, maxLines = 1)
     val second = measurer.measure("B ${texts.second}", style, maxLines = 1)
@@ -93,6 +96,13 @@ private class MeasureDrawingLabels(
             style,
             maxLines = 1,
         )
+
+    /** The room kept for the labels the triangle is placed around: it does not move when a value loses a digit. */
+    private val room = widest.widen(listOf(first, second, difference, degrees).map { it.size.width })
+    val firstRoom get() = room[0]
+    val secondRoom get() = room[1]
+    val differenceRoom get() = room[2]
+    val degreesRoom get() = room[3]
 }
 
 /** A slope of 0%: a plain line between A and B. Dashed when a height is not known, so it does not look flat. */
@@ -124,10 +134,9 @@ private fun DrawScope.drawSlope(
     val inset = END_RADIUS.toPx()
     val gap = LABEL_GAP.toPx()
     val textHeight = labels.first.size.height
-    val lowLabel = if (shape.climbs) labels.first else labels.second
     // The low point's label is beside it and the height difference beside the upright side; the triangle has the rest.
-    val lowSpace = lowLabel.size.width + gap + inset
-    val space = size.width - lowSpace - labels.difference.size.width - gap * 2
+    val lowSpace = (if (shape.climbs) labels.firstRoom else labels.secondRoom) + gap + inset
+    val space = size.width - lowSpace - labels.differenceRoom - gap * 2
     val width = space * shape.step.widthPart
     val left = lowSpace + (space - width) / 2
     val fullHeight = size.height - (textHeight + gap) * 2 - inset
@@ -137,7 +146,7 @@ private fun DrawScope.drawSlope(
     val triangle = MeasureTriangle(left, left + width, bottom - height, bottom)
     // Everything is laid out as a climb; for a descent only the x positions turn around.
     val x: (Float) -> Float = { if (shape.climbs) it else size.width - it }
-    val arcRadius = triangle.arcRadiusFor(labels.degrees, gap)
+    val arcRadius = triangle.arcRadiusFor(labels.degreesRoom, labels.degrees.size.height, gap)
     drawTriangle(triangle, colors, x)
     arcRadius?.let { drawAngle(triangle, it, colors, x) }
     drawEndLabels(triangle, labels, colors, shape.climbs)
@@ -158,13 +167,14 @@ private data class MeasureTriangle(
 
     fun lineY(x: Float) = bottom - height * ((x - left) / width)
 
-    /** Where the angle's arc goes so [label] fits between it and the upright side, or null when it does not fit. */
+    /** Where the angle's arc goes so the degrees fit between it and the upright side, or null when they do not. */
     fun arcRadiusFor(
-        label: TextLayoutResult,
+        labelWidth: Int,
+        labelHeight: Int,
         gap: Float,
     ): Float? {
-        val start = (width * ARC_POSITION + gap).coerceAtMost(width - label.size.width - gap)
-        val fits = start > gap * 2 && height * start / width >= label.size.height * LABEL_FIT
+        val start = (width * ARC_POSITION + gap).coerceAtMost(width - labelWidth - gap)
+        val fits = start > gap * 2 && height * start / width >= labelHeight * LABEL_FIT
         return (start - gap).takeIf { fits }
     }
 }
@@ -237,8 +247,8 @@ private fun DrawScope.drawEndLabels(
     val lowMiddle = triangle.left - inset - gap - low.size.width / 2f
     drawLabel(low, colors.text, lowMiddle, triangle.bottom - low.size.height / 2f, climbs)
     // Starts just before the high point, so it stays clear of the percent on the line.
-    val halfHigh = high.size.width / 2f
-    val highMiddle = (triangle.right - inset * 2 + halfHigh).coerceAtMost(size.width - halfHigh)
+    val highRoom = if (climbs) labels.secondRoom else labels.firstRoom
+    val highMiddle = (triangle.right - inset * 2).coerceAtMost(size.width - highRoom) + high.size.width / 2f
     drawLabel(high, colors.text, highMiddle, triangle.top - inset - gap - high.size.height, climbs)
     val difference = labels.difference
     val differenceTop = (triangle.top + triangle.bottom - difference.size.height) / 2 + gap

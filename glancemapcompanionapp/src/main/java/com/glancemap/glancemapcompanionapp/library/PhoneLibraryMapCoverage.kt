@@ -5,6 +5,7 @@ import com.glancemap.glancemapcompanionapp.brouter.RoutingBBox
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
 import com.glancemap.glancemapcompanionapp.map.offline.readMbtilesCoverage
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneDemTileIdsForBounds
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.map.reader.MapFile
@@ -144,6 +145,32 @@ internal fun phoneLibraryMapCoverage(
                 .map { it.uppercase(Locale.ROOT) }
                 .count { it in unavailableRouting && it !in routing },
     )
+}
+
+/**
+ * Whether any usable elevation tile covers part of the area in [bounds], counted as the map's elevation badge counts
+ * them, or null when the area is unknown. Only files of that area go through [isUsable], which may unpack them.
+ */
+internal fun phoneLibraryMapHasElevation(
+    bounds: BoundingBox?,
+    elevationDirectory: File,
+    routingDirectory: File,
+    isUsable: (File) -> Boolean,
+): Boolean? {
+    if (bounds == null) return null
+    val required = phoneDemTileIdsForBounds(bounds).toSet()
+    val data =
+        discoverPhoneLibraryOfflineData(
+            elevationDirectory,
+            routingDirectory,
+            bundles = emptyList(),
+            location = PhoneOfflineStorageLocation.INTERNAL,
+        ) { file, section ->
+            section == PhoneLibraryOfflineSection.ELEVATION &&
+                file.name.substringBefore('.').uppercase(Locale.ROOT) in required &&
+                isUsable(file)
+        }
+    return phoneLibraryMapCoverage(bounds, data).availableElevationTiles > 0
 }
 
 private fun phoneLibraryElevationSources(

@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -173,6 +174,43 @@ class PhoneMapDistanceMeasurementCardTest {
             release.countDown()
         }
         composeRule.waitForIdle()
+        assertElevations("—", "100 m")
+    }
+
+    @Test
+    fun aDraggedEndpointKeepsItsLastHeightBrieflyThenShowsADash() {
+        val folder = temporaryFolder.newFolder()
+        writeTile(folder, "N00E000.hgt", 100)
+        val local = PhoneElevationRepository(listOf(folder))
+        val online = PhoneOnlineElevationRepository(fetchTile = { awaitCancellation() })
+        val measurement =
+            mutableStateOf(
+                PhoneMapDistanceMeasurement(PhoneMapCoordinate(0.25, 0.25), PhoneMapCoordinate(0.75, 0.75)),
+            )
+        composeRule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    phoneMapDistanceMeasurementCard(
+                        measurement = measurement.value,
+                        elevationRepository = local,
+                        terrainDataVersion = 0L,
+                        isMetric = true,
+                        onClear = {},
+                        onlineElevationRepository = online,
+                    )
+                }
+            }
+        }
+        awaitElevations("100 m", "100 m")
+
+        // The new place has no offline height, and its download does not finish.
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread {
+            measurement.value = measurement.value.moveEndpoint(0, PhoneMapCoordinate(2.25, 0.25))
+        }
+        composeRule.mainClock.advanceTimeBy(300)
+        assertElevations("100 m", "100 m")
+        composeRule.mainClock.advanceTimeBy(600)
         assertElevations("—", "100 m")
     }
 

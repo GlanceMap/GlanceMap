@@ -59,6 +59,8 @@
     <string name="map_layer_terrain_unavailable_vector_mbtiles">Il 3D non è disponibile per le mappe MBTiles vettoriali. Usa una mappa offline (OAM), raster o online.</string>
     <string name="map_layer_night_unavailable">Solo sulle mappe offline.</string>
     <string name="map_layer_contours_unavailable">Solo sulle mappe MBTiles. Le altre mappe hanno le proprie curve di livello o non ne hanno.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Non su questa mappa MBTiles. Le curve di livello richiedono una mappa vettoriale in formato OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Nessun dato di quota per l’area di questa mappa. Nella Biblioteca, apri il menu della mappa e tocca “Scarica dati altimetrici e di percorso”.</string>
     <string name="map_layer_hillshade_unavailable">Non sulle mappe MBTiles né senza mappa. Sulle mappe MBTiles vettoriali usa “Curve”.</string>
     <string name="map_layer_buildings_unavailable">Solo sulla mappa online OpenFreeMap e non accanto a una mappa offline.</string>
     <string name="map_layer_overlay_names">Nomi</string>
