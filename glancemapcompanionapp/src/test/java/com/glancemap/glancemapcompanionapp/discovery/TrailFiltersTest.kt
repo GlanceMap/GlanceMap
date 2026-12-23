@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,7 +10,7 @@ import org.junit.Test
 import java.util.Locale
 
 class TrailFiltersTest {
-    private val trail = testTrail("a")
+    private val trail = NearbyTrail(testTrail("a"))
     private val walk =
         TrailSummary(
             distanceMeters = 8_000.0,
@@ -44,7 +45,7 @@ class TrailFiltersTest {
 
     @Test
     fun aLongDistanceTrailIsLongerThanAnyLimitWithoutBeingRead() {
-        val far = trail.copy(longDistance = true)
+        val far = NearbyTrail(testTrail("a").copy(longDistance = true))
         val short = TrailFilters(distanceMeters = TrailRange(max = 29_000.0))
         assertEquals(false, short.fits(far, null))
         assertEquals(false, short.fits(trail, TrailSummary(tooLong = true)))
@@ -57,11 +58,42 @@ class TrailFiltersTest {
     @Test
     fun heightsAreReadOnlyWhenTheLineAloneDoesNotSettleIt() {
         val both = TrailFilters(distanceMeters = TrailRange(max = 5_000.0), seconds = TrailRange(max = 7_200.0))
-        assertEquals(TrailReading(trail, heights = false), both.reading(trail, null))
+        assertEquals(TrailReading(trail.trail, heights = false), both.reading(trail, null))
         assertNull(both.reading(trail, TrailSummary(distanceMeters = 9_000.0)))
-        assertEquals(TrailReading(trail, heights = true), both.reading(trail, TrailSummary(distanceMeters = 4_000.0)))
+        assertEquals(TrailReading(trail.trail, heights = true), both.reading(trail, TrailSummary(distanceMeters = 4_000.0)))
         val timeOnly = both.copy(distanceMeters = TrailRange())
-        assertEquals(TrailReading(trail, heights = true), timeOnly.reading(trail, null))
+        assertEquals(TrailReading(trail.trail, heights = true), timeOnly.reading(trail, null))
+    }
+
+    @Test
+    fun loopsAreToldApartWithoutReadingATrailThatTheSearchAlreadySettled() {
+        val loop = trail.copy(ends = TrailEnds(START, START, isLoop = true))
+        val oneWay = trail.copy(ends = TrailEnds(START, FAR, isLoop = false))
+        val loops = TrailFilters(loop = true)
+        assertTrue(loops.isActive)
+        assertEquals(true, loops.fits(loop, null))
+        assertEquals(false, loops.fits(oneWay, null))
+        assertEquals(true, TrailFilters(loop = false).fits(oneWay, null))
+        assertNull(loops.reading(loop, null))
+        // Straight to the heights: the line is read with them.
+        val timed = loops.copy(seconds = TrailRange(max = 7_200.0))
+        assertEquals(TrailReading(loop.trail, heights = true), timed.reading(loop, null))
+        assertNull(timed.reading(oneWay, null))
+    }
+
+    @Test
+    fun aTrailWhoseEndsAreNotKnownIsReadAndNeverGuessed() {
+        val loops = TrailFilters(loop = true)
+        assertNull(loops.fits(trail, null))
+        assertEquals(TrailReading(trail.trail, heights = false), loops.reading(trail, null))
+        assertEquals(true, loops.fits(trail, walk.copy(ends = TrailEnds(START, START, isLoop = true))))
+        // In pieces or with a ride: it stays unknown, and is not asked about again.
+        val inPieces = walk.copy(ends = TrailEnds(START, START, isLoop = null))
+        assertNull(loops.fits(trail, inPieces))
+        assertNull(loops.reading(trail, inPieces))
+        val far = trail.copy(trail = trail.trail.copy(longDistance = true))
+        assertNull(loops.fits(far, null))
+        assertNull(loops.reading(far, null))
     }
 
     @Test
@@ -144,10 +176,16 @@ class TrailFiltersTest {
                 ascentMeters = TrailRange(max = 600.0),
                 easiest = TrailDifficulty.MOUNTAIN,
                 hardest = TrailDifficulty.DEMANDING,
+                loop = false,
             )
         TrailFilterPreferences(stored).save(filters)
         assertEquals(filters, TrailFilterPreferences(stored).load())
         TrailFilterPreferences(stored).save(TrailFilters())
         assertEquals(TrailFilters(), TrailFilterPreferences(stored).load())
+    }
+
+    private companion object {
+        val START = GeoPoint(47.2, 11.5)
+        val FAR = GeoPoint(47.3, 11.5)
     }
 }

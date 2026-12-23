@@ -11,6 +11,8 @@ import java.util.Locale
 internal enum class TrailFilterKind(
     val label: Int,
 ) {
+    /** Loop or A to B. */
+    SHAPE(R.string.trails_filter_shape),
     DISTANCE(R.string.trails_filter_distance),
     TIME(R.string.trails_fact_time),
     CLIMB(R.string.trails_fact_climb),
@@ -21,7 +23,14 @@ internal enum class TrailFilterKind(
 internal fun TrailFilters.value(
     kind: TrailFilterKind,
     isMetric: Boolean,
-): String? = if (kind == TrailFilterKind.DIFFICULTY) difficultyText() else rangeText(kind, range(kind), isMetric)
+): String? =
+    when (kind) {
+        TrailFilterKind.SHAPE -> loop?.let { stringResource(trailShapeName(it)) }
+        TrailFilterKind.DIFFICULTY -> difficultyText()
+        else -> rangeText(kind, range(kind), isMetric)
+    }
+
+internal fun trailShapeName(loop: Boolean): Int = if (loop) R.string.trails_type_loop else R.string.trails_type_one_way
 
 @Composable
 private fun TrailFilters.difficultyText(): String? {
@@ -77,7 +86,7 @@ internal fun TrailFilters.range(kind: TrailFilterKind): TrailRange =
         TrailFilterKind.DISTANCE -> distanceMeters
         TrailFilterKind.TIME -> seconds
         TrailFilterKind.CLIMB -> ascentMeters
-        TrailFilterKind.DIFFICULTY -> TrailRange()
+        TrailFilterKind.SHAPE, TrailFilterKind.DIFFICULTY -> TrailRange()
     }
 
 internal fun TrailFilters.with(
@@ -88,7 +97,7 @@ internal fun TrailFilters.with(
         TrailFilterKind.DISTANCE -> copy(distanceMeters = range)
         TrailFilterKind.TIME -> copy(seconds = range)
         TrailFilterKind.CLIMB -> copy(ascentMeters = range)
-        TrailFilterKind.DIFFICULTY -> this
+        TrailFilterKind.SHAPE, TrailFilterKind.DIFFICULTY -> this
     }
 
 /** The selected grades, as places in [TrailDifficulty]. */

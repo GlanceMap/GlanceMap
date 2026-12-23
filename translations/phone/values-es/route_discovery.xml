@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Buscar senderos</string>
     <string name="trails_unnamed">Sendero sin nombre</string>
+    <string name="trails_numbered">Sendero %1$s</string>
     <string name="trails_loading">Buscando senderos…</string>
     <string name="trails_row_away">a %1$s</string>
     <string name="trails_row_long_distance">Sendero de gran recorrido</string>
@@ -43,7 +44,7 @@
     <string name="trails_fact_marked">Señalización</string>
     <string name="trails_fact_conditions">Condiciones</string>
     <string name="trails_type_loop">Circular</string>
-    <string name="trails_type_one_way">Solo ida</string>
+    <string name="trails_type_one_way">De A a B</string>
     <string name="trails_conditions_text">Sin comprobar. Consulta la nieve, los cierres y el tiempo antes de salir.</string>
     <string name="trails_estimates">El tiempo, la subida y la bajada son estimaciones.</string>
     <string name="trails_gaps">Parte de este sendero no está cartografiada. Su longitud está incompleta y no se muestran el tiempo ni la subida.</string>
@@ -68,6 +69,7 @@
     <string name="discovery_use_center">Usar el centro del mapa</string>
     <string name="trails_row_climb">%1$s de subida</string>
     <string name="trails_count_filtered">%1$d de %2$d senderos</string>
+    <string name="trails_filter_shape">Circular o de A a B</string>
     <string name="trails_filter_distance">Distancia</string>
     <string name="trails_filter_difficulty">Dificultad</string>
     <string name="trails_filter_up_to">Hasta %1$s</string>
@@ -88,5 +90,10 @@
         <item quantity="one">%1$d sendero</item>
         <item quantity="many">%1$d senderos</item>
         <item quantity="other">%1$d senderos</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d sendero aquí</item>
+        <item quantity="many">%1$d senderos aquí</item>
+        <item quantity="other">%1$d senderos aquí</item>
     </plurals>
 </resources>

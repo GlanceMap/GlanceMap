@@ -26,6 +26,7 @@ internal data class TrailSummary(
     val tooLong: Boolean = false,
     /** Null when it is unknown or not reliable; [heightsRead] says whether it was asked for. */
     val climb: TrailClimb? = null,
+    val ends: TrailEnds? = null,
     val heightsRead: Boolean = false,
 )
 
@@ -94,6 +95,7 @@ internal class TrailDiscoveryRepository(
             distanceMeters = distanceMeters,
             difficulty = difficulty,
             transport = transport,
+            ends = ends,
             climb =
                 profile
                     ?.takeIf { hasReliableClimb }

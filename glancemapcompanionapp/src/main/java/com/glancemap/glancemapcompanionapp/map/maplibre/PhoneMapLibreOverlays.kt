@@ -207,7 +207,8 @@ internal fun rememberGpxOverlayState(
         val isVisible = showTracks || routePreview != null
         GpxOverlayState(
             overlays = overlays,
-            segments = overlays.flatMap(PhoneMapGpxOverlay::segments),
+            // A casing repeats the line it lies under.
+            segments = overlays.filterNot { it.trailLook?.isCasing == true }.flatMap(PhoneMapGpxOverlay::segments),
             isVisible = isVisible,
             settings = settings,
             endpointMarkers =

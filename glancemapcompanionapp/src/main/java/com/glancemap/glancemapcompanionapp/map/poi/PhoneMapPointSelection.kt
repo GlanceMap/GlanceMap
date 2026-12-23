@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.compose.ui.graphics.toArgb
+import com.glancemap.glancemapcompanionapp.discovery.TrailSign
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapDistanceMeasurement
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
@@ -15,6 +16,8 @@ import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapCircleMark
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapDotBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapNightMoonBitmap
 import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapProfileCursorBitmap
+import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapSplitMarkerBitmap
+import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapTrailSignBitmap
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteCreationMode
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteModificationMode
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
@@ -30,6 +33,8 @@ internal data class PhoneMapPointSelectionMarker(
     val isDraggedMeasurementEndpoint: Boolean = false,
     /** Replaces the kind's colour, such as a trip night drawn in its day's stage colour. */
     val colorArgb: Int? = null,
+    /** The painted sign a [PhoneMapPointSelectionMarkerKind.TRAIL_SIGN] shows; null for a trail without one. */
+    val trailSign: TrailSign? = null,
 )
 
 internal enum class PhoneMapPointSelectionMarkerKind(
@@ -60,6 +65,12 @@ internal enum class PhoneMapPointSelectionMarkerKind(
     /** A GPX track's first and last point, in the watch's green S and red E. */
     TRACK_START(label = "S", colorArgb = 0xFF4CAF50.toInt()),
     TRACK_END(label = "E", colorArgb = 0xFFF44336.toInt()),
+
+    /** Where a loop both starts and finishes. */
+    TRACK_LOOP(label = "S/E", colorArgb = 0xFF4CAF50.toInt()),
+
+    /** A listed trail's start; the label counts the trails when several start there. */
+    TRAIL_SIGN(label = "", colorArgb = 0xFFFFFFFF.toInt()),
 }
 
 internal enum class PhoneMapPointSelectionPhase {
@@ -427,6 +438,20 @@ internal fun phoneMapDistanceMeasurementMarkers(
             )
         }.orEmpty()
 
+/** The marker's picture, the same on the online and the offline map. */
+internal fun PhoneMapPointSelectionMarker.createBitmap(measurementPalette: PhoneMapMeasurementPalette): Bitmap =
+    if (kind == PhoneMapPointSelectionMarkerKind.TRAIL_SIGN) {
+        createPhoneMapTrailSignBitmap(trailSign, label)
+    } else {
+        createPhoneMapPointSelectionMarkerBitmap(
+            kind,
+            label,
+            measurementPalette,
+            isDraggedMeasurementEndpoint,
+            colorArgb ?: kind.colorArgb,
+        )
+    }
+
 internal fun createPhoneMapPointSelectionMarkerBitmap(
     kind: PhoneMapPointSelectionMarkerKind,
     label: String? = null,
@@ -447,6 +472,12 @@ internal fun createPhoneMapPointSelectionMarkerBitmap(
             createPhoneMapDotBitmap(fillArgb = colorArgb, strokeArgb = Color.WHITE)
         PhoneMapPointSelectionMarkerKind.WAYPOINT ->
             createPhoneMapDotBitmap(fillArgb = Color.WHITE, strokeArgb = colorArgb)
+        PhoneMapPointSelectionMarkerKind.TRACK_LOOP ->
+            createPhoneMapSplitMarkerBitmap(
+                startArgb = PhoneMapPointSelectionMarkerKind.TRACK_START.colorArgb,
+                endArgb = PhoneMapPointSelectionMarkerKind.TRACK_END.colorArgb,
+                label = kind.label,
+            )
         else -> createPhoneMapCircleMarkerBitmap(colorArgb, label ?: kind.label)
     }
 
@@ -529,3 +560,6 @@ private const val PIN_DOT_RADIUS_DP = 2.5f
 private fun GeoPoint.toCoordinate(): PhoneMapCoordinate = PhoneMapCoordinate(latitude, longitude)
 
 internal const val PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS = 100
+
+/** Beyond this many marker images, those of trail signs no longer shown are dropped. */
+internal const val PHONE_MAP_KEPT_MARKER_IMAGES = 150

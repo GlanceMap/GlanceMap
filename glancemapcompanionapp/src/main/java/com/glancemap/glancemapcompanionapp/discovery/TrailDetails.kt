@@ -102,7 +102,7 @@ private fun TrailDetailsHeader(
         }
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
-                state.trail.title,
+                trailTitle(state.trail),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,

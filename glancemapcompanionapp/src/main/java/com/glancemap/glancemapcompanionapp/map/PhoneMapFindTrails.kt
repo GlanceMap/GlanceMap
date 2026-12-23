@@ -94,13 +94,15 @@ private fun FindTrailsSearchEffect(
     val followsMap = inputs.shown && panel.mode == MapToolPanelMode.SPLIT
     val view = if (followsMap) inputs.camera().trailMapView(inputs.viewport) else lastView
     val latestView by rememberUpdatedState(view)
+    val density = LocalDensity.current.density
     val searching = inputs.mapActive && inputs.shown && open == null
     LaunchedEffect(searching, view?.settledKey()) {
         if (!searching || view == null) return@LaunchedEffect
         delay(MAP_SETTLE_MILLIS)
         val settled = latestView ?: return@LaunchedEffect
         lastView = settled
-        viewModel.showArea(settled)
+        val metersPerPixel = settled.radiusMeters * 2 / inputs.viewport.width.coerceAtLeast(1)
+        viewModel.showArea(settled.copy(metersPerDp = metersPerPixel * density))
     }
 }
 

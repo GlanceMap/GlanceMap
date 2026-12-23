@@ -60,6 +60,7 @@ internal class FindTrailsViewModel(
     val open = mutableOpen.asStateFlow()
     val summaries = TrailSummaries(deps.repository)
     val filtering = TrailFiltering(viewModelScope, results, summaries, deps.filters)
+    val onMap = TrailsOnMap(viewModelScope, filtering.shown, summaries.values)
     val library = TrailLibrary(viewModelScope, deps.library, mutableOpen)
     val placePick = TrailPlacePick()
 
@@ -75,6 +76,7 @@ internal class FindTrailsViewModel(
      */
     fun showArea(next: TrailMapView) {
         view = next
+        onMap.showScale(next.metersPerDp)
         filtering.start()
         val found = search
         when {

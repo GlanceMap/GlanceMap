@@ -23,7 +23,13 @@ internal class WaymarkedPublishedTrailProvider(
         val complete = first.size < WAYMARKED_LIST_LIMIT
         val trails = if (complete) first else withCloserLists(query, first)
         val lines = if (trails.isEmpty()) emptyMap() else optionalTrailRequest { lines(query, trails) }.orEmpty()
-        return TrailSearchResult(trails.map { FoundTrail(it, lines[it.id].orEmpty()) }, complete)
+        val areas = waymarkedAreas(query)
+        val found =
+            trails.map { trail ->
+                val line = lines[trail.id].orEmpty()
+                FoundTrail(trail, line, line.endsWithin(areas))
+            }
+        return TrailSearchResult(found, complete)
     }
 
     /**

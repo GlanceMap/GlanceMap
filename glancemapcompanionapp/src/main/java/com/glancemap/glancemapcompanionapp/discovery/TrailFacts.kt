@@ -95,8 +95,7 @@ internal fun TrailMoreFacts(
         TrailFactLine(R.string.trails_fact_difficulty, text)
     }
     trail.isLoop?.let { loop ->
-        val type = if (loop) R.string.trails_type_loop else R.string.trails_type_one_way
-        TrailFactLine(R.string.trails_fact_type, stringResource(type))
+        TrailFactLine(R.string.trails_fact_type, stringResource(trailShapeName(loop)))
     }
     climb?.points?.mapNotNull { it.elevationMeters }?.maxOrNull()?.let {
         TrailFactLine(R.string.trails_fact_highest, phoneHikeElevationText(it, metric))
@@ -133,5 +132,6 @@ private fun TrailFactLine(
     }
 }
 
-private const val NO_BREAK_SPACE = '\u00A0'
+/** Keeps a number with its unit, so a line only breaks between two facts. */
+internal const val NO_BREAK_SPACE = '\u00A0'
 private const val LABEL_WEIGHT = 0.3f

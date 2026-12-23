@@ -1,8 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasurementPalette
+import com.glancemap.glancemapcompanionapp.map.poi.PHONE_MAP_KEPT_MARKER_IMAGES
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
-import com.glancemap.glancemapcompanionapp.map.poi.createPhoneMapPointSelectionMarkerBitmap
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.poi.createBitmap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
@@ -15,6 +17,9 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
+import java.util.WeakHashMap
+
+private val trailSignImages = WeakHashMap<Style, MutableSet<String>>()
 
 /** Renders temporary point-selection markers above persistent POIs and GPX overlays. */
 internal fun Style.renderPointSelectionMarkers(
@@ -23,18 +28,7 @@ internal fun Style.renderPointSelectionMarkers(
 ) {
     val markersWithImages = markers.map { marker -> marker to imageIdFor(marker, measurementPalette) }
     markersWithImages.distinctBy { (_, id) -> id }.forEach { (marker, imageId) ->
-        if (getImage(imageId) == null) {
-            addImage(
-                imageId,
-                createPhoneMapPointSelectionMarkerBitmap(
-                    marker.kind,
-                    marker.label,
-                    measurementPalette,
-                    marker.isDraggedMeasurementEndpoint,
-                    marker.colorArgb ?: marker.kind.colorArgb,
-                ),
-            )
-        }
+        if (getImage(imageId) == null) addImage(imageId, marker.createBitmap(measurementPalette))
     }
     val features =
         markersWithImages.map { (marker, imageId) ->
@@ -48,6 +42,7 @@ internal fun Style.renderPointSelectionMarkers(
     } else {
         source.setGeoJson(FeatureCollection.fromFeatures(features))
     }
+    dropOldTrailSigns(markersWithImages)
 
     val layerVisibility = if (markers.isEmpty()) Property.NONE else Property.VISIBLE
     val existingLayer = getLayer(POINT_SELECTION_LAYER_ID)
@@ -74,6 +69,20 @@ internal fun Style.renderPointSelectionMarkers(
     }
 }
 
+/** Every region has other trail signs, so their images would pile up while the hiker looks around. */
+private fun Style.dropOldTrailSigns(markersWithImages: List<Pair<PhoneMapPointSelectionMarker, String>>) {
+    val shown =
+        markersWithImages
+            .filter { (marker, _) -> marker.kind == PhoneMapPointSelectionMarkerKind.TRAIL_SIGN }
+            .map { (_, imageId) -> imageId }
+            .toSet()
+    val kept = trailSignImages.getOrPut(this) { mutableSetOf() }
+    kept += shown
+    if (kept.size <= PHONE_MAP_KEPT_MARKER_IMAGES) return
+    (kept - shown).forEach(::removeImage)
+    kept.retainAll(shown)
+}
+
 /** One image per kind, label and colour, so each checkpoint number and night colour gets its own image. */
 private fun imageIdFor(
     marker: PhoneMapPointSelectionMarker,
@@ -81,8 +90,10 @@ private fun imageIdFor(
 ): String {
     val suffix = marker.label?.let { "-$it" }.orEmpty()
     val dragSuffix = if (marker.isDraggedMeasurementEndpoint) "-dragged" else ""
+    val signSuffix = marker.trailSign?.let { "-$it" }.orEmpty()
     val colorSuffix = marker.colorArgb?.let { "-${Integer.toHexString(it)}" }.orEmpty()
-    return "companion-point-selection-${marker.kind.name}-${measurementPalette.name}$suffix$dragSuffix$colorSuffix"
+    val look = "$suffix$dragSuffix$colorSuffix$signSuffix"
+    return "companion-point-selection-${marker.kind.name}-${measurementPalette.name}$look"
 }
 
 private const val IMAGE_PROPERTY = "point_selection_image"

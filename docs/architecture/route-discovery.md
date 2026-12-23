@@ -1,10 +1,10 @@
 # Find trails
 
 **Find trails** lists the marked hiking trails of the area on the map. It is one tab of the Activity panel, beside the
-Trip tab, and opens from the left menu, the Activity's "+" menu and its empty state. Trails are
-browsed inside that tab; a trail gets a tab of its own only once it is opened in Activity. Trails come from one provider, Waymarked Trails, which publishes the
-hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is kept on the
-phone.
+Trip tab, and opens from the left menu, the Activity's "+" menu and its empty state. Trails are browsed inside that tab;
+a trail gets a tab of its own only once it is opened in Activity. Trails come from one provider, Waymarked Trails, which
+publishes the hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is
+kept on the phone.
 
 > **Before a release:** the operator has not been asked whether an app may use the hosted service this way. That has to
 > be settled first. The privacy policy and the Play privacy checklist name `hiking.waymarkedtrails.org`, which receives
@@ -19,19 +19,39 @@ phone.
 | When to ask, what to list | `discovery/FindTrailsViewModel.kt`, `TrailSearchArea.kt` |
 | The tab itself | `hike/PhoneHikeTrailsTab.kt` |
 | Length, climb and time of listed trails | `discovery/TrailSummaries.kt` |
+| Where a trail starts, and whether it is a loop | `discovery/TrailEnds.kt` |
 | Filters | `discovery/TrailFilters.kt`, `TrailFiltering.kt`, `TrailFilterPreferences.kt`, `TrailFilterBar.kt`, `TrailFilterMenuState.kt`, `TrailFilterChoices.kt`, `TrailFilterPresets.kt` |
 | Saving, opening and planning | `discovery/TrailLibrary.kt` |
 | Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailDetails.kt`, `TrailFacts.kt`, `TrailHeightGraph.kt` |
 | Map side: live area, framing, taps | `map/PhoneMapFindTrails.kt` |
 | Pick on map | `discovery/TrailPlacePick.kt`, `map/PhoneMapTrailPlacePick.kt` |
-| Trail lines | `map/overlays/PhoneFindTrailOverlays.kt` |
+| Signs and picked trails | `discovery/TrailsOnMap.kt`, `map/overlays/PhoneMapTrailSignBitmap.kt` |
+| Trail lines | `map/overlays/PhoneFindTrailOverlays.kt`, `map/gpx/PhoneMapTrailLook.kt`, `map/mapsforge/PhoneOfflineTrailLine.kt` |
 
 The lines are on the map while the Activity panel is open with the Find trails tab selected (`showsFindTrails`). The tab
 is saved with the other tabs, the opened trail is not. `PhoneMapBackNavigation` goes from the expanded panel to
-the trail, then to the list, then to the map.
+the trail, then to the list (first the trails of one place, when those were picked), then to the map.
 
 An opened trail shows its numbers and height graph. **More info** below them fills the screen with the panel and shows
 the rest; it stays in place as **Less info**, which brings back the short view from its top.
+
+## On the map
+
+- Every listed trail is a thin purple line on a white casing. Its **sign**, the same as in its row, stands where it
+  starts. Starts that would hide each other (22 dp, at the scale the map came to rest at) share one sign with a small
+  count, at a start that really exists.
+- A **dashed** line has no sign: the trail starts outside the searched area, is in several pieces, or its start is not
+  known yet. It gets its sign once its details are read.
+- A tap opens the closest line. Where lines run together, or on a sign with a count, the panel lists only those trails
+  ("4 trails here") and the others turn thin and grey (`TrailsOnMap.pick`). A small ring marks where a picked A to B
+  trail ends. Back returns to the whole list; a filter or a move that takes them all off the list does too.
+- An opened trail is a wide line with direction arrows, S and E. A loop has one green and red S/E marker instead. The
+  other lines are grey and have no signs.
+
+Online, all lines share one source in drawing order, and dashed ones have a layer of their own, as MapLibre has no
+dashes per line. Offline, new lines always enter under the others, so `orderPhoneOfflineTrailLines` restores the order
+afterwards. Mapsforge stretches its drawing up to 2x between two zoom levels; `PhoneOfflineTrailLine` scales the width
+back, so the thin lines are as wide as online. Saved tracks still get wider that way.
 
 ## Live search
 
@@ -55,23 +75,29 @@ The list follows the map, but the provider is asked as little as possible:
 - Searches are kept for five minutes (24 of them), details with heights for the last eight trails, and the length and
   difficulty of 400 listed trails, all in memory.
 
-A row shows the length and difficulty once its details are read. That happens only for rows on screen for 0.4 s, two
-at a time and without heights, and only while no filter is on. Long-distance trails (`INT` and `NAT` networks) are skipped, as they can be several
-megabytes.
+A row says what is known, most useful first: length, time, climb, loop or A to B, a ride or the difficulty, distance
+away. Unknown facts are left out. The facts always take two lines, so the list stays still when they arrive; what does
+not fit is cut at the end. The distance away and most loops are known at once. The rest needs the trail's details and
+heights, **two requests per row**, only for rows on screen for 0.4 s and two at a time. With a filter on, these rows
+also get what the filter did not need. Long-distance trails (`INT` and `NAT` networks) are skipped, as they can be
+several megabytes. A trail whose only name is the number on its sign is called "Trail 22".
 
 Up to 40 trails are listed: named ones first, then nearest first, by how close the line passes to the middle of the
 map. A trail whose mappers gave no name, number or places comes last, as "Unnamed trail".
 
 ## Filters
 
-One row of chips, after a button that clears them all once one is on, opens the ready-made ranges of a filter (`TrailFilterPresets`). Ranges side by side combine, and a tap
-on a selected end takes it off. The pencil opens a small window for the hiker's own From and To, in the units of the
-app's settings; it is a window because the keyboard would cover the half-screen panel. Nothing is selected until the
-hiker chooses it, and what the former sliders had stored is dropped once. The number of trails is in the tab
-(`trailTabCount`), not in a row of its own.
+One row of chips, after a button that clears them all once one is on, opens the ready-made ranges of a filter
+(`TrailFilterPresets`). Ranges side by side combine, and a tap on a selected end takes it off. The pencil opens a small
+window for the hiker's own From and To, in the units of the app's settings; it is a window because the keyboard would
+cover the half-screen panel. Nothing is selected until the hiker chooses it, and what the former sliders had stored is
+dropped once. The number of trails is in the tab (`trailTabCount`), not in a row of its own.
 
-Distance, time, climb and difficulty narrow the list and the lines on the map together, and are kept between uses. The
-provider's list has none of these values, so while a filter is on **every listed trail is read** (at most 40), nearest
+**Loop or A to B** comes first; choosing neither shows both. It is mostly settled by the search itself (33 of 40 trails
+around Innsbruck on 2026-12-23), so only the trails left open are read.
+
+All filters narrow the list and the lines on the map together, and are kept between uses. The provider's list has no
+distance, time, climb or difficulty, so while one of those is on **every listed trail is read** (at most 40), nearest
 first and two at a time. This sends the provider clearly more requests than browsing without filters, which matters for
 the agreement still to be made with its operator.
 
@@ -79,8 +105,9 @@ the agreement still to be made with its operator.
   skipped when distance or difficulty already rules the trail out.
 - What was read is kept with the summaries, so changing a filter asks only for what is missing.
 - Long-distance trails and trails too long to open are never read; they count as longer than any limit.
-- A trail that lacks a needed value (no grade, gaps in the line, a failed request) is listed under "Not enough data to
-  filter" instead of being hidden. A failed request is tried again when the filters change or the tab is opened again.
+- A trail that lacks a needed value (no grade, gaps in the line, a ride for the loop filter, a failed request) is listed
+  under "Not enough data to filter" instead of being hidden. A failed request is tried again when the filters change or
+  the tab is opened again.
 - Leaving the tab stops the reading.
 
 ## Waymarked Trails
@@ -109,10 +136,17 @@ Opening a result loads `details/relation/{id}` and then `way-elevation`, on dema
 - **Climb and hiking time are shown together, and only with complete heights and no gaps.** The time
   is the TrailCore estimate, so it would be far too short without the climb.
 
+**Ends from the search.** The simplified lines are cut exactly at the edges of the searched box. A line in one piece
+whose first point is not on an edge therefore begins at the trail's real start; on four trails compared with their
+details it was the same point. When its last point is not on an edge either, it also tells whether the trail is a loop
+(`endsWithin`). The details go before the search once they are read. OSM's `roundtrip` tag is not used: it was on 11 of
+100 trails and is not in the list. Some trails called "Rundweg" are not closed in the data and show as A to B.
+
 **Difficulty** is the hardest `sac_scale` of any walked way, however short, and is labelled "Hardest part". The easiest
 grade is only shown when at least 80% of the length is graded. **Surfaces** are shares of the walked length, hidden when
-more than half is not recorded. A trail is a **loop** when it ends within 200 m of its start; a trail with a gap or a
-ride gets no type. Conditions are never checked and the details say so.
+more than half is not recorded. A trail is a **loop** when it ends within 200 m of its start
+and within a tenth of its length, so a 130 m path with ends 120 m apart is not one (`isTrailLoop`, the only such rule);
+a trail with a gap or a ride gets no type. Conditions are never checked and the details say so.
 
 The **sign** (`TrailSign`) is read from `symbol_id`: background colour, stripes and label. It is a likeness, not the
 provider's artwork. Unknown shapes are left out.
@@ -138,9 +172,9 @@ goes through `RouteLibraryRepository.saveGpxRoute`. `publishedTrailId` in the Li
 tells the panel which trails are already saved; a trail deleted from the Library can be saved again. Saving selects the
 route. **Open in Activity** and **Trip Plan** save the trail first if needed. Open in Activity opens it in its own tab
 (`PhoneHikeViewModel.openNewTab`) and starts nothing: the Active activity stays, and navigation starts from that tab.
-Trip Plan asks for the days in the Activity's own Plan as a trip dialog, then creates that trip. A trail left while it is still being saved is kept but not opened.
-**Send to Watch**, offered once the trail is saved, goes through the Activity's own path.
-Saved trails work offline because they are ordinary Library routes.
+Trip Plan asks for the days in the Activity's own Plan as a trip dialog, then creates that trip. A trail left while it
+is still being saved is kept but not opened. **Send to Watch**, offered once the trail is saved, goes through the
+Activity's own path. Saved trails work offline because they are ordinary Library routes.
 
 ## Removed sources
 
@@ -153,9 +187,9 @@ implement `PublishedTrailProvider` with bounded HTTPS requests, complete geometr
 ## Validation
 
 Unit tests use local fixtures, never live endpoints. `WaymarkedTrailDataTest` and `WaymarkedNearestTrailsTest` cover the
-Waymarked rules, including a captured real trail; `FindTrailsViewModelTest` when a request is made;
-`PhoneMapFindTrailsTest` taps, zoom limits and lines. Live service behaviour, map readability outdoors and saving to a
-real watch need checks on devices.
+Waymarked rules, including a captured real trail; `FindTrailsViewModelTest` when a request is made; `TrailEndsTest`
+starts and loops; `PhoneMapFindTrailsTest` taps, zoom limits, lines and signs. Live service behaviour, map readability
+outdoors and saving to a real watch need checks on devices.
 
 References: [Waymarked Trails API source](https://github.com/waymarkedtrails/waymarkedtrails-api),
 [OSM attribution and ODbL](https://www.openstreetmap.org/copyright),

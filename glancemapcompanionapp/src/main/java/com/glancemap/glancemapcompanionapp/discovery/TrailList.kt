@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -81,12 +86,39 @@ internal fun TrailList(
     }
 }
 
+/** The trails under the hiker's finger where several share the ground, instead of the whole list. */
+@Composable
+internal fun PickedTrails(
+    picked: List<NearbyTrail>,
+    inputs: TrailRowInputs,
+    onBack: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_action_back))
+            }
+            Text(
+                pluralStringResource(R.plurals.trails_here, picked.size, picked.size),
+                Modifier
+                    .padding(start = 4.dp)
+                    .semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        LazyColumn(Modifier.fillMaxSize().testTag("trails-here")) { trailRows(picked, inputs) }
+    }
+}
+
 private fun LazyListScope.trailRows(
     trails: List<NearbyTrail>,
     inputs: TrailRowInputs,
 ) {
     items(trails, key = { it.trail.id }) { nearby ->
-        LaunchedEffect(nearby.trail.id, inputs.filters.isActive) { inputs.loadSummary(nearby.trail) }
+        LaunchedEffect(nearby.trail.id) { inputs.loadSummary(nearby.trail) }
         TrailRow(
             nearby.trail,
             trailRowFacts(nearby, inputs.summaries[nearby.trail.id], inputs.isMetric),
@@ -167,22 +199,33 @@ private fun TrailRow(
         TrailSignBadge(trail.sign)
         Column(Modifier.weight(1f)) {
             Text(
-                trail.title,
+                trailTitle(trail),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            // Always two lines high, so the list stays still when a trail's facts arrive.
             Text(
                 facts,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = FACT_LINES,
+                maxLines = FACT_LINES,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-/** Length, time and climb when known, then a ride or the difficulty, then how far it is from the middle of the map. */
+/** The trail's name. A number alone only repeats the sign beside it, so it is called "Trail 22". */
+@Composable
+internal fun trailTitle(trail: PublishedTrail): String = if (trail.title == trail.sign?.label) stringResource(R.string.trails_numbered, trail.title) else trail.title
+
+/**
+ * What is known, the most useful first, as the end is cut where two lines are not enough: length, time and climb, loop
+ * or A to B, a ride or the difficulty, and how far it is from the middle of the map.
+ */
 @Composable
 private fun trailRowFacts(
     nearby: NearbyTrail,
@@ -201,9 +244,10 @@ private fun trailRowFacts(
         summary?.climb?.let {
             stringResource(R.string.trails_row_climb, formatPhoneMapElevation(it.ascentMeters, isMetric))
         },
+        nearby.endsWith(summary)?.isLoop?.let { stringResource(trailShapeName(it)) },
         kind?.let { stringResource(it) },
         nearby.metersAway?.let { trailDistanceAway(it, isMetric) },
-    ).joinToString(" · ")
+    ).joinToString(" · ") { it.replace(' ', NO_BREAK_SPACE) }
 }
 
 @Composable
@@ -215,6 +259,7 @@ internal fun trailDistanceAway(
 /** The lines are simplified, so the last metres mean nothing. */
 private fun roundedAway(meters: Double): Double = (meters / AWAY_STEP_METERS).toLong() * AWAY_STEP_METERS
 
+private const val FACT_LINES = 2
 private val PROGRESS_HEIGHT = 4.dp
 private const val SECOND_LINE = 0.7f
 private const val AWAY_STEP_METERS = 50.0

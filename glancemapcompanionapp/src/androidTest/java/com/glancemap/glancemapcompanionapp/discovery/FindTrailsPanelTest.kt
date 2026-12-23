@@ -16,7 +16,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -37,6 +39,7 @@ import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -90,6 +93,49 @@ class FindTrailsPanelTest {
     }
 
     @Test
+    fun loopOrAToBIsTheFirstFilterAndATapOnTheChosenOneShowsBothAgain() {
+        val model = show { Panel(it) }
+        compose.runOnIdle { model.showArea(area) }
+        compose.onNodeWithTag("trail-filter-SHAPE").performClick()
+        compose.onNodeWithText("A to B").performClick()
+        compose.onNodeWithContentDescription("Loop or A to B: A to B").assertIsDisplayed()
+        compose.onNodeWithText("Lake walk").assertExists()
+        compose.onNodeWithText("Loop").performClick()
+        compose.runOnIdle { assertEquals(true, model.filtering.filters.value.loop) }
+        compose.onNodeWithText("No trails match your filters").assertExists()
+        compose.onNodeWithTag("trail-filter-choices").onChildren()[0].performClick()
+        compose.runOnIdle { assertEquals(TrailFilters(), model.filtering.filters.value) }
+    }
+
+    @Test
+    fun aRowKeepsItsHeightWhenItsFactsArrive() {
+        val answer = CompletableDeferred<Unit>()
+        provider.beforeDetail = { answer.await() }
+        val model = show { Panel(it) }
+        compose.runOnIdle { model.showArea(area) }
+        val before = compose.onNodeWithText("Lake walk", substring = true).getUnclippedBoundsInRoot()
+        answer.complete(Unit)
+        compose.waitUntil(5_000) {
+            model.summaries.values.value
+                .isNotEmpty()
+        }
+        val row = compose.onNodeWithText("Lake walk", substring = true)
+        row.assert(hasText("A\u00A0to\u00A0B", substring = true)).assert(hasText("climb", substring = true))
+        assertEquals(before.height.value, row.getUnclippedBoundsInRoot().height.value, 0.5f)
+    }
+
+    @Test
+    fun trailsPickedOnTheMapAreListedAloneUntilBack() {
+        val model = show { Panel(it) }
+        compose.runOnIdle { model.showArea(area) }
+        compose.runOnIdle { model.onMap.pick(model.onMap.state.value.trails) }
+        compose.onNodeWithText("1 trail here").assertIsDisplayed()
+        compose.onNodeWithTag("trail-filter-SHAPE").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("trail-filter-SHAPE").assertIsDisplayed()
+    }
+
+    @Test
     fun theClearButtonLinesUpWithTheListAndKeepsItsTouchArea() {
         val model = show { Panel(it) }
         compose.runOnIdle {
@@ -97,7 +143,7 @@ class FindTrailsPanelTest {
             model.filtering.change(TrailFilters(distanceMeters = TrailRange(max = 5_000.0)))
         }
         val button = compose.onNodeWithTag("trail-filters-clear").getUnclippedBoundsInRoot()
-        val chip = compose.onNodeWithTag("trail-filter-DISTANCE").getUnclippedBoundsInRoot()
+        val chip = compose.onNodeWithTag("trail-filter-SHAPE").getUnclippedBoundsInRoot()
         assertEquals(48f, button.width.value, 0.5f)
         // The panel's margin is 16 dp and the icon starts 12 dp into the button.
         assertEquals(4f, button.left.value, 0.5f)
@@ -297,6 +343,7 @@ class FindTrailsPanelTest {
     private class LakeWalkProvider : PublishedTrailProvider {
         var failing = false
         var empty = false
+        var beforeDetail: suspend () -> Unit = {}
 
         override suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult {
             if (failing) throw IOException("fixture")
@@ -307,7 +354,10 @@ class FindTrailsPanelTest {
         override suspend fun detail(
             trail: PublishedTrail,
             heights: Boolean,
-        ) = trail.copy(geometry = lakeLine, geometryComplete = true, difficulty = TrailDifficulty.MOUNTAIN)
+        ): PublishedTrail {
+            beforeDetail()
+            return trail.copy(geometry = lakeLine, geometryComplete = true, difficulty = TrailDifficulty.MOUNTAIN)
+        }
     }
 
     private companion object {

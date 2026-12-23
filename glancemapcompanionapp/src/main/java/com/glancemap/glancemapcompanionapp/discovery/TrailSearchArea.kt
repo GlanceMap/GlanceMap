@@ -9,6 +9,8 @@ import kotlin.math.roundToInt
 internal data class TrailMapView(
     val center: GeoPoint,
     val radiusMeters: Double,
+    /** How much ground one dp of the screen covers; 0 when it is not known. */
+    val metersPerDp: Double = 0.0,
 ) {
     /** Too many trails to list or draw, and mostly long-distance ones. */
     val isTooLarge: Boolean
@@ -30,6 +32,8 @@ internal data class TrailMapView(
 internal data class FoundTrail(
     val trail: PublishedTrail,
     val lines: TrailLines = emptyList(),
+    /** What the simplified line tells about the trail's ends; null when they are outside the searched area. */
+    val ends: TrailEnds? = null,
 )
 
 internal data class TrailSearchResult(
@@ -43,7 +47,11 @@ internal data class NearbyTrail(
     val trail: PublishedTrail,
     val lines: TrailLines = emptyList(),
     val metersAway: Double? = null,
+    val ends: TrailEnds? = null,
 )
+
+/** Where the trail starts and finishes: from its whole line once that was read, before that from the search. */
+internal fun NearbyTrail.endsWith(summary: TrailSummary?): TrailEnds? = summary?.ends ?: ends
 
 /** The last search, reused for every map view it can answer. */
 internal class TrailSearch(
@@ -65,7 +73,7 @@ internal class TrailSearch(
     /** The trails the map shows: named ones first, nearest first. Without a line a trail is kept, after the others. */
     fun trailsIn(next: TrailMapView): List<NearbyTrail> =
         result.trails
-            .map { NearbyTrail(it.trail, it.lines, it.lines.metersFrom(next.center)) }
+            .map { NearbyTrail(it.trail, it.lines, it.lines.metersFrom(next.center), it.ends) }
             .filter { it.metersAway == null || it.metersAway <= next.radiusMeters * VISIBLE_REACH }
             .sortedWith(compareBy({ !it.trail.named }, { it.metersAway ?: Double.MAX_VALUE }))
             .take(DISCOVERY_RESULT_LIMIT)

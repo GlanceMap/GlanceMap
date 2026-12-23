@@ -27,6 +27,14 @@ internal data class TrailSign(
     val stripes: List<TrailSignColor> = emptyList(),
 )
 
+/** The painted text colour, unless it would disappear on the background. */
+internal val TrailSign.labelColor: TrailSignColor
+    get() {
+        val behind = background ?: TrailSignColor.WHITE
+        val light = behind in setOf(TrailSignColor.WHITE, TrailSignColor.YELLOW, TrailSignColor.ORANGE)
+        return text?.takeIf { it != behind } ?: if (light) TrailSignColor.BLACK else TrailSignColor.WHITE
+    }
+
 /**
  * Reads the provider's symbol name, such as `osmc_LOC_yellow_00520057_black`: source, network, background, shapes,
  * the label as UTF-16 hexadecimal, and the label's colour. Unknown parts are left out.

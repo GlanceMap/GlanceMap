@@ -11,6 +11,7 @@ internal class TrailFilterPreferences(
     fun load(): TrailFilters {
         if (preferences.getInt(FORMAT, 0) != CURRENT_FORMAT) return TrailFilters()
         return TrailFilters(
+            loop = if (preferences.contains(LOOP)) preferences.getBoolean(LOOP, false) else null,
             distanceMeters = range(DISTANCE),
             seconds = range(TIME),
             ascentMeters = range(CLIMB),
@@ -23,6 +24,7 @@ internal class TrailFilterPreferences(
         preferences.edit {
             clear()
             putInt(FORMAT, CURRENT_FORMAT)
+            filters.loop?.let { putBoolean(LOOP, it) }
             put(DISTANCE, filters.distanceMeters)
             put(TIME, filters.seconds)
             put(CLIMB, filters.ascentMeters)
@@ -52,6 +54,7 @@ internal class TrailFilterPreferences(
 
     companion object {
         const val FILE = "find_trails_filters"
+        private const val LOOP = "loop"
         private const val DISTANCE = "distance_m"
         private const val TIME = "time_s"
         private const val CLIMB = "climb_m"

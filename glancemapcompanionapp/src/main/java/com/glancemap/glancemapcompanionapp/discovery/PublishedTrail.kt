@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 
@@ -51,17 +50,20 @@ internal data class PublishedTrail(
     val hasReliableClimb: Boolean
         get() = canSave && hasElevation && !hasGaps
 
+    /** Null before the whole line is known. */
+    val ends: TrailEnds?
+        get() {
+            val length = distanceMeters?.takeIf { canSave } ?: return null
+            val start = geometry.first().location
+            val finish = geometry.last().location
+            val whole = !hasGaps && transport.isEmpty()
+            return TrailEnds(start, finish, if (whole) isTrailLoop(start, finish, length) else null)
+        }
+
     /** The walk ends where it starts; null when a missing part or a ride leaves that open. */
     val isLoop: Boolean?
-        get() =
-            if (canSave && !hasGaps && transport.isEmpty()) {
-                haversineDistanceMeters(geometry.first().location, geometry.last().location) <= LOOP_END_METERS
-            } else {
-                null
-            }
+        get() = ends?.isLoop
 }
-
-private const val LOOP_END_METERS = 200.0
 
 internal const val MIN_DISCOVERY_RADIUS_METERS = 1000
 internal const val MAX_DISCOVERY_RADIUS_METERS = 25000

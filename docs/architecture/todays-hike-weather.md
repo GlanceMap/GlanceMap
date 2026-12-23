@@ -232,6 +232,7 @@ watch never waits: only the Active switch does. The three-dot menu after it, pla
 always shows. It holds, on the Trip tab, Show GPX and checkpoints, which hides or shows the trip's own
 map layer (its stage lines, start and night markers), since the Library's Hide all does not reach it
 (`TripMapState.shownOnMap`). The Layers GPX switch also hides that layer, lines and markers alike; and Close all tabs, disabled while no route tab is open.
+On the Find trails tab it first offers Search a place and Pick on map (see [Find trails](route-discovery.md)).
 Every tab can close, the Active one included (confirmed only while phone guidance follows it), which leaves no
 Active activity. Closing never deletes a plan. Opening or selecting a tab shows its route: the Layers GPX switch
 comes on and so does the route's Library track (the Library switch, `PhoneMapGpxViewModel`). Closing the tab turns

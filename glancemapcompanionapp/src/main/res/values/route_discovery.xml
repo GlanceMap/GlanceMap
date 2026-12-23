@@ -1,6 +1,7 @@
 <resources>
     <string name="trails_title">Find trails</string>
     <string name="trails_unnamed">Unnamed trail</string>
+    <string name="trails_numbered">Trail %1$s</string>
     <string name="trails_loading">Finding trails…</string>
     <string name="trails_row_away">%1$s away</string>
     <string name="trails_row_long_distance">Long-distance trail</string>
@@ -42,7 +43,7 @@
     <string name="trails_fact_marked">Marked with</string>
     <string name="trails_fact_conditions">Conditions</string>
     <string name="trails_type_loop">Loop</string>
-    <string name="trails_type_one_way">One way</string>
+    <string name="trails_type_one_way">A to B</string>
     <string name="trails_conditions_text">Not checked. Look up snow, closures and weather before you go.</string>
     <string name="trails_estimates">Time, climb and descent are estimates.</string>
     <string name="trails_gaps">Part of this trail isn’t mapped. Its length is incomplete, and its time and climb aren’t shown.</string>
@@ -67,6 +68,7 @@
     <string name="discovery_use_center">Use map centre</string>
     <string name="trails_row_climb">%1$s climb</string>
     <string name="trails_count_filtered">%1$d of %2$d trails</string>
+    <string name="trails_filter_shape">Loop or A to B</string>
     <string name="trails_filter_distance">Distance</string>
     <string name="trails_filter_difficulty">Difficulty</string>
     <string name="trails_filter_up_to">Up to %1$s</string>
@@ -86,6 +88,10 @@
     <plurals name="trails_count">
         <item quantity="one">%1$d trail</item>
         <item quantity="other">%1$d trails</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d trail here</item>
+        <item quantity="other">%1$d trails here</item>
     </plurals>
     <string name="trails_filter_with_unit" translatable="false">%1$s %2$s</string>
     <string name="trails_filter_unit_km" translatable="false">km</string>
