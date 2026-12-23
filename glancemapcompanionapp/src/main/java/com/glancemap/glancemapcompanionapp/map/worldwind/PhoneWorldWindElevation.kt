@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.comparison.closed
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_MAX_ZOOM
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_TILE_SIZE
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneDemTile
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineDemTileId
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
@@ -135,11 +136,12 @@ internal class PhoneWorldWindElevation(
     ): Boolean {
         val local = repository ?: return false
         val tiles = phoneWorldWindGridLocalDemTiles(bounds, dimensions, online != null)
+        val readsFine = phoneWorldWindGridReadsFine(bounds, dimensions.first)
         return withContext(unpackDispatcher) {
             for ((latitude, longitude) in tiles) {
                 if (closed.get()) break
                 val started = android.os.SystemClock.elapsedRealtime()
-                if (local.prepareTile(latitude, longitude)) {
+                if (local.prepareTile(latitude, longitude, allowFine = readsFine)) {
                     val elapsed = android.os.SystemClock.elapsedRealtime() - started
                     diagnostics?.demUnpacked(phoneDemTileId(latitude, longitude), elapsed)
                 }
@@ -172,12 +174,6 @@ internal class PhoneWorldWindElevation(
         repository?.invalidate()
     }
 }
-
-/** Matches the four-tile online limit; a grid spanning more 1° HGT files leaves local elevation out. */
-internal const val PHONE_WORLDWIND_MAX_LOCAL_DEM_TILES = 4
-
-/** About 250 m: eight 1-arc-second HGT samples per grid cell, so a 64-cell grid spans about 16 km. */
-internal const val PHONE_WORLDWIND_LOCAL_DEM_MAX_CELL_DEGREES = 8.0 / 3600.0
 
 /**
  * Match the DEM resolution to the grid while limiting each grid to four online tiles, so a grid never loads more
@@ -272,24 +268,6 @@ internal fun phoneWorldWindGridLocalDemTiles(
 }
 
 /**
- * Local HGT is read only where it can add detail. A grid spanning more than four 1° files would decode or
- * probe one full file per degree, so it never reads local files. With online elevation available, a grid
- * whose cells are wider than [PHONE_WORLDWIND_LOCAL_DEM_MAX_CELL_DEGREES] also uses online elevation: a
- * capture showed 25 files, 16.8 s of unpacking, for a fly-over at that scale. Offline maps have no other
- * source, so they keep reading local files at any scale up to the four-file limit.
- */
-internal fun phoneWorldWindGridUsesLocalDem(
-    bounds: PhoneWorldWindBounds,
-    width: Int,
-    localTileCount: Int,
-    onlineAvailable: Boolean,
-): Boolean {
-    val cellDegrees = (bounds.east - bounds.west) / width
-    return localTileCount <= PHONE_WORLDWIND_MAX_LOCAL_DEM_TILES &&
-        (!onlineAvailable || cellDegrees <= PHONE_WORLDWIND_LOCAL_DEM_MAX_CELL_DEGREES)
-}
-
-/**
  * Group points by HGT tile to reuse each decoded tile even when the small repository LRU churns.
  * Returns null when a source failed, because WorldWind keeps a returned grid but retries a missing one.
  */
@@ -311,7 +289,8 @@ internal suspend fun phoneWorldWindElevationGrid(
         }
     }
     val tileLocal = local.takeIf { phoneWorldWindGridUsesLocalDem(bounds, width, groups.size, online != null) }
-    val sampler = PhoneWorldWindGridSampler(latitudes, longitudes, heights, tileLocal, online)
+    val readsFine = phoneWorldWindGridReadsFine(bounds, width)
+    val sampler = PhoneWorldWindGridSampler(latitudes, longitudes, heights, tileLocal, online, readsFine)
     val complete = groups.all { (tileId, indices) -> sampler.fill(tileId, indices) }
     return heights.takeIf { complete }
 }
@@ -322,6 +301,7 @@ private class PhoneWorldWindGridSampler(
     private val heights: ShortArray,
     private val local: PhoneElevationRepository?,
     private val online: PhoneWorldWindOnlineRead?,
+    private val readsFine: Boolean,
 ) {
     /** False when a source failed, as opposed to having no data for these samples. */
     @Suppress("ComplexCondition", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
@@ -330,7 +310,7 @@ private class PhoneWorldWindGridSampler(
         indices: List<Int>,
     ): Boolean {
         currentCoroutineContext().ensureActive()
-        val tile = local?.loadTile(tileId.first, tileId.second)
+        val tile = local?.loadTile(tileId.first, tileId.second, allowFine = readsFine)
         if (tile == null && local?.tileExceededMemory(tileId.first, tileId.second) == true) return false
         for (index in indices) {
             if (index % 64 == 0) currentCoroutineContext().ensureActive()
@@ -338,7 +318,7 @@ private class PhoneWorldWindGridSampler(
             val longitude = longitudes[index % longitudes.size]
             val point = PhoneMapCoordinate(latitude, longitude)
             val elevation =
-                tile?.let { local.elevationAtUsingTile(it, tileId.first, tileId.second, latitude, longitude) }
+                localElevation(tile, tileId, latitude, longitude)
                     ?: online?.elevationAt(point)
             if (elevation == null && online?.failed == true) return false
             if (elevation != null &&
@@ -351,4 +331,14 @@ private class PhoneWorldWindGridSampler(
         }
         return true
     }
+
+    /** A wide grid reads the HGT tile first, and Fine only at points the HGT file has no height for. */
+    private fun localElevation(
+        tile: PhoneDemTile?,
+        tileId: Pair<Int, Int>,
+        latitude: Double,
+        longitude: Double,
+    ): Double? =
+        tile?.let { local?.elevationAtUsingTile(it, tileId.first, tileId.second, latitude, longitude) }
+            ?: if (readsFine) null else local?.fineElevationAt(latitude, longitude)
 }

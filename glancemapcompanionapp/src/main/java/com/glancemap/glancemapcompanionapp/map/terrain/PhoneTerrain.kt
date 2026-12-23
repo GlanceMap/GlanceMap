@@ -236,14 +236,17 @@ internal class PhoneElevationRepository(
 
     /**
      * Unpacks a compressed tile ahead of [loadTile], so a caller can do the slow part on another thread.
-     * A tile covered by Fine is left packed; a point where Fine has no data unpacks it when read.
+     * A tile covered by Fine is left packed unless [allowFine] is false; a point where Fine has no data unpacks
+     * it when read.
      * Returns true only when this call wrote a new unpacked copy.
      */
     internal fun prepareTile(
         latitudeTile: Int,
         longitudeTile: Int,
+        allowFine: Boolean = true,
     ): Boolean {
-        val directory = unpackedDirectory.takeUnless { fine?.coversTile(latitudeTile, longitudeTile) == true }
+        val directory =
+            unpackedDirectory.takeUnless { allowFine && fine?.coversTile(latitudeTile, longitudeTile) == true }
         val tileId = phoneDemTileId(latitudeTile, longitudeTile)
         val loaded = synchronized(tileCache) { tileCache.containsKey(tileId) }
         val source = if (directory == null || loaded) null else resolveDemFile(tileId)
@@ -295,6 +298,12 @@ internal class PhoneElevationRepository(
         } else {
             elevationAt(latitude, longitude)
         }
+
+    /** The Fine height alone, for a reader that took the HGT tile first and found no data there. */
+    internal fun fineElevationAt(
+        latitude: Double,
+        longitude: Double,
+    ): Double? = fine?.elevationAt(latitude, longitude)
 
     private fun resolveDemFile(tileId: String): File? =
         demRootDirs

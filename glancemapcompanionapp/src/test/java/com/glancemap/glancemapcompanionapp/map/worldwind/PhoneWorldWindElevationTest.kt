@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.terrain.PHONE_ONLINE_DEM_MAX_ZOOM
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
+import com.glancemap.glancemapcompanionapp.map.terrain.PhoneFineElevationSource
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneTerrariumTile
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneOnlineDemPoint
@@ -15,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.DataOutputStream
+import java.util.zip.GZIPOutputStream
 
 class PhoneWorldWindElevationTest {
     @get:Rule val folder = TemporaryFolder()
@@ -113,6 +115,71 @@ class PhoneWorldWindElevationTest {
             elevationGrid(PhoneWorldWindBounds(0.1, 0.1, 1.9, 1.9), 8 to 8, local, null, 0)
             assertEquals(PHONE_WORLDWIND_MAX_LOCAL_DEM_TILES, accesses)
         }
+
+    @Test
+    fun onlyCloseGridsReadFineWhereAnHgtFileCanServeAWideOne() =
+        runBlocking {
+            val root = folder.newFolder()
+            // N00E000 is flat at 500 m, N00E001 has no heights and N00E002 has no HGT file at all.
+            listOf("N00E000" to 500, "N00E001" to Short.MIN_VALUE.toInt()).forEach { (name, height) ->
+                DataOutputStream(root.resolve("$name.hgt").outputStream()).use { out ->
+                    repeat(4) { out.writeShort(height) }
+                }
+            }
+            var fineReads = 0
+            val fine = flatFine(1_000.0) { fineReads++ }
+            val local = PhoneElevationRepository({ listOf(root) }, false, fine = fine)
+
+            val close = PhoneWorldWindBounds(0.5, 0.5, 0.51, 0.51)
+            assertTrue(phoneWorldWindGridReadsFine(close, 8))
+            assertTrue(elevationGrid(close, 8 to 8, local, null, 0)!!.all { it == 1_000.toShort() })
+            assertEquals(64, fineReads)
+
+            fineReads = 0
+            val wide = PhoneWorldWindBounds(0.1, 0.1, 0.9, 0.9)
+            assertFalse(phoneWorldWindGridReadsFine(wide, 8))
+            assertTrue(elevationGrid(wide, 8 to 8, local, null, 0)!!.all { it == 500.toShort() })
+            assertEquals(0, fineReads)
+
+            // Fine still answers where the HGT file is empty or absent.
+            for (west in listOf(1.1, 2.1)) {
+                val gap = PhoneWorldWindBounds(0.1, west, 0.9, west + 0.8)
+                assertTrue(elevationGrid(gap, 8 to 8, local, null, 0)!!.all { it == 1_000.toShort() })
+            }
+        }
+
+    @Test
+    fun wideGridsUnpackAFineTilesHgtFileAhead() {
+        val root = folder.newFolder()
+        DataOutputStream(GZIPOutputStream(root.resolve("N00E000.hgt.gz").outputStream())).use { out ->
+            repeat(9) { out.writeShort(500) }
+        }
+        val local = PhoneElevationRepository({ listOf(root) }, false, folder.newFolder(), fine = flatFine(1_000.0))
+        assertFalse(local.prepareTile(0, 0))
+        assertTrue(local.prepareTile(0, 0, allowFine = false))
+        assertFalse(local.prepareTile(0, 0, allowFine = false))
+    }
+
+    /** Fine data of one height everywhere. */
+    private fun flatFine(
+        height: Double,
+        onRead: () -> Unit = {},
+    ) = object : PhoneFineElevationSource {
+        override fun coversTile(
+            latitudeTile: Int,
+            longitudeTile: Int,
+        ) = true
+
+        override fun elevationAt(
+            latitude: Double,
+            longitude: Double,
+        ): Double {
+            onRead()
+            return height
+        }
+
+        override fun invalidate() = Unit
+    }
 
     @Test
     fun localTilesToPrepareMatchTheGridAndSkipCoarseGrids() {
