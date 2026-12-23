@@ -17,4 +17,14 @@ class PhoneLayerShortcutReasonTest {
         // Mapsforge, online and No map bases, and an MBTiles file not read yet.
         assertNull(terrain3dUnavailableReason(null))
     }
+
+    @Test
+    fun aSecondTapClosesTheReasonAndAnotherGreyedTileShowsItsOwn() {
+        val contours = PhoneLayerShortcut.CONTOURS
+        assertEquals(contours, layerExplainedAfterTap(null, contours, greyed = true))
+        assertNull(layerExplainedAfterTap(contours, contours, greyed = true))
+        val other = PhoneLayerShortcut.HILLSHADE
+        assertEquals(other, layerExplainedAfterTap(contours, other, greyed = true))
+        assertNull(layerExplainedAfterTap(contours, other, greyed = false))
+    }
 }

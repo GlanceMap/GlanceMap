@@ -82,12 +82,13 @@ internal fun LayerOverlayRow(
     onEdit: () -> Unit = {},
 ) {
     var explainedId by rememberSaveable { mutableStateOf<String?>(null) }
+    LayerReasonTimeout(explainedId) { explainedId = null }
     val tile: @Composable (LayerOverlaySpec, Modifier) -> Unit = { spec, modifier ->
         LayerOverlayTile(
             spec,
             modifier,
             onClick = {
-                explainedId = spec.id.takeIf { spec.block != null }
+                explainedId = layerExplainedAfterTap(explainedId, spec.id, greyed = spec.block != null)
                 if (spec.block == null) spec.onChange(!spec.chosen)
             },
             onLongClick = onEdit,

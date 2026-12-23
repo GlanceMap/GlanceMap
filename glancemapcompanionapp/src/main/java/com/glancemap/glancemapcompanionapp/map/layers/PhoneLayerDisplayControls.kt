@@ -191,6 +191,7 @@ internal fun LayerShortcuts(
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     var explained by rememberSaveable { mutableStateOf<PhoneLayerShortcut?>(null) }
+    LayerReasonTimeout(explained) { explained = null }
     val specs = layerShortcutSpecs(state, onTerrainPreview, onSettings)
     val preferences = state.layerPreferences
     if (editing) {
@@ -209,7 +210,8 @@ internal fun LayerShortcuts(
             spec = spec,
             modifier = modifier,
             onClick = {
-                explained = spec.shortcut.takeIf { !spec.enabled && spec.reason != null }
+                val greyed = !spec.enabled && spec.reason != null
+                explained = layerExplainedAfterTap(explained, spec.shortcut, greyed)
                 if (spec.enabled) spec.onClick()
             },
             onLongClick = { editing = true },

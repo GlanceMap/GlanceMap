@@ -4,7 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -14,6 +18,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMbtilesSupports3d
+import kotlinx.coroutines.delay
 
 /** Why the 3D shortcut is greyed for this base map, or null when 3D can open. Vector MBTiles stay 2D by decision. */
 @StringRes
@@ -55,6 +60,36 @@ internal fun layerShortcutMessage(
     val reason = visible.firstOrNull { it.shortcut == explained && !it.enabled }?.reason
     return reason ?: visible.firstOrNull { it.checked && it.note != null }?.note
 }
+
+/** The tile whose reason shows after a tap on [tapped]: a greyed one, unless this tap closes its own reason. */
+internal fun <T> layerExplainedAfterTap(
+    explained: T?,
+    tapped: T,
+    greyed: Boolean,
+): T? = tapped.takeIf { greyed && it != explained }
+
+/**
+ * Takes the reason of the [explained] tile away after a few seconds, since a greyed tile cannot be switched on to
+ * clear it. Another tile starts the time again. It lasts longer where the accessibility settings ask for that.
+ */
+@Composable
+internal fun LayerReasonTimeout(
+    explained: Any?,
+    onTimeout: () -> Unit,
+) {
+    val accessibility = LocalAccessibilityManager.current
+    val currentOnTimeout by rememberUpdatedState(onTimeout)
+    LaunchedEffect(explained) {
+        if (explained == null) return@LaunchedEffect
+        delay(
+            accessibility?.calculateRecommendedTimeoutMillis(LAYER_REASON_MILLIS, containsText = true)
+                ?: LAYER_REASON_MILLIS,
+        )
+        currentOnTimeout()
+    }
+}
+
+private const val LAYER_REASON_MILLIS = 5_000L
 
 /** The line under the shortcuts, as the Overlays row has for its tiles. */
 @Composable

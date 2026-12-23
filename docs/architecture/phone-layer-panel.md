@@ -20,7 +20,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours and
    magnifier). Labels shrink to stay whole. **Every shortcut that is not hidden
    always shows**, so tiles keep their place when the map changes: one that cannot be used is greyed, and tapping it
-   gives the reason under the grid. Night needs an offline base.
+   gives the reason under the grid. The reason goes away after 5 seconds (longer if the phone's accessibility settings
+   ask for it) or on a second tap of the same tile; the note of a shortcut that is on stays (`LayerReasonTimeout`).
+   Night needs an offline base.
    Slope was in the Overlays row for a while; it is a shortcut again because it also works offline.
    **Hillshade** (`PhoneLayerHillshade.kt`) toggles the one existing hill shading setting
    (`PhoneMapSettings.hillShadingEnabled`, also in Maps settings), which both renderers read: the online map
@@ -105,7 +107,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
    the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
    was after **Done**. Without internet or in the 3D view a tile is greyed
-   out and shown as off, and tapping it shows the reason under the row. Accessibility services
+   out and shown as off, and tapping it shows the reason under the row, for as long as a shortcut's. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. While an overlay is on, the line under the row
    gives its note: sea marks are not for navigation, and the live overlays say that an empty map

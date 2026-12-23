@@ -144,6 +144,8 @@ class MapLayerPanelTest {
             .assertIsNotEnabled()
             .performClick()
         composeRule.onNodeWithTag("layer-shortcut-reason").assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(6_000)
+        composeRule.onNodeWithTag("layer-shortcut-reason").assertDoesNotExist()
         composeRule.runOnIdle { assertFalse(state.value.mapSettings.nightModeEnabled) }
         composeRule.runOnIdle {
             state.value = state.value.copy(base = PhoneMapSource.Offline(offlineMap), hasElevationData = true)
