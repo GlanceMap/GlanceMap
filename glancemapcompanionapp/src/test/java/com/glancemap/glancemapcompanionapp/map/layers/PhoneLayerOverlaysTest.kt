@@ -79,16 +79,6 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun offlineMapsIncludingMbtilesStopRadarAndHotspots() {
-        listOf("a.map", "a.mbtiles").forEach { name ->
-            val base = PhoneMapSource.Offline(PhoneOfflineMap(File(name)))
-            assertEquals(LayerOverlayBlock.OFFLINE_BASE, conditionsOverlayBlock(base, null))
-            assertEquals(LayerOverlayBlock.NO_INTERNET, conditionsOverlayBlock(base, LayerOverlayBlock.NO_INTERNET))
-        }
-        assertNull(conditionsOverlayBlock(PhoneMapSource.Online, null))
-    }
-
-    @Test
     fun onlyRadarIsLimitedToTheAreasItCovers() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
         PhoneConditionsState.updateView(PhoneMapViewport(-34.0, -33.0, 151.0, 152.0, 10.0))
@@ -98,8 +88,9 @@ class PhoneLayerOverlaysTest {
         assertTrue(radar.chosen)
         assertFalse(radar.active)
         assertNull(hotspots.block)
-        val offline = conditionsOverlaySpecs(LayerOverlayBlock.OFFLINE_BASE).map { it.block }
-        assertEquals(listOf(LayerOverlayBlock.OFFLINE_BASE, LayerOverlayBlock.OFFLINE_BASE), offline)
+        // Without internet, going elsewhere would not help, so that reason comes first.
+        val offline = conditionsOverlaySpecs(LayerOverlayBlock.NO_INTERNET).map { it.block }
+        assertEquals(listOf(LayerOverlayBlock.NO_INTERNET, LayerOverlayBlock.NO_INTERNET), offline)
     }
 
     @Test

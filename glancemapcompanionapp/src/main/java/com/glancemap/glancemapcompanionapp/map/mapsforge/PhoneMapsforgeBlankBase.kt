@@ -89,7 +89,7 @@ internal class PhoneMapsforgeBlankBase(
 }
 
 /** Draws nothing: the frame buffer's black background shows through. */
-private class PhoneMapsforgeBlankLayer : Layer() {
+internal class PhoneMapsforgeBlankLayer : Layer() {
     override fun draw(
         boundingBox: BoundingBox,
         zoomLevel: Byte,

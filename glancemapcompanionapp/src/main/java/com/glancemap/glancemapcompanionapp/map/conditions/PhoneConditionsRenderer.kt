@@ -94,18 +94,27 @@ private fun Style.addConditions(
 ) {
     val tiles =
         TileSet("2.2.0", image.tileUrl).apply {
-            maxZoom = 9f
+            maxZoom = CONDITIONS_MAX_ZOOM.toFloat()
             attribution = phoneConditionsAttribution(image)
         }
     addSource(RasterSource(image.mapId, tiles, 256))
     val layer = RasterLayer(image.mapId, image.mapId).withProperties(rasterOpacity(opacity))
-    val firstLabel = layers.firstOrNull { it is SymbolLayer }
+    val above = conditionsLayerAbove(layers.map { it.id to (it is SymbolLayer) })
     when {
         getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null ->
             addLayerAbove(layer, PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID)
-        firstLabel != null -> addLayerBelow(layer, firstLabel.id)
+        above != null -> addLayerBelow(layer, above)
         else -> addLayer(layer)
     }
+}
+
+/**
+ * The layer to stay under, from ids in drawing order and whether each draws labels: the lowest label, tile overlay
+ * or layer of the app. A raster MBTiles map has no labels of its own, so the app's lines must count too.
+ */
+internal fun conditionsLayerAbove(layers: List<Pair<String, Boolean>>): String? {
+    val ownPrefixes = listOf("companion-", "phone-overlay-", "mapbox-location-")
+    return layers.firstOrNull { (id, isLabel) -> isLabel || ownPrefixes.any(id::startsWith) }?.first
 }
 
 private val PhoneConditionsImage.mapId: String
@@ -125,6 +134,9 @@ private suspend fun MapView.awaitIdle() =
     }
 
 private const val CONDITIONS_PREFIX = "phone-live-conditions-"
-private const val CONDITIONS_OPACITY = 0.7f
+internal const val CONDITIONS_OPACITY = 0.7f
+
+/** Closer in, the tiles are enlarged: neither source is finer. */
+internal const val CONDITIONS_MAX_ZOOM = 9
 private const val LOADING_OPACITY = 0.01f
 private const val MAX_OVERLAP_MILLIS = 10_000L

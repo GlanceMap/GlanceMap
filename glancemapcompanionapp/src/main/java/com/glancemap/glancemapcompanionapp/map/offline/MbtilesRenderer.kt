@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeComparisonOnlin
 import com.glancemap.glancemapcompanionapp.map.camera.SynchronizeOnlineMapControls
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapLibreSurfaceMode
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
+import com.glancemap.glancemapcompanionapp.map.conditions.SynchronizePhoneConditions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestures
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneOnlineGestureState
@@ -123,6 +124,7 @@ private fun MbtilesMapContent(
     MapViewLifecycle(runtime.mapView) { runtime = runtime.invalidate(it) }
     MbtilesMapEffects(presentation, compassSource, runtime, gestures.value)
     MbtilesRelief(runtime, prepared, map.rendererIdentity, state)
+    if (presentation.role == PhoneOfflineMapRendererRole.BASE) SynchronizePhoneConditions(runtime)
     PhoneMapOnlineGestures(
         runtime = runtime,
         enabled = state.isInteractive,

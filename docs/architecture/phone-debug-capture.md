@@ -197,8 +197,8 @@ sea marks:
   out of or back into the areas the radar covers, the mainland US and Europe;
 - `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
   the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
-  host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an
-  offline map are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
+  host in the network hook of MapLibre and of the radar and hotspot tiles over offline maps; sea marks and the
+  other tile overlays over a `.map` file are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
 
 `[PhoneBattery] event=phone_state` is written when the capture starts and stops and every minute between, with the
 fields of `event=battery_sample` below. A hot phone (`temp_c`, the battery's temperature) or battery saver (`saver`)

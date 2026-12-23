@@ -428,7 +428,9 @@ private fun addPhoneGpxLayer(
             baseIndex =
                 phoneGpxBaseIndex(
                     baseLayer?.let(layers::indexOf) ?: -1,
-                    layers.getLayers().indexOfLast { it is PhoneTileOverlayDownloadLayer },
+                    layers.getLayers().indexOfLast {
+                        it is PhoneTileOverlayDownloadLayer || it is PhoneConditionsTileLayer
+                    },
                 ),
             layerCount = layers.size(),
             belowIndices = below.map(layers::indexOf),
@@ -436,7 +438,7 @@ private fun addPhoneGpxLayer(
     layers.add(index, layer)
 }
 
-/** GPX goes above the base map and above every tile overlay drawn over it. */
+/** GPX goes above the base map and above every online overlay drawn over it. */
 internal fun phoneGpxBaseIndex(
     baseIndex: Int,
     topTileOverlayIndex: Int,

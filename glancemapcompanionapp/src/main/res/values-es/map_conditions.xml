@@ -7,8 +7,9 @@
     <string name="map_conditions_radar_line">Radar %1$s · EE. UU.</string>
     <string name="map_conditions_radar_line_europe">Radar %1$s · Europa</string>
     <string name="map_conditions_hotspots_line">Focos de calor %1$s · día UTC</string>
-    <string name="map_conditions_line_map">%1$s: necesita un mapa 2D en línea</string>
+    <string name="map_conditions_line_map">%1$s: necesita un mapa 2D</string>
     <string name="map_conditions_line_offline">%1$s: sin internet</string>
+    <string name="map_conditions_line_covered">%1$s: tapado por el mapa de comparación</string>
     <string name="map_conditions_line_coverage">%1$s: solo EE. UU. y Europa, nada aquí</string>
     <string name="map_conditions_line_loading">%1$s: cargando</string>
     <string name="map_conditions_line_unavailable">%1$s: no disponible ahora, se volverá a intentar</string>
@@ -19,6 +20,6 @@
     <string name="map_conditions_hotspots_day">Día del satélite: %1$s. Es un día UTC, así que puede empezar y terminar en otra fecha donde estás.</string>
     <string name="map_conditions_hotspots_source">Calor detectado por el satélite NOAA-20, imágenes de la NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Pasa unas pocas veces al día y no cubre las zonas polares.</string>
     <string name="map_conditions_hotspots_warning">Los focos pueden llegar tarde o faltar, y el calor no siempre es un incendio. No muestran los límites de un incendio ni son una alerta. Un mapa vacío no significa que sea seguro.</string>
-    <string name="map_conditions_where">Se muestra en mapas 2D en línea. Un mapa de comparación puede taparlo.</string>
+    <string name="map_conditions_where">Se muestra en mapas 2D, en línea o sin conexión, mientras el teléfono tenga internet. Un mapa de comparación puede taparlo.</string>
     <string name="map_conditions_turn_off">Desactivar</string>
 </resources>
