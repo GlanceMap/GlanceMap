@@ -2,8 +2,10 @@ package com.glancemap.glancemapcompanionapp.discovery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -169,8 +173,7 @@ private fun FindTrailsResults(
                     stringResource(R.string.trails_zoom_title),
                     stringResource(R.string.trails_zoom_text),
                 ),
-                primary = stringResource(R.string.trails_action_zoom) to actions.onZoomIn,
-                others = listOf(searchPlace, pickPlace),
+                listOf(stringResource(R.string.trails_action_zoom) to actions.onZoomIn, searchPlace, pickPlace),
             )
         state.problem == FindTrailsProblem.OFFLINE ->
             FindTrailsMessage(
@@ -179,8 +182,7 @@ private fun FindTrailsResults(
                     stringResource(R.string.trails_offline_title),
                     stringResource(R.string.trails_offline_text),
                 ),
-                primary = library,
-                secondary = retry,
+                listOf(library, retry),
             )
         state.problem == FindTrailsProblem.SERVICE ->
             FindTrailsMessage(
@@ -189,8 +191,7 @@ private fun FindTrailsResults(
                     stringResource(R.string.trails_error_title),
                     stringResource(R.string.trails_error_text),
                 ),
-                primary = retry,
-                secondary = library,
+                listOf(retry, library),
             )
         state.trails.isEmpty() && state.loading -> TrailListLoading(actions.onClose)
         state.trails.isEmpty() ->
@@ -200,8 +201,7 @@ private fun FindTrailsResults(
                     stringResource(R.string.trails_empty_title),
                     stringResource(R.string.trails_empty_text),
                 ),
-                primary = searchPlace,
-                secondary = pickPlace,
+                listOf(searchPlace, pickPlace),
             )
         else -> TrailList(shown, state.loading, rows)
     }
@@ -213,70 +213,73 @@ private class TrailsMessage(
     val text: String,
 )
 
-/** Says why there is no list, with what to do next; read out when it appears. */
+/**
+ * Says why there is no list, with what to do next, the main action first; read out when it appears. The words come
+ * before the icon: on a low panel the icon is left out, and what still does not fit scrolls.
+ */
 @Composable
 private fun FindTrailsMessage(
     message: TrailsMessage,
-    primary: Pair<String, () -> Unit>,
-    secondary: Pair<String, () -> Unit>? = null,
-    /** Shown in a row of their own below. */
-    others: List<Pair<String, () -> Unit>> = emptyList(),
+    actions: List<Pair<String, () -> Unit>>,
 ) {
-    Column(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val roomForIcon = maxHeight >= ICON_PANEL_HEIGHT * LocalDensity.current.fontScale
         Column(
             Modifier
-                .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 12.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .heightIn(min = maxHeight)
+                .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                Icon(message.icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(24.dp))
+            if (roomForIcon) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                    val icon = Modifier.padding(14.dp).size(24.dp).testTag("trails-message-icon")
+                    Icon(message.icon, contentDescription = null, modifier = icon)
+                }
             }
-            Text(
-                message.title,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                message.text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-        TrailButtons(primary, secondary)
-        if (others.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Column(
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                others.forEach { (label, onClick) ->
-                    OutlinedButton(onClick, Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(label, textAlign = TextAlign.Center)
-                    }
+                Text(
+                    message.title,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    message.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            TrailButtons(actions)
+        }
+    }
+}
+
+/** The main action, then the others, in one row that wraps in a longer language or with large text. */
+@Composable
+internal fun TrailButtons(actions: List<Pair<String, () -> Unit>>) {
+    // The buttons look 40 dp high and are touched over 48 dp, which already leaves a gap between two rows.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+        actions.forEachIndexed { index, (label, onClick) ->
+            if (index == 0) {
+                Button(onClick, contentPadding = TrailButtonPadding) { Text(label, textAlign = TextAlign.Center) }
+            } else {
+                OutlinedButton(onClick, contentPadding = TrailButtonPadding) {
+                    Text(label, textAlign = TextAlign.Center)
                 }
             }
         }
     }
 }
 
-/** The main action on the right, with an optional second one beside it. */
-@Composable
-internal fun TrailButtons(
-    primary: Pair<String, () -> Unit>,
-    secondary: Pair<String, () -> Unit>? = null,
-    primaryEnabled: Boolean = true,
-) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val size = Modifier.weight(1f).heightIn(min = 48.dp)
-        secondary?.let { (label, onClick) ->
-            OutlinedButton(onClick, size) { Text(label, textAlign = TextAlign.Center) }
-        }
-        Button(primary.second, size, enabled = primaryEnabled) { Text(primary.first, textAlign = TextAlign.Center) }
-    }
-}
+private val TrailButtonPadding = PaddingValues(horizontal = 12.dp)
+
+/** What the icon, two lines of text and a row of buttons need. */
+private val ICON_PANEL_HEIGHT = 210.dp

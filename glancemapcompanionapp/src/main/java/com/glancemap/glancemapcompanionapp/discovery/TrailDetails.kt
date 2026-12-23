@@ -215,9 +215,9 @@ private fun TrailDetailsButtons(
         }
         when {
             state.loading -> Unit
-            state.problem == OpenTrailProblem.TOO_LONG -> TrailButtons(source)
+            state.problem == OpenTrailProblem.TOO_LONG -> TrailButtons(listOf(source))
             state.problem != null ->
-                TrailButtons(stringResource(R.string.trails_action_retry) to edits.onRetry, source)
+                TrailButtons(listOf(stringResource(R.string.trails_action_retry) to edits.onRetry, source))
             else -> TrailHikeButtons(state, edits, metric, if (saved) onSend else edits.onSave, saved)
         }
     }

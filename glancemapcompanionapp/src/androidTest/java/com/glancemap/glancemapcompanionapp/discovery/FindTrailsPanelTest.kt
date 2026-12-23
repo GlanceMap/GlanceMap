@@ -1,11 +1,15 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -20,6 +24,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
@@ -160,6 +166,35 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("Search a place").performClick()
         compose.runOnIdle { assertEquals(listOf("pick", "zoom", "library", "search"), events) }
     }
+
+    @Test
+    fun aLowPanelKeepsItsWordsAndPutsTheButtonsInOneRow() {
+        val model = show { Box(Modifier.size(360.dp, 230.dp)) { Panel(it) } }
+        compose.runOnIdle { model.showArea(TrailMapView(area.center, 90_000.0)) }
+        compose.onNodeWithTag("trails-message-icon").assertDoesNotExist()
+        compose.onNodeWithText("Zoom in to see trails").assertIsDisplayed()
+        compose.onNodeWithText("This area is too large to show its trails.").assertIsDisplayed()
+        val tops = listOf("Zoom in", "Search a place", "Pick on map").map { bounds(it).top.value }
+        assertEquals(tops[0], tops[1], 0.5f)
+        assertEquals(tops[0], tops[2], 0.5f)
+    }
+
+    @Test
+    fun longButtonsWrapAndStayFullyTouchable() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.width(328.dp)) {
+                    TrailButtons(listOf("Ort suchen und anzeigen" to {}, "Auf der Karte wählen" to {}))
+                }
+            }
+        }
+        val first = bounds("Ort suchen und anzeigen")
+        val second = bounds("Auf der Karte wählen")
+        assertEquals(40f, first.height.value, 0.5f)
+        assertEquals(48f, second.top.value - first.top.value, 0.5f)
+    }
+
+    private fun bounds(button: String) = compose.onNodeWithText(button).getUnclippedBoundsInRoot()
 
     @Test
     fun aTrailBeingSavedCannotBeSavedTwice() {
