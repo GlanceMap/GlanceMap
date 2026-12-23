@@ -1593,6 +1593,7 @@
     <string name="settings_battery_benchmark_invalid_deep_trace_used">"Test baterii nieważny · użyto szczegółowego śledzenia"</string>
     <string name="settings_battery_benchmark_running">"Test baterii trwa"</string>
     <string name="settings_best_trace">"Najlepszy ślad"</string>
+    <string name="settings_best_trace_recommended">"Najlepszy ślad · zalecane"</string>
     <string name="settings_big">"Duży"</string>
     <string name="settings_bike">"rower %1$s"</string>
     <string name="settings_bike_dashboard">"Panel rowerowy"</string>
@@ -1767,6 +1768,9 @@
     <string name="settings_kb">"%1$.0f KB"</string>
     <string name="settings_keep_gps_for_alerts_while_screen_is_off">"Zachowaj GPS dla alertów przy wyłączonym ekranie"</string>
     <string name="settings_keep_rec_running">"Pozostaw REC włączoną"</string>
+    <string name="settings_rec_no_gps_saver">"Oszczędzanie bez sygnału GPS"</string>
+    <string name="settings_rec_no_gps_saver_on">"Rzadziej sprawdzaj GPS po 5 min bez sygnału"</string>
+    <string name="settings_rec_no_gps_saver_off">"Szukaj GPS bez przerwy"</string>
     <string name="settings_keep_watch_still">"Trzymaj zegarek nieruchomo: %1$s"</string>
     <string name="settings_kg">"%1$s kg"</string>
     <string name="settings_km">"%1$.1f km"</string>

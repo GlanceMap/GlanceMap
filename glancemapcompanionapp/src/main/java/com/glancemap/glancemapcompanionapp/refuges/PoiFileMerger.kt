@@ -76,6 +76,6 @@ class PoiFileMerger(
                 .replace(Regex("[^A-Za-z0-9._-]"), "_")
                 .trim('_')
                 .ifBlank { "poi-merged.poi" }
-        return if (base.lowercase(Locale.ROOT).endsWith(".poi")) base else "$base.poi"
+        return importedPoiFileName(if (base.lowercase(Locale.ROOT).endsWith(".poi")) base else "$base.poi")
     }
 }

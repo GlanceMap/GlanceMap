@@ -63,7 +63,10 @@ composition straight away. Only `my-places.poi` is re-read afterwards, and the
 other sources and markers stay as they are: rescanning every region file and
 clearing all markers is what made each delete slow. A reload of the same
 category keeps its rows until it is done. If the write fails, every source is
-re-read, the place comes back and a message says so.
+re-read, the place comes back and a message says so. The new file is written beside the old one, synced and
+renamed over it (`replaceUserPoiFile`); deleting the last place deletes the file, since a POI file cannot be empty.
+No import, download or linked folder can take the name `my-places.poi` (`importedPoiFileName`): such a file
+is stored as `my-places-imported.poi`, next to the user's own places.
 Creating a place on the map works the same way: `refresh(changedFileName)` re-reads
 only `my-places.poi` (adding it in name order when it is the first place) and
 leaves the other markers on screen, so the new place appears without a rescan.

@@ -183,7 +183,7 @@ internal fun normalizeFileName(input: String): String {
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_')
             .ifBlank { "refuges-info.poi" }
-    return if (base.lowercase(Locale.ROOT).endsWith(".poi")) base else "$base.poi"
+    return importedPoiFileName(if (base.lowercase(Locale.ROOT).endsWith(".poi")) base else "$base.poi")
 }
 
 internal fun parseStoredTypePointIds(raw: String?): Set<Int> {

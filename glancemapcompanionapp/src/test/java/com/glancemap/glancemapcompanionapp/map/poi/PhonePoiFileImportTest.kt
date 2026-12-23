@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.refuges.inferGpxWaypointPoiTag
+import com.glancemap.glancemapcompanionapp.refuges.normalizeFileName
+import com.glancemap.glancemapcompanionapp.refuges.normalizeOsmOverpassFileName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -38,6 +40,16 @@ class PhonePoiFileImportTest {
         assertEquals("points-refuges-info-garmin_HRP.poi", phonePoiImportFileName("points-refuges-info-garmin_HRP.gpx"))
         assertEquals("Refuges_Pyr_n_es.poi", phonePoiImportFileName("Refuges Pyrénées.geojson"))
         assertEquals("imported-places.poi", phonePoiImportFileName(".gpx"))
+    }
+
+    @Test
+    fun anImportNeverTakesTheNameOfTheSavedPlaces() {
+        listOf("my-places.poi", "my-places.gpx", "My-Places.geojson").forEach { name ->
+            assertEquals("my-places-imported.poi", phonePoiImportFileName(name))
+        }
+        assertEquals("my-places-imported.poi", normalizeFileName("my-places"))
+        assertEquals("my-places-imported.poi", normalizeOsmOverpassFileName("my-places.poi"))
+        assertEquals("my-places-2.poi", phonePoiImportFileName("my-places-2.poi"))
     }
 
     @Test

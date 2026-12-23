@@ -2,10 +2,13 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.syncToDisk
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCodec
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteWriteOptions
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Persists phone-created POIs in the same SQLite format already consumed by the map overlay. [onCreated] runs
@@ -73,34 +76,55 @@ internal class PhoneMapUserPoiStore(
         writeAll(directory, change(PoiSqliteCodec.read(file)))
     }
 
-    // Write a complete replacement first so a codec failure leaves the installed file untouched.
     private fun writeAll(
         directory: File,
         points: List<PoiSqlitePoint>,
-    ) {
-        val file = File(directory, USER_POI_FILE_NAME)
-        val temporaryFile = File(directory, ".$USER_POI_FILE_NAME.part")
-        if (temporaryFile.exists()) temporaryFile.delete()
-        try {
-            PoiSqliteCodec.write(
-                file = temporaryFile,
-                points = points,
-                options =
-                    PoiSqliteWriteOptions(
-                        comment = "Phone-created POIs",
-                        writer = "glancemap-phone",
-                        extraMetadata = mapOf("phone_user_poi" to "true"),
-                    ),
-            )
-            temporaryFile.copyTo(file, overwrite = true)
-        } finally {
-            temporaryFile.delete()
-        }
+    ) = replaceUserPoiFile(File(directory, USER_POI_FILE_NAME), points) { target ->
+        PoiSqliteCodec.write(
+            file = target,
+            points = points,
+            options =
+                PoiSqliteWriteOptions(
+                    comment = "Phone-created POIs",
+                    writer = "glancemap-phone",
+                    extraMetadata = mapOf("phone_user_poi" to "true"),
+                ),
+        )
     }
 
     internal companion object {
         const val USER_POI_FILE_NAME = "my-places.poi"
         private const val USER_POI_CATEGORY = "Saved places"
+    }
+}
+
+/**
+ * Puts [points] in place of the saved places. [write] fills a temporary file, which takes [file]'s place in one step
+ * once it is on disk, so a failure or a phone that shuts down leaves the old places or the new ones, never a cut
+ * file. A POI file cannot be empty, so without points the file goes.
+ */
+internal fun replaceUserPoiFile(
+    file: File,
+    points: List<PoiSqlitePoint>,
+    write: (File) -> Unit,
+) {
+    if (points.isEmpty()) {
+        check(!file.exists() || file.delete()) { "Your saved places could not be deleted." }
+        return
+    }
+    val temporaryFile = File(file.parentFile, ".${file.name}.part")
+    temporaryFile.delete()
+    try {
+        write(temporaryFile)
+        temporaryFile.syncToDisk()
+        Files.move(
+            temporaryFile.toPath(),
+            file.toPath(),
+            StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING,
+        )
+    } finally {
+        temporaryFile.delete()
     }
 }
 
