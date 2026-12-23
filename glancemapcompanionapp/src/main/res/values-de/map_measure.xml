@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Höhendiff.</string>
+    <string name="map_measure_average_slope">Durchschnittliche Neigung %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Zeichnung anzeigen</string>
+    <string name="map_measure_hide_drawing">Zeichnung ausblenden</string>
+    <string name="map_measure_hint_card">Karte antippen</string>
+    <string name="map_measure_hint_card_detail">Zeichnung der Neigung ansehen</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Dénivelé</string>
+    <string name="map_measure_average_slope">Pente moyenne %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Afficher le dessin</string>
+    <string name="map_measure_hide_drawing">Masquer le dessin</string>
+    <string name="map_measure_hint_card">Touchez la fiche</string>
+    <string name="map_measure_hint_card_detail">voir le dessin de la pente</string>
+</resources>

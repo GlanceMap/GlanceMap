@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Dislivello</string>
+    <string name="map_measure_average_slope">Pendenza media %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Mostra il disegno</string>
+    <string name="map_measure_hide_drawing">Nascondi il disegno</string>
+    <string name="map_measure_hint_card">Tocca la scheda</string>
+    <string name="map_measure_hint_card_detail">vedere il disegno della pendenza</string>
+</resources>

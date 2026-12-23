@@ -44,4 +44,15 @@ class LayerOverlayRowStateTest {
 
         assertTrue(PhoneLayerPreferences(stored).load().overlaysExpanded)
     }
+
+    @Test
+    fun theOpenMeasureDrawingIsRememberedAndSurvivesResettingTheTiles() {
+        val store = PhoneLayerPreferences(stored)
+        assertFalse(store.load().measureDrawingOpen)
+
+        store.save(store.load().copy(measureDrawingOpen = true))
+        store.resetTileOrders()
+
+        assertTrue(PhoneLayerPreferences(stored).load().measureDrawingOpen)
+    }
 }

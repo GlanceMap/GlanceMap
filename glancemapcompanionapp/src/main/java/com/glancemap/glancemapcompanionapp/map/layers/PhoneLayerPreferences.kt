@@ -65,6 +65,8 @@ internal data class PhoneLayerPreferencesState(
     val measureHintSeen: Boolean = false,
     /** The Overlays row was left open, with every tile in a grid. */
     val overlaysExpanded: Boolean = false,
+    /** The Measure card was left with its drawing open. */
+    val measureDrawingOpen: Boolean = false,
 ) {
     val hiddenShortcuts: List<PhoneLayerShortcut>
         get() = PhoneLayerShortcut.entries.filterNot { it in visibleShortcuts }
@@ -176,6 +178,7 @@ internal class PhoneLayerPreferences(
             recentMapKeys = recent,
             measureHintSeen = preferences.getBoolean(KEY_MEASURE_HINT_SEEN, false),
             overlaysExpanded = preferences.getBoolean(KEY_OVERLAYS_EXPANDED, false),
+            measureDrawingOpen = preferences.getBoolean(KEY_MEASURE_DRAWING_OPEN, false),
         )
     }
 
@@ -190,6 +193,7 @@ internal class PhoneLayerPreferences(
             .putString(KEY_RECENT_MAPS, state.recentMapKeys.joinToString("\n"))
             .putBoolean(KEY_MEASURE_HINT_SEEN, state.measureHintSeen)
             .putBoolean(KEY_OVERLAYS_EXPANDED, state.overlaysExpanded)
+            .putBoolean(KEY_MEASURE_DRAWING_OPEN, state.measureDrawingOpen)
             .apply()
         return state
     }
@@ -225,6 +229,7 @@ internal class PhoneLayerPreferences(
         const val KEY_RECENT_MAPS = "recent_maps"
         const val KEY_MEASURE_HINT_SEEN = "measure_hint_seen"
         const val KEY_OVERLAYS_EXPANDED = "overlays_expanded"
+        const val KEY_MEASURE_DRAWING_OPEN = "measure_drawing_open"
     }
 }
 
@@ -242,6 +247,10 @@ internal class PhoneLayerPreferencesHolder private constructor(
 
     fun markMeasureHintSeen() {
         if (!state.measureHintSeen) update(state.copy(measureHintSeen = true))
+    }
+
+    fun toggleMeasureDrawing() {
+        update(state.copy(measureDrawingOpen = !state.measureDrawingOpen))
     }
 
     fun recordRecent(layers: List<PhoneMapComparisonLayer>) {

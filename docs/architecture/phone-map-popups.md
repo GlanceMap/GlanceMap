@@ -8,7 +8,7 @@ review). New map popups should pick one of these rather than build their own car
 |---|---|---|---|
 | Place | `PhoneMapPlaceCard` | Compact card between the top map controls and the zoom buttons, 6 dp from the screen edges | Your POIs, offline map features, search results, GPX tracks (own layout, same shell and position) |
 | Prompt | `PhoneMapPromptCard` | Add POI sits below the top controls; other prompts sit above the toolbar | Add POI, weather point, route analysis point B |
-| Result | `PhoneMapResultCard` | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
+| Result | `PhoneMapResultCard` (Distance measurement has its own content in the same shell) | Compact card just below the menu, search and compass row | Distance measurement, route analysis (its own compact layout in the same place), live routing |
 | Notice | `PhoneMapNotice` | Short card just below the menu, search and compass row, like place and result cards | Offline map errors, online render errors, location messages |
 
 All four share one shell: a rounded surface with a soft shadow, at most 560 dp wide.
@@ -204,6 +204,18 @@ mark the coordinate, with the label above it. The selected endpoint shows a halo
 around the ring during a drag. MapLibre and Mapsforge use the same light and dark theme colors,
 and draw the thin connector over a contrasting casing. The existing 36 dp grab
 radius and two-finger gesture also apply to the smaller markers.
+
+The card is one low row: the heights of A and B, the distance, the height difference from A to B, and the average
+slope in percent and degrees together, so there is no unit to choose. The slope is the height difference over the
+straight-line distance, without a sign. It shows a dash when a height is unknown or the points are less than 30 m
+apart, where the error of the height data is larger than the slope. The height difference is taken from the two
+rounded heights on the card, so the numbers add up. The numbers have the size of the other result
+cards, or one size smaller when long values need the room. With a large text size the row wraps instead of cutting a value.
+A tap on the card opens or closes a drawing of the same values on a triangle (`PhoneMapMeasureDrawing.kt`), and the
+choice is kept in the Layers preferences. The triangle is steeper for a steeper slope, in nine steps
+(`PhoneMapMeasureStep`) and not to scale, and turns around when B is lower than A. A slope shown as 0% is a plain line,
+even when the heights differ by a few metres, and a dashed line means a height is unknown. A small arrow at the
+bottom shows that the card opens. Screen readers skip it, because the row says the same.
 
 The card's A and B heights come from the offline DEM first. End points without an offline height are
 read from the online DEM together, so neither waits for the other's download, and without asking the offline

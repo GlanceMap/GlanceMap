@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Height</string>
+    <string name="map_measure_average_slope">Average slope %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Show the drawing</string>
+    <string name="map_measure_hide_drawing">Hide the drawing</string>
+    <string name="map_measure_hint_card">Tap the card</string>
+    <string name="map_measure_hint_card_detail">see the slope drawing</string>
+</resources>

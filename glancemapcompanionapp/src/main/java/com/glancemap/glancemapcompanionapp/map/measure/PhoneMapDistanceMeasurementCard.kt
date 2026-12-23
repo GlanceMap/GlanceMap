@@ -1,6 +1,19 @@
 package com.glancemap.glancemapcompanionapp.map.measure
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,10 +21,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStat
-import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapResultCard
+import com.glancemap.glancemapcompanionapp.map.layers.rememberPhoneLayerPreferences
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardStyle
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapFloatingCard
+import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupCloseButton
+import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneElevationRepository
 import com.glancemap.glancemapcompanionapp.map.terrain.PhoneOnlineElevationRepository
 import kotlinx.coroutines.Dispatchers
@@ -32,26 +52,59 @@ internal fun BoxScope.phoneMapDistanceMeasurementCard(
 ) {
     val elevations =
         phoneMapMeasurementElevations(measurement, terrainDataVersion, elevationRepository, onlineElevationRepository)
-    PhoneMapResultCard(
-        title = stringResource(R.string.map_popup_stat_distance),
-        onClose = onClear,
-        closeLabel = stringResource(R.string.map_popup_clear),
-        stats =
-            listOf(
-                PhoneMapPopupStat(
-                    stringResource(R.string.map_popup_stat_distance),
-                    formatPhoneMapDistanceMeters(measurement.distanceMeters, isMetric),
-                ),
-                PhoneMapPopupStat(
-                    stringResource(R.string.map_popup_stat_elevation_a),
-                    formatPhoneMapElevation(elevations?.first ?: Double.NaN, isMetric),
-                ),
-                PhoneMapPopupStat(
-                    stringResource(R.string.map_popup_stat_elevation_b),
-                    formatPhoneMapElevation(elevations?.second ?: Double.NaN, isMetric),
-                ),
-            ),
+    val slope = PhoneMapMeasureSlope(measurement.distanceMeters, elevations?.first, elevations?.second)
+    val layers = rememberPhoneLayerPreferences()
+    PhoneMapMeasureCard(
+        texts = slope.texts(isMetric),
+        drawingOpen = layers.state.measureDrawingOpen,
+        onToggleDrawing = layers::toggleMeasureDrawing,
+        onClear = onClear,
     )
+}
+
+/** The low row with every value; a tap on it opens or closes the drawing below. */
+@Composable
+internal fun BoxScope.PhoneMapMeasureCard(
+    texts: PhoneMapMeasureTexts,
+    drawingOpen: Boolean,
+    onToggleDrawing: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val tapLabel =
+        stringResource(if (drawingOpen) R.string.map_measure_hide_drawing else R.string.map_measure_show_drawing)
+    PhoneMapFloatingCard(
+        alignment = Alignment.TopCenter,
+        modifier = Modifier.phoneMapResultCardPlacement().testTag("map-result-card"),
+        style = PhoneMapCardStyle(verticalSpacing = 0, contentPadding = 0),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = tapLabel, onClick = onToggleDrawing)
+                    .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PhoneMapMeasureCardRow(texts, Modifier.weight(1f))
+                PhoneMapPopupCloseButton(onClear, stringResource(R.string.map_popup_clear))
+            }
+            if (drawingOpen) {
+                HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                PhoneMapMeasureDrawing(texts)
+            }
+            // Only a sign that there is more: the whole card takes the tap and names it for screen readers.
+            Icon(
+                imageVector = if (drawingOpen) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
