@@ -22,14 +22,17 @@ internal data class TrailFilters(
     val distanceMeters: TrailRange = TrailRange(),
     val seconds: TrailRange = TrailRange(),
     val ascentMeters: TrailRange = TrailRange(),
-    /** The hardest part may be this hard at most; null allows any. */
+    /** The hardest part of the trail lies between these grades; null leaves that end open. */
+    val easiest: TrailDifficulty? = null,
     val hardest: TrailDifficulty? = null,
 ) {
     /** Time and climb take one more request per trail than the rest. */
     val needsHeights: Boolean
         get() = seconds.isActive || ascentMeters.isActive
     private val needsLine: Boolean
-        get() = distanceMeters.isActive || hardest != null
+        get() = distanceMeters.isActive || filtersGrade
+    private val filtersGrade: Boolean
+        get() = easiest != null || hardest != null
     val isActive: Boolean
         get() = needsHeights || needsLine
 
@@ -45,9 +48,14 @@ internal data class TrailFilters(
                 distanceMeters.fits(endless ?: summary?.distanceMeters),
                 seconds.fits(endless ?: summary?.climb?.seconds),
                 ascentMeters.fits(endless ?: summary?.climb?.ascentMeters),
-                if (hardest == null) true else summary?.difficulty?.let { it <= hardest },
+                if (filtersGrade) summary?.difficulty?.let(::fitsGrade) else true,
             )
         return if (false in checks) false else true.takeUnless { null in checks }
+    }
+
+    private fun fitsGrade(grade: TrailDifficulty): Boolean {
+        val grades = (easiest ?: TrailDifficulty.entries.first())..(hardest ?: TrailDifficulty.entries.last())
+        return grade in grades
     }
 
     /** The next thing to ask about [trail], the cheaper request first; null when nothing more would settle it. */

@@ -36,10 +36,10 @@ internal fun List<PhoneLayerOverlay>.upgradedOverlayOrder(savedVersion: Int): Li
 }
 
 /** Raise when the default shortcut order changes or a shortcut is added, to apply it once to saved orders. */
-internal const val SHORTCUT_ORDER_VERSION = 3
+internal const val SHORTCUT_ORDER_VERSION = 4
 
 /** Raise when an overlay is added, with its [PhoneLayerOverlay.addedInOrderVersion], so saved orders gain it. */
-internal const val OVERLAY_ORDER_VERSION = 2
+internal const val OVERLAY_ORDER_VERSION = 3
 
 /** Moves the tile at [fromIndex] to [toIndex] within the visible list. */
 internal fun <T> List<T>.movedLayerTile(

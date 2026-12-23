@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTripRequest
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
@@ -24,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FindTrailsViewModelTest {
@@ -281,25 +283,27 @@ class FindTrailsViewModelTest {
         }
 
     @Test
-    fun startingATrailSavesItFirstAndThenOpensIt() =
+    fun openingATrailSavesItFirstAndPlanningItKeepsTheTrip() =
         runTest(dispatcher) {
             val model = viewModel()
             model.openTrail(testTrail("a"), null)
             runCurrent()
-            model.library.hike(start = true)
+            model.library.hike()
             runCurrent()
 
             val hike = model.library.hike.value!!
             assertEquals("route-a", hike.route.id)
-            assertTrue(hike.start)
+            assertNull(hike.trip)
             assertEquals(1, saves)
 
             model.library.hikeOpened()
-            model.library.hike(start = false)
+            val trip = PhoneHikeTripRequest("Lake walk", days = 3, LocalDate.of(2026, 12, 26))
+            model.library.hike(trip)
             runCurrent()
-            assertFalse(
+            assertEquals(
+                trip,
                 model.library.hike.value!!
-                    .start,
+                    .trip,
             )
             assertEquals(1, saves)
         }
@@ -310,7 +314,7 @@ class FindTrailsViewModelTest {
             val model = viewModel()
             model.openTrail(testTrail("a"), null)
             runCurrent()
-            model.library.hike(start = true)
+            model.library.hike()
             model.closeTrail()
             runCurrent()
 

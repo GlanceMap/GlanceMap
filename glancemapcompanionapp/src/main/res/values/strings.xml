@@ -193,7 +193,6 @@
     <string name="menu_footer_debug">Debug</string>
     <string name="menu_footer_legal">Legal</string>
     <string name="menu_watch_wear_os" translatable="false">Wear OS</string>
-    <string name="menu_watch_off_hint">Turn on to send files to a Wear OS watch and follow Live Watch.</string>
     <string name="home_title">GlanceMap Companion</string>
     <string name="home_debug_capture_start_content_description">Phone diagnostics</string>
     <string name="home_debug_capture_stop_content_description">Phone diagnostics</string>
@@ -391,6 +390,7 @@
     <string name="map_tool_maps_settings_title">Map settings</string>
     <string name="map_tool_launcher_label">New</string>
     <string name="map_tool_shortcut_add_poi">Add POI</string>
+    <string name="library_download_pois">Download POIs</string>
     <string name="map_tool_shortcut_poi">POI</string>
     <string name="map_tool_shortcut_rec">Record</string>
     <string name="map_tool_shortcut_route">Route</string>
@@ -1152,6 +1152,13 @@
     <string name="live_tracking_guide_content_description">Live Tracking Guide</string>
     <string name="live_tracking_participant_panel_title">Participant:</string>
     <string name="live_tracking_notifications_title">Notifications</string>
+    <string name="live_tracking_recording_title">Recording</string>
+    <string name="live_tracking_start_with_rec">Start with REC</string>
+    <string name="live_tracking_start_with_rec_hint">Live Tracking starts when a recording starts and stops when it ends. Pausing REC keeps sharing your position.</string>
+    <string name="live_tracking_rec_off">Live Tracking does not start with REC</string>
+    <string name="live_tracking_rec_ready">Live Tracking starts with REC</string>
+    <string name="live_tracking_rec_live">Live Tracking is on</string>
+    <string name="live_tracking_rec_start_failed">Live Tracking could not start</string>
     <string name="live_tracking_notification_recipients_label">Send tracking notifications &amp; safety alerts to:</string>
     <string name="live_tracking_alert_recipients_label">Also send safety alerts to:</string>
     <string name="live_tracking_action_saving">Saving</string>
@@ -2100,7 +2107,6 @@
     <string name="hike_switch_active_title">Stop phone guidance?</string>
     <string name="hike_switch_active_message">Phone guidance follows the current Active activity and will stop. This activity becomes the Active activity; the other stays open in a tab. REC and watch guidance continue separately.</string>
     <string name="hike_switch_active">Stop guidance</string>
-    <string name="hike_choose_route">Tap a GPX in the Library, or use + above, to open one.</string>
     <string name="hike_route_details">Route actions and details</string>
     <string name="hike_next_stop">Next stop</string>
     <string name="hike_next_stop_gps_weak">Next stop · GPS weak, last fix %1$s ago</string>

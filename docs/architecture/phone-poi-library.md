@@ -103,6 +103,11 @@ and water point — then `tourism=wilderness_hut` / `amenity=shelter`, lodging
 `tourism` values and `natural=cave_entrance`, otherwise the type's own icon.
 The new SVGs live in the companion's `assets/osm/`.
 
+The POIs menu has Download POIs under Add POI. It opens the same downloader as Send to watch
+(`RefugesImportDialog`, Refuges.info and OpenStreetMap), starting with the map to pick the area on instead of the
+maps on the watch. The file is written to the POI library either way; opened from here
+(`CompanionDialogsState.poiDownloadForLibrary`) it ends with Done and is not added to what is picked for the watch.
+
 Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
 way becomes a POI file named after it, with each waypoint filed under its

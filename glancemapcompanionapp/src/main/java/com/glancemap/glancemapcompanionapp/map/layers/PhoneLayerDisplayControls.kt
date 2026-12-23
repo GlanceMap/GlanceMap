@@ -15,11 +15,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Waves
+import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,8 +41,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.camera.phoneMapHas3dBuildings
-import com.glancemap.glancemapcompanionapp.map.camera.phoneMapSupportsTilt
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineTheme
@@ -63,7 +61,7 @@ internal const val LAYER_SHORTCUT_COLUMNS = 4
 internal val layerShortcutSpacing = 6.dp
 internal val layerShortcutShape = RoundedCornerShape(12.dp)
 
-/** What one shortcut looks like and does for the current map; [shown] is false when it cannot apply at all. */
+/** What one shortcut looks like and does for the current map; it is greyed where it cannot apply. */
 internal data class LayerShortcutSpec(
     val shortcut: PhoneLayerShortcut,
     @param:StringRes val label: Int,
@@ -71,7 +69,6 @@ internal data class LayerShortcutSpec(
     val icon: ImageVector,
     val checked: Boolean,
     val enabled: Boolean,
-    val shown: Boolean,
     /** Why a greyed shortcut cannot be used, shown under the tiles when it is tapped. */
     @param:StringRes val reason: Int? = null,
     /** What to know about the shortcut's layer, shown under the tiles while it is on. */
@@ -94,7 +91,6 @@ private fun layerShortcutSpecs(
             Icons.Filled.Terrain,
             checked = settings.liveElevationEnabled,
             enabled = true,
-            shown = true,
         ) { onSettings(settings.copy(liveElevationEnabled = !settings.liveElevationEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.DISTANCE,
@@ -103,7 +99,6 @@ private fun layerShortcutSpecs(
             Icons.Filled.Route,
             checked = settings.liveDistanceEnabled,
             enabled = true,
-            shown = true,
         ) { onSettings(settings.copy(liveDistanceEnabled = !settings.liveDistanceEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.LIVE_ROUTING,
@@ -112,7 +107,6 @@ private fun layerShortcutSpecs(
             Icons.Filled.Directions,
             checked = settings.liveRoutingEnabled,
             enabled = true,
-            shown = true,
         ) { onSettings(settings.copy(liveRoutingEnabled = !settings.liveRoutingEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.MEASURE,
@@ -121,13 +115,26 @@ private fun layerShortcutSpecs(
             Icons.Filled.Straighten,
             checked = settings.distanceMeasurementEnabled,
             enabled = true,
-            shown = true,
         ) { onSettings(settings.copy(distanceMeasurementEnabled = !settings.distanceMeasurementEnabled)) },
     ).plus(layerMapFeatureSpecs(state, onTerrainPreview, onSettings))
+        .plus(layerMagnifierSpec(settings, onSettings))
         .associateBy { it.shortcut }
 }
 
-/** Shortcuts that depend on the selected maps: offline-only rendering, 3D buildings and terrain. */
+private fun layerMagnifierSpec(
+    settings: PhoneMapSettings,
+    onSettings: (PhoneMapSettings) -> Unit,
+) = LayerShortcutSpec(
+    PhoneLayerShortcut.MAGNIFIER,
+    R.string.map_layer_quick_magnifier,
+    R.string.map_layer_quick_magnifier,
+    Icons.Filled.ZoomIn,
+    checked = settings.magnifierEnabled,
+    enabled = true,
+    note = R.string.map_layer_magnifier_note,
+) { onSettings(settings.copy(magnifierEnabled = !settings.magnifierEnabled)) }
+
+/** Shortcuts that depend on the selected maps: offline-only rendering and 3D terrain. */
 @Composable
 private fun layerMapFeatureSpecs(
     state: MapToolsLayerState,
@@ -136,11 +143,9 @@ private fun layerMapFeatureSpecs(
 ): List<LayerShortcutSpec> {
     val settings = state.mapSettings
     val offlineBase = state.base is PhoneMapSource.Offline
-    val mbtilesBase = (state.base as? PhoneMapSource.Offline)?.map?.isMbtiles == true
+    val contoursBlock = contoursUnavailableReason(state.base, state.hasElevationData)
     val baseMbtilesKind = rememberPhoneMbtilesKind((state.base as? PhoneMapSource.Offline)?.map)
     val terrainBlock = terrain3dUnavailableReason(baseMbtilesKind)
-    val tiltAvailable = phoneMapSupportsTilt(state.base, state.baseOnlineSource, state.comparison.layer)
-    val buildingsShown = phoneMapHas3dBuildings(state.base, state.baseOnlineSource, state.comparison.layer)
     return listOf(
         // Night only applies to the offline renderer.
         LayerShortcutSpec(
@@ -148,9 +153,9 @@ private fun layerMapFeatureSpecs(
             R.string.map_layer_quick_night,
             R.string.map_tools_maps_night_mode,
             Icons.Filled.DarkMode,
-            checked = settings.nightModeEnabled,
-            enabled = true,
-            shown = offlineBase,
+            checked = offlineBase && settings.nightModeEnabled,
+            enabled = offlineBase,
+            reason = R.string.map_layer_night_unavailable,
         ) { onSettings(settings.copy(nightModeEnabled = !settings.nightModeEnabled)) },
         // Contours and hill shading are drawn from elevation data on MBTiles maps, which have none of their own.
         LayerShortcutSpec(
@@ -158,20 +163,10 @@ private fun layerMapFeatureSpecs(
             R.string.map_layer_quick_contours,
             R.string.map_layer_contours_title,
             Icons.Filled.Waves,
-            checked = state.hasElevationData && settings.contoursEnabled,
-            enabled = state.hasElevationData,
-            shown = mbtilesBase,
+            checked = contoursBlock == null && settings.contoursEnabled,
+            enabled = contoursBlock == null,
+            reason = contoursBlock,
         ) { onSettings(settings.copy(contoursEnabled = !settings.contoursEnabled)) },
-        LayerShortcutSpec(
-            PhoneLayerShortcut.TILT,
-            R.string.map_layer_quick_tilt,
-            R.string.map_tools_maps_tilted_view,
-            Icons.Filled.LocationCity,
-            checked = tiltAvailable && settings.tiltedViewEnabled,
-            enabled = tiltAvailable,
-            // Only OpenFreeMap draws buildings in 3D; elsewhere tilting adds nothing.
-            shown = buildingsShown,
-        ) { onSettings(settings.copy(tiltedViewEnabled = !settings.tiltedViewEnabled)) },
         LayerShortcutSpec(
             PhoneLayerShortcut.TERRAIN_3D,
             R.string.map_layer_quick_terrain,
@@ -179,7 +174,6 @@ private fun layerMapFeatureSpecs(
             phoneTerrain3dIcon,
             checked = state.terrain3dEnabled,
             enabled = onTerrainPreview != null && (terrainBlock == null || state.terrain3dEnabled),
-            shown = true,
             reason = terrainBlock,
         ) { onTerrainPreview?.invoke() },
         layerHillshadeSpec(state, onSettings),
@@ -203,7 +197,7 @@ internal fun LayerShortcuts(
         LayerShortcutEditor(preferences, specs, onPreferencesChanged) { editing = false }
         return
     }
-    val visible = preferences.visibleShortcuts.mapNotNull(specs::get).filter { it.shown }
+    val visible = preferences.visibleShortcuts.mapNotNull(specs::get)
     if (visible.isEmpty()) {
         TextButton(onClick = { editing = true }, modifier = Modifier.testTag("layer-shortcuts-edit")) {
             Text(stringResource(R.string.map_layer_shortcuts_add))

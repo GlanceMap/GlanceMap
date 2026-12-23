@@ -204,6 +204,13 @@
     <string name="live_tracking_action_start_anyway">"Iniciar igualmente"</string>
     <string name="live_tracking_action_start">"Iniciar"</string>
     <string name="live_tracking_notifications_title">"Notificaciones"</string>
+    <string name="live_tracking_recording_title">Grabación</string>
+    <string name="live_tracking_start_with_rec">Iniciar con REC</string>
+    <string name="live_tracking_start_with_rec_hint">El seguimiento en vivo empieza al iniciar una grabación y se detiene cuando termina. Al pausar REC se sigue compartiendo tu posición.</string>
+    <string name="live_tracking_rec_off">El seguimiento en vivo no se inicia con REC</string>
+    <string name="live_tracking_rec_ready">El seguimiento en vivo se inicia con REC</string>
+    <string name="live_tracking_rec_live">El seguimiento en vivo está activado</string>
+    <string name="live_tracking_rec_start_failed">No se pudo iniciar el seguimiento en vivo</string>
     <string name="live_tracking_action_select_gpx">"Seleccionar GPX"</string>
     <string name="refuges_source_label">"Fuente"</string>
     <string name="refuges_area_method_map_picker">"Elegir en el mapa"</string>
@@ -460,7 +467,6 @@
     <plurals name="hike_checkpoint_count"><item quantity="one">%1$d punto de control</item><item quantity="many">%1$d puntos de control</item>
 <item quantity="other">%1$d puntos de control</item></plurals>
 
-    <string name="hike_choose_route">Toca un GPX en la Biblioteca, o usa + arriba, para abrir uno.</string>
 
     <string name="hike_close_tab">Cerrar la pestaña de actividad</string>
 
@@ -1940,6 +1946,7 @@
     <string name="map_tool_resize_increase">Aumentar el tamaño del panel</string>
 
     <string name="map_tool_shortcut_add_poi">Añadir POI</string>
+    <string name="library_download_pois">Descargar POI</string>
 
     <string name="map_tool_size_full_screen">Tamaño del panel: pantalla completa</string>
 
@@ -2266,7 +2273,6 @@
 
     <string name="menu_watch_enabled">Usar un reloj</string>
 
-    <string name="menu_watch_off_hint">Actívalo para enviar archivos a un reloj Wear OS y seguirlo en directo.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Añade una fecha al editar el día para cargar la previsión de esta excursión.</string>
 

@@ -30,7 +30,11 @@ internal enum class PhoneOverlayKind(
     ;
 
     companion object {
-        fun ofHost(host: String): PhoneOverlayKind? = entries.firstOrNull { it.tileHost == host }
+        /** The European radar reads parts of files from its own host. */
+        fun ofHost(host: String): PhoneOverlayKind? {
+            if (host == OPERA_RADAR_HOST) return RADAR
+            return entries.firstOrNull { it.tileHost == host }
+        }
     }
 }
 
@@ -59,7 +63,7 @@ internal object PhoneOverlayDiagnostics {
         log("event=layer_${if (on) "on" else "off"} layer=${kind.label}")
     }
 
-    /** Radar covers the mainland US only, so elsewhere it is not asked for and the map says so. */
+    /** Radar covers the mainland US and much of Europe, so elsewhere it is not asked for and the map says so. */
     fun radarCoverage(inside: Boolean) {
         log("event=radar_${if (inside) "inside" else "outside"}_coverage")
     }

@@ -30,21 +30,22 @@ internal enum class PhoneLayerShortcut(
     HILLSHADE(addedInOrderVersion = 2),
     SLOPE(addedInOrderVersion = 3),
     NIGHT,
-    TILT,
     CONTOURS,
+    MAGNIFIER(addedInOrderVersion = 4),
 }
 
 /**
  * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
- * the default order: names, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat hotspots. An
- * overlay added later gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so saved orders
- * gain it.
+ * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar and heat
+ * hotspots. An overlay added later gets a higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so
+ * saved orders gain it.
  */
 internal enum class PhoneLayerOverlay(
     val id: String,
     val addedInOrderVersion: Int = 1,
 ) {
     NAMES("names", addedInOrderVersion = 2),
+    BUILDINGS_3D("buildings_3d", addedInOrderVersion = 3),
     HIKING_ROUTES(PhoneTileOverlay.HIKING_ROUTES.id),
     WINTER_ROUTES(PhoneTileOverlay.WINTER_ROUTES.id),
     SKI_PISTES(PhoneTileOverlay.SKI_PISTES.id),

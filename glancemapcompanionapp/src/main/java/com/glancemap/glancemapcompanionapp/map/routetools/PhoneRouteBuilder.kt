@@ -317,7 +317,7 @@ internal fun BoxScope.PhoneRouteSavedCard(
                 listOfNotNull(
                     onRename?.let { PhoneMapPopupAction(stringResource(R.string.route_builder_rename), it) },
                 ),
-            primary = onOpenHike?.let { PhoneMapPopupAction(stringResource(R.string.route_builder_open_hike), it) },
+            primary = onOpenHike?.let { PhoneMapPopupAction(stringResource(R.string.library_open_in_activity), it) },
         )
     }
 }

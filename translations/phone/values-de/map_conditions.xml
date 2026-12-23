@@ -2,17 +2,19 @@
 <resources>
     <string name="map_conditions_radar">Regenradar</string>
     <string name="map_conditions_hotspots">Hitzepunkte</string>
-    <string name="map_conditions_radar_note">Nur USA. Eine leere Karte heißt nicht, dass es trocken ist.</string>
+    <string name="map_conditions_radar_note">USA und große Teile Europas. Grau heißt: dort kein Radar. Eine leere Karte heißt nicht, dass es trocken ist.</string>
     <string name="map_conditions_hotspots_note">Keine Feuerwarnung. Eine leere Karte heißt nicht, dass es sicher ist.</string>
-    <string name="map_conditions_radar_line">Radar %1$s · nur USA</string>
+    <string name="map_conditions_radar_line">Radar %1$s · USA</string>
+    <string name="map_conditions_radar_line_europe">Radar %1$s · Europa</string>
     <string name="map_conditions_hotspots_line">Hitzepunkte %1$s · UTC-Tag</string>
     <string name="map_conditions_line_map">%1$s: benötigt eine 2D-Onlinekarte</string>
     <string name="map_conditions_line_offline">%1$s: kein Internet</string>
-    <string name="map_conditions_line_coverage">%1$s: nur USA, hier nichts</string>
+    <string name="map_conditions_line_coverage">%1$s: nur USA und Europa, hier nichts</string>
     <string name="map_conditions_line_loading">%1$s: wird geladen</string>
     <string name="map_conditions_line_unavailable">%1$s: gerade nicht verfügbar, neuer Versuch folgt</string>
     <string name="map_conditions_radar_time">Bild von %1$s, deine Ortszeit.</string>
     <string name="map_conditions_radar_source">Regen und Schnee laut den Wetterradaren des US-Wetterdienstes (NWS, NOAA). Nur das Festland der USA ist abgedeckt.</string>
+    <string name="map_conditions_radar_source_europe">Regen und Schnee laut den Wetterradaren europäischer Wetterdienste, zusammengeführt von EUMETNET OPERA (CC BY 4.0) und von GlanceMap eingefärbt. Gezeigt wird das stärkste Echo in beliebiger Höhe, daher erreicht manches den Boden nicht. Gebiete, die kein Radar im Bild abdeckt, sind grau, etwa der größte Teil Italiens und Griechenlands.</string>
     <string name="map_conditions_radar_warning">Das Bild kann verspätet oder unvollständig sein, und Teile werden eventuell nicht geladen. Eine leere Karte heißt nicht, dass es trocken ist.</string>
     <string name="map_conditions_hotspots_day">Satellitentag: %1$s. Das ist ein UTC-Tag, der bei dir an einem anderen Datum beginnen und enden kann.</string>
     <string name="map_conditions_hotspots_source">Vom Satelliten NOAA-20 erfasste Hitze, Bilder von der NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS). Er überfliegt ein Gebiet wenige Male am Tag; Polargebiete sind nicht abgedeckt.</string>

@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.conditions
 
-import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -16,6 +15,8 @@ internal data class PhoneConditionsImage(
     val expiresAt: Instant,
     val frame: Instant? = null,
     val day: LocalDate? = null,
+    /** Whose radar it is. */
+    val region: PhoneRadarRegion? = null,
 )
 
 private const val COMMON_WMS =
@@ -43,6 +44,21 @@ internal fun radarImage(
             tileUrl = noaaRadarTileTemplate(it),
             expiresAt = it + NOAA_RADAR_MAX_AGE,
             frame = it,
+            region = PhoneRadarRegion.US,
+        )
+    }
+
+internal fun europeRadarImage(
+    frame: Instant?,
+    now: Instant,
+): PhoneConditionsImage? =
+    usableOperaFrame(frame, now)?.let {
+        PhoneConditionsImage(
+            layer = PhoneConditionsLayer.RADAR,
+            tileUrl = operaRadarTileTemplate(it),
+            expiresAt = it + OPERA_RADAR_MAX_AGE,
+            frame = it,
+            region = PhoneRadarRegion.EUROPE,
         )
     }
 
@@ -58,10 +74,3 @@ internal fun hotspotImage(
             day = it,
         )
     }
-
-/** Whether any of the visible map is in the area the radar service publishes, the mainland US. */
-internal fun radarCovers(view: PhoneMapViewport): Boolean {
-    // A map dragged across the date line reports longitudes past 180 degrees.
-    val longitudes = listOf(-360.0, 0.0, 360.0).any { view.minLon + it <= -60.0 && view.maxLon + it >= -130.0 }
-    return longitudes && view.minLat <= 55.0 && view.maxLat >= 20.0
-}

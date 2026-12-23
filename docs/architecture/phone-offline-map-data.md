@@ -109,10 +109,10 @@ No timing has been measured yet. To check on a Galaxy S8: smooth panning and zoo
 over a long session, and whether the hill shading flashes when a new area appears.
 `ContourTracerTest`, `ContourTilesTest`, `TerrariumTilesTest` and `MbtilesReliefCountersTest` cover the pure parts.
 
-## Elevation and routing for Mapsforge maps
+## Elevation and routing for offline maps
 
 The phone library shows small elevation and BRouter status badges on each installed
-Mapsforge map row. Either badge, or "Download elevation and routing" in the row's menu,
+map row, `.map` and `.mbtiles` alike. Either badge, or "Download elevation and routing" in the row's menu,
 opens the same download choices. The choice starts the existing offline-bundle foreground service with the local
 map filename and only the requested data components. Map bounds determine tile
 coverage; the map and POI files are never fetched by this action. Existing valid
@@ -121,7 +121,12 @@ tiles are reused and remain shared across maps.
 If the map belongs to a known OpenAndroMaps bundle, its existing bundle metadata is
 updated. For an independently imported map, a stable local operation identity lets
 the service persist, pause and resume without inventing a downloadable map URL or
-adding a synthetic catalog bundle. The completed files live in the normal elevation
+adding a synthetic catalog bundle.
+
+An MBTiles map's area comes from `readMbtilesCoverage`: its declared `bounds`, or the area of its tiles when it
+declares none or the whole world, as files made for a small area often do. The area stays unknown, and nothing can
+be downloaded, for a map that really covers the world or a file over 64 MB without a tile index: unlike where the
+map opens, a guess here would download the wrong files. The completed files live in the normal elevation
 and routing stores and the library refreshes coverage on completion. A saved or
 active offline download must be finished or cancelled before another is started.
 

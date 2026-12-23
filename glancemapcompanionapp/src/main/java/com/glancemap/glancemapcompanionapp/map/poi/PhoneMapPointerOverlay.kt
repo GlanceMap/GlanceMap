@@ -17,6 +17,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.TrailPlacePick
+import com.glancemap.glancemapcompanionapp.map.PhoneMapTrailPlacePickPrompt
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPromptCard
@@ -41,6 +43,8 @@ internal data class PhoneMapSelectionOverlayActions(
     val onCancelPoi: () -> Unit,
     val onSelectWeather: (PhoneMapCoordinate) -> Unit,
     val onCancelWeather: () -> Unit,
+    /** Find trails waiting for a tap on the map. */
+    val trailPlacePick: TrailPlacePick? = null,
 )
 
 @Composable
@@ -62,6 +66,10 @@ internal fun BoxScope.PhoneMapSelectionOverlays(
             onUseCenter = { actions.onSelectWeather(state.pointer()) },
             onCancel = actions.onCancelWeather,
         )
+    }
+    actions.trailPlacePick?.let { pick ->
+        val interrupted = state.searchOpen || state.weatherSelection || state.poiCreationActive
+        PhoneMapTrailPlacePickPrompt(pick, interrupted)
     }
 }
 

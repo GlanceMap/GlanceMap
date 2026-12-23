@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingRecordingButton
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFullscreenHeaderButton
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPauseSource
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSessionStore
@@ -64,6 +66,7 @@ internal data class PhoneMapToolHeaderActions(
     val onRouteToolSettings: () -> Unit,
     /** Enters full screen from the Layers header. */
     val onEnterFullscreen: () -> Unit = {},
+    val onOpenLiveTracking: () -> Unit = {},
 )
 
 @Composable
@@ -74,7 +77,13 @@ internal fun PhoneMapToolHeader(
     actions: PhoneMapToolHeaderActions,
 ) {
     when (tool) {
-        MapTool.REC -> PhoneRecordingHeaderActions(state.general.settings, actions.onGeneralSettingsChanged)
+        MapTool.REC ->
+            PhoneRecordingHeaderActions(
+                state.general.settings,
+                actions.onGeneralSettingsChanged,
+                actions.onOpenLiveTracking,
+            )
+
         MapTool.HIKE -> actions.hikeHeaderAction()
         MapTool.LIBRARY -> {
             if (contentMode == MapToolContentMode.MAIN) actions.libraryHeaderContent()
@@ -110,13 +119,14 @@ private fun PhoneMapLegendHeader(onMapLegend: () -> Unit) {
 }
 
 /**
- * The REC header: a status chip, then the activity (changeable before a recording starts), start or pause, and
- * stop. The gear after these is the scaffold's, opening General settings > REC settings.
+ * The REC header: a status chip, live tracking, then the activity (changeable before a recording starts), start or
+ * pause, and stop. The gear after these is the scaffold's, opening General settings > REC settings.
  */
 @Composable
 internal fun PhoneRecordingHeaderActions(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
+    onOpenLiveTracking: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
@@ -131,33 +141,47 @@ internal fun PhoneRecordingHeaderActions(
     val busy = recording.session.phase == RecordingSessionPhase.SAVING
     val profile = if (active) recording.activityProfile else settings.activityProfile
     val hiking = profile == PhoneActivityProfile.HIKE
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { PhoneRecordingStatusChip(recording.session) }
-        PhoneRecordingActivityChip(hiking = hiking, enabled = !active) {
-            switchProfile(if (hiking) PhoneActivityProfile.BIKE else PhoneActivityProfile.HIKE)
-        }
-        IconButton(enabled = !busy, onClick = {
-            if (!active) {
-                start()
-            } else {
-                requestPhoneRecordingPauseOrResume(context, paused, PhoneRecordingPauseSource.BUTTON)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // On a narrow phone the status needs the room more than an activity that can no longer change.
+        val iconOnlyActivity = active && maxWidth < 320.dp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { PhoneRecordingStatusChip(recording.session) }
+            LiveTrackingRecordingButton(recording = active, onOpenLiveTracking = onOpenLiveTracking)
+            PhoneRecordingActivityChip(hiking = hiking, enabled = !active, iconOnly = iconOnlyActivity) {
+                switchProfile(if (hiking) PhoneActivityProfile.BIKE else PhoneActivityProfile.HIKE)
             }
-        }) {
-            Icon(
-                imageVector = if (active && !paused) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                contentDescription =
-                    stringResource(
-                        when {
-                            !active -> R.string.phone_rec_start
-                            paused -> R.string.phone_rec_resume
-                            else -> R.string.phone_rec_pause
-                        },
-                    ),
-            )
+            PhoneRecordingStartPauseButton(active = active, paused = paused, enabled = !busy) {
+                if (active) {
+                    requestPhoneRecordingPauseOrResume(context, paused, PhoneRecordingPauseSource.BUTTON)
+                } else {
+                    start()
+                }
+            }
+            IconButton(enabled = active && !busy, onClick = stop) {
+                Icon(Icons.Filled.Stop, contentDescription = stringResource(R.string.phone_rec_stop))
+            }
         }
-        IconButton(enabled = active && !busy, onClick = stop) {
-            Icon(Icons.Filled.Stop, contentDescription = stringResource(R.string.phone_rec_stop))
+    }
+}
+
+@Composable
+private fun PhoneRecordingStartPauseButton(
+    active: Boolean,
+    paused: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val label =
+        when {
+            !active -> R.string.phone_rec_start
+            paused -> R.string.phone_rec_resume
+            else -> R.string.phone_rec_pause
         }
+    IconButton(enabled = enabled, onClick = onClick) {
+        Icon(
+            imageVector = if (active && !paused) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+            contentDescription = stringResource(label),
+        )
     }
 }
 
@@ -166,6 +190,7 @@ internal fun PhoneRecordingHeaderActions(
 private fun PhoneRecordingActivityChip(
     hiking: Boolean,
     enabled: Boolean,
+    iconOnly: Boolean,
     onToggle: () -> Unit,
 ) {
     val label =
@@ -175,11 +200,11 @@ private fun PhoneRecordingActivityChip(
     AssistChip(
         onClick = onToggle,
         enabled = enabled,
-        label = { Text(label, maxLines = 1) },
+        label = { if (!iconOnly) Text(label, maxLines = 1) },
         leadingIcon = {
             Icon(
                 imageVector = if (hiking) Icons.Filled.Hiking else Icons.AutoMirrored.Filled.DirectionsBike,
-                contentDescription = null,
+                contentDescription = label.takeIf { iconOnly },
                 modifier = Modifier.size(AssistChipDefaults.IconSize),
             )
         },

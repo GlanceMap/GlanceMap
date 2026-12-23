@@ -29,7 +29,7 @@
     <string name="map_layer_overlay_unavailable_3d">Le sovrapposizioni non vengono mostrate nella vista 3D.</string>
     <string name="map_layer_picker_not_for_navigation">Non per la navigazione</string>
     <string name="map_layer_overlay_unavailable_offline_base">Solo sulle mappe online. Scegli prima una mappa di base online.</string>
-    <string name="map_layer_overlay_unavailable_us_only">Solo USA. Sposta la mappa sugli Stati Uniti continentali.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Solo sugli Stati Uniti continentali e in Europa. Sposta lì la mappa.</string>
     <string name="map_layer_overlay_hiking_routes">Escursionismo</string>
     <string name="map_layer_overlay_hiking_routes_note">Sentieri escursionistici segnalati da Waymarked Trails, caricati online.</string>
     <string name="map_layer_overlay_winter_routes">Percorsi invernali</string>
@@ -57,6 +57,10 @@
 
     <string name="map_layer_overlays_edit">Modifica sovrapposizioni</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">Il 3D non è disponibile per le mappe MBTiles vettoriali. Usa una mappa offline (OAM), raster o online.</string>
+    <string name="map_layer_night_unavailable">Solo sulle mappe offline.</string>
+    <string name="map_layer_contours_unavailable">Solo sulle mappe MBTiles. Le altre mappe hanno le proprie curve di livello o non ne hanno.</string>
+    <string name="map_layer_hillshade_unavailable">Non sulle mappe MBTiles né senza mappa. Sulle mappe MBTiles vettoriali usa “Curve”.</string>
+    <string name="map_layer_buildings_unavailable">Solo sulla mappa online OpenFreeMap e non accanto a una mappa offline.</string>
     <string name="map_layer_overlay_names">Nomi</string>
     <string name="map_layer_overlay_names_note">Nomi di cime con la quota, passi, località e laghi da OpenFreeMap, caricati online.</string>
     <string name="map_layer_overlay_unavailable_own_names">Questa mappa mostra già i propri nomi. Usalo con le mappe satellitari o altre mappe a immagini.</string>
@@ -64,4 +68,6 @@
     <string name="map_layer_overlays_more_on">attive: %1$d</string>
     <string name="map_layer_overlays_less">Meno</string>
     <string name="map_layer_overlays_hidden_count">Nascoste: %1$d</string>
+    <string name="map_layer_quick_magnifier">Lente</string>
+    <string name="map_layer_magnifier_note">Con la lente attiva, tenere premuta la mappa la ingrandisce invece di eseguire l’azione abituale.</string>
 </resources>

@@ -48,6 +48,7 @@ class PhoneMapSettingsTest {
         assertFalse(settings.liveElevationEnabled)
         assertFalse(settings.liveDistanceEnabled)
         assertFalse(settings.distanceMeasurementEnabled)
+        assertFalse(settings.magnifierEnabled)
         assertFalse(settings.hillShadingEnabled)
         assertFalse(settings.tiltedViewEnabled)
         assertTrue(settings.onlineElevationEnabled)

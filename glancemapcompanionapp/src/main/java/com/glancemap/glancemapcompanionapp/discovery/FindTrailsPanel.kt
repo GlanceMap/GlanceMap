@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTripRequest
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 
 /** How the panel is shown. */
@@ -51,11 +52,13 @@ internal data class FindTrailsDisplay(
 internal data class FindTrailsPanelActions(
     val onClose: () -> Unit,
     val onSearchPlace: () -> Unit,
+    /** Closes the panel for a tap on the map. */
+    val onPickPlace: () -> Unit,
     val onZoomIn: () -> Unit,
     val onOpenLibrary: () -> Unit,
     val onMoreInfo: () -> Unit,
-    /** Opens the trail in its own Activity tab, and starts guidance on it if asked. */
-    val onHike: (route: RouteLibraryRoute, start: Boolean) -> Unit,
+    /** Opens the trail in its own Activity tab, or creates the trip planned from it. */
+    val onHike: (route: RouteLibraryRoute, trip: PhoneHikeTripRequest?) -> Unit,
     /** Null when the hiker uses no watch. */
     val onSendRoute: ((routeId: String) -> Unit)? = null,
 )
@@ -64,7 +67,7 @@ internal class TrailDetailsEdits(
     val onBack: () -> Unit,
     val onRetry: () -> Unit,
     val onSave: () -> Unit,
-    val onHike: (start: Boolean) -> Unit,
+    val onHike: (trip: PhoneHikeTripRequest?) -> Unit,
 )
 
 internal class TrailRowInputs(
@@ -89,7 +92,7 @@ internal fun FindTrailsPanel(
     LaunchedEffect(hike) {
         hike?.let {
             viewModel.library.hikeOpened()
-            actions.onHike(it.route, it.start)
+            actions.onHike(it.route, it.trip)
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -154,53 +157,69 @@ private fun FindTrailsResults(
     actions: FindTrailsPanelActions,
 ) {
     val searchPlace = stringResource(R.string.trails_action_search) to actions.onSearchPlace
+    val pickPlace = stringResource(R.string.trails_action_pick) to actions.onPickPlace
     val library = stringResource(R.string.trails_action_library) to actions.onOpenLibrary
     val retry = stringResource(R.string.trails_action_retry) to onRetry
     when {
         state.tooLarge ->
             FindTrailsMessage(
-                icon = Icons.Filled.ZoomIn,
-                title = stringResource(R.string.trails_zoom_title),
-                text = stringResource(R.string.trails_zoom_text),
+                TrailsMessage(
+                    Icons.Filled.ZoomIn,
+                    stringResource(R.string.trails_zoom_title),
+                    stringResource(R.string.trails_zoom_text),
+                ),
                 primary = stringResource(R.string.trails_action_zoom) to actions.onZoomIn,
-                secondary = searchPlace,
+                others = listOf(searchPlace, pickPlace),
             )
         state.problem == FindTrailsProblem.OFFLINE ->
             FindTrailsMessage(
-                icon = Icons.Filled.CloudOff,
-                title = stringResource(R.string.trails_offline_title),
-                text = stringResource(R.string.trails_offline_text),
+                TrailsMessage(
+                    Icons.Filled.CloudOff,
+                    stringResource(R.string.trails_offline_title),
+                    stringResource(R.string.trails_offline_text),
+                ),
                 primary = library,
                 secondary = retry,
             )
         state.problem == FindTrailsProblem.SERVICE ->
             FindTrailsMessage(
-                icon = Icons.Filled.WarningAmber,
-                title = stringResource(R.string.trails_error_title),
-                text = stringResource(R.string.trails_error_text),
+                TrailsMessage(
+                    Icons.Filled.WarningAmber,
+                    stringResource(R.string.trails_error_title),
+                    stringResource(R.string.trails_error_text),
+                ),
                 primary = retry,
                 secondary = library,
             )
         state.trails.isEmpty() && state.loading -> TrailListLoading(actions.onClose)
         state.trails.isEmpty() ->
             FindTrailsMessage(
-                icon = Icons.Filled.Signpost,
-                title = stringResource(R.string.trails_empty_title),
-                text = stringResource(R.string.trails_empty_text),
+                TrailsMessage(
+                    Icons.Filled.Signpost,
+                    stringResource(R.string.trails_empty_title),
+                    stringResource(R.string.trails_empty_text),
+                ),
                 primary = searchPlace,
+                secondary = pickPlace,
             )
         else -> TrailList(shown, state.loading, rows)
     }
 }
 
+private class TrailsMessage(
+    val icon: ImageVector,
+    val title: String,
+    val text: String,
+)
+
 /** Says why there is no list, with what to do next; read out when it appears. */
 @Composable
 private fun FindTrailsMessage(
-    icon: ImageVector,
-    title: String,
-    text: String,
+    message: TrailsMessage,
     primary: Pair<String, () -> Unit>,
     secondary: Pair<String, () -> Unit>? = null,
+    /** Shown in a row of their own below. */
+    others: List<Pair<String, () -> Unit>> = emptyList(),
 ) {
     Column(Modifier.fillMaxSize()) {
         Column(
@@ -214,22 +233,34 @@ private fun FindTrailsMessage(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                Icon(icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(24.dp))
+                Icon(message.icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(24.dp))
             }
             Text(
-                title,
+                message.title,
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text,
+                message.text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
         TrailButtons(primary, secondary)
+        if (others.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                others.forEach { (label, onClick) ->
+                    OutlinedButton(onClick, Modifier.weight(1f).heightIn(min = 48.dp)) {
+                        Text(label, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
     }
 }
 

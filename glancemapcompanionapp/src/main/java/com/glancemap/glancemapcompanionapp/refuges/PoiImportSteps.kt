@@ -21,6 +21,8 @@ internal data class PoiBboxImportRequest(
     val enrichWithOsm: Boolean,
     val refugesTypeIds: Set<Int>,
     val osmCategoryIds: Set<String>,
+    /** Off for a Library download, which leaves what is picked for the watch alone. */
+    val selectForSending: Boolean = true,
 )
 
 /** The importers, created on first use with the application context and kept for later imports. */

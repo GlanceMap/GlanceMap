@@ -183,6 +183,14 @@ on the bar: tap left switches between full and back to custom (your size), tap r
 arrows under the card point down at the bar's grips, which are outlined while it shows. **Got it**
 hides it for good (`tool_panel_grip_hint_seen`).
 
+## Long-press hints
+
+`PhoneMapButtonHints` explains once each long press that nothing on screen shows: the centre button (offered on a tap),
+the full-screen button (when full screen is first entered) and the magnifier (when its shortcut is first switched
+on). They share one card in the place of the Measure hint, with one row per gesture, and only one is open at a time.
+The magnifier's waits until no other card is in that place. **Got it**, or switching the feature off, ends a hint
+for good (`phone_map_button_hints` preferences).
+
 ## Anchored callouts
 
 The checkpoint callout is the one popup anchored to a map point instead of a screen edge. It

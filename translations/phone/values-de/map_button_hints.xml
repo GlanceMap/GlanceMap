@@ -8,4 +8,7 @@
     <string name="map_button_hint_fullscreen_title">Vollbild-Taste</string>
     <string name="map_button_hint_fullscreen_tap">Vollbild verlassen</string>
     <string name="map_button_hint_fullscreen_hold">Automatik einschalten: Das Vollbild startet von selbst</string>
+    <string name="map_button_hint_slide">Schieben</string>
+    <string name="map_button_hint_magnifier_hold">die Karte in einer runden Lupe über dem Finger größer sehen</string>
+    <string name="map_button_hint_magnifier_slide">über die Karte fahren; Finger anheben zum Schließen</string>
 </resources>

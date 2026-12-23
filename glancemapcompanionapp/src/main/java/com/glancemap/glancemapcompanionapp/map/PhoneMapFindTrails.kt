@@ -79,6 +79,7 @@ internal fun PhoneMapFindTrailsEffects(
     }
     FindTrailsSearchEffect(viewModel, panel, inputs)
     FindTrailsCameraEffect(viewModel, panel, inputs, moveCamera)
+    PhoneMapTrailPlacePickEffect(viewModel.placePick, ui, inputs, openTab, moveCamera)
 }
 
 @Composable
@@ -180,7 +181,12 @@ internal fun PhoneMapFindTrailsPanel(
                 onClose = map.closeTab,
                 onSearchPlace = {
                     ui.value = ui.value.collapseTool()
-                    map.searchPlace()
+                    map.search(true)
+                },
+                onPickPlace = {
+                    ui.value = ui.value.closeTool()
+                    map.search(false)
+                    viewModel.placePick.start()
                 },
                 onZoomIn = {
                     ui.value = ui.value.collapseTool()
@@ -195,7 +201,8 @@ internal fun PhoneMapFindTrailsPanel(
 }
 
 internal class PhoneMapFindTrailsMapActions(
-    val searchPlace: () -> Unit,
+    /** Opens the place search, or closes it. */
+    val search: (Boolean) -> Unit,
     val zoomIn: () -> Unit,
     val closeTab: () -> Unit,
 )
@@ -205,9 +212,9 @@ internal fun phoneMapFindTrailsMapActions(
     viewport: IntSize,
     focus: PhoneMapFocusActions,
     tabs: PhoneHikeViewModel?,
-    searchPlace: () -> Unit,
+    search: (Boolean) -> Unit,
 ) = PhoneMapFindTrailsMapActions(
-    searchPlace = searchPlace,
+    search = search,
     zoomIn = {
         val shown = camera()
         focus.onTrailFit(PhoneMapCoordinate(shown.latitude, shown.longitude), shown.trailSearchZoom(viewport))

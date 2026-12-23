@@ -663,7 +663,7 @@ internal fun isPhoneOfflineMapDocumentCandidate(
 
 internal fun isMbtilesFileName(name: String): Boolean = name.endsWith(MBTILES_EXTENSION, ignoreCase = true)
 
-private fun isPhoneOfflineMapFileName(fileName: String?): Boolean = fileName.isMapFileName()
+internal fun isPhoneOfflineMapFileName(fileName: String?): Boolean = fileName.isMapFileName()
 
 private fun File.isReadableMapFile(): Boolean = isNonEmptyFile() && name.isMapFileName()
 

@@ -58,7 +58,10 @@ internal fun conditionsImageToKeep(
     shown: PhoneConditionsImage?,
     next: PhoneConditionsImage?,
     now: Instant,
-): PhoneConditionsImage? = shown?.takeIf { it != next && it.layer == next?.layer && now.isBefore(it.expiresAt) }
+): PhoneConditionsImage? =
+    shown?.takeIf {
+        it != next && it.layer == next?.layer && it.region == next.region && now.isBefore(it.expiresAt)
+    }
 
 /** A followed map may never be idle, so the old image goes after [MAX_OVERLAP_MILLIS] or when it is too old. */
 internal fun conditionsOverlapMillis(
@@ -92,7 +95,7 @@ private fun Style.addConditions(
     val tiles =
         TileSet("2.2.0", image.tileUrl).apply {
             maxZoom = 9f
-            attribution = phoneConditionsAttribution(image.layer)
+            attribution = phoneConditionsAttribution(image)
         }
     addSource(RasterSource(image.mapId, tiles, 256))
     val layer = RasterLayer(image.mapId, image.mapId).withProperties(rasterOpacity(opacity))
@@ -106,7 +109,7 @@ private fun Style.addConditions(
 }
 
 private val PhoneConditionsImage.mapId: String
-    get() = "$CONDITIONS_PREFIX${layer.name}-${frame ?: day}"
+    get() = "$CONDITIONS_PREFIX${layer.name}-${region?.name}-${frame ?: day}"
 
 private suspend fun MapView.awaitIdle() =
     suspendCancellableCoroutine { continuation ->

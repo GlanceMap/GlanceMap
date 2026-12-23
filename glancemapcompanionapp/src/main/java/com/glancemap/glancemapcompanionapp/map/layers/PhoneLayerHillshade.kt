@@ -29,14 +29,14 @@ internal fun layerHillshadeSpec(
     onSettings: (PhoneMapSettings) -> Unit,
 ): LayerShortcutSpec {
     val settings = state.mapSettings
-    val available = state.base == PhoneMapSource.Online || state.hasElevationData
+    val reason = hillshadeUnavailableReason(state.base, state.hasElevationData)
     return LayerShortcutSpec(
         PhoneLayerShortcut.HILLSHADE,
         R.string.map_layer_quick_hillshade,
         R.string.map_tools_maps_hill_shading,
         Icons.Filled.FilterHdr,
-        checked = available && settings.hillShadingEnabled,
-        enabled = available,
-        shown = phoneMapCanHillshade(state.base),
+        checked = reason == null && settings.hillShadingEnabled,
+        enabled = reason == null,
+        reason = reason,
     ) { onSettings(settings.copy(hillShadingEnabled = !settings.hillShadingEnabled)) }
 }

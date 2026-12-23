@@ -29,7 +29,7 @@
     <string name="map_layer_overlay_unavailable_3d">Nakładki nie są wyświetlane w widoku 3D.</string>
     <string name="map_layer_picker_not_for_navigation">Nie do nawigacji</string>
     <string name="map_layer_overlay_unavailable_offline_base">Tylko na mapach online. Najpierw wybierz mapę bazową online.</string>
-    <string name="map_layer_overlay_unavailable_us_only">Tylko USA. Przesuń mapę nad kontynentalną część USA.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Tylko nad kontynentalną częścią USA i Europą. Przesuń tam mapę.</string>
     <string name="map_layer_overlay_hiking_routes">Szlaki piesze</string>
     <string name="map_layer_overlay_hiking_routes_note">Znakowane szlaki piesze z Waymarked Trails, ładowane online.</string>
     <string name="map_layer_overlay_winter_routes">Trasy zimowe</string>
@@ -57,6 +57,10 @@
 
     <string name="map_layer_overlays_edit">Edytuj nakładki</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">Widok 3D nie jest dostępny dla wektorowych map MBTiles. Użyj mapy offline (OAM), rastrowej lub online.</string>
+    <string name="map_layer_night_unavailable">Tylko na mapach offline.</string>
+    <string name="map_layer_contours_unavailable">Tylko na mapach MBTiles. Inne mapy mają własne poziomice albo nie mają ich wcale.</string>
+    <string name="map_layer_hillshade_unavailable">Niedostępne na mapach MBTiles i bez mapy. Na wektorowych mapach MBTiles użyj „Poziomice”.</string>
+    <string name="map_layer_buildings_unavailable">Tylko na mapie online OpenFreeMap i nie obok mapy offline.</string>
     <string name="map_layer_overlay_names">Nazwy</string>
     <string name="map_layer_overlay_names_note">Nazwy szczytów z wysokością, przełęczy, miejscowości i jezior z OpenFreeMap, wczytywane online.</string>
     <string name="map_layer_overlay_unavailable_own_names">Ta mapa pokazuje już własne nazwy. Używaj z mapami satelitarnymi lub innymi mapami obrazowymi.</string>
@@ -64,4 +68,6 @@
     <string name="map_layer_overlays_more_on">włączone: %1$d</string>
     <string name="map_layer_overlays_less">Mniej</string>
     <string name="map_layer_overlays_hidden_count">Ukryte: %1$d</string>
+    <string name="map_layer_quick_magnifier">Lupa</string>
+    <string name="map_layer_magnifier_note">Gdy lupa jest włączona, przytrzymanie mapy powiększa ją zamiast zwykłego działania.</string>
 </resources>

@@ -23,6 +23,7 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.label
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
 import java.util.Locale
@@ -36,10 +37,13 @@ internal enum class LayerOverlayBlock(
 
     /** Rain radar and heat hotspots are drawn on the online base map. */
     OFFLINE_BASE(R.string.map_layer_overlay_unavailable_offline_base),
-    US_ONLY(R.string.map_layer_overlay_unavailable_us_only),
+    RADAR_AREA(R.string.map_layer_overlay_unavailable_radar_area),
 
     /** Names over a vector map would repeat the map's own. */
     OWN_NAMES(R.string.map_layer_overlay_unavailable_own_names),
+
+    /** Only OpenFreeMap draws buildings in 3D. */
+    OPEN_FREE_MAP_ONLY(R.string.map_layer_buildings_unavailable),
 
     /** Slope over an offline map or No map is worked out from downloaded elevation files. */
     NO_ELEVATION(R.string.map_layer_overlay_unavailable_no_elevation),
@@ -84,6 +88,7 @@ internal fun layerOverlayMessages(
 @Composable
 internal fun LayerOverlays(
     state: MapToolsLayerState,
+    onSettings: (PhoneMapSettings) -> Unit,
     onPreferencesChanged: (PhoneLayerPreferencesState) -> Unit,
 ) {
     val tileOverlays = rememberPhoneTileOverlayPreferences()
@@ -92,7 +97,8 @@ internal fun LayerOverlays(
     val conditions = conditionsOverlaySpecs(conditionsOverlayBlock(state.base, block))
     val shownOnline = shownOnlineSources(state.base, state.baseOnlineSource, state.comparison.layer)
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
-    val specs = (listOf(names) + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
+    val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
+    val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
     var editing by rememberSaveable { mutableStateOf(false) }
     val preferences = state.layerPreferences
     if (editing) {
@@ -144,9 +150,14 @@ internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverla
         note = note,
         onChange = { on -> PhoneConditionsState.select(if (on) layer else PhoneConditionsLayer.NONE) },
     )
-    val outsideUs = LayerOverlayBlock.US_ONLY.takeIf { !PhoneConditionsState.radarInView }
+    val noRadarHere = LayerOverlayBlock.RADAR_AREA.takeIf { !PhoneConditionsState.radarInView }
     return listOf(
-        spec(PhoneConditionsLayer.RADAR, Icons.Filled.Umbrella, block ?: outsideUs, R.string.map_conditions_radar_note),
+        spec(
+            PhoneConditionsLayer.RADAR,
+            Icons.Filled.Umbrella,
+            block ?: noRadarHere,
+            R.string.map_conditions_radar_note,
+        ),
         spec(
             PhoneConditionsLayer.HOTSPOTS,
             Icons.Filled.LocalFireDepartment,

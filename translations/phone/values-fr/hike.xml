@@ -154,4 +154,6 @@
     </plurals>
     <string name="hike_arrive_next_day">Arrivée %1$s le lendemain</string>
     <string name="hike_arrive_days_later">Arrivée %1$s, %2$d jours plus tard</string>
+    <string name="hike_empty_open_route">Ouvrir un itinéraire de la bibliothèque</string>
+    <string name="hike_empty_create_route">Créer un nouvel itinéraire</string>
 </resources>

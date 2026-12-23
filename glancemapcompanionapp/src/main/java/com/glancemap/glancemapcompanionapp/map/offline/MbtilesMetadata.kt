@@ -36,7 +36,11 @@ internal data class MbtilesBounds(
     val south: Double,
     val east: Double,
     val north: Double,
-)
+) {
+    fun isWholeWorld(): Boolean = east - west >= WHOLE_WORLD_DEGREES
+}
+
+private const val WHOLE_WORLD_DEGREES = 359.0
 
 /** Why the map cannot be used, or null when it can. */
 internal fun mbtilesError(file: File): PhoneOfflineMapError? =

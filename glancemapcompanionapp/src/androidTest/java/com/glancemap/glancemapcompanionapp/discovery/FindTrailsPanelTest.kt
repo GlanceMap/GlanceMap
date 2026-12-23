@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.filepicker.CompanionHomeArea
@@ -43,21 +45,21 @@ class FindTrailsPanelTest {
     fun aListedTrailOpensSavesAndOffersWhatComesNext() {
         val model = show { Panel(it) }
         compose.runOnIdle { model.showArea(area) }
-        compose.onNodeWithText("1 trail").assertIsDisplayed()
         compose.onNodeWithText("Lake walk").performClick()
 
-        compose.onNodeWithText("Length").assertIsDisplayed()
-        compose.onNodeWithText("Climb").assertIsDisplayed()
-        compose.onNodeWithText("Save to Library").performClick()
+        compose.onNodeWithTag("trail-numbers").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Elevation profile").assertExists()
+        compose.onNodeWithContentDescription("Save to Library").performClick()
         compose.onNodeWithText("Saved to your Library").assertIsDisplayed()
-        compose.onNodeWithText("Start hike").performClick()
-        compose.onNodeWithText("Plan").performClick()
-        compose.onNodeWithText("Send to Watch").performClick()
+        compose.onNodeWithText("Open in Activity").performClick()
+        compose.onNodeWithText("Trip Plan").performClick()
+        compose.onNodeWithTag("hike-plan-trip-create").performClick()
+        compose.onNodeWithContentDescription("Send to Watch").performClick()
         compose.onNodeWithText("Show in Library").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(listOf("start:route", "plan:route", "send:route", "library"), events) }
+        compose.runOnIdle { assertEquals(listOf("open:route", "trip:1:route", "send:route", "library"), events) }
 
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("1 trail").assertIsDisplayed()
+        compose.onNodeWithText("Lake walk").assertIsDisplayed()
     }
 
     @Test
@@ -65,14 +67,31 @@ class FindTrailsPanelTest {
         val model = show { Panel(it) }
         compose.runOnIdle { model.showArea(area) }
         compose.onNodeWithTag("trail-filter-DIFFICULTY").performClick()
-        compose.onNodeWithText("Hiking").performClick()
-        compose.onNodeWithText("0 of 1 trails").assertIsDisplayed()
+        compose.onNodeWithTag("trail-filter-choices").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Alpine route").performClick()
+        compose.onNodeWithContentDescription("Difficulty: Alpine").assertIsDisplayed()
         compose.onNodeWithText("No trails match your filters").performScrollTo().assertIsDisplayed()
 
-        compose.onNodeWithTag("trail-filters-clear").performScrollTo().performClick()
-        compose.onNodeWithText("1 trail").assertIsDisplayed()
+        compose.onNodeWithText("Clear filters").performScrollTo().performClick()
+        compose.onNodeWithText("Lake walk").assertIsDisplayed()
+        compose.onNodeWithTag("trail-filter-choices").assertDoesNotExist()
+    }
+
+    @Test
+    fun ownNumbersCanBeWritten() {
+        val model = show { Panel(it) }
+        compose.runOnIdle { model.showArea(area) }
         compose.onNodeWithTag("trail-filter-DISTANCE").performClick()
-        compose.onNodeWithTag("trail-filter-editor").assertIsDisplayed()
+        compose.onNodeWithTag("trail-filter-own").performClick()
+        compose.onNodeWithText("From").performTextInput("15")
+        compose.onNodeWithText("To").performTextInput("7")
+        compose.onNodeWithText("OK").performClick()
+        compose.onNodeWithText("“To” has to be a larger number than “From”.").assertIsDisplayed()
+        compose.onNodeWithText("To").performTextReplacement("20.5")
+        compose.onNodeWithText("OK").performClick()
+        compose.runOnIdle {
+            assertEquals(TrailRange(15_000.0, 20_500.0), model.filtering.filters.value.distanceMeters)
+        }
     }
 
     @Test
@@ -94,6 +113,7 @@ class FindTrailsPanelTest {
         val model = show { Panel(it) }
         compose.runOnIdle { model.showArea(TrailMapView(area.center, 90_000.0)) }
         compose.onNodeWithText("Zoom in to see trails").assertIsDisplayed()
+        compose.onNodeWithText("Pick on map").performClick()
         compose.onNodeWithText("Zoom in").performClick()
 
         provider.failing = true
@@ -111,7 +131,7 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("Try again").performClick()
         compose.onNodeWithText("No marked trails here").assertIsDisplayed()
         compose.onNodeWithText("Search a place").performClick()
-        compose.runOnIdle { assertEquals(listOf("zoom", "library", "search"), events) }
+        compose.runOnIdle { assertEquals(listOf("pick", "zoom", "library", "search"), events) }
     }
 
     @Test
@@ -128,8 +148,9 @@ class FindTrailsPanelTest {
                 )
             }
         }
-        compose.onNodeWithText("Save to Library").assertIsNotEnabled()
-        compose.onNodeWithText("Start hike").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Save to Library").assertIsNotEnabled()
+        compose.onNodeWithText("Open in Activity").assertIsNotEnabled()
+        compose.onNodeWithText("Trip Plan").assertIsNotEnabled()
     }
 
     @Test
@@ -175,10 +196,11 @@ class FindTrailsPanelTest {
         FindTrailsPanelActions(
             onClose = { events += "close" },
             onSearchPlace = { events += "search" },
+            onPickPlace = { events += "pick" },
             onZoomIn = { events += "zoom" },
             onOpenLibrary = { events += "library" },
             onMoreInfo = { events += "more" },
-            onHike = { route, start -> events += (if (start) "start:" else "plan:") + route.id },
+            onHike = { route, trip -> events += (trip?.let { "trip:${it.days}:" } ?: "open:") + route.id },
             onSendRoute = { events += "send:$it" },
         )
 

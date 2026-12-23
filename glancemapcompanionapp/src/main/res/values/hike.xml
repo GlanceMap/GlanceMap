@@ -151,4 +151,6 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="hike_empty_open_route">Open route from Library</string>
+    <string name="hike_empty_create_route">Create a new route</string>
 </resources>

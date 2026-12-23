@@ -59,6 +59,13 @@ Seamap and the maps in `NATIONAL_SOURCES_ADDED_SWITCHED_ON` first appeared switc
 existing installs and are switched off once; the user's other choices are kept. When
 adding a national map, make sure existing installs do not get it switched on.
 
+The first time the map opens, `addCountryMapsOnce` switches on the maps of the phone's country and
+puts them first, in the map picker and in Settings. The country comes from the mobile network, else the
+SIM card, else the phone's region setting; no permission, position or request is involved. It happens
+once, so later choices and trips abroad change nothing. OpenTopoMap still opens first, because
+national maps are blank abroad. Bavaria, Catalonia and the Swiss winter map stay off; in Germany
+TopPlusOpen moves to the top instead. A new national map needs an entry in `onlineMapsOfCountry`.
+
 TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns
 blank tiles above its native detail outside Germany.
 MapTiler satellite and Tracestrack remain optional, key-configured providers.

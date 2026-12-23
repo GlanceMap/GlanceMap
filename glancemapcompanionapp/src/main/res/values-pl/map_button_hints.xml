@@ -8,4 +8,7 @@
     <string name="map_button_hint_fullscreen_title">Przycisk pełnego ekranu</string>
     <string name="map_button_hint_fullscreen_tap">wyjdź z pełnego ekranu</string>
     <string name="map_button_hint_fullscreen_hold">włącz tryb automatyczny: pełny ekran włącza się sam</string>
+    <string name="map_button_hint_slide">Przesuń</string>
+    <string name="map_button_hint_magnifier_hold">zobacz powiększoną mapę w okrągłym dymku nad palcem</string>
+    <string name="map_button_hint_magnifier_slide">oglądaj mapę; unieś palec, aby zamknąć</string>
 </resources>

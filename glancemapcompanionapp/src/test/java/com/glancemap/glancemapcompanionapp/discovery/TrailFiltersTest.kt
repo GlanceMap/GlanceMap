@@ -4,7 +4,9 @@ import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class TrailFiltersTest {
     private val trail = testTrail("a")
@@ -63,14 +65,74 @@ class TrailFiltersTest {
     }
 
     @Test
-    fun theSliderLeavesItsEndsOpenAndKeepsAtLeastOneStep() {
-        val scale = TrailFilterScale(unit = 1_000.0, steps = 30)
-        assertEquals(TrailRange(), scale.range(0f..30f))
-        assertEquals(TrailRange(5_000.0, 12_000.0), scale.range(5f..12f))
-        assertEquals(TrailRange(5_000.0, 6_000.0), scale.range(5f..5f))
-        assertEquals(TrailRange(29_000.0, null), scale.range(30f..30f))
-        assertEquals(5f..12f, scale.thumbs(TrailRange(5_000.0, 12_000.0)))
-        assertEquals(0f..30f, scale.thumbs(TrailRange()))
+    fun aGradeFilterCanStartAtAHarderGrade() {
+        val demanding = TrailFilters().withGrades(2..3)
+        assertEquals(TrailFilters(easiest = TrailDifficulty.DEMANDING), demanding)
+        assertEquals(false, demanding.fits(trail, walk))
+        assertEquals(true, demanding.fits(trail, walk.copy(difficulty = TrailDifficulty.ALPINE)))
+        assertEquals(2..3, demanding.gradePieces())
+        val hiking = TrailFilters().withGrades(0..0)
+        assertEquals(TrailFilters(hardest = TrailDifficulty.HIKING), hiking)
+        assertEquals(TrailFilters(), hiking.withGrades(IntRange.EMPTY))
+        assertFalse(TrailFilters().withGrades(0..3).isActive)
+    }
+
+    @Test
+    fun readyMadeRangesSideBySideCombine() {
+        val presets = TrailFilterKind.DISTANCE.presets(isMetric = true)
+        assertEquals(TrailRange(max = 5_000.0), presets.range(0..0))
+        assertEquals(TrailRange(5_000.0, 20_000.0), presets.range(1..2))
+        assertEquals(TrailRange(min = 20_000.0), presets.range(3..3))
+        assertEquals(TrailRange(), presets.range(0..3))
+        listOf(0..0, 1..2, 3..3, 0..2, IntRange.EMPTY).forEach { assertEquals(it, presets.pieces(presets.range(it))) }
+    }
+
+    @Test
+    fun otherNumbersAreTheHikersOwn() {
+        val presets = TrailFilterKind.DISTANCE.presets(isMetric = true)
+        assertNull(presets.pieces(TrailRange(7_000.0, 15_000.0)))
+        assertNull(presets.pieces(TrailRange(min = 7_000.0)))
+        assertNull(presets.pieces(TrailRange(max = 28_000.0)))
+        val miles = TrailFilterKind.DISTANCE.presets(isMetric = false)
+        assertEquals(1..1, miles.pieces(TrailRange((3 * 1_609.344).toFloat().toDouble(), 6 * 1_609.344)))
+        assertNull(miles.pieces(TrailRange(5_000.0, 10_000.0)))
+    }
+
+    @Test
+    fun aTapAddsANeighbourTakesOffAnEndOrStartsOver() {
+        assertEquals(1..1, IntRange.EMPTY.toggled(1))
+        assertEquals(1..2, (1..1).toggled(2))
+        assertEquals(0..1, (1..1).toggled(0))
+        assertEquals(1..1, (1..2).toggled(2))
+        assertEquals(2..2, (1..2).toggled(1))
+        assertEquals(3..3, (1..1).toggled(3))
+        assertEquals(1..1, (0..2).toggled(1))
+        assertTrue((1..1).toggled(1).isEmpty())
+    }
+
+    @Test
+    fun ownNumbersMayUseACommaAndLeaveAnEndOpen() {
+        assertEquals(TrailRange(7_500.0, 15_000.0), ownTrailRange("7,5", "15", 1_000.0))
+        assertEquals(TrailRange(max = 12_000.0), ownTrailRange("", "12", 1_000.0))
+        assertEquals(TrailRange(min = 7_000.0), ownTrailRange("7.0", " ", 1_000.0))
+        assertEquals(TrailRange(), ownTrailRange("", "", 1_000.0))
+        assertEquals(TrailRange(max = 12_000.0), ownTrailRange("0", "12", 1_000.0))
+        assertNull(ownTrailRange("15", "7", 1_000.0))
+        assertNull(ownTrailRange("7", "7", 1_000.0))
+        assertNull(ownTrailRange("7km", "9", 1_000.0))
+        assertNull(ownTrailRange("-3", "9", 1_000.0))
+        assertEquals("7,5", filterNumberText(7.5, Locale.GERMANY))
+        assertEquals("1200", filterNumberText(1_200.0, Locale.US))
+    }
+
+    @Test
+    fun whatTheFormerSlidersLeftIsDroppedOnce() {
+        val stored = InMemorySharedPreferences()
+        stored.edit().putFloat("distance_m_max", 28_000f).apply()
+        assertEquals(TrailFilters(), TrailFilterPreferences(stored).load())
+        val own = TrailFilters(distanceMeters = TrailRange(max = 28_000.0))
+        TrailFilterPreferences(stored).save(own)
+        assertEquals(own, TrailFilterPreferences(stored).load())
     }
 
     @Test
@@ -80,6 +142,7 @@ class TrailFiltersTest {
             TrailFilters(
                 distanceMeters = TrailRange(5_000.0, 12_000.0),
                 ascentMeters = TrailRange(max = 600.0),
+                easiest = TrailDifficulty.MOUNTAIN,
                 hardest = TrailDifficulty.DEMANDING,
             )
         TrailFilterPreferences(stored).save(filters)

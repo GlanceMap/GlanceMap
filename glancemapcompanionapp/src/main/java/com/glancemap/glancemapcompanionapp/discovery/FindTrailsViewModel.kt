@@ -61,6 +61,7 @@ internal class FindTrailsViewModel(
     val summaries = TrailSummaries(deps.repository)
     val filtering = TrailFiltering(viewModelScope, results, summaries, deps.filters)
     val library = TrailLibrary(viewModelScope, deps.library, mutableOpen)
+    val placePick = TrailPlacePick()
 
     private var view: TrailMapView? = null
     private var search: TrailSearch? = null

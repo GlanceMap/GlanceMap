@@ -411,4 +411,6 @@
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
+    <string name="hike_empty_open_route">Route aus der Bibliothek öffnen</string>
+    <string name="hike_empty_create_route">Neue Route erstellen</string>
 </resources>

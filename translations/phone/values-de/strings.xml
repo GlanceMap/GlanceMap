@@ -206,6 +206,13 @@
     <string name="live_tracking_action_start_anyway">"Trotzdem starten"</string>
     <string name="live_tracking_action_start">"Starten"</string>
     <string name="live_tracking_notifications_title">"Benachrichtigungen"</string>
+    <string name="live_tracking_recording_title">Aufzeichnung</string>
+    <string name="live_tracking_start_with_rec">Mit REC starten</string>
+    <string name="live_tracking_start_with_rec_hint">Live-Tracking startet mit einer Aufzeichnung und endet mit ihr. Eine REC-Pause teilt deine Position weiter.</string>
+    <string name="live_tracking_rec_off">Live-Tracking startet nicht mit REC</string>
+    <string name="live_tracking_rec_ready">Live-Tracking startet mit REC</string>
+    <string name="live_tracking_rec_live">Live-Tracking ist an</string>
+    <string name="live_tracking_rec_start_failed">Live-Tracking konnte nicht gestartet werden</string>
     <string name="live_tracking_action_select_gpx">"GPX wählen"</string>
     <string name="refuges_source_label">"Quelle"</string>
     <string name="refuges_area_method_map_picker">"Auf Karte wählen"</string>
@@ -702,7 +709,6 @@
 
 
 
-    <string name="hike_choose_route">Tippe in der Bibliothek auf ein GPX oder verwende + oben, um eine zu öffnen.</string>
 
 
 
@@ -3396,6 +3402,7 @@
 
 
     <string name="map_tool_shortcut_add_poi">POI hinzufügen</string>
+    <string name="library_download_pois">POIs herunterladen</string>
 
 
 
@@ -4040,7 +4047,6 @@
 
 
 
-    <string name="menu_watch_off_hint">Einschalten, um Dateien an eine Wear-OS-Uhr zu senden und die Uhr live zu verfolgen.</string>
 
 
 

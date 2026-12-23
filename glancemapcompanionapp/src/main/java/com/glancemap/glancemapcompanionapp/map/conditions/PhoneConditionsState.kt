@@ -35,8 +35,11 @@ internal object PhoneConditionsState {
     var image by mutableStateOf<PhoneConditionsImage?>(null)
         private set
     var online by mutableStateOf(true)
-    var radarInView by mutableStateOf(true)
+
+    /** The radar service for the visible map; null where there is none. */
+    var radarRegion by mutableStateOf<PhoneRadarRegion?>(PhoneRadarRegion.US)
         private set
+    val radarInView: Boolean get() = radarRegion != null
 
     /** Only the online 2D base map draws the overlays. */
     var supported by mutableStateOf(false)
@@ -92,9 +95,10 @@ internal object PhoneConditionsState {
     }
 
     fun updateView(view: PhoneMapViewport) {
-        val inView = radarCovers(view)
+        val region = PhoneRadarRegion.of(view)
+        val inView = region != null
         if (inView != radarInView && layer == PhoneConditionsLayer.RADAR) PhoneOverlayDiagnostics.radarCoverage(inView)
-        radarInView = inView
+        radarRegion = region
     }
 }
 
@@ -113,6 +117,14 @@ private object PhoneConditionsFeeds {
         PhoneConditionsFeed(RADAR_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
             read(PhoneOverlayKind.RADAR, "${NOAA_RADAR_URL}service=WMS&version=1.3.0&request=GetCapabilities") { xml ->
                 usableNoaaRadarFrame(parseNoaaRadarFrame(xml), Instant.now())
+            }
+        }
+
+    val europeRadar =
+        PhoneConditionsFeed(RADAR_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            val now = Instant.now()
+            operaFrameListUrls(now).firstNotNullOfOrNull { url ->
+                read(PhoneOverlayKind.RADAR, url) { parseOperaFrame(it, now) }
             }
         }
 
@@ -157,12 +169,13 @@ internal fun MaintainPhoneConditions(visible: Boolean) {
     SideEffect { PhoneConditionsState.online = online }
     val covered = layer != PhoneConditionsLayer.RADAR || PhoneConditionsState.radarInView
     val active = visible && online && covered && lifecycle.isAtLeast(Lifecycle.State.STARTED)
-    LaunchedEffect(layer, active) {
+    val region = PhoneConditionsState.radarRegion.takeIf { layer == PhoneConditionsLayer.RADAR }
+    LaunchedEffect(layer, region, active) {
         PhoneConditionsState.show(null)
         if (active) {
             when (layer) {
                 PhoneConditionsLayer.NONE -> Unit
-                PhoneConditionsLayer.RADAR -> keepCurrent(PhoneConditionsFeeds.radar, ::radarImage)
+                PhoneConditionsLayer.RADAR -> keepRadarCurrent(region)
                 PhoneConditionsLayer.HOTSPOTS -> keepCurrent(PhoneConditionsFeeds.hotspots, ::hotspotImage)
             }
         }
@@ -174,6 +187,13 @@ internal fun MaintainPhoneConditions(visible: Boolean) {
         }
     }
 }
+
+private suspend fun keepRadarCurrent(region: PhoneRadarRegion?) =
+    when (region) {
+        PhoneRadarRegion.US -> keepCurrent(PhoneConditionsFeeds.radar, ::radarImage)
+        PhoneRadarRegion.EUROPE -> keepCurrent(PhoneConditionsFeeds.europeRadar, ::europeRadarImage)
+        null -> Unit
+    }
 
 /** Shows the known image at once and replaces it only when a newer one has arrived. */
 private suspend fun <T : Any> keepCurrent(

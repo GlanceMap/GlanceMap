@@ -29,6 +29,15 @@ internal class CompanionDialogsState(
     var showRefuges by mutableStateOf(false)
     var showRouting by mutableStateOf(false)
 
+    /** Opened from the Library's POIs tab: the file only has to land there, nothing is sent to the watch. */
+    var poiDownloadForLibrary by mutableStateOf(false)
+        private set
+
+    fun openPoiDownload(forLibrary: Boolean) {
+        poiDownloadForLibrary = forLibrary
+        showRefuges = true
+    }
+
     fun openGuide(mode: QuickGuideMode) {
         quickGuideMode = mode
         showHowTo = true
@@ -176,6 +185,7 @@ private fun RefugesDialog(
         watchInstalledMapsStatusMessage = watchInstalledMapsStatusMessage,
         lastImportedPoiFile = lastImportedPoiFile,
         saveGeneratedFilesOnPhone = saveGeneratedFilesOnPhone,
+        forLibrary = dialogs.poiDownloadForLibrary,
         onDismiss = { dialogs.showRefuges = false },
     )
 }

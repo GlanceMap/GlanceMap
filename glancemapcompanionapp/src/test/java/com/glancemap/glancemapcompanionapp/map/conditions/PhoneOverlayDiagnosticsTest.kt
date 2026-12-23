@@ -10,7 +10,7 @@ import org.junit.Test
 import java.time.Instant
 
 class PhoneOverlayDiagnosticsTest {
-    private val alps = PhoneMapViewport(45.0, 46.0, 6.0, 7.0, 14.0)
+    private val sydney = PhoneMapViewport(-34.0, -33.0, 151.0, 152.0, 14.0)
     private val kansas = PhoneMapViewport(38.0, 39.0, -98.0, -97.0, 8.0)
 
     @Before
@@ -50,10 +50,10 @@ class PhoneOverlayDiagnosticsTest {
     }
 
     @Test
-    fun radarLeavingTheUsIsLoggedOnceEachWay() {
+    fun radarLeavingItsAreaIsLoggedOnceEachWay() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
-        PhoneConditionsState.updateView(alps)
-        PhoneConditionsState.updateView(alps.copy(zoom = 15.0))
+        PhoneConditionsState.updateView(sydney)
+        PhoneConditionsState.updateView(sydney.copy(zoom = 15.0))
         PhoneConditionsState.updateView(kansas)
 
         assertEquals(
@@ -63,8 +63,8 @@ class PhoneOverlayDiagnosticsTest {
     }
 
     @Test
-    fun choosingRadarOutsideTheUsSaysSoAtOnce() {
-        PhoneConditionsState.updateView(alps)
+    fun choosingRadarOutsideItsAreaSaysSoAtOnce() {
+        PhoneConditionsState.updateView(sydney)
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
 
         assertEquals(listOf("event=layer_on layer=radar", "event=radar_outside_coverage"), overlayLines())
@@ -112,12 +112,13 @@ class PhoneOverlayDiagnosticsTest {
     fun switchingAnOverlayOffLogsItsLastTiles() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
         PhoneOverlayTileTiming.record("opengeo.ncep.noaa.gov", 250L, null, nowMs = 0L)
+        PhoneOverlayTileTiming.record(OPERA_RADAR_HOST, 150L, null, nowMs = 0L)
         PhoneConditionsState.select(PhoneConditionsLayer.NONE)
 
         assertEquals(
             listOf(
                 "event=layer_on layer=radar",
-                "event=tiles layer=radar tiles=1 failed=0 avg_ms=250 slowest_ms=250 error=none",
+                "event=tiles layer=radar tiles=2 failed=0 avg_ms=200 slowest_ms=250 error=none",
                 "event=layer_off layer=radar",
             ),
             overlayLines(),

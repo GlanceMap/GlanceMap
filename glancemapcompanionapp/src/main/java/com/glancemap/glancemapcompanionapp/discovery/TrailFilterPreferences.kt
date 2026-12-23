@@ -7,27 +7,33 @@ import androidx.core.content.edit
 internal class TrailFilterPreferences(
     private val preferences: SharedPreferences,
 ) {
-    fun load() =
-        TrailFilters(
+    /** What the former sliders left, such as "up to 28 km", is dropped once. */
+    fun load(): TrailFilters {
+        if (preferences.getInt(FORMAT, 0) != CURRENT_FORMAT) return TrailFilters()
+        return TrailFilters(
             distanceMeters = range(DISTANCE),
             seconds = range(TIME),
             ascentMeters = range(CLIMB),
-            hardest = hardest(),
+            easiest = grade(EASIEST),
+            hardest = grade(HARDEST),
         )
+    }
 
     fun save(filters: TrailFilters) =
         preferences.edit {
             clear()
+            putInt(FORMAT, CURRENT_FORMAT)
             put(DISTANCE, filters.distanceMeters)
             put(TIME, filters.seconds)
             put(CLIMB, filters.ascentMeters)
+            filters.easiest?.let { putString(EASIEST, it.name) }
             filters.hardest?.let { putString(HARDEST, it.name) }
         }
 
     private fun range(key: String) = TrailRange(value(key + MIN), value(key + MAX))
 
-    private fun hardest(): TrailDifficulty? {
-        val name = preferences.getString(HARDEST, null)
+    private fun grade(key: String): TrailDifficulty? {
+        val name = preferences.getString(key, null)
         return TrailDifficulty.entries.find { it.name == name }
     }
 
@@ -49,7 +55,10 @@ internal class TrailFilterPreferences(
         private const val DISTANCE = "distance_m"
         private const val TIME = "time_s"
         private const val CLIMB = "climb_m"
+        private const val EASIEST = "easiest"
         private const val HARDEST = "hardest"
+        private const val FORMAT = "format"
+        private const val CURRENT_FORMAT = 2
         private const val MIN = "_min"
         private const val MAX = "_max"
     }

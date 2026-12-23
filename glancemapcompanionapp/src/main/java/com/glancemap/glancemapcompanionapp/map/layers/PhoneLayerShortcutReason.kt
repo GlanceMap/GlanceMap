@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMbtilesKind
 import com.glancemap.glancemapcompanionapp.map.offline.phoneMbtilesSupports3d
 
@@ -20,6 +21,30 @@ internal fun terrain3dUnavailableReason(mbtilesKind: PhoneMbtilesKind?): Int? {
     val vector = !phoneMbtilesSupports3d(mbtilesKind)
     return if (vector) R.string.map_layer_terrain_unavailable_vector_mbtiles else null
 }
+
+/** Why Contours is greyed: only MBTiles maps get phone-made lines, and those come from elevation data. */
+@StringRes
+internal fun contoursUnavailableReason(
+    base: PhoneMapSource,
+    hasElevationData: Boolean,
+): Int? =
+    when {
+        (base as? PhoneMapSource.Offline)?.map?.isMbtiles != true -> R.string.map_layer_contours_unavailable
+        !hasElevationData -> LayerOverlayBlock.NO_ELEVATION.reason
+        else -> null
+    }
+
+/** Why Hillshade is greyed: the map cannot shade, or an offline one has no elevation data to shade from. */
+@StringRes
+internal fun hillshadeUnavailableReason(
+    base: PhoneMapSource,
+    hasElevationData: Boolean,
+): Int? =
+    when {
+        !phoneMapCanHillshade(base) -> R.string.map_layer_hillshade_unavailable
+        base != PhoneMapSource.Online && !hasElevationData -> LayerOverlayBlock.NO_ELEVATION.reason
+        else -> null
+    }
 
 /** Why the greyed shortcut just tapped is unavailable, otherwise the note of a shortcut that is on. */
 @StringRes

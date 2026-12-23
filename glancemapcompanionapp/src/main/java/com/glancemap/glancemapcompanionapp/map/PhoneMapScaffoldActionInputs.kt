@@ -25,8 +25,6 @@ internal data class PhoneMapScaffoldActionInputs(
     val onOpenGpxTools: () -> Unit,
     val onBack: () -> Unit,
     val onOpenMenu: () -> Unit,
-    /** Selects the Activity's Find trails tab. */
-    val openTrails: () -> Unit = {},
     /** The screen's general settings and how it saves them, for the Record card's Hike / Bike switch. */
     val general: MutableState<PhoneGeneralSettings>? = null,
     val saveGeneral: (PhoneGeneralSettings) -> PhoneGeneralSettings = { it },
@@ -40,10 +38,6 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         onGuardedBounds = inputs.onGuardedBounds,
         onOpenRecording = { inputs.ui.value = inputs.ui.value.selectTool(MapTool.REC) },
         onOpenGpxTools = inputs.onOpenGpxTools,
-        onOpenTrails = {
-            inputs.openTrails()
-            inputs.ui.value = inputs.ui.value.openToolPage(MapTool.HIKE, featureSettings = false)
-        },
         onCycleSize = {
             val current = inputs.ui.value
             inputs.ui.value = current.copy(toolPanel = current.toolPanel.cycleSize())

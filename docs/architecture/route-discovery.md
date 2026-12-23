@@ -1,8 +1,8 @@
 # Find trails
 
 **Find trails** lists the marked hiking trails of the area on the map. It is one tab of the Activity panel, beside the
-Trip tab, and opens from the left menu, the toolbar's New button, the Activity's "+" menu and its empty state. Trails are
-browsed inside that tab; a trail gets a tab of its own only once it is started or planned. Trails come from one provider, Waymarked Trails, which publishes the
+Trip tab, and opens from the left menu, the Activity's "+" menu and its empty state. Trails are
+browsed inside that tab; a trail gets a tab of its own only once it is opened in Activity. Trails come from one provider, Waymarked Trails, which publishes the
 hiking routes of OpenStreetMap. The Route Library stays the only store for saved routes: nothing else is kept on the
 phone.
 
@@ -19,10 +19,11 @@ phone.
 | When to ask, what to list | `discovery/FindTrailsViewModel.kt`, `TrailSearchArea.kt` |
 | The tab itself | `hike/PhoneHikeTrailsTab.kt` |
 | Length, climb and time of listed trails | `discovery/TrailSummaries.kt` |
-| Filters | `discovery/TrailFilters.kt`, `TrailFiltering.kt`, `TrailFilterPreferences.kt`, `TrailFilterBar.kt`, `TrailFilterScale.kt` |
-| Saving, starting and planning | `discovery/TrailLibrary.kt` |
-| Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailDetails.kt`, `TrailFacts.kt` |
+| Filters | `discovery/TrailFilters.kt`, `TrailFiltering.kt`, `TrailFilterPreferences.kt`, `TrailFilterBar.kt`, `TrailFilterMenuState.kt`, `TrailFilterChoices.kt`, `TrailFilterPresets.kt` |
+| Saving, opening and planning | `discovery/TrailLibrary.kt` |
+| Panel | `discovery/FindTrailsPanel.kt`, `TrailList.kt`, `TrailDetails.kt`, `TrailFacts.kt`, `TrailHeightGraph.kt` |
 | Map side: live area, framing, taps | `map/PhoneMapFindTrails.kt` |
+| Pick on map | `discovery/TrailPlacePick.kt`, `map/PhoneMapTrailPlacePick.kt` |
 | Trail lines | `map/overlays/PhoneFindTrailOverlays.kt` |
 
 The lines are on the map while the Activity panel is open with the Find trails tab selected (`showsFindTrails`). The tab
@@ -39,6 +40,9 @@ The list follows the map, but the provider is asked as little as possible:
   found are only filtered and sorted again. Zooming in does not ask again either, unless the area had more trails than
   the provider lists.
 - Above a half-width of 15 km nothing is asked and the panel says to zoom in.
+- There, and where no trail is found, **Pick on map** closes the panel and takes the next map tap, on a place or a POI
+  alike. The panel then opens again and the map zooms in on that place. The close button and Back only bring the panel
+  back; opening another tool or the search ends the pick.
 - After a failure, or while offline, nothing is asked until **Try again**. There are no automatic retries.
 - Searches are kept for five minutes (24 of them), details with heights for the last eight trails, and the length and
   difficulty of 400 listed trails, all in memory.
@@ -52,6 +56,12 @@ map. A trail whose mappers gave no name, number or places comes last, as "Unname
 
 ## Filters
 
+One row of chips opens the ready-made ranges of a filter (`TrailFilterPresets`). Ranges side by side combine, and a tap
+on a selected end takes it off. The pencil opens a small window for the hiker's own From and To, in the units of the
+app's settings; it is a window because the keyboard would cover the half-screen panel. Nothing is selected until the
+hiker chooses it, and what the former sliders had stored is dropped once. The number of trails is in the tab
+(`trailTabCount`), not in a row of its own.
+
 Distance, time, climb and difficulty narrow the list and the lines on the map together, and are kept between uses. The
 provider's list has none of these values, so while a filter is on **every listed trail is read** (at most 40), nearest
 first and two at a time. This sends the provider clearly more requests than browsing without filters, which matters for
@@ -63,7 +73,7 @@ the agreement still to be made with its operator.
 - Long-distance trails and trails too long to open are never read; they count as longer than any limit.
 - A trail that lacks a needed value (no grade, gaps in the line, a failed request) is listed under "Not enough data to
   filter" instead of being hidden. A failed request is tried again when the filters change or the tab is opened again.
-- Leaving the tab stops the reading. The last step of each slider means "or more".
+- Leaving the tab stops the reading.
 
 ## Waymarked Trails
 
@@ -118,9 +128,9 @@ invalid geometry makes a trail impossible to save rather than connecting across 
 **Save to Library** writes escaped GPX 1.1 with the trail's source, ID, operator, licence, attribution and address, and
 goes through `RouteLibraryRepository.saveGpxRoute`. `publishedTrailId` in the Library index makes saving idempotent and
 tells the panel which trails are already saved; a trail deleted from the Library can be saved again. Saving selects the
-route. **Start hike** and **Plan** save the trail first if needed and open it in its own Activity tab
-(`PhoneHikeViewModel.openNewTab`). Plan leaves the Active activity as it is; Start hike also starts phone guidance, and
-asks first when another route is being guided. A trail left while it is still being saved is kept but not opened.
+route. **Open in Activity** and **Trip Plan** save the trail first if needed. Open in Activity opens it in its own tab
+(`PhoneHikeViewModel.openNewTab`) and starts nothing: the Active activity stays, and navigation starts from that tab.
+Trip Plan asks for the days in the Activity's own Plan as a trip dialog, then creates that trip. A trail left while it is still being saved is kept but not opened.
 **Send to Watch**, offered once the trail is saved, goes through the Activity's own path.
 Saved trails work offline because they are ordinary Library routes.
 

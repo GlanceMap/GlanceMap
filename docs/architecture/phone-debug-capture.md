@@ -194,7 +194,7 @@ sea marks:
   for the radar's and hotspots' list of images, with the exception type only;
 - `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
 - `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
-  out of or back into the mainland US, the only area the radar covers;
+  out of or back into the areas the radar covers, the mainland US and Europe;
 - `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
   the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
   host in MapLibre's network hook, so only network downloads over online maps are counted; sea marks over an

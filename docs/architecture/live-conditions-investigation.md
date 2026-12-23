@@ -21,18 +21,29 @@ radar observations.
 
 ## Companion live overlays
 
-The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS) and one for
+The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe) and one for
 **Heat hotspots** (NASA GIBS). One of them can be on at a time. They draw on the 2D online
 base map only, below map labels, sea marks and the app's own layers; a compared map can cover
 them. A tile is greyed out, with the reason when tapped, in 3D, without internet, on an offline
-base map and, for radar, when the visible map is outside the mainland US. The choice lasts until
+base map and, for radar, when the visible map is outside both the mainland US and Europe. The choice lasts until
 the app closes and starts off. There is no download or prefetch; MapLibre may keep incidental
 cached tiles, which is not offline availability.
 
-**Panning out of the US.** Radar stays chosen but makes no requests and shows no image. Its
-tile is greyed out, the line over the map says so, and it comes back when the US is in view
-again. The check uses the service's published box (130°W to 60°W, 20°N to 55°N), which is
-not a mask of real radar reach.
+**Which radar.** `PhoneRadarRegion` picks the service from the visible map; with both in view, the one
+nearer the middle of the map. The user sees one overlay. Outside both, radar stays chosen but makes no requests and shows no image. Its
+tile is greyed out, the line over the map says so, and it comes back when one of them is in
+view again. The check uses the published boxes (US: 130°W to 60°W, 20°N to 55°N; Europe: the
+corners of the OPERA grid), which are not masks of real radar reach.
+
+**European radar.** OPERA publishes no map tiles, only a cloud-optimised GeoTIFF of all of Europe
+every five minutes: maximum reflectivity (`DBZH`), 1 km cells, equal-area projection.
+`OperaRadarFrames` lists the newest file, `OperaRadarLevel` reads its layout and decodes single
+blocks, `OperaRadarGrid` does the projection, and `OperaRadarTiles` answers MapLibre's tile
+requests on a host that never resolves. Only the blocks and the resolution a tile needs are
+downloaded, with range requests; the last twelve blocks stay in memory (about 3 MB). Colours follow
+the US radar in steps of 5 dBZ from 10 dBZ. The file separates dry from "no radar", so areas
+without a radar are light grey; the US images cannot show this. An unknown file layout is refused
+rather than drawn. Italy and Greece had no radar in the file on 22 December 2026.
 
 **Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
 again: two minutes for radar, one hour for hotspots and one minute after a failure, which is
@@ -40,7 +51,8 @@ the shortest retry the NWS asks for. The next time is set after a download, so o
 interrupted is due again as soon as the overlay is active. Requests run only while the map is
 visible, online and in the foreground.
 
-**Age limits.** A radar frame older than ten minutes and a hotspot day more than seven days
+**Age limits.** A US radar frame older than ten minutes, a European one older than twenty (it arrives about five
+minutes after its time, and the next one five minutes later) and a hotspot day more than seven days
 old, or either in the future, are never shown. Within those limits the current image stays up
 during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
 nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
@@ -63,6 +75,8 @@ The URL includes the image time, so images do not share cache entries.
 | --- | --- | --- |
 | [RainViewer Weather Maps](https://www.rainviewer.com/api/weather-maps-api.html) | Coverage depends on participating radars. The returned frame time is when a composite was generated, not the observation time of every pixel. | The [free API](https://www.rainviewer.com/api.html) is for personal or educational use. Its [transition notice](https://www.rainviewer.com/api/transition-faq.html) says the retained service has past frames only, maximum zoom 7 and 100 requests per IP per minute. Do not ship it on an assumption that public access permits production use; obtain applicable terms first. |
 | [NWS radar services](https://www.weather.gov/gis/cloudgiswebservices) | US regional products; the [NCEP directory](https://opengeo.ncep.noaa.gov/geoserver/index.html) lists separate regional layers. The selected CONUS product advertises frame times and a broad footprint. | Recheck current service capabilities, request and caching policies, and production reliability before release. No offline download right or availability is assumed here. |
+| [EUMETNET OPERA](https://www.eumetnet.eu/observations/weather-radar-network/) | Composite of the radars most European countries share, German ones included, every five minutes. In use for Europe. | Public bucket at EUMETSAT holding the last 24 hours, without a key. The files state CC BY 4.0, credited on the map and in the details. No availability promise was found. |
+| DWD `Niederschlagsradar` WMS | Germany and its surroundings, also 1 km and five minutes. | Not used: OPERA already contains the German radars, and a separate source would change colours and turn grey at the edge of its area. |
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/content/academy/data_api/firms_api_use.html) | Global polar-orbiting thermal detections are delayed and intermittent; each detection has its own acquisition time. Absence of a detection does not establish absence of fire. [NASA describes limitations](https://forum.earthdata.nasa.gov/viewtopic.php?t=5188), including cloud, canopy and non-fire heat sources. | A MAP_KEY is required for its API and map services and is rate limited. Check the applicable data citation, disclaimer, production service and caching terms before integration; do not embed a credential in the repository. |
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/) | Offers time-indexed imagery and thermal-anomaly visualizations. A selected date or composite is not necessarily the observation time at each place. | NASA requests a [GIBS acknowledgement](https://nasa-gibs.github.io/gibs-api-docs/) and publishes [bulk-use guidance](https://nasa-gibs.github.io/gibs-api-docs/map-library-usage/). Recheck the selected dataset's terms before release; offline use is not offered. |
 

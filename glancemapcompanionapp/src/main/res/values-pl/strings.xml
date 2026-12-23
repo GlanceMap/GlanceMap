@@ -204,6 +204,13 @@
     <string name="live_tracking_action_start_anyway">"Rozpocznij mimo to"</string>
     <string name="live_tracking_action_start">"Start"</string>
     <string name="live_tracking_notifications_title">"Powiadomienia"</string>
+    <string name="live_tracking_recording_title">Nagrywanie</string>
+    <string name="live_tracking_start_with_rec">Uruchamiaj z REC</string>
+    <string name="live_tracking_start_with_rec_hint">Śledzenie na żywo włącza się z nagrywaniem i kończy razem z nim. Wstrzymanie REC nie przerywa udostępniania pozycji.</string>
+    <string name="live_tracking_rec_off">Śledzenie na żywo nie włącza się z REC</string>
+    <string name="live_tracking_rec_ready">Śledzenie na żywo włącza się z REC</string>
+    <string name="live_tracking_rec_live">Śledzenie na żywo jest włączone</string>
+    <string name="live_tracking_rec_start_failed">Nie udało się uruchomić śledzenia na żywo</string>
     <string name="live_tracking_action_select_gpx">"Wybierz GPX"</string>
     <string name="refuges_source_label">"Źródło"</string>
     <string name="refuges_area_method_map_picker">"Wybierz na mapie"</string>
@@ -462,7 +469,6 @@
     <string name="hike_checkpoints">Punkty kontrolne</string>
     <plurals name="hike_checkpoint_count"><item quantity="one">%1$d punkt kontrolny</item><item quantity="few">%1$d punkty kontrolne</item><item quantity="many">%1$d punktów kontrolnych</item><item quantity="other">%1$d punktu kontrolnego</item></plurals>
 
-    <string name="hike_choose_route">Stuknij pozycję GPX w Bibliotece lub użyj + powyżej, aby ją otworzyć.</string>
 
     <string name="hike_close_tab">Zamknij kartę aktywności</string>
 
@@ -1944,6 +1950,7 @@
     <string name="map_tool_resize_increase">Zwiększ rozmiar panelu</string>
 
     <string name="map_tool_shortcut_add_poi">Dodaj POI</string>
+    <string name="library_download_pois">Pobierz POI</string>
 
     <string name="map_tool_size_full_screen">Rozmiar panelu: pełny ekran</string>
 
@@ -2270,7 +2277,6 @@
 
     <string name="menu_watch_enabled">Użyj zegarka</string>
 
-    <string name="menu_watch_off_hint">Włącz, aby wysyłać pliki na zegarek z Wear OS i śledzić go na żywo.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Dodaj datę podczas edycji dnia, aby wczytać prognozę dla tej planowanej wędrówki.</string>
 

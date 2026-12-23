@@ -24,5 +24,4 @@
     <string name="route_builder_new_route_name">Route %1$s</string>
     <string name="route_builder_saved">Route saved</string>
     <string name="route_builder_rename">Rename</string>
-    <string name="route_builder_open_hike">Open in Hike</string>
 </resources>

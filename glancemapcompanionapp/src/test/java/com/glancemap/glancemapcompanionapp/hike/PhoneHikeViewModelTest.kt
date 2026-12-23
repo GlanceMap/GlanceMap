@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -228,25 +229,15 @@ class PhoneHikeViewModelTest {
     }
 
     @Test
-    fun aRouteOpenedToStartAsksTheHostToGuideIt() {
+    fun aTrailOpenedFromFindTrailsKeepsThatTabAndStartsNothing() {
         val viewModel = tracked(dependencies())
         viewModel.openTrails()
-        viewModel.openNewTab(PhoneLibraryItem.Gpx(route), PhoneHikeOpened.START)
+        viewModel.openNewTab(PhoneLibraryItem.Gpx(route))
 
         val state = viewModel.state.value
-        assertEquals(state.data.selectedId, state.guidanceStartRequest)
+        assertNotNull(state.data.selectedId)
         assertTrue(state.data.trailsOpen)
-        assertNull(state.pendingActive)
-    }
-
-    @Test
-    fun aRouteOpenedToStartWhileGuidedAsksBeforeStoppingTheOther() {
-        val viewModel = tracked(dependencies())
-        guide(viewModel, viewModel.open(route))
-        viewModel.openNewTab(PhoneLibraryItem.Gpx(ridge), PhoneHikeOpened.START)
-
-        val state = viewModel.state.value
-        assertEquals(PhoneHikePendingActive(state.data.selectedId!!, startGuidance = true), state.pendingActive)
+        assertNull(state.data.activeId)
         assertNull(state.guidanceStartRequest)
     }
 

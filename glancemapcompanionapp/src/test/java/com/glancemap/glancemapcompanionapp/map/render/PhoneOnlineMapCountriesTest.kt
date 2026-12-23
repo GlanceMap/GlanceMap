@@ -50,11 +50,21 @@ class PhoneOnlineMapCountriesTest {
     @Test
     fun aGroupKeepsTheUsersOwnOrder() {
         val order =
-            listOf(PhoneOnlineMapSource.USGS_TOPO, PhoneOnlineMapSource.CYCLOSM, PhoneOnlineMapSource.USGS_IMAGERY)
+            listOf(PhoneOnlineMapSource.CYCLOSM, PhoneOnlineMapSource.USGS_TOPO, PhoneOnlineMapSource.USGS_IMAGERY)
 
         val groups = phoneOnlineMapGroups(order, Locale.ENGLISH)
 
         assertEquals(listOf(PhoneOnlineMapSource.CYCLOSM), groups[0].sources)
         assertEquals(listOf(PhoneOnlineMapSource.USGS_TOPO, PhoneOnlineMapSource.USGS_IMAGERY), groups[1].sources)
+    }
+
+    @Test
+    fun theCountryOfTheFirstMapIsOnTop() {
+        val first = PhoneOnlineMapSource.USGS_TOPO
+        val order = listOf(first) + (PhoneOnlineMapSource.entries - first)
+
+        val names = phoneOnlineMapGroups(order, Locale.ENGLISH).map { it.countryName }
+
+        assertEquals(listOf("United States", null, "Austria"), names.take(3))
     }
 }

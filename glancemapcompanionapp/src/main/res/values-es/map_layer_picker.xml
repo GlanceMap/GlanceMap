@@ -29,7 +29,7 @@
     <string name="map_layer_overlay_unavailable_3d">Las capas superpuestas no se muestran en la vista 3D.</string>
     <string name="map_layer_picker_not_for_navigation">No usar para navegar</string>
     <string name="map_layer_overlay_unavailable_offline_base">Solo en mapas en línea. Elige primero un mapa base en línea.</string>
-    <string name="map_layer_overlay_unavailable_us_only">Solo EE. UU. Mueve el mapa al territorio continental de EE. UU.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Solo sobre el territorio continental de EE. UU. y Europa. Mueve el mapa hasta allí.</string>
     <string name="map_layer_overlay_hiking_routes">Rutas de senderismo</string>
     <string name="map_layer_overlay_hiking_routes_note">Rutas de senderismo señalizadas de Waymarked Trails, cargadas en línea.</string>
     <string name="map_layer_overlay_winter_routes">Rutas de invierno</string>
@@ -57,6 +57,10 @@
 
     <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">El 3D no está disponible para mapas MBTiles vectoriales. Usa un mapa sin conexión (OAM), ráster o en línea.</string>
+    <string name="map_layer_night_unavailable">Solo en mapas sin conexión.</string>
+    <string name="map_layer_contours_unavailable">Solo en mapas MBTiles. Los demás mapas traen sus propias curvas de nivel o no tienen.</string>
+    <string name="map_layer_hillshade_unavailable">No disponible en mapas MBTiles ni sin mapa. En mapas MBTiles vectoriales, usa «Curvas».</string>
+    <string name="map_layer_buildings_unavailable">Solo en el mapa en línea OpenFreeMap y no junto a un mapa sin conexión.</string>
     <string name="map_layer_overlay_names">Nombres</string>
     <string name="map_layer_overlay_names_note">Nombres de cimas con su altitud, collados, lugares y lagos de OpenFreeMap, cargados en línea.</string>
     <string name="map_layer_overlay_unavailable_own_names">Este mapa ya muestra sus propios nombres. Úsalo con mapas satélite u otros mapas de imágenes.</string>
@@ -64,4 +68,6 @@
     <string name="map_layer_overlays_more_on">activas: %1$d</string>
     <string name="map_layer_overlays_less">Menos</string>
     <string name="map_layer_overlays_hidden_count">Ocultas: %1$d</string>
+    <string name="map_layer_quick_magnifier">Lupa</string>
+    <string name="map_layer_magnifier_note">Con la lupa activada, mantener pulsado el mapa lo amplía en lugar de hacer la acción habitual.</string>
 </resources>

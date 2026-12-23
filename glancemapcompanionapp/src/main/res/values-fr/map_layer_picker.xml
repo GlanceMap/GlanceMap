@@ -20,7 +20,7 @@
     <string name="map_layer_overlay_unavailable_3d">Les superpositions ne s’affichent pas dans la vue 3D.</string>
     <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
     <string name="map_layer_overlay_unavailable_offline_base">Seulement sur les cartes en ligne. Choisissez d’abord une carte de base en ligne.</string>
-    <string name="map_layer_overlay_unavailable_us_only">États-Unis seulement. Déplacez la carte vers la partie continentale des États-Unis.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Seulement sur la partie continentale des États-Unis et en Europe. Déplacez-y la carte.</string>
     <string name="map_layer_overlay_hiking_routes">Randonnée</string>
     <string name="map_layer_overlay_hiking_routes_note">Itinéraires de randonnée balisés de Waymarked Trails, chargés en ligne.</string>
     <string name="map_layer_overlay_winter_routes">Itinéraires d’hiver</string>
@@ -48,6 +48,10 @@
 
     <string name="map_layer_overlays_edit">Modifier les superpositions</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">La 3D n’est pas disponible pour les cartes MBTiles vectorielles. Utilisez une carte hors ligne (OAM), raster ou en ligne.</string>
+    <string name="map_layer_night_unavailable">Uniquement sur les cartes hors ligne.</string>
+    <string name="map_layer_contours_unavailable">Uniquement sur les cartes MBTiles. Les autres cartes ont leurs propres courbes de niveau ou n’en ont pas.</string>
+    <string name="map_layer_hillshade_unavailable">Pas sur les cartes MBTiles ni sans carte. Sur les cartes MBTiles vectorielles, utilisez « Courbes ».</string>
+    <string name="map_layer_buildings_unavailable">Uniquement sur la carte en ligne OpenFreeMap, et pas à côté d’une carte hors ligne.</string>
     <string name="map_layer_overlay_names">Noms</string>
     <string name="map_layer_overlay_names_note">Noms des sommets avec leur altitude, cols, lieux et lacs d’OpenFreeMap, chargés en ligne.</string>
     <string name="map_layer_overlay_unavailable_own_names">Cette carte affiche déjà ses propres noms. À utiliser avec les cartes satellite ou d’autres cartes en images.</string>
@@ -55,4 +59,6 @@
     <string name="map_layer_overlays_more_on">actives : %1$d</string>
     <string name="map_layer_overlays_less">Moins</string>
     <string name="map_layer_overlays_hidden_count">Masquées : %1$d</string>
+    <string name="map_layer_quick_magnifier">Loupe</string>
+    <string name="map_layer_magnifier_note">Quand la loupe est activée, un appui long agrandit la carte au lieu de l’action habituelle.</string>
 </resources>

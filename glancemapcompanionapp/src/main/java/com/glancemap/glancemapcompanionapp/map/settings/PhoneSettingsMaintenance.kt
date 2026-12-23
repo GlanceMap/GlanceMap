@@ -58,6 +58,7 @@ private val phoneResettableSettingsStores =
         "phone_recording_settings",
         "phone_compass_settings",
         "phone_map_settings",
+        PHONE_COUNTRY_MAPS_PREFERENCES_NAME,
         "phone_offline_theme",
         PHONE_GPX_SETTINGS_PREFERENCES_NAME,
         "phone_map_poi_settings",

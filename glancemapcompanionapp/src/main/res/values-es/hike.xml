@@ -241,4 +241,6 @@
         <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
     </plurals>
+    <string name="hike_empty_open_route">Abrir ruta de la Biblioteca</string>
+    <string name="hike_empty_create_route">Crear una ruta nueva</string>
 </resources>

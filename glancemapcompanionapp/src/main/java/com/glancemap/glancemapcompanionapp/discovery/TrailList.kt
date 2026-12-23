@@ -22,6 +22,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,10 +51,16 @@ internal fun TrailList(
     loading: Boolean,
     inputs: TrailRowInputs,
 ) {
+    var open by rememberSaveable { mutableStateOf<TrailFilterKind?>(null) }
+    val clear = {
+        open = null
+        inputs.onFilters(TrailFilters())
+    }
+    val menu = TrailFilterMenuState(open, onOpen = { open = it }, onClear = clear)
     Column(Modifier.fillMaxSize()) {
         TrailListProgress(loading || shown.pending > 0)
         LazyColumn(Modifier.fillMaxSize().testTag("trail-list")) {
-            item(key = "filters") { TrailFilterBar(shown, inputs) }
+            item(key = "filters") { TrailFilterBar(shown, inputs, menu) }
             trailRows(shown.matching, inputs)
             if (shown.matching.isEmpty() && shown.pending == 0) {
                 item(key = "none") {
@@ -58,6 +68,7 @@ internal fun TrailList(
                         R.string.trails_filter_none,
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
+                    OutlinedButton(clear) { Text(stringResource(R.string.trails_filter_clear)) }
                 }
             }
             if (shown.unknown.isNotEmpty()) {

@@ -59,7 +59,7 @@ private fun conditionsStatusLine(
     val day = image?.day
     return when {
         issue != null -> stringResource(issue.line, stringResource(layer.label))
-        frame != null -> stringResource(R.string.map_conditions_radar_line, conditionsFrameTime(frame))
+        frame != null -> stringResource(image.radarLine, conditionsFrameTime(frame))
         day != null -> stringResource(R.string.map_conditions_hotspots_line, conditionsDayLabel(day))
         else -> stringResource(PhoneConditionsIssue.LOADING.line, stringResource(layer.label))
     }
@@ -72,6 +72,12 @@ private fun PhoneConditionsDetails(
 ) {
     val image = PhoneConditionsState.image
     val radar = layer == PhoneConditionsLayer.RADAR
+    val radarSource =
+        if (PhoneConditionsState.radarRegion == PhoneRadarRegion.US) {
+            R.string.map_conditions_radar_source
+        } else {
+            R.string.map_conditions_radar_source_europe
+        }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(layer.label)) },
@@ -89,7 +95,7 @@ private fun PhoneConditionsDetails(
                 }
                 Text(
                     stringResource(
-                        if (radar) R.string.map_conditions_radar_source else R.string.map_conditions_hotspots_source,
+                        if (radar) radarSource else R.string.map_conditions_hotspots_source,
                     ),
                 )
                 Text(
@@ -118,6 +124,15 @@ internal val PhoneConditionsLayer.label: Int
         if (this == PhoneConditionsLayer.RADAR) R.string.map_conditions_radar else R.string.map_conditions_hotspots
 
 @get:StringRes
+private val PhoneConditionsImage.radarLine: Int
+    get() =
+        if (region == PhoneRadarRegion.EUROPE) {
+            R.string.map_conditions_radar_line_europe
+        } else {
+            R.string.map_conditions_radar_line
+        }
+
+@get:StringRes
 private val PhoneConditionsIssue.line: Int
     get() =
         when (this) {
@@ -143,15 +158,18 @@ private fun conditionsDayLabel(day: LocalDate): String {
 
 internal fun phoneConditionsAttribution(): String? {
     val image = PhoneConditionsState.image
-    return image?.let { phoneConditionsAttribution(it.layer) }
+    return image?.let(::phoneConditionsAttribution)
 }
 
-internal fun phoneConditionsAttribution(layer: PhoneConditionsLayer): String =
-    if (layer == PhoneConditionsLayer.RADAR) {
-        "<a href=\"https://www.weather.gov/\">NOAA / NWS</a>"
-    } else {
+internal fun phoneConditionsAttribution(image: PhoneConditionsImage): String =
+    when {
+        image.region == PhoneRadarRegion.EUROPE ->
+            "<a href=\"https://www.eumetnet.eu/\">EUMETNET OPERA</a> " +
+                "<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>"
+        image.layer == PhoneConditionsLayer.RADAR -> "<a href=\"https://www.weather.gov/\">NOAA / NWS</a>"
         // The full names NASA asks for are in the details; here they would cover the scale bar.
-        "<a href=\"https://nasa-gibs.github.io/gibs-api-docs/\">NASA GIBS / ESDIS</a> " +
-            "<a href=\"https://www.earthdata.nasa.gov/data/near-real-time-data/" +
-            "about-lance/disclaimer\">Disclaimer</a>"
+        else ->
+            "<a href=\"https://nasa-gibs.github.io/gibs-api-docs/\">NASA GIBS / ESDIS</a> " +
+                "<a href=\"https://www.earthdata.nasa.gov/data/near-real-time-data/" +
+                "about-lance/disclaimer\">Disclaimer</a>"
     }

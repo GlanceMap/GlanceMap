@@ -89,12 +89,12 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun onlyRadarIsLimitedToTheUs() {
+    fun onlyRadarIsLimitedToTheAreasItCovers() {
         PhoneConditionsState.select(PhoneConditionsLayer.RADAR)
-        PhoneConditionsState.updateView(PhoneMapViewport(45.0, 46.0, 6.0, 7.0, 10.0))
+        PhoneConditionsState.updateView(PhoneMapViewport(-34.0, -33.0, 151.0, 152.0, 10.0))
 
         val (radar, hotspots) = conditionsOverlaySpecs(block = null)
-        assertEquals(LayerOverlayBlock.US_ONLY, radar.block)
+        assertEquals(LayerOverlayBlock.RADAR_AREA, radar.block)
         assertTrue(radar.chosen)
         assertFalse(radar.active)
         assertNull(hotspots.block)

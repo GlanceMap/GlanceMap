@@ -1,13 +1,13 @@
 package com.glancemap.glancemapcompanionapp.discovery
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.guidance.formatGuidanceDuration
-import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapElevation
+import java.text.NumberFormat
+import java.text.ParsePosition
+import java.util.Locale
 
-/** One of the filter menus. */
+/** One of the filters. */
 internal enum class TrailFilterKind(
     val label: Int,
 ) {
@@ -21,13 +21,16 @@ internal enum class TrailFilterKind(
 internal fun TrailFilters.value(
     kind: TrailFilterKind,
     isMetric: Boolean,
-): String? = if (kind == TrailFilterKind.DIFFICULTY) difficultyText(hardest) else rangeText(kind, range(kind), isMetric)
+): String? = if (kind == TrailFilterKind.DIFFICULTY) difficultyText() else rangeText(kind, range(kind), isMetric)
 
-/** The easiest grade needs no "up to". */
 @Composable
-internal fun difficultyText(hardest: TrailDifficulty?): String? {
-    val name = hardest?.let { stringResource(it.nameResource) } ?: return null
-    return if (hardest == TrailDifficulty.HIKING) name else stringResource(R.string.trails_filter_up_to, name)
+private fun TrailFilters.difficultyText(): String? {
+    val grades = gradePieces().map { stringResource(TrailDifficulty.entries[it].shortResource) }
+    return if (grades.size > 1) {
+        stringResource(R.string.trails_filter_between, grades.first(), grades.last())
+    } else {
+        grades.firstOrNull()
+    }
 }
 
 @Composable
@@ -36,31 +39,38 @@ internal fun rangeText(
     range: TrailRange,
     isMetric: Boolean,
 ): String? {
-    val min = range.min?.let { filterText(kind, it, isMetric) }
-    val max = range.max?.let { filterText(kind, it, isMetric) }
-    return when {
-        min != null && max != null -> stringResource(R.string.trails_filter_between, min, max)
-        min != null -> stringResource(R.string.trails_filter_from, min)
-        max != null -> stringResource(R.string.trails_filter_up_to, max)
-        else -> null
-    }
+    val unit = kind.presets(isMetric).unit
+    val min = range.min?.let { filterNumberText(it / unit) }
+    val max = range.max?.let { filterNumberText(it / unit) }
+    val text =
+        when {
+            min != null && max != null -> stringResource(R.string.trails_filter_between, min, max)
+            min != null -> stringResource(R.string.trails_filter_from, min)
+            max != null -> stringResource(R.string.trails_filter_up_to, max)
+            else -> return null
+        }
+    return stringResource(R.string.trails_filter_with_unit, text, stringResource(kind.unitLabel(isMetric)))
 }
 
-@Composable
-private fun filterText(
-    kind: TrailFilterKind,
+/** At most two decimals, without grouping, so what is shown can be typed again. */
+internal fun filterNumberText(
     value: Double,
-    isMetric: Boolean,
+    locale: Locale = Locale.getDefault(),
 ): String =
-    when (kind) {
-        TrailFilterKind.DISTANCE ->
-            stringResource(
-                if (isMetric) R.string.trails_filter_km else R.string.trails_filter_mi,
-                kind.scale(isMetric).step(value),
-            )
-        TrailFilterKind.TIME -> formatGuidanceDuration(LocalContext.current, value.toLong())
-        else -> formatPhoneMapElevation(value, isMetric)
-    }
+    NumberFormat
+        .getNumberInstance(locale)
+        .apply {
+            isGroupingUsed = false
+            maximumFractionDigits = 2
+        }.format(value)
+
+/** A typed number with a comma or a point; null when it is not one. */
+internal fun filterNumber(text: String): Double? {
+    val plain = text.trim().replace(',', '.')
+    val end = ParsePosition(0)
+    val number = NumberFormat.getNumberInstance(Locale.ROOT).parse(plain, end)
+    return number?.toDouble()?.takeIf { end.index == plain.length && it >= 0.0 }
+}
 
 internal fun TrailFilters.range(kind: TrailFilterKind): TrailRange =
     when (kind) {
@@ -81,15 +91,21 @@ internal fun TrailFilters.with(
         TrailFilterKind.DIFFICULTY -> this
     }
 
-internal fun TrailFilterKind.scale(isMetric: Boolean): TrailFilterScale =
-    when (this) {
-        TrailFilterKind.TIME -> TrailFilterScale(unit = 1_800.0, steps = 20)
-        TrailFilterKind.CLIMB ->
-            if (isMetric) TrailFilterScale(unit = 100.0, steps = 20) else TrailFilterScale(unit = 152.4, steps = 14)
-        else ->
-            if (isMetric) {
-                TrailFilterScale(unit = 1_000.0, steps = 30)
-            } else {
-                TrailFilterScale(unit = 1_609.344, steps = 20)
-            }
+/** The selected grades, as places in [TrailDifficulty]. */
+internal fun TrailFilters.gradePieces(): IntRange =
+    if (easiest == null && hardest == null) {
+        IntRange.EMPTY
+    } else {
+        (easiest?.ordinal ?: 0)..(hardest?.ordinal ?: TrailDifficulty.entries.lastIndex)
+    }
+
+/** All grades are the same as no filter, so the two ends of the scale stay open. */
+internal fun TrailFilters.withGrades(pieces: IntRange): TrailFilters =
+    if (pieces.isEmpty()) {
+        copy(easiest = null, hardest = null)
+    } else {
+        copy(
+            easiest = TrailDifficulty.entries[pieces.first].takeIf { pieces.first > 0 },
+            hardest = TrailDifficulty.entries[pieces.last].takeIf { pieces.last < TrailDifficulty.entries.lastIndex },
+        )
     }

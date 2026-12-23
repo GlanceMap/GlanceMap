@@ -57,7 +57,7 @@ internal class PoiImportController(
         request: PoiBboxImportRequest,
         appendToSelection: Boolean,
     ) {
-        runImport(context, appendToSelection) { _, reportProgress ->
+        runImport(context, appendToSelection, request.selectForSending) { _, reportProgress ->
             importPoiFromBbox(context, request, importers, reportProgress)
         }
     }
@@ -79,7 +79,7 @@ internal class PoiImportController(
             return
         }
         _lastRequest.value = lastRequest
-        runImport(context, appendToSelection, ::importLastRefuges)
+        runImport(context, appendToSelection, request = ::importLastRefuges)
     }
 
     fun importFromMapUri(
@@ -124,6 +124,7 @@ internal class PoiImportController(
     private fun runImport(
         context: Context,
         appendToSelection: Boolean,
+        selectForSending: Boolean = true,
         request: suspend (RefugesGeoJsonPoiImporter, PoiImportProgress) -> RefugesImportResult,
     ) {
         val blockedMessageRes =
@@ -161,7 +162,7 @@ internal class PoiImportController(
                             }
                         }
                     _lastRequest.value = importer.getLastRequest()
-                    publishImported(context, result, appendToSelection)
+                    publishImported(context, result, appendToSelection, selectForSending)
                 } catch (ignored: CancellationException) {
                     publishFailure(
                         context = context,
@@ -189,16 +190,17 @@ internal class PoiImportController(
         context: Context,
         result: RefugesImportResult,
         appendToSelection: Boolean,
+        selectForSending: Boolean,
     ) {
-        val appContext = context.applicationContext
-        _progress.value =
-            _progress.value.copy(
-                progressPercent = 95,
-                status = context.getString(R.string.phone_files_adding_imported_poi_to_selected_files),
-            )
-        val existing = if (appendToSelection) transferState().selectedFileUris else emptyList()
-        selectFiles(appContext, mergedSelection(existing, listOf(result.poiUri)))
-
+        if (selectForSending) {
+            _progress.value =
+                _progress.value.copy(
+                    progressPercent = 95,
+                    status = context.getString(R.string.phone_files_adding_imported_poi_to_selected_files),
+                )
+            val existing = if (appendToSelection) transferState().selectedFileUris else emptyList()
+            selectFiles(context.applicationContext, mergedSelection(existing, listOf(result.poiUri)))
+        }
         val successMessage =
             context.getString(
                 R.string.phone_files_poi_imported_value_points,
@@ -218,7 +220,7 @@ internal class PoiImportController(
                 success = true,
                 message = successMessage,
             )
-        showToast(appContext, successMessage, Toast.LENGTH_LONG)
+        showToast(context.applicationContext, successMessage, Toast.LENGTH_LONG)
     }
 
     /** A cancelled import also shows "Cancelled." as its status and a short toast; a failure keeps its status. */

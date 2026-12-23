@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,8 @@ internal class LibraryAddActions(
     @StringRes val label: Int,
     val enabled: Boolean,
     val onAdd: () -> Unit,
+    /** Null where nothing is downloaded: the Routes menu. */
+    val onDownload: (() -> Unit)?,
     val folderEnabled: Boolean,
     val onNewFolder: () -> Unit,
 )
@@ -49,6 +52,7 @@ internal fun rememberLibraryAddActions(
         label = if (routes) R.string.library_add_gpx else R.string.map_tool_shortcut_add_poi,
         enabled = !state.isImporting,
         onAdd = { if (routes) gpxPicker.launch(arrayOf("*/*")) else actions.onMapAction(MapLibraryAction.ADD_POI) },
+        onDownload = { actions.onMapAction(MapLibraryAction.DOWNLOAD_POI) }.takeUnless { routes },
         folderEnabled = actions.organization.enabled,
         onNewFolder = { creating = true },
     )
@@ -61,6 +65,15 @@ internal fun LibraryAddMenuItems(
     close: (() -> Unit) -> () -> Unit,
 ) {
     LibraryMenuItem(adding.label, Icons.Filled.Add, "library-add", adding.enabled, close(adding.onAdd))
+    adding.onDownload?.let { download ->
+        LibraryMenuItem(
+            R.string.library_download_pois,
+            Icons.Filled.Download,
+            "library-download-pois",
+            adding.enabled,
+            close(download),
+        )
+    }
     LibraryMenuItem(
         R.string.library_create_folder,
         Icons.Filled.CreateNewFolder,

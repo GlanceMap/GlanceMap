@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -51,6 +52,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.TrailTabCount
+import com.glancemap.glancemapcompanionapp.discovery.trailTabCount
 
 /**
  * The Hike panel's first row: one tab per open activity (the Active one first, marked with a green navigation
@@ -132,7 +135,13 @@ private fun LazyListScope.specialTabs(
         item(key = "trails") {
             val title = stringResource(R.string.trails_title)
             HikeTab(
-                TabInfo(title, active = false, selected = data.trailsSelected, kind = TabKind.TRAILS),
+                TabInfo(
+                    title,
+                    active = false,
+                    selected = data.trailsSelected,
+                    kind = TabKind.TRAILS,
+                    count = if (data.trailsSelected) trailTabCount() else null,
+                ),
                 onSelect = controller::openTrails,
                 onClose = controller::closeTrails,
                 tag = "hike-trails-tab",
@@ -148,6 +157,7 @@ private data class TabInfo(
     val active: Boolean,
     val selected: Boolean,
     val kind: TabKind = TabKind.ROUTE,
+    val count: TrailTabCount? = null,
 )
 
 @Composable
@@ -161,7 +171,13 @@ private fun HikeTab(
         selected = info.selected,
         onClick = onSelect,
         label = {
-            Text(info.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp))
+            Row {
+                Text(info.title, Modifier.widthIn(max = 132.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                info.count?.let { count ->
+                    val spoken = Modifier.semantics { contentDescription = count.description }
+                    Text(" · ${count.text}", spoken, maxLines = 1)
+                }
+            }
         },
         leadingIcon =
             when {

@@ -204,6 +204,13 @@
     <string name="live_tracking_action_start_anyway">"Avvia comunque"</string>
     <string name="live_tracking_action_start">"Avvia"</string>
     <string name="live_tracking_notifications_title">"Notifiche"</string>
+    <string name="live_tracking_recording_title">Registrazione</string>
+    <string name="live_tracking_start_with_rec">Avvia con REC</string>
+    <string name="live_tracking_start_with_rec_hint">Il tracciamento live parte con una registrazione e si ferma con essa. Mettendo in pausa REC la posizione resta condivisa.</string>
+    <string name="live_tracking_rec_off">Il tracciamento live non parte con REC</string>
+    <string name="live_tracking_rec_ready">Il tracciamento live parte con REC</string>
+    <string name="live_tracking_rec_live">Il tracciamento live è attivo</string>
+    <string name="live_tracking_rec_start_failed">Impossibile avviare il tracciamento live</string>
     <string name="live_tracking_action_select_gpx">"Seleziona GPX"</string>
     <string name="refuges_source_label">"Sorgente"</string>
     <string name="refuges_area_method_map_picker">"Scegli sulla mappa"</string>
@@ -535,7 +542,6 @@
     <plurals name="hike_checkpoint_count"><item quantity="one">%1$d checkpoint</item><item quantity="many">%1$d checkpoint</item>
 <item quantity="other">%1$d checkpoint</item></plurals>
 
-    <string name="hike_choose_route">Tocca un GPX nella Biblioteca, o usa + sopra, per aprirne una.</string>
 
     <string name="hike_close_tab">Chiudi la scheda dell’attività</string>
 
@@ -1884,6 +1890,7 @@
     <string name="map_tool_resize_increase">Aumenta la dimensione del pannello</string>
 
     <string name="map_tool_shortcut_add_poi">Aggiungi POI</string>
+    <string name="library_download_pois">Scarica POI</string>
 
     <string name="map_tool_size_full_screen">Dimensione del pannello: schermo intero</string>
 
@@ -2196,7 +2203,6 @@
 
     <string name="menu_watch_enabled">Usa un orologio</string>
 
-    <string name="menu_watch_off_hint">Attiva per inviare file a un orologio Wear OS e seguirlo in diretta.</string>
 
     <string name="trip_plan_add_a_date_in_edit_day_to">Aggiungi una data modificando il giorno per caricare le previsioni di questa escursione.</string>
 

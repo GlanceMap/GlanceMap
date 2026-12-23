@@ -119,9 +119,6 @@ internal enum class PhoneHikeOpened {
 
     /** It becomes the Active activity, as sending it to the watch does. */
     ACTIVATE,
-
-    /** Phone guidance starts on it, as with the Activity's own Start. */
-    START,
 }
 
 /** What the "+" menu of the hike tab row can open; the Library picker and file import live with the host. */

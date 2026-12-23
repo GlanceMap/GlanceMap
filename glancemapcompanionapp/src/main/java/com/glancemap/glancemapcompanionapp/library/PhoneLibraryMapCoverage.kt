@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.brouter.BRouterTileMath
 import com.glancemap.glancemapcompanionapp.brouter.RoutingBBox
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineDemSource
+import com.glancemap.glancemapcompanionapp.map.offline.readMbtilesCoverage
 import com.glancemap.glancemapcompanionapp.map.terrain.phoneDemTileIdsForBounds
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.map.reader.MapFile
@@ -90,7 +91,15 @@ internal fun libraryOfflineMapItems(
     }
 }
 
+/** The area to download elevation and routing for, or null when the map does not say it. */
 internal fun readLibraryMapBounds(map: PhoneOfflineMap): BoundingBox? =
+    if (map.isMbtiles) {
+        readMbtilesCoverage(map.file)?.let { BoundingBox(it.south, it.west, it.north, it.east) }
+    } else {
+        readMapsforgeBounds(map)
+    }
+
+private fun readMapsforgeBounds(map: PhoneOfflineMap): BoundingBox? =
     runCatching {
         val reader = MapFile(map.file)
         try {

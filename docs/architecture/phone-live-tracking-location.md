@@ -33,3 +33,21 @@ Fused location may answer a sparse request from Wi-Fi or cell positions and stop
 When the session's tracking URL is the Arkluz development endpoint (`https://arkluz.com/dev/trk`), every location send uses one JSON POST (`Content-Type: application/json`) instead of the legacy query-parameter GET. Session fields (`group`, `user`, `pass`, `email`, `alert`, `alarm`, `action`) come from the last point, and `points` always carries at least one point; a start, stop, pause or resume control is sent with exactly its own point. Network catch-up sends up to `LIVE_TRACKING_POSITION_REPLAY_BATCH_SIZE` (25) of the oldest replayable queued points of the same session in one call, and acknowledges them in the journal only after the call succeeds; a failure keeps the whole batch queued for the next attempt. Production and custom URLs keep the legacy one-point GET, which Locus also uses.
 
 Not yet confirmed with Arkluz, and to be checked against the development server before enabling it elsewhere: `time` is sent in epoch seconds as documented (the legacy GET sends milliseconds); `date_id` is sent as a top-level field for pause and resume; the response uses the legacy `OK` format; a batch is stored entirely or not at all; and the server tolerates a batch resent after a timeout.
+
+## Starting with a recording
+
+"Start with REC", in the live tracking setup, starts live tracking with each new phone recording and stops it when
+the recording is saved or discarded. `LiveTrackingWithRecording` follows `PhoneRecordingSessionStore` from the
+application, so every way to start a recording counts; `LiveTrackingRecordingFollower` holds the rules:
+
+- A recording restored after the process was killed is not a new one, so it starts nothing.
+- Pausing the recording, also automatically, leaves live tracking running.
+- Only a session the recording started is stopped with it. One that was already running is left alone, and so is
+  one started by hand after the hiker stopped the first.
+- The start uses the saved setup and skips the optional background-location and battery questions that Start on the
+  Live Tracking page asks. A planned route or comment is sent after the start, once, so that a missing network
+  never holds back the tracking; if it fails, Send update on the page sends it.
+- Android can refuse the start when the recording began with the app in the background; a message says so.
+
+The REC header shows the state: a grey crossed icon (off), green (starts with REC) or red (live). Before a recording
+a tap switches the setting, during one it starts live tracking, and while live or without a setup it opens the page.

@@ -45,7 +45,7 @@
     <string name="map_layer_overlay_unavailable_3d">Overlays werden in der 3D-Ansicht nicht angezeigt.</string>
     <string name="map_layer_picker_not_for_navigation">Nicht zur Navigation</string>
     <string name="map_layer_overlay_unavailable_offline_base">Nur auf Onlinekarten. Wähle zuerst eine Onlinekarte als Basiskarte.</string>
-    <string name="map_layer_overlay_unavailable_us_only">Nur USA. Verschiebe die Karte zum Festland der USA.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Nur über dem Festland der USA und Europa. Verschiebe die Karte dorthin.</string>
     <string name="map_layer_overlay_hiking_routes">Wanderrouten</string>
     <string name="map_layer_overlay_hiking_routes_note">Markierte Wanderrouten von Waymarked Trails, online geladen.</string>
     <string name="map_layer_overlay_winter_routes">Winterrouten</string>
@@ -73,6 +73,10 @@
 
     <string name="map_layer_overlays_edit">Overlays bearbeiten</string>
     <string name="map_layer_terrain_unavailable_vector_mbtiles">3D ist für Vektor-MBTiles-Karten nicht verfügbar. Wähle eine Offlinekarte (OAM), eine Rasterkarte oder eine Onlinekarte.</string>
+    <string name="map_layer_night_unavailable">Nur auf Offlinekarten.</string>
+    <string name="map_layer_contours_unavailable">Nur auf MBTiles-Karten. Andere Karten haben eigene Höhenlinien oder keine.</string>
+    <string name="map_layer_hillshade_unavailable">Nicht auf MBTiles-Karten oder ohne Karte. Nutze auf Vektor-MBTiles-Karten „Höhenlinien“.</string>
+    <string name="map_layer_buildings_unavailable">Nur auf der Onlinekarte OpenFreeMap und nicht neben einer Offlinekarte.</string>
     <string name="map_layer_overlay_names">Namen</string>
     <string name="map_layer_overlay_names_note">Namen von Gipfeln mit Höhe, Pässen, Orten und Seen von OpenFreeMap, online geladen.</string>
     <string name="map_layer_overlay_unavailable_own_names">Diese Karte zeigt bereits eigene Namen. Für Satelliten- und andere Bildkarten gedacht.</string>
@@ -80,4 +84,6 @@
     <string name="map_layer_overlays_more_on">%1$d an</string>
     <string name="map_layer_overlays_less">Weniger</string>
     <string name="map_layer_overlays_hidden_count">%1$d ausgeblendet</string>
+    <string name="map_layer_quick_magnifier">Lupe</string>
+    <string name="map_layer_magnifier_note">Solange die Lupe an ist, vergrößert langes Drücken die Karte, statt die übliche Aktion auszulösen.</string>
 </resources>

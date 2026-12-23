@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.glancemap.glancemapcompanionapp.map.magnifier.PhoneMapMagnifierState
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
@@ -28,6 +29,7 @@ class PhoneMap2DRendererLayersTest {
         val map = PhoneOfflineMap(File("comparison.map"))
         compose.setContent {
             PhoneMap2DRendererLayers(
+                magnifier = PhoneMapMagnifierState { false },
                 state =
                     PhoneMap2DRendererState(
                         PhoneMapSource.Online,
@@ -48,6 +50,7 @@ class PhoneMap2DRendererLayersTest {
         val comparison = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP)
         compose.setContent {
             PhoneMap2DRendererLayers(
+                magnifier = PhoneMapMagnifierState { false },
                 state = PhoneMap2DRendererState(PhoneMapSource.Offline(base), false, comparison, null),
                 slots = slots(events),
             )
@@ -62,6 +65,7 @@ class PhoneMap2DRendererLayersTest {
         val comparison = PhoneMapComparisonLayer.Online(PhoneOnlineMapSource.OPEN_STREET_MAP)
         compose.setContent {
             PhoneMap2DRendererLayers(
+                magnifier = PhoneMapMagnifierState { false },
                 state = PhoneMap2DRendererState(PhoneMapSource.Online, hidden, comparison, null),
                 slots = slots(events),
             )

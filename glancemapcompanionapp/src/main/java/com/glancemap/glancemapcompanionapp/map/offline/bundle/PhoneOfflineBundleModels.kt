@@ -5,6 +5,7 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.mapsforge.matches
+import com.glancemap.glancemapcompanionapp.map.offline.isPhoneOfflineMapFileName
 import com.glancemap.glancemapcompanionapp.map.phoneLocalMapArea
 import com.glancemap.trailcore.dem.HgtResolution
 import com.glancemap.trailcore.dem.MAPTERHORN_FINE_ZOOM
@@ -426,7 +427,7 @@ internal class PhoneOfflineBundleOperationStore(
         val areaId = value.optString("area_id").takeIf(String::isNotBlank) ?: return null
         val localMapFileName =
             value.optString("local_map_filename").takeIf { name ->
-                name.isNotBlank() && name == File(name).name && name.endsWith(".map", ignoreCase = true)
+                name.isNotBlank() && name == File(name).name && isPhoneOfflineMapFileName(name)
             }
         val area =
             OamDownloadCatalog.areas.firstOrNull { it.id == areaId }

@@ -40,17 +40,22 @@ internal data class PhoneOnlineMapGroup(
     val sources: List<PhoneOnlineMapSource>,
 )
 
-/** Worldwide maps first, then countries in alphabetical order in [locale]; each group keeps the given order. */
+/**
+ * Worldwide maps first, then countries in alphabetical order in [locale]; each group keeps the given order. The
+ * country whose map leads [sources] goes on top, as it does on the map: that is the user's own country.
+ */
 internal fun phoneOnlineMapGroups(
     sources: List<PhoneOnlineMapSource>,
     locale: Locale,
 ): List<PhoneOnlineMapGroup> {
     val collator = Collator.getInstance(locale)
+    val leading = sources.firstOrNull()?.countryCode?.let { countryName(it, locale) }
     return sources
         .groupBy { it.countryCode }
         .map { (code, maps) -> PhoneOnlineMapGroup(code?.let { countryName(it, locale) }, maps) }
         .sortedWith(
-            compareBy<PhoneOnlineMapGroup> { it.countryName != null }
+            compareBy<PhoneOnlineMapGroup> { leading == null || it.countryName != leading }
+                .thenBy { it.countryName != null }
                 .then { first, second -> collator.compare(first.countryName.orEmpty(), second.countryName.orEmpty()) },
         )
 }

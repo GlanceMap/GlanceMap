@@ -31,7 +31,9 @@ personal data. We do not use your location or files for advertising.
 - Used for live navigation, map centering, route guidance, ETA,
   compass/location features, and related foreground GPS features.
 - If you choose to use Live Tracking in the companion app, phone location is
-  sent to Arkluz to publish your live track for the group you configure.
+  sent to Arkluz to publish your live track for the group you configure. If you
+  turn on "Start with REC", this starts with each recording you start on the
+  phone and stops when that recording ends.
 - Recording, route guidance, and Live Tracking sessions that you start can keep
   using location while the screen is off or the app is not visible. A foreground
   service with a notification runs during that time, and location use for the
@@ -127,12 +129,13 @@ are requested from Open Waters and VersaTiles for the viewed area. Neither
 service receives your tracks or recorded location.
 
 When you turn on Rain radar or Heat hotspots on the companion map, the app
-requests radar images from NOAA/NWS or hotspot images from NASA GIBS. These
-requests include the viewed map area and the image time or UTC day. The app
-also asks each service for its latest image time, without a map position. Rain
-radar makes no requests while the map shows no part of its US coverage area.
+requests radar images from NOAA/NWS (United States) or EUMETNET OPERA (Europe,
+served by EUMETSAT), or hotspot images from NASA GIBS. These requests include
+the viewed map area, or for Europe the parts of the radar image that cover it,
+and the image time or UTC day. The app also asks each service for its latest image time, without a map position. Rain
+radar makes no requests while the map shows neither the US nor Europe.
 The requests stop when you turn the overlay off, hide the map, switch to an
-offline or 3D map, or leave the app. Neither service receives your tracks or
+offline or 3D map, or leave the app. None of these services receives your tracks or
 recorded location. The overlays are not offered as offline downloads, but
 recently viewed images may remain in the map's cache.
 
@@ -156,7 +159,8 @@ Providers used by the current app configuration include:
 - `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)
 - `tiles.openseamap.org` (optional sea marks overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Open Waters: Seamap map)
-- `opengeo.ncep.noaa.gov` (optional rain radar)
+- `opengeo.ncep.noaa.gov` (optional rain radar, United States)
+- `s3.r1.cloud.eumetsat.int` (optional rain radar, Europe)
 - `gibs.earthdata.nasa.gov` (optional heat hotspots)
 - `brouter.de`
 - `download.mapsforge.org`
