@@ -219,12 +219,45 @@ private fun adjustedSearchRadii(
                 .coerceIn(LOOP_SEARCH_RADIUS_MIN_METERS, LOOP_SEARCH_RADIUS_MAX_METERS)
         }.distinct()
 
+/** The shared engine and BRouter report these in English; the watch shows its own translated text. */
+private val NO_ROUTE_ENGINE_MESSAGES = listOf("not found", "no track found", "no route found")
+
+/**
+ * Stops with a translated message when routing data for [points] is not on the watch. The shared
+ * engine makes the same check, but can only name the missing files in English.
+ */
+internal fun requireRoutingSegments(
+    segmentsDirectory: File,
+    points: List<LatLong>,
+    resources: Resources,
+) {
+    val missingSegments =
+        requiredRoutingSegmentFileNames(points)
+            .filterNot { File(segmentsDirectory, it).isFile }
+    require(missingSegments.isEmpty()) { missingRoutingSegmentsMessage(missingSegments, resources) }
+}
+
+private fun missingRoutingSegmentsMessage(
+    missingSegments: List<String>,
+    resources: Resources,
+): String =
+    when (missingSegments.size) {
+        0 -> resources.getString(R.string.gpx_routing_data_missing)
+        1 -> resources.getString(R.string.gpx_missing_routing_data, missingSegments.first())
+        else ->
+            resources.getString(
+                R.string.gpx_missing_routing_data_2,
+                missingSegments.first(),
+                missingSegments.size - 1,
+            )
+    }
+
 internal fun normalizeRoutingErrorMessage(
     message: String,
     resources: Resources,
 ): String =
     when {
-        message.isBlank() -> {
+        message.isBlank() || message.startsWith("Could not create route", ignoreCase = true) -> {
             resources.getString(R.string.gpx_could_not_create_route)
         }
 
@@ -241,7 +274,8 @@ internal fun normalizeRoutingErrorMessage(
             resources.getString(R.string.gpx_routing_data_is_damaged_open_downloads_check_the_bundle_for_updates_th)
         }
 
-        message.contains("dummy.brf", ignoreCase = true) -> {
+        message.contains("dummy.brf", ignoreCase = true) ||
+            message.contains("routing profiles missing", ignoreCase = true) -> {
             resources.getString(R.string.gpx_routing_profiles_missing_reopen_route_tools_and_try_again)
         }
 
@@ -249,11 +283,7 @@ internal fun normalizeRoutingErrorMessage(
             resources.getString(R.string.gpx_routing_data_missing)
         }
 
-        message.contains("not found", ignoreCase = true) -> {
-            resources.getString(R.string.gpx_no_route_found)
-        }
-
-        message.contains("no track found", ignoreCase = true) -> {
+        NO_ROUTE_ENGINE_MESSAGES.any { message.contains(it, ignoreCase = true) } -> {
             resources.getString(R.string.gpx_no_route_found)
         }
 
@@ -354,7 +384,7 @@ class BRouterRoutePlanner(
                         searchRadiusMeters = searchCoverageRadiusMeters,
                     )
                 require(missingSegments.isEmpty()) {
-                    buildMissingSegmentsMessage(missingSegments)
+                    missingRoutingSegmentsMessage(missingSegments, context.resources)
                 }
 
                 val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
@@ -568,6 +598,11 @@ class BRouterRoutePlanner(
         loopSpec: LoopAttemptSpec? = null,
         timeoutMs: Long = ROUTE_TIMEOUT_MS,
     ): RoutedAttemptResult {
+        requireRoutingSegments(
+            segmentsDirectory = routingSegmentsDir(context),
+            points = listOf(request.origin) + request.viaPoints + request.destination,
+            resources = context.resources,
+        )
         val attempt = sharedBRouterEngine.route(request.toSharedRequest(), timeoutMs)
 
         return RoutedAttemptResult(
@@ -1104,17 +1139,6 @@ class BRouterRoutePlanner(
             considerForest = false,
         )
 
-    private fun findMissingSegments(
-        origin: LatLong,
-        destination: LatLong,
-    ): List<String> = findMissingSegments(listOf(origin, destination))
-
-    private fun findMissingSegments(points: List<LatLong>): List<String> {
-        val segmentDir = routingSegmentsDir(context)
-        return requiredRoutingSegmentFileNames(points)
-            .filterNot { File(segmentDir, it).exists() }
-    }
-
     private fun findMissingRoundTripSegments(
         start: LatLong,
         searchRadiusMeters: Int,
@@ -1123,18 +1147,6 @@ class BRouterRoutePlanner(
         return requiredRoundTripSegmentFileNames(start, searchRadiusMeters)
             .filterNot { File(segmentDir, it).exists() }
     }
-
-    private fun buildMissingSegmentsMessage(missingSegments: List<String>): String =
-        when (missingSegments.size) {
-            0 -> context.getString(R.string.gpx_routing_data_missing)
-            1 -> context.getString(R.string.gpx_missing_routing_data, missingSegments.first())
-            else ->
-                context.getString(
-                    R.string.gpx_missing_routing_data_2,
-                    missingSegments.first(),
-                    missingSegments.size - 1,
-                )
-        }
 
     private fun buildRoutePlannerOutput(
         routingContext: RoutingContext,
