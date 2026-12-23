@@ -7,6 +7,7 @@ import com.glancemap.glancemapwearos.presentation.features.gpx.GpxGuidanceHintSo
 import com.glancemap.glancemapwearos.presentation.features.gpx.TrackPoint
 import com.glancemap.glancemapwearos.presentation.features.gpx.buildProfile
 import com.glancemap.glancemapwearos.presentation.features.gpx.buildTurnByTurnGuidanceSessionFromProfile
+import com.glancemap.glancemapwearos.presentation.features.navigate.nearestGuidanceRoutePoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -739,6 +740,35 @@ class GpxTurnByTurnGuidanceTest {
             )
 
         assertTrue(!state.offRoute)
+    }
+
+    @Test
+    fun aGpsFixDoesNotConvertTheWholeRouteAgain() {
+        val points = CountingTrackPoints(List(2_000) { point(45.0 + it * 0.0001, 6.0, elevation = 1_000.0) })
+        val session = buildGpxGuidanceSession("long.gpx", "Long route", points, startReached = true)
+        val fix = LatLong(45.0501, 6.0001)
+        val firstState = computeTurnByTurnGuidanceState(session, fix)
+
+        points.reads = 0
+        repeat(10) {
+            assertEquals(firstState, computeTurnByTurnGuidanceState(session, fix))
+            isGuidanceStartReached(session, fix)
+            assertNotNull(nearestGuidanceRoutePoint(session, fix))
+        }
+
+        assertEquals(0, points.reads)
+    }
+
+    private class CountingTrackPoints(
+        private val items: List<TrackPoint>,
+    ) : AbstractList<TrackPoint>() {
+        var reads = 0
+        override val size: Int get() = items.size
+
+        override fun get(index: Int): TrackPoint {
+            reads++
+            return items[index]
+        }
     }
 
     private fun point(

@@ -68,7 +68,10 @@ data class GpxGuidanceSession(
     val routeOffsetMeters: Double = 0.0,
     val cumulativeAscentMeters: List<Double> = emptyList(),
     val cumulativeDescentMeters: List<Double> = emptyList(),
-)
+) {
+    // Converting copies every route point, so it happens once per session and never per GPS fix.
+    internal val trailSession: TrailGuidanceSession by lazy(LazyThreadSafetyMode.PUBLICATION) { toTrailSession() }
+}
 
 data class TurnByTurnGuidanceState(
     val active: Boolean,
@@ -138,7 +141,7 @@ fun computeTurnByTurnGuidanceState(
     previousDistanceFromStartMeters: Double? = null,
 ): TurnByTurnGuidanceState =
     computeTrailGuidanceState(
-        session = session?.toTrailSession(),
+        session = session?.trailSession,
         currentLocation = currentLocation?.toGeoPoint(),
         tuning = tuning,
         previousDistanceFromStartMeters = previousDistanceFromStartMeters,
@@ -150,7 +153,7 @@ fun isGuidanceStartReached(
     tuning: GpxGuidanceTuning = GpxGuidanceTuning(),
 ): Boolean =
     trailGuidanceStartReached(
-        session = session?.toTrailSession(),
+        session = session?.trailSession,
         currentLocation = currentLocation?.toGeoPoint(),
         tuning = tuning,
     )
@@ -237,7 +240,7 @@ fun haversineMeters(
     b: LatLong,
 ): Double = haversineDistanceMeters(a.toGeoPoint(), b.toGeoPoint())
 
-internal fun GpxGuidanceSession.toTrailSession(): TrailGuidanceSession =
+private fun GpxGuidanceSession.toTrailSession(): TrailGuidanceSession =
     TrailGuidanceSession(
         trackId = trackId,
         trackTitle = trackTitle,

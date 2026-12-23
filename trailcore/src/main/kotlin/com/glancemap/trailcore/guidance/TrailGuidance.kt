@@ -3,7 +3,6 @@
 package com.glancemap.trailcore.guidance
 
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.geo.RouteProjectionConfig
 import com.glancemap.trailcore.geo.buildCumulativeDistancesMeters
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.geo.initialBearingDegrees
@@ -52,7 +51,15 @@ data class TrailGuidanceSession(
     val routeOffsetMeters: Double = 0.0,
     val cumulativeAscentMeters: List<Double> = emptyList(),
     val cumulativeDescentMeters: List<Double> = emptyList(),
-)
+) {
+    // Derived from the route once, then reused by every fix of this session.
+    internal val routeMatcher: TrailRouteMatcher by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        TrailRouteMatcher(trackPoints, cumulativeDistancesMeters)
+    }
+
+    /** The route's coordinates, in track point order. */
+    val routeLocations: List<GeoPoint> get() = routeMatcher.locations
+}
 
 enum class TrailGuidanceMode {
     WAITING_FOR_LOCATION,
@@ -252,11 +259,9 @@ fun computeTrailGuidanceState(
         )
     }
 
-    val points = session.trackPoints.map { it.location }
+    val points = session.routeLocations
     val projection =
-        projectTrailLocationToRoute(
-            trackPoints = session.trackPoints,
-            cumulativeDistancesMeters = session.cumulativeDistancesMeters,
+        session.routeMatcher.project(
             location = currentLocation,
             previousDistanceFromStartMeters =
                 previousDistanceFromStartMeters
@@ -790,68 +795,18 @@ fun projectLocationToRoute(
         )
     }
 
-/** Projects onto continuous GPX segments independently, without inventing a line across gaps. */
-@Suppress("CyclomaticComplexMethod", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
+/**
+ * Projects onto continuous GPX segments independently, without inventing a line across gaps.
+ * A guidance session keeps its own [TrailRouteMatcher]; this prepares the route for one location.
+ */
 fun projectTrailLocationToRoute(
     trackPoints: List<TrailPoint>,
     cumulativeDistancesMeters: List<Double> = buildCumulativeTrailDistances(trackPoints),
     location: GeoPoint,
     previousDistanceFromStartMeters: Double? = null,
-): TrailGuidanceProjection? {
-    if (trackPoints.size < 2 || cumulativeDistancesMeters.size != trackPoints.size) return null
-    val previous = previousDistanceFromStartMeters?.takeIf { it.isFinite() && it >= 0.0 }
-    val candidates = mutableListOf<TrailGuidanceProjection>()
-    var rangeStart = 0
-    for (index in 1..trackPoints.size) {
-        val endsRange = index == trackPoints.size || trackPoints[index].startsNewSegment
-        if (!endsRange) continue
-        val rangeEnd = index - 1
-        if (rangeEnd > rangeStart) {
-            val points = trackPoints.subList(rangeStart, rangeEnd + 1).map(TrailPoint::location)
-            val localDistances = buildCumulativeDistancesMeters(points)
-            val offset = cumulativeDistancesMeters[rangeStart]
-            val localPrevious = previous?.minus(offset)?.takeIf { it >= 0.0 && it <= localDistances.last() }
-            val projection =
-                projectPointOntoRoute(
-                    points = points,
-                    cumulativeDistancesMeters = localDistances,
-                    point = location,
-                    previousDistanceFromStartMeters = localPrevious,
-                )
-            if (projection != null) {
-                candidates +=
-                    TrailGuidanceProjection(
-                        segmentIndex = rangeStart + projection.segmentIndex,
-                        t = projection.segmentFraction,
-                        distanceFromStartMeters = offset + projection.distanceFromStartMeters,
-                        distanceToRouteMeters = projection.distanceToRouteMeters,
-                    )
-            }
-        }
-        rangeStart = index
-    }
-    val nearest = candidates.minByOrNull(TrailGuidanceProjection::distanceToRouteMeters) ?: return null
-    if (previous == null) return nearest
-    val config = RouteProjectionConfig()
-    val continuityCandidate =
-        candidates
-            .asSequence()
-            .filter {
-                it.distanceFromStartMeters >= previous - config.maximumBacktrackMeters &&
-                    it.distanceFromStartMeters <= previous + config.maximumForwardJumpMeters
-            }.minByOrNull { candidate ->
-                candidate.distanceToRouteMeters +
-                    abs(candidate.distanceFromStartMeters - previous) * config.progressPenalty
-            }
-    return if (
-        continuityCandidate != null &&
-        continuityCandidate.distanceToRouteMeters <= nearest.distanceToRouteMeters + config.relockAdvantageMeters
-    ) {
-        continuityCandidate
-    } else {
-        nearest
-    }
-}
+): TrailGuidanceProjection? =
+    TrailRouteMatcher(trackPoints, cumulativeDistancesMeters)
+        .project(location, previousDistanceFromStartMeters)
 
 @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 fun updateGuidanceOffRouteConfirmation(

@@ -90,85 +90,121 @@ fun projectPointOntoRoute(
     if (points.size < 2 || cumulativeDistancesMeters.size != points.size) {
         null
     } else {
-        val candidates = ArrayList<RouteProjection>(points.lastIndex)
-        for (index in 0 until points.lastIndex) {
-            val projection =
-                projectPointOntoSegment(
-                    start = points[index],
-                    end = points[index + 1],
-                    point = point,
-                )
-            val segmentLength =
-                cumulativeDistancesMeters[index + 1] - cumulativeDistancesMeters[index]
-            candidates +=
-                RouteProjection(
-                    segmentIndex = index,
-                    segmentFraction = projection.segmentFraction,
-                    distanceFromStartMeters =
-                        cumulativeDistancesMeters[index] + segmentLength * projection.segmentFraction,
-                    distanceToRouteMeters = projection.distanceMeters,
-                )
-        }
-
-        val nearest = checkNotNull(candidates.minByOrNull(RouteProjection::distanceToRouteMeters))
-        val previousDistance =
-            previousDistanceFromStartMeters?.takeIf { it.isFinite() && it >= 0.0 }
-        if (previousDistance == null) {
-            nearest
-        } else {
-            val continuityCandidate =
-                candidates
-                    .asSequence()
-                    .filter {
-                        it.distanceFromStartMeters >= previousDistance - config.maximumBacktrackMeters &&
-                            it.distanceFromStartMeters <= previousDistance + config.maximumForwardJumpMeters
-                    }.minByOrNull { candidate ->
-                        candidate.distanceToRouteMeters +
-                            abs(candidate.distanceFromStartMeters - previousDistance) * config.progressPenalty
-                    }
-            if (
-                continuityCandidate != null &&
-                continuityCandidate.distanceToRouteMeters <=
-                nearest.distanceToRouteMeters + config.relockAdvantageMeters
-            ) {
-                continuityCandidate
-            } else {
-                nearest
-            }
+        scanRouteForProjection(points, point, previousDistanceFromStartMeters, config) {
+            cumulativeDistancesMeters[it]
         }
     }
 
-private data class SegmentProjection(
-    val segmentFraction: Double,
-    val distanceMeters: Double,
-)
-
-private fun projectPointOntoSegment(
-    start: GeoPoint,
-    end: GeoPoint,
+/** The same projection for a caller that keeps its distances between fixes as primitives. */
+internal fun projectPointOntoRoute(
+    points: List<GeoPoint>,
+    cumulativeDistancesMeters: DoubleArray,
     point: GeoPoint,
-): SegmentProjection {
-    val latitudeRadians = Math.toRadians(start.latitude)
-    val metersPerLatitude = 111_320.0
-    val metersPerLongitude = max(1.0, metersPerLatitude * cos(latitudeRadians))
-
-    val segmentX = (end.longitude - start.longitude) * metersPerLongitude
-    val segmentY = (end.latitude - start.latitude) * metersPerLatitude
-    val pointX = (point.longitude - start.longitude) * metersPerLongitude
-    val pointY = (point.latitude - start.latitude) * metersPerLatitude
-    val segmentLengthSquared = segmentX * segmentX + segmentY * segmentY
-    val segmentFraction =
-        if (segmentLengthSquared <= 0.0) {
-            0.0
-        } else {
-            ((pointX * segmentX + pointY * segmentY) / segmentLengthSquared).coerceIn(0.0, 1.0)
+    previousDistanceFromStartMeters: Double?,
+): RouteProjection? =
+    if (points.size < 2 || cumulativeDistancesMeters.size != points.size) {
+        null
+    } else {
+        scanRouteForProjection(points, point, previousDistanceFromStartMeters, RouteProjectionConfig()) {
+            cumulativeDistancesMeters[it]
         }
-    val projectedX = segmentX * segmentFraction
-    val projectedY = segmentY * segmentFraction
-    val deltaX = pointX - projectedX
-    val deltaY = pointY - projectedY
-    return SegmentProjection(
-        segmentFraction = segmentFraction,
-        distanceMeters = sqrt(deltaX * deltaX + deltaY * deltaY),
-    )
+    }
+
+/**
+ * Runs once per GPS fix over the whole route, so it keeps only the two best candidates instead of
+ * allocating one per segment. Ties go to the earliest segment.
+ */
+private inline fun scanRouteForProjection(
+    points: List<GeoPoint>,
+    point: GeoPoint,
+    previousDistanceFromStartMeters: Double?,
+    config: RouteProjectionConfig,
+    distanceAt: (Int) -> Double,
+): RouteProjection {
+    val hasPrevious =
+        previousDistanceFromStartMeters != null &&
+            previousDistanceFromStartMeters.isFinite() &&
+            previousDistanceFromStartMeters >= 0.0
+    val previousDistance = if (hasPrevious) previousDistanceFromStartMeters ?: 0.0 else 0.0
+    val windowStart = previousDistance - config.maximumBacktrackMeters
+    val windowEnd = previousDistance + config.maximumForwardJumpMeters
+    val nearest = BestRouteCandidate()
+    val continuity = BestRouteCandidate()
+    var startDistance = distanceAt(0)
+    for (index in 0 until points.lastIndex) {
+        val start = points[index]
+        val end = points[index + 1]
+        val metersPerLongitude = max(1.0, METERS_PER_LATITUDE * cos(Math.toRadians(start.latitude)))
+        val segmentX = (end.longitude - start.longitude) * metersPerLongitude
+        val segmentY = (end.latitude - start.latitude) * METERS_PER_LATITUDE
+        val pointX = (point.longitude - start.longitude) * metersPerLongitude
+        val pointY = (point.latitude - start.latitude) * METERS_PER_LATITUDE
+        val fraction = segmentFraction(segmentX, segmentY, pointX, pointY)
+        val deltaX = pointX - segmentX * fraction
+        val deltaY = pointY - segmentY * fraction
+        val distanceToRoute = sqrt(deltaX * deltaX + deltaY * deltaY)
+        val endDistance = distanceAt(index + 1)
+        val distanceFromStart = startDistance + (endDistance - startDistance) * fraction
+        startDistance = endDistance
+
+        nearest.offer(index, fraction, distanceFromStart, distanceToRoute, score = distanceToRoute)
+        if (hasPrevious && distanceFromStart >= windowStart && distanceFromStart <= windowEnd) {
+            val penalty = abs(distanceFromStart - previousDistance) * config.progressPenalty
+            continuity.offer(index, fraction, distanceFromStart, distanceToRoute, score = distanceToRoute + penalty)
+        }
+    }
+    val keepsProgress =
+        continuity.found &&
+            continuity.distanceToRouteMeters <= nearest.distanceToRouteMeters + config.relockAdvantageMeters
+    return (if (keepsProgress) continuity else nearest).toProjection()
+}
+
+private class BestRouteCandidate {
+    private var segmentIndex = -1
+    private var segmentFraction = 0.0
+    private var distanceFromStartMeters = 0.0
+    private var score = 0.0
+    var distanceToRouteMeters = 0.0
+        private set
+
+    val found: Boolean get() = segmentIndex >= 0
+
+    fun offer(
+        segmentIndex: Int,
+        segmentFraction: Double,
+        distanceFromStartMeters: Double,
+        distanceToRouteMeters: Double,
+        score: Double,
+    ) {
+        if (found && score >= this.score) return
+        this.segmentIndex = segmentIndex
+        this.segmentFraction = segmentFraction
+        this.distanceFromStartMeters = distanceFromStartMeters
+        this.distanceToRouteMeters = distanceToRouteMeters
+        this.score = score
+    }
+
+    fun toProjection() =
+        RouteProjection(
+            segmentIndex = segmentIndex,
+            segmentFraction = segmentFraction,
+            distanceFromStartMeters = distanceFromStartMeters,
+            distanceToRouteMeters = distanceToRouteMeters,
+        )
+}
+
+private const val METERS_PER_LATITUDE = 111_320.0
+
+private fun segmentFraction(
+    segmentX: Double,
+    segmentY: Double,
+    pointX: Double,
+    pointY: Double,
+): Double {
+    val segmentLengthSquared = segmentX * segmentX + segmentY * segmentY
+    return if (segmentLengthSquared <= 0.0) {
+        0.0
+    } else {
+        ((pointX * segmentX + pointY * segmentY) / segmentLengthSquared).coerceIn(0.0, 1.0)
+    }
 }
