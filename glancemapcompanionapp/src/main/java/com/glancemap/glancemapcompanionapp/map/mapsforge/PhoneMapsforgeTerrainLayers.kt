@@ -34,6 +34,9 @@ import java.io.File
  */
 private const val PHONE_HILLSHADE_ASYMMETRY = 1.0
 
+/** Part of the saved tile cache id: raise it when the same DEM files are read differently. */
+private const val PHONE_HILLSHADE_INPUT_VERSION = 2
+
 /** The base layer the terrain layers are drawn over; No map has no [sourceFile], so it gets no hillshade. */
 internal data class PhoneMapsforgeTerrainBase(
     val sourceFile: File?,
@@ -230,7 +233,7 @@ internal class PhoneMapsforgeTerrainLayers(
         "phone-hillshade-${phoneMapsforgeIdentityHash(
             "${sourceFile.absolutePath}|${requestedSettings.demSource.id}|" +
                 "$requestedDataVersion|${demFiles.joinToString { it.name }}|" +
-                "asymmetry=$PHONE_HILLSHADE_ASYMMETRY",
+                "asymmetry=$PHONE_HILLSHADE_ASYMMETRY|input=$PHONE_HILLSHADE_INPUT_VERSION",
         )}"
 
     private fun attachReliefOverlay(
