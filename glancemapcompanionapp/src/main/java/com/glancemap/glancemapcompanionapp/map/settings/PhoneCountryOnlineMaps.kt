@@ -3,18 +3,18 @@ package com.glancemap.glancemapcompanionapp.map.settings
 import android.content.Context
 import android.content.SharedPreferences
 import android.telephony.TelephonyManager
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapRegion
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import java.util.Locale
 
 /**
  * The maps to switch on and list first in [country], the most useful one on top. Left out are the Swiss winter map
- * and the regional maps of a country that another map covers whole (Bavaria, Catalonia). Italy and Australia only
- * have regional maps, so theirs are switched on although they are blank in the rest of the country.
+ * and all regional maps, which wait until the phone is in their region ([addRegionalMapsOnce]). Italy and Australia
+ * only have those.
  */
 internal fun onlineMapsOfCountry(country: String): List<PhoneOnlineMapSource> =
     when (country.uppercase(Locale.ROOT)) {
         "AT" -> listOf(PhoneOnlineMapSource.BASEMAP_AT, PhoneOnlineMapSource.BASEMAP_AT_ORTHOPHOTO)
-        "AU" -> listOf(PhoneOnlineMapSource.NSW_TOPO)
         "CH", "LI" ->
             listOf(
                 PhoneOnlineMapSource.SWISS_TOPO,
@@ -31,7 +31,6 @@ internal fun onlineMapsOfCountry(country: String): List<PhoneOnlineMapSource> =
                 PhoneOnlineMapSource.IGN_ORTHOPHOTO,
                 PhoneOnlineMapSource.IGN_TOPO_1950,
             )
-        "IT" -> listOf(PhoneOnlineMapSource.PIEDMONT_TOPO, PhoneOnlineMapSource.SOUTH_TYROL_TOPO)
         "JP" -> listOf(PhoneOnlineMapSource.GSI_TOPO, PhoneOnlineMapSource.GSI_ORTHOPHOTO)
         "NO" -> listOf(PhoneOnlineMapSource.KARTVERKET_TOPO)
         "US" -> listOf(PhoneOnlineMapSource.USGS_TOPO, PhoneOnlineMapSource.USGS_IMAGERY)
@@ -51,22 +50,46 @@ internal fun addCountryMapsOnce(
     val maps = onlineMapsOfCountry(country)
     if (maps.isNotEmpty()) {
         val current = settings.load()
-        settings.save(
-            current.copy(
-                hiddenOnlineSources = current.hiddenOnlineSources - maps.toSet(),
-                onlineSourceOrder = maps + (current.onlineSourceOrder - maps.toSet()),
-            ),
-        )
+        settings.save(current.withMapsOnAndFirst(maps))
     }
     done.edit().putBoolean(KEY_DONE, true).apply()
 }
+
+/**
+ * Switches on the maps of the [region] the phone is in and lists them first, once per region: from then on the
+ * user's own choices stand. Maps that are all on already keep their place in the list. Returns the settings to use
+ * from now on, or null when nothing changes. The map that is open does not change.
+ */
+internal fun addRegionalMapsOnce(
+    done: SharedPreferences,
+    current: PhoneMapSettings,
+    region: PhoneOnlineMapRegion,
+): PhoneMapSettings? {
+    val key = KEY_REGION_DONE_PREFIX + region.name
+    if (done.getBoolean(key, false)) return null
+    done.edit().putBoolean(key, true).apply()
+    return current
+        .takeIf { region.maps.any(it.hiddenOnlineSources::contains) }
+        ?.withMapsOnAndFirst(region.maps)
+}
+
+private fun PhoneMapSettings.withMapsOnAndFirst(maps: List<PhoneOnlineMapSource>): PhoneMapSettings =
+    copy(
+        hiddenOnlineSources = hiddenOnlineSources - maps.toSet(),
+        onlineSourceOrder = maps + (onlineSourceOrder - maps.toSet()),
+    )
 
 internal fun addCountryMapsOnce(
     context: Context,
     settings: PhoneMapSettingsPreferences,
 ) {
-    val done = context.getSharedPreferences(PHONE_COUNTRY_MAPS_PREFERENCES_NAME, Context.MODE_PRIVATE)
-    addCountryMapsOnce(done, settings, phoneCountry(context))
+    addCountryMapsOnce(phoneAddedMaps(context), settings, phoneCountry(context))
+}
+
+/** Remembers for which country and regions the maps were switched on. */
+internal fun phoneAddedMaps(context: Context): SharedPreferences {
+    val name = PHONE_COUNTRY_MAPS_PREFERENCES_NAME
+    return context.getSharedPreferences(name, Context.MODE_PRIVATE)
 }
 
 /**
@@ -79,6 +102,7 @@ private fun phoneCountry(context: Context): String? {
         .firstOrNull { !it.isNullOrBlank() }
 }
 
-/** Cleared by the settings reset, which brings the country's maps back with the other defaults. */
+/** Cleared by the settings reset, which brings the country's and regions' maps back with the other defaults. */
 internal const val PHONE_COUNTRY_MAPS_PREFERENCES_NAME = "phone_country_maps"
 private const val KEY_DONE = "added"
+private const val KEY_REGION_DONE_PREFIX = "added_region_"

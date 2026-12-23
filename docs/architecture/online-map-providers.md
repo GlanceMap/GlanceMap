@@ -75,9 +75,17 @@ puts them first, in the map picker and in Settings. The country comes from the m
 SIM card, else the phone's region setting; no permission, position or request is involved. It happens
 once, so later choices and trips abroad change nothing; a map added to the app later stays off
 where it already happened. OpenTopoMap still opens first, because
-national maps are blank abroad. Bavaria, Catalonia and the Swiss winter map stay off; in Germany
-TopPlusOpen moves to the top instead. Italy and Australia have only regional maps, so those are
-switched on there although they are blank in the rest of the country. A new national map needs an entry in `onlineMapsOfCountry`.
+national maps are blank abroad. The Swiss winter map stays off, and in Germany TopPlusOpen moves to the top.
+A new national map needs an entry in `onlineMapsOfCountry`.
+
+Regional maps (Bavaria, Catalonia, Piedmont, South Tyrol, New South Wales) wait until the phone is in their region.
+`PhoneMapRegionalMapsEffect` compares the position the map already shows with rough outlines in
+`PhoneOnlineMapRegion`; it adds no permission, location request or network request, so without location access they
+stay off. The region's maps are then switched on and listed first (`addRegionalMapsOnce`), once per region and also on
+trips abroad and on existing installs. If they are all on already, only the visit is remembered. Afterwards the user's
+choices stand, and the open map never changes. The outlines are simplified from OpenStreetMap borders to about 0.1° at
+most, because the providers' rectangles also hold neighbours (Bavaria's holds Stuttgart and Innsbruck). A new regional
+map needs an entry there.
 
 TopPlusOpen uses the `web_scale` layer because the plain `web` layer returns
 blank tiles above its native detail outside Germany.

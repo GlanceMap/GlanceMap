@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Wanderwege finden</string>
     <string name="trails_unnamed">Weg ohne Namen</string>
+    <string name="trails_numbered">Weg %1$s</string>
     <string name="trails_loading">Wanderwege werden gesucht…</string>
     <string name="trails_row_away">%1$s entfernt</string>
     <string name="trails_row_long_distance">Fernwanderweg</string>
@@ -9,6 +10,7 @@
     <string name="trails_row_ferry">Mit Fähre</string>
     <string name="trails_row_train">Mit Zugfahrt</string>
     <string name="trails_credit">Wanderwege von Waymarked Trails, © OpenStreetMap-Mitwirkende</string>
+    <string name="trails_credit_swiss">Wanderwege von SchweizMobil, © Bundesamt für Strassen ASTRA</string>
     <string name="trails_empty_title">Keine markierten Wanderwege hier</string>
     <string name="trails_empty_text">Verschiebe die Karte oder suche einen anderen Ort.</string>
     <string name="trails_zoom_title">Zoome hinein, um Wanderwege zu sehen</string>
@@ -24,6 +26,7 @@
     <string name="trails_action_library">Bibliothek öffnen</string>
     <string name="trails_action_retry">Erneut versuchen</string>
     <string name="trails_action_more">Mehr Infos</string>
+    <string name="trails_action_less">Weniger Infos</string>
     <string name="trails_action_save">In Bibliothek speichern</string>
     <string name="trails_action_show">In Bibliothek anzeigen</string>
     <string name="trails_action_source">Quelle ansehen</string>
@@ -42,7 +45,7 @@
     <string name="trails_fact_marked">Markierung</string>
     <string name="trails_fact_conditions">Verhältnisse</string>
     <string name="trails_type_loop">Rundweg</string>
-    <string name="trails_type_one_way">Streckenweg</string>
+    <string name="trails_type_one_way">A nach B</string>
     <string name="trails_conditions_text">Nicht geprüft. Informiere dich vor dem Start über Schnee, Sperrungen und Wetter.</string>
     <string name="trails_estimates">Zeit, Aufstieg und Abstieg sind Schätzungen.</string>
     <string name="trails_gaps">Ein Teil dieses Wegs ist nicht kartiert. Die Länge ist unvollständig, Zeit und Aufstieg werden nicht angezeigt.</string>
@@ -67,8 +70,11 @@
     <string name="discovery_use_center">Kartenmitte verwenden</string>
     <string name="trails_row_climb">%1$s Aufstieg</string>
     <string name="trails_count_filtered">%1$d von %2$d Wegen</string>
+    <string name="trails_filter_shape">Rundweg oder A nach B</string>
     <string name="trails_filter_distance">Distanz</string>
     <string name="trails_filter_difficulty">Schwierigkeit</string>
+    <string name="trails_filter_source">Quelle</string>
+    <string name="trails_source_failed">Keine Antwort von %1$s</string>
     <string name="trails_filter_up_to">Bis %1$s</string>
     <string name="trails_filter_checking">%1$d von %2$d geprüft</string>
     <string name="trails_filter_none">Keine Wege passen zu deinen Filtern</string>
@@ -86,5 +92,9 @@
     <plurals name="trails_count">
         <item quantity="one">%1$d Weg</item>
         <item quantity="other">%1$d Wege</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d Weg hier</item>
+        <item quantity="other">%1$d Wege hier</item>
     </plurals>
 </resources>

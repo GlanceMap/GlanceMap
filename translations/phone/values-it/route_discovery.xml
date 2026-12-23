@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Trova sentieri</string>
     <string name="trails_unnamed">Sentiero senza nome</string>
+    <string name="trails_numbered">Sentiero %1$s</string>
     <string name="trails_loading">Ricerca dei sentieri…</string>
     <string name="trails_row_away">a %1$s</string>
     <string name="trails_row_long_distance">Sentiero a lunga percorrenza</string>
@@ -9,6 +10,7 @@
     <string name="trails_row_ferry">Include un traghetto</string>
     <string name="trails_row_train">Include un treno</string>
     <string name="trails_credit">Sentieri da Waymarked Trails, © collaboratori di OpenStreetMap</string>
+    <string name="trails_credit_swiss">Sentieri da SvizzeraMobile, © Ufficio federale delle strade USTRA</string>
     <string name="trails_empty_title">Nessun sentiero segnalato qui</string>
     <string name="trails_empty_text">Sposta la mappa o cerca un altro luogo.</string>
     <string name="trails_zoom_title">Ingrandisci per vedere i sentieri</string>
@@ -24,6 +26,7 @@
     <string name="trails_action_library">Apri Biblioteca</string>
     <string name="trails_action_retry">Riprova</string>
     <string name="trails_action_more">Altre info</string>
+    <string name="trails_action_less">Meno info</string>
     <string name="trails_action_save">Salva in Biblioteca</string>
     <string name="trails_action_show">Mostra in Biblioteca</string>
     <string name="trails_action_source">Vedi fonte</string>
@@ -42,7 +45,7 @@
     <string name="trails_fact_marked">Segnaletica</string>
     <string name="trails_fact_conditions">Condizioni</string>
     <string name="trails_type_loop">Anello</string>
-    <string name="trails_type_one_way">Solo andata</string>
+    <string name="trails_type_one_way">Da A a B</string>
     <string name="trails_conditions_text">Non verificate. Informati su neve, chiusure e meteo prima di partire.</string>
     <string name="trails_estimates">Tempo, salita e discesa sono stime.</string>
     <string name="trails_gaps">Una parte di questo sentiero non è mappata. La lunghezza è incompleta e tempo e salita non vengono mostrati.</string>
@@ -67,8 +70,11 @@
     <string name="discovery_use_center">Usa il centro della mappa</string>
     <string name="trails_row_climb">%1$s di salita</string>
     <string name="trails_count_filtered">%1$d sentieri su %2$d</string>
+    <string name="trails_filter_shape">Anello o da A a B</string>
     <string name="trails_filter_distance">Distanza</string>
     <string name="trails_filter_difficulty">Difficoltà</string>
+    <string name="trails_filter_source">Fonte</string>
+    <string name="trails_source_failed">Nessuna risposta da %1$s</string>
     <string name="trails_filter_up_to">Fino a %1$s</string>
     <string name="trails_filter_checking">%1$d controllati su %2$d</string>
     <string name="trails_filter_none">Nessun sentiero corrisponde ai tuoi filtri</string>
@@ -87,5 +93,10 @@
         <item quantity="one">%1$d sentiero</item>
         <item quantity="many">%1$d sentieri</item>
         <item quantity="other">%1$d sentieri</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d sentiero qui</item>
+        <item quantity="many">%1$d sentieri qui</item>
+        <item quantity="other">%1$d sentieri qui</item>
     </plurals>
 </resources>

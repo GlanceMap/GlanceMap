@@ -13,8 +13,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Leaves the trails that fit the hiker's filters. The provider's list has no length, time or climb, so while a filter
- * is on each listed trail is read, nearest first, as far as the filters need. Without filters nothing is read here.
+ * Leaves the trails that fit the hiker's filters. The provider's list has no length, time or climb, so while such a
+ * filter is on each listed trail is read, nearest first, as far as the filters need. Without filters nothing is read
+ * here.
  */
 internal class TrailFiltering(
     scope: CoroutineScope,
@@ -55,11 +56,6 @@ internal class TrailFiltering(
         forgetFailures()
     }
 
-    suspend fun loadRow(trail: PublishedTrail) {
-        // With a filter on every listed trail is read here, so a row asks for nothing of its own.
-        if (!filters.value.isActive) summaries.loadRow(trail)
-    }
-
     private suspend fun readNext() {
         changes.first { it.next() != null }
         // The other reader may have taken it since.
@@ -92,24 +88,24 @@ internal class TrailFiltering(
     ) {
         fun next(): TrailReading? =
             if (reading && filters.isActive) {
-                trails.firstNotNullOfOrNull { nearby -> readingOf(nearby.trail)?.takeIf { it !in asked } }
+                trails.firstNotNullOfOrNull { nearby -> readingOf(nearby)?.takeIf { it !in asked } }
             } else {
                 null
             }
 
         fun filtered(): FilteredTrails {
             if (!filters.isActive) return FilteredTrails(matching = trails, total = trails.size)
-            val open = trails.filter { filters.fits(it.trail, summaries[it.trail.id]) == null }
+            val open = trails.filter { filters.fits(it, summaries[it.trail.id]) == null }
             val (pending, unknown) =
-                open.partition { nearby -> readingOf(nearby.trail)?.let { asked[it] != false } == true }
+                open.partition { nearby -> readingOf(nearby)?.let { asked[it] != false } == true }
             return FilteredTrails(
-                matching = trails.filter { filters.fits(it.trail, summaries[it.trail.id]) == true },
+                matching = trails.filter { filters.fits(it, summaries[it.trail.id]) == true },
                 unknown = unknown,
                 pending = pending.size,
                 total = trails.size,
             )
         }
 
-        private fun readingOf(trail: PublishedTrail) = filters.reading(trail, summaries[trail.id])
+        private fun readingOf(nearby: NearbyTrail) = filters.reading(nearby, summaries[nearby.trail.id])
     }
 }

@@ -101,6 +101,8 @@ Worldwide:
 2. OpenStreetMap standard map
    - https://www.openstreetmap.org/copyright
    - Tile usage policy: https://operations.osmfoundation.org/policies/tiles/
+   - The app also contains rough outlines of the regions that have their own map, simplified from OpenStreetMap
+     (© OpenStreetMap contributors, ODbL)
 
 3. OpenFreeMap, also used by the Names overlay
    - https://openfreemap.org/
@@ -250,7 +252,15 @@ Off until you turn them on. They load online, also over an offline map.
    - OpenStreetMap data
    - No published terms for using its service in an app were found.
 
-2. Climbing areas and free-flying takeoffs and landings
+2. Find trails in Switzerland and Liechtenstein: "Wanderland Schweiz" of SchweizMobil
+   - https://schweizmobil.ch/en/hiking-in-switzerland
+   - Data: Federal Roads Office FEDRO, SchweizMobil and the cantons, layer `ch.astra.wanderland` of
+     https://api3.geo.admin.ch/
+   - Heights along a route: swisstopo's profile service on the same host
+   - Open use, the source must be named: https://opendata.swiss/en/terms-of-use
+   - The service asks for fair use: one request per searched area, no bulk downloads.
+
+3. Climbing areas and free-flying takeoffs and landings
    - Imported from OpenStreetMap through the Overpass API above, for the chosen area only.
 
 - A mapped trail, climbing or flying place does not mean that access, climbing or flying is

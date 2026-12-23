@@ -1,9 +1,12 @@
 package com.glancemap.glancemapcompanionapp.map.settings
 
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapRegion
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import com.glancemap.glancemapcompanionapp.map.render.countryCode
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +19,7 @@ class PhoneCountryOnlineMapsTest {
             PhoneOnlineMapSource.IGN_ORTHOPHOTO,
             PhoneOnlineMapSource.IGN_TOPO_1950,
         )
+    private val bavarian = listOf(PhoneOnlineMapSource.BAYERN_TOPO, PhoneOnlineMapSource.BAYERN_ORTHOPHOTO)
 
     @Test
     fun theCountrysMapsAreOnAndFirstAndTheOthersAreUnchanged() {
@@ -57,10 +61,41 @@ class PhoneCountryOnlineMapsTest {
     }
 
     @Test
-    fun everyCountryWithNationalMapsHasAnEntry() {
-        PhoneOnlineMapSource.entries.mapNotNull { it.countryCode }.toSet().forEach { country ->
+    fun aRegionsMapsAreOnAndFirstWithoutTouchingTheOthers() {
+        addCountryMapsOnce(done, settings, "DE")
+        val before = settings.load()
+
+        val added = settings.save(checkNotNull(addRegionalMapsOnce(done, before, PhoneOnlineMapRegion.BAVARIA)))
+
+        assertEquals(before.hiddenOnlineSources - bavarian.toSet(), added.hiddenOnlineSources)
+        assertEquals(bavarian + (before.onlineSourceOrder - bavarian.toSet()), added.onlineSourceOrder)
+        assertEquals(added, settings.load())
+    }
+
+    @Test
+    fun aRegionalMapTheUserSwitchedOffStaysOff() {
+        addRegionalMapsOnce(done, settings.load(), PhoneOnlineMapRegion.BAVARIA)
+        val off = settings.load().copy(hiddenOnlineSources = DEFAULT_HIDDEN_ONLINE_MAP_SOURCES)
+
+        assertNull(addRegionalMapsOnce(done, off, PhoneOnlineMapRegion.BAVARIA))
+        // Another region still gets its own first time.
+        assertNotNull(addRegionalMapsOnce(done, off, PhoneOnlineMapRegion.SOUTH_TYROL))
+    }
+
+    @Test
+    fun regionalMapsThatAreAlreadyOnKeepTheirPlace() {
+        val on = settings.load().let { it.copy(hiddenOnlineSources = it.hiddenOnlineSources - bavarian.toSet()) }
+        assertNull(addRegionalMapsOnce(done, on, PhoneOnlineMapRegion.BAVARIA))
+    }
+
+    @Test
+    fun everyNationalOrRegionalMapHasACountryOrARegion() {
+        val regional = PhoneOnlineMapRegion.entries.flatMap { it.maps }
+        val countries = PhoneOnlineMapSource.entries.mapNotNull { it.countryCode }.toSet()
+        countries.forEach { country ->
             val maps = onlineMapsOfCountry(country)
-            assertTrue(country, maps.isNotEmpty())
+            assertTrue(country, maps.isNotEmpty() || regional.any { it.countryCode == country })
+            assertTrue(country, maps.none(regional::contains))
             assertTrue(country, maps.all { it.countryCode == country || it == PhoneOnlineMapSource.BKG_TOPPLUS_OPEN })
         }
     }

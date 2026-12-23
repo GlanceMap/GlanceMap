@@ -135,7 +135,11 @@ When you open Find trails in the companion app, it asks Waymarked Trails for
 the hiking trails around the area shown on the map, and again when you move
 the map to another area. It then asks for the details of trails in the list,
 and of a trail you open. Waymarked Trails does not receive your tracks or
-recorded location.
+recorded location. Where that area reaches Switzerland or Liechtenstein, Find
+trails also asks the Swiss federal geoportal (`api3.geo.admin.ch`) for the
+SchweizMobil routes of the area, and for the heights along those routes. It
+does not receive your tracks or recorded location either. You can switch
+either source off with the Source filter.
 
 When online routing is on, the companion app sends the points of a route it
 has to calculate to BRouter (`brouter.de`). These can include your current
@@ -199,6 +203,7 @@ Providers used by the current app configuration include:
   regional online maps)
 - `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays,
   Find trails)
+- `api3.geo.admin.ch` (Find trails in Switzerland and Liechtenstein)
 - `tiles.opensnowmap.org` (optional ski pistes overlay)
 - `gps.tile.openstreetmap.org` (optional GPS traces overlay)
 - `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)

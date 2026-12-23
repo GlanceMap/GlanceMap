@@ -101,6 +101,7 @@ internal class FakeTrailProvider : PublishedTrailProvider {
     val details = mutableListOf<Pair<String, Boolean>>()
     var found = emptyList<FoundTrail>()
     var complete = true
+    var failed = emptySet<TrailOrigin>()
     var onDiscover: suspend () -> Unit = {}
     var onDetail: suspend (PublishedTrail) -> PublishedTrail = {
         it.copy(geometry = flatLine(500.0), geometryComplete = true)
@@ -109,7 +110,7 @@ internal class FakeTrailProvider : PublishedTrailProvider {
     override suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult {
         searches += query
         onDiscover()
-        return TrailSearchResult(found, complete)
+        return TrailSearchResult(found, complete, failed)
     }
 
     override suspend fun detail(

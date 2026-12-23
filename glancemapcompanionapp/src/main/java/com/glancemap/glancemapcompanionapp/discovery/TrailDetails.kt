@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditCalendar
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Watch
@@ -30,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +47,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
@@ -60,18 +64,25 @@ internal fun TrailDetails(
     edits: TrailDetailsEdits,
     actions: FindTrailsPanelActions,
 ) {
+    val scroll = rememberScrollState()
+    // The short view starts at its top again, not somewhere the longer one was scrolled to.
+    LaunchedEffect(display.expanded) { if (!display.expanded) scroll.scrollTo(0) }
     Column(Modifier.fillMaxSize().testTag("trail-details")) {
         TrailDetailsHeader(state, display.isMetric, edits.onBack)
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (state.loading) TrailDetailsLoading()
             state.problem?.let { TrailDetailsProblem(it) }
             if (savedRouteId != null) SavedTrailNote(actions.onOpenLibrary)
             if (state.trail.canSave) {
-                TrailFacts(state.trail, display)
-                TrailMoreButton(state.trail, display.expanded, actions.onMoreInfo)
+                TrailFacts(state.trail, display.isMetric)
+                TrailMoreButton(display.expanded, actions.onMoreInfo)
+                if (display.expanded) {
+                    TrailMoreFacts(state.trail, display.isMetric)
+                    TrailSourceButton(state.trail)
+                }
             }
         }
         val send = actions.onSendRoute?.let { send -> savedRouteId?.let { id -> { send(id) } } }
@@ -91,7 +102,7 @@ private fun TrailDetailsHeader(
         }
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
-                state.trail.title,
+                trailTitle(state.trail),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
@@ -101,14 +112,13 @@ private fun TrailDetailsHeader(
                 listOfNotNull(
                     state.trail.difficulty?.let { stringResource(it.nameResource) },
                     state.metersAway?.let { trailDistanceAway(it, isMetric) },
+                    state.trail.source.origin.label,
                 )
-            if (facts.isNotEmpty()) {
-                Text(
-                    facts.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                facts.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         TrailSignBadge(state.trail.sign)
     }
@@ -157,16 +167,29 @@ private fun SavedTrailNote(onOpenLibrary: () -> Unit) {
     }
 }
 
-/** More of the trail, then where it was published once everything is shown. */
+/** Opens the rest of the trail's facts and closes them again, always in the same place. */
 @Composable
 private fun TrailMoreButton(
-    trail: PublishedTrail,
     expanded: Boolean,
-    onMoreInfo: () -> Unit,
+    onChange: (more: Boolean) -> Unit,
 ) {
+    val state =
+        stringResource(if (expanded) R.string.settings_section_expanded else R.string.settings_section_collapsed)
+    TextButton(
+        onClick = { onChange(!expanded) },
+        modifier = Modifier.testTag("trail-more").semantics { stateDescription = state },
+    ) {
+        Text(stringResource(if (expanded) R.string.trails_action_less else R.string.trails_action_more))
+        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+    }
+}
+
+/** Where the trail was published. */
+@Composable
+private fun TrailSourceButton(trail: PublishedTrail) {
     val uriHandler = LocalUriHandler.current
-    TextButton(onClick = { if (expanded) uriHandler.openUri(trail.source.url) else onMoreInfo() }) {
-        Text(stringResource(if (expanded) R.string.trails_action_source else R.string.trails_action_more))
+    TextButton(onClick = { uriHandler.openUri(trail.source.url) }) {
+        Text(stringResource(R.string.trails_action_source))
     }
 }
 
@@ -191,9 +214,9 @@ private fun TrailDetailsButtons(
         }
         when {
             state.loading -> Unit
-            state.problem == OpenTrailProblem.TOO_LONG -> TrailButtons(source)
+            state.problem == OpenTrailProblem.TOO_LONG -> TrailButtons(listOf(source))
             state.problem != null ->
-                TrailButtons(stringResource(R.string.trails_action_retry) to edits.onRetry, source)
+                TrailButtons(listOf(stringResource(R.string.trails_action_retry) to edits.onRetry, source))
             else -> TrailHikeButtons(state, edits, metric, if (saved) onSend else edits.onSave, saved)
         }
     }

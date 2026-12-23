@@ -2,6 +2,7 @@
 <resources>
     <string name="trails_title">Trouver des sentiers</string>
     <string name="trails_unnamed">Sentier sans nom</string>
+    <string name="trails_numbered">Sentier %1$s</string>
     <string name="trails_loading">Recherche de sentiers…</string>
     <string name="trails_row_away">à %1$s</string>
     <string name="trails_row_long_distance">Sentier de grande randonnée</string>
@@ -9,6 +10,7 @@
     <string name="trails_row_ferry">Comprend un ferry</string>
     <string name="trails_row_train">Comprend un train</string>
     <string name="trails_credit">Sentiers de Waymarked Trails, © contributeurs OpenStreetMap</string>
+    <string name="trails_credit_swiss">Sentiers de SuisseMobile, © Office fédéral des routes OFROU</string>
     <string name="trails_empty_title">Aucun sentier balisé ici</string>
     <string name="trails_empty_text">Déplacez la carte ou cherchez un autre lieu.</string>
     <string name="trails_zoom_title">Zoomez pour voir les sentiers</string>
@@ -24,6 +26,7 @@
     <string name="trails_action_library">Ouvrir la Bibliothèque</string>
     <string name="trails_action_retry">Réessayer</string>
     <string name="trails_action_more">Plus d’infos</string>
+    <string name="trails_action_less">Moins d’infos</string>
     <string name="trails_action_save">Enregistrer</string>
     <string name="trails_action_show">Voir dans la Bibliothèque</string>
     <string name="trails_action_source">Voir la source</string>
@@ -42,7 +45,7 @@
     <string name="trails_fact_marked">Balisage</string>
     <string name="trails_fact_conditions">Conditions</string>
     <string name="trails_type_loop">Boucle</string>
-    <string name="trails_type_one_way">Aller simple</string>
+    <string name="trails_type_one_way">De A à B</string>
     <string name="trails_conditions_text">Non vérifiées. Renseignez-vous sur la neige, les fermetures et la météo avant de partir.</string>
     <string name="trails_estimates">La durée, la montée et la descente sont des estimations.</string>
     <string name="trails_gaps">Une partie de ce sentier n’est pas cartographiée. Sa longueur est incomplète, et sa durée et son dénivelé ne sont pas affichés.</string>
@@ -67,8 +70,11 @@
     <string name="discovery_use_center">Utiliser le centre de la carte</string>
     <string name="trails_row_climb">%1$s de montée</string>
     <string name="trails_count_filtered">%1$d sentiers sur %2$d</string>
+    <string name="trails_filter_shape">Boucle ou de A à B</string>
     <string name="trails_filter_distance">Distance</string>
     <string name="trails_filter_difficulty">Difficulté</string>
+    <string name="trails_filter_source">Source</string>
+    <string name="trails_source_failed">Pas de réponse de %1$s</string>
     <string name="trails_filter_up_to">Jusqu’à %1$s</string>
     <string name="trails_filter_checking">%1$d vérifiés sur %2$d</string>
     <string name="trails_filter_none">Aucun sentier ne correspond à vos filtres</string>
@@ -87,5 +93,10 @@
         <item quantity="one">%1$d sentier</item>
         <item quantity="many">%1$d sentiers</item>
         <item quantity="other">%1$d sentiers</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d sentier ici</item>
+        <item quantity="many">%1$d sentiers ici</item>
+        <item quantity="other">%1$d sentiers ici</item>
     </plurals>
 </resources>

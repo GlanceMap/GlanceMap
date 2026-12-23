@@ -15,6 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,7 +31,18 @@ internal data class TrailResultsState(
     val loading: Boolean = true,
     val tooLarge: Boolean = false,
     val problem: FindTrailsProblem? = null,
-)
+    /** The sources that have trails in this area, also those the hiker switched off. */
+    val origins: Set<TrailOrigin> = setOf(TrailOrigin.OPEN_STREET_MAP),
+    /** Sources that did not answer; the trails of the others are shown. */
+    val failed: Set<TrailOrigin> = emptySet(),
+) {
+    /** Whose data is shown. */
+    fun creditedOrigins(): Set<TrailOrigin> =
+        trails
+            .map { it.trail.source.origin }
+            .toSortedSet()
+            .ifEmpty { origins }
+}
 
 internal enum class OpenTrailProblem { OFFLINE, SERVICE, TOO_LONG }
 
@@ -60,6 +74,7 @@ internal class FindTrailsViewModel(
     val open = mutableOpen.asStateFlow()
     val summaries = TrailSummaries(deps.repository)
     val filtering = TrailFiltering(viewModelScope, results, summaries, deps.filters)
+    val onMap = TrailsOnMap(viewModelScope, filtering.shown, summaries.values)
     val library = TrailLibrary(viewModelScope, deps.library, mutableOpen)
     val placePick = TrailPlacePick()
 
@@ -69,12 +84,26 @@ internal class FindTrailsViewModel(
     private var searchJob: Job? = null
     private var openJob: Job? = null
 
+    /** Left alone until [retry], so a struggling source is not asked at every map move. */
+    private var failed = emptySet<TrailOrigin>()
+
+    init {
+        viewModelScope.launch {
+            filtering.filters
+                .map { it.sourcesOff }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { retry() }
+        }
+    }
+
     /**
      * The map came to rest on [next]. Trails already found are only sorted again; another area is searched. After a
      * failure nothing is asked until [retry], so a struggling service is not asked at every map move.
      */
     fun showArea(next: TrailMapView) {
         view = next
+        onMap.showScale(next.metersPerDp)
         filtering.start()
         val found = search
         when {
@@ -84,7 +113,7 @@ internal class FindTrailsViewModel(
             }
             found != null && found.covers(next) -> {
                 searchJob?.cancel()
-                mutableResults.value = TrailResultsState(found.trailsIn(next), loading = false)
+                mutableResults.value = found.shownIn(next)
             }
             results.value.problem != null -> Unit
             // A small move keeps the search that is already running.
@@ -93,6 +122,7 @@ internal class FindTrailsViewModel(
     }
 
     fun retry() {
+        failed = emptySet()
         view?.let { if (it.isTooLarge) showArea(it) else searchArea(it) }
     }
 
@@ -100,6 +130,7 @@ internal class FindTrailsViewModel(
     fun stopSearch() {
         searchJob?.cancel()
         filtering.stop()
+        failed = emptySet()
         library.forgetHike()
     }
 
@@ -109,24 +140,44 @@ internal class FindTrailsViewModel(
             mutableResults.value = TrailResultsState(loading = false, problem = FindTrailsProblem.OFFLINE)
             return
         }
+        val covering = TrailOrigin.covering(next.query())
+        val asked = covering.without(filtering.filters.value.sourcesOff) - failed
+        if (asked.isEmpty()) {
+            showNoAnswer(covering)
+            return
+        }
         searching = TrailSearch(next, TrailSearchResult())
         mutableResults.update { it.copy(loading = true, tooLarge = false, problem = null) }
         searchJob =
             viewModelScope.launch {
                 attempt(
                     onFailure = {
-                        mutableResults.value =
-                            TrailResultsState(loading = false, problem = FindTrailsProblem.SERVICE)
+                        failed = failed + asked
+                        showNoAnswer(covering)
                     },
                 ) {
-                    val found = TrailSearch(next, deps.repository.discover(next.query()))
+                    val answer = deps.repository.discover(next.query().copy(origins = asked))
+                    failed = failed + answer.failed
+                    val found = TrailSearch(next, answer.copy(failed = failed intersect covering), covering)
                     val latest = view ?: next
                     search = found
-                    mutableResults.value = TrailResultsState(found.trailsIn(latest), loading = false)
+                    mutableResults.value = found.shownIn(latest)
                     // The map moved meanwhile, in an area too crowded for one list.
                     if (!found.covers(latest)) searchArea(latest)
                 }
             }
+    }
+
+    /** While a source is switched off the filters stay in reach, as it may be the one that answers. */
+    private fun showNoAnswer(covering: Set<TrailOrigin>) {
+        val othersOff = !failed.containsAll(covering)
+        mutableResults.value =
+            TrailResultsState(
+                loading = false,
+                problem = if (othersOff) null else FindTrailsProblem.SERVICE,
+                origins = covering,
+                failed = failed intersect covering,
+            )
     }
 
     fun openTrail(
@@ -176,7 +227,20 @@ internal class FindTrailsViewModel(
 
 private fun findTrailsDependencies(application: Application): FindTrailsDependencies {
     val library = RouteLibraryRepository(application)
-    val provider = WaymarkedPublishedTrailProvider(TrailDiscoveryHttp(), application.getString(R.string.trails_unnamed))
+    val http = TrailDiscoveryHttp()
+    val provider =
+        CombinedTrailProvider(
+            mapOf(
+                TrailOrigin.OPEN_STREET_MAP to
+                    WaymarkedPublishedTrailProvider(http, application.getString(R.string.trails_unnamed)),
+                TrailOrigin.SWITZERLAND to
+                    SwissTrailProvider(
+                        http,
+                        application.resources.configuration.locales[0]
+                            .language,
+                    ),
+            ),
+        )
     return FindTrailsDependencies(
         repository = TrailDiscoveryRepository(provider),
         isOnline = application::hasValidatedInternet,

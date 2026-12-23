@@ -26,6 +26,7 @@ internal data class TrailSummary(
     val tooLong: Boolean = false,
     /** Null when it is unknown or not reliable; [heightsRead] says whether it was asked for. */
     val climb: TrailClimb? = null,
+    val ends: TrailEnds? = null,
     val heightsRead: Boolean = false,
 )
 
@@ -48,7 +49,10 @@ internal class TrailDiscoveryRepository(
     suspend fun discover(query: TrailDiscoveryQuery): TrailSearchResult =
         withContext(io) {
             searches[query]?.takeIf { (at, _) -> nowMillis() - at < SEARCH_LIFETIME_MILLIS }?.second
-                ?: withinDeadline { provider.discover(query) }.also { searches[query] = nowMillis() to it }
+                ?: withinDeadline { provider.discover(query) }.also {
+                    // Without all its sources it is asked again next time.
+                    if (it.failed.isEmpty()) searches[query] = nowMillis() to it
+                }
         }
 
     suspend fun detail(trail: PublishedTrail): PublishedTrail =
@@ -94,6 +98,7 @@ internal class TrailDiscoveryRepository(
             distanceMeters = distanceMeters,
             difficulty = difficulty,
             transport = transport,
+            ends = ends,
             climb =
                 profile
                     ?.takeIf { hasReliableClimb }
