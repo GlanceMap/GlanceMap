@@ -4,7 +4,9 @@ Settings › Advanced › Data storage moves the phone's managed data (maps, POI
 routing, BRouter profiles, route library, trip plan, weather, watch GPX exports) between
 "Internal storage / GlanceMap" (`filesDir/GlanceMap`) and "SD card / GlanceMap" (the app's
 folder on the removable volume). `PhoneOfflineStorageMigration` runs the move as one
-journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`).
+journaled transaction (`GlanceMap-storage-migration.properties` in `filesDir`). Bavaria's
+downloaded trails (about 5 MB in `filesDir/bavaria-trails`, see [Find trails](route-discovery.md)) always stay in the
+app's internal storage.
 
 ## Phases
 

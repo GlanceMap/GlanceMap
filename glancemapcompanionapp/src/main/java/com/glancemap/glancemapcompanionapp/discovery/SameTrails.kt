@@ -5,8 +5,8 @@ import com.glancemap.trailcore.geo.haversineDistanceMeters
 import kotlin.math.ceil
 
 /**
- * The trails of all sources, each walk once. Two entries are the same walk when they have the same number and run along
- * each other for nearly their whole way within the searched area. When that is not certain, both are kept.
+ * The trails of all sources, each walk once. Two entries are the same walk when they have the same number or name and
+ * run along each other for nearly their whole way within the searched area. When that is not certain, both are kept.
  */
 internal fun trailsShownOnce(
     sources: List<List<FoundTrail>>,
@@ -33,11 +33,13 @@ private fun FoundTrail.isSameWalk(
     other: FoundTrail,
     query: TrailDiscoveryQuery,
 ): Boolean {
-    val sameNumber = trail.number != null && trail.number == other.trail.number
+    val numbers = setOfNotNull(trail.number, other.trail.number)
+    val sameNumber = numbers.size == 1 && trail.number == other.trail.number
+    val sameName = numbers.size < 2 && trail.nameKey.length >= MIN_NAME && trail.nameKey == other.trail.nameKey
     // A stage is not the long trail it belongs to, though both run along each other.
     val sameKind = trail.longDistance == other.trail.longDistance
     val oneStage = trail.isStage || other.trail.isStage
-    return sameNumber && sameKind && (!oneStage || hasSameEndsAs(other)) && runsAlong(other, query)
+    return (sameName || sameNumber && sameKind) && (!oneStage || hasSameEndsAs(other)) && runsAlong(other, query)
 }
 
 private fun FoundTrail.runsAlong(
@@ -51,7 +53,16 @@ private fun FoundTrail.runsAlong(
 }
 
 private val PublishedTrail.number: String?
-    get() = sign?.label?.takeIf { label -> label.isNotEmpty() && label.all(Char::isDigit) }
+    get() =
+        sign
+            ?.label
+            ?.filterNot(Char::isWhitespace)
+            ?.uppercase()
+            ?.takeIf { it.any(Char::isDigit) }
+
+/** The name without what mappers write differently, such as "König-Ludwig-Weg" and "König Ludwig Weg". */
+private val PublishedTrail.nameKey: String
+    get() = if (named) title.filter(Char::isLetterOrDigit).lowercase() else ""
 
 private fun FoundTrail.hasSameEndsAs(other: FoundTrail): Boolean {
     val along = ends?.start.isNear(other.ends?.start) && ends?.finish.isNear(other.ends?.finish)
@@ -89,4 +100,7 @@ private const val COMPARED_STEP_METERS = 100.0
 private const val MIN_COMPARED_POINTS = 5
 private const val ALONG_METERS = 60.0
 private const val SAME_SHARE = 0.9
+
+/** Shorter names, and a number alone, are not told apart by themselves. */
+private const val MIN_NAME = 5
 private const val SAME_END_METERS = 300.0

@@ -26,11 +26,24 @@ internal fun TrailDiscoveryQuery.bounds(marginMeters: Double = 0.0): TrailBounds
     )
 }
 
+/** A closed outline written as latitude and longitude in degrees, such as "47.05,9.48 47.06,9.68". */
+internal fun trailOutline(points: String): List<GeoPoint> =
+    points.split(' ').map { point ->
+        val (latitude, longitude) = point.split(',').map(String::toDouble)
+        GeoPoint(latitude, longitude)
+    }
+
 /** Whether the closed [outline] and the box share any ground. */
-internal fun TrailBounds.touches(outline: List<GeoPoint>): Boolean =
-    outline.any(::contains) ||
-        outline.zipWithNext().any { (from, to) -> crosses(from, to) } ||
-        outline.surrounds(GeoPoint((south + north) / 2, (west + east) / 2))
+internal fun TrailBounds.touches(outline: List<GeoPoint>): Boolean {
+    val center = GeoPoint((south + north) / 2, (west + east) / 2)
+    return passedBy(outline) || outline.surrounds(center)
+}
+
+/** Whether any part of [line] is in the box. */
+internal fun TrailBounds.passedBy(line: List<GeoPoint>): Boolean {
+    val crossed = line.zipWithNext().any { (from, to) -> crosses(from, to) }
+    return crossed || line.any(::contains)
+}
 
 /** Whether the straight way between two points enters the box. */
 private fun TrailBounds.crosses(

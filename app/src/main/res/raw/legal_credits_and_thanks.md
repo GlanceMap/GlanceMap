@@ -78,6 +78,7 @@ This page is the user-friendly credit summary for the main projects and communit
      the Bavarian and Norwegian environment agencies, Land Tirol, NOAA/NWS, EUMETNET OPERA,
      EUMETSAT and NASA GIBS.
    - SchweizMobil and the Swiss Federal Roads Office FEDRO, for the hiking routes of Switzerland.
+   - Bayerische Vermessungsverwaltung, for the hiking trails of Bavaria.
    - Links and licences: `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Additional thanks

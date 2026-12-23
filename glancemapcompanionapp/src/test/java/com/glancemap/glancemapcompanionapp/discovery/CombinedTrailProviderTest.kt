@@ -89,6 +89,32 @@ class CombinedTrailProviderTest {
     }
 
     @Test
+    fun aNameTellsTheSameWalkWhereNumbersDoNotDisagree() {
+        fun named(
+            id: String,
+            title: String,
+            number: String? = null,
+            origin: TrailOrigin = TrailOrigin.OPEN_STREET_MAP,
+        ) = walk(id, number, WALK, origin).let { it.copy(trail = it.trail.copy(title = title)) }
+
+        fun bavarian(
+            title: String,
+            number: String? = null,
+        ) = named("by", title, number, TrailOrigin.BAVARIA)
+
+        val osmWalk = named("osm", "König Ludwig Weg")
+        val two = listOf("osm", "by")
+        assertEquals(listOf("osm"), shownOnce(osmWalk, bavarian("König-Ludwig-Weg")))
+        assertEquals(listOf("osm"), shownOnce(osmWalk, bavarian("König-Ludwig-Weg", "7")))
+        assertEquals(two, shownOnce(named("osm", "König Ludwig Weg", "8"), bavarian("König-Ludwig-Weg", "7")))
+        assertEquals(two, shownOnce(osmWalk, bavarian("Seeweg am Ostufer")))
+        assertEquals(listOf("osm"), shownOnce(named("osm", "Achrunde", "W 2"), bavarian("Achrundweg", "W2")))
+        // Its name says nothing when it has none.
+        val nameless = osmWalk.copy(trail = osmWalk.trail.copy(title = "Unnamed", named = false))
+        assertEquals(two, shownOnce(nameless, bavarian("Unnamed")))
+    }
+
+    @Test
     fun aStageIsOnlyTheSameWalkWhenItAlsoStartsAndEndsThere() {
         val swissWalk = walk("ch", "38", WALK, TrailOrigin.SWITZERLAND)
         val stage = swissWalk.copy(trail = swissWalk.trail.copy(isStage = true))

@@ -11,6 +11,7 @@
     <string name="trails_row_train">Obejmuje przejazd pociągiem</string>
     <string name="trails_credit">Szlaki z Waymarked Trails, © współtwórcy OpenStreetMap</string>
     <string name="trails_credit_swiss">Szlaki z SchweizMobil, © Szwajcarski Federalny Urząd Dróg (ASTRA)</string>
+    <string name="trails_credit_bavaria">Szlaki Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0</string>
     <string name="trails_empty_title">Brak oznakowanych szlaków</string>
     <string name="trails_empty_text">Przesuń mapę lub wyszukaj inne miejsce.</string>
     <string name="trails_zoom_title">Przybliż, aby zobaczyć szlaki</string>
@@ -101,4 +102,22 @@
         <item quantity="many">%1$d szlaków tutaj</item>
         <item quantity="other">%1$d szlaku tutaj</item>
     </plurals>
+    <string name="bavaria_title">Oficjalne szlaki Bawarii</string>
+    <string name="bavaria_offer">Około 15 000 oznakowanych tras gmin, parków przyrody i klubów turystycznych, także bez połączenia.</string>
+    <string name="bavaria_size">Pobieranie zajmuje %1$s, około %2$s pozostaje w telefonie.</string>
+    <string name="bavaria_metered">Korzystasz z danych komórkowych.</string>
+    <string name="bavaria_waiting">Łączenie…</string>
+    <string name="bavaria_downloading">Pobrano %1$s z %2$s</string>
+    <string name="bavaria_converting">Przygotowywanie szlaków…</string>
+    <string name="bavaria_on_phone">Liczba szlaków: %1$,d, %2$s, stan na %3$s</string>
+    <string name="bavaria_problem_network">Pobieranie zostało przerwane. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="bavaria_problem_space">W telefonie jest za mało wolnego miejsca.</string>
+    <string name="bavaria_problem_file">Nie udało się odczytać pliku. Spróbuj ponownie później.</string>
+    <string name="bavaria_check_running">Szukanie nowszego pliku…</string>
+    <string name="bavaria_check_newest">To najnowszy plik.</string>
+    <string name="bavaria_check_newer">Dostępny jest nowszy plik.</string>
+    <string name="bavaria_check_failed">Nie udało się sprawdzić. Spróbuj ponownie później.</string>
+    <string name="bavaria_not_now">Nie teraz</string>
+    <string name="bavaria_delete_title">Usunąć szlaki Bawarii?</string>
+    <string name="bavaria_delete_text">Szlaki zapisane w Bibliotece pozostaną. Szlaki Bawarii możesz pobrać ponownie.</string>
 </resources>

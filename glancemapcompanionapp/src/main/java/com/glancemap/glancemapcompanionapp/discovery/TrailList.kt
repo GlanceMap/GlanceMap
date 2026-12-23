@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.discovery.bavaria.BavariaTrailsOffer
 
 /** The filters scroll away with the list, as half a screen has little room for both. */
 @Composable
@@ -60,6 +61,7 @@ internal fun TrailList(
         LazyColumn(Modifier.fillMaxSize().testTag("trail-list")) {
             item(key = "filters") { TrailFilterBar(shown, inputs, menu) }
             if (inputs.sources.failed.isNotEmpty()) item(key = "failed") { TrailSourcesFailedNote(inputs.sources) }
+            if (TrailOrigin.BAVARIA in inputs.sources.offers) item(key = "bavaria") { BavariaTrailsOffer() }
             trailRows(shown.matching, inputs)
             if (shown.matching.isEmpty() && shown.pending == 0) {
                 item(key = "none") {

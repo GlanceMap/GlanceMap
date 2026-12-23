@@ -141,6 +141,14 @@ SchweizMobil routes of the area, and for the heights along those routes. It
 does not receive your tracks or recorded location either. You can switch
 either source off with the Source filter.
 
+Where that area reaches Bavaria, Find trails offers to download Bavaria's
+official trails. Only when you agree does the app ask the Bavarian surveying
+authority (`geodaten.bayern.de`) for that file, which is the same for
+everybody: it does not receive the area, your tracks or your recorded
+location. Searching the downloaded trails happens on the phone. The app asks
+for a newer file only when you tell it to, and you can delete the trails at
+any time.
+
 When online routing is on, the companion app sends the points of a route it
 has to calculate to BRouter (`brouter.de`). These can include your current
 position, for example when a route starts where you are. Online routing is off
@@ -204,6 +212,7 @@ Providers used by the current app configuration include:
 - `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (route overlays,
   Find trails)
 - `api3.geo.admin.ch` (Find trails in Switzerland and Liechtenstein)
+- `geodaten.bayern.de` (optional download of Bavaria's trails)
 - `tiles.opensnowmap.org` (optional ski pistes overlay)
 - `gps.tile.openstreetmap.org` (optional GPS traces overlay)
 - `tiles.mapterhorn.com` (online hillshade and elevation, elevation downloads)

@@ -39,10 +39,4 @@ private const val LIECHTENSTEIN =
     "47.27,9.53 47.21,9.58 47.17,9.56 47.15,9.62 47.09,9.64 47.06,9.61 47.05,9.48 47.10,9.52 " +
         "47.18,9.49 47.27,9.53"
 
-private val swissOutlines: List<List<GeoPoint>> by lazy { listOf(SWITZERLAND, LIECHTENSTEIN).map(::outline) }
-
-private fun outline(points: String): List<GeoPoint> =
-    points.split(' ').map { point ->
-        val (latitude, longitude) = point.split(',').map(String::toDouble)
-        GeoPoint(latitude, longitude)
-    }
+private val swissOutlines: List<List<GeoPoint>> by lazy { listOf(SWITZERLAND, LIECHTENSTEIN).map(::trailOutline) }

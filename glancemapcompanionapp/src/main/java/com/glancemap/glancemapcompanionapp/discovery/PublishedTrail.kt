@@ -40,12 +40,14 @@ internal data class PublishedTrail(
     val transport: Set<TrailTransport> = emptySet(),
     /** Part of the trail is missing from [geometry], other than a ride in [transport]. */
     val hasGaps: Boolean = geometry.hasTrailGaps(),
+    /** Its length where that was measured on a finer line than [geometry]. */
+    val measuredMeters: Double? = null,
 ) {
     val profile = geometry.takeIf { geometryComplete && it.size >= 2 }?.let { buildTrailRouteProfile(it) }
     val canSave: Boolean
         get() = profile != null && profile.totalDistanceMeters > 0.0
     val distanceMeters: Double?
-        get() = profile?.totalDistanceMeters
+        get() = profile?.let { measuredMeters ?: it.totalDistanceMeters }
     val hasElevation: Boolean
         get() = geometry.isNotEmpty() && geometry.all { it.elevationMeters != null }
 

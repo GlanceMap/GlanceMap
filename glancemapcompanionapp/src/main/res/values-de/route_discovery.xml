@@ -11,6 +11,7 @@
     <string name="trails_row_train">Mit Zugfahrt</string>
     <string name="trails_credit">Wanderwege von Waymarked Trails, © OpenStreetMap-Mitwirkende</string>
     <string name="trails_credit_swiss">Wanderwege von SchweizMobil, © Bundesamt für Strassen ASTRA</string>
+    <string name="trails_credit_bavaria">Wanderwege der Bayerischen Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0</string>
     <string name="trails_empty_title">Keine markierten Wanderwege hier</string>
     <string name="trails_empty_text">Verschiebe die Karte oder suche einen anderen Ort.</string>
     <string name="trails_zoom_title">Zoome hinein, um Wanderwege zu sehen</string>
@@ -97,4 +98,22 @@
         <item quantity="one">%1$d Weg hier</item>
         <item quantity="other">%1$d Wege hier</item>
     </plurals>
+    <string name="bavaria_title">Amtliche Wanderwege in Bayern</string>
+    <string name="bavaria_offer">Rund 15.000 markierte Wanderungen von Gemeinden, Naturparks und Wandervereinen, auch ohne Verbindung.</string>
+    <string name="bavaria_size">Der Download umfasst %1$s, rund %2$s bleiben auf dem Handy.</string>
+    <string name="bavaria_metered">Du nutzt gerade mobile Daten.</string>
+    <string name="bavaria_waiting">Verbindung wird hergestellt…</string>
+    <string name="bavaria_downloading">%1$s von %2$s geladen</string>
+    <string name="bavaria_converting">Wege werden vorbereitet…</string>
+    <string name="bavaria_on_phone">%1$,d Wege, %2$s, Stand %3$s</string>
+    <string name="bavaria_problem_network">Der Download wurde unterbrochen. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="bavaria_problem_space">Auf dem Handy ist nicht genug Speicherplatz frei.</string>
+    <string name="bavaria_problem_file">Die Datei konnte nicht gelesen werden. Bitte versuche es später erneut.</string>
+    <string name="bavaria_check_running">Suche nach einer neueren Datei…</string>
+    <string name="bavaria_check_newest">Das ist die neueste Datei.</string>
+    <string name="bavaria_check_newer">Eine neuere Datei ist verfügbar.</string>
+    <string name="bavaria_check_failed">Die Prüfung war nicht möglich. Bitte versuche es später erneut.</string>
+    <string name="bavaria_not_now">Nicht jetzt</string>
+    <string name="bavaria_delete_title">Wanderwege in Bayern löschen?</string>
+    <string name="bavaria_delete_text">In der Bibliothek gespeicherte Wege bleiben erhalten. Du kannst die Wege später erneut herunterladen.</string>
 </resources>
