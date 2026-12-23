@@ -1,7 +1,10 @@
 package com.glancemap.glancemapwearos.presentation.features.gpx
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -130,5 +133,46 @@ class GpxReloadCoordinatorTest {
                 ),
                 processedSnapshots,
             )
+        }
+
+    @Test
+    fun `one failing file is replaced and the others are kept`() =
+        runTest {
+            val processed =
+                processFilesUntilCurrent(
+                    files = listOf("first.gpx", "bad.gpx", "last.gpx"),
+                    isCurrent = { true },
+                    onFileFailure = { file, error -> "$file:${error.message}" },
+                    processFile = { file -> if (file == "bad.gpx") error("broken") else file },
+                )
+
+            assertEquals(listOf("first.gpx", "bad.gpx:broken", "last.gpx"), processed)
+        }
+
+    @Test
+    fun `cancelling while a file loads stops the pass instead of replacing the file`() =
+        runTest {
+            val processedFiles = mutableListOf<String>()
+            val replacedFiles = mutableListOf<String>()
+            val fileStarted = CompletableDeferred<Unit>()
+            val pass =
+                launch {
+                    processFilesUntilCurrent(
+                        files = listOf("first.gpx", "second.gpx"),
+                        isCurrent = { true },
+                        onFileFailure = { file, _ -> replacedFiles += file },
+                        processFile = { file ->
+                            processedFiles += file
+                            fileStarted.complete(Unit)
+                            awaitCancellation()
+                        },
+                    )
+                }
+
+            fileStarted.await()
+            pass.cancelAndJoin()
+
+            assertEquals(listOf("first.gpx"), processedFiles)
+            assertEquals(emptyList<String>(), replacedFiles)
         }
 }
