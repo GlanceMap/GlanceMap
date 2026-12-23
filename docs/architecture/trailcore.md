@@ -168,7 +168,11 @@ chunks. Unchanged chunks are reused, and the previous index remains readable unt
 is committed. Chunks the committed index no longer references, including ones left by an
 interrupted checkpoint, are deleted after each successful checkpoint, so a long active recording
 keeps only its current chunks. Existing single-file drafts are read and migrate on their next
-checkpoint. The phone
+checkpoint. A draft that cannot be read is reported when the map opens and stays where it is; starting
+a recording moves it to `phone-rec-draft-unreadable` (only the latest one is kept) and records normally
+(`PhoneRecordingDraftRecovery`). If Android 12 or later refuses to restart the recording service in the
+background, the recording stops, its draft is kept and a notification (id 4205) asks the user to open
+GlanceMap, which resumes it. The time in between is not recorded. The phone
 checkpoints ordinary guidance position progress on accepted fixes at most once every 30 seconds;
 route direction, start, pause, off-route, alert and dismissal changes still save immediately.
 After a process loss, recovery can omit roughly 30 seconds of accepted guidance progress, or more

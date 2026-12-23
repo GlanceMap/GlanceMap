@@ -85,6 +85,7 @@ internal class PhoneRecordingService :
     private val sharedLocationOwner = Any()
     private val libraryRepository by lazy { RouteLibraryRepository(applicationContext) }
     private val draftStore by lazy { PhoneRecordingDraftStore(File(applicationContext.filesDir, "recording")) }
+    private val draftRecovery = PhoneRecordingDraftRecovery({ draftStore }, draftLock, ::logEvent)
     private val guidanceDraftStore by lazy { PhoneGuidanceDraftStore(applicationContext) }
     private val guidanceFeedbackPreferences by lazy { PhoneGuidanceFeedbackPreferences(applicationContext) }
     private val settingsPreferences by lazy { PhoneRecordingSettingsPreferences(applicationContext) }
@@ -430,7 +431,7 @@ internal class PhoneRecordingService :
         autoPauseCadenceJob?.cancel()
         locationBatchQueue.close()
         serviceScope.cancel()
-        notifications.cancelSeparateRecordingNotification()
+        notifications.cancelRunning(NOTIFICATION_ID)
         PhoneDebugCapture.log(TAG, "event=service_destroyed")
         super.onDestroy()
     }
@@ -534,23 +535,18 @@ internal class PhoneRecordingService :
     @Suppress("LongMethod", "ReturnCount", "CyclomaticComplexMethod")
     private suspend fun restoreDraft(startForegroundIfActive: Boolean): Boolean {
         val draft =
-            try {
-                withContext(Dispatchers.IO) { draftStore.load() }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                logEvent("draft_load_failed category=draft_io")
-                publish(PhoneRecordingUiState(message = PhoneRecordingMessage.SAVE_FAILED))
-                if (!startForegroundIfActive && guidanceRoute == null) {
-                    stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                    stopSelf()
+            when (val saved = draftRecovery.load(setAsideUnreadable = !startForegroundIfActive)) {
+                PhoneRecordingSavedDraft.None -> return false
+                PhoneRecordingSavedDraft.Unreadable -> {
+                    publish(PhoneRecordingUiState(message = PhoneRecordingMessage.DRAFT_UNREADABLE))
+                    if (!startForegroundIfActive && guidanceRoute == null) {
+                        stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                        stopSelf()
+                    }
+                    return true
                 }
-                return true
-            } ?: return false
-        if (draft.points.isEmpty()) {
-            withContext(Dispatchers.IO) { draftStore.clear() }
-            return false
-        }
+                is PhoneRecordingSavedDraft.Found -> saved.draft
+            }
         if (!PhoneMapLocationContext.hasPermission(this)) {
             publish(PhoneRecordingUiState(message = PhoneRecordingMessage.PERMISSION_REQUIRED))
             stopSelf()
@@ -614,6 +610,7 @@ internal class PhoneRecordingService :
         )
         if (startForegroundIfActive || state.isActive) {
             if (!startForegroundNotification()) {
+                notifications.showRecordingInterrupted()
                 sessionLifecycle.discard()
                 publish(PhoneRecordingUiState(message = PhoneRecordingMessage.LOCATION_UNAVAILABLE))
                 stopSelf()
@@ -1595,7 +1592,7 @@ internal class PhoneRecordingService :
             }
         return try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notifications.buildNotification().build(), type)
-            notifications.updateSeparateRecordingNotification()
+            notifications.onForegroundStarted()
             true
         } catch (_: RuntimeException) {
             logEvent("foreground_start_failed category=platform_or_permission")

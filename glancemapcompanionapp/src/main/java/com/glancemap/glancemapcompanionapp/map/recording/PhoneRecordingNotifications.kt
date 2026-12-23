@@ -123,8 +123,45 @@ internal class PhoneRecordingNotifications(
         }
     }
 
-    fun cancelSeparateRecordingNotification() {
-        getSystemService(NotificationManager::class.java).cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
+    /** The service holds the foreground again: recording's own notification follows, and an old notice goes. */
+    fun onForegroundStarted() {
+        getSystemService(NotificationManager::class.java).cancel(INTERRUPTED_RECORDING_NOTIFICATION_ID)
+        updateSeparateRecordingNotification()
+    }
+
+    /**
+     * Android refused to restart the service in the background, so the recording stopped. Its draft is kept and
+     * resumes when the map opens; without this notice nothing would say so until then.
+     */
+    fun showRecordingInterrupted() {
+        val text = getString(R.string.phone_rec_notification_interrupted)
+        val notification =
+            NotificationCompat
+                .Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
+                .setContentTitle(getString(R.string.phone_rec_notification_title))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setCategory(NotificationCompat.CATEGORY_ERROR)
+                .setAutoCancel(true)
+                .setContentIntent(openAppIntent())
+                .build()
+        try {
+            getSystemService(NotificationManager::class.java)
+                .notify(INTERRUPTED_RECORDING_NOTIFICATION_ID, notification)
+        } catch (_: RuntimeException) {
+            // Notifications refused by the platform; the map still resumes the draft when it opens.
+        }
+    }
+
+    /**
+     * Removes the notifications of a running service, including [foregroundId], which Android keeps when it was posted
+     * without the foreground start being accepted. The interrupted notice stays.
+     */
+    fun cancelRunning(foregroundId: Int) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.cancel(foregroundId)
+        manager.cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
     }
 
     private fun openAppIntent(): PendingIntent =
@@ -223,6 +260,7 @@ internal class PhoneRecordingNotifications(
 
         /** Next to the service's own notification id, 4203. */
         private const val SEPARATE_RECORDING_NOTIFICATION_ID = 4204
+        private const val INTERRUPTED_RECORDING_NOTIFICATION_ID = 4205
     }
 }
 

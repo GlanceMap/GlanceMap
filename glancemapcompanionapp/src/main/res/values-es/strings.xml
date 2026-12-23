@@ -2831,6 +2831,7 @@
     <string name="phone_rec_notification_channel">Grabación de actividad</string>
 
     <string name="phone_rec_notification_paused">Grabación en pausa</string>
+    <string name="phone_rec_notification_interrupted">Android ha detenido la grabación. Abre GlanceMap para continuarla.</string>
 
     <string name="phone_rec_notification_recording">Grabando actividad</string>
 
@@ -2875,6 +2876,7 @@
     <string name="phone_rec_status_permission">Se necesita el permiso de ubicación para grabar.</string>
 
     <string name="phone_rec_status_save_failed">Error al guardar. Tu borrador sigue disponible; inténtalo de nuevo.</string>
+    <string name="phone_rec_status_draft_unreadable">No se puede leer la grabación sin terminar. Puedes iniciar una nueva.</string>
 
     <string name="phone_rec_status_saved">Grabación guardada en la Biblioteca.</string>
 

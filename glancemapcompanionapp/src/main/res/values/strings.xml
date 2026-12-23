@@ -408,6 +408,7 @@
     <string name="phone_rec_status_auto_paused">Auto-paused</string>
     <string name="phone_rec_status_saving">Saving to Library…</string>
     <string name="phone_rec_status_save_failed">Save failed. Your draft is still available; try again.</string>
+    <string name="phone_rec_status_draft_unreadable">The unfinished recording cannot be read. You can start a new one.</string>
     <string name="phone_rec_status_saved">Recording saved to Library.</string>
     <string name="phone_rec_status_permission">Location permission is needed to record.</string>
     <string name="phone_rec_profile_hike">Hike</string>
@@ -426,6 +427,7 @@
     <string name="phone_rec_notification_title">GlanceMap recording</string>
     <string name="phone_rec_notification_recording">Recording activity</string>
     <string name="phone_rec_notification_paused">Recording paused</string>
+    <string name="phone_rec_notification_interrupted">Android stopped the recording. Open GlanceMap to continue it.</string>
     <string name="phone_rec_notification_channel">Activity recording</string>
     <string name="phone_rec_gps_best_trace">Best trace</string>
     <string name="phone_rec_gps_balanced">Balanced</string>

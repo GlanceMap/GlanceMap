@@ -360,6 +360,9 @@ internal class PhoneOfflineStorageMigration(
                         copiedFiles += 1
                         copiedBytes += entry.sizeBytes
                         verifiedStagedFiles[entry.relativePath] = entry
+                    } else {
+                        // Left by an interrupted run, which may have ended before the file reached the disk.
+                        stagingFile.syncToDisk()
                     }
                     val currentSpaceRequirement =
                         phoneOfflineStorageMigrationSpaceRequirement(
@@ -767,9 +770,8 @@ internal class PhoneOfflineStorageMigration(
 
     private fun journalFile(): File = fixedJournalFile ?: checkNotNull(storage).migrationJournalFile()
 
-    private fun setActiveLocation(target: PhoneOfflineStorageLocation) {
-        storage?.setLocation(fixedTargetLocation ?: target)
-    }
+    private fun setActiveLocation(target: PhoneOfflineStorageLocation): Boolean =
+        storage?.setLocation(fixedTargetLocation ?: target) ?: true
 
     @Suppress("ReturnCount") // Cleanup failures must preserve the exact retry state.
     private fun finishCleanup(
@@ -797,8 +799,14 @@ internal class PhoneOfflineStorageMigration(
                 recoveryPhase = PhoneOfflineStorageMigrationPhase.CLEANUP,
             )
         }
-        setActiveLocation(journal.target)
-        if (!deleteManagedData(sourceRoot(journal)) || !deleteMigrationBackup(File(journal.backupRootPath))) {
+        // File contents were synced while copying; the renames into the new tree must be on disk as well before the
+        // originals go.
+        finalTargetRoot.syncDirectories()
+        finalTargetRoot.parentFile?.syncDirectory()
+        if (!setActiveLocation(journal.target) ||
+            !deleteManagedData(sourceRoot(journal)) ||
+            !deleteMigrationBackup(File(journal.backupRootPath))
+        ) {
             return failure(
                 journal,
                 PhoneOfflineStorageMigrationError.CLEANUP_FAILED,

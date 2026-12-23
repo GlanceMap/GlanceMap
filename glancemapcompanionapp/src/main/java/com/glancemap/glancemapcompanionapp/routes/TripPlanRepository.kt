@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.routes
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.storage.writeSynced
 import com.glancemap.trailcore.profile.TrailRouteProfile
 import com.google.gson.Gson
 import com.google.gson.JsonParser
@@ -379,7 +380,8 @@ internal class TripPlanRepository private constructor(
     private fun writeIndex(index: TripPlanIndex): TripPlanIndex {
         directory().mkdirs()
         val temporaryFile = File(directory(), "$INDEX_FILE_NAME.tmp")
-        temporaryFile.writeText(gson.toJson(index))
+        // Every trip is in this one file: a shutdown must never leave it empty under its final name.
+        temporaryFile.writeSynced { output -> output.write(gson.toJson(index).toByteArray()) }
         check(temporaryFile.renameTo(indexFile)) { "Could not save the trip plan." }
         return index
     }

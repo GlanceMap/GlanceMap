@@ -2831,6 +2831,7 @@
     <string name="phone_rec_notification_channel">Rejestracja aktywności</string>
 
     <string name="phone_rec_notification_paused">Rejestracja wstrzymana</string>
+    <string name="phone_rec_notification_interrupted">Android zatrzymał rejestrację. Otwórz GlanceMap, aby ją kontynuować.</string>
 
     <string name="phone_rec_notification_recording">Rejestrowanie aktywności</string>
 
@@ -2875,6 +2876,7 @@
     <string name="phone_rec_status_permission">Do rejestracji potrzebne jest uprawnienie do lokalizacji.</string>
 
     <string name="phone_rec_status_save_failed">Zapis nie powiódł się. Szkic jest nadal dostępny; spróbuj ponownie.</string>
+    <string name="phone_rec_status_draft_unreadable">Nie można odczytać niedokończonej rejestracji. Możesz rozpocząć nową.</string>
 
     <string name="phone_rec_status_saved">Rejestracja zapisana w bibliotece.</string>
 

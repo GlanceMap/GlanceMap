@@ -5177,6 +5177,7 @@
 
 
     <string name="phone_rec_notification_paused">Aufzeichnung pausiert</string>
+    <string name="phone_rec_notification_interrupted">Android hat die Aufzeichnung gestoppt. Öffne GlanceMap, um sie fortzusetzen.</string>
 
 
 
@@ -5273,6 +5274,7 @@
 
 
     <string name="phone_rec_status_save_failed">Speichern fehlgeschlagen. Dein Entwurf ist noch verfügbar; versuche es erneut.</string>
+    <string name="phone_rec_status_draft_unreadable">Die nicht beendete Aufzeichnung kann nicht gelesen werden. Du kannst eine neue starten.</string>
 
 
 

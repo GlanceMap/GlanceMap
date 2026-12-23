@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.storage
 
 import java.io.File
-import java.io.FileOutputStream
 
 /** The file writes, renames and deletions a migration makes to the staging, target and backup trees. */
 internal object PhoneOfflineStorageMigrationTreeChanges {
@@ -47,7 +46,7 @@ internal object PhoneOfflineStorageMigrationTreeChanges {
     ) {
         target.parentFile?.mkdirs()
         val temporary = File(target.parentFile, ".${target.name}.part")
-        FileOutputStream(temporary).use { output -> output.write(bytes) }
+        temporary.writeSynced { output -> output.write(bytes) }
         if (target.exists()) target.delete()
         check(temporary.renameTo(target)) { "Could not promote ${target.name}." }
     }

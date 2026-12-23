@@ -15,6 +15,7 @@ internal class PhoneRecordingDraftStore(
     private val legacyFile = File(directory, "phone-rec-draft.json")
     private val indexFile = File(directory, "phone-rec-draft-index.json")
     private val chunkDirectory = File(directory, "phone-rec-draft-points")
+    private val unreadableDirectory = File(directory, "phone-rec-draft-unreadable")
     private val gson = Gson()
     private val pointListType = object : TypeToken<List<RecordingPoint>>() {}.type
     private var loaded = false
@@ -86,6 +87,23 @@ internal class PhoneRecordingDraftStore(
         savedPoints = emptyList()
         savedChunks = emptyList()
         loaded = true
+    }
+
+    /**
+     * Moves a draft [load] cannot read out of the way, replacing one moved earlier, so its points are not lost and a
+     * new recording can be saved. The older single file goes first: it must not come back once the index is gone.
+     */
+    fun setAsideUnreadable(): Boolean {
+        unreadableDirectory.deleteRecursively()
+        unreadableDirectory.mkdirs()
+        listOf(legacyFile, indexFile, chunkDirectory)
+            .filter(File::exists)
+            .all { it.renameTo(File(unreadableDirectory, it.name)) }
+        if (hasSavedDraft()) return false
+        savedPoints = emptyList()
+        savedChunks = emptyList()
+        loaded = true
+        return true
     }
 
     private fun writeAtomic(

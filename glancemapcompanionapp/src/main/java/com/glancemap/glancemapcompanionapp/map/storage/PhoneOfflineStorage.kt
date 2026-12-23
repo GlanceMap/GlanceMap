@@ -28,9 +28,9 @@ internal class PhoneOfflineStorage(
                 runCatching { PhoneOfflineStorageLocation.valueOf(value) }.getOrNull()
             } ?: PhoneOfflineStorageLocation.INTERNAL
 
-    internal fun setLocation(location: PhoneOfflineStorageLocation) {
-        preferences.edit().putString(KEY_LOCATION, location.name).apply()
-    }
+    /** Returns once the choice is on disk, because a finished move then deletes the data at the old location. */
+    internal fun setLocation(location: PhoneOfflineStorageLocation): Boolean =
+        preferences.edit().putString(KEY_LOCATION, location.name).commit()
 
     fun isExternalAvailable(): Boolean = canonicalRoot(PhoneOfflineStorageLocation.EXTERNAL) != null
 

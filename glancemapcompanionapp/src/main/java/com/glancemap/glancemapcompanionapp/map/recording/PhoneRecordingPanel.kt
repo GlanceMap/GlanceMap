@@ -93,6 +93,7 @@ internal fun phoneRecordingPanelStatus(recording: PhoneRecordingUiState): Int? {
                 PhoneRecordingMessage.RECORDING, PhoneRecordingMessage.PAUSED -> null
                 PhoneRecordingMessage.SAVING -> R.string.phone_rec_status_saving
                 PhoneRecordingMessage.SAVE_FAILED -> R.string.phone_rec_status_save_failed
+                PhoneRecordingMessage.DRAFT_UNREADABLE -> R.string.phone_rec_status_draft_unreadable
                 PhoneRecordingMessage.SAVED -> R.string.phone_rec_status_saved
                 PhoneRecordingMessage.PERMISSION_REQUIRED -> R.string.phone_rec_status_permission
                 PhoneRecordingMessage.LOCATION_UNAVAILABLE -> R.string.phone_rec_status_location_unavailable

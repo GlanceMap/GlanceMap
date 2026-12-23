@@ -69,6 +69,13 @@ backup or in the new tree, and the source is untouched. The target root itself i
 modified before the switch, so cancelling or crashing during checking, copying or verifying
 leaves both storage trees as they were.
 
+A phone that shuts down must not lose data either. Every copied file, the journal and the manifest are
+forced to disk before they get their final name (a file reused from an interrupted run is synced again),
+and the journal is replaced in one step. Right before the originals are deleted, the folders of the new
+tree are synced, so its renames are on disk, and the new location is saved synchronously. If saving the
+location fails, nothing is deleted and the move stays in cleanup. Syncing a folder is best effort: not
+every SD card file system supports it.
+
 A journal in the switching phase is recovered from the manifest:
 
 - staging that holds the copy plan, with the rest still present in the old target or its
