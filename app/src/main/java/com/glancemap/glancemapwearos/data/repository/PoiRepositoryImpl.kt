@@ -468,7 +468,8 @@ class PoiRepositoryImpl(
                     ) AS category_name
                 FROM poi_index pi
                 JOIN poi_data pd ON pd.id = pi.id
-                WHERE lower(pd.data) LIKE ?
+                WHERE pd.data LIKE ?
+                  AND ($POI_NAME_MATCH_SQL)
                   AND EXISTS (
                         SELECT 1
                         FROM poi_category_map pcm
@@ -482,7 +483,7 @@ class PoiRepositoryImpl(
             val args =
                 buildList {
                     expandedCategoryIds.forEach { add(it.toString()) }
-                    add("%${normalizedQuery.lowercase(Locale.ROOT)}%")
+                    repeat(POI_NAME_MATCH_ARGUMENTS) { add(poiNameLikePattern(normalizedQuery)) }
                     expandedCategoryIds.forEach { add(it.toString()) }
                     add(rawLimit.toString())
                 }.toTypedArray()
