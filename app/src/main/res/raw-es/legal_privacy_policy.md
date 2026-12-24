@@ -1,6 +1,6 @@
 # Política de privacidad de GlanceMap
 
-Última actualización: 2026-12-17
+Última actualización: 2026-12-23
 
 Esta política se aplica a GlanceMap, incluida la app Wear OS del reloj y su app complementaria Android, distribuidas con el nombre GlanceMap y el paquete `com.glancemap.glancemapwearos`.
 
@@ -18,7 +18,7 @@ No exigimos crear una cuenta para usar la app. No vendemos tus datos personales.
 
 - Ubicación precisa o aproximada, si das permiso.
 - Se usa para navegación en directo, centrado del mapa, guiado de rutas, hora estimada de llegada, brújula y ubicación, y funciones GPS relacionadas en primer plano.
-- Si eliges Seguimiento en directo en la app del teléfono, la ubicación del teléfono se envía a Arkluz para publicar tu recorrido en el grupo configurado.
+- Si eliges Seguimiento en directo en la app del teléfono, la ubicación del teléfono se envía a Arkluz para publicar tu recorrido en el grupo configurado. Si activas «Iniciar con REC», empieza con cada grabación que inicies en el teléfono y se detiene cuando esa grabación termina.
 - Las grabaciones, el guiado de rutas y las sesiones de Seguimiento en directo que inicies pueden seguir usando la ubicación con la pantalla apagada o la app no visible. Durante ese tiempo funciona un servicio en primer plano con una notificación, y el uso de la ubicación para la sesión termina cuando la finalizas.
 - La app del teléfono también puede pedir la ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`, que Android muestra como «Permitir todo el tiempo»). Solo la pide al iniciar Seguimiento en directo, para que tu posición compartida se siga actualizando aunque la app esté cerrada o no se esté usando. Este permiso es opcional: puedes rechazarlo e iniciar igualmente Seguimiento en directo, y puedes revocarlo en cualquier momento en los ajustes de Android. La app del reloj no lo solicita.
 
@@ -58,9 +58,17 @@ Los datos pueden salir de tu dispositivo en estas situaciones:
 
 Al solicitar POI, rutas, altitud, vistas previas de mapas o datos similares en línea, la app envía al proveedor elegido lo necesario para atender la solicitud: por ejemplo, el área geográfica seleccionada (cuadro delimitador), nombres de teselas de rutas, coordenadas de teselas del mapa o archivos solicitados.
 
+Cuando muestras un mapa en línea en la app del teléfono, o comparas dos, la app solicita al proveedor de ese mapa las imágenes de la zona visible. Esa zona puede incluir tu propia ubicación. Las capas Rutas de senderismo, Rutas de invierno, Pistas de esquí, Trazas GPS, Parques y reservas, Zonas de tranquilidad y Nombres funcionan igual, también sobre un mapa sin conexión. Parques y reservas y Zonas de tranquilidad solo consultan los servicios de los países visibles en el mapa. Las capas están desactivadas hasta que las activas y dejan de solicitar imágenes cuando las desactivas. Estos proveedores no reciben tus tracks ni tu ubicación grabada.
+
+Cuando abres Buscar senderos en la app del teléfono, esta pide a Waymarked Trails los senderos de la zona que muestra el mapa, y de nuevo cuando mueves el mapa a otra zona. Después pide los detalles de senderos de la lista y del sendero que abras. Waymarked Trails no recibe tus tracks ni tu ubicación grabada. Cuando esa zona alcanza Suiza o Liechtenstein, Buscar senderos también pide al geoportal federal suizo (`api3.geo.admin.ch`) las rutas de SchweizMobil de la zona y las altitudes a lo largo de esas rutas. Tampoco recibe tus tracks ni tu ubicación grabada. Puedes desactivar cualquiera de las dos fuentes con el filtro Fuente.
+
+Cuando esa zona alcanza Baviera, Buscar senderos ofrece descargar los senderos oficiales de Baviera. Solo si aceptas, la app pide ese archivo al servicio cartográfico bávaro (`geodaten.bayern.de`). Es igual para todo el mundo: el servicio no recibe la zona, tus tracks ni tu ubicación grabada. La búsqueda en los senderos descargados se hace en el teléfono. La app solo pide un archivo más reciente cuando se lo indicas, y puedes borrar los senderos en cualquier momento.
+
+Con el enrutamiento en línea activado, la app del teléfono envía a BRouter (`brouter.de`) los puntos de la ruta que debe calcular. Pueden incluir tu ubicación actual, por ejemplo cuando una ruta empieza donde estás. El enrutamiento en línea está desactivado hasta que lo activas. Cuando está desactivado, las rutas se calculan en el teléfono.
+
 Cuando activas la capa Balizas en la aplicación complementaria, el mapa solicita a OpenSeaMap las teselas de balizas marítimas de la zona visible. La capa está desactivada hasta que la activas y deja de solicitar teselas cuando la desactivas. Cuando eliges el mapa Open Waters: Seamap, su estilo, teselas, fuentes y símbolos se solicitan a Open Waters y VersaTiles para la zona visible. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada.
 
-Cuando activas Radar de lluvia o Focos de calor en el mapa de la aplicación complementaria, la aplicación solicita imágenes de radar a NOAA/NWS o imágenes de focos de calor a NASA GIBS. Estas solicitudes incluyen la zona del mapa que se ve y la hora de la imagen o el día UTC. La aplicación también pregunta a cada servicio la hora de su última imagen, sin posición en el mapa. El radar de lluvia no envía solicitudes mientras el mapa no muestre ninguna parte de su zona de cobertura en EE. UU. Las solicitudes terminan cuando desactivas la capa, ocultas el mapa, cambias a un mapa sin conexión o 3D, o sales de la aplicación. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada. Estas capas no se ofrecen como descarga sin conexión, pero las imágenes vistas hace poco pueden quedar en la caché del mapa.
+Cuando activas Radar de lluvia, Rayos o Focos de calor en el mapa de la aplicación complementaria, la aplicación solicita imágenes de radar a NOAA/NWS (Estados Unidos) o a EUMETNET OPERA (Europa, ofrecidas por EUMETSAT), imágenes de rayos a EUMETSAT o imágenes de focos de calor a NASA GIBS. Estas solicitudes incluyen la zona del mapa que se ve, o en el radar europeo las partes de la imagen que la cubren, y la hora de la imagen o el día UTC. La aplicación también pregunta a cada servicio la hora de su última imagen, sin posición en el mapa. El radar de lluvia no envía solicitudes mientras el mapa no muestre ni EE. UU. ni Europa, y Rayos ninguna mientras no muestre ni Europa ni África. Las solicitudes terminan cuando desactivas la capa, ocultas el mapa, cambias a la vista 3D o sales de la aplicación. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada. Estas capas no se ofrecen como descarga sin conexión, pero las imágenes vistas hace poco pueden quedar en la caché del mapa.
 
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
@@ -74,20 +82,34 @@ La Biblioteca de la app del teléfono muestra una pequeña vista previa de cada 
 
 Proveedores usados por la configuración actual de la app:
 
-- `api.open-meteo.com` (al solicitar el tiempo)
 - `photon.komoot.io` (búsqueda de lugares en línea)
-- `data.geopf.fr` (búsqueda de direcciones postales francesas)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `a.tile.opentopomap.org`, `tiles.openfreemap.org` (también la capa Nombres), `a.tile-cyclosm.openstreetmap.fr`, `server.arcgisonline.com` (Esri), `sgx.geodatenzentrum.de` (TopPlusOpen) (mapas en línea mundiales)
+- `tile.tracestrack.com`, `api.maptiler.com` (mapas en línea, solo en versiones configuradas para ellos)
+- `data.geopf.fr` (mapas IGN de Francia y la capa Parques y reservas en Francia, búsqueda de direcciones postales francesas)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (mapas de swisstopo, capas Parques y reservas y Zonas de tranquilidad en Suiza)
+- `www.lfu.bayern.de` (capa opcional Parques y reservas en Baviera)
+- `kart.miljodirektoratet.no` (capa opcional Parques y reservas en Noruega)
+- `services3.arcgis.com` (capa opcional Zonas de tranquilidad en el Tirol; se le piden todas las zonas del Tirol de una vez, no la zona visible)
+- `mapsneu.wien.gv.at` (Austria), `ags.cuzk.gov.cz` (Chequia), `wmtsod1.bayernwolke.de` (Baviera), `geomap.reteunitaria.piemonte.it` (Piamonte), `geoservices.buergernetz.bz.it` (Tirol del Sur), `cache.kartverket.no` (Noruega), `www.ign.es` (España), `geoserveis.icgc.cat` (Cataluña), `cyberjapandata.gsi.go.jp` (Japón), `maps.six.nsw.gov.au` (Nueva Gales del Sur), `basemap.nationalmap.gov` (Estados Unidos) (mapas en línea nacionales y regionales)
+- `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (capas de rutas, Buscar senderos)
+- `api3.geo.admin.ch` (Buscar senderos en Suiza y Liechtenstein)
+- `geodaten.bayern.de` (descarga opcional de los senderos de Baviera)
+- `tiles.opensnowmap.org` (capa opcional de pistas de esquí)
+- `gps.tile.openstreetmap.org` (capa opcional de trazas GPS)
 - `tiles.mapterhorn.com` (sombreado y elevación en línea, descargas de elevación)
 - `tiles.openseamap.org` (capa opcional de balizas marítimas)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (mapa Open Waters: Seamap)
-- `opengeo.ncep.noaa.gov` (radar de lluvia opcional)
+- `opengeo.ncep.noaa.gov` (radar de lluvia opcional, Estados Unidos)
+- `s3.r1.cloud.eumetsat.int` (radar de lluvia opcional, Europa)
+- `view.eumetsat.int` (rayos opcionales, Europa y África)
 - `gibs.earthdata.nasa.gov` (focos de calor opcionales)
-- `brouter.de`
+- `brouter.de` (archivos de rutas, enrutamiento en línea opcional)
 - `download.mapsforge.org`
 - `arkluz.com`
+- `api.open-meteo.com` (al solicitar el tiempo)
 
 Los sitios externos de descarga de mapas o GPX abiertos desde la app del teléfono se rigen por sus propias políticas de privacidad.
 

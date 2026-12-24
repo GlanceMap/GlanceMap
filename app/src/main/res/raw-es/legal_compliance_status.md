@@ -1,6 +1,6 @@
 # Estado de cumplimiento
 
-Última revisión: 2026-05-07
+Última revisión: 2026-12-23
 
 Leyenda de estados:
 - `DONE`: implementado y verificado.
@@ -124,6 +124,15 @@ Leyenda de estados:
      - Conservar atribución y obligaciones de compartir igual en la documentación del proyecto.
      - Revisar de nuevo antes de cambiar a cualquier distribución comercial.
 
+16. Condiciones de los servicios de mapas en línea y capas
+   - Estado: `PENDING`
+   - Prueba:
+     - Cada mapa en línea y cada capa figura en `licenses/COMPANION_EXTERNAL_SOURCES.md`, y su atribución se muestra en el mapa.
+   - Notas:
+     - Esri World Imagery: confirmar que sus condiciones permiten el uso en esta app, o retirarlo.
+     - Waymarked Trails (Buscar senderos) y OpenSeaMap: preguntar a los operadores por el uso de sus servidores en una app.
+     - Tracestrack y Open-Meteo: sus planes gratuitos son para uso no comercial. Revisar de nuevo antes de cambiar a cualquier distribución comercial.
+
 ## Condiciones para repositorio público y publicación
 
 Para publicar el repositorio o la app, resolver todos los elementos `BLOCKER`.
@@ -136,4 +145,5 @@ Resultado actual:
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, sin bloqueos registrados de redistribución pendientes para los temas actuales.
 - El permiso OpenAndroMaps/Elevate y las pruebas de licencia e instrucciones ya no bloquean, según la confirmación del responsable y el archivo de respaldo versionado.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary y OS Map ya no bloquean, según las confirmaciones registradas y el modelo no comercial actual, donde corresponda.
-- Las tareas previas a la publicación restantes son operativas y figuran en `docs/PUBLIC_REPO_CHECKLIST.md`, como metadatos GitHub, activar Pages y comunicar problemas de seguridad.
+- Las condiciones de los servicios de mapas en línea y capas (punto 16) siguen pendientes. Se refieren a servicios en línea, no a recursos incluidos.
+- Las demás tareas previas a la publicación restantes son operativas y figuran en `docs/PUBLIC_REPO_CHECKLIST.md`, como metadatos GitHub, activar Pages y comunicar problemas de seguridad.

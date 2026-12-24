@@ -1,6 +1,6 @@
 # Mitwirkende und Dank
 
-Zuletzt geprüft: 2026-05-06
+Zuletzt geprüft: 2026-12-23
 
 Diese Seite fasst die wichtigsten von GlanceMap genutzten Projekte und Gemeinschaften verständlich zusammen.
 
@@ -68,6 +68,13 @@ Diese Seite fasst die wichtigsten von GlanceMap genutzten Projekte und Gemeinsch
 15. Mapbox-Maki-Symbole
    - Quelle der POI-Symbole zur Build-Zeit.
    - Projekt: https://github.com/mapbox/maki
+
+16. Anbieter von Onlinekarten und Overlays
+   - Die nationalen und regionalen Vermessungsbehörden, die ihre Karten offen teilen: basemap.at, BKG, Bayern, ČÚZK, GSI Japan, ICGC, IGN Frankreich, IGN Spanien, Kartverket, NSW Spatial Services, Piemont, Südtirol, swisstopo und USGS.
+   - OpenTopoMap, OpenFreeMap, CyclOSM und OpenStreetMap France, Esri, MapTiler, Tracestrack, Open Waters, VersaTiles, Mapterhorn, Waymarked Trails, OpenSnowMap, OpenSeaMap, BAFU, PatriNat, die Umweltbehörden von Bayern und Norwegen, Land Tirol, NOAA/NWS, EUMETNET OPERA, EUMETSAT und NASA GIBS.
+   - SchweizMobil und das Bundesamt für Strassen ASTRA, für die Wanderrouten der Schweiz.
+   - Bayerische Vermessungsverwaltung, für die Wanderwege Bayerns.
+   - Links und Lizenzen: `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Weiterer Dank
 

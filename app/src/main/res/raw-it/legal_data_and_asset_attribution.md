@@ -233,7 +233,16 @@ Note:
 - L'app supporta file mappa/POI/GPX importati dall'utente.
 - Licenze e diritti di ridistribuzione dei file forniti restano responsabilità dell'utente.
 
-## 14) Lista pratica di conformità
+## 14) Robot Android
+
+- Il menu dell'app del telefono mostra il robot Android accanto a "Wear OS".
+- Il robot Android è riprodotto o modificato da un'opera creata e condivisa da Google e usato secondo le condizioni descritte nella licenza Creative Commons Attribuzione 3.0.
+- Fonti:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android e Wear OS sono marchi di Google LLC.
+
+## 15) Lista pratica di conformità
 
 - Mantenere una schermata legale accessibile dalle impostazioni dell'orologio.
 - Mantenere `CREDITS_AND_THANKS.md` breve e comprensibile.

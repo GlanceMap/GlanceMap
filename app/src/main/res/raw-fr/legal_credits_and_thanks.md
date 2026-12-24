@@ -1,6 +1,6 @@
 # Crédits et remerciements
 
-Dernière révision : 2026-05-06
+Dernière révision : 2026-12-23
 
 Cette page résume les principaux projets et communautés utilisés par GlanceMap.
 
@@ -68,6 +68,13 @@ Cette page résume les principaux projets et communautés utilisés par GlanceMa
 15. Icônes Mapbox Maki
    - Source des icônes POI à la compilation.
    - Projet : https://github.com/mapbox/maki
+
+16. Fournisseurs de cartes en ligne et de superpositions
+   - Les organismes cartographiques nationaux et régionaux qui partagent leurs cartes librement : basemap.at, BKG, Bavière, ČÚZK, GSI Japon, ICGC, IGN France, IGN Espagne, Kartverket, NSW Spatial Services, Piémont, Tyrol du Sud, swisstopo et USGS.
+   - OpenTopoMap, OpenFreeMap, CyclOSM et OpenStreetMap France, Esri, MapTiler, Tracestrack, Open Waters, VersaTiles, Mapterhorn, Waymarked Trails, OpenSnowMap, OpenSeaMap, l’OFEV, PatriNat, les agences de l’environnement de Bavière et de Norvège, Land Tirol, NOAA/NWS, EUMETNET OPERA, EUMETSAT et NASA GIBS.
+   - SuisseMobile et l’Office fédéral des routes OFROU, pour les itinéraires de randonnée de Suisse.
+   - Bayerische Vermessungsverwaltung, pour les sentiers de randonnée de Bavière.
+   - Liens et licences : `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Autres remerciements
 
