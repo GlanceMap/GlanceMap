@@ -1,6 +1,8 @@
 package com.glancemap.glancemapwearos.data.repository
 
 import android.content.ContextWrapper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -81,19 +83,37 @@ class UserPoiRepositoryTest {
             assertEquals(listOf("After"), repository.readSourceState().points.map { it.name })
         }
 
-    private fun storeJson(name: String): String =
+    @Test
+    fun changesMadeAtTheSameTimeAreAllKept() {
+        val ids = (1L..SIMULTANEOUS_CHANGES).toList()
+        storeFile.writeText(storeJson("Before", ids))
+
+        runBlocking {
+            ids.forEach { id -> launch(Dispatchers.IO) { repository.renamePoi(id = id, newName = "Place $id") } }
+        }
+
+        val names = runBlocking { repository.readSourceState() }.points.associate { it.id to it.name }
+        assertEquals(ids.associateWith { "Place $it" }, names)
+    }
+
+    private fun storeJson(
+        name: String,
+        ids: List<Long> = listOf(POI_ID),
+    ): String =
         JSONObject()
             .put("fileEnabled", true)
             .put("categoryEnabled", true)
             .put(
                 "points",
-                JSONArray().put(
-                    JSONObject()
-                        .put("id", POI_ID)
-                        .put("name", name)
-                        .put("lat", 45.1)
-                        .put("lon", 6.6)
-                        .put("createdAtEpochMs", POI_ID),
+                JSONArray(
+                    ids.map { id ->
+                        JSONObject()
+                            .put("id", id)
+                            .put("name", name)
+                            .put("lat", 45.1)
+                            .put("lon", 6.6)
+                            .put("createdAtEpochMs", id)
+                    },
                 ),
             ).toString()
 
@@ -108,5 +128,6 @@ class UserPoiRepositoryTest {
 
     private companion object {
         const val POI_ID = 1_700_000_000_000L
+        const val SIMULTANEOUS_CHANGES = 24L
     }
 }

@@ -282,7 +282,7 @@ class PoiViewModel(
         viewModelScope.launch {
             if (isUserPoiPath(path)) {
                 withContext(Dispatchers.IO) {
-                    userPoiRepository.setFileEnabled(enabled)
+                    userPoiRepository.setEnabled(enabled)
                 }
                 refreshUserPoiSourceFromDisk()
                 return@launch
@@ -324,7 +324,7 @@ class PoiViewModel(
         viewModelScope.launch {
             if (isUserPoiPath(path)) {
                 withContext(Dispatchers.IO) {
-                    userPoiRepository.setCategoryEnabled(enabled)
+                    userPoiRepository.setEnabled(enabled)
                 }
                 refreshUserPoiSourceFromDisk()
                 return@launch
@@ -354,7 +354,7 @@ class PoiViewModel(
         viewModelScope.launch {
             if (isUserPoiPath(path) && categoryId == USER_POI_CATEGORY_ID) {
                 withContext(Dispatchers.IO) {
-                    userPoiRepository.setCategoryEnabled(enabled)
+                    userPoiRepository.setEnabled(enabled)
                 }
                 refreshUserPoiSourceFromDisk()
                 return@launch
@@ -401,7 +401,7 @@ class PoiViewModel(
 
     suspend fun resetPoiVisibilityAndWait() {
         withContext(Dispatchers.IO) {
-            userPoiRepository.setFileEnabled(false)
+            userPoiRepository.setEnabled(false)
             poiRepository.listPoiFiles().forEach { file ->
                 poiRepository.deleteVisibilityState(file.absolutePath)
             }
