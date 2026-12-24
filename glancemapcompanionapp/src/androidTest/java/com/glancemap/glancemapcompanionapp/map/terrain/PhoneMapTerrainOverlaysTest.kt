@@ -85,7 +85,7 @@ class PhoneMapTerrainOverlaysTest {
                                     ),
                                 location = null,
                                 elevationMeters = null,
-                                position = null,
+                                position = mutableStateOf(null),
                                 mapMode = PhoneMapMode(),
                                 mapSettings = PhoneMapSettings(),
                                 isMetric = true,

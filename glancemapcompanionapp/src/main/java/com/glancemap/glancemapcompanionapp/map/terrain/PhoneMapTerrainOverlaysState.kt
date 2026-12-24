@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.terrain
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.controls.phoneMapLiveMetrics
@@ -23,7 +24,8 @@ internal data class PhoneMapTerrainOverlaysState(
     val common: PhoneMapCommonOverlayState,
     val location: PhoneMapLocation?,
     val elevationMeters: Double?,
-    val position: PhoneMapLiveMetricsPosition?,
+    /** Changes with every frame of a drag, so only the metrics read it. */
+    val position: State<PhoneMapLiveMetricsPosition?>,
     val mapMode: PhoneMapMode,
     val mapSettings: PhoneMapSettings,
     val isMetric: Boolean,
@@ -51,14 +53,7 @@ internal fun BoxScope.PhoneMapTerrainOverlays(
 ) {
     PhoneMapCommonOverlays(state.common, commonActions)
     state.measure?.let { PhoneMapTerrainMeasureOverlays(it, state) }
-    phoneMapLiveMetrics(
-        location = state.location,
-        elevationMeters = state.elevationMeters,
-        position = state.position,
-        mapMode = state.mapMode,
-        mapSettings = state.mapSettings,
-        isMetric = state.isMetric,
-    )
+    PhoneMapTerrainLiveMetrics(state)
     state.locationMessage?.let { messageResource ->
         PhoneMapNotice(message = stringResource(messageResource), onDismiss = onDismissLocation)
     }
@@ -72,6 +67,18 @@ internal fun BoxScope.PhoneMapTerrainOverlays(
         selectionActions,
     )
     if (state.poiDialogVisible) poiSheet()
+}
+
+@Composable
+private fun BoxScope.PhoneMapTerrainLiveMetrics(state: PhoneMapTerrainOverlaysState) {
+    phoneMapLiveMetrics(
+        location = state.location,
+        elevationMeters = state.elevationMeters,
+        position = state.position.value,
+        mapMode = state.mapMode,
+        mapSettings = state.mapSettings,
+        isMetric = state.isMetric,
+    )
 }
 
 @Composable

@@ -33,7 +33,7 @@
       "LargeClass": 15,
       "LongMethod": 175,
       "LongParameterList": 176,
-      "NestedBlockDepth": 24,
+      "NestedBlockDepth": 23,
       "TooManyFunctions": 53
     }
   }

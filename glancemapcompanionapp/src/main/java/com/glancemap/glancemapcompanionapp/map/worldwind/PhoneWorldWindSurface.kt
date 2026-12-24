@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
@@ -62,7 +63,6 @@ import earth.worldwind.geom.Angle.Companion.degrees
 import earth.worldwind.geom.LookAt
 import earth.worldwind.gesture.GestureRecognizer
 import earth.worldwind.gesture.GestureState
-import earth.worldwind.globe.terrain.BasicTessellator
 import earth.worldwind.layer.Layer
 import earth.worldwind.layer.RenderableLayer
 import kotlinx.coroutines.Dispatchers
@@ -149,6 +149,7 @@ internal class PhoneWorldWindWindow(
 
     val currentLookAt = LookAt()
     val tracksLayer = RenderableLayer("Tracks")
+    val trackPaths = PhoneWorldWindTrackPaths()
     val poiLayer = PhoneWorldWindPoiLayer(context)
 
     /** A single tap, with its view coordinates; panning, pinching and double taps are not taps. */
@@ -192,6 +193,7 @@ internal class PhoneWorldWindWindow(
     /** Activity playback flying the camera; the window then leaves the camera's height and reports to it. */
     var flyover: PhoneWorldWindFlyover? = null
     val isTouched: Boolean get() = touching
+    private var paused = false
 
     fun applyCamera(lookAt: LookAt) {
         placeView(lookAt)
@@ -291,10 +293,47 @@ internal class PhoneWorldWindWindow(
         return handled
     }
 
-    /** A movement made just before the view was hidden is not a frame waiting to be drawn. */
+    override fun onResume() {
+        paused = false
+        removeCallbacks(releaseAfterLongPause)
+        super.onResume()
+    }
+
     override fun onPause() {
+        // A movement made just before the view was hidden is not a frame waiting to be drawn.
         pendingMoveNanos.set(0L)
         measure?.reset()
+        // Turning the screen off pauses the view, which would otherwise load everything again afterwards.
+        keepTexturesWhilePaused(engine.renderResourceCache)
+        engine.pauseKeepingElevation { super.onPause() }
+        paused = true
+        removeCallbacks(releaseAfterLongPause)
+        if (isAttachedToWindow) postDelayed(releaseAfterLongPause, PHONE_WORLDWIND_KEEP_PAUSED_MS)
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(releaseAfterLongPause)
+        super.onDetachedFromWindow()
+    }
+
+    private val releaseAfterLongPause = Runnable { releasePausedMemory("hidden") }
+
+    private val trimWhileShown = super.componentCallbacks
+
+    override val componentCallbacks: ComponentCallbacks2 =
+        object : ComponentCallbacks2 by trimWhileShown {
+            override fun onTrimMemory(level: Int) {
+                trimWhileShown.onTrimMemory(level)
+                if (phoneWorldWindTrimDropsPausedTextures(level)) releasePausedMemory("trim")
+            }
+        }
+
+    private fun releasePausedMemory(reason: String) {
+        if (!paused || !preserveEGLContextOnPause) return
+        diagnostics.event("surface_memory_released", "reason=$reason")
+        preserveEGLContextOnPause = false
+        // GLSurfaceView gives its context up only at the moment it pauses. This pause also empties the elevation cache.
+        super.onResume()
         super.onPause()
     }
 
@@ -632,7 +671,7 @@ internal fun PhoneWorldWindSurface(
                         view.engine.layers.clearLayers()
                         view.engine.globe.elevationModel
                             .clearCoverages()
-                        (view.engine.tessellator as? BasicTessellator)?.detailControl = 12.0
+                        view.engine.tessellator = phoneWorldWindTessellator(prepared.elevation?.coverage)
                         view.engine.globe.verticalExaggeration = phoneWorldWindExaggeration(1.0)
                         view.reliefLayer = phoneWorldWindEnableRelief(view)
                         view.engine.layers.addLayer(prepared.imagery)
@@ -716,16 +755,14 @@ private fun PhoneWorldWindOverlayEffects(
     LaunchedEffect(window, live.tracks, live.trackColor) {
         val view = window ?: return@LaunchedEffect
         view.tracksLayer.clearRenderables()
-        view.tracksLayer.addAllRenderables(phoneWorldWindGpxLayer(live.tracks, live.trackColor, null))
+        view.tracksLayer.addAllRenderables(view.trackPaths.update(live.tracks, live.trackColor))
         WorldWind.requestRedraw()
     }
     PhoneWorldWindAccuracyCircleEffect(window, live)
     LaunchedEffect(window, live.location, live.locationFresh) {
         val view = window ?: return@LaunchedEffect
         view.positionLayer.clearRenderables()
-        view.positionLayer.addAllRenderables(
-            phoneWorldWindGpxLayer(emptyList(), live.trackColor, live.location, live.locationFresh),
-        )
+        live.location?.let { view.positionLayer.addRenderable(phoneWorldWindLocationMarker(it, live.locationFresh)) }
         WorldWind.requestRedraw()
     }
 }

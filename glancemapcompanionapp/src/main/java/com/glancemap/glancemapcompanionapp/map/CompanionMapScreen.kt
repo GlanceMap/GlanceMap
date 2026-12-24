@@ -1804,7 +1804,7 @@ internal fun CompanionMapScreen(
                                     ),
                                 location = mapLocation,
                                 elevationMeters = liveMapElevation,
-                                position = liveMapPosition,
+                                position = liveMapPositionSlot,
                                 mapMode = mapUiState.mapMode,
                                 mapSettings = mapSettings,
                                 isMetric = generalSettings.isMetric,
