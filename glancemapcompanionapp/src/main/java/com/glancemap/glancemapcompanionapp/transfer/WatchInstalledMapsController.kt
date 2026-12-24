@@ -5,6 +5,7 @@ import android.widget.Toast
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.transfer.WatchInstalledMapsRequester
 import com.glancemap.glancemapcompanionapp.transfer.service.FileTransferService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,18 @@ internal fun sortedCoverageAreas(areas: List<WatchInstalledCoverageArea>): List<
                 .thenBy { it.fileName.lowercase() },
         )
 
+/** Asks the wanted watch, and again when another one is wanted by the time it answers. Null when none is wanted. */
+internal suspend fun <T> answerOfWantedWatch(
+    wantedWatchId: () -> String?,
+    request: suspend (String) -> T,
+): T? {
+    while (true) {
+        val watchId = wantedWatchId() ?: return null
+        val answer = request(watchId)
+        if (watchId == wantedWatchId()) return answer
+    }
+}
+
 /**
  * Lists the maps and coverage areas installed on the selected watch for `FileTransferViewModel`. A refresh asked for
  * before the transfer service is bound is remembered in [pendingRefresh] and run once it binds.
@@ -73,6 +86,9 @@ internal class WatchInstalledMapsController(
 
     var pendingRefresh = false
         private set
+
+    /** The watch to show the maps of; it can change while another one is still answering. */
+    private var requestedWatchId: String? = null
 
     fun clear() {
         _maps.value = emptyList()
@@ -99,6 +115,7 @@ internal class WatchInstalledMapsController(
         showToastIfUnavailable: Boolean,
     ) {
         val selectedWatch = transferState.selectedWatch
+        requestedWatchId = null
         when {
             selectedWatch == null -> {
                 pendingRefresh = false
@@ -126,8 +143,9 @@ internal class WatchInstalledMapsController(
             }
             else -> {
                 pendingRefresh = false
+                requestedWatchId = selectedWatch.id
                 if (!_isLoading.value) {
-                    scope.launch { load(context, service, selectedWatch.id) }
+                    scope.launch { load(context, service) }
                 }
             }
         }
@@ -137,33 +155,40 @@ internal class WatchInstalledMapsController(
     private suspend fun load(
         context: Context,
         service: FileTransferService,
-        watchId: String,
     ) {
         _isLoading.value = true
         _statusMessage.value = null
         try {
-            when (
-                val result =
-                    withContext(Dispatchers.IO) {
-                        service.requestInstalledMaps(watchId)
-                    }
-            ) {
-                is WatchInstalledMapsRequester.Result.Success -> {
-                    _maps.value = sortedInstalledMaps(result.maps)
-                    _coverageAreas.value = sortedCoverageAreas(result.coverageAreas)
+            val result =
+                answerOfWantedWatch(wantedWatchId = { requestedWatchId }) { watchId ->
+                    withContext(Dispatchers.IO) { service.requestInstalledMaps(watchId) }
                 }
-
-                is WatchInstalledMapsRequester.Result.Timeout -> {
-                    clearMaps()
-                    _statusMessage.value = selectedWatchTimeoutStatusMessage(context::getString)
-                }
-
-                is WatchInstalledMapsRequester.Result.Error -> showError(context, result.exception)
-            }
+            result?.let { show(context, it) }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             showError(context, e)
         } finally {
             _isLoading.value = false
+        }
+    }
+
+    private fun show(
+        context: Context,
+        result: WatchInstalledMapsRequester.Result,
+    ) {
+        when (result) {
+            is WatchInstalledMapsRequester.Result.Success -> {
+                _maps.value = sortedInstalledMaps(result.maps)
+                _coverageAreas.value = sortedCoverageAreas(result.coverageAreas)
+            }
+
+            is WatchInstalledMapsRequester.Result.Timeout -> {
+                clearMaps()
+                _statusMessage.value = selectedWatchTimeoutStatusMessage(context::getString)
+            }
+
+            is WatchInstalledMapsRequester.Result.Error -> showError(context, result.exception)
         }
     }
 

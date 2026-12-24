@@ -1,9 +1,42 @@
 package com.glancemap.glancemapcompanionapp.transfer
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WatchInstalledMapsControllerTest {
+    @Test
+    fun `a watch selected while another one answers is asked too`() =
+        runTest {
+            var wanted: String? = "a"
+            val asked = mutableListOf<String>()
+
+            val answer =
+                answerOfWantedWatch({ wanted }) { watchId ->
+                    asked += watchId
+                    wanted = "b"
+                    "maps of $watchId"
+                }
+
+            assertEquals("maps of b", answer)
+            assertEquals(listOf("a", "b"), asked)
+        }
+
+    @Test
+    fun `an answer is dropped when no watch is selected any more`() =
+        runTest {
+            var wanted: String? = "a"
+
+            val answer =
+                answerOfWantedWatch({ wanted }) { watchId ->
+                    wanted = null
+                    watchId
+                }
+
+            assertNull(answer)
+        }
+
     @Test
     fun `new selected watch forgets maps and status`() {
         assertEquals(
