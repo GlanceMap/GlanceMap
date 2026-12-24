@@ -42,7 +42,7 @@ internal fun AppContainer.withRequestDashboard(
 /**
  * Answers a phone request without the map screen.
  *
- * Guidance progress is calculated only while the map is shown, so it keeps the time it was
+ * Guidance progress is calculated only while the watch app is open, so it keeps the time it was
  * calculated at and the phone can tell that it is old. Returns null when guidance is running but
  * was never calculated, because neither progress nor "idle" would be true.
  */

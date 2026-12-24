@@ -363,7 +363,7 @@ private fun WatchRecStatusBanner(
                 }
             }
             Text(
-                text = watchUpdateText(snapshot.recordedAtEpochMillis, now),
+                text = watchUpdateText(update.measuredAtEpochMillis, now),
                 style = MaterialTheme.typography.labelMedium,
             )
         }
@@ -391,18 +391,18 @@ private fun ActiveHikeSnapshot.bannerStatusText(): String {
 /** How long ago the watch reported; after an hour, the clock time of that update. */
 @Composable
 private fun watchUpdateText(
-    recordedAtEpochMillis: Long,
+    measuredAtEpochMillis: Long,
     now: Long,
 ): String {
     val resources = LocalResources.current
-    val ageSeconds = ((now - recordedAtEpochMillis) / 1_000L).coerceAtLeast(0L)
+    val ageSeconds = ((now - measuredAtEpochMillis) / 1_000L).coerceAtLeast(0L)
     return when {
         ageSeconds < JUST_NOW_SECONDS -> resources.getString(R.string.live_watch_updated_now)
         ageSeconds < SECONDS_PER_MINUTE ->
             resources.getString(R.string.live_watch_updated_seconds, ageSeconds.toInt())
         ageSeconds < SECONDS_PER_HOUR ->
             resources.getString(R.string.live_watch_updated_minutes, (ageSeconds / SECONDS_PER_MINUTE).toInt())
-        else -> resources.getString(R.string.live_hike_watch_update_value, recordedAtEpochMillis.toLiveTimeText())
+        else -> resources.getString(R.string.live_hike_watch_update_value, measuredAtEpochMillis.toLiveTimeText())
     }
 }
 

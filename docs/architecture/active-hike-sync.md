@@ -86,7 +86,9 @@ watch app is closed. The phone's requests keep the refresh going and cover what 
 A requested **recording** snapshot is current. A GPS speed older than 60 seconds is left out, since
 screen-off GPS may be sparse. **Turn-by-turn progress** is calculated only while the watch app is open, so a
 request after it closed returns the last values with their original time and the phone shows them as old. If that
-progress is over 60 seconds old and a recording is running, the watch answers with the recording.
+progress is over 60 seconds old and a recording is running, the watch answers with the recording. The phone counts the
+age of a recording or a pause from when it received the update, so a watch clock that is off does not matter; for
+route progress the watch's own time counts too (`measuredAtEpochMillis`).
 The listener does not run guidance. An idle answer from one watch does not replace a session that
 another watch reported in the last 60 seconds.
 

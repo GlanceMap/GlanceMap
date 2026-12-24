@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.livehike.WatchRecStatus
 import com.glancemap.glancemapcompanionapp.livehike.liveStatusText
+import com.glancemap.glancemapcompanionapp.livehike.measuredAtEpochMillis
 import com.glancemap.glancemapcompanionapp.livehike.rememberWatchRecStatus
 import com.glancemap.glancemapcompanionapp.livehike.toLiveTimeText
 import com.glancemap.glancemapcompanionapp.map.recording.formatRecordingDistance
@@ -99,7 +100,7 @@ private fun PhoneActiveHikeSnapshot.menuStatusText(status: WatchRecStatus): Stri
     return when (status) {
         WatchRecStatus.NONE -> null
         WatchRecStatus.STALE ->
-            stringResource(R.string.live_hike_watch_update_value, receivedAtEpochMillis.toLiveTimeText())
+            stringResource(R.string.live_hike_watch_update_value, measuredAtEpochMillis.toLiveTimeText())
         WatchRecStatus.RECORDING ->
             listOfNotNull(
                 snapshot.liveStatusText(),

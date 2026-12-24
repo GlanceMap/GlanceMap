@@ -20,16 +20,27 @@ internal enum class WatchRecStatus {
     /** The watch session is paused or only navigating, and reported recently. */
     ACTIVE,
 
-    /** A session was running, but the watch has stopped sending updates. */
+    /** A session was running, but the watch has stopped sending updates, or only repeats old route progress. */
     STALE,
 }
 
-/** Counts from when the phone received the update, so a difference between the two clocks does not matter. */
+/**
+ * When the watch measured what the update says, for its age. A recording or a pause is measured as it is sent, so the
+ * time the phone received it counts and a difference between the two clocks does not matter. Route progress can be
+ * older than its message: the watch repeats its last values once its app is closed.
+ */
+internal val PhoneActiveHikeSnapshot.measuredAtEpochMillis: Long
+    get() =
+        when (snapshot.phase) {
+            ActiveHikePhase.RECORDING, ActiveHikePhase.RECORDING_PAUSED, ActiveHikePhase.PAUSED -> receivedAtEpochMillis
+            else -> minOf(receivedAtEpochMillis, snapshot.recordedAtEpochMillis)
+        }
+
 internal fun PhoneActiveHikeSnapshot?.watchRecStatus(nowEpochMillis: Long): WatchRecStatus {
     val phase = this?.snapshot?.phase
     return when {
         this == null || phase == ActiveHikePhase.IDLE || phase == ActiveHikePhase.FINISHED -> WatchRecStatus.NONE
-        nowEpochMillis - receivedAtEpochMillis > WATCH_REC_STALE_AFTER_MILLIS -> WatchRecStatus.STALE
+        nowEpochMillis - measuredAtEpochMillis > WATCH_REC_STALE_AFTER_MILLIS -> WatchRecStatus.STALE
         phase == ActiveHikePhase.RECORDING -> WatchRecStatus.RECORDING
         else -> WatchRecStatus.ACTIVE
     }

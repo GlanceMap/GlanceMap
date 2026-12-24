@@ -42,6 +42,13 @@ class WatchRecStatusTest {
         assertEquals(WatchRecStatus.STALE, update.watchRecStatus(NOW + 360_001L))
     }
 
+    @Test
+    fun routeProgressTheWatchOnlyRepeatsIsStale() {
+        val repeated = snapshot(ActiveHikePhase.FOLLOWING_ROUTE).copy(receivedAtEpochMillis = NOW + 300_000L)
+        assertEquals(NOW, repeated.measuredAtEpochMillis)
+        assertEquals(WatchRecStatus.STALE, repeated.watchRecStatus(NOW + 300_000L))
+    }
+
     private fun snapshot(phase: ActiveHikePhase) = PhoneActiveHikeSnapshot("watch", watchSnapshot(phase))
 
     private fun watchSnapshot(phase: ActiveHikePhase) =
