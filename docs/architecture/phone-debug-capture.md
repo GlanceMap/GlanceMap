@@ -5,7 +5,10 @@ ending. This note explains how to read a capture whose process ended while it ra
 
 ## What is written, and when
 
-- Every logged line is persisted on a background writer; section updates are persisted the same way.
+- Logged lines and section updates are persisted on a background writer, at most once a second, because each write
+  rewrites the whole file (up to 4,000 lines). Before, a busy capture wrote without a pause, which also weighed on the
+  battery and smoothness it measured. A process killed by the system or by a native crash can lose the last second; an
+  uncaught exception, a start and a stop write at once.
 - While the map is composed and a capture runs, `PhoneMapDiagnosticsEffects` checkpoints every five seconds,
   in the background too. That rewrites the capture file even when no new line is logged, so the file's last
   write time is within a few seconds of when the process ended.

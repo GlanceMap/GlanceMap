@@ -191,6 +191,18 @@ class PhoneDebugCapturePersistenceTest {
     }
 
     @Test
+    fun loggedLinesReachTheFileByThemselves() {
+        PhoneDebugCapture.start()
+        PhoneDebugCapture.log("Map", "written-without-a-flush")
+
+        val file = File(directory, "phone-debug-capture-current.bin")
+        val deadline = System.nanoTime() + 10_000_000_000L
+        while ("written-without-a-flush" !in file.readText() && System.nanoTime() < deadline) Thread.sleep(50L)
+
+        assertTrue("written-without-a-flush" in file.readText())
+    }
+
+    @Test
     fun failedCheckpointRetainsTheLastReadableCapture() {
         PhoneDebugCapture.start()
         PhoneDebugCapture.log("Map", "last-good-checkpoint")

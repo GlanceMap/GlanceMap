@@ -23,6 +23,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class PhoneDebugCaptureState(
@@ -57,6 +58,9 @@ object PhoneDebugCapture {
     private const val CURRENT_FILE = "phone-debug-capture-current.bin"
     private const val PREVIOUS_FILE = "phone-debug-capture-previous.bin"
     private const val RESUME_WINDOW_MS = 60L * 60 * 1000
+
+    /** What a process end can lose; an uncaught exception writes at once. */
+    private const val WRITE_DELAY_MS = 1_000L
     private const val RESUMED_EVENT = "event=resumed_after_process_end"
 
     private val enabled = AtomicBoolean(false)
@@ -73,7 +77,7 @@ object PhoneDebugCapture {
     private val stateFlow = MutableStateFlow(PhoneDebugCaptureState())
     private val persistenceScheduled = AtomicBoolean(false)
     private val persistenceWriter =
-        Executors.newSingleThreadExecutor { runnable ->
+        Executors.newSingleThreadScheduledExecutor { runnable ->
             Thread(runnable, "phone-debug-capture").apply { isDaemon = true }
         }
     private val tsFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS").withZone(ZoneId.systemDefault())
@@ -318,25 +322,18 @@ object PhoneDebugCapture {
     private fun snapshotLocked() = PersistedPhoneDebugCapture(stateFlow.value, lines.toList(), sections.toMap())
 
     private fun persistCurrentLocked() {
-        val storageDirectory = directory ?: return
+        if (directory == null) return
         persistenceRevision += 1L
         if (!persistenceScheduled.compareAndSet(false, true)) return
-        persistenceWriter.execute {
-            while (true) {
-                val (capture, revision) = synchronized(lock) { snapshotLocked() to persistenceRevision }
-                writeCapture(storageDirectory, CURRENT_FILE, capture, expectedRevision = revision)
-                val complete =
-                    synchronized(lock) {
-                        if (revision == persistenceRevision) {
-                            persistenceScheduled.set(false)
-                            true
-                        } else {
-                            false
-                        }
-                    }
-                if (complete) return@execute
-            }
-        }
+        persistenceWriter.schedule(::writeScheduledCapture, WRITE_DELAY_MS, TimeUnit.MILLISECONDS)
+    }
+
+    /** On the writer thread. Every write rewrites the whole file, so lines logged close together share one. */
+    private fun writeScheduledCapture() {
+        if (!persistenceScheduled.compareAndSet(true, false)) return
+        val storageDirectory = directory ?: return
+        val (capture, revision) = synchronized(lock) { snapshotLocked() to persistenceRevision }
+        writeCapture(storageDirectory, CURRENT_FILE, capture, expectedRevision = revision)
     }
 
     private fun readCapture(fileName: String): PersistedPhoneDebugCapture? {
@@ -487,7 +484,7 @@ object PhoneDebugCapture {
     }
 
     private fun flushPersistedWrites() {
-        persistenceWriter.submit {}.get()
+        persistenceWriter.submit(::writeScheduledCapture).get()
     }
 
     @Suppress("MaxLineLength") // One direct timestamp conversion is clearer than another formatting helper.
