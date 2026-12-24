@@ -20,7 +20,9 @@ app's internal storage.
    target no longer cost a full read (75 s for 5.8 GB on a Galaxy S8 Active).
    Immutable data is reconciled file by file (keep target, copy source, replace an invalid
    target, preserve a conflict); the route library and trip plan are merged
-   semantically, with recovery copies under `migration-conflicts/`.
+   semantically, with recovery copies under `migration-conflicts/`. Release builds before
+   24 December 2026 could not read the Library index here and set every GPX aside; opening the
+   Library moves those files back (`restoreRoutesSetAsideByStorageMove`).
    The check reports its own progress (`onCheckProgress`): files and bytes of the
    source's managed folders plus the whole target tree, a file identified without reading
    counting as checked, at the start, every half second and

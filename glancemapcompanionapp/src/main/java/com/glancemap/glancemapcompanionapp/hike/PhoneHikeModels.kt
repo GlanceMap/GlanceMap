@@ -11,6 +11,7 @@ import com.glancemap.trailcore.geo.projectPointOntoRoute
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.buildTrailGuidanceEtaProjection
 import com.glancemap.trailcore.profile.TrailPoint
+import com.google.gson.annotations.SerializedName
 import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
@@ -86,7 +87,9 @@ internal data class PhoneHikePlan(
 }
 
 internal data class PhoneHikePreviewTab(
+    @field:SerializedName(value = "routeId", alternate = ["a"])
     val routeId: String,
+    @field:SerializedName(value = "title", alternate = ["b"])
     val title: String,
 )
 

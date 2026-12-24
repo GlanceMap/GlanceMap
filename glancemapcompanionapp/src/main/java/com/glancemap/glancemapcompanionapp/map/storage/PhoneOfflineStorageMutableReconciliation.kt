@@ -71,8 +71,11 @@ internal fun reconcilePhoneOfflineMutableData(
     )
 }
 
+// The names must match the index RouteLibraryRepository writes, also in minified builds.
 private data class RouteLibraryStorageIndex(
+    @field:SerializedName(value = "routes", alternate = ["a"])
     val routes: List<RouteLibraryRoute> = emptyList(),
+    @field:SerializedName(value = "selectedRouteId", alternate = ["b"])
     val selectedRouteId: String? = null,
 )
 

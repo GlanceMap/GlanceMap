@@ -128,6 +128,7 @@ class RouteLibraryRepository(
     override suspend fun load(): RouteLibraryUiState =
         mutex.withLock {
             val index = readIndexWithRecordingMetadata()
+            restoreRoutesSetAsideByStorageMove(routesDirectory, index.routes.map(RouteLibraryRoute::storedFileName))
             val routes = index.routes.filter { route -> File(routesDirectory, route.storedFileName).isFile }
             val selectedRouteId = index.selectedRouteId?.takeIf { id -> routes.any { it.id == id } }
             RouteLibraryUiState(

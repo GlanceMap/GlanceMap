@@ -37,6 +37,7 @@
 -keep class com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingDraft { *; }
 -keep class com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingSettings { *; }
 -keep class com.glancemap.trailcore.recording.RecordingPoint { *; }
+-keep class com.glancemap.trailcore.recording.RecordingCaptureMetadata { *; }
 -keep class com.glancemap.trailcore.geo.GeoPoint { *; }
 
 # Phone guidance drafts are Gson persisted; keep every reflected field and nested model stable.
