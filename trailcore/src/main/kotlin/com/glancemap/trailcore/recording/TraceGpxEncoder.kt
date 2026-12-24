@@ -503,7 +503,8 @@ private fun escapeXmlText(value: String): String =
 private fun sanitizeRecordingFileStem(input: String): String =
     input
         .replace(Regex("\\.gpx$", RegexOption.IGNORE_CASE), "")
-        .replace(Regex("[^A-Za-z0-9._-]+"), "-")
+        .replace(Regex("[^\\p{L}\\p{M}\\p{N}._-]+"), "-")
+        .limitedToGpxFileStem()
         .trim('-')
         .ifBlank { "Recording" }
 

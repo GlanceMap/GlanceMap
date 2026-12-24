@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneTransferDiagnostics
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettingsPreferences
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.refuges.RefugesGeoJsonPoiImporter
+import com.glancemap.trailcore.recording.limitedToGpxFileStem
 import kotlinx.coroutines.CancellationException
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -443,7 +444,8 @@ private fun String.extractGpxDisplayName(): String? {
 private fun String.toGpxFileName(): String? =
     trim()
         .replace(Regex("\\s+"), " ")
-        .replace(Regex("[^A-Za-z0-9._ -]"), "_")
+        .replace(Regex("[^\\p{L}\\p{M}\\p{N}._ -]"), "_")
+        .limitedToGpxFileStem()
         .trim(' ', '.', '_', '-')
         .takeIf { it.isNotBlank() }
         ?.ensureGpxExtension()

@@ -53,6 +53,19 @@ class FileTransferUriSupportTest {
     }
 
     @Test
+    fun `keeps the accents of a name taken from the gpx`() {
+        assertEquals(
+            "Étang de Łódź _2.gpx",
+            chooseGpxTransferFileName(
+                displayName = "VIEW",
+                uriCandidates = emptyList(),
+                gpxText = "<gpx><metadata><name>Étang de Łódź (2)?</name></metadata></gpx>",
+                preferFallbackName = false,
+            ),
+        )
+    }
+
+    @Test
     fun `treats lowercase provider view as a generic name`() {
         assertEquals(
             "Tour du lac.gpx",

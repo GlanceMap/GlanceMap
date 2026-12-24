@@ -4,6 +4,7 @@ import com.glancemap.glancemapwearos.core.routing.RouteGeometryPoint
 import com.glancemap.glancemapwearos.presentation.features.gpx.FileSig
 import com.glancemap.glancemapwearos.presentation.features.gpx.TrackPoint
 import com.glancemap.glancemapwearos.presentation.features.gpx.buildProfile
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -372,6 +373,12 @@ class GpxRouteEditorTest {
 
         assertTrue(preview.previewPoints.last().longitude > defaultEnd.longitude + 0.001)
         assertTrue(abs(preview.previewPoints.last().longitude - 0.014) < 0.0015)
+    }
+
+    @Test
+    fun aRenamedRouteKeepsItsAccents() {
+        assertEquals("Étang-de-Łódź.gpx", buildRenamedGpxFileName("Étang de Łódź"))
+        assertEquals("gpx-edit.gpx", buildRenamedGpxFileName("?!"))
     }
 
     private fun buildTestProfile(vararg points: TrackPoint) =

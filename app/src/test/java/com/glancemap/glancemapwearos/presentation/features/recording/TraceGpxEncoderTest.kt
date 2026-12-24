@@ -44,6 +44,11 @@ class TraceGpxEncoderTest {
     }
 
     @Test
+    fun recordingFileNameKeepsTheAccentsOfItsTitle() {
+        assertEquals("Étang-de-l-été.gpx", buildRecordingFileNameFromTitle("Étang de l'été"))
+    }
+
+    @Test
     fun encodeRecordedTraceAsGpxStartsNewTrackSegmentAfterResume() {
         val points =
             listOf(
