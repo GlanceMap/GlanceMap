@@ -137,17 +137,13 @@ internal fun RouteToolsActionPanel(
             )
             LoopTargetEditor(
                 targetMode = options.loopTargetMode,
-                distanceKm = options.loopDistanceKm,
+                distanceLabel = options.loopDistanceLabel(resources),
                 durationMinutes = options.loopDurationMinutes,
                 onDecrease = {
                     onOptionsChange(
                         when (options.loopTargetMode) {
                             LoopTargetMode.DISTANCE -> {
-                                options.copy(
-                                    loopDistanceKm =
-                                        (options.loopDistanceKm - 1)
-                                            .coerceAtLeast(2),
-                                )
+                                options.withLoopDistanceInUnit(options.loopDistanceInUnit() - 1)
                             }
 
                             LoopTargetMode.TIME -> {
@@ -164,11 +160,7 @@ internal fun RouteToolsActionPanel(
                     onOptionsChange(
                         when (options.loopTargetMode) {
                             LoopTargetMode.DISTANCE -> {
-                                options.copy(
-                                    loopDistanceKm =
-                                        (options.loopDistanceKm + 1)
-                                            .coerceAtMost(60),
-                                )
+                                options.withLoopDistanceInUnit(options.loopDistanceInUnit() + 1)
                             }
 
                             LoopTargetMode.TIME -> {

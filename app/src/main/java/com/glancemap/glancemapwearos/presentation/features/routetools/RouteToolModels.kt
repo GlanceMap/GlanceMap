@@ -263,6 +263,8 @@ internal data class RouteToolOptions(
     val saveBehavior: RouteSaveBehavior = RouteSaveBehavior.SAVE_AS_NEW,
     /** Set for the tools panel, from the GPX active at that moment. */
     val activeGpxIsRecording: Boolean = false,
+    /** Set for the tools panel, from the units setting: whether a loop distance is chosen in kilometres or miles. */
+    val isMetric: Boolean = true,
 ) {
     @get:StringRes val activeSummaryRes: Int
         get() =

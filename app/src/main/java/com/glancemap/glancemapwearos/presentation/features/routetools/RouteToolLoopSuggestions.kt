@@ -47,15 +47,9 @@ private fun buildLoopRetryOption(
 ): RouteToolLoopRetryOption? {
     return when (base.loopTargetMode) {
         LoopTargetMode.DISTANCE -> {
-            val distanceKm =
-                (distanceMeters / 1_000.0)
-                    .roundToInt()
-                    .coerceIn(2, 60)
-            if (distanceKm == base.loopDistanceKm) return null
-            RouteToolLoopRetryOption(
-                label = resources.getString(R.string.gpx_km, distanceKm),
-                options = base.copy(loopDistanceKm = distanceKm),
-            )
+            val options = base.withLoopDistanceNearest(distanceMeters)
+            if (options.loopDistanceInUnit() == base.loopDistanceInUnit()) return null
+            RouteToolLoopRetryOption(label = options.loopDistanceLabel(resources), options = options)
         }
 
         LoopTargetMode.TIME -> {

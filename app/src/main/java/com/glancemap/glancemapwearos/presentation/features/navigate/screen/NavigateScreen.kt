@@ -913,6 +913,7 @@ internal fun NavigateScreen(
             routeToolOptions =
                 routeToolOptions.copy(
                     activeGpxIsRecording = activeGpxDetails.singleOrNull()?.isActivity == true,
+                    isMetric = isMetric,
                 ),
             routeToolPreflightMessage = routeToolPreflightMessage,
             onRouteToolOptionsChange = {

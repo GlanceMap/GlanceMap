@@ -439,7 +439,7 @@ internal fun LoopTargetModeSelector(
 @Composable
 internal fun LoopTargetEditor(
     targetMode: LoopTargetMode,
-    distanceKm: Int,
+    distanceLabel: String,
     durationMinutes: Int,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
@@ -475,7 +475,7 @@ internal fun LoopTargetEditor(
             Text(
                 text =
                     when (targetMode) {
-                        LoopTargetMode.DISTANCE -> stringResource(R.string.gpx_km, distanceKm)
+                        LoopTargetMode.DISTANCE -> distanceLabel
                         LoopTargetMode.TIME -> formatLoopDuration(durationMinutes, resources = resources)
                     },
                 style = MaterialTheme.typography.titleSmall,

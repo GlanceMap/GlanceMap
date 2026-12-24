@@ -1486,6 +1486,7 @@
     <string name="settings_12_hour">"12 heures"</string>
     <string name="settings_1_clean_previous_logs">"1. Effacer les anciens journaux"</string>
     <string name="settings_1f_m">"%1$.1f m"</string>
+    <string name="settings_1f_ft">"%1$.1f ft"</string>
     <string name="settings_24_hour">"24 heures"</string>
     <string name="settings_2_start_capturing">"2. Lancer la capture"</string>
     <string name="settings_3_export_diagnostic">"3. Exporter le diagnostic"</string>
@@ -1644,6 +1645,7 @@
     <string name="settings_enabled">"Activé"</string>
     <string name="settings_energy_only_low_overhead">"Énergie seule · faible surcharge"</string>
     <string name="settings_every_km">"Tous les %1$d km"</string>
+    <string name="settings_every_mi">"Tous les %1$.2f mi"</string>
     <string name="settings_every_km_2">"Tous les %1$d,%2$d km"</string>
     <string name="settings_every_m">"Tous les %1$d m"</string>
     <string name="settings_every_min">"Toutes les %1$d min"</string>
