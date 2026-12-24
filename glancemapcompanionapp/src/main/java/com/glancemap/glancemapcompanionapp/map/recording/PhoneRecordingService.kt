@@ -315,11 +315,15 @@ internal class PhoneRecordingService :
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun isIdle() = !sessionLifecycle.state.isActive && guidanceRoute == null
+
     /** A recovered draft that is no longer active (or failed to load) keeps nothing running. */
-    private fun nothingToResumeAfterRecovery(
-        recordingRecovered: Boolean,
-        guidanceRecovered: Boolean,
-    ): Boolean = (!recordingRecovered || !sessionLifecycle.state.isActive) && !guidanceRecovered
+    private suspend fun restoreOrStopLocked(startId: Int) {
+        if (!sessionLifecycle.state.isActive) restoreDraft(startForegroundIfActive = true)
+        val guidanceRecovered =
+            guidanceRoute != null || guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
+        if (!sessionLifecycle.state.isActive && !guidanceRecovered) stopSelf(startId)
+    }
 
     @Suppress(
         "ReturnCount",
@@ -331,6 +335,10 @@ internal class PhoneRecordingService :
         flags: Int,
         startId: Int,
     ): Int {
+        if (intent?.phoneRecordingPauseSource() == PhoneRecordingPauseSource.NOTIFICATION) {
+            // The notification outlived its process: bring back what it showed before its action runs.
+            serviceScope.launch { locationLock.withLock { if (isIdle()) restoreOrStopLocked(startId) } }
+        }
         when (intent?.action) {
             ACTION_START -> {
                 if (!PhoneMapLocationContext.hasPermission(this)) {
@@ -403,18 +411,7 @@ internal class PhoneRecordingService :
             ACTION_RESTORE,
             null,
             ->
-                serviceScope.launch {
-                    locationLock.withLock {
-                        val recordingRecovered =
-                            sessionLifecycle.state.isActive || restoreDraft(startForegroundIfActive = true)
-                        val guidanceRecovered =
-                            guidanceRoute != null ||
-                                guidanceLifecycle.restoreGuidanceLocked(startForegroundIfActive = true)
-                        if (nothingToResumeAfterRecovery(recordingRecovered, guidanceRecovered)) {
-                            stopSelf(startId)
-                        }
-                    }
-                }
+                serviceScope.launch { locationLock.withLock { restoreOrStopLocked(startId) } }
         }
         return START_STICKY
     }

@@ -27,23 +27,8 @@ internal data class PhoneGuidanceFixHost(
 
 /**
  * Turns each fresh GPS fix into phone guidance: start and reverse decisions, route progress and off-route
- * confirmation, the     private fun guidanceEtaProjection(
- route: PhoneGuidanceRouteDraft,
- session: TrailGuidanceSession,
- ): TrailGuidanceEtaProjection? {
- val key = GuidanceEtaProjectionKey(session.trackId, session.reversed, session.trackPoints, route.etaConfig)
- if (key != guidanceEtaProjectionKey) {
- guidanceEtaProjectionKey = key
- guidanceEtaProjection =
- buildTrailGuidanceEtaProjection(
- session.trackPoints,
- session.cumulativeDistancesMeters,
- route.etaConfig,
- )
- }
- return guidanceEtaProjection
- }, turn voice and haptic alerts, and the GPS interval guidance asks for next. Runs under the
- * service's location lock, before the fix reaches recording.
+ * confirmation, the arrival estimate, turn voice and haptic alerts, and the GPS interval guidance asks for next.
+ * Runs under the service's location lock, before the fix reaches recording.
  */
 internal class PhoneGuidanceFixProcessor(
     private val guidanceRuntime: PhoneGuidanceRuntime,

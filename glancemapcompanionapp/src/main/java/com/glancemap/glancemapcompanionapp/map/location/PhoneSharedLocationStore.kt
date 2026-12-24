@@ -16,13 +16,15 @@ internal object PhoneSharedLocationStore {
     private val mutableState = MutableStateFlow<PhoneSharedLocation?>(null)
     val state = mutableState.asStateFlow()
 
+    /** A new interval of the same owner keeps the last fix, whose age every reader checks. */
     @Synchronized
     fun start(
         owner: Any,
         generation: Long,
         intervalMillis: Long,
     ) {
-        mutableState.value = PhoneSharedLocation(owner, generation, intervalMillis)
+        val lastFix = mutableState.value?.takeIf { it.owner === owner }?.location
+        mutableState.value = PhoneSharedLocation(owner, generation, intervalMillis, lastFix)
     }
 
     @Synchronized

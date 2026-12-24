@@ -1856,7 +1856,7 @@ class LiveTrackingService : Service() {
                 null
             }
         if (location == null) {
-            if (!sentStart && LiveTrackingPositionQueue.count(this) == 0) {
+            if (!sentStart && !hasWaitingLiveTrackingPositions(this)) {
                 finishStopped("Stopped", clearPlannedDraft = true)
             } else {
                 LiveTrackingSessionStore.setStopping("Stop pending: no saved GPS position")
@@ -1897,8 +1897,8 @@ class LiveTrackingService : Service() {
                 )
                 return
             }
+            delay(liveTrackingStopRetryDelayMillis(attempt))
             attempt += 1
-            delay(STOP_RETRY_DELAY_MS)
         }
     }
 
@@ -2001,7 +2001,6 @@ class LiveTrackingService : Service() {
     }
 
     companion object {
-        private const val STOP_RETRY_DELAY_MS = 30_000L
         private const val ACQUISITION_CLEANUP_TIMEOUT_MS = 500L
 
         // Two minutes prevents repeated suspect callbacks from becoming fast GPS polling.

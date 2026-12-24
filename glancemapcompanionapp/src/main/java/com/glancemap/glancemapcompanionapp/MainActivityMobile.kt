@@ -228,8 +228,7 @@ class MainActivityMobile : ComponentActivity() {
         Log.d(
             "GpxOpenIntent",
             "action=${intent.action} type=${intent.type ?: "none"} " +
-                "scheme=${data?.scheme ?: "none"} host=${data?.host ?: "none"} " +
-                "path=${data?.path ?: "none"} flags=${intent.flags}",
+                "scheme=${data?.scheme ?: "none"} host=${data?.host ?: "none"} flags=${intent.flags}",
         )
     }
 }
