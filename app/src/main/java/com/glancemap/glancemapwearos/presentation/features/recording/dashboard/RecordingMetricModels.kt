@@ -57,46 +57,24 @@ internal data class RecordingDashboardStatistics(
     val averagePowerWatts: Int?,
     val maxRecordedPowerWatts: Int?,
     val hasRecordedPowerData: Boolean,
-)
-
-private data class RecordingDashboardStatisticsCacheKey(
-    val points: List<RecordedTracePoint>,
-    val userWeightKg: Float,
-    val backpackWeightKg: Float,
-    val bikeWeightKg: Float,
-    val activityProfile: String,
-)
-
-internal class RecordingDashboardStatisticsCache {
-    private var cachedKey: RecordingDashboardStatisticsCacheKey? = null
-    private var cachedStatistics: RecordingDashboardStatistics? = null
-
-    fun getOrBuild(
-        points: List<RecordedTracePoint>,
-        userWeightKg: Float,
-        backpackWeightKg: Float,
-        bikeWeightKg: Float,
-        activityProfile: String,
-    ): RecordingDashboardStatistics {
-        val key =
-            RecordingDashboardStatisticsCacheKey(
-                points = points,
-                userWeightKg = userWeightKg,
-                backpackWeightKg = backpackWeightKg,
-                bikeWeightKg = bikeWeightKg,
-                activityProfile = activityProfile,
+) {
+    companion object {
+        /** For the moment between opening a page and its first statistics. */
+        val NOT_READY =
+            RecordingDashboardStatistics(
+                elevationGainMeters = 0.0,
+                elevationLossMeters = 0.0,
+                hasElevationData = false,
+                fastestRecordedSpeedMps = null,
+                calorieEstimate = RecordingCalorieEstimate(),
+                averageHeartRateBpm = null,
+                maxRecordedHeartRateBpm = null,
+                averageCadenceSpm = null,
+                maxRecordedCadenceSpm = null,
+                averagePowerWatts = null,
+                maxRecordedPowerWatts = null,
+                hasRecordedPowerData = false,
             )
-        if (key == cachedKey) return checkNotNull(cachedStatistics)
-        return buildRecordingDashboardStatistics(
-            points = points,
-            userWeightKg = userWeightKg,
-            backpackWeightKg = backpackWeightKg,
-            bikeWeightKg = bikeWeightKg,
-            activityProfile = activityProfile,
-        ).also {
-            cachedKey = key
-            cachedStatistics = it
-        }
     }
 }
 
