@@ -41,6 +41,9 @@ line-based format shared by both apps:
   phone's automatic import setting. `WatchActivityPhoneSync` on the watch saves
   the setting and replies on `PATH_LIST_WATCH_ACTIVITIES_RESULT` with up to 300
   recordings: file name, title, save time, distance, duration, size and SHA-256.
+  A recording renamed on the watch gets another SHA-256, because its title is
+  inside the file. `GpxRenameHistory` keeps the earlier ones and the reply adds
+  them, so a phone that already has the recording does not import it again.
   Checksums and stats are cached per file until its modification time or size
   changes, so only new files are parsed. The watch's other GPX files, the
   planned routes, follow as `route=` lines carrying only their SHA-256 (up to

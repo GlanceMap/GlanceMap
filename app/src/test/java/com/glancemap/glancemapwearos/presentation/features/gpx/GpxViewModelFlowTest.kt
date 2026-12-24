@@ -7,8 +7,10 @@ import com.glancemap.glancemapwearos.core.routing.RoutePlanner
 import com.glancemap.glancemapwearos.data.repository.GpxExportRepository
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.data.repository.internal.sha256Hex
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingElevationProvider
+import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolSaveResult
 import com.glancemap.glancemapwearos.testing.FakeSettingsRepository
 import com.glancemap.glancemapwearos.testing.TestAndroidContext
 import com.glancemap.glancemapwearos.testing.TestIdResources
@@ -221,6 +223,29 @@ class GpxViewModelFlowTest {
             }
             assertTrue(viewModel.turnByTurnGuidanceSession.value?.startReached == true)
             assertTrue(viewModel.turnByTurnGuidancePaused.value)
+            shutdown()
+        }
+
+    @Test
+    fun aRenamedRecordingRemembersTheChecksumThePhoneKnows() =
+        runTest {
+            val recording = writeGpx("Recording-1.gpx", "Morning hike")
+            val before = recording.sha256Hex()
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.size == 1 }
+
+            listOf("Recording-lake", "Recording-pass").forEach { name ->
+                var renamed: Result<RouteToolSaveResult>? = null
+                val path = gpxRepository.listGpxFiles().single().absolutePath
+                viewModel.renameRouteToolResult(path, name) { renamed = it }
+                awaitCondition { renamed != null }
+                assertTrue(renamed?.isSuccess == true)
+            }
+
+            val after = gpxRepository.listGpxFiles().single().sha256Hex()
+            val earlier = gpxRepository.renames.earlierThan(after)
+            assertEquals(2, earlier.size)
+            assertEquals(before, earlier.first())
             shutdown()
         }
 

@@ -10,6 +10,7 @@ import com.glancemap.glancemapwearos.core.routing.RoutePlannerRequest
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.internal.isSameStoredFileAs
 import com.glancemap.glancemapwearos.data.repository.internal.keepDateFor
+import com.glancemap.glancemapwearos.data.repository.internal.sha256Hex
 import com.glancemap.glancemapwearos.data.repository.internal.wouldReplaceOnRenameTo
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteCreateMode
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteModifyMode
@@ -528,12 +529,14 @@ internal class GpxRouteToolOperations(
         }
 
         val bytes = renameGpxXmlTitle(sourceFile.readText(), normalizedTitle)
-        gpxRepository.saveGpxFileAtomic(
-            fileName = targetFileName,
-            inputStream = ByteArrayInputStream(bytes),
-            onProgress = {},
-            expectedSize = bytes.size.toLong(),
-        )
+        val earlierSha256 = sourceFile.sha256Hex()
+        gpxRepository
+            .saveGpxFileAtomic(
+                fileName = targetFileName,
+                inputStream = ByteArrayInputStream(bytes),
+                onProgress = {},
+                expectedSize = bytes.size.toLong(),
+            )?.let { sha256 -> gpxRepository.renames.record(before = earlierSha256, after = sha256) }
 
         val savedFile =
             File(gpxRepository.absolutePathForFileName(targetFileName)).takeIf(File::exists)
