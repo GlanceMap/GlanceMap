@@ -112,6 +112,8 @@ class OamDownloadConnectionsTest {
         assertEquals(OamResumeResponse.APPEND, oamResumeResponse(4096, HttpURLConnection.HTTP_PARTIAL))
         assertEquals(OamResumeResponse.RESTART, oamResumeResponse(4096, HttpURLConnection.HTTP_OK))
         assertEquals(OamResumeResponse.RESTART, oamResumeResponse(4096, 416))
+        val replaced = oamResumeResponse(4096, HttpURLConnection.HTTP_PARTIAL, serverFileReplaced = true)
+        assertEquals(OamResumeResponse.RESTART, replaced)
         assertEquals(OamResumeResponse.FRESH, oamResumeResponse(0, HttpURLConnection.HTTP_OK))
         assertEquals(OamResumeResponse.ERROR, oamResumeResponse(0, HttpURLConnection.HTTP_PARTIAL))
         assertEquals(OamResumeResponse.ERROR, oamResumeResponse(0, 416))

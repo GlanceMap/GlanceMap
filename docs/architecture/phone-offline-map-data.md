@@ -178,6 +178,11 @@ nothing was downloaded, the notification says the data is up to date, and the ma
 nor re-reads the POI files (`bundleWithChangedFiles`). The Library scans again whenever a download stops being
 busy, so newly remembered unavailable files show at once.
 
+A stopped download goes on from its `.part` file, except when the server's `Last-Modified` is later than that file's
+date: the server has a new version, and the two halves would not fit together, so it starts again. This holds for
+bundle files and routing segments, which are replaced on the server every night (`HttpURLConnection.isNewerThan` in
+`com.glancemap.trailcore.download`).
+
 ### Elevation files built from Mapterhorn
 
 Both elevation choices are built on the phone from Mapterhorn's 512-pixel Terrarium WebP tiles

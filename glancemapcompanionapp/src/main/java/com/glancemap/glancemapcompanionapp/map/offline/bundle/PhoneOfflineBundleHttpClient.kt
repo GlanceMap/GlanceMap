@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
+import com.glancemap.trailcore.download.isNewerThan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -96,17 +97,11 @@ internal class PhoneOfflineBundleHttpClient(
             activeConnections += connection
             try {
                 val responseCode = connection.responseCode
-                if (resumeOffset > 0L && responseCode == HttpURLConnection.HTTP_OK) {
-                    if (!temporary.delete()) {
-                        throw PhoneOfflineBundleDownloadException(PhoneOfflineBundleFailure.STORAGE)
-                    }
-                    rangeRestartCount += 1
-                    if (rangeRestartCount > MAX_RANGE_RESTARTS) {
-                        throw PhoneOfflineBundleDownloadException(PhoneOfflineBundleFailure.HTTP)
-                    }
-                    continue
-                }
-                if (resumeOffset > 0L && responseCode == 416) {
+                val cannotResume =
+                    responseCode == HttpURLConnection.HTTP_OK ||
+                        responseCode == 416 ||
+                        connection.isNewerThan(temporary)
+                if (resumeOffset > 0L && cannotResume) {
                     if (!temporary.delete()) {
                         throw PhoneOfflineBundleDownloadException(PhoneOfflineBundleFailure.STORAGE)
                     }

@@ -74,6 +74,9 @@ Key components:
 - `transfer/session/TransferLockManager.kt`
   - Wake/Wi-Fi lock acquire/release policy.
 
+- `transfer/runtime/TransferWakeLockRenewal.kt`
+  - Starts the 30-minute wake lock time-out again while bytes arrive, so only a transfer that stands still loses it.
+
 ## Runtime Flow
 
 1. Phone sends Data Layer message to watch.
@@ -158,8 +161,10 @@ settles its pipeline and retains partial bytes before the retry reads the actual
 User cancellation takes precedence. Planned handoffs consume no ordinary no-progress retry and
 skip failure backoff; genuine I/O failures retain their bounded retry policy. Available strong
 ETag/Last-Modified validators are sent with If-Range within the transfer. HTTP 206 appends, while
-HTTP 200/416 on a resumed request retains the existing safe full-restart path. A server without a
-validator retains the pre-existing cross-request entity-consistency limitation.
+HTTP 200/416 on a resumed request retains the existing safe full-restart path. A partial file left by
+an earlier run has no validator: it is dropped when the 206 answer's `Last-Modified` is later than the
+partial file's own date. A server that sends neither a validator nor a date retains the pre-existing
+cross-request entity-consistency limitation.
 
 Telemetry separates `http_attempt` (connection identity, attempt, offset, cause), `http_retry`
 (planned Wi-Fi handoff versus I/O failure and budget), and `http_network_selected` (the service

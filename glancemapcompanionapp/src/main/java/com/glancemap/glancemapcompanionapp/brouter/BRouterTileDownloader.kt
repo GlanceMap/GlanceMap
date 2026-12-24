@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.captureBboxSize
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.isUsablePhoneRoutingFile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.refuges.sanitizeRemoteHttpDetail
+import com.glancemap.trailcore.download.isNewerThan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -433,7 +434,9 @@ internal class BRouterTileDownloader(
                         throw error
                     }
                 throwIfCancellationRequested()
-                if (resumeOffset > 0L && (code == HttpURLConnection.HTTP_OK || code == 416)) {
+                val cannotResume =
+                    code == HttpURLConnection.HTTP_OK || code == 416 || connection.isNewerThan(temp)
+                if (resumeOffset > 0L && cannotResume) {
                     if (!temp.delete()) {
                         throw IOException("Could not reset the partial routing pack: $tileName")
                     }
@@ -467,9 +470,6 @@ internal class BRouterTileDownloader(
                 }
                 val append = resumeOffset > 0L && code == HttpURLConnection.HTTP_PARTIAL
                 val initialBytes = if (append) resumeOffset else 0L
-                if (!append && resumeOffset > 0L && !temp.delete()) {
-                    throw IOException("Could not reset the partial routing pack: $tileName")
-                }
                 val responseLength = connection.contentLengthLong.takeIf { it > 0L }
                 val totalBytes = responseLength?.let { it + initialBytes }
                 connection.inputStream.use { input ->

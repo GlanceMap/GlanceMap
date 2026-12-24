@@ -39,6 +39,9 @@ phone's offline bundle dialog uses it to list the areas covering the map's curre
 the country and region folders. Without a location fix or permission the phone shows no
 suggestion, and its manual list is unchanged.
 
+`com.glancemap.trailcore.download` tells whether a partly downloaded file still belongs to the
+server's version (`HttpURLConnection.isNewerThan`). The resumed downloads of both apps use it.
+
 The watch guidance layer adapts its Mapsforge `LatLong` values at its boundary, once per guidance
 session, and delegates geometry calculations to `:trailcore`. The companion uses the profile layer while importing its
 private GPX route library. The phone library also calculates profiles for selected-folder and received

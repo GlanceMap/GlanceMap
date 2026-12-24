@@ -9,8 +9,10 @@ internal enum class OamResumeResponse { APPEND, RESTART, FRESH, ERROR }
 internal fun oamResumeResponse(
     resumeOffset: Long,
     responseCode: Int,
+    serverFileReplaced: Boolean = false,
 ): OamResumeResponse =
     when {
+        resumeOffset > 0 && serverFileReplaced -> OamResumeResponse.RESTART
         resumeOffset > 0 && responseCode == HttpURLConnection.HTTP_PARTIAL -> OamResumeResponse.APPEND
         resumeOffset > 0 && (responseCode == HttpURLConnection.HTTP_OK || responseCode == 416) ->
             OamResumeResponse.RESTART

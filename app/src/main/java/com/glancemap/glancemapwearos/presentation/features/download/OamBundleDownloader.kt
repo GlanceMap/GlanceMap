@@ -36,6 +36,7 @@ import com.glancemap.glancemapwearos.data.repository.internal.AtomicStreamWriter
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.createMissingDemMarker
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.discardMapterhornDemStaging
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.validateDemTileFile
+import com.glancemap.trailcore.download.isNewerThan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -1345,12 +1346,7 @@ class OamBundleDownloader(
                 val attemptStartOffset = resumeOffset
                 val openingGeneration = activeConnectionRegistry.handoffGeneration
                 attempt++
-                val connection =
-                    openConnection(
-                        url = url,
-                        resumeOffset = resumeOffset,
-                        resumeValidator = resumeValidator,
-                    )
+                val connection = connections.download(url, resumeOffset, resumeValidator)
                 activeConnectionRegistry.registerResumable(connection, openingGeneration)
                 DebugTelemetry.log(
                     OAM_DOWNLOAD_TELEMETRY_TAG,
@@ -1361,8 +1357,10 @@ class OamBundleDownloader(
                     activeConnectionRegistry.throwIfHandoffRequested(connection)
                     val code = connection.responseCode
                     activeConnectionRegistry.throwIfHandoffRequested(connection)
+                    // A partial file from an earlier run has no validator to send, so its date decides.
+                    val replaced = resumeValidator == null && connection.isNewerThan(partFile)
                     val append =
-                        when (oamResumeResponse(resumeOffset, code)) {
+                        when (oamResumeResponse(resumeOffset, code, serverFileReplaced = replaced)) {
                             OamResumeResponse.APPEND -> true
                             OamResumeResponse.RESTART -> {
                                 partFile.delete()
@@ -1581,12 +1579,6 @@ class OamBundleDownloader(
 
             finalFile
         }
-
-    private suspend fun openConnection(
-        url: String,
-        resumeOffset: Long,
-        resumeValidator: String?,
-    ): HttpURLConnection = connections.download(url, resumeOffset, resumeValidator)
 
     private fun remoteFileName(url: String): String =
         runCatching { File(URI(url).path).name }
