@@ -128,18 +128,21 @@ private suspend fun enrichRefugesWithOsm(
         )
     reportProgress(80, context.getString(R.string.phone_files_merging_refuges_info_osm))
     val merged =
-        importers.merger(appContext).mergeImportedFiles(
-            outputFileName = refugesResult.fileName,
-            sourceFileNamesInPriorityOrder =
-                listOf(
-                    refugesResult.fileName,
-                    osmResult.fileName,
-                ),
-            bboxQuery = refugesResult.bbox,
-        )
-    runCatching {
-        File(PhoneOfflineStorage(appContext).poiDirectory(), osmResult.fileName).delete()
-    }
+        try {
+            importers.merger(appContext).mergeImportedFiles(
+                outputFileName = refugesResult.fileName,
+                sourceFileNamesInPriorityOrder =
+                    listOf(
+                        refugesResult.fileName,
+                        osmResult.fileName,
+                    ),
+                bboxQuery = refugesResult.bbox,
+            )
+        } finally {
+            runCatching {
+                File(PhoneOfflineStorage(appContext).poiDirectory(), osmResult.fileName).delete()
+            }
+        }
     reportProgress(90, context.getString(R.string.phone_files_finalizing_merged_poi))
     return merged
 }

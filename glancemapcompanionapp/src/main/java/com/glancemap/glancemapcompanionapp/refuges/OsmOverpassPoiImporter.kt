@@ -95,14 +95,14 @@ class OsmOverpassPoiImporter(
                     buildPoiCountPreflightMessage(estimate.total),
                 )
                 val summary =
-                    writeTilesToPoiFile(
-                        bbox = bbox,
-                        selectedCategories = selectedCategories,
-                        outputFile = outputFile,
-                        reportProgress = reportProgress,
-                    )
-
-                throwIfCancellationRequested()
+                    installPoiFile(outputFile) { temporary ->
+                        writeTilesToPoiFile(
+                            bbox = bbox,
+                            selectedCategories = selectedCategories,
+                            outputFile = temporary,
+                            reportProgress = reportProgress,
+                        ).also { throwIfCancellationRequested() }
+                    }
                 val uri =
                     poiShareUri(context, outputFile)
 

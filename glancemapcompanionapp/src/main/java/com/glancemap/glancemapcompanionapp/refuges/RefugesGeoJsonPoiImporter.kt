@@ -166,28 +166,17 @@ class RefugesGeoJsonPoiImporter(
 
                 reportProgress?.invoke(78, "Saving Refuges.info POI…")
                 val writeStartedAtMs = SystemClock.elapsedRealtime()
-                val temporary = File(outputDir, ".${outputFile.name}.refuges.part")
-                var installed = false
                 val categoryCount =
-                    try {
-                        check(
-                            !temporary.exists() || temporary.delete(),
-                        ) { "Could not reset temporary Refuges.info POI." }
-                        val categories =
-                            writePoiFile(
-                                file = temporary,
-                                bbox = bbox,
-                                points = points,
-                                requestedBboxQuery = bboxQuery,
-                                requestedTypePoints = typePointQuery,
-                            )
-                        check(isReadablePoiSqliteFile(temporary)) { "Generated Refuges.info POI is invalid." }
-                        check(!outputFile.exists() || outputFile.delete()) { "Could not replace Refuges.info POI." }
-                        check(temporary.renameTo(outputFile)) { "Could not install Refuges.info POI." }
-                        installed = true
-                        categories
-                    } finally {
-                        if (installed && temporary.exists()) temporary.delete()
+                    installPoiFile(outputFile) { temporary ->
+                        writePoiFile(
+                            file = temporary,
+                            bbox = bbox,
+                            points = points,
+                            requestedBboxQuery = bboxQuery,
+                            requestedTypePoints = typePointQuery,
+                        ).also {
+                            check(isReadablePoiSqliteFile(temporary)) { "Generated Refuges.info POI is invalid." }
+                        }
                     }
                 val writeDurationMs = SystemClock.elapsedRealtime() - writeStartedAtMs
                 persistLastRequest(
@@ -267,19 +256,17 @@ class RefugesGeoJsonPoiImporter(
 
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val outputFile = File(outputDir, safeFileName)
-            if (outputFile.exists()) {
-                outputFile.delete()
-            }
-
             val sourceBounds = computeBoundsFromParsedPoints(points)
             val categoryCount =
-                writePoiFile(
-                    file = outputFile,
-                    bbox = sourceBounds,
-                    points = points,
-                    requestedBboxQuery = null,
-                    requestedTypePoints = API_TYPE_POINTS_ALL,
-                )
+                installPoiFile(outputFile) { temporary ->
+                    writePoiFile(
+                        file = temporary,
+                        bbox = sourceBounds,
+                        points = points,
+                        requestedBboxQuery = null,
+                        requestedTypePoints = API_TYPE_POINTS_ALL,
+                    )
+                }
 
             val uri =
                 poiShareUri(context, outputFile)

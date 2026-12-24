@@ -129,21 +129,20 @@ class GpxWaypointPoiImporter(
 
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val outputFile = File(outputDir, normalizeFileName(fileNameInput))
-            val categoryCount =
-                PoiSqliteCodec.write(
-                    file = outputFile,
-                    points = parsed.points,
-                    options =
-                        PoiSqliteWriteOptions(
-                            comment = "Data source: GPX waypoints",
-                            writer = "glancemap-gpx-waypoint-importer-1",
-                            extraMetadata =
-                                linkedMapOf(
-                                    "gpx_waypoints_import" to "true",
-                                    "linked_gpx_file_name" to File(linkedGpxFileName).name,
-                                ),
+            val options =
+                PoiSqliteWriteOptions(
+                    comment = "Data source: GPX waypoints",
+                    writer = "glancemap-gpx-waypoint-importer-1",
+                    extraMetadata =
+                        linkedMapOf(
+                            "gpx_waypoints_import" to "true",
+                            "linked_gpx_file_name" to File(linkedGpxFileName).name,
                         ),
                 )
+            val categoryCount =
+                installPoiFile(outputFile) { temporary ->
+                    PoiSqliteCodec.write(file = temporary, points = parsed.points, options = options)
+                }
             val uri: Uri =
                 poiShareUri(context, outputFile)
 
@@ -178,17 +177,16 @@ class GpxWaypointPoiImporter(
             if (parsed.points.isEmpty()) return@withContext null
             val outputDir = PhoneOfflineStorage(context).poiDirectory().apply { mkdirs() }
             val outputFile = File(outputDir, normalizeFileName(fileNameInput))
-            val categoryCount =
-                PoiSqliteCodec.write(
-                    file = outputFile,
-                    points = parsed.points,
-                    options =
-                        PoiSqliteWriteOptions(
-                            comment = "Data source: GPX file",
-                            writer = "glancemap-gpx-waypoint-importer-1",
-                            extraMetadata = linkedMapOf("gpx_poi_file_import" to "true"),
-                        ),
+            val options =
+                PoiSqliteWriteOptions(
+                    comment = "Data source: GPX file",
+                    writer = "glancemap-gpx-waypoint-importer-1",
+                    extraMetadata = linkedMapOf("gpx_poi_file_import" to "true"),
                 )
+            val categoryCount =
+                installPoiFile(outputFile) { temporary ->
+                    PoiSqliteCodec.write(file = temporary, points = parsed.points, options = options)
+                }
             RefugesImportResult(
                 poiUri = poiShareUri(context, outputFile),
                 fileName = outputFile.name,

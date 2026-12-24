@@ -33,26 +33,26 @@ class PoiFileMerger(
 
             val safeOutputFileName = normalizeFileName(outputFileName)
             val outputFile = File(outputDir, safeOutputFileName)
+            val options =
+                PoiSqliteWriteOptions(
+                    comment = "Data sources: refuges.info + openstreetmap.org",
+                    writer = "glancemap-poi-merge-1",
+                    extraMetadata =
+                        linkedMapOf(
+                            "refuges_bbox_query" to bboxQuery,
+                            "enriched_with_osm" to "true",
+                        ),
+                )
+            // The output usually replaces its first source, which must stay readable until the merge is complete.
             val summary =
-                PoiSqliteCodec
-                    .openStreamingWriter(
-                        file = outputFile,
-                        options =
-                            PoiSqliteWriteOptions(
-                                comment = "Data sources: refuges.info + openstreetmap.org",
-                                writer = "glancemap-poi-merge-1",
-                                extraMetadata =
-                                    linkedMapOf(
-                                        "refuges_bbox_query" to bboxQuery,
-                                        "enriched_with_osm" to "true",
-                                    ),
-                            ),
-                    ).use { writer ->
+                installPoiFile(outputFile) { temporary ->
+                    PoiSqliteCodec.openStreamingWriter(file = temporary, options = options).use { writer ->
                         sources.forEach { file ->
                             writer.append(PoiSqliteCodec.read(file))
                         }
                         writer.finish()
                     }
+                }
 
             val uri: Uri =
                 poiShareUri(context, outputFile)

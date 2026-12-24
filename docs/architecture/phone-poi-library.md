@@ -114,6 +114,10 @@ The POIs menu has Download POIs under Add POI. It opens the same downloader as S
 maps on the watch. The file is written to the POI library either way; opened from here
 (`CompanionDialogsState.poiDownloadForLibrary`) it ends with Done and is not added to what is picked for the watch.
 
+Every import writes its places through `installPoiFile`: a hidden `.part` file beside the target, moved into place
+once it is complete. A failed or cancelled import keeps the file saved earlier under that name, and "Refuges.info +
+OSM" can read the Refuges.info file it is about to replace.
+
 Add POI can also take a file from storage: a waypoint-only GPX (such as a
 Refuges.info Garmin export), a GeoJSON or a Mapsforge `.poi`. A GPX imported this
 way becomes a POI file named after it, with each waypoint filed under its
