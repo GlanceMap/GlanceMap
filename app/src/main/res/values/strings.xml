@@ -842,6 +842,7 @@
     <string name="gpx_rename_gpx">"Rename GPX"</string>
     <string name="gpx_rename_mode">"Rename mode"</string>
     <string name="gpx_replace_a_b">"Replace A-B"</string>
+    <string name="gpx_recording_is_kept">"The recorded hike is kept. Your edit is saved as a new file."</string>
     <string name="gpx_replace_current">"Replace current"</string>
     <string name="gpx_replace_gpx">"Replace GPX?"</string>
     <string name="gpx_replace_the_selected_section_of_the_active_gpx_with_a_newly_routed_seg">"Replace the selected section of the active GPX with a newly routed segment."</string>

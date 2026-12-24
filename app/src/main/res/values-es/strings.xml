@@ -876,6 +876,7 @@
     <string name="gpx_rename_gpx">"Renombrar GPX"</string>
     <string name="gpx_rename_mode">"Modo de renombrado"</string>
     <string name="gpx_replace_a_b">"Reemplazar A-B"</string>
+    <string name="gpx_recording_is_kept">"La grabación se conserva. El cambio se guarda como archivo nuevo."</string>
     <string name="gpx_replace_current">"Reemplazar actual"</string>
     <string name="gpx_replace_gpx">"¿Reemplazar GPX?"</string>
     <string name="gpx_replace_the_selected_section_of_the_active_gpx_with_a_newly_routed_seg">"Reemplaza la sección seleccionada del GPX activo por un tramo recién calculado."</string>

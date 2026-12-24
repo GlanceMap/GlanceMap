@@ -57,7 +57,7 @@ internal fun RouteToolsActionPanel(
         val canStart = !session.options.requiresSingleActiveGpx || canModifyActiveGpx
         if (!canStart) return@startSelection
         onOptionsChange(session.options)
-        onStartSelection(session)
+        onStartSelection(session.keepingRecording(options.activeGpxIsRecording))
     }
     val openCoordinateEditor: (RouteToolOptions) -> Unit = openCoordinateEditor@{ updatedOptions ->
         val seededOptions = updatedOptions.seedCoordinateEndpoints(coordinateSeed)
@@ -225,7 +225,7 @@ internal fun RouteToolsActionPanel(
 
         if (options.toolKind == RouteToolKind.MODIFY) {
             RouteSaveBehaviorSelector(
-                selected = options.saveBehavior,
+                selected = options.saveBehavior.takeUnless { options.activeGpxIsRecording },
                 onSelected = { behavior ->
                     onOptionsChange(options.copy(saveBehavior = behavior))
                 },

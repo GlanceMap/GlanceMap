@@ -31,6 +31,7 @@ import com.glancemap.glancemapwearos.presentation.features.routetools.buildRoute
 import com.glancemap.glancemapwearos.presentation.features.routetools.buildRouteToolReshapeOutput
 import com.glancemap.glancemapwearos.presentation.features.routetools.buildRouteToolReshapePreview
 import com.glancemap.glancemapwearos.presentation.features.routetools.encodeTrackAsGpx
+import com.glancemap.glancemapwearos.presentation.features.routetools.keepingRecording
 import com.glancemap.glancemapwearos.presentation.features.routetools.pointAt
 import com.glancemap.glancemapwearos.presentation.features.routetools.previewBeforeSaving
 import com.glancemap.glancemapwearos.presentation.features.routetools.reshapeCandidateMatchesUserIntent
@@ -59,14 +60,15 @@ internal class GpxRouteToolOperations(
     private val etaModelConfig: () -> GpxEtaModelConfig,
 ) {
     suspend fun applyModification(
-        session: RouteToolSession,
+        requested: RouteToolSession,
         onProgress: (String) -> Unit = {},
     ): RouteToolSaveResult {
-        require(session.options.toolKind == RouteToolKind.MODIFY) {
+        require(requested.options.toolKind == RouteToolKind.MODIFY) {
             resources.getString(R.string.gpx_only_gpx_modify_actions_are_supported_here)
         }
 
         val source = requireSingleActiveRouteToolSource()
+        val session = requested.keepingRecording(source.parsed.isActivity)
         val editOutput = buildModificationEditOutput(source = source, session = session)
 
         val bytes =

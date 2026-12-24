@@ -362,9 +362,10 @@ internal fun RouteActionSelector(
     }
 }
 
+/** Offers no choice when [selected] is null: a recorded hike is always kept. */
 @Composable
 internal fun RouteSaveBehaviorSelector(
-    selected: RouteSaveBehavior,
+    selected: RouteSaveBehavior?,
     onSelected: (RouteSaveBehavior) -> Unit,
 ) {
     Column(
@@ -372,11 +373,12 @@ internal fun RouteSaveBehaviorSelector(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = stringResource(R.string.gpx_save_mode),
+            text = stringResource(if (selected == null) R.string.gpx_recording_is_kept else R.string.gpx_save_mode),
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (selected == null) return@Column
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

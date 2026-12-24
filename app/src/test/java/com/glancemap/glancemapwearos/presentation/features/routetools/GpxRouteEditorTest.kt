@@ -4,8 +4,10 @@ import com.glancemap.glancemapwearos.core.routing.RouteGeometryPoint
 import com.glancemap.glancemapwearos.presentation.features.gpx.FileSig
 import com.glancemap.glancemapwearos.presentation.features.gpx.TrackPoint
 import com.glancemap.glancemapwearos.presentation.features.gpx.buildProfile
+import com.glancemap.glancemapwearos.testing.TestIdResources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mapsforge.core.model.LatLong
@@ -373,6 +375,32 @@ class GpxRouteEditorTest {
 
         assertTrue(preview.previewPoints.last().longitude > defaultEnd.longitude + 0.001)
         assertTrue(abs(preview.previewPoints.last().longitude - 0.014) < 0.0015)
+    }
+
+    @Test
+    fun replacingAnEditedRecordingSavesANewFileButReplacesARoute() {
+        val session =
+            RouteToolSession(
+                options =
+                    RouteToolOptions(
+                        toolKind = RouteToolKind.MODIFY,
+                        modifyMode = RouteModifyMode.REVERSE_GPX,
+                        saveBehavior = RouteSaveBehavior.REPLACE_CURRENT,
+                    ),
+            )
+
+        fun savedAs(isRecording: Boolean) =
+            buildRouteToolEditOutput(
+                sourcePath = "/tmp/hike.gpx",
+                sourceFileName = "hike.gpx",
+                sourceTitle = "Hike",
+                profile = buildTestProfile(trackPoint(45.0, 6.0), trackPoint(45.01, 6.0)),
+                session = session.keepingRecording(isRecording),
+                resources = TestIdResources(),
+            ).fileName
+
+        assertEquals("hike.gpx", savedAs(isRecording = false))
+        assertNotEquals("hike.gpx", savedAs(isRecording = true))
     }
 
     @Test
