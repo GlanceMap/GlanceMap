@@ -357,21 +357,28 @@
             android:foregroundServiceType="location"
             android:exported="false" />
 
+        <!-- Both filters name their path, so other watch messages, such as Live Watch updates, do not start the app. -->
         <service
             android:name=".diagnostics.DiagnosticsEmailListenerService"
-            android:exported="true"
-            tools:ignore="WearableBindListener">
+            android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:path="/glancemap/diagnostics_email_request"
+                    android:scheme="wear" />
             </intent-filter>
         </service>
 
         <service
             android:name=".transfer.WatchGpxExportListenerService"
-            android:exported="true"
-            tools:ignore="WearableBindListener">
+            android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/glancemap/watch_gpx_export"
+                    android:scheme="wear" />
             </intent-filter>
         </service>
 

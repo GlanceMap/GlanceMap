@@ -118,6 +118,7 @@ class DataLayerListenerService : WearableListenerService() {
     private fun replyWithActiveHikeSnapshot(nodeId: String) {
         if (!WatchLiveHikeSyncPreferences.isEnabled(applicationContext)) return
         val container = app.container
+        container.lastActiveHikeRequestElapsedMillis = SystemClock.elapsedRealtime()
         val snapshot = container.currentActiveHikeSnapshot() ?: return
         val messageClient = Wearable.getMessageClient(applicationContext)
         app.applicationScope.launch(Dispatchers.Default) {

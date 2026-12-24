@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-/** Sends the companion a throttled latest snapshot; snapshots are safe to lose or replace. */
+/** Sends the companion the latest snapshot; snapshots are safe to lose or replace. */
 internal class WatchActiveHikePublisher(
     context: Context,
 ) {
@@ -24,7 +24,7 @@ internal class WatchActiveHikePublisher(
     private val app = appContext as GlanceMapWearApp
     private val messageClient by lazy { Wearable.getMessageClient(appContext) }
     private val nodeClient by lazy { Wearable.getNodeClient(appContext) }
-    private var lastSentElapsedMillis = Long.MIN_VALUE
+    private var lastSentElapsedMillis: Long? = null
     private var lastSentStateKey: String? = null
 
     // Locked while used: a state change can start a send before the previous one has finished.
@@ -43,10 +43,18 @@ internal class WatchActiveHikePublisher(
         if (!WatchLiveHikeSyncPreferences.isEnabled(appContext)) return
 
         val stateKey = snapshot.stateKey()
-        val stateChanged = stateKey != lastSentStateKey
         val elapsedMillis = SystemClock.elapsedRealtime()
-        val dueForRefresh = elapsedMillis - lastSentElapsedMillis >= REFRESH_INTERVAL_MILLIS
-        if (!stateChanged && (!dueForRefresh || snapshot.phase == ActiveHikePhase.IDLE)) return
+        if (
+            !shouldPushActiveHike(
+                stateChanged = stateKey != lastSentStateKey,
+                idle = snapshot.phase == ActiveHikePhase.IDLE,
+                nowElapsedMillis = elapsedMillis,
+                lastSentElapsedMillis = lastSentElapsedMillis,
+                lastPhoneRequestElapsedMillis = app.container.lastActiveHikeRequestElapsedMillis,
+            )
+        ) {
+            return
+        }
 
         lastSentElapsedMillis = elapsedMillis
         lastSentStateKey = stateKey
@@ -99,6 +107,27 @@ internal class WatchActiveHikePublisher(
 
     private companion object {
         const val TAG = "WatchActiveHike"
-        const val REFRESH_INTERVAL_MILLIS = 5_000L
     }
 }
+
+/**
+ * A phase, route or off-route change is always sent. Values between changes are only sent while the phone
+ * shows them, which it says by asking; otherwise every GPS position would wake both devices for nothing.
+ */
+internal fun shouldPushActiveHike(
+    stateChanged: Boolean,
+    idle: Boolean,
+    nowElapsedMillis: Long,
+    lastSentElapsedMillis: Long?,
+    lastPhoneRequestElapsedMillis: Long?,
+): Boolean {
+    val phoneIsWatching =
+        lastPhoneRequestElapsedMillis != null &&
+            nowElapsedMillis - lastPhoneRequestElapsedMillis <= PHONE_REQUEST_VALID_MILLIS
+    val refreshDue =
+        lastSentElapsedMillis == null || nowElapsedMillis - lastSentElapsedMillis >= REFRESH_INTERVAL_MILLIS
+    return stateChanged || (!idle && phoneIsWatching && refreshDue)
+}
+
+private const val REFRESH_INTERVAL_MILLIS = 5_000L
+private const val PHONE_REQUEST_VALID_MILLIS = 30_000L

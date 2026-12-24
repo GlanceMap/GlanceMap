@@ -34,7 +34,7 @@ older phones, which ignore unknown keys, keep working (`ActiveHikeDashboard.kt`)
   steps, cadence, watts, hPa, kcal), with its Bluetooth mark. The dashboard's ids come first. It
   comes from the watch's own dashboard calculation (`recordingMetricPhoneValue`), and a value is
   empty whenever the watch would show "--". Turn-by-turn tiles use the snapshot's route fields.
-  Both senders build it from the recording view model's full `uiState`: the map screen's push and
+  Both senders build it from the recording view model's full `uiState`: the guidance host's push and
   the listener's reply to a phone request. `recordingPresentationState` drops heart rate, pressure,
   steps, cadence, power and Bluetooth speed/distance, so a push built from it alternated on the
   phone with the request replies and those tiles came and went.
@@ -54,16 +54,22 @@ older phones look up only their dashboard ids, so the extra values are ignored.
 
 ## Delivery semantics
 
+The phone's two listener services name their own paths in the manifest, so these messages reach only a
+running phone app and never start it.
+
 The message is a latest-state hint, not a reliable event log:
 
 - The watch sends immediately when phase, route, or off-route status changes.
-- It refreshes active state at most once every five seconds.
+- Between changes it refreshes active state at most once every five seconds, and only for 30 seconds after
+  the phone last asked (`shouldPushActiveHike`). With Live Watch and the menu closed, a hike therefore
+  costs no message per GPS position on either device.
 - Lost or reordered messages are safe: the phone keeps the newest timestamp and a later snapshot
   replaces earlier data.
 - The phone never persists this stream as hike history.
 
-The watch pushes these updates only while its map screen is composed, so they stop in ambient
-mode, on other watch screens, or when the app is in the background. Two things cover that gap:
+The watch calculates and pushes from `NavigateGuidanceHost`, which is composed above the watch's pages and
+its ambient screen, so updates continue in ambient mode and on other watch pages. They stop when the
+watch app is closed. The phone's requests keep the refresh going and cover what the push does not:
 
 - **The phone asks.** While Live Watch or the phone menu is visible, the companion sends an empty
   `/glancemap/active_hike_snapshot_request`. With the menu open it asks every 10 seconds and not
@@ -78,8 +84,8 @@ mode, on other watch screens, or when the app is in the background. Two things c
   instead of restoring a recording. Older watch apps ignore the request path.
 
 A requested **recording** snapshot is current. A GPS speed older than 60 seconds is left out, since
-screen-off GPS may be sparse. **Turn-by-turn progress** is calculated only by the map screen, so a
-request returns its last values with their original time and the phone shows them as old. If that
+screen-off GPS may be sparse. **Turn-by-turn progress** is calculated only while the watch app is open, so a
+request after it closed returns the last values with their original time and the phone shows them as old. If that
 progress is over 60 seconds old and a recording is running, the watch answers with the recording.
 The listener does not run guidance. An idle answer from one watch does not replace a session that
 another watch reported in the last 60 seconds.

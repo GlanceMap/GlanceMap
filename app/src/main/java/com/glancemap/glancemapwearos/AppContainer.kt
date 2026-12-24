@@ -213,9 +213,13 @@ class AppContainer(
         }
     val traceRecordingViewModel: TraceRecordingViewModel by traceRecordingViewModelDelegate
 
-    /** Latest turn-by-turn progress calculated by the map screen; null once guidance has ended there. */
+    /** Latest turn-by-turn progress calculated by the guidance host; null once guidance has ended there. */
     @Volatile
     internal var latestGuidanceSnapshot: ActiveHikeSnapshot? = null
+
+    /** When the phone last asked for the active hike, on the elapsed-realtime clock. */
+    @Volatile
+    internal var lastActiveHikeRequestElapsedMillis: Long? = null
 
     /**
      * For callers that must not start recording work, such as a phone request that woke the process.
