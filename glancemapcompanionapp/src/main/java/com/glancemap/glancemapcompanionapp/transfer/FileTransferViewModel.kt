@@ -395,7 +395,11 @@ class FileTransferViewModel : ViewModel() {
                 putExtra(FileTransferService.EXTRA_NODE_DISPLAY_NAME, watch.displayName)
             }
 
-        ContextCompat.startForegroundService(context, intent)
+        // Android refuses the start if the app left the screen while the files were prepared; they stay selected.
+        runCatching { ContextCompat.startForegroundService(context, intent) }.onFailure { error ->
+            Log.w("FileTransferVM", "Unable to start the transfer", error)
+            PhoneTransferDiagnostics.warn("Service", "transfer start failed ${error.javaClass.simpleName}")
+        }
     }
 
     fun loadRefugesDefaults(context: Context) {

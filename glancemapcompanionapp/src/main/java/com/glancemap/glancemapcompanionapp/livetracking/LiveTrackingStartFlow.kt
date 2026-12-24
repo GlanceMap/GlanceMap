@@ -152,10 +152,10 @@ private fun LiveTrackingScreenScope.uploadPlanThenStart(settings: LiveTrackingSe
             state.planSent = true
             state.sendStatusMessage = null
             delay(START_AFTER_UPLOAD_DELAY_MS)
-            LiveTrackingService.start(
-                context = context,
-                settings = settings,
-            )
+            // Android refuses the start if the app left the screen during a slow upload.
+            runCatching { LiveTrackingService.start(context = context, settings = settings) }.onFailure {
+                state.sendStatusMessage = textResources.getString(R.string.live_tracking_rec_start_failed)
+            }
         }.onFailure { error ->
             state.sendStatusMessage =
                 textResources.getString(R.string.live_tracking_send_failed_value, failureMessage(error))

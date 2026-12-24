@@ -13,7 +13,9 @@ The worker keeps the existing 30-second retry delay while controls are pending a
 periodic queue reads once they are delivered. Network recovery and stop handling remain unchanged.
 `LiveTrackingControlSender` queues and sends these controls and shows their sync status;
 `LiveTrackingRecoveryRunner` owns the network watch, the upload recovery job and this retry worker.
-The service keeps the send mutex and the stop confirmation.
+The service keeps the send mutex and the stop confirmation. A stop the server has not confirmed is tried again after
+30 seconds, five times, then after 1, 2 and 4 minutes, then every 5 minutes (`LiveTrackingStopRetry`). A position store
+that cannot be read counts as waiting positions, so a stop keeps it.
 
 `LiveTrackingForeground` owns the service's foreground state. Android 12 and later can refuse a foreground service that
 is restarted while the app is in the background, and Android 14 and later one without the location permission. The
