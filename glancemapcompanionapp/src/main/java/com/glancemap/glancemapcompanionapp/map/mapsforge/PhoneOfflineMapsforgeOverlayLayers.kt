@@ -87,36 +87,40 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         // Even a return to the applied state must replace an older gesture-deferred update.
         updatePending = true
         PhoneMapLayerMutationCoordinator.mutateLayers(mapView, OVERLAY_MUTATION_KEY) { layers ->
-            if (disposed) return@mutateLayers
-            if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
-                syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
-                orderPhoneOfflineTrailLines(layers, state.gpxOverlays, gpxLayersById)
+            // Mapsforge holds this lock for each whole frame it draws. Taken once per layer instead, a change of
+            // many markers could wait for as many frames.
+            synchronized(layers) {
+                if (disposed) return@mutateLayers
+                if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
+                    syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
+                    orderPhoneOfflineTrailLines(layers, state.gpxOverlays, gpxLayersById)
+                }
+                if (appliedRouteAnalysis != state.routeAnalysis) {
+                    syncRouteAnalysisMarkers(layers, state.routeAnalysis)
+                }
+                if (appliedDistanceMeasurement != state.distanceMeasurement) {
+                    syncDistanceMeasurementLine(layers, state.distanceMeasurement)
+                }
+                if (appliedPois != state.pois || appliedPoiSettings != state.poiSettings) {
+                    syncPoiMarkers(layers, state.pois, state.poiSettings)
+                }
+                if (appliedPointSelectionMarkers != state.pointSelectionMarkers) {
+                    syncPointSelectionMarkers(layers, state.pointSelectionMarkers)
+                }
+                if (appliedMapSettings != state.mapSettings || appliedLocation != state.location) {
+                    syncLocationAccuracyCircle(layers, state.mapSettings, state.location)
+                }
+                appliedGpxOverlays = state.gpxOverlays
+                appliedGpxSettings = state.gpxSettings
+                appliedRouteAnalysis = state.routeAnalysis
+                appliedPointSelectionMarkers = state.pointSelectionMarkers
+                appliedDistanceMeasurement = state.distanceMeasurement
+                appliedPois = state.pois
+                appliedPoiSettings = state.poiSettings
+                appliedMapSettings = state.mapSettings
+                appliedLocation = state.location
+                updatePending = false
             }
-            if (appliedRouteAnalysis != state.routeAnalysis) {
-                syncRouteAnalysisMarkers(layers, state.routeAnalysis)
-            }
-            if (appliedDistanceMeasurement != state.distanceMeasurement) {
-                syncDistanceMeasurementLine(layers, state.distanceMeasurement)
-            }
-            if (appliedPois != state.pois || appliedPoiSettings != state.poiSettings) {
-                syncPoiMarkers(layers, state.pois, state.poiSettings)
-            }
-            if (appliedPointSelectionMarkers != state.pointSelectionMarkers) {
-                syncPointSelectionMarkers(layers, state.pointSelectionMarkers)
-            }
-            if (appliedMapSettings != state.mapSettings || appliedLocation != state.location) {
-                syncLocationAccuracyCircle(layers, state.mapSettings, state.location)
-            }
-            appliedGpxOverlays = state.gpxOverlays
-            appliedGpxSettings = state.gpxSettings
-            appliedRouteAnalysis = state.routeAnalysis
-            appliedPointSelectionMarkers = state.pointSelectionMarkers
-            appliedDistanceMeasurement = state.distanceMeasurement
-            appliedPois = state.pois
-            appliedPoiSettings = state.poiSettings
-            appliedMapSettings = state.mapSettings
-            appliedLocation = state.location
-            updatePending = false
         }
     }
 
@@ -135,24 +139,26 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         if (disposed) return
         disposed = true
         PhoneMapLayerMutationCoordinator.mutateLayersImmediately(mapView) { layers ->
-            gpxLayersById.values.flatten().forEach(layers::remove)
-            gpxLayersById.clear()
-            if (layers.contains(gpxArrowLayer)) layers.remove(gpxArrowLayer)
-            routeAnalysisMarkers.values.forEach(layers::remove)
-            routeAnalysisMarkers.clear()
-            // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
-            routeAnalysisMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
-            clearDistanceMeasurementLines(layers)
-            pointSelectionMarkers.forEach(layers::remove)
-            pointSelectionMarkers.clear()
-            pointSelectionMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
-            pointSelectionMarkerBitmaps.clear()
-            poiMarkersById.values.forEach { marker -> removePoiMarker(layers, marker) }
-            poiMarkersById.clear()
-            poiMarkerBitmapCache.values.forEach { bitmaps -> bitmaps.values.forEach { it.decrementRefCount() } }
-            poiMarkerBitmapCache.clear()
-            locationAccuracyCircle?.let { circle -> layers.remove(circle) }
-            locationAccuracyCircle = null
+            synchronized(layers) {
+                gpxLayersById.values.flatten().forEach(layers::remove)
+                gpxLayersById.clear()
+                if (layers.contains(gpxArrowLayer)) layers.remove(gpxArrowLayer)
+                routeAnalysisMarkers.values.forEach(layers::remove)
+                routeAnalysisMarkers.clear()
+                // These markers are removed without onDestroy, so the cached bitmaps hold the only reference.
+                routeAnalysisMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
+                clearDistanceMeasurementLines(layers)
+                pointSelectionMarkers.forEach(layers::remove)
+                pointSelectionMarkers.clear()
+                pointSelectionMarkerBitmaps.values.forEach(AndroidBitmap::decrementRefCount)
+                pointSelectionMarkerBitmaps.clear()
+                poiMarkersById.values.forEach { marker -> removePoiMarker(layers, marker) }
+                poiMarkersById.clear()
+                poiMarkerBitmapCache.values.forEach { bitmaps -> bitmaps.values.forEach { it.decrementRefCount() } }
+                poiMarkerBitmapCache.clear()
+                locationAccuracyCircle?.let { circle -> layers.remove(circle) }
+                locationAccuracyCircle = null
+            }
         }
     }
 

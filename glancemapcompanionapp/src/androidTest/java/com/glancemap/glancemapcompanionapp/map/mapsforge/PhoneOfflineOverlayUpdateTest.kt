@@ -37,7 +37,9 @@ import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.overlay.Marker
 import org.mapsforge.map.layer.overlay.Polyline
 import java.io.File
+import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 @RunWith(AndroidJUnit4::class)
 class PhoneOfflineOverlayUpdateTest {
@@ -218,6 +220,39 @@ class PhoneOfflineOverlayUpdateTest {
             assertTrue(bitmap.width > 0)
             overlays.dispose()
             assertTrue(bitmap.isDestroyed)
+        }
+    }
+
+    @Test
+    fun theMapNeverDrawsHalfOfAPlaceUpdate() {
+        setContent()
+        val places =
+            (1..60).map { index ->
+                state.pois.single().copy(id = "place-$index", location = GeoPoint(51.0 + index * 0.001, 0.0))
+            }
+        composeRule.runOnIdle {
+            overlays.update(state)
+            val layers = mapView.layerManager.layers
+            val drawnMarkers = Collections.synchronizedSet(mutableSetOf<Int>())
+            val drawing = AtomicBoolean(true)
+            // Mapsforge holds the lock like this for every frame; an update takes it once, not once per marker.
+            val frames =
+                thread {
+                    while (drawing.get()) {
+                        synchronized(layers) {
+                            drawnMarkers += layers.layers.count { it is Marker }
+                            Thread.sleep(5)
+                        }
+                    }
+                }
+            try {
+                overlays.update(state.copy(pois = places))
+                overlays.update(state)
+            } finally {
+                drawing.set(false)
+                frames.join()
+            }
+            assertTrue("drawn with $drawnMarkers markers", setOf(1, places.size).containsAll(drawnMarkers))
         }
     }
 
