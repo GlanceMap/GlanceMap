@@ -188,7 +188,7 @@ internal class DataLayerSmallFileRequestHandler(
                                 "Small",
                                 "Checksum mismatch id=$transferId file=$fileName",
                             )
-                            fileOps.deleteLocalFile(fileName)
+                            fileOps.deleteByName(fileName)
                             throw IllegalStateException("CHECKSUM_MISMATCH")
                         }
                         TransferDiagnostics.log(
