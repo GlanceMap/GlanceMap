@@ -45,6 +45,12 @@ internal class PhoneHikeChartFrame(
 
     val left: Float = horizontal.start
     val right: Float = horizontal.endInclusive
+
+    /** Where a label around [center] starts to stay inside. One wider than the chart starts at its left edge. */
+    fun labelStart(
+        center: Float,
+        width: Float,
+    ): Float = (center - width / 2f).coerceIn(left, (right - width).coerceAtLeast(left))
 }
 
 /** Soft sky tint behind each forecast condition, light enough to keep the profile in front. */

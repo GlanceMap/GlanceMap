@@ -335,7 +335,7 @@ private fun DrawScope.drawCheckpoints(
         drawCircle(colors.checkpoint, 5.dp.toPx(), Offset(x, y), style = Stroke(2.dp.toPx()))
         val label = shape.checkpointLabels[index]
         val width = paints.checkpoint.measureText(label)
-        val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
+        val start = frame.labelStart(x, width)
         if (start > lastLabelEnd) {
             nativeText(label, start, y - 9.dp.toPx(), paints.checkpoint)
             lastLabelEnd = start + width + 8.dp.toPx()
