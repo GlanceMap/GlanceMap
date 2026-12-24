@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -72,9 +73,16 @@ internal fun PhoneHikeWorkspace(
     val model = ui.model
     val plan = ui.plan
     val guidanceMatches = controller.matchesGuidance(model)
+    // The clock ticks each second; this screen composes again only when what it reads here changes.
+    val fixFresh by
+        remember {
+            derivedStateOf {
+                isPhoneHikeFixFresh(ui.currentFixElapsedMillis, nowElapsedMillis, ui.currentExpectedIntervalMillis)
+            }
+        }
     val current =
         ui.currentPosition.takeIf {
-            isPhoneHikeFixFresh(ui.currentFixElapsedMillis, nowElapsedMillis, ui.currentExpectedIntervalMillis) &&
+            fixFresh &&
                 (
                     !guidanceMatches ||
                         !guidance.paused &&
@@ -88,6 +96,7 @@ internal fun PhoneHikeWorkspace(
             !guidance.paused &&
             guidance.message == PhoneGuidanceMessage.ACTIVE
     val zone = ui.routeZone()
+    val today by remember(zone) { derivedStateOf { Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate() } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -166,7 +175,9 @@ internal fun PhoneHikeWorkspace(
                 ).joinToString(" · ")
             val cursorForecast = arrival?.let { lookup.at(selected, it, zone) }?.outlook
             val issue =
-                phoneHikeScheduleIssue(savedDeparture, finish, Instant.ofEpochMilli(nowMillis), zone, ui.weather)
+                remember(savedDeparture, finish, today, zone, ui.weather) {
+                    phoneHikeScheduleIssue(savedDeparture, finish, today, zone, ui.weather)
+                }
             val headerInfo =
                 PhoneHikeHeaderInfo(
                     // Times alone: the tab or the date picker names the day, and a later arrival day shows as "+1".
@@ -297,10 +308,10 @@ internal fun PhoneHikeWorkspace(
                     onClick = controller::cancelCheckpoint,
                 ) { Text(stringResource(R.string.common_action_cancel)) }
             }
-            val lastFixAgeMillis = ui.currentFixElapsedMillis?.let { nowElapsedMillis - it }
             val progress =
                 current?.let { PhoneHikeStopsProgress(it, fresh = true) }
                     ?: ui.currentPosition?.let {
+                        val lastFixAgeMillis = ui.currentFixElapsedMillis?.let { fixed -> nowElapsedMillis - fixed }
                         PhoneHikeStopsProgress(
                             it,
                             fresh = false,

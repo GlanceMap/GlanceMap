@@ -72,7 +72,6 @@ import com.glancemap.glancemapcompanionapp.routes.TripMapCameraEffects
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapLayer
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferViewModel
 import com.glancemap.trailcore.geo.GeoPoint
-import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import kotlinx.coroutines.*
 
 /** Keeps Compose-owned MapLibre, permission, and GPX overlay sequencing in one visible flow. */
@@ -158,7 +157,7 @@ internal fun CompanionMapScreen(
     val gpxViewModel: PhoneMapGpxViewModel = viewModel(factory = PhoneMapGpxViewModel.Factory)
     val routeToolsViewModel: PhoneRouteToolsViewModel = viewModel(factory = PhoneRouteToolsViewModel.Factory)
     val recordingState by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
-    val guidanceState by PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
+    val guidanceStateSlot = PhoneGuidanceSessionStore.state.collectAsStateWithLifecycle()
     val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
     val findTrailsViewModel: FindTrailsViewModel = viewModel(factory = FindTrailsViewModel.Factory)
     val searchViewModel: PhoneMapSearchViewModel = viewModel(factory = PhoneMapSearchViewModel.Factory)
@@ -523,10 +522,7 @@ internal fun CompanionMapScreen(
     val selectOnlineMap: (PhoneOnlineMapSource) -> Unit = mapSources::selectOnline
     val switchToOnlineMap = { mapSources.switchToOnline(selectedOnlineSource) }
     PhoneMapCompassLifecycle(compassSensorSource, mapActive && !mapUiState.mapMode.isOffline, mapCovered)
-    val guidanceNeedsLocation =
-        guidanceState.session != null &&
-            !guidanceState.paused &&
-            guidanceState.guidance?.mode != TrailGuidanceMode.FINISHED
+    val guidanceNeedsLocation by remember { derivedStateOf { guidanceStateSlot.value.needsLocation } }
     val mapLocationProfile =
         selectPhoneMapLocationRequestProfile(
             mapActive = mapActive,

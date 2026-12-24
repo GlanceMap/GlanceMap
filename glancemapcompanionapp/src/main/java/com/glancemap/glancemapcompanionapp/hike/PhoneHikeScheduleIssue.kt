@@ -24,13 +24,13 @@ internal sealed interface PhoneHikeScheduleIssue {
 internal fun phoneHikeScheduleIssue(
     departure: Instant?,
     finish: Instant?,
-    now: Instant,
+    today: LocalDate,
     zone: ZoneId,
     samples: List<PhoneHikeWeatherSample>,
 ): PhoneHikeScheduleIssue? {
     if (departure == null || finish == null) return null
     val lastHour = samples.mapNotNull { it.lastForecastHour(zone) }.minOrNull()
-    return if (departure.atZone(zone).toLocalDate() < now.atZone(zone).toLocalDate()) {
+    return if (departure.atZone(zone).toLocalDate() < today) {
         PhoneHikeScheduleIssue.Past
     } else {
         lastHour?.takeIf { finish.isAfter(it.plusSeconds(HOUR_MATCH_SECONDS)) }?.let {

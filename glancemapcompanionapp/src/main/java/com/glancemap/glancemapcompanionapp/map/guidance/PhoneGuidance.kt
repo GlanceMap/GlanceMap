@@ -86,7 +86,10 @@ internal data class PhoneGuidanceUiState(
     val paused: Boolean = false,
     val pendingDecision: PhoneGuidanceDecision? = null,
     val message: PhoneGuidanceMessage = PhoneGuidanceMessage.IDLE,
-)
+) {
+    val needsLocation: Boolean
+        get() = session != null && !paused && guidance?.mode != TrailGuidanceMode.FINISHED
+}
 
 /** Keeps route progress while removing location-dependent guidance until a fresh fix arrives. */
 internal fun PhoneGuidanceUiState.withLocationUnavailable(message: PhoneGuidanceMessage): PhoneGuidanceUiState {

@@ -16,6 +16,7 @@ import java.time.ZoneId
 
 class PhoneHikePlanChecksTest {
     private val zone = ZoneId.of("UTC")
+    private val today = LocalDate.parse("2026-11-14")
     private val model = PhoneHikeRouteModel(hikeRoute())
     private val plan = PhoneHikePlan(model.route.id)
     private val timeline = PhoneHikeTimeline(model, plan)
@@ -24,20 +25,19 @@ class PhoneHikePlanChecksTest {
     fun startOnAnEarlierDayIsReportedAsPastEvenWithForecasts() {
         val now = Instant.parse("2026-11-14T19:00:00Z")
         val start = Instant.parse("2026-11-01T10:00:00Z")
-        val issue = phoneHikeScheduleIssue(start, start.plusSeconds(3_600), now, zone, samples(dry = 0..23))
+        val issue = phoneHikeScheduleIssue(start, start.plusSeconds(3_600), today, zone, samples(dry = 0..23))
         assertEquals(PhoneHikeScheduleIssue.Past, issue)
         val thisMorning = Instant.parse("2026-11-14T08:00:00Z")
-        assertNull(phoneHikeScheduleIssue(thisMorning, now.minusSeconds(60), now, zone, emptyList()))
+        assertNull(phoneHikeScheduleIssue(thisMorning, now.minusSeconds(60), today, zone, emptyList()))
     }
 
     @Test
     fun hikeEndingAfterTheLastForecastHourNamesTheLastCoveredDay() {
-        val now = Instant.parse("2026-11-14T06:00:00Z")
         val start = Instant.parse("2026-11-16T10:00:00Z")
-        val issue = phoneHikeScheduleIssue(start, start.plusSeconds(3_600), now, zone, samples(dry = 0..23))
+        val issue = phoneHikeScheduleIssue(start, start.plusSeconds(3_600), today, zone, samples(dry = 0..23))
         assertEquals(PhoneHikeScheduleIssue.BeyondForecast(LocalDate.parse("2026-11-15")), issue)
         val covered = Instant.parse("2026-11-15T10:00:00Z")
-        assertNull(phoneHikeScheduleIssue(covered, covered.plusSeconds(3_600), now, zone, samples(dry = 0..23)))
+        assertNull(phoneHikeScheduleIssue(covered, covered.plusSeconds(3_600), today, zone, samples(dry = 0..23)))
     }
 
     @Test
