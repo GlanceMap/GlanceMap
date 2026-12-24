@@ -2,12 +2,17 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 
 import com.glancemap.trailcore.geo.GeoPoint
 
-/** Immutable views keep drawing on the Mapsforge thread without copying canonical coordinates. */
+/**
+ * Immutable views keep drawing on the Mapsforge thread without copying canonical coordinates. Points before
+ * [changedFrom] are the same as in the geometry of [baseRevision].
+ */
 internal class RecordingTraceGeometry(
     val points: List<RecordedTracePoint>,
     val segmentStarts: List<Int>,
     val revision: Long,
     val startedAtMillis: Long?,
+    private val baseRevision: Long? = null,
+    private val changedFrom: Int = 0,
 ) {
     val segments: List<List<GeoPoint>> =
         object : AbstractList<List<GeoPoint>>() {
@@ -30,6 +35,15 @@ internal class RecordingTraceGeometry(
                 }
             }
         }
+
+    /** How many points at the start are the same as in [shown], the geometry the map shows now. */
+    fun unchangedPointsSince(shown: RecordingTraceGeometry?): Int =
+        when {
+            shown == null || shown.startedAtMillis != startedAtMillis -> 0
+            shown.revision == revision -> points.size
+            shown.revision == baseRevision -> changedFrom
+            else -> 0
+        }
 }
 
 internal fun prepareRecordingTraceGeometry(
@@ -45,6 +59,8 @@ internal fun prepareRecordingTraceGeometry(
                 segmentStarts = previous.segmentStarts,
                 revision = state.pointsRevision,
                 startedAtMillis = state.startedAtMillis,
+                baseRevision = previous.revision,
+                changedFrom = state.points.size,
             )
         }
     }
@@ -68,6 +84,8 @@ internal fun prepareRecordingTraceGeometry(
         segmentStarts = recordingTraceSegmentStarts(state.points, previous?.segmentStarts, changedFrom),
         revision = state.pointsRevision,
         startedAtMillis = state.startedAtMillis,
+        baseRevision = previous?.revision,
+        changedFrom = changedFrom,
     )
 }
 

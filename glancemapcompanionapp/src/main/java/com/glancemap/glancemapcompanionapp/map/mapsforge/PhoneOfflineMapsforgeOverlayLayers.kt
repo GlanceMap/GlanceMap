@@ -51,7 +51,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private val baseLayer: () -> Layer?,
     private val onPoiSelected: (PhoneMapPoi) -> Unit,
 ) {
-    private val gpxLayersById = mutableMapOf<String, MutableList<Polyline>>()
+    private val gpxLayersById = mutableMapOf<String, MutableList<PhoneOfflineTrackLine>>()
     private val gpxArrowLayer =
         PhoneOfflineGpxArrowLayer(mapView.resources.displayMetrics.density, mapView.model.mapViewPosition)
     private val poiMarkersById = mutableMapOf<String, PhoneOfflinePoiMarker>()
@@ -135,10 +135,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
         if (disposed) return
         disposed = true
         PhoneMapLayerMutationCoordinator.mutateLayersImmediately(mapView) { layers ->
-            gpxLayersById.values.flatten().forEach { layer ->
-                layers.remove(layer)
-                layer.latLongs.clear()
-            }
+            gpxLayersById.values.flatten().forEach(layers::remove)
             gpxLayersById.clear()
             if (layers.contains(gpxArrowLayer)) layers.remove(gpxArrowLayer)
             routeAnalysisMarkers.values.forEach(layers::remove)
@@ -166,16 +163,19 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     ) {
         val overlaysById = gpxOverlays.associateBy(PhoneMapGpxOverlay::id)
         (gpxLayersById.keys - overlaysById.keys).forEach { id ->
-            gpxLayersById.remove(id)?.forEach { layer ->
-                layers.remove(layer)
-                layer.latLongs.clear()
-            }
+            gpxLayersById.remove(id)?.forEach(layers::remove)
         }
         overlaysById.values.forEach { overlay ->
             val settings = overlay.settings ?: gpxSettings
-            val segments = overlay.segments.toPhoneMapGpxRenderSegments(settings)
             val current = gpxLayersById.getOrPut(overlay.id) { mutableListOf() }
             val previousOverlay = appliedGpxOverlays.firstOrNull { previous -> previous.id == overlay.id }
+            val live = overlay.renderRevision != null
+            // A live recording comes here for every position; the other tracks keep the lines they have.
+            if (overlay == previousOverlay && appliedGpxSettings == gpxSettings) {
+                current.forEach { layer -> addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live) }
+                return@forEach
+            }
+            val segments = overlay.segments.toPhoneMapGpxRenderSegments(settings)
             val canAppendLiveTail =
                 canAppendPhoneLiveGpxTail(
                     overlay = overlay,
@@ -185,42 +185,25 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                     layerCountMatchesSegments = current.size == segments.size,
                 )
             while (current.size > segments.size) {
-                val layer = current.removeAt(current.lastIndex)
-                layers.remove(layer)
-                layer.latLongs.clear()
+                layers.remove(current.removeAt(current.lastIndex))
             }
             while (current.size < segments.size) {
                 current += overlay.newOfflineLine(createTrackPaint(settings, density), mapView.model.mapViewPosition)
             }
             var pointsBeforeSegment = 0
             current.forEachIndexed { index, layer ->
-                val live = overlay.renderRevision != null
                 addPhoneGpxLayer(layers, layer, baseLayer(), gpxLayersById.values, live)
                 val segment = segments[index]
                 overlay.styleOfflineLine(layer, createTrackPaint(settings, density, segment.colorArgb), density)
                 val originalStartIndex =
                     overlay.segments.getOrNull(index)?.recordingStartIndex ?: pointsBeforeSegment
-                val firstChangedInSegment =
-                    (overlay.renderStartIndex - originalStartIndex).coerceIn(0, segment.points.size)
-                if (canAppendLiveTail && firstChangedInSegment <= layer.latLongs.size) {
-                    while (layer.latLongs.size > firstChangedInSegment) {
-                        layer.latLongs.removeAt(layer.latLongs.lastIndex)
-                    }
-                    for (pointIndex in firstChangedInSegment until segment.points.size) {
-                        val point = segment.points[pointIndex]
-                        layer.latLongs.add(LatLong(point.latitude, point.longitude))
-                    }
-                } else {
-                    val points = segment.points.map { point -> LatLong(point.latitude, point.longitude) }
-                    if (layer.latLongs != points) {
-                        layer.latLongs.clear()
-                        layer.latLongs.addAll(points)
-                    }
-                }
+                val firstChanged =
+                    if (canAppendLiveTail) overlay.firstChangedSince(previousOverlay) - originalStartIndex else 0
+                layer.setPoints(segment.points, firstChanged)
                 pointsBeforeSegment += segment.points.size
             }
         }
-        gpxArrowLayer.sync(layers, gpxOverlays, gpxSettings, gpxLayersById.values)
+        gpxArrowLayer.sync(layers, gpxOverlays, appliedGpxOverlays, gpxSettings, gpxLayersById.values)
     }
 
     private fun syncRouteAnalysisMarkers(

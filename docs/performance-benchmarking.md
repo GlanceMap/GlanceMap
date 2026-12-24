@@ -192,8 +192,16 @@ One history layer draws those views on the Mapsforge drawing thread, replacing f
 coordinate copying and Polyline synchronization on Main. The existing two-point hold, live tail,
 manual pause bridges, segment boundaries, paints and projection are preserved. Display revision
 metadata is neither persisted nor exported. Canonical point capture, smoothing, distance, cadence,
-GPS source handling and GPX output are unchanged. Drawing still projects the displayed history;
-this does not claim constant-time rendering for an arbitrarily long track.
+GPS source handling and GPX output are unchanged.
+
+GPX and recording lines on both Mapsforge maps draw from `TrackLineShape` (`trailcore/map`), not from the
+Mapsforge `Polyline`, which draws a complete line for every frame. It keeps the Mercator positions, cut into
+blocks of 64 steps with their bounds, so a frame only visits the stretches in view, skips points that share a
+pixel, and a live recording replaces only its changed tail. The stretches go into one path, so a translucent
+line has no darker joints; dashed lines are drawn whole, because their dashes start at the line's start. The
+remaining `Polyline`s are set through `setPoints`, never through `latLongs`, which leaves them without bounds.
+On the online map a live recording is split at a multiple of 256 points: only its short tail is sent for a new
+position (`splitLiveRecording`), and the other GPX lines are not sent again. No device timing exists yet.
 
 Navigation collects a presentation flow that ignores retained-anchor coordinate-only updates.
 The full state still retains every rendered position for wake handling. New fix timestamps,

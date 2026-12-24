@@ -93,7 +93,8 @@ they read on every track colour. They are drawn in screen space, not as map geom
 - Online (`MapLibreGpxArrows.kt`): a symbol layer just above the GPX lines with
   `symbol-placement: line`, 90 dp `symbol-spacing` and `icon-rotation-alignment: map`.
   Each run is one line feature in GPX order, so the chevron points along increasing
-  distance. The icon, source and layer are added again on each style load.
+  distance. The icon, sources and layers are added again on each style load. The newest points
+  of a live recording have a source and layer of their own, so a position sends only those.
 - Offline (`PhoneOfflineGpxArrowLayer`): a Mapsforge layer just above the GPX lines.
   Each run is projected once per rendered zoom level, points closer than 3 dp are merged
   so zoomed-out GPS jitter does not turn the arrows, and runs off screen are skipped.

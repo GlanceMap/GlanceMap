@@ -28,7 +28,7 @@ Key files:
 - `screen/NavigateStayFlowState.kt`: Stay (keep-app-open) flow owner, created before the ambient return: the setting, the location/notification permission requests it triggers, and its two explanation dialogs.
 - `screen/NavigatePoiTapPopupState.kt`: POI tap popup owner (tapped marker, popup text, expansion, scroll-paused timeout) and its focus-target and timeout effects.
 - `screen/NavigateTimeChip.kt`: centered time/recording chip at the top of the map and its clock and tap policies.
-- `MapOverlays.kt`: GPX lines/markers and inspection overlays.
+- `MapOverlays.kt`: GPX lines/markers and inspection overlays. Solid GPX lines, their gaps and the live recording are `maps/TrackLineLayer.kt`, which draws only the stretches in view.
 - `NavigateEffects.kt`: orientation/rotation map effects.
 - `effects/NavigateCompassEffects.kt`: compass lifecycle + low-power mode coordination.
 - `effects/NavigateCalibrationEffects.kt`: calibration prompt state machine.

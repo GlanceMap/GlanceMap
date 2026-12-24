@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.maps.TrackLineLayer
 import com.glancemap.glancemapwearos.presentation.features.maps.mutateLayers
 import com.glancemap.glancemapwearos.presentation.features.navigate.MapTopOverlayCoordinator
 import com.glancemap.glancemapwearos.presentation.features.navigate.requestLayerRedrawSafely
@@ -14,7 +15,6 @@ import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.graphics.Canvas
-import org.mapsforge.core.graphics.GraphicFactory
 import org.mapsforge.core.graphics.Paint
 import org.mapsforge.core.graphics.Style
 import org.mapsforge.core.model.BoundingBox
@@ -79,7 +79,7 @@ internal fun RecordingTraceOverlayEffect(
                     followLocationMarker = followLocationMarker && locationMarker != null,
                 )
             var changed =
-                traceLayers.sync(layers, renderState, recordingGapConnectors(geometry.segments), locationMarker)
+                traceLayers.sync(layers, geometry, renderState, locationMarker)
             changed = topOverlayCoordinator.sync(layers) || changed
             if (changed) {
                 mapView.requestLayerRedrawSafely()
@@ -134,27 +134,20 @@ private class RecordingTraceLayers(
     paint: Paint,
     gapPaint: Paint,
 ) {
-    private val gapLayer = RecordingTraceHistoryLayer(gapPaint)
-    private val historyLayer = RecordingTraceHistoryLayer(paint)
+    private val gapLayer = TrackLineLayer(gapPaint)
+    private val historyLayer = TrackLineLayer(paint)
     private val liveTailLayer = RecordingTraceLiveTailLayer(paint)
+    private var shownGeometry: RecordingTraceGeometry? = null
 
     fun sync(
         layers: Layers,
+        geometry: RecordingTraceGeometry,
         renderState: RecordingTraceRenderState,
-        gapSegments: List<List<GeoPoint>>,
         locationMarker: RotatableMarker?,
     ): Boolean {
-        gapLayer.segments = gapSegments
-        var changed =
-            if (gapSegments.isNotEmpty() && !layers.contains(gapLayer)) {
-                layers.add(gapLayer)
-                true
-            } else if (gapSegments.isEmpty()) {
-                layers.remove(gapLayer)
-            } else {
-                true
-            }
-        historyLayer.segments = renderState.segments
+        var changed = gapLayer.sync(layers, recordingGapConnectors(geometry.segments))
+        historyLayer.setSegments(renderState.segments, geometry.unchangedPointsSince(shownGeometry))
+        shownGeometry = geometry
         changed = syncHistory(layers, renderState.segments.any { it.size >= MIN_RECORDING_TRACE_POINTS }) || changed
         changed = syncLiveTail(layers, renderState.liveTailStart, locationMarker) || changed
         return changed
@@ -162,9 +155,10 @@ private class RecordingTraceLayers(
 
     fun clear(layers: Layers): Boolean {
         var changed = layers.remove(gapLayer)
-        gapLayer.segments = emptyList()
+        gapLayer.setSegments(emptyList())
         changed = layers.remove(historyLayer) || changed
-        historyLayer.segments = emptyList()
+        historyLayer.setSegments(emptyList())
+        shownGeometry = null
         liveTailLayer.anchorMarker = null
         liveTailLayer.startLatLong = null
         changed = layers.remove(liveTailLayer) || changed
@@ -199,36 +193,6 @@ private class RecordingTraceLayers(
             }
             !shouldShow -> layers.remove(liveTailLayer)
             else -> false
-        }
-    }
-}
-
-internal class RecordingTraceHistoryLayer(
-    private val paint: Paint,
-    private val graphicFactory: GraphicFactory = AndroidGraphicFactory.INSTANCE,
-) : Layer() {
-    @Volatile var segments: List<List<GeoPoint>> = emptyList()
-
-    override fun draw(
-        boundingBox: BoundingBox,
-        zoomLevel: Byte,
-        canvas: Canvas,
-        topLeft: Point,
-        mapViewRotation: Rotation,
-    ) {
-        val snapshot = segments
-        if (!isVisible) return
-        val mapSize = MercatorProjection.getMapSize(zoomLevel, displayModel.tileSize)
-        snapshot.forEach { points ->
-            if (points.size >= MIN_RECORDING_TRACE_POINTS) {
-                val path = graphicFactory.createPath()
-                points.forEachIndexed { index, point ->
-                    val x = (MercatorProjection.longitudeToPixelX(point.longitude, mapSize) - topLeft.x).toFloat()
-                    val y = (MercatorProjection.latitudeToPixelY(point.latitude, mapSize) - topLeft.y).toFloat()
-                    if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                canvas.drawPath(path, paint)
-            }
         }
     }
 }

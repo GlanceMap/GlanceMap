@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
-import com.glancemap.trailcore.geo.GeoPoint
 import kotlin.math.sqrt
 
 /**
@@ -14,11 +13,11 @@ import kotlin.math.sqrt
  */
 internal fun List<PhoneMapRouteSegment>.phoneGpxDirectionArrowRuns(
     settings: PhoneMapGpxSettings,
-): List<List<GeoPoint>> =
+): List<PhoneMapRouteSegment> =
     if (!settings.directionArrowsEnabled) {
         emptyList()
     } else {
-        filter { segment -> !segment.isGap && segment.points.size >= 2 }.map(PhoneMapRouteSegment::points)
+        filter { segment -> !segment.isGap && segment.points.size >= 2 }
     }
 
 /**

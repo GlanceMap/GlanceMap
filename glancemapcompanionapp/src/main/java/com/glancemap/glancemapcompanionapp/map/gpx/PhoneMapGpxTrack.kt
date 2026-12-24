@@ -57,6 +57,12 @@ internal data class PhoneMapGpxOverlay(
     /** Set for the lines of Find trails only. */
     val trailLook: PhoneMapTrailLook? = null,
 ) {
+    /** The first point of a live recording that differs from [previous]; 0 when nothing is known to be the same. */
+    fun firstChangedSince(previous: PhoneMapGpxOverlay?): Int {
+        val follows = renderRevision != null && previous?.renderRevision == renderBaseRevision
+        return if (follows) renderStartIndex else 0
+    }
+
     override fun equals(other: Any?): Boolean =
         if (this === other) {
             true

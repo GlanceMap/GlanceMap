@@ -1,5 +1,6 @@
-package com.glancemap.glancemapwearos.presentation.features.recording
+package com.glancemap.glancemapwearos.presentation.features.maps
 
+import com.glancemap.glancemapwearos.presentation.features.recording.recordingTraceRenderState
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -16,9 +17,9 @@ import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.model.DisplayModel
 import java.lang.reflect.Proxy
 
-class RecordingTraceHistoryLayerTest {
+class TrackLineLayerTest {
     @Test
-    fun drawingMatchesMapsforgePolylinesWithoutCopyingCoordinates() {
+    fun drawingMatchesMapsforgePolylines() {
         val drawing = RecordingDrawing()
         val segments =
             listOf(
@@ -36,14 +37,40 @@ class RecordingTraceHistoryLayerTest {
                 drawing.drawPolylines(renderState.segments, zoom.toByte(), bounds, topLeft, rotation)
                 val reference = drawing.paths.toList()
                 drawing.paths.clear()
-                RecordingTraceHistoryLayer(drawing.paint, drawing.factory).apply {
+                TrackLineLayer(drawing.paint, drawing.factory).apply {
                     displayModel = display
-                    this.segments = renderState.segments
+                    setSegments(renderState.segments)
                     draw(bounds, zoom.toByte(), drawing.canvas, topLeft, rotation)
                 }
                 assertEquals(reference, drawing.paths)
             }
         }
+    }
+
+    @Test
+    fun replacingTheTailAcrossSegmentsDrawsTheSameAsANewLayer() {
+        val drawing = RecordingDrawing()
+        val points = List(400) { index -> GeoPoint(45.0 + index * 0.0001, 6.0 + (index % 7) * 0.0002) }
+        val live = TrackLineLayer(drawing.paint, drawing.factory).apply { displayModel = drawing.display }
+        for (count in 2..400 step 3) {
+            val corrected = points.take(count - 1) + GeoPoint(46.0, 6.0 + count * 0.0001)
+            val segments = corrected.chunked(150)
+            // The point corrected last time and everything after it are new.
+            live.setSegments(segments, unchangedPoints = (count - 4).coerceAtLeast(0))
+            val rebuilt = TrackLineLayer(drawing.paint, drawing.factory).apply { displayModel = drawing.display }
+            rebuilt.setSegments(segments)
+
+            assertEquals(drawing.pathsOf(rebuilt), drawing.pathsOf(live))
+        }
+    }
+
+    @Test
+    fun aTrackOutOfViewIsNotDrawn() {
+        val drawing = RecordingDrawing()
+        val layer = TrackLineLayer(drawing.paint, drawing.factory).apply { displayModel = drawing.display }
+        layer.setSegments(listOf(listOf(GeoPoint(48.0, 9.0), GeoPoint(48.1, 9.1))))
+
+        assertEquals(emptyList<Any>(), drawing.pathsOf(layer))
     }
 
     private class RecordingDrawing {
@@ -57,6 +84,12 @@ class RecordingTraceHistoryLayerTest {
                 null
             }
 
+        fun pathsOf(layer: TrackLineLayer): List<List<Triple<String, Float, Float>>> {
+            paths.clear()
+            layer.draw(BoundingBox(44.0, 5.0, 47.0, 7.0), 15, canvas, Point(1_000.5, 2_000.75), Rotation.NULL_ROTATION)
+            return paths.toList()
+        }
+
         fun drawPolylines(
             segments: List<List<GeoPoint>>,
             zoom: Byte,
@@ -67,7 +100,7 @@ class RecordingTraceHistoryLayerTest {
             segments.filter { it.size >= 2 }.forEach { points ->
                 Polyline(paint, factory).apply {
                     displayModel = display
-                    latLongs.addAll(points.map { LatLong(it.latitude, it.longitude) })
+                    setPoints(points.map { LatLong(it.latitude, it.longitude) })
                     draw(bounds, zoom, canvas, topLeft, rotation)
                 }
             }

@@ -109,6 +109,28 @@ class RecordingTraceGeometryTest {
     }
 
     @Test
+    fun onlyTheGeometryShownBeforeKeepsItsPoints() {
+        val initial = TraceRecordingUiState(points = List(12, ::point), startedAtMillis = 1_000L, pointsRevision = 1)
+        val first = prepareRecordingTraceGeometry(initial, null)
+        val second =
+            prepareRecordingTraceGeometry(
+                initial.copy(points = List(13, ::point), pointsRevision = 2, pointsChangedFromIndex = 10),
+                first,
+            )
+        val third =
+            prepareRecordingTraceGeometry(
+                initial.copy(points = List(14, ::point), pointsRevision = 3, pointsChangedFromIndex = 11),
+                second,
+            )
+
+        assertEquals(10, second.unchangedPointsSince(first))
+        assertEquals(14, third.unchangedPointsSince(third))
+        // The second one never reached the map, so the first tells nothing about the third.
+        assertEquals(0, third.unchangedPointsSince(first))
+        assertEquals(0, third.unchangedPointsSince(null))
+    }
+
+    @Test
     fun emptyRestoreShrinkAndInvalidRevisionHintsAreSafe() {
         val initial =
             TraceRecordingUiState(points = List(12, ::point), startedAtMillis = 1_000L, pointsRevision = 2)

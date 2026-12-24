@@ -120,7 +120,7 @@ class PhoneGpxDirectionArrowsTest {
         val on = PhoneMapGpxSettings(directionArrowsEnabled = true)
         val off = on.copy(directionArrowsEnabled = false)
 
-        assertEquals(listOf(track.points), segments.phoneGpxDirectionArrowRuns(on))
+        assertEquals(listOf(track), segments.phoneGpxDirectionArrowRuns(on))
         assertTrue(segments.phoneGpxDirectionArrowRuns(off).isEmpty())
     }
 

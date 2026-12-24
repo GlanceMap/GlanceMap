@@ -7,12 +7,14 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxArrowPlacement
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxArrowStyle
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.compactPhoneGpxScreenRun
 import com.glancemap.glancemapcompanionapp.map.gpx.forEachPhoneGpxArrow
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxArrowAlpha
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxArrowStyle
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDirectionArrowRuns
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.map.TrackLineShape
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Point
@@ -40,12 +42,13 @@ internal class PhoneOfflineGpxArrowLayer(
     @Volatile private var runs: List<ArrowRun> = emptyList()
 
     /**
-     * Shows the arrows of [overlays] and keeps this layer just above the GPX [lines], or removes it
-     * when no track has arrows.
+     * Shows the arrows of [overlays], which replace [previousOverlays], and keeps this layer just above
+     * the GPX [lines], or removes it when no track has arrows.
      */
     fun sync(
         layers: Layers,
         overlays: List<PhoneMapGpxOverlay>,
+        previousOverlays: List<PhoneMapGpxOverlay>,
         gpxSettings: PhoneMapGpxSettings,
         lines: Collection<List<Layer>>,
     ) {
@@ -53,11 +56,17 @@ internal class PhoneOfflineGpxArrowLayer(
         val next =
             overlays.flatMap { overlay ->
                 val settings = overlay.settings ?: gpxSettings
-                val style = phoneGpxArrowStyle(settings.trackWidth)
-                val alpha = phoneGpxArrowAlpha(settings.trackOpacityPercent)
-                overlay.segments.phoneGpxDirectionArrowRuns(settings).map { points ->
-                    previous.firstOrNull { run -> run.matches(points, style, alpha) }
-                        ?: ArrowRun(points, style, alpha, placementFor(style))
+                val look = arrowLook(settings)
+                val firstChanged = overlay.firstChangedSince(previousOverlays.firstOrNull { it.id == overlay.id })
+                overlay.segments.phoneGpxDirectionArrowRuns(settings).map { segment ->
+                    previous.firstOrNull { run -> run.matches(segment.points, look) }
+                        ?: ArrowRun(
+                            source = segment.points,
+                            recordingStart = segment.recordingStartIndex,
+                            look = look,
+                            continued = previous.firstOrNull { firstChanged > 0 && it.isStartOf(segment) },
+                            firstChanged = firstChanged - (segment.recordingStartIndex ?: 0),
+                        )
                 }
             }
         if (next != previous) {
@@ -94,8 +103,8 @@ internal class PhoneOfflineGpxArrowLayer(
         for (run in drawnRuns) {
             run.project(zoomLevel, tileSize, PHONE_GPX_ARROW_MIN_STEP_DP * density.toDouble())
             if (run.isOutside(left, top, right, bottom)) continue
-            painter.begin(run.style, scale)
-            forEachPhoneGpxArrow(run.xs, run.ys, run.count, run.placement) { x, y, unitX, unitY ->
+            painter.begin(run.look.style, scale)
+            forEachPhoneGpxArrow(run.xs, run.ys, run.count, run.look.placement) { x, y, unitX, unitY ->
                 if (x in left..right && y in top..bottom) {
                     painter.add(
                         (x - topLeftPoint.x).toFloat(),
@@ -105,40 +114,64 @@ internal class PhoneOfflineGpxArrowLayer(
                     )
                 }
             }
-            painter.draw(androidCanvas, run.alpha)
+            painter.draw(androidCanvas, run.look.alpha)
         }
     }
 
-    private fun placementFor(style: PhoneGpxArrowStyle): PhoneGpxArrowPlacement =
-        PhoneGpxArrowPlacement(
-            spacingPx = PHONE_GPX_ARROW_OFFLINE_SPACING_DP * density.toDouble(),
-            endMarginPx = style.depthDp * density.toDouble(),
+    private fun arrowLook(settings: PhoneMapGpxSettings): ArrowLook {
+        val style = phoneGpxArrowStyle(settings.trackWidth)
+        return ArrowLook(
+            style = style,
+            alpha = phoneGpxArrowAlpha(settings.trackOpacityPercent),
+            placement =
+                PhoneGpxArrowPlacement(
+                    spacingPx = PHONE_GPX_ARROW_OFFLINE_SPACING_DP * density.toDouble(),
+                    endMarginPx = style.depthDp * density.toDouble(),
+                ),
         )
+    }
 
     private fun topLineIndex(
         layers: Layers,
         lines: Collection<List<Layer>>,
     ): Int = lines.maxOfOrNull { run -> run.maxOfOrNull(layers::indexOf) ?: -1 } ?: -1
 
-    /** One arrowed run: its coordinates copied when set, and their projection on the last drawn zoom level. */
-    private class ArrowRun(
-        val source: List<GeoPoint>,
+    private data class ArrowLook(
         val style: PhoneGpxArrowStyle,
         val alpha: Int,
         val placement: PhoneGpxArrowPlacement,
+    )
+
+    /**
+     * One arrowed run and its projection on the last drawn zoom level. While recording, every position makes a
+     * new run that takes over the [continued] one, so only the points from [firstChanged] are read again.
+     */
+    private class ArrowRun(
+        val source: List<GeoPoint>,
+        val recordingStart: Int?,
+        val look: ArrowLook,
+        continued: ArrowRun?,
+        firstChanged: Int,
     ) {
-        private val sourceSize = source.size
-        private val latitudes = DoubleArray(sourceSize) { index -> source[index].latitude }
-        private val longitudes = DoubleArray(sourceSize) { index -> source[index].longitude }
-        val xs = DoubleArray(sourceSize)
-        val ys = DoubleArray(sourceSize)
-        var count = 0
-        var minX = 0.0
-        var minY = 0.0
-        var maxX = 0.0
-        var maxY = 0.0
+        private val shape: TrackLineShape = continued?.shape ?: TrackLineShape()
+
+        /** Only the drawing thread uses it, and it never draws the older of two runs after the newer. */
+        private val projection: Projection = continued?.projection ?: Projection()
         private var projectedZoom: Byte = -1
         private var projectedTileSize = 0
+        private val sourceSize = source.size
+
+        val xs: DoubleArray get() = projection.xs
+        val ys: DoubleArray get() = projection.ys
+        var count = 0
+        private var minX = 0.0
+        private var minY = 0.0
+        private var maxX = 0.0
+        private var maxY = 0.0
+
+        init {
+            shape.setPoints(source, if (continued == null) 0 else firstChanged)
+        }
 
         fun isOutside(
             left: Double,
@@ -154,9 +187,13 @@ internal class PhoneOfflineGpxArrowLayer(
 
         fun matches(
             points: List<GeoPoint>,
-            style: PhoneGpxArrowStyle,
-            alpha: Int,
-        ): Boolean = source === points && sourceSize == points.size && this.style == style && this.alpha == alpha
+            look: ArrowLook,
+        ): Boolean = source === points && sourceSize == points.size && this.look == look
+
+        fun isStartOf(segment: PhoneMapRouteSegment): Boolean {
+            val start = recordingStart ?: return false
+            return start == segment.recordingStartIndex
+        }
 
         fun project(
             zoomLevel: Byte,
@@ -164,12 +201,10 @@ internal class PhoneOfflineGpxArrowLayer(
             minStepPx: Double,
         ) {
             if (zoomLevel == projectedZoom && tileSize == projectedTileSize) return
+            projection.makeRoomFor(sourceSize)
             val mapSize = MercatorProjection.getMapSize(zoomLevel, tileSize)
-            for (index in 0 until sourceSize) {
-                xs[index] = MercatorProjection.longitudeToPixelX(longitudes[index], mapSize)
-                ys[index] = MercatorProjection.latitudeToPixelY(latitudes[index], mapSize)
-            }
-            count = compactPhoneGpxScreenRun(xs, ys, sourceSize, minStepPx)
+            val projected = minOf(shape.copyPixels(mapSize.toDouble(), xs, ys), sourceSize)
+            count = compactPhoneGpxScreenRun(xs, ys, projected, minStepPx)
             minX = Double.MAX_VALUE
             minY = Double.MAX_VALUE
             maxX = -Double.MAX_VALUE
@@ -182,6 +217,18 @@ internal class PhoneOfflineGpxArrowLayer(
             }
             projectedZoom = zoomLevel
             projectedTileSize = tileSize
+        }
+    }
+
+    private class Projection {
+        var xs = DoubleArray(0)
+        var ys = DoubleArray(0)
+
+        fun makeRoomFor(count: Int) {
+            if (count <= xs.size) return
+            val capacity = if (xs.isEmpty()) count else count + count / 2
+            xs = DoubleArray(capacity)
+            ys = DoubleArray(capacity)
         }
     }
 

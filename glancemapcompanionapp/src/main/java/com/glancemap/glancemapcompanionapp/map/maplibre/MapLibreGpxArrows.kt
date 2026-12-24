@@ -19,9 +19,6 @@ import org.maplibre.android.style.layers.PropertyFactory.symbolPlacement
 import org.maplibre.android.style.layers.PropertyFactory.symbolSpacing
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.SymbolLayer
-import org.maplibre.android.style.sources.GeoJsonSource
-import org.maplibre.geojson.Feature
-import org.maplibre.geojson.FeatureCollection
 
 /** Drawn once per process; every style gets the same chevron image. */
 private val arrowIcon: Bitmap by lazy { createPhoneGpxArrowIconBitmap(Resources.getSystem().displayMetrics.density) }
@@ -29,29 +26,38 @@ private val arrowIcon: Bitmap by lazy { createPhoneGpxArrowIconBitmap(Resources.
 /**
  * Online GPX direction arrows: the chevron icon placed by the map every 90 dp along each arrowed run
  * and turned with it, just above the GPX lines ([trackLayerId]). Called on every style load, so the
- * icon, source and layer come back after a style change.
+ * icon, sources and layers come back after a style change.
  */
 internal fun Style.renderGpxDirectionArrows(
-    features: List<Feature>,
+    cache: MapLibreGpxFeatureCache,
     isVisible: Boolean,
     trackLayerId: String,
 ) {
     if (getImage(GPX_ARROW_IMAGE_ID) == null) addImage(GPX_ARROW_IMAGE_ID, arrowIcon)
-    val collection = FeatureCollection.fromFeatures(features)
-    val source = getSourceAs<GeoJsonSource>(GPX_ARROW_SOURCE_ID)
-    if (source == null) {
-        addSource(GeoJsonSource(GPX_ARROW_SOURCE_ID, collection))
-    } else {
-        source.setGeoJson(collection)
-    }
-    val layerVisibility = visibility(if (isVisible && features.isNotEmpty()) Property.VISIBLE else Property.NONE)
-    val layer = getLayerAs<SymbolLayer>(GPX_ARROW_LAYER_ID)
+    val arrows = cache.arrowFeatures
+    val tailArrows = cache.tailArrowFeatures
+    setGpxFeatures(GPX_ARROW_SOURCE_ID, arrows, cache.changed)
+    setGpxFeatures(GPX_TAIL_ARROW_SOURCE_ID, tailArrows, cache.tailChanged)
+    val showsArrows = isVisible && arrows.isNotEmpty()
+    val showsTailArrows = isVisible && tailArrows.isNotEmpty()
+    showArrows(GPX_ARROW_LAYER_ID, GPX_ARROW_SOURCE_ID, showsArrows, trackLayerId)
+    showArrows(GPX_TAIL_ARROW_LAYER_ID, GPX_TAIL_ARROW_SOURCE_ID, showsTailArrows, GPX_ARROW_LAYER_ID)
+}
+
+private fun Style.showArrows(
+    layerId: String,
+    sourceId: String,
+    isVisible: Boolean,
+    aboveLayerId: String,
+) {
+    val layerVisibility = visibility(if (isVisible) Property.VISIBLE else Property.NONE)
+    val layer = getLayerAs<SymbolLayer>(layerId)
     if (layer != null) {
         layer.setProperties(layerVisibility)
         return
     }
     addLayerAbove(
-        SymbolLayer(GPX_ARROW_LAYER_ID, GPX_ARROW_SOURCE_ID).withProperties(
+        SymbolLayer(layerId, sourceId).withProperties(
             symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
             symbolSpacing(PHONE_GPX_ARROW_ONLINE_SPACING_DP),
             iconImage(GPX_ARROW_IMAGE_ID),
@@ -65,7 +71,7 @@ internal fun Style.renderGpxDirectionArrows(
             iconKeepUpright(false),
             layerVisibility,
         ),
-        trackLayerId,
+        aboveLayerId,
     )
 }
 
@@ -75,3 +81,5 @@ internal const val GPX_ARROW_OPACITY_PROPERTY = "gpx_arrow_opacity"
 private const val GPX_ARROW_IMAGE_ID = "companion-gpx-direction-arrow"
 private const val GPX_ARROW_SOURCE_ID = "companion-gpx-arrows"
 private const val GPX_ARROW_LAYER_ID = "companion-gpx-arrows-symbols"
+private const val GPX_TAIL_ARROW_SOURCE_ID = "companion-gpx-recording-tail-arrows"
+private const val GPX_TAIL_ARROW_LAYER_ID = "companion-gpx-recording-tail-arrows-symbols"

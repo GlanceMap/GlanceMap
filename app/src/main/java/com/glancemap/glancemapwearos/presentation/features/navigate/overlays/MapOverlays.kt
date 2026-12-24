@@ -29,10 +29,10 @@ import com.glancemap.glancemapwearos.presentation.features.maps.GpxInspectionPop
 import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.maps.TrackLineLayer
 import com.glancemap.glancemapwearos.presentation.features.maps.mutateLayers
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlaySource
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
-import com.glancemap.glancemapwearos.presentation.features.recording.RecordingTraceHistoryLayer
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingTraceOverlayEffect
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.recordingGapConnectors
@@ -799,9 +799,9 @@ private fun GpxAndInspectionOverlayEffect(
         }
 
     // Stable caches
-    val polylinesById = remember(mapView) { mutableMapOf<String, List<Polyline>>() }
+    val solidLinesById = remember(mapView) { mutableMapOf<String, TrackLineLayer>() }
     val elevationPolylinesById = remember(mapView) { mutableMapOf<String, List<Polyline>>() }
-    val gapLayersById = remember(mapView) { mutableMapOf<String, RecordingTraceHistoryLayer>() }
+    val gapLayersById = remember(mapView) { mutableMapOf<String, TrackLineLayer>() }
     val startMarkersById = remember(mapView) { mutableMapOf<String, Marker>() }
     val endMarkersById = remember(mapView) { mutableMapOf<String, Marker>() }
     val lodById = remember(mapView) { mutableMapOf<String, TrackLodLevels>() }
@@ -925,15 +925,8 @@ private fun GpxAndInspectionOverlayEffect(
                                     }
                                 changed = true
                             } else {
-                                val syncResult =
-                                    syncSolidTrackPolylines(
-                                        layers = layers,
-                                        current = polylinesById[id].orEmpty(),
-                                        segments = renderPoints.latLongSegments(),
-                                        paint = trackPaint,
-                                    )
-                                polylinesById[id] = syncResult.polylines
-                                changed = syncResult.changed || changed
+                                val solidLine = solidLinesById.getOrPut(id) { TrackLineLayer(trackPaint) }
+                                changed = solidLine.sync(layers, renderPoints.geoPointSegments()) || changed
                             }
                             displayedLodBucketById[id] = newBucket
                         }
@@ -998,7 +991,7 @@ private fun GpxAndInspectionOverlayEffect(
             // remove old layers
             val staleOverlayIds =
                 trackedGpxOverlayIds(
-                    polylinesById = polylinesById,
+                    solidLinesById = solidLinesById,
                     elevationPolylinesById = elevationPolylinesById,
                     startMarkersById = startMarkersById,
                     endMarkersById = endMarkersById,
@@ -1007,9 +1000,7 @@ private fun GpxAndInspectionOverlayEffect(
                 ) - wantedIds
             staleOverlayIds.forEach { id ->
                 gapLayersById.remove(id)?.let { changed = layers.remove(it) || changed }
-                polylinesById.remove(id)?.forEach { polyline ->
-                    changed = layers.remove(polyline) || changed
-                }
+                solidLinesById.remove(id)?.let { changed = layers.remove(it) || changed }
                 elevationPolylinesById.remove(id)?.forEach { polyline ->
                     layers.remove(polyline)
                     changed = true
@@ -1056,17 +1047,13 @@ private fun GpxAndInspectionOverlayEffect(
                 if (gaps.isEmpty()) {
                     gapLayersById.remove(details.id)?.let { changed = layers.remove(it) || changed }
                 } else {
-                    val gapLayer = gapLayersById.getOrPut(details.id) { RecordingTraceHistoryLayer(gapPaint) }
-                    gapLayer.segments = gaps
-                    if (!layers.contains(gapLayer)) layers.add(gapLayer)
-                    changed = true
+                    val gapLayer = gapLayersById.getOrPut(details.id) { TrackLineLayer(gapPaint) }
+                    changed = gapLayer.sync(layers, gaps) || changed
                 }
                 val renderPoints = lod.pointsForZoom(zoomNow)
 
                 if (useElevationTrackColors) {
-                    polylinesById.remove(details.id)?.forEach { solidPolyline ->
-                        changed = layers.remove(solidPolyline) || changed
-                    }
+                    solidLinesById.remove(details.id)?.let { changed = layers.remove(it) || changed }
                     elevationPolylinesById.remove(details.id)?.forEach { polyline ->
                         layers.remove(polyline)
                         changed = true
@@ -1091,15 +1078,8 @@ private fun GpxAndInspectionOverlayEffect(
                         layers.remove(polyline)
                         changed = true
                     }
-                    val syncResult =
-                        syncSolidTrackPolylines(
-                            layers = layers,
-                            current = polylinesById[details.id].orEmpty(),
-                            segments = renderPoints.latLongSegments(),
-                            paint = trackPaint,
-                        )
-                    polylinesById[details.id] = syncResult.polylines
-                    changed = syncResult.changed || changed
+                    val solidLine = solidLinesById.getOrPut(details.id) { TrackLineLayer(trackPaint) }
+                    changed = solidLine.sync(layers, renderPoints.geoPointSegments()) || changed
                 }
                 displayedLodBucketById[details.id] = currentBucket
 
@@ -1148,13 +1128,12 @@ private fun GpxAndInspectionOverlayEffect(
                     changed = true
                 }
                 if (!hasSameLatLongs(previewPolyline.latLongs, routeToolPreviewPoints)) {
-                    previewPolyline.latLongs.clear()
-                    previewPolyline.latLongs.addAll(routeToolPreviewPoints)
+                    previewPolyline.setPoints(routeToolPreviewPoints)
                     changed = true
                 }
             } else if (previewAttached) {
                 layers.remove(previewPolyline)
-                previewPolyline.latLongs.clear()
+                previewPolyline.clear()
                 changed = true
             }
 
@@ -1175,13 +1154,12 @@ private fun GpxAndInspectionOverlayEffect(
                     changed = true
                 }
                 if (!hasSameLatLongs(draftPolyline.latLongs, routeToolDraftPoints)) {
-                    draftPolyline.latLongs.clear()
-                    draftPolyline.latLongs.addAll(routeToolDraftPoints)
+                    draftPolyline.setPoints(routeToolDraftPoints)
                     changed = true
                 }
             } else if (draftAttached) {
                 layers.remove(draftPolyline)
-                draftPolyline.latLongs.clear()
+                draftPolyline.clear()
                 changed = true
             }
 
@@ -1245,7 +1223,7 @@ private fun GpxAndInspectionOverlayEffect(
     DisposableEffect(mapView) {
         onDispose {
             mapView.mutateLayers { layers ->
-                polylinesById.values.flatten().forEach(layers::remove)
+                solidLinesById.values.forEach(layers::remove)
                 elevationPolylinesById.values.flatten().forEach(layers::remove)
                 gapLayersById.values.forEach(layers::remove)
                 startMarkersById.values.forEach(layers::remove)
@@ -1255,7 +1233,7 @@ private fun GpxAndInspectionOverlayEffect(
                 markerBHolder[0]?.let(layers::remove)
                 layers.remove(previewPolyline)
 
-                polylinesById.clear()
+                solidLinesById.clear()
                 elevationPolylinesById.clear()
                 gapLayersById.clear()
                 startMarkersById.clear()
@@ -1264,7 +1242,7 @@ private fun GpxAndInspectionOverlayEffect(
                 lodById.clear()
                 trackLodCacheById.clear()
                 displayedLodBucketById.clear()
-                previewPolyline.latLongs.clear()
+                previewPolyline.clear()
                 markerAHolder[0] = null
                 markerBHolder[0] = null
 
@@ -1276,7 +1254,7 @@ private fun GpxAndInspectionOverlayEffect(
 
 @Suppress("LongParameterList")
 private fun trackedGpxOverlayIds(
-    polylinesById: Map<String, List<Polyline>>,
+    solidLinesById: Map<String, TrackLineLayer>,
     elevationPolylinesById: Map<String, List<Polyline>>,
     startMarkersById: Map<String, Marker>,
     endMarkersById: Map<String, Marker>,
@@ -1284,7 +1262,7 @@ private fun trackedGpxOverlayIds(
     displayedLodBucketById: Map<String, Int>,
 ): Set<String> =
     buildSet {
-        addAll(polylinesById.keys)
+        addAll(solidLinesById.keys)
         addAll(elevationPolylinesById.keys)
         addAll(startMarkersById.keys)
         addAll(endMarkersById.keys)
@@ -1329,5 +1307,6 @@ private fun createElevationTrackPolyline(
         ),
         AndroidGraphicFactory.INSTANCE,
     ).also { polyline ->
-        polyline.latLongs.addAll(points)
+        // Also tells the polyline its bounds; without them it draws even when it is out of view.
+        polyline.setPoints(points)
     }

@@ -7,10 +7,8 @@ import org.mapsforge.core.graphics.Paint
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.Point
 import org.mapsforge.core.model.Rotation
-import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
-import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.model.MapViewPosition
 
 /**
@@ -20,9 +18,11 @@ import org.mapsforge.map.model.MapViewPosition
 internal class PhoneOfflineTrailLine(
     paint: Paint,
     private val mapViewPosition: MapViewPosition,
-) : Polyline(paint, AndroidGraphicFactory.INSTANCE) {
+) : PhoneOfflineTrackLine(paint) {
     private var widthPx = 0f
     private var dashed = false
+
+    override val drawnWhole: Boolean get() = dashed
 
     @Synchronized
     fun setLook(
@@ -32,7 +32,7 @@ internal class PhoneOfflineTrailLine(
     ) {
         this.widthPx = widthPx
         this.dashed = dashed
-        setPaintStroke(paint)
+        paintStroke = paint
     }
 
     @Synchronized
@@ -53,13 +53,13 @@ internal class PhoneOfflineTrailLine(
 internal fun PhoneMapGpxOverlay.newOfflineLine(
     paint: Paint,
     position: MapViewPosition,
-): Polyline {
+): PhoneOfflineTrackLine {
     val isTrail = trailLook != null
-    return if (isTrail) PhoneOfflineTrailLine(paint, position) else Polyline(paint, AndroidGraphicFactory.INSTANCE)
+    return if (isTrail) PhoneOfflineTrailLine(paint, position) else PhoneOfflineTrackLine(paint)
 }
 
 internal fun PhoneMapGpxOverlay.styleOfflineLine(
-    line: Polyline,
+    line: PhoneOfflineTrackLine,
     paint: Paint,
     density: Float,
 ) {
@@ -67,7 +67,7 @@ internal fun PhoneMapGpxOverlay.styleOfflineLine(
     if (line is PhoneOfflineTrailLine && settings != null) {
         line.setLook(paint, settings.trackWidth * density, trailLook?.dashed == true)
     } else {
-        line.setPaintStroke(paint)
+        line.paintStroke = paint
     }
 }
 

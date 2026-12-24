@@ -79,7 +79,7 @@ class PhoneOfflineOverlayUpdateTest {
             overlays.update(state)
             val line =
                 mapView.layerManager.layers
-                    .filterIsInstance<Polyline>()
+                    .filterIsInstance<PhoneOfflineTrackLine>()
                     .single()
             val paint = line.paintStroke
             val marker =
@@ -105,7 +105,6 @@ class PhoneOfflineOverlayUpdateTest {
             val measurementLines =
                 mapView.layerManager.layers
                     .filterIsInstance<Polyline>()
-                    .filter { it !== line }
             val density = mapView.resources.displayMetrics.density
             assertEquals(listOf(4f * density, 2f * density), measurementLines.map { it.paintStroke.strokeWidth })
             assertEquals(measurementLines.first().latLongs, measurementLines.last().latLongs)
@@ -117,7 +116,7 @@ class PhoneOfflineOverlayUpdateTest {
             assertEquals(
                 1,
                 mapView.layerManager.layers
-                    .filterIsInstance<Polyline>()
+                    .filterIsInstance<PhoneOfflineTrackLine>()
                     .size,
             )
         }
@@ -135,14 +134,14 @@ class PhoneOfflineOverlayUpdateTest {
             assertEquals(
                 1,
                 mapView.layerManager.layers
-                    .filterIsInstance<Polyline>()
+                    .filterIsInstance<PhoneOfflineTrackLine>()
                     .size,
             )
             PhoneMapLayerMutationCoordinator.setGestureActive(mapView, false)
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
             mapView.layerManager.layers
-                .filterIsInstance<Polyline>()
+                .filterIsInstance<PhoneOfflineTrackLine>()
                 .size == 2
         }
     }
@@ -164,7 +163,7 @@ class PhoneOfflineOverlayUpdateTest {
             assertEquals(
                 1,
                 mapView.layerManager.layers
-                    .filterIsInstance<Polyline>()
+                    .filterIsInstance<PhoneOfflineTrackLine>()
                     .size,
             )
             assertEquals(
@@ -177,7 +176,7 @@ class PhoneOfflineOverlayUpdateTest {
             assertEquals(
                 0,
                 mapView.layerManager.layers
-                    .filterIsInstance<Polyline>()
+                    .filterIsInstance<PhoneOfflineTrackLine>()
                     .size,
             )
             assertEquals(
