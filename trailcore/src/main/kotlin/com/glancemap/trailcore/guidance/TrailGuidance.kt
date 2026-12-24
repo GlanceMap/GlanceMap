@@ -4,6 +4,8 @@ package com.glancemap.trailcore.guidance
 
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.buildCumulativeDistancesMeters
+import com.glancemap.trailcore.geo.firstIndexAbove
+import com.glancemap.trailcore.geo.firstIndexAtLeast
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.geo.initialBearingDegrees
 import com.glancemap.trailcore.geo.projectPointOntoRoute
@@ -430,30 +432,26 @@ private fun nextSegmentTerrain(
     )
 }
 
-@Suppress("LoopWithTooManyJumpStatements", "ReturnCount") // Keeps the existing branch order, early exits unchanged.
-private fun routeElevationAtDistance(
+/** The elevation at [distanceMeters] along the route, or null when a point beside it has none. */
+@Suppress("ReturnCount") // Keeps the existing early exits unchanged.
+internal fun routeElevationAtDistance(
     session: TrailGuidanceSession,
     distanceMeters: Double,
 ): Double? {
     val cumulative = session.cumulativeDistancesMeters
     val points = session.trackPoints
     val target = distanceMeters.coerceIn(0.0, session.totalDistanceMeters)
-    cumulative
-        .indexOfFirst { abs(it - target) <= ELEVATION_DISTANCE_MATCH_TOLERANCE_METERS }
-        .takeIf { it >= 0 }
-        ?.let { index ->
-            return points.getOrNull(index)?.elevationMeters?.takeIf(Double::isFinite)
-        }
-    for (index in 0 until points.lastIndex) {
-        val segmentStart = cumulative.getOrNull(index) ?: continue
-        val segmentEnd = cumulative.getOrNull(index + 1) ?: continue
-        if (target !in segmentStart..segmentEnd || segmentEnd <= segmentStart) continue
-        val from = points[index].elevationMeters?.takeIf(Double::isFinite) ?: return null
-        val to = points[index + 1].elevationMeters?.takeIf(Double::isFinite) ?: return null
-        val fraction = ((target - segmentStart) / (segmentEnd - segmentStart)).coerceIn(0.0, 1.0)
-        return from + (to - from) * fraction
+    val near = cumulative.firstIndexAtLeast(target - ELEVATION_DISTANCE_MATCH_TOLERANCE_METERS)
+    if (near < cumulative.size && cumulative[near] - target <= ELEVATION_DISTANCE_MATCH_TOLERANCE_METERS) {
+        return points.getOrNull(near)?.elevationMeters?.takeIf(Double::isFinite)
     }
-    return null
+    // No point is near, so the target lies between two of them.
+    val segmentStart = cumulative.getOrNull(near - 1) ?: return null
+    val segmentEnd = cumulative.getOrNull(near) ?: return null
+    val from = points.getOrNull(near - 1)?.elevationMeters?.takeIf(Double::isFinite) ?: return null
+    val to = points.getOrNull(near)?.elevationMeters?.takeIf(Double::isFinite) ?: return null
+    val fraction = ((target - segmentStart) / (segmentEnd - segmentStart)).coerceIn(0.0, 1.0)
+    return from + (to - from) * fraction
 }
 
 private fun remainingElevationMeters(
@@ -876,27 +874,12 @@ fun buildCumulativeDistances(points: List<GeoPoint>): List<Double> = buildCumula
 private fun indexAtOrBeforeDistance(
     cumulativeDistancesMeters: List<Double>,
     target: Double,
-): Int {
-    var result = 0
-    for (index in cumulativeDistancesMeters.indices) {
-        if (cumulativeDistancesMeters[index] <= target) {
-            result = index
-        } else {
-            break
-        }
-    }
-    return result
-}
+): Int = (cumulativeDistancesMeters.firstIndexAbove(target) - 1).coerceAtLeast(0)
 
 private fun indexAtOrAfterDistance(
     cumulativeDistancesMeters: List<Double>,
     target: Double,
-): Int {
-    for (index in cumulativeDistancesMeters.indices) {
-        if (cumulativeDistancesMeters[index] >= target) return index
-    }
-    return cumulativeDistancesMeters.lastIndex.coerceAtLeast(0)
-}
+): Int = cumulativeDistancesMeters.firstIndexAtLeast(target).coerceAtMost(cumulativeDistancesMeters.lastIndex)
 
 private fun commandForTurn(deltaDegrees: Double): TrailGuidanceCommand =
     when {

@@ -6,6 +6,7 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.Gpx
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.bearingDegrees
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.firstIndexAtLeast
 import com.glancemap.trailcore.guidance.TrailGuidanceProjection
 import com.glancemap.trailcore.guidance.buildCumulativeDistances
 import com.glancemap.trailcore.guidance.projectLocationToRoute
@@ -132,7 +133,7 @@ internal fun buildBrouterGuideBackState(
     val targetDistance =
         (projection.distanceFromStartMeters + GUIDE_BACK_ROUTE_BEARING_LOOKAHEAD_METERS)
             .coerceAtMost(cumulative.last())
-    val targetIndex = cumulative.indexOfFirst { it >= targetDistance }.takeIf { it >= 0 } ?: points.lastIndex
+    val targetIndex = cumulative.firstIndexAtLeast(targetDistance).coerceAtMost(points.lastIndex)
     val target = LatLong(points[targetIndex].latitude, points[targetIndex].longitude)
     return baseState.copy(
         distanceToRouteMeters = (cumulative.last() - projection.distanceFromStartMeters).coerceAtLeast(0.0),

@@ -5,6 +5,7 @@ package com.glancemap.glancemapwearos.presentation.features.navigate
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
 import com.glancemap.glancemapwearos.presentation.features.gpx.TrackPoint
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.firstIndexAtLeast
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.util.MercatorProjection
 import kotlin.math.atan2
@@ -301,7 +302,7 @@ private fun pointAtDistance(
 
     val segmentIndex =
         cumulativeDistances
-            .indexOfFirst { it >= distance }
+            .firstIndexAtLeast(distance)
             .let { index -> max(1, index) - 1 }
     val segmentStartDistance = cumulativeDistances[segmentIndex]
     val segmentEndDistance = cumulativeDistances[segmentIndex + 1]
