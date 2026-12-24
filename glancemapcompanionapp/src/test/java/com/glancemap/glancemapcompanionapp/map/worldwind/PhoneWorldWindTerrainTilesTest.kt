@@ -8,6 +8,7 @@ import earth.worldwind.globe.elevation.coverage.ElevationCoverage
 import earth.worldwind.globe.geoid.Geoid
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** Terrain tiles rebuild when elevation changed under them, and only then. */
@@ -15,6 +16,12 @@ class PhoneWorldWindTerrainTilesTest {
     private val geoid = TestGeoid()
     private val coverage = TestCoverage()
     private val globe = Globe(geoid = geoid).apply { elevationModel.addCoverage(coverage) }
+
+    /** WorldWind stamps changes in milliseconds, so the first one must not fall in the same one as the set-up. */
+    @Before
+    fun waitForTheNextMillisecond() {
+        while (System.currentTimeMillis() <= globe.elevationModel.timestamp) Thread.sleep(1)
+    }
 
     @Test
     fun aTileWithItsHeightsLoadedIsLeftAloneWhileOtherGroundLoads() {
