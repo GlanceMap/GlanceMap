@@ -24,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.hikeDistance
+import com.glancemap.glancemapcompanionapp.map.overlays.checkpointElevation
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import kotlin.math.roundToInt
 
 /**
@@ -89,7 +92,7 @@ internal fun LibraryRouteStatsLines(
             first =
                 LibraryRouteStat(
                     activityIcon,
-                    stringResource(R.string.library_route_distance, stats.distanceMeters / KILOMETER_METERS),
+                    libraryDistance(stats.distanceMeters),
                 ),
             second = LibraryRouteStat(Icons.Filled.Schedule, time),
             primary = true,
@@ -110,8 +113,12 @@ private data class LibraryRouteStat(
 @Composable
 private fun libraryElevation(meters: Int?): String {
     if (meters == null) return "—"
-    return stringResource(R.string.library_route_elevation, meters)
+    return checkpointElevation(meters.toDouble(), WeatherUnits.isMetric)
 }
+
+/** "12.3 km" or "7.6 mi", one decimal at any length so that rows line up. */
+@Composable
+internal fun libraryDistance(meters: Double): String = hikeDistance(meters, WeatherUnits.isMetric)
 
 @Composable
 private fun LibraryRouteStatsLine(
@@ -151,6 +158,5 @@ private fun LibraryRouteStatCell(
     }
 }
 
-private const val KILOMETER_METERS = 1000.0
 private val FIRST_SLOT_WIDTH = 84.dp
 private val ICON_SIZE = 14.dp

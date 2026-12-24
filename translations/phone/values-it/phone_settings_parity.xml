@@ -60,7 +60,6 @@
     <string name="phone_guidance_off_route_alerts">Avvisi fuori percorso</string>
     <string name="phone_guidance_off_route_distance">Distanza fuori percorso</string>
     <string name="phone_guidance_off_route_repeat">Ripeti avviso fuori percorso</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Avanzate</string>
     <string name="phone_settings_off">Disattivo</string>
@@ -72,9 +71,9 @@
     <string name="phone_gpx_advanced_filter">Filtro avanzato</string>
     <string name="phone_gpx_advanced_filter_summary">Regola con precisione dislivello positivo e negativo nella guida e nei piani di escursione. Per la maggior parte delle tracce puoi lasciare i valori predefiniti.</string>
     <string name="phone_gpx_filter_auto_adjust">Regolazione automatica per GPX</string>
-    <string name="phone_gpx_filter_smoothing">Distanza di livellamento: %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Soglia di rumore: %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Soglia di tendenza: %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Distanza di livellamento: %1$s</string>
+    <string name="phone_gpx_filter_noise">Soglia di rumore: %1$s</string>
+    <string name="phone_gpx_filter_trend">Soglia di tendenza: %1$s</string>
     <string name="phone_guidance_compact_popup">Popup piccolo sulla mappa</string>
     <string name="phone_guidance_screen_off_saver">Risparmio a schermo spento: avvisi più tardivi, solo guida</string>
     <string name="phone_guidance_elevation_progress">Avanzamento del dislivello (▲ salita · ▼ discesa)</string>

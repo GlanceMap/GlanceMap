@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.routetools.coordinateKeyboard
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -319,8 +320,8 @@ internal fun TripDayDetailsEditor(
     var notes by remember(day.id) { mutableStateOf(day.notes.orEmpty()) }
     var range by remember(day.id) { mutableStateOf(false) }
     var reviewedStop by remember(day.id) { mutableStateOf(false) }
-    var startKm by remember(day.id) { mutableStateOf(day.startDistanceMeters.toTripPlanKilometers()) }
-    var endKm by remember(day.id) { mutableStateOf(day.endDistanceMeters?.toTripPlanKilometers().orEmpty()) }
+    var startText by remember(day.id) { mutableStateOf(day.startDistanceMeters.toTypedDistance()) }
+    var endText by remember(day.id) { mutableStateOf(day.endDistanceMeters?.toTypedDistance().orEmpty()) }
     var customLocation by remember(day.id) { mutableStateOf(day.weatherLocation != null) }
     var latitude by remember(day.id) {
         mutableStateOf(
@@ -340,6 +341,8 @@ internal fun TripDayDetailsEditor(
     }
     var error by remember { mutableStateOf<Int?>(null) }
     val weatherLabel = stringResource(R.string.trip_weather_stay)
+    val distanceUnit =
+        stringResource(if (WeatherUnits.isMetric) R.string.trails_filter_unit_km else R.string.trails_filter_unit_mi)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.trip_plan_edit_day_value, day.dayNumber)) },
@@ -400,16 +403,16 @@ internal fun TripDayDetailsEditor(
                     TextButton(onClick = { range = !range }) { Text(stringResource(R.string.trip_gpx_segment)) }
                     if (range) {
                         OutlinedTextField(
-                            startKm,
-                            { startKm = it },
-                            label = { Text(stringResource(R.string.trip_plan_start_km)) },
+                            startText,
+                            { startText = it },
+                            label = { Text(stringResource(R.string.trip_plan_start_distance, distanceUnit)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
-                            endKm,
-                            { endKm = it },
-                            label = { Text(stringResource(R.string.trip_plan_end_km_optional)) },
+                            endText,
+                            { endText = it },
+                            label = { Text(stringResource(R.string.trip_plan_end_distance_optional, distanceUnit)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -428,22 +431,13 @@ internal fun TripDayDetailsEditor(
             TextButton(onClick = {
                 val start =
                     if (range) {
-                        startKm
-                            .replace(
-                                ',',
-                                '.',
-                            ).toDoubleOrNull()
-                            ?.times(1_000.0)
+                        typedDistanceMeters(startText, day.startDistanceMeters)
                     } else {
                         day.startDistanceMeters
                     }
                 val end =
                     if (range) {
-                        endKm
-                            .takeIf(String::isNotBlank)
-                            ?.replace(',', '.')
-                            ?.toDoubleOrNull()
-                            ?.times(1_000.0)
+                        endText.takeIf(String::isNotBlank)?.let { typedDistanceMeters(it, day.endDistanceMeters) }
                     } else {
                         day.endDistanceMeters
                     }
@@ -473,7 +467,7 @@ internal fun TripDayDetailsEditor(
                                     !start.isFinite() ||
                                     start < 0 ||
                                     (
-                                        endKm.isNotBlank() &&
+                                        endText.isNotBlank() &&
                                             end == null
                                     ) ||
                                     (end != null && !end.isFinite()) ||

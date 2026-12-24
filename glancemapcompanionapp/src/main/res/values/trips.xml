@@ -45,7 +45,7 @@
     <string name="trip_more_hikers">One hiker more</string>
     <string name="trip_breaks_per_day">Breaks per day</string>
     <string name="trip_load_gpx_hint">Optional · you can add or draw one later</string>
-    <string name="trip_gpx_stats">%1$s · ↑%2$d m · ≈ %3$s walking</string>
+    <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s walking</string>
     <string name="trip_remove_gpx">Remove this GPX</string>
     <string name="trip_walking_per_day">≈ %1$s walking a day</string>
     <string name="trip_split_equally_by">Split equally by</string>

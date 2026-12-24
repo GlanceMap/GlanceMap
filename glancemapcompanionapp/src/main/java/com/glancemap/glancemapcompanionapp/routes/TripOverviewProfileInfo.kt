@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import com.glancemap.glancemapcompanionapp.weather.weatherHeight
 
 // The trip profile's reading aids: elevation guides, the selected day's high point and the day numbers.
 
@@ -46,7 +46,7 @@ internal fun DrawScope.drawElevationGuides(
     listOf(range.endInclusive, range.start).forEach { elevation ->
         val y = scale.y(elevation)
         drawLine(colors.baseline, Offset(0f, y), Offset(size.width, y), pathEffect = dash)
-        val label = text.measure("${elevation.roundToInt()} m", colors.labelStyle.copy(color = colors.label))
+        val label = text.measure(weatherHeight(elevation), colors.labelStyle.copy(color = colors.label))
         val labelTop = (y - label.size.height - 1f).coerceAtLeast(0f)
         drawRect(colors.marker, Offset(0f, labelTop), Size(label.size.width + 4f, label.size.height.toFloat()))
         drawText(label, topLeft = Offset(2f, labelTop))
@@ -77,7 +77,7 @@ internal fun DrawScope.drawSelectedHighPoint(
         }
     val color = Color(stage.colorArgb)
     drawPath(triangle, color)
-    val label = text.measure("${elevation.roundToInt()} m", colors.labelStyle.copy(color = colors.selectedLabel))
+    val label = text.measure(weatherHeight(elevation), colors.labelStyle.copy(color = colors.selectedLabel))
     val left = (x - label.size.width / 2f).coerceIn(0f, (size.width - label.size.width).coerceAtLeast(0f))
     val labelTop = (tip - half * 2f - label.size.height).coerceAtLeast(0f)
     drawText(label, topLeft = Offset(left, labelTop))

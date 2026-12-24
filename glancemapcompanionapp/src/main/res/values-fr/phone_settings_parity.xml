@@ -60,7 +60,6 @@
     <string name="phone_guidance_off_route_alerts">Alertes hors itinéraire</string>
     <string name="phone_guidance_off_route_distance">Distance hors itinéraire</string>
     <string name="phone_guidance_off_route_repeat">Répéter l’alerte hors itinéraire</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Avancé</string>
     <string name="phone_settings_off">Désactivé</string>
@@ -72,9 +71,9 @@
     <string name="phone_gpx_advanced_filter">Filtre avancé</string>
     <string name="phone_gpx_advanced_filter_summary">Affinez le dénivelé positif et négatif dans le guidage et les plans de randonnée. La plupart des traces peuvent garder les valeurs par défaut.</string>
     <string name="phone_gpx_filter_auto_adjust">Ajustement automatique par GPX</string>
-    <string name="phone_gpx_filter_smoothing">Distance de lissage : %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Seuil de bruit : %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Seuil de tendance : %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Distance de lissage : %1$s</string>
+    <string name="phone_gpx_filter_noise">Seuil de bruit : %1$s</string>
+    <string name="phone_gpx_filter_trend">Seuil de tendance : %1$s</string>
     <string name="phone_guidance_compact_popup">Petite fenêtre sur la carte</string>
     <string name="phone_guidance_screen_off_saver">Économie écran éteint : alertes plus tardives, guidage seul</string>
     <string name="phone_guidance_elevation_progress">Progression du dénivelé (▲ montée · ▼ descente)</string>

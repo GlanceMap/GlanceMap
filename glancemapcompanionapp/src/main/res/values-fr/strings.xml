@@ -700,8 +700,6 @@ Pourquoi cela serait utile :
         <item quantity="many">%1$d cartes</item>
         <item quantity="other">%1$d cartes</item>
     </plurals>
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
     <string name="library_kind_summary">%1$s · %2$s</string>
     <string name="library_route_estimated_time">~%1$s</string>
     <string name="library_offline_areas_description">Téléchargez les cartes, POI, données d’itinéraire et d’altitude d’une zone. Choisissez les éléments à conserver hors ligne.</string>
@@ -869,10 +867,10 @@ Pourquoi cela serait utile :
     <string name="trip_plan_date_yyyy_mm_dd_optional">Date (AAAA-MM-JJ, facultatif)</string>
     <string name="trip_plan_planned_start_hh_mm_optional">Départ prévu (HH:mm, facultatif)</string>
     <string name="trip_plan_aligns_hourly_weather_to_the_gpx_start">Aligne les prévisions horaires sur le départ, le milieu et l’arrivée du GPX.</string>
-    <string name="trip_plan_start_km">Début (km)</string>
+    <string name="trip_plan_start_distance">Début (%1$s)</string>
     <string name="trip_plan_overnight_optional">Nuitée (facultatif)</string>
     <string name="trip_plan_notes_optional">Notes (facultatif)</string>
-    <string name="trip_plan_end_km_optional">Fin (km, facultatif)</string>
+    <string name="trip_plan_end_distance_optional">Fin (%1$s, facultatif)</string>
     <string name="trip_plan_use_a_calendar_date_like_2026_08">Saisissez une date, par exemple 2026-08-12.</string>
     <string name="trip_plan_use_a_24_hour_start_time_like">Saisissez une heure au format 24 h, par exemple 07:30.</string>
     <string name="trip_plan_enter_a_valid_non_negative_start_distance">Saisissez une distance de départ valide et positive ou nulle.</string>

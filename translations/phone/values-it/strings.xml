@@ -760,9 +760,7 @@
 
     <string name="library_route_export_failed">Impossibile esportare questo GPX. Riprova.</string>
 
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
 
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
 
     <string name="library_search">Cerca nella Biblioteca</string>
 
@@ -2251,7 +2249,7 @@
     <string name="trip_plan_edit_day_value">Modifica giorno %1$d</string>
 
 
-    <string name="trip_plan_end_km_optional">Fine (km, facoltativo)</string>
+    <string name="trip_plan_end_distance_optional">Fine (%1$s, facoltativo)</string>
 
     <string name="trip_plan_enter_a_valid_non_negative_start_distance">"Inserisci una distanza di partenza non negativa valida."</string>
 
@@ -2313,7 +2311,7 @@
     <string name="trip_plan_route_value">"Percorso: %1$s"</string>
 
 
-    <string name="trip_plan_start_km">Partenza (km)</string>
+    <string name="trip_plan_start_distance">Partenza (%1$s)</string>
 
     <string name="trip_plan_the_end_must_be_after_the_start">La fine deve essere successiva all’inizio.</string>
 

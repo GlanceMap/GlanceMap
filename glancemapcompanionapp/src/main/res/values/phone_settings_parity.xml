@@ -59,7 +59,6 @@
     <string name="phone_guidance_off_route_alerts">Off-route alerts</string>
     <string name="phone_guidance_off_route_distance">Off-route distance</string>
     <string name="phone_guidance_off_route_repeat">Repeat off-route alert</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Advanced</string>
     <string name="phone_settings_off">Off</string>
@@ -71,9 +70,9 @@
     <string name="phone_gpx_advanced_filter">Advanced Filter</string>
     <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent in guidance and hike plans. Most tracks can stay on the defaults.</string>
     <string name="phone_gpx_filter_auto_adjust">Auto-adjust per GPX</string>
-    <string name="phone_gpx_filter_smoothing">Smoothing distance: %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Noise threshold: %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Trend threshold: %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Smoothing distance: %1$s</string>
+    <string name="phone_gpx_filter_noise">Noise threshold: %1$s</string>
+    <string name="phone_gpx_filter_trend">Trend threshold: %1$s</string>
     <string name="phone_guidance_compact_popup">Small map popup</string>
     <string name="phone_guidance_screen_off_saver">Screen-off saver: later alerts, guidance only</string>
     <string name="phone_guidance_elevation_progress">Elevation progress (▲ uphill · ▼ downhill)</string>

@@ -15,12 +15,12 @@ import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
+import com.glancemap.glancemapcompanionapp.routes.climbAndDescent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.coroutineContext
-import kotlin.math.roundToInt
 
 @Composable
 internal fun rememberPhoneLibraryGpxSummaries(
@@ -177,10 +177,9 @@ internal fun libraryReceivedSummary(item: PhoneLibraryItem.ReceivedGpx): String 
 internal fun libraryCalculatedSummary(summary: PhoneLibraryGpxSummary): String {
     val distance =
         stringResource(
-            R.string.library_route_summary_optional_elevation,
-            summary.distanceMeters / 1000.0,
-            summary.ascentMeters?.roundToInt()?.toString() ?: "—",
-            summary.descentMeters?.roundToInt()?.toString() ?: "—",
+            R.string.library_route_summary,
+            libraryDistance(summary.distanceMeters),
+            climbAndDescent(summary.ascentMeters, summary.descentMeters),
         )
     val time =
         summary.durationSeconds?.let { duration ->

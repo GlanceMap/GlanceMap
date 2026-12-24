@@ -48,7 +48,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.map.overlays.elevationNumber
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneReorderableColumn
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import kotlin.math.roundToInt
 
 /** The New trip popup's Load GPX picker: tick one GPX or several, from the Library or phone storage. */
@@ -170,8 +172,8 @@ private fun TripGpxFileRow(
                     stringResource(
                         R.string.trip_gpx_stats_short,
                         route.summary.distanceMeters.toTripPlanDistance(),
-                        route.summary.elevationGainMeters.roundToInt(),
-                        route.summary.elevationLossMeters.roundToInt(),
+                        elevationNumber(route.summary.elevationGainMeters, WeatherUnits.isMetric),
+                        elevationNumber(route.summary.elevationLossMeters, WeatherUnits.isMetric),
                         route.summary.estimatedDurationSeconds.toTripShortDuration(),
                     ),
                     style = MaterialTheme.typography.labelSmall,

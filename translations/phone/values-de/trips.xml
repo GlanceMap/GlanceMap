@@ -63,7 +63,7 @@
     <string name="trip_more_hikers">Ein Wanderer mehr</string>
     <string name="trip_breaks_per_day">Pausen pro Tag</string>
     <string name="trip_load_gpx_hint">Optional · du kannst später eines hinzufügen oder zeichnen</string>
-    <string name="trip_gpx_stats">%1$s · ↑%2$d m · ≈ %3$s Gehzeit</string>
+    <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s Gehzeit</string>
     <string name="trip_remove_gpx">Dieses GPX entfernen</string>
     <string name="trip_walking_per_day">≈ %1$s Gehzeit pro Tag</string>
     <string name="trip_split_equally_by">Gleichmäßig aufteilen nach</string>

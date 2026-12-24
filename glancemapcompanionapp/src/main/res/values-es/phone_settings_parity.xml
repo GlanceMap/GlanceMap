@@ -60,7 +60,6 @@
     <string name="phone_guidance_off_route_alerts">Avisos de fuera de ruta</string>
     <string name="phone_guidance_off_route_distance">Distancia fuera de ruta</string>
     <string name="phone_guidance_off_route_repeat">Repetir aviso de fuera de ruta</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Avanzado</string>
     <string name="phone_settings_off">Desactivado</string>
@@ -72,9 +71,9 @@
     <string name="phone_gpx_advanced_filter">Filtro avanzado</string>
     <string name="phone_gpx_advanced_filter_summary">Ajusta el ascenso y el descenso en el guiado y en los planes de excursión. En la mayoría de las trazas puedes dejar los valores predeterminados.</string>
     <string name="phone_gpx_filter_auto_adjust">Ajuste automático por GPX</string>
-    <string name="phone_gpx_filter_smoothing">Distancia de suavizado: %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Umbral de ruido: %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Umbral de tendencia: %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Distancia de suavizado: %1$s</string>
+    <string name="phone_gpx_filter_noise">Umbral de ruido: %1$s</string>
+    <string name="phone_gpx_filter_trend">Umbral de tendencia: %1$s</string>
     <string name="phone_guidance_compact_popup">Ventana emergente pequeña en el mapa</string>
     <string name="phone_guidance_screen_off_saver">Ahorro con pantalla apagada: avisos más tardíos, solo guiado</string>
     <string name="phone_guidance_elevation_progress">Progreso de desnivel (▲ subida · ▼ bajada)</string>

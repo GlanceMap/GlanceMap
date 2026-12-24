@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.rememberPhoneHoldRepeat
-import kotlin.math.roundToInt
+import com.glancemap.glancemapcompanionapp.weather.weatherHeight
 
 /** Load GPX, or the loaded GPX with its numbers and a button to take it away again. */
 @Composable
@@ -81,7 +81,7 @@ internal fun TripGpxRow(
                     stringResource(
                         R.string.trip_gpx_stats,
                         route.summary.distanceMeters.toTripPlanDistance(),
-                        route.summary.elevationGainMeters.roundToInt(),
+                        weatherHeight(route.summary.elevationGainMeters),
                         route.summary.estimatedDurationSeconds.toTripPlanDuration(),
                     ),
                     style = MaterialTheme.typography.labelSmall,

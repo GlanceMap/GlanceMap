@@ -793,9 +793,7 @@
 
     <string name="library_route_exported">Wyeksportowano GPX</string>
 
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
 
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
 
     <string name="library_routes_label">Trasy</string>
 
@@ -2325,7 +2323,7 @@
     <string name="trip_plan_edit_day_value">"Edytuj dzień %1$d"</string>
 
 
-    <string name="trip_plan_end_km_optional">"Koniec (km, opcjonalnie)"</string>
+    <string name="trip_plan_end_distance_optional">"Koniec (%1$s, opcjonalnie)"</string>
 
     <string name="trip_plan_enter_a_valid_non_negative_start_distance">Podaj prawidłową, nieujemną odległość początkową.</string>
 
@@ -2387,7 +2385,7 @@
     <string name="trip_plan_route_value">Trasa: %1$s</string>
 
 
-    <string name="trip_plan_start_km">Start (km)</string>
+    <string name="trip_plan_start_distance">Start (%1$s)</string>
 
     <string name="trip_plan_the_end_must_be_after_the_start">Koniec musi być po początku.</string>
 

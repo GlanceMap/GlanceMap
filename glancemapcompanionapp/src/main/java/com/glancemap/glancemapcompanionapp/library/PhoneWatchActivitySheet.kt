@@ -279,10 +279,10 @@ private fun watchActivityDetail(row: WatchActivityRow): String =
         WatchActivityRowStatus.FAILED -> stringResource(R.string.watch_activity_sync_not_arrived)
         WatchActivityRowStatus.SAVE_FAILED -> stringResource(R.string.watch_activity_sync_save_failed)
         WatchActivityRowStatus.MISSING -> {
-            val km = (row.entry.distanceMeters ?: 0.0) / METERS_PER_KM
+            val distance = libraryDistance(row.entry.distanceMeters ?: 0.0)
             row.entry.durationSeconds?.takeIf { it > 0.0 }?.let {
-                stringResource(R.string.watch_activity_sync_summary, km, libraryCompactDuration(it))
-            } ?: stringResource(R.string.watch_activity_sync_distance, km)
+                stringResource(R.string.library_kind_summary, distance, libraryCompactDuration(it))
+            } ?: distance
         }
     }
 
@@ -312,5 +312,4 @@ private fun WatchActivityEntry.isRecent(listedAtMillis: Long?): Boolean {
 }
 
 private val AUTO_DETAIL = R.string.watch_activity_sync_auto_detail
-private const val METERS_PER_KM = 1000.0
 private const val RECENT_WINDOW_MS = 7L * 24 * 60 * 60 * 1000

@@ -23,6 +23,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
+import com.glancemap.glancemapcompanionapp.routes.climbAndDescent
 import kotlin.math.roundToInt
 
 @Suppress("LongParameterList") // Keeps the existing explicit inputs unchanged.
@@ -395,9 +396,8 @@ private fun libraryRouteSummary(
     val distance =
         stringResource(
             R.string.library_route_summary,
-            stats.distanceMeters / 1000.0,
-            stats.elevationGainMeters.roundToInt(),
-            stats.elevationLossMeters.roundToInt(),
+            libraryDistance(stats.distanceMeters),
+            climbAndDescent(stats.elevationGainMeters, stats.elevationLossMeters),
         )
     val time =
         if (route.isRecording) {

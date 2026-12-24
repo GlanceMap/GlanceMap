@@ -1139,11 +1139,9 @@
 
 
 
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
 
 
 
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
 
 
 
@@ -4153,7 +4151,7 @@
 
 
 
-    <string name="trip_plan_end_km_optional">Ende (km, optional)</string>
+    <string name="trip_plan_end_distance_optional">Ende (%1$s, optional)</string>
 
 
 
@@ -4279,7 +4277,7 @@
 
 
 
-    <string name="trip_plan_start_km">"Start (km)"</string>
+    <string name="trip_plan_start_distance">"Start (%1$s)"</string>
 
 
 

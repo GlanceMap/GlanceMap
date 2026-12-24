@@ -61,7 +61,6 @@
     <string name="phone_guidance_off_route_alerts">Ostrzeżenia o zejściu z trasy</string>
     <string name="phone_guidance_off_route_distance">Odległość zejścia z trasy</string>
     <string name="phone_guidance_off_route_repeat">Powtarzaj ostrzeżenie o zejściu z trasy</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Zaawansowane</string>
     <string name="phone_settings_off">Wyłączone</string>
@@ -73,9 +72,9 @@
     <string name="phone_gpx_advanced_filter">Filtr zaawansowany</string>
     <string name="phone_gpx_advanced_filter_summary">Dostosuj podejścia i zejścia w prowadzeniu i planach wędrówek. Dla większości śladów można zostawić wartości domyślne.</string>
     <string name="phone_gpx_filter_auto_adjust">Automatyczne dopasowanie dla każdego GPX</string>
-    <string name="phone_gpx_filter_smoothing">Dystans wygładzania: %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Próg szumu: %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Próg trendu: %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Dystans wygładzania: %1$s</string>
+    <string name="phone_gpx_filter_noise">Próg szumu: %1$s</string>
+    <string name="phone_gpx_filter_trend">Próg trendu: %1$s</string>
     <string name="phone_guidance_compact_popup">Małe okienko na mapie</string>
     <string name="phone_guidance_screen_off_saver">Oszczędzanie przy wyłączonym ekranie: późniejsze ostrzeżenia, tylko prowadzenie</string>
     <string name="phone_guidance_elevation_progress">Postęp wysokości (▲ pod górę · ▼ w dół)</string>

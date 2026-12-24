@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import com.glancemap.trailcore.recording.RecordingElevationProfileConfig
 import kotlin.math.round
 
@@ -55,24 +56,36 @@ internal fun PhoneGpxElevationFilterSettings(
         onCheckedChange = { onFilter(filter.copy(autoAdjustPerGpx = it)) },
     )
     PhoneGpxFilterSlider(
-        text = stringResource(R.string.phone_gpx_filter_smoothing, filter.smoothingDistanceMeters),
+        text = stringResource(R.string.phone_gpx_filter_smoothing, filterLength(filter.smoothingDistanceMeters, 0)),
         value = filter.smoothingDistanceMeters,
         range = phoneGpxSmoothingRange,
         onChange = { onFilter(filter.copy(smoothingDistanceMeters = it)) },
     )
     PhoneGpxFilterSlider(
-        text = stringResource(R.string.phone_gpx_filter_noise, filter.neutralDiffThresholdMeters),
+        text = stringResource(R.string.phone_gpx_filter_noise, filterLength(filter.neutralDiffThresholdMeters, 1)),
         value = filter.neutralDiffThresholdMeters,
         range = phoneGpxNoiseRange,
         onChange = { onFilter(filter.copy(neutralDiffThresholdMeters = it)) },
     )
     PhoneGpxFilterSlider(
-        text = stringResource(R.string.phone_gpx_filter_trend, filter.trendActivationThresholdMeters),
+        text = stringResource(R.string.phone_gpx_filter_trend, filterLength(filter.trendActivationThresholdMeters, 1)),
         value = filter.trendActivationThresholdMeters,
         range = phoneGpxTrendRange,
         onChange = { onFilter(filter.copy(trendActivationThresholdMeters = it)) },
     )
 }
+
+/** A filter length in metres or feet; the sliders move in metric steps either way. */
+internal fun filterLength(
+    meters: Float,
+    decimals: Int,
+    metric: Boolean = WeatherUnits.isMetric,
+): String {
+    val value = if (metric) meters else meters * FEET_PER_METER
+    return "%.${decimals}f %s".format(value, if (metric) "m" else "ft")
+}
+
+private const val FEET_PER_METER = 3.28084f
 
 @Composable
 private fun PhoneGpxFilterSlider(

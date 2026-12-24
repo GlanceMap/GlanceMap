@@ -34,7 +34,6 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeTimeSpanLabels
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 /**
  * The day's timing and numbers at the top of its sheet: start, walking time with breaks, and arrival as one span
@@ -71,7 +70,7 @@ internal fun TripDaySchedule(
         }
         Text(
             "${briefing.distanceMeters.toTripPlanDistance()} · " +
-                "↑${briefing.ascentMeters.roundToInt()} ↓${briefing.descentMeters.roundToInt()} m",
+                climbAndDescent(briefing.ascentMeters, briefing.descentMeters),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("day-schedule-numbers"),

@@ -59,7 +59,6 @@
     <string name="phone_guidance_off_route_alerts">Warnungen bei Routenabweichung</string>
     <string name="phone_guidance_off_route_distance">Abweichungsdistanz</string>
     <string name="phone_guidance_off_route_repeat">Abweichungswarnung wiederholen</string>
-    <string name="phone_guidance_distance_meters">%1$d m</string>
     <string name="phone_guidance_interval_seconds">%1$d s</string>
     <string name="phone_settings_advanced">Erweitert</string>
     <string name="phone_settings_off">Aus</string>
@@ -71,9 +70,9 @@
     <string name="phone_gpx_advanced_filter">Erweiterter Filter</string>
     <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Führung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
     <string name="phone_gpx_filter_auto_adjust">Automatisch pro GPX anpassen</string>
-    <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$.0f m</string>
-    <string name="phone_gpx_filter_noise">Rauschschwelle: %1$.1f m</string>
-    <string name="phone_gpx_filter_trend">Trendschwelle: %1$.1f m</string>
+    <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$s</string>
+    <string name="phone_gpx_filter_noise">Rauschschwelle: %1$s</string>
+    <string name="phone_gpx_filter_trend">Trendschwelle: %1$s</string>
     <string name="phone_guidance_compact_popup">Kleines Karten-Pop-up</string>
     <string name="phone_guidance_screen_off_saver">Sparmodus bei ausgeschaltetem Bildschirm: spätere Hinweise, nur Führung</string>
     <string name="phone_guidance_elevation_progress">Höhenfortschritt (▲ bergauf · ▼ bergab)</string>
