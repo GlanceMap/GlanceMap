@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
+import com.glancemap.glancemapcompanionapp.map.poi.parsePhonePoiAxis
 import com.glancemap.glancemapcompanionapp.map.poi.undoLastMapPoint
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
@@ -815,12 +816,12 @@ internal class PhoneRouteToolsViewModel(
     ): GeoPoint = route.track.points[nearestPhoneRoutePointIndex(route.track.points, target)].location
 
     private fun PhoneRouteToolsUiState.coordinatesDestination(): GeoPoint {
-        val latitude = coordinateLatitude.trim().toDoubleOrNull()
-        val longitude = coordinateLongitude.trim().toDoubleOrNull()
-        require(latitude != null && latitude.isFinite() && latitude in -90.0..90.0) {
+        val latitude = parsePhonePoiAxis(coordinateLatitude, latitude = true)
+        val longitude = parsePhonePoiAxis(coordinateLongitude, latitude = false)
+        require(latitude != null) {
             text(R.string.route_tools_enter_a_valid_latitude_between_90_and)
         }
-        require(longitude != null && longitude.isFinite() && longitude in -180.0..180.0) {
+        require(longitude != null) {
             text(R.string.route_tools_enter_a_valid_longitude_between_180_and)
         }
         return GeoPoint(latitude = latitude, longitude = longitude)

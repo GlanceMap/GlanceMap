@@ -167,6 +167,9 @@ private fun RouteToolsExtend(
     RouteToolsRouteList(state, actions.onSelectRoute)
 }
 
+/** As when adding a POI: number keyboards may lack the minus sign of southern and western coordinates. */
+private val coordinateKeyboard = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false)
+
 @Composable
 private fun RouteToolsCoordinates(
     state: PhoneRouteToolsUiState,
@@ -180,7 +183,7 @@ private fun RouteToolsCoordinates(
             actions.onCoordinatesChanged(latitude, state.coordinateLongitude)
         },
         label = { Text(stringResource(R.string.map_route_tools_latitude)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = coordinateKeyboard,
         singleLine = true,
         enabled = !state.isRouting,
         modifier = Modifier.fillMaxWidth(),
@@ -191,7 +194,7 @@ private fun RouteToolsCoordinates(
             actions.onCoordinatesChanged(state.coordinateLatitude, longitude)
         },
         label = { Text(stringResource(R.string.map_route_tools_longitude)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = coordinateKeyboard,
         singleLine = true,
         enabled = !state.isRouting,
         modifier = Modifier.fillMaxWidth(),

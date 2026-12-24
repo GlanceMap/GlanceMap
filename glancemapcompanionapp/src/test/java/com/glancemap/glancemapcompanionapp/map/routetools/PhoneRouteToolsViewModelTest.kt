@@ -157,6 +157,18 @@ class PhoneRouteToolsViewModelTest {
         }
 
     @Test
+    fun coordinatesTypedWithADecimalCommaAreAccepted() =
+        runTest(dispatcher) {
+            val model = model()
+            model.chooseMode(PhoneRouteCreationMode.COORDINATES)
+            model.updateCoordinates("45,5", "6,5")
+            model.create(location)
+            advanceUntilIdle()
+
+            assertEquals(1, requests.size)
+        }
+
+    @Test
     fun validCoordinatesRouteFromTheLocationAndSave() =
         runTest(dispatcher) {
             val model = model()

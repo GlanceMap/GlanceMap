@@ -67,6 +67,7 @@ import com.glancemap.glancemapwearos.presentation.ui.WearActionDialogButton
 import com.glancemap.glancemapwearos.presentation.ui.WearFormDialog
 import com.glancemap.glancemapwearos.presentation.ui.rememberWearAdaptiveSpec
 import org.mapsforge.core.model.LatLong
+import java.util.Locale
 
 @Composable
 internal fun RouteToolsScrollIndicator(
@@ -986,9 +987,9 @@ internal fun CoordinateTextEntryDialog(
         }
         Button(
             onClick = {
-                val parsed = draftValue.trim().toDoubleOrNull()
+                val parsed = parseCoordinateValue(draftValue)
                 when {
-                    parsed == null || !parsed.isFinite() ->
+                    parsed == null ->
                         errorMessage =
                             resources.getString(R.string.gpx_enter_a_number)
                     isLatitude && parsed !in -90.0..90.0 ->
@@ -1154,7 +1155,15 @@ internal fun poiSearchSummary(
         else -> resources.getString(R.string.gpx_enabled_poi_files)
     }
 
-internal fun formatCoordinateValue(value: Double): String = String.format("%.5f", value)
+internal fun formatCoordinateValue(value: Double): String = String.format(Locale.ROOT, "%.5f", value)
+
+/** Many languages type a decimal comma, and their keyboard may offer nothing else. */
+internal fun parseCoordinateValue(text: String): Double? =
+    text
+        .trim()
+        .replace(',', '.')
+        .toDoubleOrNull()
+        ?.takeIf(Double::isFinite)
 
 internal fun normalizeLongitude(value: Double): Double {
     check(value.isFinite()) { "Longitude must be finite" }
