@@ -431,7 +431,7 @@ private class PhoneWorldWindResources(
 /**
  * Resumes [window] while the screen is resumed and pauses it once when that ends. Keyed on being resumed rather
  * than on every lifecycle state, so leaving the screen pauses the view once instead of at each later state.
- * A view starts running, so one shown without ever being resumed is still paused when it goes.
+ * A view starts running, so one that was made ready while its screen was already hidden is paused at once.
  */
 @Composable
 private fun PhoneWorldWindLifecycleEffect(
@@ -442,17 +442,20 @@ private fun PhoneWorldWindLifecycleEffect(
     val running = remember(window) { AtomicBoolean(true) }
     DisposableEffect(window, resumed) {
         val captured = diagnostics
-        if (window != null && resumed) {
-            window.onResume()
-            running.set(true)
-            captured?.event("surface_resume", window.currentLookAt.captureSummary())
-        }
-        onDispose {
+        val pause = {
             if (window != null && running.getAndSet(false)) {
                 window.onPause()
                 captured?.event("surface_pause", window.currentLookAt.captureSummary())
             }
         }
+        if (window != null && resumed) {
+            window.onResume()
+            running.set(true)
+            captured?.event("surface_resume", window.currentLookAt.captureSummary())
+        } else {
+            pause()
+        }
+        onDispose { pause() }
     }
 }
 

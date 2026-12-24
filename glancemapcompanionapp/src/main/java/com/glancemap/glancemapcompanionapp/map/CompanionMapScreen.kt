@@ -1740,9 +1740,8 @@ internal fun CompanionMapScreen(
                     ),
                 )
             }
-            val preview = terrainPreview?.takeIf { isVisible }
+            val preview = rememberShownTerrainPreview(terrainPreview, visible = isVisible)
             if (preview != null) {
-                val worldWindLocation = locationState.terrainLocation()
                 val terrainInteraction =
                     PhoneMapTerrainInteraction(
                         terrain = terrainSlots,
@@ -1752,7 +1751,7 @@ internal fun CompanionMapScreen(
                         dependencies =
                             PhoneMapTerrainInteractionDependencies(
                                 currentMapCamera = mapCamera,
-                                location = worldWindLocation,
+                                location = locationState.terrainLocation(),
                                 playback = playback,
                                 poiCreationActive = { poiCreationActive },
                                 selectPoiPoint = onSelectPoiPoint,
@@ -1763,6 +1762,7 @@ internal fun CompanionMapScreen(
                     state =
                         PhoneMapTerrainSurfaceState(
                             preview = preview,
+                            visible = isVisible,
                             onlineElevation = onlineElevationRepository,
                             tiltControl = terrainTiltControl,
                             pickedStart = pickedStart,
@@ -1770,7 +1770,7 @@ internal fun CompanionMapScreen(
                                 PhoneWorldWindLiveState(
                                     tracks = gpxOverlayState.segments.takeIf { gpxOverlayState.isVisible }.orEmpty(),
                                     trackColor = gpxOverlayState.settings.trackColorArgb,
-                                    fix = locationState.terrainFix(),
+                                    fix = rememberHeldWhileMapCovered(mapCovered, locationState.terrainFix()),
                                     locationFresh = locationMarkerFresh,
                                     mode = mapUiState.mapMode,
                                     compassBearingDegrees = mapCompass.presentation.mapBearingDegrees,
