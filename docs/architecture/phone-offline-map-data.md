@@ -482,6 +482,21 @@ veil over mountain maps. With 1, flat and sunlit ground keep the map's colours. 
 disk between runs, so the factor is part of the cache id; add any other shading change to it.
 The watch still uses the default.
 
+Mapsforge treats a shading that failed or was stopped halfway as finished: a blank one. It then
+saved the tile, and an unshaded square came back from disk for good. The layer stops whenever the
+map closes, hillshade is switched off or another map opens, so a few tiles could be lost each time.
+Three parts prevent it (`PhoneHillshadeShading.kt`, `PhoneHillshadeTileCache.kt`):
+
+- `PhoneHillshadeAlgorithm` reports a shading that was cut short as an error, and drops it so that
+  it is computed again;
+- `PhoneHillshadeTileSource` counts the shadings missing where there is elevation, and does not
+  try again for 10 seconds. Ground without elevation is not a failure: it is saved unshaded;
+- `PhoneHillshadeTileCache` saves only complete tiles. An incomplete one is asked for again after
+  10 seconds, when the map is next drawn, so a broken elevation file cannot redraw the map endlessly.
+
+`PHONE_HILLSHADE_BUCKET_PREFIX` holds the version of the saved tiles. Raise it when tiles on disk must
+be drawn again; buckets of other versions are deleted when a hillshade layer opens.
+
 ### Slope overlay
 
 `PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,
