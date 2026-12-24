@@ -260,13 +260,13 @@
     <string name="trip_timeline_finish">"Ziel"</string>
     <string name="dem_standard_title">"Standardgelände"</string>
     <string name="dem_standard_short">"Standard"</string>
-    <string name="dem_standard_detail">"Kleinere Dateien, für die meisten Karten geeignet"</string>
+    <string name="dem_standard_detail">"90 m zwischen den Höhenwerten, kleinste Dateien"</string>
     <string name="dem_detailed_title">"Detailliertes Gelände"</string>
     <string name="dem_detailed_short">"Detailliert"</string>
-    <string name="dem_detailed_detail">"Schärfere Hügel, deutlich größere Dateien"</string>
+    <string name="dem_detailed_detail">"30 m zwischen den Höhenwerten, etwa 7× größer"</string>
     <string name="dem_fine_title">"Feines Gelände"</string>
     <string name="dem_fine_short">"Fein"</string>
-    <string name="dem_fine_detail">"Feinstes Relief, nur Telefon; etwa 30 MB pro 1°-Kachel, ergänzt Standard-Dateien für Uhr und Schummerung"</string>
+    <string name="dem_fine_detail">"10–20 m zwischen den Höhenwerten, etwa 15× größer. Nur Telefon, die Uhr bekommt Standard"</string>
     <string name="trip_weather_start">"Starten"</string>
     <string name="trip_weather_finish">"Ziel"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -2000,8 +2000,10 @@
 
 
     <string name="map_bundle_content_map">Offline-Karte (.map)</string>
-    <string name="map_bundle_poi_source_all">Alle (OpenAndroMaps)</string>
-    <string name="map_bundle_poi_source_osm">Auswahl (OSM)</string>
+    <string name="map_bundle_poi_source_all">Alle Orte</string>
+    <string name="map_bundle_poi_source_osm">Arten auswählen</string>
+    <string name="map_bundle_poi_from">Von %1$s</string>
+    <string name="map_bundle_poi_type_count">%1$d von %2$d Arten</string>
     <string name="map_bundle_poi_osm_fetched_on">OpenStreetMap-POIs geladen am %1$s</string>
     <string name="offline_bundle_maps_must_be_installed_before_osm_poi">Die Karte muss installiert sein, bevor POIs von OpenStreetMap geladen werden.</string>
 

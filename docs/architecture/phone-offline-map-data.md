@@ -582,11 +582,17 @@ failure context and the update check. It delegates to:
 
 ### POI source
 
-The Bundle contents page's POI switch has a two-way choice under it, shown while POI is on:
-**All (OpenAndroMaps)**, the default and the only behaviour before the choice existed, or
-**Choose (OSM)**, with a chip per OpenStreetMap import category (`OsmPoiImportCategories.kt`:
-huts, water, toilets, food, parking, peaks, camping, viewpoints), starting from the Essentials set
-(huts, water, peaks). The last chip left on cannot be turned off. Refuges.info stays its own switch.
+Each item of the Bundle contents page is a card holding its switch and, while it is on, its options
+(`PhoneOfflineBundleContentRows.kt`). The POI card offers **All places** from OpenAndroMaps, the default and the
+only behaviour before the choice existed, or **Choose types** from OpenStreetMap, with a chip per import category
+(`OsmPoiImportCategories.kt`: huts, water, toilets, food, parking, peaks, camping, viewpoints, climbing, free-flying
+takeoffs and landings), starting from the Essentials set (huts, water, peaks). The last chip left on cannot be turned
+off. The line under POI sums the choice up ("3 of 11 types"). Refuges.info adds its places to either choice and also
+works with POI off, so it keeps its own switch in the card just below; another site that adds places belongs there as
+one more row.
+
+Each elevation option says how far apart its heights are and how its files compare with Standard. The sizes are
+rounded from 1° tiles in and near the Alps: about 2 MB for Standard, 11 to 17 MB for Detailed and 25 to 40 MB for Fine.
 
 The choice (`PhoneOfflineBundlePoiSource`) travels with the selection, the saved operation
 (`poi_source` in `phone_oam_download_operation`), the recovery checkpoint and the bundle record

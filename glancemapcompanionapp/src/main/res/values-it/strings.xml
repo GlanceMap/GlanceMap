@@ -258,13 +258,13 @@
     <string name="trip_timeline_finish">"Arrivo"</string>
     <string name="dem_standard_title">"Terreno standard"</string>
     <string name="dem_standard_short">"Standard"</string>
-    <string name="dem_standard_detail">"File più piccoli, adatti alla maggior parte delle mappe"</string>
+    <string name="dem_standard_detail">"90 m tra le quote, i file più piccoli"</string>
     <string name="dem_detailed_title">"Terreno dettagliato"</string>
     <string name="dem_detailed_short">"Dettagliato"</string>
-    <string name="dem_detailed_detail">"Rilievi più nitidi, file molto più grandi"</string>
+    <string name="dem_detailed_detail">"30 m tra le quote, circa 7× più grande"</string>
     <string name="dem_fine_title">"Terreno fine"</string>
     <string name="dem_fine_short">"Fine"</string>
-    <string name="dem_fine_detail">"Rilievo più preciso, solo telefono; circa 30 MB per tessera di 1°, aggiunge i file standard per l\'orologio e l\'ombreggiatura"</string>
+    <string name="dem_fine_detail">"10–20 m tra le quote, circa 15× più grande. Solo telefono, l\'orologio riceve Standard"</string>
     <string name="trip_weather_start">"Avvia"</string>
     <string name="trip_weather_finish">"Arrivo"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -1187,8 +1187,10 @@
     <string name="map_bundle_area_sizes">%1$s mappa · %2$s POI</string>
 
     <string name="map_bundle_content_map">Mappa offline (.map)</string>
-    <string name="map_bundle_poi_source_all">Tutti (OpenAndroMaps)</string>
-    <string name="map_bundle_poi_source_osm">Scegli (OSM)</string>
+    <string name="map_bundle_poi_source_all">Tutti i luoghi</string>
+    <string name="map_bundle_poi_source_osm">Scegli i tipi</string>
+    <string name="map_bundle_poi_from">Da %1$s</string>
+    <string name="map_bundle_poi_type_count">%1$d di %2$d tipi</string>
     <string name="map_bundle_poi_osm_fetched_on">POI di OpenStreetMap scaricati il %1$s</string>
     <string name="offline_bundle_maps_must_be_installed_before_osm_poi">La mappa deve essere installata prima di scaricare i POI da OpenStreetMap.</string>
 
