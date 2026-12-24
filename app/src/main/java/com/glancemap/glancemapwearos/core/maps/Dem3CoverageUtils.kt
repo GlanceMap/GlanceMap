@@ -303,7 +303,7 @@ object Dem3CoverageUtils {
         return result
     }
 
-    private fun tileId(
+    internal fun tileId(
         lat: Int,
         lon: Int,
     ): String {

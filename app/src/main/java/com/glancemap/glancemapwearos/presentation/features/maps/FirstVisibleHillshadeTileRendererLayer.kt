@@ -7,7 +7,6 @@ import org.mapsforge.core.model.Point
 import org.mapsforge.core.model.Rotation
 import org.mapsforge.core.model.Tile
 import org.mapsforge.map.datastore.MapDataStore
-import org.mapsforge.map.layer.cache.TileCache
 import org.mapsforge.map.layer.hills.HillsRenderConfig
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.model.MapViewPosition
@@ -33,14 +32,14 @@ internal data class HillshadeLayerCallbacks(
 
 /** Reports when the external hillshade layer has produced its first visible transparent tile. */
 internal class FirstVisibleHillshadeTileRendererLayer(
-    tileCache: TileCache,
+    private val hillshadeTileCache: WearHillshadeTileCache,
     mapDataStore: MapDataStore,
     mapViewPosition: MapViewPosition,
     graphicFactory: GraphicFactory,
     hillsRenderConfig: HillsRenderConfig,
     private val callbacks: HillshadeLayerCallbacks,
 ) : TileRendererLayer(
-        tileCache,
+        hillshadeTileCache,
         mapDataStore,
         mapViewPosition,
         true,
@@ -101,6 +100,12 @@ internal class FirstVisibleHillshadeTileRendererLayer(
         ) {
             callbacks.onFirstVisibleTile(this)
         }
+    }
+
+    /** Mapsforge interrupts the tiles being drawn here, and hands them to the cache half done. */
+    override fun onRemove() {
+        hillshadeTileCache.stopSaving()
+        super.onRemove()
     }
 
     private val visibleWorkStarted = AtomicBoolean(false)

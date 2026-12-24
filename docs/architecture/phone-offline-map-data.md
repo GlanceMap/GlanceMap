@@ -497,6 +497,17 @@ Three parts prevent it (`PhoneHillshadeShading.kt`, `PhoneHillshadeTileCache.kt`
 `PHONE_HILLSHADE_BUCKET_PREFIX` holds the version of the saved tiles. Raise it when tiles on disk must
 be drawn again; buckets of other versions are deleted when a hillshade layer opens.
 
+The watch had the same fault and has the same three parts (`WearHillshadeShading.kt`,
+`WearHillshadeTileCache.kt`), with these differences:
+
+- the watch keeps one shading source while layers come and go. A layer that is removed therefore stops
+  saving by itself (`stopSaving`, called before Mapsforge interrupts its tiles), and being stopped does
+  not count as a failure, so the next layer is shaded at once;
+- the pause doubles with every failure, from 10 seconds up to about 11 minutes, so that elevation that
+  stays unreadable is not read over and over on the watch's battery;
+- the version is `HILLSHADE_TILE_CACHE_SCHEMA_VERSION`, part of the bucket's hashed name. The watch's
+  normal cache cleanup removes buckets of other versions (unused for 14 days, or over the size limit).
+
 ### Slope overlay
 
 `PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,

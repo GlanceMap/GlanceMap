@@ -23,7 +23,9 @@ internal const val KEY_ACTIVE_CACHE_UPDATED_MS = "active_cache_updated_ms"
 internal const val RELIEF_OVERLAY_CACHE_DIR_NAME = "relief_overlay"
 internal const val RELIEF_OVERLAY_CACHE_HASH_BYTES = 8
 internal const val BUNDLED_THEME_CACHE_DIR_PREFIX = "bundled-theme-"
-internal const val HILLSHADE_TILE_CACHE_SCHEMA_VERSION = 2
+
+/** Raise it when saved shading must be drawn again. Version 3 leaves behind tiles saved without their shading. */
+internal const val HILLSHADE_TILE_CACHE_SCHEMA_VERSION = 3
 
 private const val MAP_RENDERER_CACHE_TAG = "MapRenderer"
 

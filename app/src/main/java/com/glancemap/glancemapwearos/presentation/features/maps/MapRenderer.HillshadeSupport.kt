@@ -2,7 +2,6 @@ package com.glancemap.glancemapwearos.presentation.features.maps
 
 import org.mapsforge.map.layer.hills.AClasyHillShading
 import org.mapsforge.map.layer.hills.AdaptiveClasyHillShading
-import org.mapsforge.map.layer.hills.HgtFileInfo
 import java.security.MessageDigest
 
 internal const val WEAR_HILLSHADE_QUALITY_SCALE = 0.5
@@ -19,8 +18,10 @@ internal fun createWearHillShadingParams(): AClasyHillShading.ClasyParams =
         .setComputingThreadsCount(WEAR_HILLSHADE_COMPUTING_THREADS)
         .setPreprocess(false)
 
-internal fun createWearHillShadingAlgorithm(): AdaptiveClasyHillShading =
-    WearAdaptiveClasyHillShading(createWearHillShadingParams())
+internal fun createWearHillShadingAlgorithm(
+    failures: WearHillshadeFailures = WearHillshadeFailures(),
+): AdaptiveClasyHillShading =
+    WearAdaptiveClasyHillShading(createWearHillShadingParams(), failures)
         .setAdaptiveZoomEnabled(true)
         .setCustomQualityScale(WEAR_HILLSHADE_QUALITY_SCALE)
         .setZoomMinOverride(WEAR_HILLSHADE_MIN_ZOOM_LEVEL)
@@ -45,27 +46,6 @@ internal fun resolveWearHillshadeQualityFactor(
         stride += 1
     }
     return -stride
-}
-
-private class WearAdaptiveClasyHillShading(
-    params: AClasyHillShading.ClasyParams,
-) : AdaptiveClasyHillShading(params, false) {
-    override fun getQualityFactor(
-        hgtFileInfo: HgtFileInfo,
-        zoomLevel: Int,
-        pxPerLat: Double,
-        pxPerLon: Double,
-    ): Int =
-        resolveWearHillshadeQualityFactor(
-            inputAxisLen = getInputAxisLen(hgtFileInfo),
-            adaptiveQualityFactor =
-                super.getQualityFactor(
-                    hgtFileInfo,
-                    zoomLevel,
-                    pxPerLat,
-                    pxPerLon,
-                ),
-        )
 }
 
 internal fun resolveMapRendererHillshadeCacheId(
