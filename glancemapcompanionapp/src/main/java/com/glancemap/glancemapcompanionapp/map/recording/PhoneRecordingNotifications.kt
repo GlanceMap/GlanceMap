@@ -34,6 +34,10 @@ internal class PhoneRecordingNotifications(
 ) : ContextWrapper(context) {
     val interruptedNotice = PhoneRecordingInterruptedNotice(this, CHANNEL_ID, ::openAppIntent)
 
+    /** What the notifications last showed; null when they must be posted again whatever they show. */
+    @Volatile
+    private var shown: PhoneRecordingNotificationContent? = null
+
     fun buildNotification(): NotificationCompat.Builder {
         val open = openAppIntent()
         val guidanceUi = PhoneGuidanceSessionStore.state.value
@@ -95,10 +99,13 @@ internal class PhoneRecordingNotifications(
     }
 
     /**
-     * Posts the foreground notification under [id] and posts or removes recording's own notification beside it.
+     * Posts the foreground notification under [id] and posts or removes recording's own notification beside it,
+     * unless they already show the current state: every GPS position asks for an update.
      * Returns false when Android refused the foreground notification.
      */
     fun post(id: Int): Boolean {
+        val content = currentContent()
+        if (content == shown) return true
         val posted =
             try {
                 getSystemService(NotificationManager::class.java).notify(id, buildNotification().build())
@@ -107,8 +114,16 @@ internal class PhoneRecordingNotifications(
                 false
             }
         updateSeparateRecordingNotification()
+        shown = content.takeIf { posted }
         return posted
     }
+
+    private fun currentContent(): PhoneRecordingNotificationContent =
+        phoneRecordingNotificationContent(
+            PhoneGuidanceSessionStore.state.value,
+            PhoneRecordingSessionStore.state.value.session.phase,
+            getSystemService(NotificationManager::class.java).areNotificationsEnabled(),
+        )
 
     /**
      * Shows recording's own notification while guidance holds the foreground one, and removes it otherwise. Once the
@@ -116,6 +131,7 @@ internal class PhoneRecordingNotifications(
      */
     fun updateSeparateRecordingNotification(foregroundStarted: Boolean = false) {
         val manager = getSystemService(NotificationManager::class.java)
+        shown = null
         if (foregroundStarted) interruptedNotice.cancel()
         try {
             val recordingActive = PhoneRecordingSessionStore.state.value.session.isActive
@@ -134,6 +150,7 @@ internal class PhoneRecordingNotifications(
      * without the foreground start being accepted. The [interruptedNotice] stays.
      */
     fun cancelRunning(foregroundId: Int) {
+        shown = null
         val manager = getSystemService(NotificationManager::class.java)
         manager.cancel(foregroundId)
         manager.cancel(SEPARATE_RECORDING_NOTIFICATION_ID)
@@ -249,3 +266,31 @@ internal fun showsSeparateRecordingNotification(
     guidance: PhoneGuidanceUiState,
     recordingActive: Boolean,
 ): Boolean = recordingActive && guidance.holdsForegroundNotification()
+
+/** Everything the two notifications show; equal contents need no new post. */
+internal data class PhoneRecordingNotificationContent(
+    val guidanceShown: Boolean,
+    val guidanceSessionTitle: String?,
+    val guidanceMessage: PhoneGuidanceMessage,
+    val guidancePaused: Boolean,
+    val guidanceFinished: Boolean,
+    val guidanceCommand: TrailGuidanceCommand?,
+    val recordingPhase: RecordingSessionPhase,
+    val notificationsEnabled: Boolean,
+)
+
+internal fun phoneRecordingNotificationContent(
+    guidance: PhoneGuidanceUiState,
+    recordingPhase: RecordingSessionPhase,
+    notificationsEnabled: Boolean,
+): PhoneRecordingNotificationContent =
+    PhoneRecordingNotificationContent(
+        guidanceShown = guidance.holdsForegroundNotification(),
+        guidanceSessionTitle = guidance.session?.trackTitle,
+        guidanceMessage = guidance.message,
+        guidancePaused = guidance.paused,
+        guidanceFinished = guidance.guidance?.mode == TrailGuidanceMode.FINISHED,
+        guidanceCommand = guidance.guidance?.nextInstruction?.command,
+        recordingPhase = recordingPhase,
+        notificationsEnabled = notificationsEnabled,
+    )
