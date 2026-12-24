@@ -73,7 +73,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mapsforge.core.model.BoundingBox
 import java.io.Closeable
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.microedition.khronos.opengles.GL10
@@ -193,7 +192,14 @@ internal class PhoneWorldWindWindow(
     /** Activity playback flying the camera; the window then leaves the camera's height and reports to it. */
     var flyover: PhoneWorldWindFlyover? = null
     val isTouched: Boolean get() = touching
-    private var paused = false
+
+    /** GLSurfaceView gives its context up only at the moment it pauses. That pause also empties the elevation cache. */
+    private val pausedMemory =
+        PhoneWorldWindPausedMemory(this) { reason ->
+            diagnostics.event("surface_memory_released", "reason=$reason")
+            super.onResume()
+            super.onPause()
+        }
 
     fun applyCamera(lookAt: LookAt) {
         placeView(lookAt)
@@ -209,21 +215,6 @@ internal class PhoneWorldWindWindow(
         currentLookAt.copy(lookAt)
         placeView(currentLookAt)
         placeCameraAboveGround(ground)
-    }
-
-    /** Coordinates are rounded: the capture needs to compare cameras, not record an exact position. */
-    fun cameraSummary(): String {
-        val position = currentLookAt.position
-        return String.format(
-            Locale.ROOT,
-            "lat=%.3f lon=%.3f range=%.0f tilt=%.1f heading=%.1f mode=%s",
-            position.latitude.inDegrees,
-            position.longitude.inDegrees,
-            currentLookAt.range,
-            currentLookAt.tilt.inDegrees,
-            currentLookAt.heading.inDegrees,
-            currentLookAt.altitudeMode,
-        )
     }
 
     override fun renderFrame(frame: Frame) {
@@ -294,8 +285,7 @@ internal class PhoneWorldWindWindow(
     }
 
     override fun onResume() {
-        paused = false
-        removeCallbacks(releaseAfterLongPause)
+        pausedMemory.onResumed()
         super.onResume()
     }
 
@@ -306,17 +296,8 @@ internal class PhoneWorldWindWindow(
         // Turning the screen off pauses the view, which would otherwise load everything again afterwards.
         keepTexturesWhilePaused(engine.renderResourceCache)
         engine.pauseKeepingElevation { super.onPause() }
-        paused = true
-        removeCallbacks(releaseAfterLongPause)
-        if (isAttachedToWindow) postDelayed(releaseAfterLongPause, PHONE_WORLDWIND_KEEP_PAUSED_MS)
+        pausedMemory.onPaused()
     }
-
-    override fun onDetachedFromWindow() {
-        removeCallbacks(releaseAfterLongPause)
-        super.onDetachedFromWindow()
-    }
-
-    private val releaseAfterLongPause = Runnable { releasePausedMemory("hidden") }
 
     private val trimWhileShown = super.componentCallbacks
 
@@ -324,18 +305,9 @@ internal class PhoneWorldWindWindow(
         object : ComponentCallbacks2 by trimWhileShown {
             override fun onTrimMemory(level: Int) {
                 trimWhileShown.onTrimMemory(level)
-                if (phoneWorldWindTrimDropsPausedTextures(level)) releasePausedMemory("trim")
+                if (phoneWorldWindTrimDropsPausedTextures(level)) pausedMemory.release("trim")
             }
         }
-
-    private fun releasePausedMemory(reason: String) {
-        if (!paused || !preserveEGLContextOnPause) return
-        diagnostics.event("surface_memory_released", "reason=$reason")
-        preserveEGLContextOnPause = false
-        // GLSurfaceView gives its context up only at the moment it pauses. This pause also empties the elevation cache.
-        super.onResume()
-        super.onPause()
-    }
 
     override fun onSurfaceChanged(
         unused: GL10,
@@ -473,12 +445,12 @@ private fun PhoneWorldWindLifecycleEffect(
         if (window != null && resumed) {
             window.onResume()
             running.set(true)
-            captured?.event("surface_resume", window.cameraSummary())
+            captured?.event("surface_resume", window.currentLookAt.captureSummary())
         }
         onDispose {
             if (window != null && running.getAndSet(false)) {
                 window.onPause()
-                captured?.event("surface_pause", window.cameraSummary())
+                captured?.event("surface_pause", window.currentLookAt.captureSummary())
             }
         }
     }
@@ -698,7 +670,8 @@ internal fun PhoneWorldWindSurface(
                         phoneWorldWindSetCamera(view, preview.camera, preview.tiltDegrees)
                         prepared.diagnostics.event(
                             "surface_start",
-                            "imagery=${if (preview.map != null) "offline" else "online"} ${view.cameraSummary()}",
+                            "imagery=${if (preview.map != null) "offline" else "online"} " +
+                                view.currentLookAt.captureSummary(),
                         )
                         window = view
                         WorldWind.requestRedraw()

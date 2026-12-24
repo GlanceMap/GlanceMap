@@ -3,7 +3,9 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 import android.os.SystemClock
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.layers.summary
+import earth.worldwind.geom.LookAt
 import java.io.Closeable
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -259,3 +261,16 @@ internal class PhoneWorldWindDiagnostics : Closeable {
         removeListener()
     }
 }
+
+/** Coordinates are rounded: the capture needs to compare cameras, not record an exact position. */
+internal fun LookAt.captureSummary(): String =
+    String.format(
+        Locale.ROOT,
+        "lat=%.3f lon=%.3f range=%.0f tilt=%.1f heading=%.1f mode=%s",
+        position.latitude.inDegrees,
+        position.longitude.inDegrees,
+        range,
+        tilt.inDegrees,
+        heading.inDegrees,
+        altitudeMode,
+    )
