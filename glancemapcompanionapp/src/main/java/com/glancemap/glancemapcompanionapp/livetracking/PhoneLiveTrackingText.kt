@@ -84,3 +84,9 @@ internal fun localizedLiveTrackingMessage(
     }
     return message
 }
+
+/** Whether this text was made from [template], such as "Send failed: %1$s", in the language on screen. */
+internal fun String.isMadeFrom(template: String): Boolean {
+    val start = template.substringBefore('%')
+    return start.isNotBlank() && startsWith(start)
+}
