@@ -335,10 +335,19 @@ internal class PhoneBRouterRoutePlanner(
 private fun AssetManager.copyAssetIfNeeded(
     assetPath: String,
     targetFile: File,
+) = installIfChanged(open(assetPath).use { it.readBytes() }, targetFile)
+
+/**
+ * Compares the content, so a file cut short by a killed app, or left from an older version of it, is replaced.
+ * An unchanged file keeps its date, by which BRouter knows a profile it has read already.
+ */
+internal fun installIfChanged(
+    content: ByteArray,
+    target: File,
 ) {
-    if (targetFile.isFile && targetFile.length() > 0L) return
-    targetFile.parentFile?.mkdirs()
-    open(assetPath).use { input ->
-        targetFile.outputStream().use { output -> input.copyTo(output) }
-    }
+    if (target.isFile && target.length() == content.size.toLong() && target.readBytes().contentEquals(content)) return
+    target.parentFile?.mkdirs()
+    val temporary = File(target.path + ".part")
+    temporary.writeBytes(content)
+    if (!temporary.renameTo(target)) throw IOException("Could not install ${target.name}")
 }
