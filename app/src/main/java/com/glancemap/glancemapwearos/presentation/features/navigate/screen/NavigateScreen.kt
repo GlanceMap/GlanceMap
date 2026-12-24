@@ -42,6 +42,9 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapCredit
+import com.glancemap.glancemapwearos.presentation.features.maps.online.isOnlineMapSelection
+import com.glancemap.glancemapwearos.presentation.features.maps.online.offlineMapPathOf
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
@@ -1011,7 +1014,7 @@ internal fun NavigateScreen(
             focusRequester = focusRequester,
             mapHolder = mapHolder,
             terrain3dEnabled = terrain3dEnabled,
-            terrainMapPath = selectedMapPath,
+            terrainMapPath = offlineMapPathOf(selectedMapPath),
             terrainInteractive = isScreenResumed && screenState.isInteractive,
             onMapViewReadyForRendering = { mapViewModel.onMapViewReadyForRendering() },
             onNavigateTimeSuppressedChange = onNavigateTimeSuppressedChange,
@@ -1274,15 +1277,17 @@ internal fun NavigateScreen(
                 !showPoiCoordinateEntryDialog &&
                 !showCreatedPoiRenameDialog &&
                 !createdPoiCreateInProgress
+        OnlineMapCredit(selectedMapPath)
         MissingMapPrompt(
             visible =
-                shouldShowMissingMapPrompt(
-                    location = missingMapPromptLocation,
-                    installedBounds = installedMapBounds,
-                    disabled = missingMapPromptDisabled,
-                    dismissed = missingMapPromptDismissed,
-                    canShow = canShowMissingMapPrompt,
-                ),
+                !isOnlineMapSelection(selectedMapPath) &&
+                    shouldShowMissingMapPrompt(
+                        location = missingMapPromptLocation,
+                        installedBounds = installedMapBounds,
+                        disabled = missingMapPromptDisabled,
+                        dismissed = missingMapPromptDismissed,
+                        canShow = canShowMissingMapPrompt,
+                    ),
             onDownload = {
                 missingMapPromptLocation?.let { location ->
                     mapViewModel.dismissMissingMapPrompt()

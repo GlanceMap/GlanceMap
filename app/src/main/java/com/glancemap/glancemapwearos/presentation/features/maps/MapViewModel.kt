@@ -29,6 +29,10 @@ import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds
 import com.glancemap.glancemapwearos.domain.model.maps.theme.mapsforge.MapsforgeThemeCatalog
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapLayerOwner
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTrial
+import com.glancemap.glancemapwearos.presentation.features.maps.online.isOnlineMapSelection
+import com.glancemap.glancemapwearos.presentation.features.maps.online.offlineMapPathOf
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.bundled.BundledAssetThemeComposer
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateMagneticMotionFallback
 import com.glancemap.glancemapwearos.presentation.features.navigate.StartupLocationWaitMessage
@@ -224,6 +228,7 @@ class MapViewModel(
     private var pendingExternalCacheClear: Boolean = false
 
     private var mapHolder: MapHolder? = null
+    private var onlineMap: OnlineMapLayerOwner? = null
 
     // Navigate and its MapView can be recreated during the same compass interference episode.
     internal var navigateMagneticMotionFallback: NavigateMagneticMotionFallback? = null
@@ -361,6 +366,7 @@ class MapViewModel(
         val holder = MapHolder(mv, renderer)
 
         mapHolder = holder
+        onlineMap = OnlineMapTrial.createLayerOwner(appContext, mv)
         initialMapLoadIndicatorPending = true
         MapHotPathDiagnostics.recordEvent(
             stage = "map_lifecycle",
@@ -389,6 +395,8 @@ class MapViewModel(
         rendererWorkJobGeneration = null
         rendererConfigJob?.cancel()
         rendererConfigJob = null
+        onlineMap?.show(false)
+        onlineMap = null
         mapHolder?.renderer?.destroy()
         runCatching { mapHolder?.mapView?.destroyAll() }
         mapHolder = null
@@ -616,7 +624,8 @@ class MapViewModel(
             if (files.isEmpty()) _installedMapBounds.value = emptyList()
 
             val currentPath = selectedMapPath.value
-            if (currentPath != null && files.none { it.absolutePath == currentPath }) {
+            val isMissingFile = currentPath != null && files.none { it.absolutePath == currentPath }
+            if (isMissingFile && !isOnlineMapSelection(currentPath)) {
                 settingsRepository.setSelectedMapPath(null)
             }
 
@@ -995,7 +1004,9 @@ class MapViewModel(
     }
 
     private fun requestMapLayerUpdate(path: String?) {
-        pendingMapLayerPath = path?.trim()?.takeIf { it.isNotEmpty() }
+        // The offline renderer sees an online map as no map; the online layer draws it instead.
+        pendingMapLayerPath = offlineMapPathOf(path)
+        onlineMap?.show(isOnlineMapSelection(path))
         val previousPath = lastRequestedMapLayerPath
         lastRequestedMapLayerPath = pendingMapLayerPath
         pendingMapChangeIndicator =
@@ -1306,7 +1317,7 @@ class MapViewModel(
             renderer.onExternalCachesCleared()
             // Cancellation while waiting for renderer IO must leave this request pending.
             pendingExternalCacheClear = false
-            renderer.updateMapLayer(selectedMapPath.value)
+            renderer.updateMapLayer(offlineMapPathOf(selectedMapPath.value))
             applyLatestZoomBounds(reason = "external_cache_clear")
         } else {
             renderer.updateMapLayer(pendingMapLayerPath)

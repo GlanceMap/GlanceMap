@@ -11,6 +11,7 @@ import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
 import com.glancemap.glancemapwearos.presentation.features.maps.MapFileState
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
+import com.glancemap.glancemapwearos.presentation.features.maps.online.offlineMapPathOf
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.map.android.view.MapView
 
@@ -74,7 +75,7 @@ internal fun OfflineStartCenteringEffect(
             return@LaunchedEffect
         }
 
-        if (selectedMapPath?.isNotBlank() == true && selectedMapArea == null) {
+        if (offlineMapPathOf(selectedMapPath) != null && selectedMapArea == null) {
             return@LaunchedEffect
         }
 
