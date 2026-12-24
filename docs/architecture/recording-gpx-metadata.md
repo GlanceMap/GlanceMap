@@ -89,11 +89,14 @@ and active-time backdating are unchanged.
 ## Recovery draft
 
 The watch saves the running recording to `current.json` about once a minute and on important changes
-(`RecordingDraftPersistScheduler`, `TraceRecordingDraftStore`). Each save rewrites the whole recording:
-it goes to a temporary file, is synced to storage and then replaces the old draft in one step, so an
-interrupted save leaves the previous draft usable. Points are encoded and written one at a time instead
-of being held in memory as one document. Fields without a value are left out; drafts from earlier
-versions, which wrote them as `null`, read back the same.
+(`RecordingDraftPersistScheduler`, `TraceRecordingDraftStore`). `current.json` holds the counters and
+names the point files. Points are stored in blocks of 256 (`RecordingDraftPointBlocks`, folder `points`):
+a block whose points did not change keeps its file, so a long hike writes its newest points only. New
+blocks get new names and are synced first; `current.json` then goes to a temporary file, is synced and
+replaces the old one in one step, and only after that are blocks it no longer names deleted. An
+interrupted save therefore leaves the previous draft complete. A block that cannot be read becomes a gap
+in the track instead of losing the recording. Drafts from earlier versions, with all points inside
+`current.json` and missing fields written as `null`, are still read.
 
 ## Reading GPX files
 

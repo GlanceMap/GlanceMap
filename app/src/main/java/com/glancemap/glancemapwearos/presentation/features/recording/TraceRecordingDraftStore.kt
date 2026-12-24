@@ -11,7 +11,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.mapsforge.core.model.LatLong
 import java.io.File
-import java.io.OutputStream
 
 data class TraceRecordingDraftPersistStats(
     val jsonBytesWritten: Int,
@@ -19,12 +18,18 @@ data class TraceRecordingDraftPersistStats(
     val pointCount: Int,
 )
 
+/**
+ * Keeps the recording for recovery. Points are stored in blocks that are written once, because a long hike
+ * would otherwise rewrite megabytes every minute; `current.json` holds the counters and names the blocks, and
+ * replacing it in one step commits the save.
+ */
 class TraceRecordingDraftStore(
     context: Context,
 ) {
     private val draftDir: File = context.getDir("recording_drafts", Context.MODE_PRIVATE)
     private val metadataFile = File(draftDir, "current.json")
     private val metadataTempFile = File(draftDir, "current.json.tmp")
+    private val pointBlocks = RecordingDraftPointBlocks(File(draftDir, "points"))
     private val legacyGpxFile = File(draftDir, "current.gpx")
     private val legacyGpxTempFile = File(draftDir, "current.gpx.tmp")
 
@@ -41,7 +46,10 @@ class TraceRecordingDraftStore(
             ?.let(::JSONObject)
             ?.let { json ->
                 with(TraceRecordingDraftJson) {
-                    json.toTraceRecordingDraft()
+                    val names = json.optJSONArray(POINT_BLOCKS_KEY) ?: return@with json.toTraceRecordingDraft()
+                    val points =
+                        pointBlocks.read(List(names.length(), names::getString)) { it.toRecordedTracePoints() }
+                    json.toTraceRecordingDraft().copy(points = points)
                 }
             }
 
@@ -77,9 +85,12 @@ class TraceRecordingDraftStore(
                     state.heartRateStatistics?.let { JSONObject(encodeRecordingHeartRateStatistics(it)) }
                         ?: JSONObject.NULL,
                 ).put("lastUiAction", lastUiAction ?: JSONObject.NULL)
-        metadataTempFile.writeDurably { output -> output.writeDraft(header, state.points) }
-        val jsonBytesWritten = metadataTempFile.length().toInt()
+        val blocks = pointBlocks.write(state.points, RecordedTracePoint::toJson)
+        header.put(POINT_BLOCKS_KEY, JSONArray(blocks.names))
+        metadataTempFile.writeDurably { output -> output.write(header.toString().toByteArray(Charsets.UTF_8)) }
+        val jsonBytesWritten = metadataTempFile.length().toInt() + blocks.bytesWritten
         metadataTempFile.replaceAtomically(metadataFile)
+        pointBlocks.commit(state.points, blocks.names)
         deleteLegacyGpxArtifacts()
         TraceRecordingDraftPersistStats(
             jsonBytesWritten = jsonBytesWritten,
@@ -92,6 +103,7 @@ class TraceRecordingDraftStore(
         withContext(Dispatchers.IO) {
             metadataFile.delete()
             metadataTempFile.delete()
+            pointBlocks.clear()
             deleteLegacyGpxArtifacts()
         }
 
@@ -103,24 +115,7 @@ class TraceRecordingDraftStore(
     }
 }
 
-/**
- * Writes one JSON object: the [header] fields followed by "points". A long recording has tens of
- * thousands of points, so each one is encoded and released before the next instead of building the
- * whole document in memory every minute.
- */
-private fun OutputStream.writeDraft(
-    header: JSONObject,
-    points: List<RecordedTracePoint>,
-) {
-    fun writeText(text: String) = write(text.toByteArray(Charsets.UTF_8))
-
-    writeText(header.toString().removeSuffix("}") + ",\"points\":[")
-    points.forEachIndexed { index, point ->
-        if (index > 0) writeText(",")
-        writeText(point.toJson().toString())
-    }
-    writeText("]}")
-}
+private const val POINT_BLOCKS_KEY = "pointBlocks"
 
 private object TraceRecordingDraftJson {
     fun JSONObject.toTraceRecordingDraft(): TraceRecordingDraft =
@@ -148,7 +143,7 @@ private object TraceRecordingDraftJson {
             heartRateStatistics = decodeRecordingHeartRateStatistics(optJSONObject("heartRateStatistics")?.toString()),
         )
 
-    private fun JSONArray.toRecordedTracePoints(): List<RecordedTracePoint> =
+    fun JSONArray.toRecordedTracePoints(): List<RecordedTracePoint> =
         buildList {
             for (index in 0 until length()) {
                 optJSONObject(index)?.toRecordedTracePoint()?.let(::add)
