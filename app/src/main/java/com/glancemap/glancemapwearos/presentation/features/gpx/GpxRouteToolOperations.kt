@@ -9,6 +9,7 @@ import com.glancemap.glancemapwearos.core.routing.RoutePlanner
 import com.glancemap.glancemapwearos.core.routing.RoutePlannerRequest
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.internal.isSameStoredFileAs
+import com.glancemap.glancemapwearos.data.repository.internal.keepDateFor
 import com.glancemap.glancemapwearos.data.repository.internal.wouldReplaceOnRenameTo
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteCreateMode
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteModifyMode
@@ -543,6 +544,7 @@ internal class GpxRouteToolOperations(
         }
 
         if (!sourceFile.isSameStoredFileAs(savedFile)) {
+            sourceFile.keepDateFor(savedFile)
             gpxRepository.deleteGpxFile(sourceFile.absolutePath)
         }
 

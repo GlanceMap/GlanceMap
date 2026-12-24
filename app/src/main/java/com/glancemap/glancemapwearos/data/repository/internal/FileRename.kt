@@ -14,3 +14,11 @@ internal fun File.isSameStoredFileAs(other: File): Boolean {
 
 /** True when renaming this file to [target] would replace a different file. */
 internal fun File.wouldReplaceOnRenameTo(target: File): Boolean = target.exists() && !isSameStoredFileAs(target)
+
+/**
+ * Gives the rewritten [renamed] this file's date, which is when a hike was saved: the watch sorts by it and the phone
+ * shows it. Under an unchanged name the new date stays, as caches tell the two contents apart by it.
+ */
+internal fun File.keepDateFor(renamed: File) {
+    if (renamed.name != name) renamed.setLastModified(lastModified())
+}
