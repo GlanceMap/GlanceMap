@@ -4,6 +4,8 @@ import android.location.Location
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenState
@@ -15,7 +17,6 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.t
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.GpxGuidanceSession
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.navigate.resolveAdaptiveTurnByTurnScreenOffIntervalMs
-import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingViewModel
 
 /**
@@ -35,7 +36,7 @@ internal fun NavigateGuidanceSideEffects(
     )
 }
 
-/** Guidance and recording state read by [NavigateGuidanceSideEffects]. */
+/** Guidance state read by [NavigateGuidanceSideEffects]. */
 internal data class NavigateGuidanceEffectInputs(
     val guidanceState: TurnByTurnGuidanceState,
     val turnByTurnGuidanceSession: GpxGuidanceSession?,
@@ -44,7 +45,6 @@ internal data class NavigateGuidanceEffectInputs(
     val screenState: LocationScreenState,
     val rawCurrentLocation: Location?,
     val activityProfile: String,
-    val traceRecordingState: TraceRecordingUiState,
 ) {
     val activeTurnByTurnGuidanceSession: GpxGuidanceSession?
         get() = turnByTurnGuidanceSession.takeUnless { turnByTurnGuidancePaused }
@@ -92,7 +92,7 @@ private fun ActiveHikePublishingEffect(
     val guidanceState = inputs.guidanceState
     val turnByTurnGuidanceSession = inputs.turnByTurnGuidanceSession
     val turnByTurnGuidancePaused = inputs.turnByTurnGuidancePaused
-    val traceRecordingState = inputs.traceRecordingState
+    val traceRecordingState by traceRecordingViewModel.recordingPresentationState.collectAsState()
     LaunchedEffect(
         guidanceState,
         turnByTurnGuidancePaused,

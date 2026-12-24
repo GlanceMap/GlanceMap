@@ -43,6 +43,20 @@ The display rotation used to turn sensor readings is read once and again after A
 
 Sensors, smoothing and thresholds are unchanged, and so is the heading the screen, trust checks and captures get.
 
+## Watch map screen and compass samples
+
+The watch compass publishes up to 25 states a second, and 50 during a turn. `NavigateScreen` must not read
+`CompassViewModel.renderState` while composing, nor the rendered heading and map rotation, which change with every
+frame of a turn. It used to, so the whole screen was composed again for each of them. Instead:
+
+- `CompassScreenReading` holds what the screen shows (accuracy, interference, provider, quality, and the heading error
+  while the cone shows it). The screen composes only when one of these changes.
+- The rotation loop and the cone read the state flow. The cone reads the rendered heading in its own scope, for
+  north-up only.
+- `NavigateCompassWakeTelemetry` follows the samples in a coroutine, and only when a capture runs as the map appears.
+
+Sensors, publication, smoothing and thresholds are unchanged.
+
 ## Phone offline map redraws
 
 The phone's smoothed heading creeps by fractions of a degree at the sensor rate (`SENSOR_DELAY_UI`) even
@@ -186,6 +200,11 @@ The existing stationary deadbands, turn hysteresis, interpolation, and visual st
 Fresh relative turns use the same turn detector without changing absolute heading authority.
 The captured 121 ms input plateau and subsequent burst are replayed alongside full turns/reversals.
 These tests do not measure physical watch display timing; hardware validation remains required.
+
+The rotation loop in `NavigateEffects.kt` runs on every display frame while the map or the marker turns. After 12 still
+frames `RotationFramePacer` lets it wait for the next compass state instead, for at most 50 ms, because the wake and
+magnetic rules also depend on the time. A turn still starts on the first frame after its compass state. A still watch on
+the map used to run the loop 60 times a second. Its battery effect has not been measured.
 
 ## Temporary motion during magnetic holds
 

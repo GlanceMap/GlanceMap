@@ -43,6 +43,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
@@ -323,7 +324,6 @@ internal fun NavigateScreen(
                 density = density,
                 screenSize = screenSize,
             )
-        val compassRenderState = compassUiState.renderState
         val compassAccuracy = compassUiState.accuracy
         val magneticInterference = compassUiState.magneticInterference
         val selectedCompassProviderType = compassUiState.providerType
@@ -555,12 +555,13 @@ internal fun NavigateScreen(
         }
 
         // All overlays + popups + yellow A/B markers
+        // These two change with every frame of a turn: read them in an effect or a small composable, not here.
         var renderedMapRotationDeg by remember { mutableFloatStateOf(0f) }
         var renderedCompassHeadingDeg by
             remember {
                 mutableFloatStateOf(
                     resolveNavigateInitialRenderedHeadingDeg(
-                        renderState = compassRenderState,
+                        renderState = compassViewModel.renderState.value,
                         nowElapsedMs = SystemClock.elapsedRealtime(),
                     ),
                 )
@@ -576,8 +577,8 @@ internal fun NavigateScreen(
         val markerMotionDebugOverlayLabel =
             rememberMarkerMotionDebugOverlayLabel(
                 refreshEnabled = markerMotionDebugOverlayRefreshEnabled,
-                renderState = compassRenderState,
-                renderedHeadingDeg = renderedCompassHeadingDeg,
+                renderStateFlow = compassViewModel.renderState,
+                renderedHeadingDeg = { renderedCompassHeadingDeg },
             )
         val displayedRouteToolCreatePreview =
             visibleRouteToolCreatePreview(
@@ -626,7 +627,7 @@ internal fun NavigateScreen(
             gpsFixFresh = gpsFixFreshForAccuracyCircle,
             gpsFixSpeedMps = locationUiState.lastFixSpeedMps,
             gpsFixBearingDeg = locationUiState.lastFixBearingDeg,
-            renderedHeadingDeg = renderedCompassHeadingDeg,
+            renderedHeadingDeg = { renderedCompassHeadingDeg },
             locationMarker = locationMarker,
             navigationMarkerAnchorMode = effectiveNavigationMarkerAnchorMode,
             inspectionUiState = inspectionUiState,
@@ -643,9 +644,8 @@ internal fun NavigateScreen(
             isScreenResumed = isScreenResumed,
             screenState = screenState,
             isOfflineMode = offlineMode,
-            renderState = compassRenderState,
-            renderedHeadingDeg = renderedCompassHeadingDeg,
-            renderedMapRotationDeg = renderedMapRotationDeg,
+            renderStateFlow = compassViewModel.renderState,
+            rendered = { CompassRenderedAngles(renderedCompassHeadingDeg, renderedMapRotationDeg) },
         )
 
         NavigateBackHandler(
@@ -1236,7 +1236,7 @@ internal fun NavigateScreen(
                 if (gpsDebugTelemetry && gpsDebugTelemetryPopupEnabled && !offlineMode) {
                     {
                         reportCompassIssueNow(
-                            renderState = compassRenderState,
+                            renderState = compassViewModel.renderState.value,
                             renderedHeadingDeg = renderedCompassHeadingDeg,
                             renderedMapRotationDeg = renderedMapRotationDeg,
                             screenState = screenState,

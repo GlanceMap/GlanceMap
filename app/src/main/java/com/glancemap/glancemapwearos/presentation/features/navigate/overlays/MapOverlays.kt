@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenOffActivityDiagnostics
+import com.glancemap.glancemapwearos.core.service.diagnostics.isCompassTelemetryCaptureActive
 import com.glancemap.glancemapwearos.data.repository.PoiType
 import com.glancemap.glancemapwearos.data.repository.PoiViewport
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
@@ -97,7 +98,7 @@ internal fun MapOverlays(
     gpsFixFresh: Boolean,
     gpsFixSpeedMps: Float,
     gpsFixBearingDeg: Float?,
-    renderedHeadingDeg: Float,
+    renderedHeadingDeg: () -> Float,
     locationMarker: RotatableMarker?,
     navigationMarkerAnchorMode: String,
     inspectionUiState: GpxInspectionUiState?,
@@ -371,7 +372,7 @@ private fun CompassConeLayerEffect(
     gpsFixFresh: Boolean,
     gpsFixSpeedMps: Float,
     gpsFixBearingDeg: Float?,
-    renderedHeadingDeg: Float,
+    renderedHeadingDeg: () -> Float,
     locationMarker: RotatableMarker?,
     topOverlayCoordinator: MapTopOverlayCoordinator,
     coneLayer: CompassConeLayer,
@@ -385,10 +386,12 @@ private fun CompassConeLayerEffect(
     val coneHeadingDeg =
         when (navMode) {
             NavMode.COMPASS_FOLLOW -> 0f
-            NavMode.NORTH_UP_FOLLOW -> renderedHeadingDeg
+            NavMode.NORTH_UP_FOLLOW -> renderedHeadingDeg()
             NavMode.PANNING -> 0f
         }
 
+    // The heading changes with every frame of a turn, so it is read here only for north-up or a capture.
+    val loggedHeadingDeg = if (isCompassTelemetryCaptureActive()) renderedHeadingDeg() else coneHeadingDeg
     if (shouldUpdateCompassConeLayer(compassInteractive)) {
         SideEffect {
             coneTelemetryLogger.log(
@@ -401,7 +404,7 @@ private fun CompassConeLayerEffect(
                             quality = compassQuality,
                             headingErrorDeg = compassHeadingErrorDeg,
                             renderState = compassRenderStateFlow.value,
-                            renderedHeadingDeg = renderedHeadingDeg,
+                            renderedHeadingDeg = loggedHeadingDeg,
                         ),
                     gps =
                         ConeTelemetryGps(

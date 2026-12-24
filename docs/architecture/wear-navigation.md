@@ -34,6 +34,7 @@ Key files:
 - `effects/NavigateCalibrationEffects.kt`: calibration prompt state machine.
 - `effects/NavigateLocationEffects.kt`: location fusion, marker updates and wake anchors.
 - `effects/NavigateGpsIndicatorState.kt`: GPS indicator rules (fresh, stale or lost, and how it is shown).
+- `effects/RotationFramePacer.kt`: lets the rotation loop rest while nothing turns.
 - `effects/NavigateInteractiveStaleRefresh.kt`: when an interactive screen asks for a fresh fix.
 - `NavigateViewModel.kt`: UI mode/zoom/calibration state.
 - `LocationViewModel.kt`: binding bridge to `LocationService`.
@@ -70,6 +71,8 @@ When auto-recenter is enabled, panning starts an idle countdown. Touching the na
 
 - collect state,
 - call side-effect composables,
+- not read values that change with every compass sample, frame or second while composing. See "Watch map screen and
+  compass samples" in `docs/compass/ARCHITECTURE.md`; for the GPS indicator's one-second clock use `rememberTimedValue`,
 - pass final state/callbacks into `NavigateContent`.
 
 Effect files under `navigate/effects` should remain focused and side-effect-only.  

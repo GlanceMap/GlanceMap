@@ -65,6 +65,7 @@ import com.glancemap.glancemapwearos.presentation.features.poi.PoiScreen
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingLocationStartWarning
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthMetric
 import com.glancemap.glancemapwearos.presentation.features.recording.isPausedForAutoResumeMonitoring
+import com.glancemap.glancemapwearos.presentation.features.recording.rememberRecordingRunState
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingSensorBridge
 import com.glancemap.glancemapwearos.presentation.features.settings.CompassSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.DebuggingSettingsScreen
@@ -170,7 +171,8 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(initial = true)
             val navigateTimeFormat by appContainer.settingsViewModel.navigateTimeFormat.collectAsState()
             val isMetric by appContainer.settingsViewModel.isMetric.collectAsState()
-            val traceRecordingState by appContainer.traceRecordingViewModel.recordingPresentationState.collectAsState()
+            val traceRecordingState =
+                rememberRecordingRunState(appContainer.traceRecordingViewModel.recordingPresentationState)
             val healthOwnedKinds by appContainer.recordingHealthRuntime.activeKinds.collectAsState()
             val recordingStartWarning by appContainer.traceRecordingViewModel.startWarning.collectAsState()
             val recordingLocationStartWarning by
@@ -441,7 +443,6 @@ class MainActivity : ComponentActivity() {
                 NavigateGuidanceHost(
                     host = guidanceHost,
                     container = appContainer,
-                    recordingState = traceRecordingState,
                     screenState = activityLocationScreenState,
                     isDeviceInteractive = isDeviceInteractive,
                 )

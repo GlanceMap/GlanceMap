@@ -9,7 +9,7 @@ import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenS
 import com.glancemap.glancemapwearos.presentation.features.navigate.collectNavigateSettingsState
 import com.glancemap.glancemapwearos.presentation.features.navigate.rememberNavigateGuidanceRuntime
 import com.glancemap.glancemapwearos.presentation.features.navigate.rememberNavigateScreenLifecycleState
-import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
+import com.glancemap.glancemapwearos.presentation.features.recording.rememberRecordingRunState
 
 /**
  * Runs turn-by-turn guidance, its vibration and voice alerts, the adaptive screen-off GPS interval and the
@@ -20,10 +20,10 @@ import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecord
 internal fun NavigateGuidanceHost(
     host: NavigateGuidanceHostState,
     container: AppContainer,
-    recordingState: TraceRecordingUiState,
     screenState: LocationScreenState,
     isDeviceInteractive: Boolean,
 ) {
+    val recordingState = rememberRecordingRunState(container.traceRecordingViewModel.recordingPresentationState)
     val settingsViewModel = container.settingsViewModel
     val settings = collectNavigateSettingsState(settingsViewModel)
     val session by container.gpxViewModel.turnByTurnGuidanceSession.collectAsState()
@@ -81,7 +81,6 @@ internal fun NavigateGuidanceHost(
                 screenState = screenState,
                 rawCurrentLocation = rawCurrentLocation,
                 activityProfile = settings.activityProfile,
-                traceRecordingState = recordingState,
             ),
     )
 }

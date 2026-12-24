@@ -24,20 +24,20 @@ import com.glancemap.glancemapwearos.domain.sensors.CompassTrackingState
 import com.glancemap.glancemapwearos.domain.sensors.shortestAngleDiffDeg
 import com.glancemap.glancemapwearos.presentation.features.navigate.motion.MarkerMotionTelemetry
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import java.util.Locale
 
 @Composable
 internal fun rememberMarkerMotionDebugOverlayLabel(
     refreshEnabled: Boolean,
-    renderState: CompassRenderState,
-    renderedHeadingDeg: Float,
+    renderStateFlow: StateFlow<CompassRenderState>,
+    renderedHeadingDeg: () -> Float,
 ): String? {
     val resources = LocalResources.current
     var markerMotionDebugOverlayLabel by remember { mutableStateOf<String?>(null) }
-    val latestRenderState by rememberUpdatedState(renderState)
     val latestRenderedHeadingDeg by rememberUpdatedState(renderedHeadingDeg)
-    LaunchedEffect(refreshEnabled) {
+    LaunchedEffect(refreshEnabled, renderStateFlow) {
         if (!refreshEnabled) {
             markerMotionDebugOverlayLabel = null
             return@LaunchedEffect
@@ -49,8 +49,8 @@ internal fun rememberMarkerMotionDebugOverlayLabel(
                 MarkerMotionTelemetry.latestSnapshot().overlayLabel(resources) +
                 "\n" +
                 compassIntegrityDebugOverlayLabel(
-                    renderState = latestRenderState,
-                    renderedHeadingDeg = latestRenderedHeadingDeg,
+                    renderState = renderStateFlow.value,
+                    renderedHeadingDeg = latestRenderedHeadingDeg(),
                     resources = resources,
                 )
             delay(250L)

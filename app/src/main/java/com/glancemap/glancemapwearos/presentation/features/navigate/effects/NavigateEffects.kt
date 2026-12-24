@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import com.glancemap.glancemapwearos.core.service.diagnostics.CompassDeepTraceDiagnostics
-import com.glancemap.glancemapwearos.core.service.diagnostics.CompassDeepTraceRenderSample
 import com.glancemap.glancemapwearos.core.service.diagnostics.CompassHeadingDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenOffActivityDiagnostics
@@ -41,6 +40,9 @@ import com.glancemap.glancemapwearos.domain.sensors.isFusedHeadingSampleFresh
 import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.RotationFramePacer
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.recordRotationSample
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.mapsforge.core.model.LatLong
@@ -425,6 +427,7 @@ fun NavigationOrientationEffect(
         var latestRenderState = renderStateFlow.value
         var activeHeadingTurn = false
         var previousFrameTimeNanos = 0L
+        val framePacer = RotationFramePacer()
         val headingTurnTracker = createNavigationTurnTracker()
         val relativeTurnTracker = createNavigationTurnTracker()
         var previousRelativeTurnSample: CompassRelativeMotionSample? = null
@@ -433,6 +436,7 @@ fun NavigationOrientationEffect(
         launch {
             renderStateFlow.collect { state ->
                 latestRenderState = state
+                framePacer.onCompassState()
                 if (latestCompassInteractive.value && navMode == NavMode.COMPASS_FOLLOW) {
                     val providerSample = CompassHeadingDiagnostics.wakeHeadingSnapshot().provider
                     wakeContinuityCapture.recordInteractive(
@@ -468,8 +472,9 @@ fun NavigationOrientationEffect(
             }
         }
 
-        // Animate toward liveTarget on every display frame.
+        // Animate toward liveTarget on every display frame, resting while nothing turns.
         while (true) {
+            if (framePacer.restWhileStill()) previousFrameTimeNanos = 0L
             withFrameNanos { frameTimeNanos ->
                 ScreenOffActivityDiagnostics.recordOrientationFrame(
                     isInteractive = latestCompassInteractive.value,
@@ -480,6 +485,7 @@ fun NavigationOrientationEffect(
                         previousFrameTimeNanos = previousFrameTimeNanos,
                     )
                 previousFrameTimeNanos = frameTimeNanos
+                framePacer.onFrame()
                 if (navMode == NavMode.PANNING) return@withFrameNanos
                 // Fused heading and integrity state continue updating in the collector,
                 // but their hidden samples must not move the map or replace the heading
@@ -557,39 +563,18 @@ fun NavigationOrientationEffect(
                             0f
                         }
                     if (mapCatchupDeltaDeg >= MAP_ROTATION_ACTIVE_TURN_APPLY_EPSILON_DEG) {
+                        framePacer.onTurned()
                         applyMapRotation(
                             targetRotationDeg = -current,
                             highFrequencyRotation = true,
                             responsiveRotation = responsiveRotation,
                             maxVisualStepDeg = headingTarget.maxVisualStepDeg,
                         )
-                        if (CompassDeepTraceDiagnostics.state.value.active) {
-                            CompassDeepTraceDiagnostics.recordRenderSample(
-                                CompassDeepTraceRenderSample(
-                                    targetHeadingDeg = headingTarget.headingDeg,
-                                    renderedHeadingDeg = current,
-                                    mapRotationDeg = displayedMapRot.floatValue,
-                                    continuityActive = headingTarget.relativeMotion,
-                                    continuityOffsetDeg =
-                                        if (headingTarget.relativeMotion) {
-                                            angleDeltaDeg(headingTarget.headingDeg, latestRenderState.headingDeg)
-                                        } else {
-                                            0f
-                                        },
-                                    relativeMotionSample = headingTarget.relativeMotionSample,
-                                    coneSuppressed = magneticMotionFallback.coneSuppressed,
-                                    sourceSampleId = latestRenderState.headingSampleSequenceId,
-                                    heldOutput = latestRenderState.headingSampleHeldOutput,
-                                    provenance = latestRenderState.headingProvenance,
-                                    atElapsedMs = nowElapsedMs,
-                                ),
-                            )
-                        }
-                        CompassHeadingDiagnostics.recordRenderSample(
-                            targetHeadingDeg = headingTarget.headingDeg,
-                            renderedHeadingDeg = current,
-                            mapRotationDeg = displayedMapRot.floatValue,
-                            provenance = latestRenderState.headingProvenance,
+                        recordRotationSample(
+                            target = headingTarget,
+                            rendered = CompassRenderedAngles(current, displayedMapRot.floatValue),
+                            renderState = latestRenderState,
+                            coneSuppressed = magneticMotionFallback.coneSuppressed,
                             atElapsedMs = nowElapsedMs,
                         )
                         requestMapRedraw()
@@ -601,6 +586,7 @@ fun NavigationOrientationEffect(
                     return@withFrameNanos
                 }
 
+                framePacer.onTurned()
                 val animationDelta =
                     resolveHeadingAnimationDelta(
                         diffDeg = diff,
@@ -643,33 +629,11 @@ fun NavigationOrientationEffect(
                     }
                     NavMode.PANNING -> Unit
                 }
-                if (CompassDeepTraceDiagnostics.state.value.active) {
-                    CompassDeepTraceDiagnostics.recordRenderSample(
-                        CompassDeepTraceRenderSample(
-                            targetHeadingDeg = headingTarget.headingDeg,
-                            renderedHeadingDeg = next,
-                            mapRotationDeg = displayedMapRot.floatValue,
-                            continuityActive = headingTarget.relativeMotion,
-                            continuityOffsetDeg =
-                                if (headingTarget.relativeMotion) {
-                                    angleDeltaDeg(headingTarget.headingDeg, latestRenderState.headingDeg)
-                                } else {
-                                    0f
-                                },
-                            relativeMotionSample = headingTarget.relativeMotionSample,
-                            coneSuppressed = magneticMotionFallback.coneSuppressed,
-                            sourceSampleId = latestRenderState.headingSampleSequenceId,
-                            heldOutput = latestRenderState.headingSampleHeldOutput,
-                            provenance = latestRenderState.headingProvenance,
-                            atElapsedMs = nowElapsedMs,
-                        ),
-                    )
-                }
-                CompassHeadingDiagnostics.recordRenderSample(
-                    targetHeadingDeg = headingTarget.headingDeg,
-                    renderedHeadingDeg = next,
-                    mapRotationDeg = displayedMapRot.floatValue,
-                    provenance = latestRenderState.headingProvenance,
+                recordRotationSample(
+                    target = headingTarget,
+                    rendered = CompassRenderedAngles(next, displayedMapRot.floatValue),
+                    renderState = latestRenderState,
+                    coneSuppressed = magneticMotionFallback.coneSuppressed,
                     atElapsedMs = nowElapsedMs,
                 )
                 requestMapRedraw()
@@ -1069,7 +1033,7 @@ private fun NavigateWakeAnchorSnapshot.log() {
     )
 }
 
-private fun angleDeltaDeg(
+internal fun angleDeltaDeg(
     target: Float,
     current: Float,
 ): Float {
