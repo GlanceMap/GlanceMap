@@ -135,13 +135,10 @@ internal class PhoneOfflineBundleViewModel(
 
     fun refreshInstalledBundles() {
         viewModelScope.launch {
-            val statuses =
-                withContext(io) {
-                    bundleStatuses()
-                }
+            val (statuses, bundles) = withContext(io) { bundleStatuses() to installed.list() }
             _uiState.value =
                 _uiState.value.copy(
-                    installedBundles = installed.list(),
+                    installedBundles = bundles,
                     installedAreaIds = statuses.completeAreaIds(),
                     statusByAreaId = statuses,
                 )
