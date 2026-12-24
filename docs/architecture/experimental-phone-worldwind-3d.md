@@ -1,6 +1,6 @@
 # Experimental phone WorldWind 3D
 
-The normal phone map remains native MapLibre for online providers and Mapsforge for offline maps. The experimental 3D view uses WorldWindKotlin 2.2.0 as a native Android surface. The 3D surface occupies the map slot inside the existing map screen. It installs the selected local imagery or supported online raster provider (with the No map base, a plain dark `#404040` surface that the relief shading alone makes readable; see `phone-layer-panel.md`), local elevation coverage with optional online fallback, and live visible GPX/location overlays; it never installs a default WorldWind network provider.
+The normal phone map remains native MapLibre for online providers and Mapsforge for offline maps. The experimental 3D view uses WorldWindKotlin 2.2.1 as a native Android surface. The 3D surface occupies the map slot inside the existing map screen. It installs the selected local imagery or supported online raster provider (with the No map base, a plain dark `#404040` surface that the relief shading alone makes readable; see `phone-layer-panel.md`), local elevation coverage with optional online fallback, and live visible GPX/location overlays; it never installs a default WorldWind network provider.
 
 `PhoneMapTerrainSurface.kt` connects the screen to that surface and owns the existing preview-disposal and POI viewport effects.
 `PhoneMapTerrainPanelActions.kt` opens and closes the preview using the screen's current source,

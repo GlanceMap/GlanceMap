@@ -208,7 +208,7 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("earth.worldwind:worldwind:2.2.0") {
+    implementation("earth.worldwind:worldwind:2.2.1") {
         // Mapsforge provides the same AndroidSVG classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }

@@ -19,7 +19,7 @@ Dieses Dokument behandelt Open-Source-Software und -Ressourcen der Uhr-App (`app
 | Checker Framework annotations | `org.checkerframework:checker-qual` | MIT License | https://github.com/typetools/checker-framework |
 | Timber | `com.jakewharton.timber:timber` | Apache License 2.0 | https://github.com/JakeWharton/timber |
 | AndroidSVG | `com.caverock:androidsvg` | Apache License 2.0 | https://github.com/BigBadaboom/androidsvg |
-| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.0`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0; bundled GLU code includes the licence below | https://github.com/WorldWindEarth/WorldWindKotlin |
+| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.1`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0; bundled GLU and atmosphere code include the licences below | https://github.com/WorldWindEarth/WorldWindKotlin |
 | Mapsforge | `com.github.mapsforge.mapsforge:*` (`mapsforge-map`, `mapsforge-map-android`, `mapsforge-themes` usw.) | LGPL-3.0-or-later (mit von Mapsforge im Projekt-README erklärter Ausnahme für statisches Linken/abgeleitete Werke) | https://github.com/mapsforge/mapsforge |
 | MapLibre Native Android | `org.maplibre.gl:*` (`android-sdk`, `android-sdk-geojson`, `android-sdk-turf`, `maplibre-android-gestures`) | BSD 2-Clause License | https://github.com/maplibre/maplibre-native |
 | BRouter | Eingebundene Module `:brouter-core`, `:brouter-codec`, `:brouter-expressions`, `:brouter-mapaccess`, `:brouter-util` aus `third_party/brouter/*` | MIT License | https://github.com/abrensch/brouter |
@@ -51,7 +51,7 @@ Diese Datei unterstützt die interne Prüfung transitiver Abhängigkeiten über 
 
 ## WorldWind Kotlin
 
-- Version: 2.2.0, mit worldwind-assets 1.1.0.
+- Version: 2.2.1, mit worldwind-assets 1.1.0.
 - Quelle: https://github.com/WorldWindEarth/WorldWindKotlin
 - Lizenz: Apache-2.0.
 - Die transitiven Laufzeitabhängigkeiten sind in `RUNTIME_DEPENDENCIES_RESOLVED.txt` aufgeführt.
@@ -418,3 +418,36 @@ license instead of the original LGPL:
    REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR
    INABILITY TO USE THIS SOFTWARE, EVEN IF THE COPYRIGHT HOLDERS OR
    CONTRIBUTORS HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+### WorldWind atmosphere third-party licence
+
+WorldWind contains an atmosphere model adapted from
+https://github.com/ebruneton/precomputed_atmospheric_scattering:
+
+   Copyright (c) 2017 Eric Bruneton
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+
+   1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+   3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

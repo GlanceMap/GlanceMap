@@ -74,7 +74,7 @@ Ce fichier répertorie les sites et API tiers utilisés par l’appli compagnon 
 
 ## 7) Vue de terrain 3D facultative (révision : 2026-11-01)
 
-- Le rendu est effectué sur l’appareil par WorldWind Kotlin 2.2.0 (Apache-2.0) ; voir les mentions tierces. Les services d’imagerie et d’altitude par défaut de WorldWind ne sont pas utilisés.
+- Le rendu est effectué sur l’appareil par WorldWind Kotlin 2.2.1 (Apache-2.0) ; voir les mentions tierces. Les services d’imagerie et d’altitude par défaut de WorldWind ne sont pas utilisés.
 - Cartes hors ligne : l’imagerie provient de la carte locale et du thème sélectionnés, et l’altitude des fichiers locaux. Les cartes hors ligne n’utilisent jamais l’altitude en ligne.
 - Cartes matricielles en ligne : les tuiles sont demandées directement au fournisseur sélectionné, dont l’attribution reste visible. Les fournisseurs de styles vectoriels ne sont pas pris en charge en 3D.
 - Si elle est activée avec une carte en ligne, l’altitude en ligne utilise les tuiles Terrarium de Mapterhorn depuis `tiles.mapterhorn.com`.
