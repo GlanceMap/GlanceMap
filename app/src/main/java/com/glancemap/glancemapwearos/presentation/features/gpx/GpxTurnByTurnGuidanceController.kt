@@ -85,6 +85,8 @@ internal class GpxTurnByTurnGuidanceController(
     private val _paused = MutableStateFlow(false)
     val paused: StateFlow<Boolean> = _paused.asStateFlow()
 
+    @Volatile private var followedFile: FileSig? = null
+
     // Resource-call wrapping increases line count; keep the existing flow together.
     @Suppress("LongMethod")
     fun start(
@@ -167,14 +169,9 @@ internal class GpxTurnByTurnGuidanceController(
         }
     }
 
-    fun pause() {
+    fun setPaused(paused: Boolean) {
         if (_session.value == null) return
-        _paused.value = true
-    }
-
-    fun resume() {
-        if (_session.value == null) return
-        _paused.value = false
+        _paused.value = paused
     }
 
     fun markStartReached() {
@@ -242,6 +239,26 @@ internal class GpxTurnByTurnGuidanceController(
             }
     }
 
+    /** Rebuilds guidance once its route is edited in place or sent again, so alerts follow the route on the map. */
+    suspend fun followReplacedRoute() {
+        val followed = _session.value ?: return
+        val rebuilt =
+            withContext(Dispatchers.IO) {
+                if (sigOf(File(followed.trackId)) == followedFile) return@withContext null
+                runCatching {
+                    buildSession(
+                        path = followed.trackId,
+                        startReached = followed.startReached,
+                        reversed = followed.reversed,
+                    )
+                }.getOrNull()
+            } ?: return
+        val current = _session.value
+        if (current?.trackId == followed.trackId && current.reversed == followed.reversed) {
+            _session.value = rebuilt.session.copy(startReached = current.startReached)
+        }
+    }
+
     private suspend fun buildSession(
         path: String,
         startReached: Boolean,
@@ -255,6 +272,7 @@ internal class GpxTurnByTurnGuidanceController(
         require(profile.points.size >= 2) {
             resources.getString(R.string.gpx_the_gpx_does_not_contain_enough_points_for_guidance)
         }
+        followedFile = profile.sig
         val displayTitle =
             displayTitleFor(absolutePath)
                 ?: normalizeUserFacingGpxText(file.nameWithoutExtension)

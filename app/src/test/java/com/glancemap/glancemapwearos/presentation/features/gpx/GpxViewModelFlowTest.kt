@@ -198,6 +198,33 @@ class GpxViewModelFlowTest {
         }
 
     @Test
+    fun guidanceFollowsARouteThatIsReplacedWhileItRuns() =
+        runTest {
+            val route = writeGpx("alpha.gpx", "Alpha")
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.size == 1 }
+            viewModel.startTurnByTurnGuidance(route.absolutePath) {}
+            awaitCondition { viewModel.turnByTurnGuidanceSession.value != null }
+            viewModel.markTurnByTurnStartReached()
+            viewModel.pauseTurnByTurnGuidance()
+
+            val lastPoint = "lat=\"45.0100\" lon="
+            route.writeText(route.readText().replace("$lastPoint\"6.0000\"", "$lastPoint\"6.01234\""))
+            viewModel.loadGpxFiles()
+
+            awaitCondition {
+                viewModel.turnByTurnGuidanceSession.value
+                    ?.trackPoints
+                    ?.last()
+                    ?.latLong
+                    ?.longitude == 6.01234
+            }
+            assertTrue(viewModel.turnByTurnGuidanceSession.value?.startReached == true)
+            assertTrue(viewModel.turnByTurnGuidancePaused.value)
+            shutdown()
+        }
+
+    @Test
     fun aFileThatFailsToLoadStaysListedAndNeverHidesTheOthers() =
         runTest {
             demSource = flow { error("terrain source unavailable") }
