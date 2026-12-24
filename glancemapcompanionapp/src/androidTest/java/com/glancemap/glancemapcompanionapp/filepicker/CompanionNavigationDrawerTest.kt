@@ -28,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 import com.glancemap.shared.transfer.ActiveHikePhase
 import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.launch
@@ -263,7 +264,7 @@ class CompanionNavigationDrawerTest {
                         CompanionMenuState(
                             area.value,
                             debugCaptureActive = false,
-                            watchSnapshot = pausedRecording,
+                            watchUpdate = PhoneActiveHikeSnapshot("watch", pausedRecording),
                         ),
                     actions =
                         CompanionMenuActions(

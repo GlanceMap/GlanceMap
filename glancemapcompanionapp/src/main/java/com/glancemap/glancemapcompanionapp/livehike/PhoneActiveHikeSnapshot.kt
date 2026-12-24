@@ -82,7 +82,7 @@ internal fun PhoneActiveHikeSnapshot.replaces(current: PhoneActiveHikeSnapshot?)
         snapshot.recordedAtEpochMillis < current.snapshot.recordedAtEpochMillis -> false
         sourceNodeId == current.sourceNodeId || snapshot.phase != ActiveHikePhase.IDLE -> true
         else ->
-            current.snapshot.watchRecStatus(snapshot.recordedAtEpochMillis) in
+            current.watchRecStatus(receivedAtEpochMillis) in
                 setOf(WatchRecStatus.NONE, WatchRecStatus.STALE)
     }
 

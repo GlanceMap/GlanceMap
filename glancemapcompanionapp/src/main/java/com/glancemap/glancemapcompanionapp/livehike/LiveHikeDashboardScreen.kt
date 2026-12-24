@@ -124,7 +124,7 @@ private fun ColumnScope.LiveWatchSession(
     // Navigation can run with a recording; older watch apps send no dashboard and no such recording.
     val navigating = !recording && snapshot.phase != ActiveHikePhase.IDLE
     val recordingShown = recording || dashboard?.recording != null
-    WatchRecStatusBanner(snapshot, now)
+    WatchRecStatusBanner(update, now)
     WatchConnectionIndicator(update, now)
     if (navigating) {
         if (recordingShown) WatchSectionTitle(stringResource(R.string.live_watch_navigation))
@@ -314,12 +314,13 @@ internal fun WatchRecScreen(
 /** Uses the phone recorder's red and yellow while the watch is reporting; older updates turn neutral. */
 @Composable
 private fun WatchRecStatusBanner(
-    snapshot: ActiveHikeSnapshot,
+    update: PhoneActiveHikeSnapshot,
     now: Long,
 ) {
+    val snapshot = update.snapshot
     val textResources = LocalResources.current
     val colors = MaterialTheme.colorScheme
-    val status = rememberWatchRecStatus(snapshot)
+    val status = rememberWatchRecStatus(update)
     val paused = snapshot.phase == ActiveHikePhase.RECORDING_PAUSED || snapshot.phase == ActiveHikePhase.PAUSED
     val (containerColor, contentColor) =
         when {

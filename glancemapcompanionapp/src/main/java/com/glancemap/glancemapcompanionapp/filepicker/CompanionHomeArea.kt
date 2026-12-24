@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.WbCloudy
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 
 internal enum class CompanionHomeArea(
     @StringRes val titleResource: Int,
@@ -55,7 +55,7 @@ internal val companionMenuSections =
 internal data class CompanionMenuState(
     val activeArea: CompanionHomeArea,
     val debugCaptureActive: Boolean,
-    val watchSnapshot: ActiveHikeSnapshot? = null,
+    val watchUpdate: PhoneActiveHikeSnapshot? = null,
     val mapGpsOff: Boolean = false,
     val watchEnabled: Boolean = true,
 )

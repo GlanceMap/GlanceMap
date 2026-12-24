@@ -35,7 +35,16 @@ class WatchRecStatusTest {
         )
     }
 
-    private fun snapshot(phase: ActiveHikePhase) =
+    @Test
+    fun aWatchClockThatIsBehindDoesNotMakeAFreshUpdateStale() {
+        val update = snapshot(ActiveHikePhase.RECORDING).copy(receivedAtEpochMillis = NOW + 300_000L)
+        assertEquals(WatchRecStatus.RECORDING, update.watchRecStatus(NOW + 301_000L))
+        assertEquals(WatchRecStatus.STALE, update.watchRecStatus(NOW + 360_001L))
+    }
+
+    private fun snapshot(phase: ActiveHikePhase) = PhoneActiveHikeSnapshot("watch", watchSnapshot(phase))
+
+    private fun watchSnapshot(phase: ActiveHikePhase) =
         ActiveHikeSnapshot(
             phase = phase,
             routeId = null,

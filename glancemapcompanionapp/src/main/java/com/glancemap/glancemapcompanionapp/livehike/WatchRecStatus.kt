@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.glancemap.shared.transfer.ActiveHikePhase
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.delay
 
 private const val WATCH_REC_STALE_AFTER_MILLIS = 60_000L
@@ -25,22 +24,25 @@ internal enum class WatchRecStatus {
     STALE,
 }
 
-internal fun ActiveHikeSnapshot?.watchRecStatus(nowEpochMillis: Long): WatchRecStatus =
-    when {
+/** Counts from when the phone received the update, so a difference between the two clocks does not matter. */
+internal fun PhoneActiveHikeSnapshot?.watchRecStatus(nowEpochMillis: Long): WatchRecStatus {
+    val phase = this?.snapshot?.phase
+    return when {
         this == null || phase == ActiveHikePhase.IDLE || phase == ActiveHikePhase.FINISHED -> WatchRecStatus.NONE
-        nowEpochMillis - recordedAtEpochMillis > WATCH_REC_STALE_AFTER_MILLIS -> WatchRecStatus.STALE
+        nowEpochMillis - receivedAtEpochMillis > WATCH_REC_STALE_AFTER_MILLIS -> WatchRecStatus.STALE
         phase == ActiveHikePhase.RECORDING -> WatchRecStatus.RECORDING
         else -> WatchRecStatus.ACTIVE
     }
+}
 
 @Composable
-internal fun rememberWatchRecStatus(snapshot: ActiveHikeSnapshot?): WatchRecStatus {
-    val status by produceState(snapshot.watchRecStatus(System.currentTimeMillis()), snapshot) {
-        value = snapshot.watchRecStatus(System.currentTimeMillis())
+internal fun rememberWatchRecStatus(update: PhoneActiveHikeSnapshot?): WatchRecStatus {
+    val status by produceState(update.watchRecStatus(System.currentTimeMillis()), update) {
+        value = update.watchRecStatus(System.currentTimeMillis())
         // Only a running session can become stale, so nothing ticks once it has.
         while (value == WatchRecStatus.RECORDING || value == WatchRecStatus.ACTIVE) {
             delay(STATUS_REFRESH_MILLIS)
-            value = snapshot.watchRecStatus(System.currentTimeMillis())
+            value = update.watchRecStatus(System.currentTimeMillis())
         }
     }
     return status

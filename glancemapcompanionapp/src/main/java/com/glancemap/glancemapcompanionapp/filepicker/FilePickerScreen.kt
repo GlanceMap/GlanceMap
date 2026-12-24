@@ -468,7 +468,7 @@ internal fun FilePickerScreen(
                 CompanionMenuState(
                     activeArea = activeHomeArea,
                     debugCaptureActive = debugCaptureState.active,
-                    watchSnapshot = activeHikeSnapshot?.snapshot,
+                    watchUpdate = activeHikeSnapshot,
                     mapGpsOff = mapGpsOff,
                     watchEnabled = watchEnabled,
                 ),

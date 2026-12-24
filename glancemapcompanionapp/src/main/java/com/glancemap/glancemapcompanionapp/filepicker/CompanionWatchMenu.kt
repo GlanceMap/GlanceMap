@@ -21,13 +21,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.livehike.PhoneActiveHikeSnapshot
 import com.glancemap.glancemapcompanionapp.livehike.WatchRecStatus
 import com.glancemap.glancemapcompanionapp.livehike.liveStatusText
 import com.glancemap.glancemapcompanionapp.livehike.rememberWatchRecStatus
 import com.glancemap.glancemapcompanionapp.livehike.toLiveTimeText
 import com.glancemap.glancemapcompanionapp.map.recording.formatRecordingDistance
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
-import com.glancemap.shared.transfer.ActiveHikeSnapshot
 
 /** The Android robot's official colour; the robot is credited in licenses/DATA_AND_ASSET_ATTRIBUTION.md. */
 private val androidGreen = Color(0xFF34A853)
@@ -78,13 +78,13 @@ private fun WatchRecRow(
     state: CompanionMenuState,
     actions: CompanionMenuActions,
 ) {
-    val snapshot = state.watchSnapshot
-    val status = rememberWatchRecStatus(snapshot)
+    val update = state.watchUpdate
+    val status = rememberWatchRecStatus(update)
     CompanionDrawerRow(
         label = stringResource(R.string.menu_live_hike),
         icon = Icons.Filled.RadioButtonChecked,
         iconTint = MaterialTheme.colorScheme.error.takeIf { status == WatchRecStatus.RECORDING },
-        supportingText = snapshot?.menuStatusText(status)?.let { DrawerSupportingText(it) },
+        supportingText = update?.menuStatusText(status)?.let { DrawerSupportingText(it) },
         action =
             DrawerRowAction.Navigate(state.activeArea == CompanionHomeArea.LIVE_HIKE) {
                 actions.onNavigate(CompanionHomeArea.LIVE_HIKE)
@@ -93,18 +93,18 @@ private fun WatchRecRow(
 }
 
 @Composable
-private fun ActiveHikeSnapshot.menuStatusText(status: WatchRecStatus): String? {
+private fun PhoneActiveHikeSnapshot.menuStatusText(status: WatchRecStatus): String? {
     val context = LocalContext.current
     val isMetric = remember(this) { PhoneGeneralSettingsPreferences(context).load().isMetric }
     return when (status) {
         WatchRecStatus.NONE -> null
         WatchRecStatus.STALE ->
-            stringResource(R.string.live_hike_watch_update_value, recordedAtEpochMillis.toLiveTimeText())
+            stringResource(R.string.live_hike_watch_update_value, receivedAtEpochMillis.toLiveTimeText())
         WatchRecStatus.RECORDING ->
             listOfNotNull(
-                liveStatusText(),
-                distanceFromStartMeters?.let { formatRecordingDistance(context, it, isMetric) },
+                snapshot.liveStatusText(),
+                snapshot.distanceFromStartMeters?.let { formatRecordingDistance(context, it, isMetric) },
             ).joinToString(" · ")
-        WatchRecStatus.ACTIVE -> liveStatusText()
+        WatchRecStatus.ACTIVE -> snapshot.liveStatusText()
     }
 }
