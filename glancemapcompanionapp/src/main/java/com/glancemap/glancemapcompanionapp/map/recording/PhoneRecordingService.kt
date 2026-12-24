@@ -315,8 +315,6 @@ internal class PhoneRecordingService :
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun isIdle() = !sessionLifecycle.state.isActive && guidanceRoute == null
-
     /** A recovered draft that is no longer active (or failed to load) keeps nothing running. */
     private suspend fun restoreOrStopLocked(startId: Int) {
         if (!sessionLifecycle.state.isActive) restoreDraft(startForegroundIfActive = true)
@@ -336,8 +334,10 @@ internal class PhoneRecordingService :
         startId: Int,
     ): Int {
         if (intent?.phoneRecordingPauseSource() == PhoneRecordingPauseSource.NOTIFICATION) {
-            // The notification outlived its process: bring back what it showed before its action runs.
-            serviceScope.launch { locationLock.withLock { if (isIdle()) restoreOrStopLocked(startId) } }
+            // The notification outlived its process: bring it back. Undispatched, to lock before its action.
+            serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                locationLock.withLock { restoreOrStopLocked(startId) }
+            }
         }
         when (intent?.action) {
             ACTION_START -> {
