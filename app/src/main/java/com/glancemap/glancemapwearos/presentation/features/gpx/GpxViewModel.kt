@@ -149,7 +149,8 @@ class GpxViewModel(
             },
         )
 
-    private val maxMetaCacheEntries = 128
+    // Reading a longer list in order would drop each summary just before the next reload needs it.
+    private val maxMetaCacheEntries = 512
     private val maxProfileCacheEntries = 24
     private var etaModelConfig =
         GpxEtaModelConfig(
@@ -377,6 +378,7 @@ class GpxViewModel(
         }
     }
 
+    /** Entries of the other files stay: each one is checked against its file's size and time when it is read. */
     private fun removeCachedGpx(path: String) {
         synchronized(cacheLock) {
             reloadGeneration += 1L
@@ -925,7 +927,7 @@ class GpxViewModel(
                         enabled = savedFile.absolutePath in activePaths,
                     )
                 }
-                clearAllGpxCaches()
+                removeCachedGpx(filePath)
                 if (turnByTurnGuidance.session.value?.trackId == filePath) stopTurnByTurnGuidance()
                 if (trackInspection.inspectedTrackId == filePath) dismissInspection()
                 if (_elevationProfileUiState.value?.trackPath == filePath) dismissElevationProfile()
@@ -1279,7 +1281,7 @@ class GpxViewModel(
                     runCatching { routeToolOperations.applyModification(session, onProgress) }
                 }
             if (result.isSuccess) {
-                clearAllGpxCaches()
+                removeCachedGpx(result.getOrThrow().filePath)
                 dismissInspection()
                 reloadGpxFilesAndWait()
                 onComplete(result)
@@ -1369,7 +1371,7 @@ class GpxViewModel(
                     }
                 }
             if (result.isSuccess) {
-                clearAllGpxCaches()
+                removeCachedGpx(result.getOrThrow().filePath)
                 dismissInspection()
                 onComplete(result)
                 requestGpxReload()
@@ -1390,7 +1392,7 @@ class GpxViewModel(
                     runCatching { routeToolOperations.renameSavedRoute(filePath, newName) }
                 }
             if (result.isSuccess) {
-                clearAllGpxCaches()
+                removeCachedGpx(filePath)
                 if (trackInspection.inspectedTrackId == filePath) dismissInspection()
                 if (_elevationProfileUiState.value?.trackPath == filePath) dismissElevationProfile()
                 reloadGpxFilesAndWait()
