@@ -15,9 +15,11 @@ Questo documento riguarda software e risorse open source usati dall'app orologio
 | OkHttp | `com.squareup.okhttp3:okhttp*` | Apache License 2.0 | https://github.com/square/okhttp |
 | Okio | `com.squareup.okio:okio*` | Apache License 2.0 | https://github.com/square/okio |
 | Gson | `com.google.code.gson:gson` | Apache License 2.0 | https://github.com/google/gson |
-| Accompanist | `com.google.accompanist:*` | Apache License 2.0 | https://github.com/google/accompanist |
+| Guava | `com.google.guava:*` | Apache License 2.0 | https://github.com/google/guava |
+| Checker Framework annotations | `org.checkerframework:checker-qual` | MIT License | https://github.com/typetools/checker-framework |
+| Timber | `com.jakewharton.timber:timber` | Apache License 2.0 | https://github.com/JakeWharton/timber |
 | AndroidSVG | `com.caverock:androidsvg` | Apache License 2.0 | https://github.com/BigBadaboom/androidsvg |
-| WorldWind Kotlin | `earth.worldwind:worldwind:2.1.1`, `earth.worldwind:worldwind-assets:1.0.0` | Apache License 2.0; bundled GLU code includes the licence below | https://github.com/WorldWindEarth/WorldWindKotlin |
+| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.0`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0; bundled GLU code includes the licence below | https://github.com/WorldWindEarth/WorldWindKotlin |
 | Mapsforge | `com.github.mapsforge.mapsforge:*` (`mapsforge-map`, `mapsforge-map-android`, `mapsforge-themes`, ecc.) | LGPL-3.0-or-later (con deroga al collegamento statico/opere derivate dichiarata da Mapsforge nel README) | https://github.com/mapsforge/mapsforge |
 | MapLibre Native Android | `org.maplibre.gl:*` (`android-sdk`, `android-sdk-geojson`, `android-sdk-turf`, `maplibre-android-gestures`) | BSD 2-Clause License | https://github.com/maplibre/maplibre-native |
 | BRouter | Moduli inclusi `:brouter-core`, `:brouter-codec`, `:brouter-expressions`, `:brouter-mapaccess`, `:brouter-util` da `third_party/brouter/*` | MIT License | https://github.com/abrensch/brouter |
@@ -49,7 +51,7 @@ Questo file aiuta la revisione interna delle dipendenze transitive oltre alle fa
 
 ## WorldWind Kotlin
 
-- Versione: 2.1.1, con worldwind-assets 1.0.0.
+- Versione: 2.2.0, con worldwind-assets 1.1.0.
 - Sorgente: https://github.com/WorldWindEarth/WorldWindKotlin
 - Licenza: Apache-2.0.
 - Le dipendenze transitive a runtime sono elencate in `RUNTIME_DEPENDENCIES_RESOLVED.txt`.

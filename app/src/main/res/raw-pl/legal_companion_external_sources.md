@@ -74,7 +74,7 @@ Ten plik wymienia zewnętrzne strony i API używane przez aplikację towarzyszą
 
 ## 7) Opcjonalny widok terenu 3D (przegląd 2026-11-01)
 
-- Obraz jest renderowany na urządzeniu przez WorldWind Kotlin 2.1.1 (Apache-2.0); zobacz informacje o podmiotach trzecich. Domyślne usługi obrazów i wysokości WorldWind nie są używane.
+- Obraz jest renderowany na urządzeniu przez WorldWind Kotlin 2.2.0 (Apache-2.0); zobacz informacje o podmiotach trzecich. Domyślne usługi obrazów i wysokości WorldWind nie są używane.
 - Mapy offline: obraz pochodzi z wybranej lokalnej mapy i motywu, a wysokość z plików lokalnych. Mapy offline nigdy nie używają wysokości online.
 - Mapy rastrowe online: kafelki są pobierane bezpośrednio od wybranego dostawcy, którego informacja o autorstwie pozostaje widoczna. Dostawcy stylów wektorowych nie są obsługiwani w 3D.
 - Wysokość online, gdy jest włączona dla mapy online, używa kafelków Terrarium Mapterhorn z `tiles.mapterhorn.com`.

@@ -74,7 +74,7 @@ Este archivo enumera los sitios web y API de terceros que la app del teléfono u
 
 ## 7) Vista opcional del terreno en 3D (revisado el 2026-11-01)
 
-- WorldWind Kotlin 2.1.1 (Apache-2.0) realiza el renderizado en el dispositivo; consulta los avisos de terceros. No se usan los servicios de imágenes y elevación predeterminados de WorldWind.
+- WorldWind Kotlin 2.2.0 (Apache-2.0) realiza el renderizado en el dispositivo; consulta los avisos de terceros. No se usan los servicios de imágenes y elevación predeterminados de WorldWind.
 - Mapas sin conexión: las imágenes proceden del mapa y tema locales seleccionados y la elevación, de archivos locales. Estos mapas nunca usan elevación en línea.
 - Mapas ráster en línea: las teselas se solicitan directamente al proveedor elegido, cuya atribución permanece visible. Los proveedores de estilos vectoriales no son compatibles con 3D.
 - Si se activa con un mapa en línea, la elevación en línea usa teselas Terrarium de Mapterhorn de `tiles.mapterhorn.com`.

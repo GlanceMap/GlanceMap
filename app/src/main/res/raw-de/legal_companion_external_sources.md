@@ -74,7 +74,7 @@ Diese Datei führt Websites und APIs Dritter auf, die die Begleit-App für Downl
 
 ## 7) Optionale 3D-Geländeansicht (geprüft am 2026-11-01)
 
-- Die Darstellung erfolgt auf dem Gerät durch WorldWind Kotlin 2.1.1 (Apache-2.0); siehe Hinweise zu Drittanbietern. Die voreingestellten Bild- und Höhendienste von WorldWind werden nicht verwendet.
+- Die Darstellung erfolgt auf dem Gerät durch WorldWind Kotlin 2.2.0 (Apache-2.0); siehe Hinweise zu Drittanbietern. Die voreingestellten Bild- und Höhendienste von WorldWind werden nicht verwendet.
 - Offlinekarten: Die Kartendarstellung stammt aus der gewählten lokalen Karte und dem Thema, die Höhe aus lokalen Höhendateien. Offlinekarten verwenden niemals Online-Höhendaten.
 - Online-Rasterkarten: Kacheln werden direkt beim gewählten Anbieter angefordert, dessen Nennung sichtbar bleibt. Vektorbasierte Anbieter werden in 3D nicht unterstützt.
 - Online-Höhendaten verwenden, falls bei einer Onlinekarte aktiviert, Mapterhorn-Terrarium-Kacheln von `tiles.mapterhorn.com`.
