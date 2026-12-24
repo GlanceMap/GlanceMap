@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.transfer.service.internal
 import android.content.Context
 import android.net.Uri
 import android.net.wifi.WifiManager
-import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -13,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.captureErrorClass
 import com.glancemap.glancemapcompanionapp.diagnostics.captureFileRef
 import com.glancemap.glancemapcompanionapp.diagnostics.captureReason
 import com.glancemap.glancemapcompanionapp.diagnostics.captureWatchRef
+import com.glancemap.glancemapcompanionapp.power.AndroidPhoneWorkLocks
 import com.glancemap.glancemapcompanionapp.transfer.FileExistenceChecker
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferHistoryItem
 import com.glancemap.glancemapcompanionapp.transfer.FileTransferUiState
@@ -294,27 +294,14 @@ internal class BatchTransferRunner(
 
         val anyRequiresWifi = transferPlans.any { TransferStrategyFactory.usesWifi(it.strategyKind) }
 
-        val wakeLock =
-            powerManager
-                .newWakeLock(
-                    PowerManager.PARTIAL_WAKE_LOCK,
-                    "GlanceMap:FileTransferBatch",
-                ).apply { setReferenceCounted(false) }
-
-        val wifiLock =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "GlanceMap:WifiTransferBatch")
-            } else {
-                @Suppress("DEPRECATION")
-                wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "GlanceMap:WifiTransferBatch")
-            }.apply { setReferenceCounted(false) }
         var sharedHttpStrategy: HttpTransferServer? = null
         var preferChannelForRemainingBatch = false
         control.sharedHttpStrategyRef = null
 
         try {
-            wakeLock.acquire(2 * 60 * 60 * 1000L)
-            if (anyRequiresWifi) wifiLock.acquire()
+            control.pauseGate.holdWhileWorking(
+                AndroidPhoneWorkLocks(powerManager, wifiManager, "TransferBatch", keepWifi = anyRequiresWifi),
+            )
 
             if (anyRequiresWifi) {
                 if (!selectionContext.wifiAvailable) {
@@ -728,8 +715,7 @@ internal class BatchTransferRunner(
             clearActiveTransfer()
             runCatching { sharedHttpStrategy?.close() }
             control.sharedHttpStrategyRef = null
-            if (wakeLock.isHeld) wakeLock.release()
-            if (wifiLock.isHeld) wifiLock.release()
+            control.pauseGate.releaseLocks()
             notificationHelper.stopForeground()
         }
     }

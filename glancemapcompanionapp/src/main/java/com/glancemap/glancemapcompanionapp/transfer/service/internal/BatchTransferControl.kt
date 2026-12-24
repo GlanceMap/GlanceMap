@@ -9,7 +9,6 @@ import com.glancemap.glancemapcompanionapp.transfer.files.TransferNotifications
 import com.glancemap.glancemapcompanionapp.transfer.strategy.HttpTransferServer
 import com.glancemap.glancemapcompanionapp.transfer.strategy.TransferStrategy
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.atomic.AtomicBoolean
@@ -27,7 +26,7 @@ internal class BatchTransferControl(
     private val addHistoryItems: (List<FileTransferHistoryItem>) -> Unit,
     private val nextHistoryId: () -> Long,
 ) {
-    private val paused = AtomicBoolean(false)
+    val pauseGate = BatchTransferPauseGate()
     private val cancelRequested = AtomicBoolean(false)
     private val httpPauseRequested = AtomicBoolean(false)
 
@@ -44,7 +43,7 @@ internal class BatchTransferControl(
 
     /** Clears the pause and cancel flags at the start and end of a batch. */
     fun resetFlags() {
-        paused.set(false)
+        pauseGate.setPaused(false)
         cancelRequested.set(false)
         httpPauseRequested.set(false)
     }
@@ -70,10 +69,7 @@ internal class BatchTransferControl(
 
     suspend fun awaitIfPaused() {
         throwIfCancellationRequested()
-        while (paused.get()) {
-            throwIfCancellationRequested()
-            delay(200L)
-        }
+        pauseGate.awaitWhilePaused()
         throwIfCancellationRequested()
     }
 
@@ -81,7 +77,7 @@ internal class BatchTransferControl(
         val state = uiState.value
         if (!state.isTransferring && !state.isPaused) return false
         cancelRequested.set(true)
-        paused.set(false)
+        pauseGate.setPaused(false)
         PhoneTransferDiagnostics.warn("Batch", "Cancel requested by user")
         uiState.update {
             it.copy(
@@ -106,7 +102,7 @@ internal class BatchTransferControl(
     }
 
     fun handleCancel(label: String?) {
-        paused.set(false)
+        pauseGate.setPaused(false)
         cancelRequested.set(false)
         activeStrategy = null
         sharedHttpStrategyRef = null
@@ -146,7 +142,7 @@ internal class BatchTransferControl(
             "Transfer failed file=${captureFileRef(fileName)}",
             e,
         )
-        paused.set(false)
+        pauseGate.setPaused(false)
         cancelRequested.set(false)
         activeStrategy = null
         sharedHttpStrategyRef = null
@@ -181,7 +177,7 @@ internal class BatchTransferControl(
         val fileName = currentFileNameInternal
         val progressText =
             if (httpStrategy != null && !transferId.isNullOrBlank() && !nodeId.isNullOrBlank()) {
-                paused.set(true)
+                pauseGate.setPaused(true)
                 httpPauseRequested.set(true)
                 PhoneTransferDiagnostics.warn(
                     "Batch",
@@ -199,7 +195,7 @@ internal class BatchTransferControl(
                     existingText = uiState.value.progressText,
                 )
             } else {
-                paused.set(true)
+                pauseGate.setPaused(true)
                 PhoneTransferDiagnostics.warn("Batch", "Paused by user")
                 "Paused by user"
             }
@@ -211,7 +207,7 @@ internal class BatchTransferControl(
         val state = uiState.value
         if (!state.isPaused) return false
 
-        paused.set(false)
+        pauseGate.setPaused(false)
         httpPauseRequested.set(false)
         PhoneTransferDiagnostics.log("Batch", "Resume requested by user")
         uiState.update {

@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import com.glancemap.glancemapwearos.GlanceMapWearApp
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.transfer.runtime.BACKGROUND_WIFI_LOCK_MODE
 import com.glancemap.glancemapwearos.core.service.transfer.runtime.DownloadNetworkLease
 import com.glancemap.glancemapwearos.presentation.ACTION_OPEN_OAM_EXTRACTION
 import com.glancemap.glancemapwearos.presentation.MainActivity
@@ -572,7 +573,7 @@ class OamDownloadForegroundService : Service() {
             val wifiManager = applicationContext.getSystemService(WifiManager::class.java)
             wifiLock =
                 wifiManager
-                    ?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, WIFI_LOCK_TAG)
+                    ?.createWifiLock(BACKGROUND_WIFI_LOCK_MODE, WIFI_LOCK_TAG)
                     ?.apply {
                         setReferenceCounted(false)
                         runCatching { acquire() }

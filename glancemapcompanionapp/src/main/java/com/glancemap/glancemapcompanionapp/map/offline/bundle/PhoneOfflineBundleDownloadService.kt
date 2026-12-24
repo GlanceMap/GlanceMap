@@ -10,7 +10,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
@@ -36,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundle
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleStore
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.refreshForces
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.power.AndroidPhoneWorkLocks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +55,14 @@ internal class PhoneOfflineBundleDownloadService : Service() {
     private lateinit var downloader: PhoneOfflineBundleDownloader
     private lateinit var storage: PhoneOfflineStorage
     private lateinit var notificationManager: NotificationManager
+    private val workLocks by lazy {
+        AndroidPhoneWorkLocks(
+            powerManager = getSystemService(PowerManager::class.java),
+            wifiManager = applicationContext.getSystemService(WifiManager::class.java),
+            tag = "OfflineMapDownload",
+            keepWifi = true,
+        )
+    }
     private var operationJob: Job? = null
     private var stopRequest: StopRequest? = null
     private var foregroundStarted = false
@@ -161,7 +172,9 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         val initialProgress =
             phoneOfflineBundlePreparingProgress(selection.area.region)
         if (!startForegroundFor(selection.area.region, initialProgress)) {
-            handleFailure(operation, selection.area.id, PhoneOfflineBundleFailure.STORAGE)
+            // Android refused to run it now; nothing is wrong with the files, so it waits for Resume.
+            operationStore.save(operation.copy(status = PhoneOfflineBundleOperationStatus.PAUSED))
+            publishStoppedState(operation, StopRequest.PAUSE)
             return
         }
         PhoneOfflineBundleDownloadRuntime.publish(
@@ -177,6 +190,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
         PhoneOfflineBundleFileChanges.begin(storage.bundleFileRoots())
         try {
             for (index in initialOperation.nextSelectionIndex until initialOperation.selections.size) {
+                workLocks.acquire() // Again for each area, so a long list does not outlive the lock's time limit.
                 val selection = initialOperation.selections[index]
                 val area = selection.area
                 val initialProgress =
@@ -224,6 +238,7 @@ internal class PhoneOfflineBundleDownloadService : Service() {
                 stopSelf()
             }
         } finally {
+            workLocks.release()
             operationJob = null
         }
     }

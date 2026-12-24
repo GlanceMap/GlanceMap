@@ -1,7 +1,6 @@
 package com.glancemap.glancemapwearos.core.service.transfer.runtime
 import android.content.Context
 import android.net.wifi.WifiManager
-import android.os.Build
 import android.os.PowerManager
 import com.glancemap.glancemapwearos.core.service.diagnostics.EnergyDiagnostics
 import java.util.IdentityHashMap
@@ -47,12 +46,7 @@ internal class TransferLockManager(
     }
 
     fun acquireWifiLock(tag: String): WifiManager.WifiLock =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, tag)
-        } else {
-            @Suppress("DEPRECATION")
-            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, tag)
-        }.apply {
+        wifiManager.createWifiLock(BACKGROUND_WIFI_LOCK_MODE, tag).apply {
             setReferenceCounted(false)
             acquire()
         }
@@ -61,3 +55,10 @@ internal class TransferLockManager(
         if (wifiLock.isHeld) wifiLock.release()
     }
 }
+
+/**
+ * Works with the screen off. Low latency, its replacement, only works with the screen on and the app in front;
+ * from Android 14 the platform treats both the same.
+ */
+@Suppress("DEPRECATION")
+internal const val BACKGROUND_WIFI_LOCK_MODE = WifiManager.WIFI_MODE_FULL_HIGH_PERF

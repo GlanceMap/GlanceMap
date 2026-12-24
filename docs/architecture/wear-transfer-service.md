@@ -139,6 +139,8 @@ callbacks; late callbacks from an earlier generation cannot repopulate a restart
 Low-latency Wi-Fi locks are not screen-off protection: Android only activates that mode while the
 screen is on. The standalone DEM path uses its foreground owner, bounded CPU wake lock, and retained
 network requests instead. Bluetooth/cellular internet remains usable when Wi-Fi is unavailable.
+Where a transfer does hold a Wi-Fi lock it uses the high-performance mode (`BACKGROUND_WIFI_LOCK_MODE`),
+which also works with the screen off up to Android 13; from Android 14 the platform treats both the same.
 
 ## OAM network handoff
 
