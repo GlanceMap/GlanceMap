@@ -18,7 +18,14 @@ class PhoneLayerHiddenTilesTest {
 
         assertEquals(listOf(Shortcut.NIGHT, Shortcut.CONTOURS), state.hiddenShortcuts)
         assertEquals(
-            listOf(Overlay.NAMES, Overlay.HIKING_ROUTES, Overlay.WINTER_ROUTES, Overlay.RADAR, Overlay.LIGHTNING),
+            listOf(
+                Overlay.NAMES,
+                Overlay.HIKING_ROUTES,
+                Overlay.WINTER_ROUTES,
+                Overlay.RADAR,
+                Overlay.LIGHTNING,
+                Overlay.SNOW,
+            ),
             state.visibleOverlays,
         )
         assertEquals(9, state.hiddenTileCount)

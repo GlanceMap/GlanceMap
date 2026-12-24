@@ -68,7 +68,7 @@ Bei eingeschaltetem Online-Routing sendet die Begleit-App die Punkte einer zu be
 
 Wenn du in der Companion-App das Overlay „Seezeichen“ einschaltest, fordert die Karte Bildkacheln mit Seezeichen für den angezeigten Bereich bei OpenSeaMap an. Das Overlay ist ausgeschaltet, bis du es einschaltest, und fordert nach dem Ausschalten keine Kacheln mehr an. Wenn du die Karte Open Waters: Seamap auswählst, werden Stil, Kacheln, Schriften und Symbole für den angezeigten Bereich bei Open Waters und VersaTiles angefordert. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort.
 
-Wenn du auf der Karte der Begleit-App Regenradar, Blitze oder Hitzepunkte einschaltest, fordert die App Radarbilder von NOAA/NWS (USA) oder EUMETNET OPERA (Europa, bereitgestellt von EUMETSAT), Blitzbilder von EUMETSAT oder Hitzepunkt-Bilder von NASA GIBS an. Diese Anfragen enthalten den angezeigten Kartenausschnitt, beim europäischen Radar die Teile des Bildes, die ihn abdecken, und die Bildzeit oder den UTC-Tag. Außerdem fragt die App jeden Dienst nach der Zeit seines neuesten Bildes, ohne Kartenposition. Das Regenradar sendet keine Anfragen, solange die Karte weder die USA noch Europa zeigt, und Blitze keine, solange sie weder Europa noch Afrika zeigt. Die Anfragen enden, wenn du das Overlay ausschaltest, die Karte ausblendest, zur 3D-Ansicht wechselst oder die App verlässt. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort. Die Overlays werden nicht als Offline-Download angeboten, kürzlich angezeigte Bilder können aber im Kartencache bleiben.
+Wenn du auf der Karte der Begleit-App Regenradar, Blitze, Schneedecke oder Hitzepunkte einschaltest, fordert die App Radarbilder von NOAA/NWS (USA) oder EUMETNET OPERA (Europa, bereitgestellt von EUMETSAT), Blitzbilder von EUMETSAT oder Schnee- oder Hitzepunkt-Bilder von NASA GIBS an. Diese Anfragen enthalten den angezeigten Kartenausschnitt, beim europäischen Radar die Teile des Bildes, die ihn abdecken, und die Bildzeit oder den UTC-Tag, bei Schnee auch die Tage davor. Außerdem fragt die App jeden Dienst nach der Zeit seines neuesten Bildes, ohne Kartenposition. Das Regenradar sendet keine Anfragen, solange die Karte weder die USA noch Europa zeigt, und Blitze keine, solange sie weder Europa noch Afrika zeigt. Die Anfragen enden, wenn du das Overlay ausschaltest, die Karte ausblendest, zur 3D-Ansicht wechselst oder die App verlässt. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort. Die Overlays werden nicht als Offline-Download angeboten, kürzlich angezeigte Bilder können aber im Kartencache bleiben.
 
 Wie bei üblichen Internetanfragen können Anbieter auch Standardmetadaten wie IP-Adresse, Anfragezeit, User-Agent und ähnliche Verbindungsdaten erhalten.
 
@@ -105,7 +105,7 @@ Von der aktuellen App-Konfiguration genutzte Anbieter:
 - `opengeo.ncep.noaa.gov` (optionales Regenradar, USA)
 - `s3.r1.cloud.eumetsat.int` (optionales Regenradar, Europa)
 - `view.eumetsat.int` (optionale Blitze, Europa und Afrika)
-- `gibs.earthdata.nasa.gov` (optionale Hitzepunkte)
+- `gibs.earthdata.nasa.gov` (optionale Schneedecke und Hitzepunkte)
 - `brouter.de` (Routing-Dateien, optionales Online-Routing)
 - `download.mapsforge.org`
 - `arkluz.com`

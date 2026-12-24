@@ -122,7 +122,7 @@ internal object PhoneConditionsState {
         when (value) {
             PhoneConditionsLayer.RADAR -> radarInView
             PhoneConditionsLayer.LIGHTNING -> lightningInView
-            PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> true
+            PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS, PhoneConditionsLayer.SNOW -> true
         }
 }
 
@@ -134,7 +134,9 @@ private const val RADAR_REFRESH_MILLIS = 120_000L
 
 /** A new image comes every five minutes, at no fixed moment. */
 private const val LIGHTNING_REFRESH_MILLIS = 120_000L
-private const val HOTSPOT_REFRESH_MILLIS = 3_600_000L
+
+/** Both satellites pass a few times a day. */
+private const val NASA_REFRESH_MILLIS = 3_600_000L
 
 /** Kept for the app process, so that turning an overlay off and on does not ask the provider again. */
 private object PhoneConditionsFeeds {
@@ -161,12 +163,23 @@ private object PhoneConditionsFeeds {
         }
 
     val hotspots =
-        PhoneConditionsFeed(HOTSPOT_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
-            val today = LocalDate.now(ZoneOffset.UTC)
-            read(PhoneOverlayKind.HOTSPOTS, "$NASA_DOMAINS_URL${today.plusDays(1)}") { xml ->
-                parseNasaHotspotDay(xml, today)
-            }
+        PhoneConditionsFeed(NASA_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            nasaDay(PhoneOverlayKind.HOTSPOTS, NASA_DOMAINS_URL)
         }
+
+    val snow =
+        PhoneConditionsFeed(NASA_REFRESH_MILLIS, SystemClock::elapsedRealtime) {
+            nasaDay(PhoneOverlayKind.SNOW, SNOW_DAYS_URL)
+        }
+
+    /** The latest day of the layer that [url] asks for; the last day to list goes at its end. */
+    private suspend fun nasaDay(
+        kind: PhoneOverlayKind,
+        url: String,
+    ): LocalDate? {
+        val today = LocalDate.now(ZoneOffset.UTC)
+        return read(kind, "$url${today.plusDays(1)}") { parseNasaDay(it, today) }
+    }
 
     private suspend fun <T> read(
         kind: PhoneOverlayKind,
@@ -214,6 +227,7 @@ internal fun MaintainPhoneConditions(visible: Boolean) {
                 PhoneConditionsLayer.RADAR -> keepRadarCurrent(region)
                 PhoneConditionsLayer.LIGHTNING -> keepCurrent(PhoneConditionsFeeds.lightning, ::lightningImage)
                 PhoneConditionsLayer.HOTSPOTS -> keepCurrent(PhoneConditionsFeeds.hotspots, ::hotspotImage)
+                PhoneConditionsLayer.SNOW -> keepCurrent(PhoneConditionsFeeds.snow, ::snowImage)
             }
         }
     }

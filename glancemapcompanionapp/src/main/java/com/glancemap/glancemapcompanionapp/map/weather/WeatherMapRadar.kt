@@ -7,19 +7,26 @@ import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 
-/** The radar shows now and the forecast a chosen hour. Their colours would mix, so the last one turned on shows. */
+/**
+ * The radar and the snow cover show what is there now, the forecast a chosen hour. Their colours would mix, so the last
+ * one turned on shows.
+ */
 @Composable
 internal fun ShowRadarOrForecast(settings: MutableState<PhoneMapSettings>) {
     val forecast = settings.value.weatherOverlayEnabled
-    val radar = PhoneConditionsState.layer == PhoneConditionsLayer.RADAR
+    val live = PhoneConditionsState.layer.takeIf { it.mixesWithForecast }
     LaunchedEffect(forecast) {
-        if (forecast && PhoneConditionsState.layer == PhoneConditionsLayer.RADAR) {
+        if (forecast && PhoneConditionsState.layer.mixesWithForecast) {
             PhoneConditionsState.select(PhoneConditionsLayer.NONE)
         }
     }
-    LaunchedEffect(radar) {
-        if (radar && settings.value.weatherOverlayEnabled) {
+    LaunchedEffect(live) {
+        if (live != null && settings.value.weatherOverlayEnabled) {
             settings.value = settings.value.copy(weatherOverlayEnabled = false)
         }
     }
 }
+
+/** The radar and the forecast both colour rain; snow on the ground and snow to come are both violet. */
+internal val PhoneConditionsLayer.mixesWithForecast: Boolean
+    get() = this == PhoneConditionsLayer.RADAR || this == PhoneConditionsLayer.SNOW

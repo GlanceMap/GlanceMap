@@ -61,7 +61,7 @@ private fun conditionsStatusLine(
     return when {
         issue != null -> stringResource(issue.lineFor(layer), stringResource(layer.label))
         frame != null -> stringResource(image.frameLine, conditionsFrameTime(frame))
-        day != null -> stringResource(R.string.map_conditions_hotspots_line, conditionsDayLabel(day))
+        day != null -> stringResource(image.dayLine, conditionsDayLabel(day))
         else -> stringResource(PhoneConditionsIssue.LOADING.lineFor(layer), stringResource(layer.label))
     }
 }
@@ -85,7 +85,7 @@ private fun PhoneConditionsDetails(
                     Text(stringResource(R.string.map_conditions_radar_time, conditionsFrameTime(it)))
                 }
                 image?.day?.let {
-                    Text(stringResource(R.string.map_conditions_hotspots_day, conditionsDayLabel(it)))
+                    Text(stringResource(image.dayDetail, conditionsDayLabel(it)))
                 }
                 Text(stringResource(layer.source(PhoneConditionsState.radarRegion)))
                 Text(stringResource(layer.limits))
@@ -110,6 +110,7 @@ internal val PhoneConditionsLayer.label: Int
         when (this) {
             PhoneConditionsLayer.RADAR -> R.string.map_conditions_radar
             PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning
+            PhoneConditionsLayer.SNOW -> R.string.map_conditions_snow
             PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> R.string.map_conditions_hotspots
         }
 
@@ -118,6 +119,7 @@ internal val PhoneConditionsLayer.label: Int
 private fun PhoneConditionsLayer.source(radarRegion: PhoneRadarRegion?): Int =
     when {
         this == PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_source
+        this == PhoneConditionsLayer.SNOW -> R.string.map_conditions_snow_source
         this != PhoneConditionsLayer.RADAR -> R.string.map_conditions_hotspots_source
         radarRegion == PhoneRadarRegion.US -> R.string.map_conditions_radar_source
         else -> R.string.map_conditions_radar_source_europe
@@ -130,6 +132,7 @@ private val PhoneConditionsLayer.limits: Int
         when (this) {
             PhoneConditionsLayer.RADAR -> R.string.map_conditions_radar_warning
             PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_warning
+            PhoneConditionsLayer.SNOW -> R.string.map_conditions_snow_warning
             PhoneConditionsLayer.NONE, PhoneConditionsLayer.HOTSPOTS -> R.string.map_conditions_hotspots_warning
         }
 
@@ -140,6 +143,22 @@ private val PhoneConditionsImage.frameLine: Int
             layer == PhoneConditionsLayer.LIGHTNING -> R.string.map_conditions_lightning_line
             region == PhoneRadarRegion.EUROPE -> R.string.map_conditions_radar_line_europe
             else -> R.string.map_conditions_radar_line
+        }
+
+@get:StringRes
+private val PhoneConditionsImage.dayLine: Int
+    get() =
+        when (layer) {
+            PhoneConditionsLayer.SNOW -> R.string.map_conditions_snow_line
+            else -> R.string.map_conditions_hotspots_line
+        }
+
+@get:StringRes
+private val PhoneConditionsImage.dayDetail: Int
+    get() =
+        when (layer) {
+            PhoneConditionsLayer.SNOW -> R.string.map_conditions_snow_day
+            else -> R.string.map_conditions_hotspots_day
         }
 
 @StringRes

@@ -106,7 +106,7 @@ above the map search control; the renderer retains its own attribution control
 for any additional credits supplied by a style or terrain source. When the credits wrap onto
 more than one line, as with heat hotspots and sea marks both on a narrow phone,
 the top controls, the search with its scale bar and the overlay status move down
-by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them. Rain radar and
+by the extra lines (`phoneMapCreditsShift`) instead of being drawn under them. Rain radar, snow cover and
 heat hotspots add their provider's credit the same way over online and offline maps, only while an
 image is up.
 
@@ -201,7 +201,7 @@ the offline basemap, and is unavailable in terrain preview. MapLibre adds a rast
 source to each style. Over an offline map, Mapsforge draws every tile overlay through one HTTP client with a 48 MB disk
 cache (`PhoneOverlayTileHttp`, `overlay-tiles` in the app's cache folder), so reopening the map does not download the
 same tiles again. It follows each service's own cache headers, as MapLibre does online: an expired tile is checked with
-the server and one marked `no-store` is not kept. Rain radar, lightning and heat hotspots use another client
+the server and one marked `no-store` is not kept. Rain radar, lightning, snow cover and heat hotspots use another client
 (`PhoneConditionsHttp.kt`) that keeps nothing on disk. GPX and POI annotations
 stay above it. Both renderers overzoom the last available tiles above zoom 18.
 Credits are visible with the map. [OpenSeaMap's FAQ](https://openseamap.org/index.php?L=1&id=faq)

@@ -35,7 +35,8 @@ internal fun parseWmsFrame(
             ?.maxOrNull()
     }.getOrNull()
 
-internal fun parseNasaHotspotDay(
+/** The latest day NASA lists for a layer, unless it is too old. */
+internal fun parseNasaDay(
     xml: String,
     today: LocalDate,
 ): LocalDate? =
@@ -55,13 +56,13 @@ internal fun parseNasaHotspotDay(
                 ?.split(',')
                 ?.mapNotNull { period -> runCatching { LocalDate.parse(period.trim().split('/')[1]) }.getOrNull() }
                 ?.maxOrNull()
-        usableNasaHotspotDay(latest, today)
+        usableNasaDay(latest, today)
     }.getOrNull()
 
-internal fun usableNasaHotspotDay(
+internal fun usableNasaDay(
     day: LocalDate?,
     today: LocalDate,
-): LocalDate? = day?.takeIf { !it.isAfter(today) && ChronoUnit.DAYS.between(it, today) <= NASA_HOTSPOT_MAX_DAYS }
+): LocalDate? = day?.takeIf { !it.isAfter(today) && ChronoUnit.DAYS.between(it, today) <= NASA_MAX_DAYS }
 
 private fun parseConditionsXml(xml: String): Document {
     // Android's XML factory does not support JAXP security features; DTDs are unnecessary here.
@@ -80,7 +81,7 @@ private fun Element.directChildren(): List<Element> {
 
 /** The radar must not pass for current weather when it is older than this. */
 internal val NOAA_RADAR_MAX_AGE: Duration = Duration.ofMinutes(10)
-internal const val NASA_HOTSPOT_MAX_DAYS = 7L
+internal const val NASA_MAX_DAYS = 7L
 
 internal fun usableNoaaRadarFrame(
     frame: Instant?,

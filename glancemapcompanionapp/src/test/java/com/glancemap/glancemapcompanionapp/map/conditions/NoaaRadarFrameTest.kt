@@ -53,9 +53,9 @@ class NoaaRadarFrameTest {
             "<Domains><DimensionDomain><Identifier>time</Identifier>" +
                 "<Domain>2025-01-01/2025-07-06/P1D,2025-07-08/2026-12-11/P1D</Domain>" +
                 "</DimensionDomain></Domains>"
-        assertEquals(LocalDate.parse("2026-12-11"), parseNasaHotspotDay(xml, LocalDate.parse("2026-12-12")))
-        assertNull(parseNasaHotspotDay(xml, LocalDate.parse("2026-12-10")))
-        assertNull(parseNasaHotspotDay(xml, LocalDate.parse("2026-12-20")))
-        assertNull(parseNasaHotspotDay("<Domains/>", LocalDate.parse("2026-12-12")))
+        assertEquals(LocalDate.parse("2026-12-11"), parseNasaDay(xml, LocalDate.parse("2026-12-12")))
+        assertNull(parseNasaDay(xml, LocalDate.parse("2026-12-10")))
+        assertNull(parseNasaDay(xml, LocalDate.parse("2026-12-20")))
+        assertNull(parseNasaDay("<Domains/>", LocalDate.parse("2026-12-12")))
     }
 }

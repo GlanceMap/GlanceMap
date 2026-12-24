@@ -10,7 +10,8 @@ so the shortcut is greyed there.
 
 It is not the live **Rain radar** of `live-conditions-investigation.md`: that shows what was measured minutes ago and
 needs internet, this shows what is forecast for a chosen hour and also works from a saved forecast. Their colours would
-mix, so turning one on turns the other off (`ShowRadarOrForecast`).
+mix, so turning one on turns the other off (`ShowRadarOrForecast`). The same goes for **Snow cover**, which shows snow
+lying on the ground in violet, where the forecast shows snow still to fall.
 
 `WeatherMapLayer` holds what is drawn. The map screen reads only the route and the marker from it; the areas are read in
 the map's own slot and the bar in the bar, so sliding, playback and moving the map do not compose the screen again.

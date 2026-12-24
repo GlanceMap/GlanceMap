@@ -9,9 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.glancemap.glancemapcompanionapp.map.conditions.CONDITIONS_MAX_ZOOM
 import com.glancemap.glancemapcompanionapp.map.conditions.CONDITIONS_OPACITY
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsImage
+import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.conditionsOverlapMillis
 import com.glancemap.glancemapcompanionapp.map.conditions.phoneConditionsHttp
@@ -45,7 +45,7 @@ import java.time.Instant
 import kotlin.math.roundToInt
 
 /**
- * Rain radar, lightning or heat hotspots over an offline map. Drawing only reads the tiles in memory; downloads
+ * Rain radar, lightning, heat hotspots or snow over an offline map. Drawing only reads the tiles in memory; downloads
  * and decoding run on the HTTP client's threads and ask for a redraw, so the map never waits for them.
  */
 internal class PhoneConditionsTileLayer(
@@ -55,8 +55,12 @@ internal class PhoneConditionsTileLayer(
     private val memory = PhoneConditionsTileMemory<AndroidBitmap>()
     private val calls = mutableMapOf<PhoneConditionsTileKey, Call>()
 
+    /** Of the shown overlay; an older image that stays up is of the same one. */
+    @Volatile private var maxZoom = PhoneConditionsLayer.NONE.maxZoom
+
     /** Returns the older image that stays up until the new one has loaded or [finishSwap] is called. */
     fun show(image: PhoneConditionsImage?): PhoneConditionsImage? {
+        if (image != null) maxZoom = image.layer.maxZoom
         val previous = memory.show(image, Instant.now())
         cancelCalls { !memory.isCurrent(it) }
         requestRedraw()
@@ -84,7 +88,7 @@ internal class PhoneConditionsTileLayer(
             LayerUtil.getTilePositions(bounds, zoom, topLeft, size).map { position ->
                 position.point to Tile(position.tile.tileX, position.tile.tileY, zoom, TILE_PIXELS)
             }
-        val sources = positions.map { (_, tile) -> overlayParentTile(tile, CONDITIONS_MAX_ZOOM) }
+        val sources = positions.map { (_, tile) -> overlayParentTile(tile, maxZoom) }
         val frame = memory.frame(sources.toSet(), Instant.now())
         request(frame?.missing.orEmpty())
         if (frame == null) return

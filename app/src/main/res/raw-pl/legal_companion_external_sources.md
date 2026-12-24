@@ -224,11 +224,11 @@ Wyłączone, dopóki ich nie włączysz. Ładują się online, także na mapie o
    - https://view.eumetsat.int/
    - CC BY 4.0 (polityka danych EUMETSAT z 25 listopada 2025 r., artykuły 4 i 5). Źródło na mapie podano słowami artykułu 6: „EUMETSAT Meteosat product” i rok.
 
-10. Punkty ciepła: NASA GIBS, anomalie termiczne VIIRS z NOAA-20
+10. Pokrywa śnieżna i punkty ciepła: NASA GIBS, wskaźnik śniegu (NOAA-20 i NOAA-21) oraz anomalie termiczne (NOAA-20) VIIRS
    - https://nasa-gibs.github.io/gibs-api-docs/ prosi o podanie źródła. GlanceMap podaje na mapie „NASA GIBS / ESDIS”, a pełne nazwy w szczegółach.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Radar opadów, błyskawice i punkty ciepła mogą być opóźnione lub niepełne: pusta mapa nie oznacza, że jest sucho lub bezpiecznie, pokazane błyskawice to błyski w chmurach, a nie ostrzeżenie, a punkty ciepła nie są ani granicami pożaru, ani alarmem.
+- Radar opadów, błyskawice, pokrywa śnieżna i punkty ciepła mogą być opóźnione lub niepełne: pusta mapa nie oznacza, że jest sucho, bez śniegu lub bezpiecznie, pokrywa śnieżna nie jest informacją o lawinach, pokazane błyskawice to błyski w chmurach, a nie ostrzeżenie, a punkty ciepła nie są ani granicami pożaru, ani alarmem.
 
 ## 10) Szlaki i miejsca aktywności z OpenStreetMap (przegląd 2026-12-23)
 

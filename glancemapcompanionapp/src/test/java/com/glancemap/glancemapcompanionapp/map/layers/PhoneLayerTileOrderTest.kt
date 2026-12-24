@@ -96,13 +96,15 @@ class PhoneLayerTileOrderTest {
     fun aSavedOverlayOrderGainsLaterOverlaysOnceAndKeepsThemHiddenAfterwards() {
         val saved = listOf(Overlay.RADAR, Overlay.SEAMARKS)
 
-        val lightning = listOf(Overlay.RADAR, Overlay.LIGHTNING, Overlay.SEAMARKS)
+        val lightning = listOf(Overlay.RADAR, Overlay.LIGHTNING, Overlay.SNOW, Overlay.SEAMARKS)
+        val snow = listOf(Overlay.RADAR, Overlay.SNOW, Overlay.SEAMARKS)
         assertEquals(
             listOf(Overlay.NAMES, Overlay.BUILDINGS_3D) + lightning,
             saved.upgradedOverlayOrder(savedVersion = 1),
         )
         assertEquals(listOf(Overlay.BUILDINGS_3D) + lightning, saved.upgradedOverlayOrder(savedVersion = 2))
         assertEquals(lightning, saved.upgradedOverlayOrder(savedVersion = 3))
+        assertEquals(snow, saved.upgradedOverlayOrder(savedVersion = 5))
         assertEquals(saved, saved.upgradedOverlayOrder(OVERLAY_ORDER_VERSION))
     }
 
@@ -214,7 +216,7 @@ class PhoneLayerTileOrderTest {
             loaded.visibleShortcuts,
         )
         assertEquals(
-            listOf(Overlay.NAMES, Overlay.BUILDINGS_3D, Overlay.HIKING_ROUTES, Overlay.LIGHTNING),
+            listOf(Overlay.NAMES, Overlay.BUILDINGS_3D, Overlay.HIKING_ROUTES, Overlay.LIGHTNING, Overlay.SNOW),
             loaded.visibleOverlays,
         )
     }

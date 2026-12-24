@@ -68,7 +68,7 @@ Con el enrutamiento en línea activado, la app del teléfono envía a BRouter (`
 
 Cuando activas la capa Balizas en la aplicación complementaria, el mapa solicita a OpenSeaMap las teselas de balizas marítimas de la zona visible. La capa está desactivada hasta que la activas y deja de solicitar teselas cuando la desactivas. Cuando eliges el mapa Open Waters: Seamap, su estilo, teselas, fuentes y símbolos se solicitan a Open Waters y VersaTiles para la zona visible. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada.
 
-Cuando activas Radar de lluvia, Rayos o Focos de calor en el mapa de la aplicación complementaria, la aplicación solicita imágenes de radar a NOAA/NWS (Estados Unidos) o a EUMETNET OPERA (Europa, ofrecidas por EUMETSAT), imágenes de rayos a EUMETSAT o imágenes de focos de calor a NASA GIBS. Estas solicitudes incluyen la zona del mapa que se ve, o en el radar europeo las partes de la imagen que la cubren, y la hora de la imagen o el día UTC. La aplicación también pregunta a cada servicio la hora de su última imagen, sin posición en el mapa. El radar de lluvia no envía solicitudes mientras el mapa no muestre ni EE. UU. ni Europa, y Rayos ninguna mientras no muestre ni Europa ni África. Las solicitudes terminan cuando desactivas la capa, ocultas el mapa, cambias a la vista 3D o sales de la aplicación. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada. Estas capas no se ofrecen como descarga sin conexión, pero las imágenes vistas hace poco pueden quedar en la caché del mapa.
+Cuando activas Radar de lluvia, Rayos, Manto de nieve o Focos de calor en el mapa de la aplicación complementaria, la aplicación solicita imágenes de radar a NOAA/NWS (Estados Unidos) o a EUMETNET OPERA (Europa, ofrecidas por EUMETSAT), imágenes de rayos a EUMETSAT o imágenes de nieve o de focos de calor a NASA GIBS. Estas solicitudes incluyen la zona del mapa que se ve, o en el radar europeo las partes de la imagen que la cubren, y la hora de la imagen o el día UTC; para la nieve, también los días anteriores. La aplicación también pregunta a cada servicio la hora de su última imagen, sin posición en el mapa. El radar de lluvia no envía solicitudes mientras el mapa no muestre ni EE. UU. ni Europa, y Rayos ninguna mientras no muestre ni Europa ni África. Las solicitudes terminan cuando desactivas la capa, ocultas el mapa, cambias a la vista 3D o sales de la aplicación. Ninguno de los servicios recibe tus tracks ni tu ubicación grabada. Estas capas no se ofrecen como descarga sin conexión, pero las imágenes vistas hace poco pueden quedar en la caché del mapa.
 
 Como en las solicitudes normales de internet, los proveedores también pueden recibir metadatos como tu dirección IP, hora de solicitud, agente de usuario u otros datos de conexión.
 
@@ -105,7 +105,7 @@ Proveedores usados por la configuración actual de la app:
 - `opengeo.ncep.noaa.gov` (radar de lluvia opcional, Estados Unidos)
 - `s3.r1.cloud.eumetsat.int` (radar de lluvia opcional, Europa)
 - `view.eumetsat.int` (rayos opcionales, Europa y África)
-- `gibs.earthdata.nasa.gov` (focos de calor opcionales)
+- `gibs.earthdata.nasa.gov` (manto de nieve y focos de calor opcionales)
 - `brouter.de` (archivos de rutas, enrutamiento en línea opcional)
 - `download.mapsforge.org`
 - `arkluz.com`

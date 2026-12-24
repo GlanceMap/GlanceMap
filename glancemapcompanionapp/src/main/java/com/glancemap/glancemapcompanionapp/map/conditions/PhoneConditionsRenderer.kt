@@ -98,7 +98,7 @@ private fun Style.addConditions(
 ) {
     val tiles =
         TileSet("2.2.0", image.tileUrl).apply {
-            maxZoom = CONDITIONS_MAX_ZOOM.toFloat()
+            maxZoom = image.layer.maxZoom.toFloat()
             attribution = phoneConditionsAttribution(image)
         }
     addSource(RasterSource(image.mapId, tiles, 256))
@@ -139,8 +139,5 @@ private suspend fun MapView.awaitIdle() =
 
 private const val CONDITIONS_PREFIX = "phone-live-conditions-"
 internal const val CONDITIONS_OPACITY = 0.7f
-
-/** Closer in, the tiles are enlarged: no source is finer. */
-internal const val CONDITIONS_MAX_ZOOM = 9
 private const val LOADING_OPACITY = 0.01f
 private const val MAX_OVERLAP_MILLIS = 10_000L

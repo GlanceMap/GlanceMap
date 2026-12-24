@@ -70,7 +70,7 @@ Lorsque le calcul d’itinéraire en ligne est activé, l’appli compagnon envo
 
 Lorsque vous activez la superposition Balisage dans l’application compagnon, la carte demande à OpenSeaMap les tuiles de balisage maritime de la zone affichée. La superposition est désactivée tant que vous ne l’activez pas et cesse de demander des tuiles lorsque vous la désactivez. Lorsque vous choisissez la carte Open Waters: Seamap, son style, ses tuiles, ses polices et ses symboles sont demandés à Open Waters et VersaTiles pour la zone affichée. Aucun de ces services ne reçoit vos traces ni votre position enregistrée.
 
-Lorsque vous activez Radar de pluie, Éclairs ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS (États-Unis) ou à EUMETNET OPERA (Europe, fournies par EUMETSAT), des images d’éclairs à EUMETSAT ou des images de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée, ou pour le radar européen les parties de l’image qui la couvrent, et l’heure de l’image ou le jour UTC. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre ni les États-Unis ni l’Europe, et Éclairs aucune tant qu’elle ne montre ni l’Europe ni l’Afrique. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à la vue 3D ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
+Lorsque vous activez Radar de pluie, Éclairs, Enneigement ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS (États-Unis) ou à EUMETNET OPERA (Europe, fournies par EUMETSAT), des images d’éclairs à EUMETSAT ou des images de neige ou de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée, ou pour le radar européen les parties de l’image qui la couvrent, et l’heure de l’image ou le jour UTC ; pour la neige, aussi les jours précédents. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre ni les États-Unis ni l’Europe, et Éclairs aucune tant qu’elle ne montre ni l’Europe ni l’Afrique. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à la vue 3D ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
 
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
@@ -105,7 +105,7 @@ La configuration actuelle utilise notamment :
 - `opengeo.ncep.noaa.gov` (radar de pluie facultatif, États-Unis)
 - `s3.r1.cloud.eumetsat.int` (radar de pluie facultatif, Europe)
 - `view.eumetsat.int` (éclairs facultatifs, Europe et Afrique)
-- `gibs.earthdata.nasa.gov` (points chauds facultatifs)
+- `gibs.earthdata.nasa.gov` (enneigement et points chauds facultatifs)
 - `brouter.de` (fichiers de calcul d’itinéraire, calcul d’itinéraire en ligne facultatif)
 - `download.mapsforge.org`
 - `arkluz.com`

@@ -26,6 +26,12 @@
     <string name="map_conditions_lightning_line_coverage">%1$s: solo Europa y África, nada aquí</string>
     <string name="map_conditions_lightning_source">Rayos vistos desde el espacio por el Lightning Imager del satélite Meteosat de EUMETSAT (CC BY 4.0). Cada imagen abarca 5 minutos y colorea las partes de las nubes con destellos, en celdas de unos 2 km: cuanto más oscuro el rojo, más destellos. No muestra dónde han caído los rayos.</string>
     <string name="map_conditions_lightning_warning">Esto no es un aviso. La imagen suele tener entre 10 y 20 minutos, faltan algunos destellos y algunas partes pueden no cargarse. Que no haya destellos en el mapa no significa que no haya peligro: observa el cielo y el pronóstico oficial.</string>
+    <string name="map_conditions_snow">Manto de nieve</string>
+    <string name="map_conditions_snow_note">Oscuro: nieve en las dos últimas vistas despejadas. Claro: vista una vez. Gris: sin ver desde hace 10 días. No muestra el espesor ni el peligro de aludes.</string>
+    <string name="map_conditions_snow_line">Nieve vista hasta el %1$s</string>
+    <string name="map_conditions_snow_day">Día más reciente del satélite: %1$s, un día UTC. Cada punto muestra sus últimas vistas despejadas de los 10 días anteriores.</string>
+    <string name="map_conditions_snow_source">Nieve vista por los satélites NOAA-20 y NOAA-21, imágenes de la NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), combinadas y coloreadas por GlanceMap. Un punto mide alrededor de medio kilómetro de ancho.</string>
+    <string name="map_conditions_snow_warning">Pueden faltar manchas pequeñas, nieve bajo los árboles y nieve caída después de la última vista despejada. Las nubes finas y el sol bajo del invierno pueden parecer nieve, sobre todo más al norte. Los puntos grises quedaron bajo las nubes o con poca luz. El mapa no muestra el espesor de la nieve, ni el hielo ni el peligro de aludes: consulta el boletín local.</string>
     <string name="map_conditions_where">Se muestra en mapas 2D, en línea o sin conexión, mientras el teléfono tenga internet. Un mapa de comparación puede taparlo.</string>
     <string name="map_conditions_turn_off">Desactivar</string>
 </resources>

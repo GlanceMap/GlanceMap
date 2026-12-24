@@ -48,7 +48,8 @@ From top to bottom (`PhoneLayerPanel.kt`):
    hidden by default, so the tile shows by itself on maps where contours are drawn, until they are switched off.
    **Forecast** (`PhoneLayerWeather.kt`) draws forecast rain, snow and storms with a time bar; see
    `weather-map-overlay.md`. It is a shortcut because a saved forecast also shows without internet. It is off at every
-   start of the app and greyed in 3D, and it and Rain radar turn each other off.
+   start of the app and greyed in 3D, and turning it on turns Rain radar and Snow cover off, and the
+   other way round.
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
    Tapping the greyed tile shows its reason under the grid, as the Overlays row does
@@ -110,7 +111,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
      (CH)" and take over their saved choice (`formerKeys`) and place in the row (`formerName`).
      Checked on 23 December 2026 and not usable then: the services of Spain (refused), Italy's national list (server
      error), Germany as a whole (error) and the European agency (refused).
-   - **Rain radar**, **Lightning** and **Heat hotspots**. Only one of the three can be on. They are drawn over
+   - **Rain radar**, **Lightning**, **Snow cover** and **Heat hotspots**. Only one of the four can be on. They are drawn over
      online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
      mainland US or Europe, and Lightning one of Europe or Africa. See [live conditions](live-conditions-investigation.md).
 

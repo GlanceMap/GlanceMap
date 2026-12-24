@@ -22,8 +22,8 @@ radar observations.
 ## Companion live overlays
 
 The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe), one for
-**Lightning** (EUMETSAT, Europe and Africa) and one for **Heat hotspots** (NASA GIBS). One of them can be on at a time, and Rain radar and the Forecast shortcut (`weather-map-overlay.md`) turn each
-other off, since one shows now and the other a chosen hour. They draw on the 2D base map, online or offline, below the
+**Lightning** (EUMETSAT, Europe and Africa), one for **Snow cover** and one for **Heat hotspots** (both NASA GIBS). One of them can be on at a time, and the Forecast shortcut (`weather-map-overlay.md`) turns Rain radar
+and Snow cover off, and the other way round: they show now in the colours it uses for a chosen hour. They draw on the 2D base map, online or offline, below the
 app's own layers; a compared map can cover them, and once it hides the whole offline base map the
 requests stop and the line over the map says so. A tile is greyed out, with the reason when tapped, in 3D,
 without internet and, for radar and lightning, when the visible map is outside the area they cover. The choice
@@ -68,12 +68,59 @@ all over it; west of it coverage has gaps. Terms: the
 derived Lightning Imager products as Core data under CC BY 4.0 (articles 4 and 5) and sets the credit (article 6).
 The texts say that it is delayed, shows cloud flashes and is not a warning; keep it that way.
 
+**Snow cover.** NASA draws one picture a day of the snow index (NDSI) of the VIIRS sensor on NOAA-20 and on NOAA-21
+(GIBS layers `VIIRS_NOAA20_NDSI_Snow_Cover` and `VIIRS_NOAA21_NDSI_Snow_Cover`, 375 m, tiles to zoom 8). Cloud hides
+most of a single day: on 24 December 2026 the newest day left 95% of the Mont Blanc tile unseen, seven days 24% and ten
+days 1%. So `SnowCoverTiles` answers the map's tile requests itself, on a host that never resolves: it downloads the same
+tile of the last ten days from both satellites, five days at a time and only while a spot is still open, and
+`SnowLookBack` fills each spot from the newest day backwards. This works because GIBS keeps cloud, bare ground, water
+and night apart: they are all transparent in the PNG, but with different palette colours
+([key](https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml)). `readSnowPicture` reads the palette
+itself, because Android's decoder may drop the colour of a transparent pixel, and refuses any other format.
+
+- Dark violet: snow on the last two days with a clear view. Light violet: on the last one only. No colour: bare ground
+  or water. Grey: no clear view in ten days, so "not seen" never looks like "no snow".
+- If the two satellites disagree on a day, bare ground wins.
+- A day is not used where the noon sun is lower than 10 degrees, which greys out the land north of about 56.5°N around
+  the winter solstice.
+
+The first two rules come from a comparison on 24 December 2026 with the snow depth of Open-Meteo's weather models, at about 30
+to 100 points in each of 15 areas (bare: under 5 mm; snow: 3 cm or more). It is one day against a model, not a
+validation. False snow, as spots of snow on bare ground:
+
+| Area | Newest clear view | Last two agree (dark) |
+| --- | --- | --- |
+| Andalusia, Ebro (37 to 42°N) | 0 of 70 | 0 of 70 |
+| Bordeaux, Loire, Paris (44 to 49°N) | 16 of 106 | 2 of 100 |
+| Mont Blanc, Dolomites, Pyrenees | 27 of 111 | 6 of 108 |
+| Rhine, Netherlands, Ireland, Denmark (50 to 56°N) | 49 of 130 | 5 of 105 |
+| Scotland (57°N), now grey in midwinter | 21 of 27 | 8 of 22 |
+
+The price is that real snow more often shows light or not at all: in the three mountain areas the dark colour left out
+40 of 165 snowy points; the newest view alone left out 23 of 176. In the Tatras and Colorado nearly every point the model
+calls bare is snow to both satellites on most days, so there the model may be the one that is wrong.
+
+A tile takes ten or twenty downloads, about 200 KB in all over the Alps, and covers about 100 km, so a hiking-size view
+needs one to four tiles. GIBS marks its tiles `no-store`, so the app keeps the last forty pictures in memory only, and none
+of the last two days, which can still grow. A finished tile is good for an hour.
+
+**Finer snow for Europe, not used yet.** The Copernicus Land Monitoring Service publishes a cloud-filled snow map every
+night: 60 m, seven days combined, radar and optical satellites, with a quality layer (`GFSC`, dataset
+`clms_wsi_gap-filled-fractional-snow-cover_europe_utm_60m_daily_v1`). On 24 December 2026 the map of the 23rd had been
+published at 00:31 UTC. Its [data policy](https://land.copernicus.eu/en/data-policy) allows any use with the credit
+"Generated using European Union's Copernicus Land Monitoring Service information" and the DOI. Reading the files needs a
+free [Copernicus Data Space](https://dataspace.copernicus.eu/terms-and-conditions) account; without one the store
+answers 403. Its [quotas](https://documentation.dataspace.copernicus.eu/Quotas.html) are per account: 12 TB of files a
+month, or 10,000 map requests and 10,000 processing units a month through the ready-made map service. A key in the
+app would therefore be shared by all users and readable by anyone, so a released app needs prepared tiles from our own
+hosting instead.
+
 **Why not radar and lightning together.** Both pictures use yellow to red for "stronger", so one drawn over the
 other could not be read. It would also need two images, two age limits and two status lines in every place that
 now holds one: the state, both drawing paths, the line over the map and the credits.
 
 **Refresh.** `PhoneConditionsFeed` holds each provider's newest image time and when to ask
-again: two minutes for radar and lightning, one hour for hotspots and one minute after a failure, which is
+again: two minutes for radar and lightning, one hour for snow and hotspots and one minute after a failure, which is
 the shortest retry the NWS asks for. The next time is set after a download, so one that was
 interrupted is due again as soon as the overlay is active. Requests run only while the map is
 visible, online and in the foreground: over online and offline maps alike, the update checks stop when the app
@@ -82,7 +129,7 @@ the background).
 
 **Age limits.** A US radar frame older than ten minutes, a European one older than twenty (it arrives about five
 minutes after its time, and the next one five minutes later), a lightning image older than thirty (it arrives ten to
-fifteen minutes after its time) and a hotspot day more than seven days
+fifteen minutes after its time) and a snow or hotspot day more than seven days
 old, or either in the future, are never shown. Within those limits the current image stays up
 during a refresh and after a failed one. `PhoneConditionsRenderer` loads the new image under a
 nearly transparent layer, then swaps; the old one goes when the map is idle, after ten seconds
@@ -90,13 +137,13 @@ or when it becomes too old, whichever comes first. Over a Mapsforge map `PhoneCo
 same rule: the old image is drawn whole until every tile of the new one in view has loaded or failed.
 
 **Status.** One short line over the map gives the radar or lightning time in the phone's time zone and
-12/24-hour style, or the hotspot day marked as a UTC day, because converting a day could name
+12/24-hour style, or the snow or hotspot day, marked as a UTC day (for snow in the details), because converting a day could name
 another one. A tap opens the details: source, coverage, limits and a button to turn the overlay
 off, which also works while its tile is greyed out. Provider credits stay visible while an
 image is up.
 
 The status cannot tell whether every tile arrived, so the details say that parts may be
-missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 and
+missing and that an empty map does not mean dry or safe. Tile requests stop at zoom 9 (8 for snow) and
 the map enlarges them beyond it, which limits requests and avoids a false impression of detail.
 The URL includes the image time, so images do not share cache entries.
 

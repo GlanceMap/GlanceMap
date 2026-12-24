@@ -68,7 +68,7 @@ Con il routing online attivo, l'app companion invia a BRouter (`brouter.de`) i p
 
 Quando attivi la sovrapposizione Segnali nell’app companion, la mappa richiede a OpenSeaMap i riquadri dei segnali marittimi per l’area visualizzata. La sovrapposizione è disattivata finché non la attivi e smette di richiedere riquadri quando la disattivi. Quando scegli la mappa Open Waters: Seamap, stile, riquadri, caratteri e simboli vengono richiesti a Open Waters e VersaTiles per l’area visualizzata. Nessuno dei servizi riceve le tue tracce o la posizione registrata.
 
-Quando attivi Radar pioggia, Fulmini o Punti di calore sulla mappa dell'app companion, l'app richiede immagini radar a NOAA/NWS (Stati Uniti) o a EUMETNET OPERA (Europa, fornite da EUMETSAT), immagini dei fulmini a EUMETSAT oppure immagini dei punti di calore a NASA GIBS. Queste richieste includono l'area di mappa visualizzata, o per il radar europeo le parti dell'immagine che la coprono, e l'ora dell'immagine o il giorno UTC. L'app chiede inoltre a ogni servizio l'ora della sua ultima immagine, senza una posizione sulla mappa. Il radar pioggia non invia richieste finché la mappa non mostra né gli Stati Uniti né l'Europa, e Fulmini nessuna finché non mostra né l'Europa né l'Africa. Le richieste terminano quando disattivi la sovrapposizione, nascondi la mappa, passi alla vista 3D oppure esci dall'app. Nessuno dei servizi riceve le tue tracce o la tua posizione registrata. Le sovrapposizioni non sono offerte come download offline, ma le immagini viste di recente possono restare nella cache della mappa.
+Quando attivi Radar pioggia, Fulmini, Manto nevoso o Punti di calore sulla mappa dell'app companion, l'app richiede immagini radar a NOAA/NWS (Stati Uniti) o a EUMETNET OPERA (Europa, fornite da EUMETSAT), immagini dei fulmini a EUMETSAT oppure immagini della neve o dei punti di calore a NASA GIBS. Queste richieste includono l'area di mappa visualizzata, o per il radar europeo le parti dell'immagine che la coprono, e l'ora dell'immagine o il giorno UTC; per la neve anche i giorni precedenti. L'app chiede inoltre a ogni servizio l'ora della sua ultima immagine, senza una posizione sulla mappa. Il radar pioggia non invia richieste finché la mappa non mostra né gli Stati Uniti né l'Europa, e Fulmini nessuna finché non mostra né l'Europa né l'Africa. Le richieste terminano quando disattivi la sovrapposizione, nascondi la mappa, passi alla vista 3D oppure esci dall'app. Nessuno dei servizi riceve le tue tracce o la tua posizione registrata. Le sovrapposizioni non sono offerte come download offline, ma le immagini viste di recente possono restare nella cache della mappa.
 
 Come per le normali richieste internet, i fornitori possono ricevere anche metadati standard come indirizzo IP, ora della richiesta, user agent e informazioni di connessione simili.
 
@@ -105,7 +105,7 @@ Fornitori usati dalla configurazione attuale dell'app:
 - `opengeo.ncep.noaa.gov` (radar pioggia facoltativo, Stati Uniti)
 - `s3.r1.cloud.eumetsat.int` (radar pioggia facoltativo, Europa)
 - `view.eumetsat.int` (fulmini facoltativi, Europa e Africa)
-- `gibs.earthdata.nasa.gov` (punti di calore facoltativi)
+- `gibs.earthdata.nasa.gov` (manto nevoso e punti di calore facoltativi)
 - `brouter.de` (file per il calcolo dei percorsi, routing online facoltativo)
 - `download.mapsforge.org`
 - `arkluz.com`

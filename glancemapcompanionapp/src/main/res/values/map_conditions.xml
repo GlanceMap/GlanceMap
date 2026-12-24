@@ -26,6 +26,12 @@
     <string name="map_conditions_lightning_line_coverage">%1$s: Europe and Africa only, none here</string>
     <string name="map_conditions_lightning_source">Lightning seen from space by the Lightning Imager on EUMETSAT’s Meteosat satellite (CC BY 4.0). Each image covers 5 minutes and colours the parts of the clouds that flashed, in cells of about 2 km: the darker the red, the more flashes. It doesn’t show where lightning hit the ground.</string>
     <string name="map_conditions_lightning_warning">This is not a warning. The image is usually 10 to 20 minutes old, some flashes are missed, and parts of it may not load. No flash on the map doesn’t mean no danger: watch the sky and the official forecast.</string>
+    <string name="map_conditions_snow">Snow cover</string>
+    <string name="map_conditions_snow_note">Dark: snow in the last two clear views. Light: seen once. Grey: not seen for 10 days. It shows no depth and no avalanche danger.</string>
+    <string name="map_conditions_snow_line">Snow seen up to %1$s</string>
+    <string name="map_conditions_snow_day">Newest satellite day: %1$s, a UTC day. Each spot shows its last clear views from the 10 days up to then.</string>
+    <string name="map_conditions_snow_source">Snow seen by the NOAA-20 and NOAA-21 satellites, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), combined and coloured by GlanceMap. One point is about half a kilometre wide.</string>
+    <string name="map_conditions_snow_warning">Small patches, snow under trees and snow that fell after the last clear view can be missing. Thin cloud and low winter sun can look like snow, more so further north. Grey spots stayed under cloud or in too little light. The map shows neither how deep the snow is nor ice or avalanche danger: check the local bulletin.</string>
     <string name="map_conditions_where">Shown on 2D maps, online or offline, while the phone has internet. A map you compare with can cover it.</string>
     <string name="map_conditions_turn_off">Turn off</string>
 </resources>
