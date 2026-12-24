@@ -57,3 +57,9 @@ internal fun outdatedDemFileNames(
         .map(fileFor)
         .filter { file -> file.isFile && !isCurrentMapterhornHgt(file) }
         .map { it.name }
+
+/** The file at [url] is still being unpacked, so the version on the watch is the one [installed] recorded. */
+internal fun Collection<OamRemoteFileMetadata>.withInstalledVersionOf(
+    url: String,
+    installed: OamInstalledBundle?,
+): List<OamRemoteFileMetadata> = filterNot { it.url == url } + installed?.remoteFiles.orEmpty().filter { it.url == url }
