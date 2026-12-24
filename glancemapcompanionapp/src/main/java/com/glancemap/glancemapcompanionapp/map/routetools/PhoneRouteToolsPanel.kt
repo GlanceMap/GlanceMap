@@ -168,7 +168,7 @@ private fun RouteToolsExtend(
 }
 
 /** As when adding a POI: number keyboards may lack the minus sign of southern and western coordinates. */
-private val coordinateKeyboard = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false)
+internal val coordinateKeyboard = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false)
 
 @Composable
 private fun RouteToolsCoordinates(

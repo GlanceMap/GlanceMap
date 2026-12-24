@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.routetools.coordinateKeyboard
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
 import java.time.Instant
 import java.time.LocalDate
@@ -384,14 +385,14 @@ internal fun TripDayDetailsEditor(
                             latitude,
                             { latitude = it },
                             label = { Text(stringResource(R.string.trip_latitude)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = coordinateKeyboard,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
                             longitude,
                             { longitude = it },
                             label = { Text(stringResource(R.string.trip_longitude)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = coordinateKeyboard,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
