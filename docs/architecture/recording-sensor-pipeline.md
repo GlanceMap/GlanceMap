@@ -203,8 +203,12 @@ would link the neighbouring device. Rows are keyed by address for the same reaso
 The GATT client, reconnect policy, connection status and heart-rate/battery decoding are compiled into
 both apps from `shared-ble-sensors/src/main/kotlin`, keeping the watch's package. Each app supplies an
 `ExternalSensorLogger` for its own diagnostics (`DebugTelemetry` on the watch, `PhoneDebugCapture` on
-the phone); the watch's Bluetooth behavior is unchanged. Heart-rate sample lines carry only the sample
-count, never the BPM, because both apps' diagnostics can be shared.
+the phone). Heart-rate sample lines carry only the sample count, never the BPM, because both apps'
+diagnostics can be shared.
+
+During a recording a lost sensor is tried again after 2, 5, 10 and 30 seconds, then every minute. That also
+holds while Bluetooth is off, so a sensor comes back after aeroplane mode without pausing the recording.
+A missing permission or a device without Bluetooth ends the tries.
 
 `PhoneExternalHeartRate` is application-owned and follows the session that `PhoneRecordingService`
 publishes. The strap is connected while the session is RECORDING (and while the Source page is open, so

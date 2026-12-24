@@ -154,7 +154,7 @@ internal class ExternalBleGattClient(
             (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)
                 ?.adapter
         if (adapter == null || !adapter.isEnabled) {
-            rejectConnection("bluetooth_unavailable", retryable = false)
+            rejectConnection("bluetooth_unavailable", retryable = retriesWithoutBluetooth(hasAdapter = adapter != null))
             return
         }
         val device =
@@ -482,6 +482,12 @@ internal fun notificationDescriptorValue(characteristicProperties: Int): ByteArr
             BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
         else -> null
     }
+
+/**
+ * Bluetooth that is off, as in aeroplane mode, is often turned on again during the same recording, so the sensor
+ * keeps trying at the reconnect controller's pace. A device that has no Bluetooth is not asked again.
+ */
+internal fun retriesWithoutBluetooth(hasAdapter: Boolean): Boolean = hasAdapter
 
 internal fun hasConnectPermission(context: Context): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
