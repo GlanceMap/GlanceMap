@@ -106,6 +106,14 @@ private fun TripPlanDay.plannedStartDateTime(): LocalDateTime? {
     return LocalDateTime.of(date, time)
 }
 
+/** Where this forecast is: the stay's name, or how far along the day. Route points only carry an English label. */
+internal fun TripDayWeatherSampleTarget.placeText(): String =
+    if (position == TripDayWeatherSamplePosition.STAY) {
+        location.label
+    } else {
+        distanceFromDayStartMeters.toTripPlanDistance()
+    }
+
 internal fun TripDayWeatherSamplePosition.labelResource(): Int =
     when (this) {
         TripDayWeatherSamplePosition.STAY -> R.string.trip_weather_stay

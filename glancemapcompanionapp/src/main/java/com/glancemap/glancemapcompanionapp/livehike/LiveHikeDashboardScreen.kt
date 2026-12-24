@@ -61,6 +61,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPref
 import com.glancemap.glancemapcompanionapp.routes.LiveHikeWeatherContext
 import com.glancemap.glancemapcompanionapp.routes.TripDayWeatherSampleUi
 import com.glancemap.glancemapcompanionapp.routes.labelResource
+import com.glancemap.glancemapcompanionapp.routes.placeText
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import com.glancemap.shared.transfer.ActiveHikePhase
@@ -680,8 +681,10 @@ private fun LiveHikeWeatherSampleRow(sample: TripDayWeatherSampleUi) {
         Text(
             text =
                 "${textResources.getString(sample.target.position.labelResource()).uppercase()} • " +
-                    "${sample.scheduledTimeIso8601?.toLivePlannedTimeText() ?: "time unavailable"} • " +
-                    sample.target.location.label,
+                    (
+                        sample.scheduledTimeIso8601?.toLivePlannedTimeText()
+                            ?: textResources.getString(R.string.trip_profile_planned_time_unavailable)
+                    ) + " • ${sample.target.placeText()}",
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.labelMedium,
         )
