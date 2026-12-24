@@ -184,6 +184,8 @@ internal fun buildCategorySortWeights(
     fun subtreeCountFor(categoryId: Int): Int {
         memo[categoryId]?.let { return it }
         var total = directCountFor(categoryId)
+        // Merging same-named categories can make a category its own ancestor.
+        memo[categoryId] = total
         childrenByParent[categoryId].orEmpty().forEach { child ->
             total += subtreeCountFor(child.id)
         }
