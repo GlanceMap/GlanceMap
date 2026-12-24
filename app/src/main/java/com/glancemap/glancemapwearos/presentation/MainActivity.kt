@@ -59,6 +59,8 @@ import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchW
 import com.glancemap.glancemapwearos.presentation.features.navigate.AmbientScreen
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateScreen
 import com.glancemap.glancemapwearos.presentation.features.navigate.UI_RECORDING_START_REACQUIRE_SOURCE
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHost
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHostState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiScreen
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingLocationStartWarning
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthMetric
@@ -435,6 +437,14 @@ class MainActivity : ComponentActivity() {
                 // Hosted above the routes and the ambient screen so the 3D session survives leaving the map.
                 val terrainRuntime = remember { WatchWorldWindRuntime() }
                 RunWatchWorldWind(terrainRuntime)
+                val guidanceHost = remember { NavigateGuidanceHostState() }
+                NavigateGuidanceHost(
+                    host = guidanceHost,
+                    container = appContainer,
+                    recordingState = traceRecordingState,
+                    screenState = activityLocationScreenState,
+                    isDeviceInteractive = isDeviceInteractive,
+                )
 
                 if (isAmbient) {
                     AmbientScreen(
@@ -514,6 +524,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 terrainRuntime = terrainRuntime,
+                                guidanceHost = guidanceHost,
                             )
                         }
 

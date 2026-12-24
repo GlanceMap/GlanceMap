@@ -43,13 +43,11 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
-import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchActiveHikePublisher
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.rememberNavigateLocationUiState
-import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceEffectInputs
-import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceSideEffects
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHostState
 import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigateStayFlowState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
@@ -77,7 +75,7 @@ import org.mapsforge.map.android.graphics.AndroidBitmap
 
 @Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
 @Composable
-fun NavigateScreen(
+internal fun NavigateScreen(
     mapViewModel: MapViewModel,
     gpxViewModel: GpxViewModel,
     poiViewModel: PoiViewModel,
@@ -101,15 +99,12 @@ fun NavigateScreen(
     onOpenGpxToolsSettings: () -> Unit = {},
     onOpenMapBundles: (LatLong) -> Unit = {},
     terrainRuntime: WatchWorldWindRuntime? = null,
+    guidanceHost: NavigateGuidanceHostState = remember { NavigateGuidanceHostState() },
     compassViewModel: CompassViewModel = viewModel(),
     navigateViewModel: NavigateViewModel = viewModel(),
 ) {
     val resources = LocalResources.current
     val context = LocalContext.current
-    val activeHikePublisher =
-        remember(context.applicationContext) {
-            WatchActiveHikePublisher(context.applicationContext)
-        }
     val configuration = LocalConfiguration.current
     val adaptive = rememberWearAdaptiveSpec()
     val screenSize = rememberWearScreenSize()
@@ -124,7 +119,6 @@ fun NavigateScreen(
     }
     val lifecycleState = rememberNavigateScreenLifecycleState(isDeviceInteractive = isDeviceInteractive)
     val isScreenResumed = lifecycleState.isScreenResumed
-    val lastScreenResumeElapsedMs = lifecycleState.lastScreenResumeElapsedMs
     val menuClickWakeElapsedMs = lifecycleState.menuClickWakeElapsedMs
     val startRecordingWithActivityPermission =
         rememberRecordingStartWithActivityPermission(
@@ -178,12 +172,6 @@ fun NavigateScreen(
         val activeGpxDetails by gpxViewModel.activeGpxDetails.collectAsState()
         val turnByTurnGuidanceSession by gpxViewModel.turnByTurnGuidanceSession.collectAsState()
         val turnByTurnGuidancePaused by gpxViewModel.turnByTurnGuidancePaused.collectAsState()
-        val activeTurnByTurnGuidanceSession =
-            if (turnByTurnGuidancePaused) {
-                null
-            } else {
-                turnByTurnGuidanceSession
-            }
         val effectiveNavigationMarkerAnchorMode =
             if (turnByTurnGuidanceSession != null) {
                 SettingsRepository.NAVIGATION_MARKER_ANCHOR_LOWER
@@ -762,57 +750,9 @@ fun NavigateScreen(
                 activeGpxDetails = activeGpxDetails,
             )
         val recenterTarget = startupCentering.recenterTarget
-        val guidanceRuntime =
-            rememberNavigateGuidanceRuntime(
-                context = context,
-                gpxViewModel = gpxViewModel,
-                activeSession = activeTurnByTurnGuidanceSession,
-                session = turnByTurnGuidanceSession,
-                paused = turnByTurnGuidancePaused,
-                rawCurrentLocation = rawCurrentLocation,
-                recenterTarget = recenterTarget,
-                offlineMode = offlineMode,
-                routeStartBehavior = turnByTurnRouteStartBehavior,
-                reverseSuggestionMode = turnByTurnReverseSuggestionMode,
-                offRouteThresholdMeters = turnByTurnOffRouteThresholdMeters,
-                hapticsEnabled = turnByTurnHapticsEnabled,
-                voiceGuidanceEnabled = turnByTurnVoiceGuidanceEnabled,
-                turnAlertsMode = turnByTurnTurnAlertsMode,
-                offRouteAlertsEnabled = turnByTurnOffRouteAlertsEnabled,
-                offRouteRepeatSeconds = turnByTurnOffRouteRepeatSeconds,
-                guidanceGpsInAmbient = turnByTurnGpsInAmbient,
-                brouterGuideBackEnabled = true,
-                lastScreenResumeElapsedMs = lastScreenResumeElapsedMs,
-                isMetric = isMetric,
-                activityProfile = activityProfile,
-                userWeightKg = userWeightKg,
-                backpackWeightKg = backpackWeightKg,
-                bikeWeightKg = bikeWeightKg,
-                recordingActive = traceRecordingState.active,
-                recordingSampleIntervalSeconds = recordingSampleIntervalSeconds,
-                gpxFlatSpeedMps = gpxFlatSpeedMps,
-                gpxAdvancedEtaEnabled = gpxAdvancedEtaEnabled,
-                gpxStaminaAdjustmentEnabled = gpxStaminaAdjustmentEnabled,
-                gpxUphillVerticalMetersPerHour = gpxUphillVerticalMetersPerHour,
-                gpxDownhillVerticalMetersPerHour = gpxDownhillVerticalMetersPerHour,
-            )
-        NavigateGuidanceSideEffects(
-            locationViewModel = locationViewModel,
-            traceRecordingViewModel = traceRecordingViewModel,
-            activeHikePublisher = activeHikePublisher,
-            inputs =
-                NavigateGuidanceEffectInputs(
-                    guidanceState = guidanceRuntime.state,
-                    turnByTurnGuidanceSession = turnByTurnGuidanceSession,
-                    activeTurnByTurnGuidanceSession = activeTurnByTurnGuidanceSession,
-                    turnByTurnGuidancePaused = turnByTurnGuidancePaused,
-                    turnByTurnScreenOffGpsIntervalSeconds = turnByTurnScreenOffGpsIntervalSeconds,
-                    screenState = screenState,
-                    rawCurrentLocation = rawCurrentLocation,
-                    activityProfile = activityProfile,
-                    traceRecordingState = traceRecordingState,
-                ),
-        )
+        SideEffect { guidanceHost.mapFallbackLocation = recenterTarget.takeIf { rawCurrentLocation == null } }
+        DisposableEffect(guidanceHost) { onDispose { guidanceHost.mapFallbackLocation = null } }
+        val guidanceRuntime = guidanceHost.runtime
 
         LaunchedEffect(
             effectiveNavigationMarkerAnchorMode,

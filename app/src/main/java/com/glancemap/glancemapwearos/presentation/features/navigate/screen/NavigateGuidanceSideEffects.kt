@@ -4,6 +4,8 @@ import android.location.Location
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenState
 import com.glancemap.glancemapwearos.core.service.location.model.isNonInteractive
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
@@ -17,22 +19,18 @@ import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecord
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingViewModel
 
 /**
- * Side effects that follow turn-by-turn guidance while the interactive navigate screen is shown:
- * the adaptive screen-off GPS interval override, then active-hike publishing to the phone.
- *
- * Called after the ambient early return in `NavigateScreen`, so these effects stop in ambient mode.
+ * Side effects that follow turn-by-turn guidance: the adaptive screen-off GPS interval override, then
+ * active-hike publishing to the phone. Called by [NavigateGuidanceHost], so they also run in ambient mode.
  */
 @Composable
 internal fun NavigateGuidanceSideEffects(
     locationViewModel: LocationViewModel,
     traceRecordingViewModel: TraceRecordingViewModel,
-    activeHikePublisher: WatchActiveHikePublisher,
     inputs: NavigateGuidanceEffectInputs,
 ) {
     TurnByTurnScreenOffIntervalEffect(locationViewModel = locationViewModel, inputs = inputs)
     ActiveHikePublishingEffect(
         traceRecordingViewModel = traceRecordingViewModel,
-        activeHikePublisher = activeHikePublisher,
         inputs = inputs,
     )
 }
@@ -41,14 +39,16 @@ internal fun NavigateGuidanceSideEffects(
 internal data class NavigateGuidanceEffectInputs(
     val guidanceState: TurnByTurnGuidanceState,
     val turnByTurnGuidanceSession: GpxGuidanceSession?,
-    val activeTurnByTurnGuidanceSession: GpxGuidanceSession?,
     val turnByTurnGuidancePaused: Boolean,
     val turnByTurnScreenOffGpsIntervalSeconds: Int,
     val screenState: LocationScreenState,
     val rawCurrentLocation: Location?,
     val activityProfile: String,
     val traceRecordingState: TraceRecordingUiState,
-)
+) {
+    val activeTurnByTurnGuidanceSession: GpxGuidanceSession?
+        get() = turnByTurnGuidanceSession.takeUnless { turnByTurnGuidancePaused }
+}
 
 @Composable
 private fun TurnByTurnScreenOffIntervalEffect(
@@ -85,9 +85,10 @@ private fun TurnByTurnScreenOffIntervalEffect(
 @Composable
 private fun ActiveHikePublishingEffect(
     traceRecordingViewModel: TraceRecordingViewModel,
-    activeHikePublisher: WatchActiveHikePublisher,
     inputs: NavigateGuidanceEffectInputs,
 ) {
+    val appContext = LocalContext.current.applicationContext
+    val activeHikePublisher = remember(appContext) { WatchActiveHikePublisher(appContext) }
     val guidanceState = inputs.guidanceState
     val turnByTurnGuidanceSession = inputs.turnByTurnGuidanceSession
     val turnByTurnGuidancePaused = inputs.turnByTurnGuidancePaused

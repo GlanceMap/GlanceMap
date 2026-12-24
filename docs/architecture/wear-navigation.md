@@ -23,7 +23,8 @@ Key files:
 - `NavigateScreen.kt`: top-level orchestration and UI wiring.
 - `NavigateContent.kt`: on-screen controls and `MapView` interaction layer.
 - `NavigateGesturePolicy.kt`: pure rules for map gestures (pan slop, pinch, double tap, long press) and the time chip.
-- `screen/NavigateGuidanceSideEffects.kt`: guidance side effects after the ambient return (adaptive turn-by-turn screen-off GPS interval, active-hike publishing).
+- `screen/NavigateGuidanceHost.kt`: runs guidance, its alerts and side effects once in `MainActivity`, above the pages and the ambient screen; the map only reads the result.
+- `screen/NavigateGuidanceSideEffects.kt`: guidance side effects called by the host (adaptive turn-by-turn screen-off GPS interval, active-hike publishing).
 - `screen/NavigateStayFlowState.kt`: Stay (keep-app-open) flow owner, created before the ambient return: the setting, the location/notification permission requests it triggers, and its two explanation dialogs.
 - `screen/NavigatePoiTapPopupState.kt`: POI tap popup owner (tapped marker, popup text, expansion, scroll-paused timeout) and its focus-target and timeout effects.
 - `screen/NavigateTimeChip.kt`: centered time/recording chip at the top of the map and its clock and tap policies.

@@ -12,6 +12,16 @@ Turn-by-turn guidance is feasible from GPX alone, without requiring BRouter at g
 
 This can work for any GPX with enough points. It will not be as semantically precise as router-provided instructions because plain GPX files usually do not know road/path junctions, way names, or official maneuvers. But for hiking/riding GPX guidance on a watch, geometry-derived instructions are a reasonable first slice.
 
+
+## Where guidance runs on the watch
+
+`NavigateGuidanceHost` calculates guidance and gives the vibration and voice alerts. `MainActivity`
+composes it above the pages and the ambient screen, so turn, off-route and arrival alerts and the adaptive
+screen-off GPS interval work with the always-on display, with the screen off and on every watch page. The
+map screen only shows its result. Until the first GPS position it uses the map's own fallback position,
+which exists only while the map is shown. Closing the watch app ends the alerts, so GPS then stays on for
+a running recording only (`keepsGpsAfterTaskRemoval`).
+
 ## Scope Boundary
 
 Turn-by-turn guidance and trace recording should be separate features.

@@ -566,7 +566,7 @@ class LocationService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        stopAllAndSelf()
+        if (!keepsGpsAfterTaskRemoval(latestTrackingEnabled, latestRuntimeReason)) stopAllAndSelf()
         super.onTaskRemoved(rootIntent)
     }
 
@@ -1691,9 +1691,3 @@ class LocationService : Service() {
 private fun String.sanitizeTelemetryValue(): String =
     replace(Regex("\\s+"), "_")
         .take(80)
-
-private fun String.isGuidanceRuntimeReason(): Boolean =
-    this == NavigationRuntimeDemandReason.GUIDANCE_VISIBLE ||
-        this == NavigationRuntimeDemandReason.GUIDANCE_AMBIENT ||
-        this == NavigationRuntimeDemandReason.GUIDANCE_BACKGROUND ||
-        this == NavigationRuntimeDemandReason.RECORDING_GUIDANCE

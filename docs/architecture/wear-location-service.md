@@ -56,6 +56,9 @@ cannot demote a location service that an active session still needs. Ending or m
 pausing a session restores the usual policy unless another session still requires GPS;
 the saved Stay preference is never changed.
 
+Swiping the app away stops the service unless a recording runs (`keepsGpsAfterTaskRemoval`): the recording
+continues without its screens. Guidance alone stops, because its alerts run with the app's screens.
+
 Stay defaults to on when no preference is stored; explicit saved choices remain in effect.
 On a fresh installation, first-run setup temporarily switches Stay off while requesting location
 and notification permissions, including when location is declined. It enables Stay when notifications
