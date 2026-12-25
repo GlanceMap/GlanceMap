@@ -1288,8 +1288,10 @@ internal fun NavigateScreen(
         LaunchedEffect(recenterTarget, installedMapBounds) {
             recenterTarget?.let(mapViewModel.mapChooser::onUserLocation)
         }
-        OnlineMapCredit(shownMapPath)
-        OnlineElevationEffect(mapViewModel.onlineElevation, shownMapPath, mapView, terrainRuntime)
+        // The location prompt takes the place of the map, so the map's notes must not cover its buttons.
+        val visibleMapPath = shownMapPath.takeIf { locationPermissionState.hasLocationPermission || offlineMode }
+        OnlineMapCredit(visibleMapPath)
+        OnlineElevationEffect(mapViewModel.onlineElevation, visibleMapPath, mapView, terrainRuntime)
         MissingMapPrompt(
             visible =
                 !isOnlineMapSelection(shownMapPath) &&

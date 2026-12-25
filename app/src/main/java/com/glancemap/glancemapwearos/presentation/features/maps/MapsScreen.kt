@@ -262,8 +262,9 @@ fun MapsScreen(
 
     val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
 
-    LaunchedEffect(Unit) {
-        listState.scrollToItem(0)
+    // Also when the online maps close: the row the choice belongs to is the first one.
+    LaunchedEffect(onlineMapsExpanded) {
+        if (!onlineMapsExpanded) listState.scrollToItem(0)
     }
 
     LaunchedEffect(helpPrefs) {
