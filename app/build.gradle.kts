@@ -265,6 +265,9 @@ dependencies {
     // OkHttp (for HTTP transfers)
     implementation(libs.okhttp)
 
+    // WorldWind brings in the Ktor client; this sets its version.
+    implementation(platform(libs.ktor.bom))
+
     implementation(project(":transfercontract"))
     implementation(project(":trailcore"))
 }

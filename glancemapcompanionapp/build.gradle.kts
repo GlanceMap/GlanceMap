@@ -304,7 +304,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
 
-    // Ktor Server (for HTTP transfers)
+    // Ktor Server (for HTTP transfers); the BOM also sets the version of the client WorldWind brings in.
+    implementation(platform(libs.ktor.bom))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.partial.content)
