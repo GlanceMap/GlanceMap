@@ -26,6 +26,12 @@
     <string name="map_conditions_lightning_line_coverage">%1$s: tylko Europa i Afryka, tutaj brak danych</string>
     <string name="map_conditions_lightning_source">Błyskawice widziane z kosmosu przez Lightning Imager na satelicie Meteosat organizacji EUMETSAT (CC BY 4.0). Każdy obraz obejmuje 5 minut i koloruje części chmur, w których błyskało, w polach o boku około 2 km: im ciemniejsza czerwień, tym więcej błysków. Nie pokazuje, gdzie uderzyły pioruny.</string>
     <string name="map_conditions_lightning_warning">To nie jest ostrzeżenie. Obraz ma zwykle 10–20 minut, części błysków brakuje, a fragmenty mogą się nie wczytać. Brak błysków na mapie nie oznacza braku zagrożenia: obserwuj niebo i oficjalną prognozę.</string>
+    <string name="map_conditions_snow">Pokrywa śnieżna</string>
+    <string name="map_conditions_snow_note">Ciemny: śnieg przy dwóch ostatnich bezchmurnych przelotach. Jasny: widziany raz. Szary: niewidoczny od 10 dni. Nie pokazuje grubości śniegu ani zagrożenia lawinowego.</string>
+    <string name="map_conditions_snow_line">Śnieg widziany do %1$s</string>
+    <string name="map_conditions_snow_day">Najnowsza doba satelity: %1$s, doba UTC. Każdy punkt pokazuje swoje ostatnie bezchmurne widoki z 10 dni do tej daty.</string>
+    <string name="map_conditions_snow_source">Śnieg widziany przez satelity NOAA-20 i NOAA-21, obrazy NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), połączone i pokolorowane przez GlanceMap. Jeden punkt ma około pół kilometra szerokości.</string>
+    <string name="map_conditions_snow_warning">Może brakować małych płatów, śniegu pod drzewami i śniegu, który spadł po ostatnim bezchmurnym widoku. Cienkie chmury i niskie zimowe słońce mogą wyglądać jak śnieg, zwłaszcza dalej na północy. Szare miejsca były pod chmurami lub miały za mało światła. Mapa nie pokazuje grubości śniegu, lodu ani zagrożenia lawinowego: sprawdź lokalny komunikat.</string>
     <string name="map_conditions_where">Widoczne na mapach 2D, online i offline, gdy telefon ma internet. Porównywana mapa może je zasłonić.</string>
     <string name="map_conditions_turn_off">Wyłącz</string>
 </resources>

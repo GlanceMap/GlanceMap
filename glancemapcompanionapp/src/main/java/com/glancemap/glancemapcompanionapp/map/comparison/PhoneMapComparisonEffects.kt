@@ -120,6 +120,7 @@ internal fun phoneMapComparisonEffectsState(
                 selectionMarkers = inputs.common.pointSelectionMarkers,
                 measurement = inputs.currentMeasurement(),
                 playback = inputs.common.comparisonPlayback(),
+                weather = inputs.common.weather,
             ),
         fitRequest =
             GpxFitRequest(

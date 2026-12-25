@@ -22,6 +22,9 @@ internal enum class PhoneOverlayKind(
     RADAR("radar", "opengeo.ncep.noaa.gov", OPERA_RADAR_HOST),
     LIGHTNING("lightning", LIGHTNING_HOST),
     HOTSPOTS("hotspots", "gibs.earthdata.nasa.gov"),
+
+    /** Timed as whole tiles, each made from many downloads. */
+    SNOW("snow", SNOW_TILE_HOST),
     SEAMARKS("seamarks", "tiles.openseamap.org"),
     HIKING_ROUTES("hiking_routes", "tile.waymarkedtrails.org"),
     WINTER_ROUTES("winter_routes"),
@@ -44,6 +47,7 @@ internal val PhoneConditionsLayer.overlayKind: PhoneOverlayKind?
             PhoneConditionsLayer.RADAR -> PhoneOverlayKind.RADAR
             PhoneConditionsLayer.LIGHTNING -> PhoneOverlayKind.LIGHTNING
             PhoneConditionsLayer.HOTSPOTS -> PhoneOverlayKind.HOTSPOTS
+            PhoneConditionsLayer.SNOW -> PhoneOverlayKind.SNOW
         }
 
 /**

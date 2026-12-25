@@ -8,12 +8,12 @@ import com.google.gson.JsonObject
 /** Asked for alongside a chosen model so its missing hours, days and values can be filled. */
 internal const val OPEN_METEO_FALLBACK_MODEL = "best_match"
 
-private val MERGED_BLOCKS = listOf("hourly", "daily")
+private val MERGED_BLOCKS = listOf("minutely_15", "hourly", "daily")
 
 /**
- * With two models, Open-Meteo suffixes each hourly and daily series with its model, such as
+ * With two models, Open-Meteo suffixes each 15-minute, hourly and daily series with its model, such as
  * `temperature_2m_meteofrance_seamless` and `temperature_2m_best_match`, while `current` comes once from the
- * chosen model. This rewrites both blocks in place to the usual unsuffixed series: the chosen model's value
+ * chosen model. This rewrites those blocks in place to the usual unsuffixed series: the chosen model's value
  * wherever it has one, else Automatic's. So a short-range model still gives ten days, and a value the chosen
  * model never provides, such as rain chance or the freezing level, comes from Automatic.
  */

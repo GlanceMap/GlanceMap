@@ -1,12 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.conditions
 
-import android.graphics.Bitmap
 import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Protocol
 import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.time.Instant
 
@@ -98,7 +93,8 @@ internal object OperaRadarTiles : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val url = chain.request().url
         if (url.host != OPERA_TILE_HOST) return chain.proceed(chain.request())
-        return answer(chain, operaTilePath(url.encodedPath)?.let { (frame, tile) -> tilePng(chain, frame, tile) })
+        val png = operaTilePath(url.encodedPath)?.let { (frame, tile) -> tilePng(chain, frame, tile) }
+        return conditionsTileAnswer(chain.request(), png, OPERA_RADAR_MAX_AGE.seconds)
     }
 
     private fun tilePng(
@@ -108,7 +104,7 @@ internal object OperaRadarTiles : Interceptor {
     ): ByteArray {
         val level = levels(chain, frame).forPixelsOf(tile.metersPerPixel)
         val pixels = operaTilePixels(tile, level) { block(chain, frame, level, it) }
-        return pngOf(pixels, tile.size)
+        return conditionsTilePng(pixels, tile.size)
     }
 
     /** One download at a time, so that tiles asking for the same part wait for it instead of repeating it. */
@@ -152,38 +148,7 @@ internal object OperaRadarTiles : Interceptor {
             response.body.bytes()
         }
     }
-
-    private fun answer(
-        chain: Interceptor.Chain,
-        png: ByteArray?,
-    ): Response =
-        Response
-            .Builder()
-            .request(chain.request())
-            .protocol(Protocol.HTTP_1_1)
-            .code(if (png == null) 404 else 200)
-            .message(if (png == null) "No radar tile" else "OK")
-            .header("Cache-Control", "max-age=${OPERA_RADAR_MAX_AGE.seconds}")
-            .body((png ?: ByteArray(0)).toResponseBody("image/png".toMediaType()))
-            .build()
-
-    private fun pngOf(
-        pixels: IntArray,
-        size: Int,
-    ): ByteArray {
-        val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
-        return ByteArrayOutputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            bitmap.recycle()
-            out.toByteArray()
-        }
-    }
 }
-
-private fun <K, V> recent(size: Int): MutableMap<K, V> =
-    object : LinkedHashMap<K, V>(size, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = this.size > size
-    }
 
 private const val KEPT_FRAMES = 2
 

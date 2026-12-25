@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.map.conditions.OperaRadarTiles
+import com.glancemap.glancemapcompanionapp.map.conditions.SnowCoverTiles
 import com.glancemap.glancemapcompanionapp.map.layers.TyrolQuietZoneTiles
 import com.google.android.gms.location.LocationServices
 import okhttp3.OkHttpClient
@@ -43,6 +44,8 @@ internal fun ensureMapLibreConfigured(context: Context) {
                 .addInterceptor(PhoneMapterhornFallbackTiles)
                 .addInterceptor(PhoneSeamapIconSheets)
                 .addInterceptor(PhoneOnlineMapRequestTiming)
+                // After the timing, which then counts a snow tile once and not its many downloads.
+                .addInterceptor(SnowCoverTiles)
                 .build(),
         )
         MapLibreConfiguration.initialized = true

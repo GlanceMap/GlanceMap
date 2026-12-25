@@ -4,9 +4,13 @@ import android.app.Application
 import android.content.Context
 import android.util.Log
 import com.glancemap.glancemapwearos.core.maps.MapImportFolder
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.maps.theme.validateExternalRenderTheme
 import com.glancemap.glancemapwearos.core.routing.BRouterRoutePlanner
+import com.glancemap.glancemapwearos.core.routing.BRouterServerRoutePlanner
+import com.glancemap.glancemapwearos.core.routing.OnlineFallbackRoutePlanner
 import com.glancemap.glancemapwearos.core.routing.RoutePlanner
+import com.glancemap.glancemapwearos.core.routing.routingSegmentsDir
 import com.glancemap.glancemapwearos.data.repository.*
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ExternalThemeStore
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemeRepository
@@ -112,7 +116,17 @@ class AppContainer(
     }
 
     private val routePlanner: RoutePlanner by lazy {
-        BRouterRoutePlanner(applicationContext)
+        val offline = BRouterRoutePlanner(applicationContext)
+        if (BuildConfig.WATCH_ONLINE_MAP_TRIAL) {
+            OnlineFallbackRoutePlanner(
+                offline = offline,
+                online = BRouterServerRoutePlanner(applicationContext.resources),
+                isOnlineAllowed = { OnlineData.routing },
+                isOnWatch = { File(routingSegmentsDir(applicationContext), it).isFile },
+            )
+        } else {
+            offline
+        }
     }
 
     private val gpxViewModelDelegate =

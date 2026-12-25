@@ -224,11 +224,11 @@ Ausgeschaltet, bis du sie einschaltest. Sie werden online geladen, auch über ei
    - https://view.eumetsat.int/
    - CC BY 4.0 (EUMETSAT-Datenrichtlinie vom 25. November 2025, Artikel 4 und 5). Auf der Karte mit den Worten aus Artikel 6 angegeben: „EUMETSAT Meteosat product“ und das Jahr.
 
-10. Hitzepunkte: NASA GIBS, thermische Anomalien von VIIRS auf NOAA-20
+10. Schneedecke und Hitzepunkte: NASA GIBS, Schneeindex (NOAA-20 und NOAA-21) und thermische Anomalien (NOAA-20) von VIIRS
    - https://nasa-gibs.github.io/gibs-api-docs/ bittet um eine Quellenangabe. GlanceMap nennt „NASA GIBS / ESDIS“ auf der Karte, mit den vollständigen Namen in den Details.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Regenradar, Blitze und Hitzepunkte können verspätet oder unvollständig sein: Eine leere Karte heißt nicht, dass es trocken oder sicher ist, die gezeigten Blitze sind Blitze in Wolken und keine Warnung, und Hitzepunkte sind weder Brandgrenzen noch ein Alarm.
+- Regenradar, Blitze, Schneedecke und Hitzepunkte können verspätet oder unvollständig sein: Eine leere Karte heißt nicht, dass es trocken, schneefrei oder sicher ist, die Schneedecke ist keine Lawineninformation, die gezeigten Blitze sind Blitze in Wolken und keine Warnung, und Hitzepunkte sind weder Brandgrenzen noch ein Alarm.
 
 ## 10) Wanderwege und OpenStreetMap-Orte für Aktivitäten (geprüft am 2026-12-23)
 

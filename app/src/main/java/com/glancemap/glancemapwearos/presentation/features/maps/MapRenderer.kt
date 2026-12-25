@@ -9,12 +9,15 @@ import android.util.Log
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
 import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
 import com.glancemap.glancemapwearos.core.maps.DemSource
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.MapHotPathDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.domain.model.maps.theme.RenderThemeSource
 import com.glancemap.glancemapwearos.domain.model.maps.theme.mapsforge.MapsforgeThemeCatalog
+import com.glancemap.glancemapwearos.presentation.features.maps.online.indexAboveMap
+import com.glancemap.glancemapwearos.presentation.features.maps.online.openHillshadeStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -509,7 +512,7 @@ class MapRenderer(
             rebuildTileCacheRequested = false
             themeApplyResult =
                 ThemeApplyResult(
-                    requiresVisibleTileWait = true,
+                    requiresVisibleTileWait = !isOnlineMapSelection(currentPath),
                 )
             forceReloadCurrentMapLayer(currentPath)
         } finally {
@@ -627,7 +630,7 @@ class MapRenderer(
 
     private suspend fun updateHillshadeLayerForCurrentMap(demSignature: String?) {
         val mapFile = currentMapPath?.let(::File) ?: return
-        if (workOwner.read { mapFile.isFile }) {
+        if (isOnlineMapSelection(mapFile.path) || workOwner.read { mapFile.isFile }) {
             updateHillshadeLayer(
                 mapFile = mapFile,
                 demSignature = demSignature,
@@ -834,6 +837,18 @@ class MapRenderer(
                 return
             }
 
+            if (isOnlineMapSelection(mapPath)) {
+                timingStatus = "online_map"
+                firstVisibleTiming.cancelMap(reason = timingStatus)
+                currentMapPath = mapPath
+                currentMapSignature = newMapSignature
+                currentDemSignature = newDemSignature
+                // OnlineMapLayerOwner draws the map; this renderer only adds the terrain layers over it.
+                updateAuxiliaryLayersForMap(newDemSignature, preserveAuxiliaryLayers)
+                forceRedraw()
+                return
+            }
+
             val mapFile = File(mapPath)
             if (!workOwner.read { mapFile.exists() }) {
                 timingStatus = "missing_map_file"
@@ -917,12 +932,7 @@ class MapRenderer(
             currentMapPath = mapPath
             currentMapSignature = newMapSignature
             currentDemSignature = newDemSignature
-            if (!preserveAuxiliaryLayers) {
-                updateAuxiliaryLayersForMap(
-                    mapFile = mapFile,
-                    demSignature = newDemSignature,
-                )
-            }
+            updateAuxiliaryLayersForMap(newDemSignature, preserveAuxiliaryLayers)
 
             forceRedraw()
             timingStatus = "loaded"
@@ -970,19 +980,11 @@ class MapRenderer(
     }
 
     private suspend fun updateAuxiliaryLayersForMap(
-        mapFile: File,
         demSignature: String?,
+        preserveExisting: Boolean,
     ) {
-        updateHillshadeLayer(
-            mapFile = mapFile,
-            demSignature = demSignature,
-            requiredDemTileIds =
-                if (currentHillShadingEnabled) {
-                    workOwner.read { Dem3CoverageUtils.requiredTileIdsForMap(mapFile) }
-                } else {
-                    null
-                },
-        )
+        if (preserveExisting) return
+        updateHillshadeLayerForCurrentMap(demSignature)
         updateReliefOverlayLayer()
     }
 
@@ -1467,7 +1469,7 @@ class MapRenderer(
                             MapHotPathDiagnostics.measure(
                                 stage = "mapRenderer.openHillshadeMapFile",
                                 detail = "file=${mapFile.name}",
-                            ) { WearHillshadeMapFile(mapFile, cache::onTileStarted) }
+                            ) { openHillshadeStore(mapFile, cache::onTileStarted) }
                     }.getOrElse { error ->
                         cache.destroy()
                         throw error
@@ -1565,8 +1567,7 @@ class MapRenderer(
         currentHillshadeTileCacheId = cacheId
         hillshadeLayer = layer
         mapView.mutateLayers { layers ->
-            val index = if (currentLayer != null && layers.size() > 0) 1 else 0
-            layers.add(index, layer)
+            layers.add(layers.indexAboveMap(currentLayer), layer)
         }
         recordHillshadeLayerDecision(
             status = "created",
@@ -1869,13 +1870,9 @@ class MapRenderer(
                 ).also { layer ->
                     // Keep above rendered map but below interactive overlays.
                     mapView.mutateLayers { layers ->
-                        val index =
-                            when {
-                                currentLayer == null || layers.size() == 0 -> 0
-                                hillshadeLayer != null && layers.size() > 1 -> 2
-                                else -> 1
-                            }
-                        layers.add(index, layer)
+                        val overHillshade = if (hillshadeLayer != null) 1 else 0
+                        val index = layers.indexAboveMap(currentLayer) + overHillshade
+                        layers.add(index.coerceAtMost(layers.size()), layer)
                     }
                 }
         }

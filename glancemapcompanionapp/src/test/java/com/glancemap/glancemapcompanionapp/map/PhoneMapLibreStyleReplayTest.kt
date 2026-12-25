@@ -24,6 +24,7 @@ class PhoneMapLibreStyleReplayTest {
                 PhoneMapLibreStyleReplayPart.ROUTE_ANALYSIS,
                 PhoneMapLibreStyleReplayPart.SELECTION,
                 PhoneMapLibreStyleReplayPart.DISTANCE,
+                PhoneMapLibreStyleReplayPart.WEATHER,
             ),
             expected,
         )

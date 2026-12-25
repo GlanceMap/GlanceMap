@@ -26,6 +26,7 @@ internal enum class PhoneMapGuardedControl {
     SEARCH,
     DOWNLOAD,
     COMPARISON,
+    WEATHER,
     RECORDING,
     GUIDANCE,
 }

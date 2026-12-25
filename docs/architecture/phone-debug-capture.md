@@ -194,19 +194,20 @@ mode is off:
 
 ## Live overlays
 
-`map/conditions/PhoneOverlayDiagnostics.kt` logs short `[PhoneOverlay]` events for rain radar, heat hotspots and
-sea marks:
+`map/conditions/PhoneOverlayDiagnostics.kt` logs short `[PhoneOverlay]` events for rain radar, snow cover,
+heat hotspots and sea marks:
 
-- `event=layer_on|layer_off layer=radar|hotspots|seamarks|names|…` when an overlay is switched;
+- `event=layer_on|layer_off layer=radar|snow|hotspots|seamarks|names|…` when an overlay is switched;
 - `event=feed_read layer=… duration_ms=… result=image|none` and `event=feed_failed layer=… duration_ms=… error=…`
-  for the radar's and hotspots' list of images, with the exception type only;
-- `event=image_shown layer=radar age_min=…` or `layer=hotspots age_days=…` when a newer frame or day is drawn;
+  for the radar's, snow's and hotspots' list of images, with the exception type only;
+- `event=image_shown layer=radar age_min=…` or `layer=snow|hotspots age_days=…` when a newer frame or day is drawn;
 - `event=radar_outside_coverage` and `event=radar_inside_coverage` when the radar overlay is on and the map moves
   out of or back into the areas the radar covers, the mainland US and Europe;
 - `event=tiles layer=… tiles=… failed=… avg_ms=… slowest_ms=… error=…`, one line per overlay every 20 tiles, on
   the first tile 30 s after the last line, and when the overlay is switched off. Tiles are told apart by their
   host in the network hook of MapLibre and of the radar and hotspot tiles over offline maps; sea marks and the
-  other tile overlays over a `.map` file are downloaded by Mapsforge and are not timed. A failure is an HTTP status or an exception type.
+  other tile overlays over a `.map` file are downloaded by Mapsforge and are not timed. A snow tile counts once,
+  with the time of all the downloads it is made from. A failure is an HTTP status or an exception type.
 
 `[PhoneBattery] event=phone_state` is written when the capture starts and stops and every minute between, with the
 fields of `event=battery_sample` below. A hot phone (`temp_c`, the battery's temperature) or battery saver (`saver`)

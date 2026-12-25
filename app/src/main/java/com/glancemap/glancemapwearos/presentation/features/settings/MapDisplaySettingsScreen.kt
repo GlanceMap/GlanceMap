@@ -27,6 +27,7 @@ fun MapDisplaySettingsScreen(
     val showTimeInNavigate by viewModel.showTimeInNavigate.collectAsState()
     val navigateTimeFormat by viewModel.navigateTimeFormat.collectAsState()
     val mapZoomButtonsMode by viewModel.mapZoomButtonsMode.collectAsState()
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val mapLabelSize by viewModel.mapLabelSize.collectAsState()
     val gpsAccuracyCircleEnabled by viewModel.gpsAccuracyCircleEnabled.collectAsState()
 
@@ -123,7 +124,10 @@ fun MapDisplaySettingsScreen(
                 selectedValue = mapLabelSize,
                 options = mapLabelSizeOptions,
                 secondaryLabel = mapLabelSizeLabel(mapLabelSize, resources = resources),
-                onSelect = viewModel::setMapLabelSize,
+                onSelect = {
+                    viewModel.setMapLabelSize(it)
+                    noticeOfflineMapOnly()
+                },
             )
         }
         item {

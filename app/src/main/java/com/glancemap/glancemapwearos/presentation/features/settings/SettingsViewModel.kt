@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.presentation.features.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.glancemap.glancemapwearos.data.repository.MapFocusControl
+import com.glancemap.glancemapwearos.data.repository.OnlineMapSettings
 import com.glancemap.glancemapwearos.data.repository.RecordingProgressVibrationSettings
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -1327,6 +1328,19 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.setBackButtonExitsNavigation(enabled)
         }
+
+    internal val onlineMaps: OnlineMapSettings get() = settingsRepository.onlineMaps
+
+    fun setOnlineOutsideMap(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineOutsideMap(enabled) }
+
+    fun setOnlineElevation(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineElevation(enabled) }
+
+    fun setOnlineRouting(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineRouting(enabled) }
+
+    fun setOnlineMapListed(
+        mapId: String,
+        listed: Boolean,
+    ) = viewModelScope.launch { onlineMaps.setOnlineMapListed(mapId, listed) }
 
     val mapFocusVisibleControls: StateFlow<Set<MapFocusControl>> =
         settingsRepository.mapFocusVisibleControls

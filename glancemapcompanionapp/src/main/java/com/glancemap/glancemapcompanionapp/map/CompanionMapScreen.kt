@@ -67,6 +67,7 @@ import com.glancemap.glancemapcompanionapp.map.source.*
 import com.glancemap.glancemapcompanionapp.map.storage.*
 import com.glancemap.glancemapcompanionapp.map.terrain.*
 import com.glancemap.glancemapcompanionapp.map.tools.*
+import com.glancemap.glancemapcompanionapp.map.weather.*
 import com.glancemap.glancemapcompanionapp.map.worldwind.*
 import com.glancemap.glancemapcompanionapp.routes.TripMapCameraEffects
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapLayer
@@ -441,9 +442,11 @@ internal fun CompanionMapScreen(
     val measureInput = rememberPhoneMapMeasureInput(mapSettingsSlot, distanceMeasurementSlot)
     val playback = hikeController?.playback
     val playbackOpen = playback?.run != null
+    val weatherView = WeatherMapView(mapSettingsSlot, mapCamera, gpxSettings, mapActive && terrainPreview == null)
+    val weatherMap = rememberWeatherMapLayer(WeatherMapHike(hikeUi, hikeRouteOnMap, hikeController), weatherView)
     val pointSelectionMarkers =
         phoneMapPointSelectionMarkers(poiCreationPoint, routeToolsState) + pickedStart.markers(mapSettings) +
-            phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
+            weatherMap.markers + phoneMapDistanceMeasurementMarkers(distanceMeasurement, measureInput.draggedEndpoint) +
             listOfNotNull(
                 searchSelection?.point?.let {
                     PhoneMapPointSelectionMarker(PhoneMapPointSelectionMarkerKind.SEARCH, it)
@@ -456,11 +459,7 @@ internal fun CompanionMapScreen(
             remember(hikeUi.model, hikeUi.plan, hikeRouteOnMap, playbackOpen) {
                 if (hikeRouteOnMap) phoneHikeMapMarkers(hikeUi, !playbackOpen) else emptyList()
             } +
-            tripLayer
-                ?.markers
-                .orEmpty()
-                .takeIf { mapUiState.contentVisibility.gpxTracks }
-                .orEmpty()
+            tripLayer?.markers.takeIf { mapUiState.contentVisibility.gpxTracks }.orEmpty()
     val routePointSelectionPhase = routeToolsState.pointSelectionPhase()
     val currentLocationAvailable = mapLocation != null && hasLocationPermission
     // Another map prompt only hides the builder; its points stay and it returns afterwards.
@@ -491,11 +490,11 @@ internal fun CompanionMapScreen(
                 customization = gpxCustomization,
                 settings = gpxSettings,
                 organization = libraryOrganization,
-                previewLines =
-                    rememberMapPreviewLines(findTrailsViewModel, findTrailsShown, gpxSettings),
+                previewLines = rememberMapPreviewLines(findTrailsViewModel, findTrailsShown, gpxSettings),
                 recording = recordingState,
                 hike = hikeUi.model.takeIf { hikeTrackEnabled },
                 tripOverlays = tripLayer?.overlays?.takeIf { mapUiState.contentVisibility.gpxTracks },
+                weatherOverlays = weatherMap.route,
                 openedFiles = openedGpxFiles,
             ),
         )
@@ -561,8 +560,7 @@ internal fun CompanionMapScreen(
                 expectedIntervalMillis = markerTrustExpectedIntervalMillis,
             ),
         )
-    val compassConeTrustworthy =
-        rememberPhoneCompassConeVisibility(locationMarkerFresh, markerTrust.compassTrustworthy)
+    val compassConeTrustworthy = rememberPhoneCompassConeVisibility(locationMarkerFresh, markerTrust.compassTrustworthy)
     LaunchedEffect(compassSettings) {
         compassSensorSource.configure(compassSettings)
     }
@@ -1860,6 +1858,7 @@ internal fun CompanionMapScreen(
                     comparisonOpacity = comparisonOverlayAlpha,
                     terrainDataVersion = terrainDataVersion,
                     hasElevationData = hasElevationData,
+                    weather = { weatherMap.shapes },
                 )
             val onlineGestureActions =
                 phoneMapOnlineGestureActions(
@@ -2067,6 +2066,7 @@ internal fun CompanionMapScreen(
                                 routeBuilderVisible = routeBuilderVisible,
                             ),
                     )
+                    if (isVisible && !routeBuilderVisible) WeatherMapTimeBar(weatherMap, mapToolbarVisible)
                 }
                 PhoneMapSelectionOverlays(
                     state =

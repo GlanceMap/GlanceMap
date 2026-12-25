@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarkerKind
+import com.glancemap.glancemapcompanionapp.map.weather.WEATHER_MAP_ROUTE_OVERLAY_PREFIX
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 
@@ -13,8 +14,8 @@ internal const val PHONE_MAP_TRIP_OVERLAY_PREFIX = "trip/"
  * An S marker at each drawn track's first point and an E marker at its last, as on the watch. The live
  * recording is skipped, since its end moves with every fix, and so are overlays listed in [skippedIds]
  * (route tools draw their own A, B and destination markers) and the Trip tab's days. The lines of Find trails
- * bring their own markers. While the Trip tab's days are drawn, a saved track gets no marker where one of them
- * starts or ends: the trip's own day files would hide its nights.
+ * bring their own markers, and the weather on a route needs none. While the Trip tab's days are drawn, a saved
+ * track gets no marker where one of them starts or ends: the trip's own day files would hide its nights.
  */
 internal fun phoneMapGpxEndpointMarkers(
     overlays: List<PhoneMapGpxOverlay>,
@@ -29,9 +30,10 @@ internal fun phoneMapGpxEndpointMarkers(
             ?.let { PhoneMapPointSelectionMarker(kind, PhoneMapCoordinate(latitude, longitude)) }
 
     return tracks
-        // The tapped track's casing lies under the track itself, which has its own markers.
+        // The tapped track's casing and the weather lie on the track itself, which has its own markers.
         .filter { it.renderRevision == null && it.id !in skippedIds }
         .filterNot { it.id.startsWith(PHONE_MAP_GPX_HIGHLIGHT_PREFIX) }
+        .filterNot { it.id.startsWith(WEATHER_MAP_ROUTE_OVERLAY_PREFIX) }
         .flatMap { track ->
             listOfNotNull(
                 track.firstPoint()?.endpoint(PhoneMapPointSelectionMarkerKind.TRACK_START),

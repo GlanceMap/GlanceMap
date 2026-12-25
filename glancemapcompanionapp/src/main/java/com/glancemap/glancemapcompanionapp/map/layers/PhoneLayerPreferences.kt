@@ -33,12 +33,13 @@ internal enum class PhoneLayerShortcut(
     NIGHT(hiddenByDefault = true),
     CONTOURS(hiddenByDefault = true),
     MAGNIFIER(addedInOrderVersion = 4),
+    WEATHER(addedInOrderVersion = 6),
 }
 
 /**
  * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
  * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar,
- * lightning and heat hotspots. An overlay added later gets a higher [addedInOrderVersion] and
+ * lightning, snow cover and heat hotspots. An overlay added later gets a higher [addedInOrderVersion] and
  * [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it. One that is [hiddenByDefault] waits in the tile editor.
  */
 internal enum class PhoneLayerOverlay(
@@ -59,6 +60,7 @@ internal enum class PhoneLayerOverlay(
     SEAMARKS(PhoneTileOverlay.SEAMARKS.id, hiddenByDefault = true),
     RADAR("radar"),
     LIGHTNING("lightning", addedInOrderVersion = 4),
+    SNOW("snow", addedInOrderVersion = 6),
     HOTSPOTS("hotspots", hiddenByDefault = true),
 }
 

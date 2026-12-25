@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-12-23
+Dernière mise à jour : 2026-12-25
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 
@@ -58,7 +58,7 @@ Les données peuvent quitter votre appareil dans les cas suivants :
 
 Lorsque vous demandez des POI en ligne, des données d’itinéraire ou d’altitude, des aperçus du sélecteur de carte ou des données similaires, l’appli transmet au fournisseur choisi les informations nécessaires : zone géographique sélectionnée (rectangle englobant), noms des tuiles de calcul demandées, coordonnées des tuiles affichées ou fichiers demandés.
 
-Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
+Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Pour afficher la météo sur la carte, une grille de 144 coordonnées au maximum autour de votre activité prévue ou du centre de la carte est transmise lorsque vous l’activez, lorsque vous ouvrez, modifiez, fermez ou masquez une activité pendant que la météo est affichée, ou lorsque vous l’actualisez. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
 
 Lorsque vous affichez une carte en ligne dans l’appli compagnon, ou que vous en comparez deux, l’appli demande au fournisseur de cette carte les images de la zone affichée. Cette zone peut inclure votre propre position. Les superpositions Randonnée, Itinéraires d’hiver, Pistes de ski, Traces GPS, Parcs et réserves, Zones de tranquillité et Noms fonctionnent de la même façon, même sur une carte hors ligne. Parcs et réserves et Zones de tranquillité n’interrogent que les services des pays visibles sur la carte. Les superpositions sont désactivées tant que vous ne les activez pas et cessent de demander des images lorsque vous les désactivez. Ces fournisseurs ne reçoivent ni vos traces ni votre position enregistrée.
 
@@ -70,7 +70,7 @@ Lorsque le calcul d’itinéraire en ligne est activé, l’appli compagnon envo
 
 Lorsque vous activez la superposition Balisage dans l’application compagnon, la carte demande à OpenSeaMap les tuiles de balisage maritime de la zone affichée. La superposition est désactivée tant que vous ne l’activez pas et cesse de demander des tuiles lorsque vous la désactivez. Lorsque vous choisissez la carte Open Waters: Seamap, son style, ses tuiles, ses polices et ses symboles sont demandés à Open Waters et VersaTiles pour la zone affichée. Aucun de ces services ne reçoit vos traces ni votre position enregistrée.
 
-Lorsque vous activez Radar de pluie, Éclairs ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS (États-Unis) ou à EUMETNET OPERA (Europe, fournies par EUMETSAT), des images d’éclairs à EUMETSAT ou des images de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée, ou pour le radar européen les parties de l’image qui la couvrent, et l’heure de l’image ou le jour UTC. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre ni les États-Unis ni l’Europe, et Éclairs aucune tant qu’elle ne montre ni l’Europe ni l’Afrique. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à la vue 3D ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
+Lorsque vous activez Radar de pluie, Éclairs, Enneigement ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS (États-Unis) ou à EUMETNET OPERA (Europe, fournies par EUMETSAT), des images d’éclairs à EUMETSAT ou des images de neige ou de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée, ou pour le radar européen les parties de l’image qui la couvrent, et l’heure de l’image ou le jour UTC ; pour la neige, aussi les jours précédents. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre ni les États-Unis ni l’Europe, et Éclairs aucune tant qu’elle ne montre ni l’Europe ni l’Afrique. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à la vue 3D ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
 
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
@@ -105,7 +105,7 @@ La configuration actuelle utilise notamment :
 - `opengeo.ncep.noaa.gov` (radar de pluie facultatif, États-Unis)
 - `s3.r1.cloud.eumetsat.int` (radar de pluie facultatif, Europe)
 - `view.eumetsat.int` (éclairs facultatifs, Europe et Afrique)
-- `gibs.earthdata.nasa.gov` (points chauds facultatifs)
+- `gibs.earthdata.nasa.gov` (enneigement et points chauds facultatifs)
 - `brouter.de` (fichiers de calcul d’itinéraire, calcul d’itinéraire en ligne facultatif)
 - `download.mapsforge.org`
 - `arkluz.com`

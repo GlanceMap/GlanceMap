@@ -26,6 +26,12 @@
     <string name="map_conditions_lightning_line_coverage">%1$s: nur Europa und Afrika, hier nichts</string>
     <string name="map_conditions_lightning_source">Blitze, aus dem All vom Lightning Imager auf dem Meteosat-Satelliten von EUMETSAT gesehen (CC BY 4.0). Jedes Bild umfasst 5 Minuten und färbt die Wolkenteile, in denen es geblitzt hat, in Feldern von etwa 2 km: je dunkler das Rot, desto mehr Blitze. Es zeigt nicht, wo Blitze eingeschlagen haben.</string>
     <string name="map_conditions_lightning_warning">Dies ist keine Warnung. Das Bild ist meist 10 bis 20 Minuten alt, manche Blitze fehlen, und Teile werden eventuell nicht geladen. Kein Blitz auf der Karte heißt nicht keine Gefahr: Himmel und amtliche Vorhersage beachten.</string>
+    <string name="map_conditions_snow">Schneedecke</string>
+    <string name="map_conditions_snow_note">Dunkel: Schnee bei den letzten zwei klaren Blicken. Hell: einmal gesehen. Grau: seit 10 Tagen nicht zu sehen. Zeigt weder Schneehöhe noch Lawinengefahr.</string>
+    <string name="map_conditions_snow_line">Schnee gesehen bis %1$s</string>
+    <string name="map_conditions_snow_day">Neuester Satellitentag: %1$s, ein UTC-Tag. Jede Stelle zeigt ihre letzten klaren Blicke aus den 10 Tagen bis dahin.</string>
+    <string name="map_conditions_snow_source">Von den Satelliten NOAA-20 und NOAA-21 gesehener Schnee, Bilder von der NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), von GlanceMap zusammengesetzt und eingefärbt. Ein Punkt ist etwa einen halben Kilometer breit.</string>
+    <string name="map_conditions_snow_warning">Kleine Flecken, Schnee unter Bäumen und Schnee, der nach dem letzten klaren Blick fiel, können fehlen. Dünne Wolken und tiefe Wintersonne können wie Schnee aussehen, weiter im Norden öfter. Graue Stellen lagen unter Wolken oder hatten zu wenig Licht. Die Karte zeigt weder die Schneehöhe noch Eis oder Lawinengefahr: Prüfe den örtlichen Lagebericht.</string>
     <string name="map_conditions_where">Wird auf 2D-Karten angezeigt, online wie offline, solange das Telefon Internet hat. Eine Vergleichskarte kann es verdecken.</string>
     <string name="map_conditions_turn_off">Ausschalten</string>
 </resources>

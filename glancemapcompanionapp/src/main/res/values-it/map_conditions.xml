@@ -26,6 +26,12 @@
     <string name="map_conditions_lightning_line_coverage">%1$s: solo Europa e Africa, niente qui</string>
     <string name="map_conditions_lightning_source">Lampi visti dallo spazio dal Lightning Imager del satellite Meteosat di EUMETSAT (CC BY 4.0). Ogni immagine copre 5 minuti e colora le parti delle nubi in cui ci sono stati lampi, in celle di circa 2 km: più scuro è il rosso, più lampi ci sono stati. Non mostra dove sono caduti i fulmini.</string>
     <string name="map_conditions_lightning_warning">Questo non è un avviso. L’immagine ha di solito 10-20 minuti, alcuni lampi mancano e alcune parti potrebbero non caricarsi. Nessun lampo sulla mappa non significa nessun pericolo: osserva il cielo e le previsioni ufficiali.</string>
+    <string name="map_conditions_snow">Manto nevoso</string>
+    <string name="map_conditions_snow_note">Scuro: neve nelle ultime due viste libere. Chiaro: vista una volta. Grigio: non visto da 10 giorni. Non mostra lo spessore né il pericolo di valanghe.</string>
+    <string name="map_conditions_snow_line">Neve vista fino al %1$s</string>
+    <string name="map_conditions_snow_day">Ultimo giorno del satellite: %1$s, un giorno UTC. Ogni punto mostra le sue ultime viste libere dei 10 giorni precedenti.</string>
+    <string name="map_conditions_snow_source">Neve vista dai satelliti NOAA-20 e NOAA-21, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), unite e colorate da GlanceMap. Un punto è largo circa mezzo chilometro.</string>
+    <string name="map_conditions_snow_warning">Possono mancare piccole chiazze, neve sotto gli alberi e neve caduta dopo l’ultima vista libera. Nubi sottili e il sole basso d’inverno possono sembrare neve, soprattutto più a nord. I punti grigi sono rimasti sotto le nuvole o con poca luce. La mappa non mostra lo spessore della neve, né il ghiaccio né il pericolo di valanghe: consulta il bollettino locale.</string>
     <string name="map_conditions_where">Visibile sulle mappe 2D, online o offline, finché il telefono ha internet. Una mappa di confronto può coprirlo.</string>
     <string name="map_conditions_turn_off">Disattiva</string>
 </resources>

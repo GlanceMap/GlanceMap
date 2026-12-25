@@ -16,6 +16,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Slider
 import androidx.wear.compose.material3.Text
+import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
@@ -81,6 +82,7 @@ fun MapSettingsScreen(
                 ?.enabled
                 ?: false
         }
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val hillShadingChecked = hillShadingEnabled && hillShadingSupported
     val hillShadingSecondaryLabel =
         when {
@@ -285,7 +287,10 @@ fun MapSettingsScreen(
             item {
                 SettingsToggleChip(
                     checked = hiking3dThemeSelected,
-                    onCheckedChanged = themeViewModel::setHiking3dThemeEnabled,
+                    onCheckedChanged = {
+                        themeViewModel.setHiking3dThemeEnabled(it)
+                        noticeOfflineMapOnly()
+                    },
                     label = stringResource(R.string.map_terrain_3d_hiking_theme),
                 )
             }
@@ -317,6 +322,15 @@ fun MapSettingsScreen(
                 secondaryLabel = stringResource(R.string.map_open_zoom_settings),
                 onClick = { navController.navigate(WatchRoutes.MAP_ZOOM_SETTINGS) },
             )
+        }
+        if (BuildConfig.WATCH_ONLINE_MAP_TRIAL) {
+            item {
+                SettingsSectionChip(
+                    label = "Online maps",
+                    secondaryLabel = "Open online map settings",
+                    onClick = { navController.navigate(WatchRoutes.ONLINE_MAP_SETTINGS) },
+                )
+            }
         }
     }
 }

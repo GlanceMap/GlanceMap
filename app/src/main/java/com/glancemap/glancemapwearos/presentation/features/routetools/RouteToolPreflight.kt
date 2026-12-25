@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.presentation.features.routetools
 import android.content.Context
 import android.os.SystemClock
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.routing.RoutingCoverageUtils
 import com.glancemap.glancemapwearos.core.routing.isRoutingSegmentFileName
 import com.glancemap.glancemapwearos.core.routing.routingSegmentsDir
@@ -31,7 +32,7 @@ internal fun RouteToolSession.preflightStart(
         )
     }
 
-    if (options.requiresRoutingData) {
+    if (options.requiresRoutingData && !OnlineData.routing) {
         val routingPreflight =
             routingCoveragePreflight(
                 context = context,

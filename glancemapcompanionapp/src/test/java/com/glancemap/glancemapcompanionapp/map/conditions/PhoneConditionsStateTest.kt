@@ -98,9 +98,11 @@ class PhoneConditionsStateTest {
     }
 
     @Test
-    fun hotspotsCoverPlacesWithoutRadar() {
+    fun hotspotsAndSnowCoverPlacesWithoutRadar() {
         state.updateView(SYDNEY)
         state.select(PhoneConditionsLayer.HOTSPOTS)
+        assertEquals(PhoneConditionsIssue.LOADING, state.issue)
+        state.select(PhoneConditionsLayer.SNOW)
         assertEquals(PhoneConditionsIssue.LOADING, state.issue)
     }
 

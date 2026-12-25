@@ -5,9 +5,18 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** The live overlays, of which the map shows one at most. */
-internal enum class PhoneConditionsLayer { NONE, RADAR, LIGHTNING, HOTSPOTS }
+internal enum class PhoneConditionsLayer(
+    /** Closer in, the tiles are enlarged: the source is no finer. */
+    val maxZoom: Int = 9,
+) {
+    NONE,
+    RADAR,
+    LIGHTNING,
+    HOTSPOTS,
+    SNOW(maxZoom = SNOW_MAX_ZOOM),
+}
 
-/** One radar or lightning frame or hotspot day, as it is drawn on the map. */
+/** One radar or lightning frame, or hotspot or snow day, as it is drawn on the map. */
 internal data class PhoneConditionsImage(
     val layer: PhoneConditionsLayer,
     val tileUrl: String,
@@ -66,11 +75,18 @@ internal fun hotspotImage(
     day: LocalDate?,
     now: Instant,
 ): PhoneConditionsImage? =
-    usableNasaHotspotDay(day, now.atZone(ZoneOffset.UTC).toLocalDate())?.let {
+    usableNasaDay(day, now.atZone(ZoneOffset.UTC).toLocalDate())?.let {
         PhoneConditionsImage(
             layer = PhoneConditionsLayer.HOTSPOTS,
             tileUrl = nasaHotspotTileTemplate(it),
-            expiresAt = it.plusDays(NASA_HOTSPOT_MAX_DAYS + 1).atStartOfDay(ZoneOffset.UTC).toInstant(),
+            expiresAt = nasaDayExpiry(it),
             day = it,
         )
     }
+
+/** The first moment [usableNasaDay] refuses [day]. */
+internal fun nasaDayExpiry(day: LocalDate): Instant =
+    day
+        .plusDays(NASA_MAX_DAYS + 1)
+        .atStartOfDay(ZoneOffset.UTC)
+        .toInstant()

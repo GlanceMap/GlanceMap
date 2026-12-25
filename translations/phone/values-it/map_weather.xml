@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_weather">Previsioni</string>
+    <string name="map_layer_weather_title">Previsioni meteo sulla mappa</string>
+    <string name="weather_map_refresh">Carica nuova previsione</string>
+    <string name="weather_map_close">Nascondi meteo</string>
+    <string name="weather_map_time">Ora della previsione</string>
+    <string name="weather_map_dry">Asciutto</string>
+    <string name="weather_map_rain_light">Pioggia debole</string>
+    <string name="weather_map_rain_heavy">Pioggia forte</string>
+    <string name="weather_map_snow_light">Neve debole</string>
+    <string name="weather_map_snow_heavy">Neve forte</string>
+    <string name="weather_map_route_dry">Asciutto sul tuo percorso</string>
+    <string name="weather_map_dry_until">Asciutto fino alle %1$s</string>
+    <string name="weather_map_until">%1$s fino alle %2$s</string>
+    <string name="weather_map_route_wet">%1$s sul tuo percorso, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, poi ancora più tardi</string>
+    <string name="weather_map_outside_area">Nessuna previsione caricata qui. Aggiorna per caricarla.</string>
+    <string name="weather_map_too_far_ahead">Questo giorno è troppo lontano per una previsione.</string>
+    <string name="weather_map_area_unsupported">Il meteo non può essere mostrato in questa zona.</string>
+    <string name="weather_map_updated">Aggiornato: %1$s · Open-Meteo.com</string>
+</resources>

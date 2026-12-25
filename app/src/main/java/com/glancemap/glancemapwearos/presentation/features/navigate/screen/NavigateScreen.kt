@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
 import com.glancemap.glancemapwearos.core.service.diagnostics.BenchmarkTrace
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
@@ -42,6 +43,9 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineElevationEffect
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapCredit
+import com.glancemap.glancemapwearos.presentation.features.maps.online.isElevationReady
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
@@ -166,7 +170,10 @@ internal fun NavigateScreen(
     with<NavigateSettingsState, Unit>(navigateSettings) {
         // ---- VMS ----
         val selectedMapPath by mapViewModel.selectedMapPath.collectAsState()
+        val shownMapPath by mapViewModel.mapChooser.shownMap.collectAsState()
+        val onlineOutsideMap by settingsViewModel.onlineMaps.onlineOutsideMap.collectAsState(false)
         val terrain3dEnabled by settingsViewModel.terrain3dEnabled.collectAsState()
+        val elevationReady = isElevationReady(mapViewModel.onlineElevation)
         val installedMapBounds by mapViewModel.installedMapBounds.collectAsState()
         val missingMapPromptDisabled by mapViewModel.missingMapPromptDisabled.collectAsState()
         val missingMapPromptDismissed by mapViewModel.missingMapPromptDismissed.collectAsState()
@@ -218,7 +225,7 @@ internal fun NavigateScreen(
                 zoomDefaultScaleMeters = zoomDefaultScaleMeters,
                 zoomMinScaleMeters = zoomMinScaleMeters,
                 zoomMaxScaleMeters = zoomMaxScaleMeters,
-            )
+            ).forMap(shownMapPath)
         val zoomDefault = mapZoomState.default
         val zoomMin = mapZoomState.min
         val zoomMax = mapZoomState.max
@@ -349,7 +356,7 @@ internal fun NavigateScreen(
             mapViewModel.setMapRenderer(mapHolder.renderer)
         }
 
-        LaunchedEffect(mapHolder, selectedMapPath) {
+        LaunchedEffect(mapHolder, shownMapPath) {
             val mapView = mapHolder.mapView
             val center = mapView.model.mapViewPosition.center
             mapZoomState.updateReference(center, mapView.width)
@@ -1014,8 +1021,8 @@ internal fun NavigateScreen(
             suppressPermissionPrompt = firstRunSetupActive || !isNavigateDestination,
             focusRequester = focusRequester,
             mapHolder = mapHolder,
-            terrain3dEnabled = terrain3dEnabled,
-            terrainMapPath = selectedMapPath,
+            terrain3dEnabled = terrain3dEnabled && elevationReady,
+            terrainMapPath = shownMapPath,
             terrainInteractive = isScreenResumed && screenState.isInteractive,
             onMapViewReadyForRendering = { mapViewModel.onMapViewReadyForRendering() },
             onNavigateTimeSuppressedChange = onNavigateTimeSuppressedChange,
@@ -1030,7 +1037,7 @@ internal fun NavigateScreen(
             slopeOverlayProgressPercent = slopeOverlayState.progressPercent,
             zoomMin = zoomMin,
             zoomMax = zoomMax,
-            zoomMinScaleMeters = zoomMinScaleMeters,
+            zoomMinScaleMeters = mapZoomState.minScaleMeters,
             zoomMaxScaleMeters = zoomMaxScaleMeters,
             crownZoomEnabled = crownZoomEnabled,
             mapPinchZoomEnabled = mapPinchZoomEnabled,
@@ -1278,15 +1285,23 @@ internal fun NavigateScreen(
                 !showPoiCoordinateEntryDialog &&
                 !showCreatedPoiRenameDialog &&
                 !createdPoiCreateInProgress
+        LaunchedEffect(recenterTarget, installedMapBounds) {
+            recenterTarget?.let(mapViewModel.mapChooser::onUserLocation)
+        }
+        // The location prompt takes the place of the map, so the map's notes must not cover its buttons.
+        val visibleMapPath = shownMapPath.takeIf { locationPermissionState.hasLocationPermission || offlineMode }
+        OnlineMapCredit(visibleMapPath)
+        OnlineElevationEffect(mapViewModel.onlineElevation, visibleMapPath, mapView, terrainRuntime)
         MissingMapPrompt(
             visible =
-                shouldShowMissingMapPrompt(
-                    location = missingMapPromptLocation,
-                    installedBounds = installedMapBounds,
-                    disabled = missingMapPromptDisabled,
-                    dismissed = missingMapPromptDismissed,
-                    canShow = canShowMissingMapPrompt,
-                ),
+                !isOnlineMapSelection(shownMapPath) &&
+                    shouldShowMissingMapPrompt(
+                        location = missingMapPromptLocation,
+                        installedBounds = installedMapBounds,
+                        disabled = missingMapPromptDisabled || onlineOutsideMap,
+                        dismissed = missingMapPromptDismissed,
+                        canShow = canShowMissingMapPrompt,
+                    ),
             onDownload = {
                 missingMapPromptLocation?.let { location ->
                     mapViewModel.dismissMissingMapPrompt()

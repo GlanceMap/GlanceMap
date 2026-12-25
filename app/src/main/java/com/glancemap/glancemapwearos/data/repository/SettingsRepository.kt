@@ -9,6 +9,8 @@ import com.glancemap.trailcore.recording.RecordingSettings as Rec
 typealias RecordingProgressVibrationSettings = SharedRecordingProgressVibrationSettings
 
 interface SettingsRepository : MapZoomGestureSettings {
+    val onlineMaps: OnlineMapSettings
+
     companion object {
         const val TIME_FORMAT_24_HOUR = "24_HOUR"
         const val TIME_FORMAT_12_HOUR = "12_HOUR"

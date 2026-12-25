@@ -1,6 +1,6 @@
 # Polityka prywatności GlanceMap
 
-Ostatnia aktualizacja: 2026-12-23
+Ostatnia aktualizacja: 2026-12-25
 
 Ta polityka prywatności dotyczy GlanceMap, w tym aplikacji na zegarek Wear OS i towarzyszącej aplikacji na Androida, rozpowszechnianych pod nazwą GlanceMap i pakietem `com.glancemap.glancemapwearos`.
 
@@ -68,11 +68,11 @@ Gdy routing online jest włączony, aplikacja towarzysząca wysyła do BRouter (
 
 Gdy włączysz nakładkę Znaki wodne w aplikacji towarzyszącej, mapa pobiera z OpenSeaMap kafelki znaków nawigacyjnych dla wyświetlanego obszaru. Nakładka jest wyłączona, dopóki jej nie włączysz, a po wyłączeniu nie pobiera już kafelków. Gdy wybierzesz mapę Open Waters: Seamap, jej styl, kafelki, czcionki i symbole są pobierane z Open Waters i VersaTiles dla wyświetlanego obszaru. Żadna z tych usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji.
 
-Gdy włączysz Radar opadów, Błyskawice lub Punkty ciepła na mapie aplikacji towarzyszącej, aplikacja pobiera obrazy radarowe z NOAA/NWS (Stany Zjednoczone) lub EUMETNET OPERA (Europa, udostępniane przez EUMETSAT), obrazy błyskawic z EUMETSAT albo obrazy punktów ciepła z NASA GIBS. Te żądania zawierają wyświetlany obszar mapy, a w przypadku radaru europejskiego części obrazu, które go obejmują, oraz godzinę obrazu lub dobę UTC. Aplikacja pyta też każdą z usług o czas najnowszego obrazu, bez podawania pozycji na mapie. Radar opadów nie wysyła żądań, dopóki mapa nie pokazuje ani USA, ani Europy, a Błyskawice, dopóki nie pokazuje ani Europy, ani Afryki. Żądania ustają, gdy wyłączysz nakładkę, ukryjesz mapę, przełączysz się na widok 3D albo opuścisz aplikację. Żadna z usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji. Nakładki nie są dostępne do pobrania offline, ale ostatnio oglądane obrazy mogą pozostać w pamięci podręcznej mapy.
+Gdy włączysz Radar opadów, Błyskawice, Pokrywę śnieżną lub Punkty ciepła na mapie aplikacji towarzyszącej, aplikacja pobiera obrazy radarowe z NOAA/NWS (Stany Zjednoczone) lub EUMETNET OPERA (Europa, udostępniane przez EUMETSAT), obrazy błyskawic z EUMETSAT albo obrazy śniegu lub punktów ciepła z NASA GIBS. Te żądania zawierają wyświetlany obszar mapy, a w przypadku radaru europejskiego części obrazu, które go obejmują, oraz godzinę obrazu lub dobę UTC, a w przypadku śniegu także poprzednie doby. Aplikacja pyta też każdą z usług o czas najnowszego obrazu, bez podawania pozycji na mapie. Radar opadów nie wysyła żądań, dopóki mapa nie pokazuje ani USA, ani Europy, a Błyskawice, dopóki nie pokazuje ani Europy, ani Afryki. Żądania ustają, gdy wyłączysz nakładkę, ukryjesz mapę, przełączysz się na widok 3D albo opuścisz aplikację. Żadna z usług nie otrzymuje Twoich śladów ani zapisanej lokalizacji. Nakładki nie są dostępne do pobrania offline, ale ostatnio oglądane obrazy mogą pozostać w pamięci podręcznej mapy.
 
 Jak przy zwykłych żądaniach internetowych, dostawcy mogą też otrzymać standardowe metadane, takie jak adres IP, czas żądania, identyfikator user-agent lub podobne informacje o połączeniu.
 
-Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Prognoza jest pobierana tylko wtedy, gdy zdecydujesz się ją wczytać, wybrać lub odświeżyć. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
+Gdy w aplikacji towarzyszącej żądasz prognozy pogody, do Open-Meteo wysyłane są wybrane współrzędne prognozy i opcjonalnie wysokość trasy. Możesz wybrać punkt trasy GPX, miejsce na mapie lub w wyszukiwarce albo bieżącą lokalizację telefonu. Bieżąca lokalizacja używa jednego aktualnego odczytu po uzyskaniu uprawnienia na pierwszym planie; nie włącza śledzenia w tle ani nagrywania. Prognoza jest pobierana tylko wtedy, gdy zdecydujesz się ją wczytać, wybrać lub odświeżyć. Pobieranie lokalizacji zatrzymuje się po opuszczeniu strony pogody lub przejściu aplikacji w tło. Aby pokazać pogodę na mapie, wysyłana jest siatka do 144 współrzędnych wokół zaplanowanej aktywności lub środka mapy, gdy ją włączasz, gdy otwierasz, zmieniasz, zamykasz lub ukrywasz aktywność przy włączonej pogodzie albo gdy ją odświeżasz. Prognozy są przechowywane w ograniczonej ilości w prywatnej pamięci aplikacji do użytku offline.
 
 Po włączeniu wyszukiwania miejsc i adresów online zapytania o miejsca trafiają do Photon, także te, które uruchamiają się same, gdy zrobisz przerwę po wpisaniu co najmniej trzech znaków. Francuskie adresy pocztowe są najpierw wyszukiwane przez IGN Géoplateforme (Base Adresse Nationale), a w razie braku wyniku przez Photon. Photon otrzymuje wpisany lub wysłany tekst i współrzędne środka mapy do dopasowania wyników; IGN otrzymuje wpisany lub wysłany adres i kod pocztowy. Gdy wyszukiwanie online jest włączone, aplikacja towarzysząca wysyła też jednorazowo do Photon punkt prognozy zaokrąglony do około 100 m, aby nazwać miejscowość lub obszar wyświetlany obok współrzędnych; nazwa jest zapisywana z prognozą w telefonie. Po wyłączeniu wyszukiwania online przeszukiwane są tylko pobrane pliki POI. Teksty wyszukiwania i adresy są wyłączone z dzienników diagnostycznych wyszukiwania GlanceMap.
 
@@ -105,7 +105,7 @@ Obecna konfiguracja aplikacji korzysta m.in. z:
 - `opengeo.ncep.noaa.gov` (opcjonalny radar opadów, Stany Zjednoczone)
 - `s3.r1.cloud.eumetsat.int` (opcjonalny radar opadów, Europa)
 - `view.eumetsat.int` (opcjonalne błyskawice, Europa i Afryka)
-- `gibs.earthdata.nasa.gov` (opcjonalne punkty ciepła)
+- `gibs.earthdata.nasa.gov` (opcjonalna pokrywa śnieżna i punkty ciepła)
 - `brouter.de` (pliki routingu, opcjonalny routing online)
 - `download.mapsforge.org`
 - `arkluz.com`

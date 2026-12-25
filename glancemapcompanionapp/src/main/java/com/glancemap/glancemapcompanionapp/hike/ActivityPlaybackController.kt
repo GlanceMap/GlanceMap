@@ -98,8 +98,8 @@ internal class ActivityPlaybackController(
     val isFlying: Boolean get() = run != null && isRouteOnMap && isFollowing && clock.isPlaying
 
     /**
-     * The first play of a route opens in 2D, and the 3D chip opens 3D; later plays keep the view the user chose and
-     * bring the camera back to the marker.
+     * The first play of a route opens 3D where the map has it; later plays keep the view the user chose and bring the
+     * camera back to the marker.
      */
     fun play(
         routeId: String,
@@ -114,6 +114,7 @@ internal class ActivityPlaybackController(
             saved = view?.save()
         }
         if (isOpening || !isFollowing) follow()
+        if (isOpening && view?.supports3d == true) show(in3d = true)
         clock.play()
     }
 
@@ -142,7 +143,7 @@ internal class ActivityPlaybackController(
         view?.useOnlineMap()
     }
 
-    /** A map that covers the track replaces one that did not: the 3D the user asked for opens there. */
+    /** A map that covers the track replaces one that did not: 3D opens there. */
     fun onMapChanged() {
         val shown = view ?: return
         if (isOutsideMap && run?.timeline?.let(shown::covers) == true) {

@@ -6,6 +6,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.presentation.features.maps.TerrainSource
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineTilePixels
+import com.glancemap.glancemapwearos.presentation.features.maps.online.openMapStore
 import earth.worldwind.layer.mercator.MercatorTileFactory
 import earth.worldwind.layer.mercator.MercatorTiledImageLayer
 import earth.worldwind.layer.mercator.MercatorTiledSurfaceImage
@@ -31,29 +33,33 @@ import org.mapsforge.map.layer.labels.TileBasedLabelStore
 import org.mapsforge.map.layer.renderer.DatabaseRenderer
 import org.mapsforge.map.layer.renderer.RendererJob
 import org.mapsforge.map.model.DisplayModel
-import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.XmlRenderTheme
 import org.mapsforge.map.rendertheme.rule.RenderThemeFuture
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 private const val TILE_SIZE = 256
+private const val ONLINE_DOWNLOADS = 4
 
 /**
  * Session-owned, single-worker Mapsforge tile provider. With [diskCache], drawn images are saved
  * as PNG and later requests load them instead of drawing again. The selected map theme, including
- * the bundled 3D hiking theme, is part of each saved image's key.
+ * the bundled 3D hiking theme, is part of each saved image's key. With [onlineTiles], images are
+ * downloaded instead, a few at a time, and the downloader keeps them.
  */
 internal class WorldWindMapsforge(
     source: TerrainSource,
     theme: XmlRenderTheme,
     private val diskCache: WorldWindTileDiskCache? = null,
+    private val onlineTiles: OnlineTilePixels? = null,
 ) : Closeable {
-    private val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val worker =
+        Executors.newFixedThreadPool(if (onlineTiles == null) 1 else ONLINE_DOWNLOADS).asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + worker)
 
     /**
@@ -97,7 +103,7 @@ internal class WorldWindMapsforge(
             { tileCancelled.incrementAndGet() },
         )
     private val lock = Any()
-    private val store = MapFile(source.mapFile)
+    private val store = openMapStore(source.mapFile)
     val bounds = store.boundingBox()
     private val cache = InMemoryTileCache(4)
     private val labels = TileBasedLabelStore(16)
@@ -182,8 +188,13 @@ internal class WorldWindMapsforge(
                         readSavedTile(key) ?: run {
                             val view = viewGeneration.get()
                             coalescer
-                                .get(key) { renderGate.withPermit(view) { renderIfWanted(key) } }
-                                ?.let { pixels ->
+                                .get(key) {
+                                    if (onlineTiles == null) {
+                                        renderGate.withPermit(view) { renderIfWanted(key) }
+                                    } else {
+                                        renderIfWanted(key)
+                                    }
+                                }?.let { pixels ->
                                     currentCoroutineContext().ensureActive()
                                     worldWindBitmap(pixels)
                                 }
@@ -208,8 +219,20 @@ internal class WorldWindMapsforge(
             tileSkipped.incrementAndGet()
             throw CancellationException("Tile left the view")
         }
-        return render(key)?.also { pixels -> save(key, pixels) }
+        return onlineTiles?.let { download(it, key) } ?: render(key)?.also { pixels -> save(key, pixels) }
     }
+
+    /** Runs without [lock], so that closing the session never waits for the internet. */
+    private fun download(
+        tiles: OnlineTilePixels,
+        key: WorldWindTileKey,
+    ): IntArray =
+        try {
+            tiles.load(Tile(key.x, key.y, key.z.toByte(), key.resolution)).also { tileRenders.incrementAndGet() }
+        } catch (error: IOException) {
+            tileFailures.incrementAndGet()
+            throw error
+        }
 
     private suspend fun readSavedTile(key: WorldWindTileKey): Bitmap? {
         val cache = diskCache ?: return null

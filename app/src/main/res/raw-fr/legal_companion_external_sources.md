@@ -224,11 +224,11 @@ Désactivées tant que vous ne les activez pas. Elles se chargent en ligne, mêm
    - https://view.eumetsat.int/
    - CC BY 4.0 (politique de données d’EUMETSAT du 25 novembre 2025, articles 4 et 5). Mentionné sur la carte selon les termes de l’article 6 : « EUMETSAT Meteosat product » et l’année.
 
-10. Points chauds : NASA GIBS, anomalies thermiques VIIRS de NOAA-20
+10. Enneigement et points chauds : NASA GIBS, indice de neige (NOAA-20 et NOAA-21) et anomalies thermiques (NOAA-20) de VIIRS
    - https://nasa-gibs.github.io/gibs-api-docs/ demande une mention. GlanceMap indique « NASA GIBS / ESDIS » sur la carte, avec les noms complets dans les détails.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Le radar de pluie, les éclairs et les points chauds peuvent être en retard ou incomplets : une carte vide ne veut pas dire que le temps est sec ou que la zone est sûre, les éclairs affichés se produisent dans les nuages et ne sont pas une alerte, et les points chauds ne sont ni des périmètres d’incendie ni une alerte.
+- Le radar de pluie, les éclairs, l’enneigement et les points chauds peuvent être en retard ou incomplets : une carte vide ne veut pas dire que le temps est sec, qu’il n’y a pas de neige ou que la zone est sûre, l’enneigement ne renseigne pas sur les avalanches, les éclairs affichés se produisent dans les nuages et ne sont pas une alerte, et les points chauds ne sont ni des périmètres d’incendie ni une alerte.
 
 ## 10) Sentiers et lieux d’activité OpenStreetMap (révision : 2026-12-23)
 

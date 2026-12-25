@@ -1,6 +1,6 @@
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and its Android companion app, distributed under the GlanceMap name and package `com.glancemap.glancemapwearos`.
 
@@ -58,7 +58,7 @@ Data may leave your device in the following situations:
 
 When you request online POI, routing, elevation, map-picker previews, or similar data, the app sends the information needed to fulfill that request to the selected provider, such as a user-selected geographic area (bounding box), requested routing tile names, map display tile coordinates, or requested files.
 
-When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can use a point on a GPX route, a location selected on the map or through place search, or explicitly choose your current phone location. Current location requests ask for foreground location permission and use a single recent fix; they do not enable background tracking or recording. Weather is requested only after you choose to load, select, or refresh it. Current location acquisition stops when you leave the weather page or the app goes into the background.
+When you request weather in the companion app, it sends the chosen forecast coordinate and optional route elevation to Open-Meteo. You can use a point on a GPX route, a location selected on the map or through place search, or explicitly choose your current phone location. Current location requests ask for foreground location permission and use a single recent fix; they do not enable background tracking or recording. Weather is requested only after you choose to load, select, or refresh it. Current location acquisition stops when you leave the weather page or the app goes into the background. Showing weather on the map sends a grid of up to 144 coordinates around your planned activity, or around the middle of the map, when you turn it on, when you open, change, close or hide an activity while it is on, or when you refresh it.
 
 When you show an online map in the companion app, or compare two of them, the app requests map images for the viewed area from that map's provider. The viewed area can include your own location. The Hiking routes, Winter routes, Ski pistes, GPS traces, Parks and reserves, Wildlife quiet zones and Names overlays work the same way, also over an offline map. Parks and reserves and Wildlife quiet zones only ask the services of the countries on the visible map. The overlays are off until you turn them on, and stop requesting images when you turn them off. These providers do not receive your tracks or recorded location.
 
@@ -70,7 +70,7 @@ When online routing is on, the companion app sends the points of a route it has 
 
 When you turn on the Sea marks overlay in the companion app, the map requests sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off until you turn it on, and stops requesting tiles when you turn it off. When you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols are requested from Open Waters and VersaTiles for the viewed area. Neither service receives your tracks or recorded location.
 
-When you turn on Rain radar, Lightning or Heat hotspots on the companion map, the app requests radar images from NOAA/NWS (United States) or EUMETNET OPERA (Europe, served by EUMETSAT), lightning images from EUMETSAT, or hotspot images from NASA GIBS. These requests include the viewed map area, or for the European radar the parts of the image that cover it, and the image time or UTC day. The app also asks each service for its latest image time, without a map position. Rain radar makes no requests while the map shows neither the US nor Europe, and Lightning none while it shows neither Europe nor Africa. The requests stop when you turn the overlay off, hide the map, switch to the 3D view, or leave the app. None of these services receives your tracks or recorded location. The overlays are not offered as offline downloads, but recently viewed images may remain in the map's cache.
+When you turn on Rain radar, Lightning, Snow cover or Heat hotspots on the companion map, the app requests radar images from NOAA/NWS (United States) or EUMETNET OPERA (Europe, served by EUMETSAT), lightning images from EUMETSAT, or snow or hotspot images from NASA GIBS. These requests include the viewed map area, or for the European radar the parts of the image that cover it, and the image time or UTC day; for snow, the days before it too. The app also asks each service for its latest image time, without a map position. Rain radar makes no requests while the map shows neither the US nor Europe, and Lightning none while it shows neither Europe nor Africa. The requests stop when you turn the overlay off, hide the map, switch to the 3D view, or leave the app. None of these services receives your tracks or recorded location. The overlays are not offered as offline downloads, but recently viewed images may remain in the map's cache.
 
 As with normal internet requests, those providers may also receive standard request metadata such as your IP address, request time, and user-agent or similar connection information.
 
@@ -105,7 +105,7 @@ Providers used by the current app configuration include:
 - `opengeo.ncep.noaa.gov` (optional rain radar, United States)
 - `s3.r1.cloud.eumetsat.int` (optional rain radar, Europe)
 - `view.eumetsat.int` (optional lightning, Europe and Africa)
-- `gibs.earthdata.nasa.gov` (optional heat hotspots)
+- `gibs.earthdata.nasa.gov` (optional snow cover and heat hotspots)
 - `brouter.de` (routing files, optional online routing)
 - `download.mapsforge.org`
 - `arkluz.com`

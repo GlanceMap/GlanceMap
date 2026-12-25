@@ -224,11 +224,11 @@ Desactivadas hasta que las actives. Se cargan en línea, también sobre un mapa 
    - https://view.eumetsat.int/
    - CC BY 4.0 (política de datos de EUMETSAT del 25 de noviembre de 2025, artículos 4 y 5). Se cita en el mapa con las palabras del artículo 6: «EUMETSAT Meteosat product» y el año.
 
-10. Focos de calor: NASA GIBS, anomalías térmicas VIIRS de NOAA-20
+10. Manto de nieve y focos de calor: NASA GIBS, índice de nieve (NOAA-20 y NOAA-21) y anomalías térmicas (NOAA-20) de VIIRS
    - https://nasa-gibs.github.io/gibs-api-docs/ pide un reconocimiento. GlanceMap cita «NASA GIBS / ESDIS» en el mapa, con los nombres completos en los detalles.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- El radar de lluvia, los rayos y los focos de calor pueden llegar tarde o estar incompletos: un mapa vacío no significa que no llueva ni que sea seguro, los rayos mostrados son destellos en las nubes y no son un aviso, y los focos no son ni perímetros de incendio ni una alerta.
+- El radar de lluvia, los rayos, el manto de nieve y los focos de calor pueden llegar tarde o estar incompletos: un mapa vacío no significa que no llueva, que no haya nieve ni que sea seguro, el manto de nieve no informa sobre aludes, los rayos mostrados son destellos en las nubes y no son un aviso, y los focos no son ni perímetros de incendio ni una alerta.
 
 ## 10) Senderos y lugares de actividad de OpenStreetMap (revisado el 2026-12-23)
 

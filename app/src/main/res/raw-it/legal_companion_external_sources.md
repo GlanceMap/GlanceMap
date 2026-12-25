@@ -224,11 +224,11 @@ Disattivate finché non le attivi. Si caricano online, anche sopra una mappa off
    - https://view.eumetsat.int/
    - CC BY 4.0 (politica dei dati di EUMETSAT del 25 novembre 2025, articoli 4 e 5). Citato sulla mappa con le parole dell'articolo 6: "EUMETSAT Meteosat product" e l'anno.
 
-10. Punti di calore: NASA GIBS, anomalie termiche VIIRS di NOAA-20
+10. Manto nevoso e punti di calore: NASA GIBS, indice della neve (NOAA-20 e NOAA-21) e anomalie termiche (NOAA-20) di VIIRS
    - https://nasa-gibs.github.io/gibs-api-docs/ chiede una citazione. GlanceMap cita "NASA GIBS / ESDIS" sulla mappa, con i nomi completi nei dettagli.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Radar pioggia, fulmini e punti di calore possono essere in ritardo o incompleti: una mappa vuota non significa che sia asciutto o sicuro, i fulmini mostrati sono lampi nelle nuvole e non un'allerta, e i punti di calore non sono né perimetri di incendio né un allarme.
+- Radar pioggia, fulmini, manto nevoso e punti di calore possono essere in ritardo o incompleti: una mappa vuota non significa che sia asciutto, senza neve o sicuro, il manto nevoso non informa sulle valanghe, i fulmini mostrati sono lampi nelle nuvole e non un'allerta, e i punti di calore non sono né perimetri di incendio né un allarme.
 
 ## 10) Sentieri e luoghi di attività di OpenStreetMap (verificato il 2026-12-23)
 

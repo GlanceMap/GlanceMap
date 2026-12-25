@@ -684,3 +684,13 @@ private fun Float.isProfileManagedFlatSpeed(
         approximatelyEquals(SettingsRepository.DEFAULT_BIKE_GPX_FLAT_SPEED_MPS)
 
 private fun Float.approximatelyEquals(other: Float): Boolean = kotlin.math.abs(this - other) < 0.001f
+
+internal fun sanitizeMapLabelSize(size: String?): String =
+    when (size) {
+        SettingsRepository.MAP_LABEL_SIZE_SMALL,
+        SettingsRepository.MAP_LABEL_SIZE_DEFAULT,
+        SettingsRepository.MAP_LABEL_SIZE_LARGE,
+        SettingsRepository.MAP_LABEL_SIZE_EXTRA_LARGE,
+        -> size
+        else -> SettingsRepository.MAP_LABEL_SIZE_DEFAULT
+    }

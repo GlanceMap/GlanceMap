@@ -6,7 +6,7 @@ permalink: /privacy-policy/
 
 # Privacy Policy for GlanceMap
 
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 This Privacy Policy applies to GlanceMap, including the Wear OS watch app and
 its Android companion app, distributed under the GlanceMap name and package
@@ -121,6 +121,12 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
+Showing weather on the companion map sends a grid of up to 144 coordinates around
+your planned activity, or around the middle of the map when none is planned. It
+is requested when you turn the layer on, when you open, change, close or hide an
+activity while it is on, or when you refresh it; never on a timer, and it is off
+each time the app starts.
+
 When you show an online map in the companion app, or compare two of them, the
 app requests map images for the viewed area from that map's provider. The
 viewed area can include your own location. The Hiking routes, Winter routes,
@@ -161,11 +167,11 @@ you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols
 are requested from Open Waters and VersaTiles for the viewed area. Neither
 service receives your tracks or recorded location.
 
-When you turn on Rain radar, Lightning or Heat hotspots on the companion map,
-the app requests radar images from NOAA/NWS (United States) or EUMETNET OPERA
-(Europe, served by EUMETSAT), lightning images from EUMETSAT, or hotspot images
-from NASA GIBS. These requests include the viewed map area, or for the European
-radar the parts of the image that cover it, and the image time or UTC day. The app also asks each service for its latest image time, without a map position. Rain
+When you turn on Rain radar, Lightning, Snow cover or Heat hotspots on the
+companion map, the app requests radar images from NOAA/NWS (United States) or EUMETNET OPERA
+(Europe, served by EUMETSAT), lightning images from EUMETSAT, or snow or
+hotspot images from NASA GIBS. These requests include the viewed map area, or for the European
+radar the parts of the image that cover it, and the image time or UTC day; for snow, the days before it too. The app also asks each service for its latest image time, without a map position. Rain
 radar makes no requests while the map shows neither the US nor Europe, and
 Lightning none while it shows neither Europe nor Africa.
 The requests stop when you turn the overlay off, hide the map, switch to the
@@ -221,7 +227,7 @@ Providers used by the current app configuration include:
 - `opengeo.ncep.noaa.gov` (optional rain radar, United States)
 - `s3.r1.cloud.eumetsat.int` (optional rain radar, Europe)
 - `view.eumetsat.int` (optional lightning, Europe and Africa)
-- `gibs.earthdata.nasa.gov` (optional heat hotspots)
+- `gibs.earthdata.nasa.gov` (optional snow cover and heat hotspots)
 - `brouter.de` (routing files, optional online routing)
 - `download.mapsforge.org`
 - `arkluz.com`
@@ -300,6 +306,8 @@ We do not sell your personal data.
   a bounded history (up to 12 snapshots for a route area and 96 snapshots in
   total), replaces older entries automatically, and removes it when you clear
   companion app data or uninstall the app.
+- Weather shown on the map is kept the same way: the forecast area, its values and
+  fetch time, up to 12 forecasts. Clear history on the Weather page deletes it too.
 - Transfer history, last-used download or import parameters, and help state may
   remain locally until cleared, overwritten, or removed with app data.
 - Live Tracking group settings, passwords, email settings, draft comments,

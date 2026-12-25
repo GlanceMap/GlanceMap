@@ -48,10 +48,10 @@ internal fun <T> List<T>.isUneditedFullOrder(
 private const val FEWER_TILES_ORDER_VERSION = 5
 
 /** Raise when the default shortcut order changes or a shortcut is added, to apply it once to saved orders. */
-internal const val SHORTCUT_ORDER_VERSION = 5
+internal const val SHORTCUT_ORDER_VERSION = 6
 
 /** Raise when an overlay is added, with its [PhoneLayerOverlay.addedInOrderVersion], so saved orders gain it. */
-internal const val OVERLAY_ORDER_VERSION = 5
+internal const val OVERLAY_ORDER_VERSION = 6
 
 /** Moves the tile at [fromIndex] to [toIndex] within the visible list. */
 internal fun <T> List<T>.movedLayerTile(
