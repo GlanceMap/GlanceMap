@@ -38,10 +38,11 @@ class PhoneMapGpxEndpointsTest {
         val recording = PhoneMapGpxOverlay("rec", "Recording", points, renderRevision = 3L)
         val routeTools = PhoneMapGpxOverlay("tools", "Preview", points)
         val empty = PhoneMapGpxOverlay("empty", "Empty", emptyList())
+        val rainOnTheWay = PhoneMapGpxOverlay("weather/rain", "Walk", points)
 
         assertEquals(
             emptyList<PhoneMapPointSelectionMarker>(),
-            phoneMapGpxEndpointMarkers(listOf(recording, routeTools, empty), skippedIds = setOf("tools")),
+            phoneMapGpxEndpointMarkers(listOf(recording, routeTools, empty, rainOnTheWay), setOf("tools")),
         )
     }
 

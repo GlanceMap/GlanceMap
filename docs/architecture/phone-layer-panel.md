@@ -17,8 +17,8 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours and
-   magnifier). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
+   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours,
+   magnifier and forecast). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
    always shows**, so tiles keep their place when the map changes: one that cannot be used is greyed, and tapping it
    gives the reason under the grid. The reason goes away after 5 seconds (longer if the phone's accessibility settings
    ask for it) or on a second tap of the same tile; the note of a shortcut that is on stays (`LayerReasonTimeout`).
@@ -46,6 +46,9 @@ From top to bottom (`PhoneLayerPanel.kt`):
    some of its area; it turns the phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
    `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default and its tile is
    hidden by default, so the tile shows by itself on maps where contours are drawn, until they are switched off.
+   **Forecast** (`PhoneLayerWeather.kt`) draws forecast rain, snow and storms with a time bar; see
+   `weather-map-overlay.md`. It is a shortcut because a saved forecast also shows without internet. It is off at every
+   start of the app and greyed in 3D, and it and Rain radar turn each other off.
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
    Tapping the greyed tile shows its reason under the grid, as the Overlays row does

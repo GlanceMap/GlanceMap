@@ -33,6 +33,7 @@ internal enum class PhoneLayerShortcut(
     NIGHT(hiddenByDefault = true),
     CONTOURS(hiddenByDefault = true),
     MAGNIFIER(addedInOrderVersion = 4),
+    WEATHER(addedInOrderVersion = 6),
 }
 
 /**

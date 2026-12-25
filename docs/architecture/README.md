@@ -22,6 +22,8 @@ This folder documents the watch-side architecture and major runtime flows.
   - Watch-owned live navigation snapshot shared with the companion dashboard.
 - `live-conditions-investigation.md`
   - Companion radar and thermal-anomaly layers, source terms, timestamps and limitations.
+- `weather-map-overlay.md`
+  - Forecast rain, snow and storms on the phone map, the time bar and the route coloured by its weather.
 - `activity-elevation-profile.md`
   - Corrected distance, grey gap connectors, loading, and display sampling for saved activities.
 

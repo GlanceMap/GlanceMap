@@ -121,6 +121,11 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
+Showing weather on the companion map sends a grid of up to 144 coordinates around
+your planned activity, or around the middle of the map when none is planned. It
+is requested when you turn the layer on, open or change an activity while it is
+on, or refresh it; never on a timer, and it is off each time the app starts.
+
 When you show an online map in the companion app, or compare two of them, the
 app requests map images for the viewed area from that map's provider. The
 viewed area can include your own location. The Hiking routes, Winter routes,
@@ -300,6 +305,8 @@ We do not sell your personal data.
   a bounded history (up to 12 snapshots for a route area and 96 snapshots in
   total), replaces older entries automatically, and removes it when you clear
   companion app data or uninstall the app.
+- Weather shown on the map is kept the same way: the forecast area, its values and
+  fetch time, up to 12 forecasts. Clear history on the Weather page deletes it too.
 - Transfer history, last-used download or import parameters, and help state may
   remain locally until cleared, overwritten, or removed with app data.
 - Live Tracking group settings, passwords, email settings, draft comments,

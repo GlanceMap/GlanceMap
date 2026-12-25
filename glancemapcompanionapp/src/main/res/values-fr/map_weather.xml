@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_weather">Prévisions</string>
+    <string name="map_layer_weather_title">Prévisions météo sur la carte</string>
+    <string name="weather_map_refresh">Charger une nouvelle prévision</string>
+    <string name="weather_map_close">Masquer la météo</string>
+    <string name="weather_map_time">Heure de la prévision</string>
+    <string name="weather_map_dry">Sec</string>
+    <string name="weather_map_rain_light">Pluie faible</string>
+    <string name="weather_map_rain_heavy">Forte pluie</string>
+    <string name="weather_map_snow_light">Neige faible</string>
+    <string name="weather_map_snow_heavy">Fortes chutes de neige</string>
+    <string name="weather_map_route_dry">Temps sec sur votre itinéraire</string>
+    <string name="weather_map_dry_until">Sec jusqu’à %1$s</string>
+    <string name="weather_map_until">%1$s jusqu’à %2$s</string>
+    <string name="weather_map_route_wet">%1$s sur votre itinéraire, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s : %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, puis à nouveau plus tard</string>
+    <string name="weather_map_outside_area">Aucune prévision chargée ici. Actualisez pour la charger.</string>
+    <string name="weather_map_too_far_ahead">Ce jour est trop lointain pour une prévision.</string>
+    <string name="weather_map_area_unsupported">La météo ne peut pas être affichée dans cette zone.</string>
+    <string name="weather_map_updated">Mise à jour %1$s · Open-Meteo.com</string>
+</resources>

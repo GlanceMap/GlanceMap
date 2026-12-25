@@ -117,6 +117,7 @@ internal fun phoneMapOnlineBaseOverlayState(
         selectionMarkers = common.pointSelectionMarkers,
         measurement = live.measurement,
         playback = common.basePlayback(),
+        weather = common.weather,
     )
 
 @Composable

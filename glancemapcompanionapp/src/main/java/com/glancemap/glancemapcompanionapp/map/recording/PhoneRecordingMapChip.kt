@@ -166,7 +166,7 @@ private val CHIP_BUTTON_CIRCLE = 32.dp
 
 /**
  * Keeps the chip beside the centre button where it fits; otherwise it moves above that row, and above the map
- * comparison slider when that is shown too.
+ * comparison slider and the weather time bar when they are shown too.
  */
 @Composable
 internal fun Modifier.phoneRecordingChipPlace(): Modifier {
@@ -178,7 +178,7 @@ internal fun Modifier.phoneRecordingChipPlace(): Modifier {
                 chipWidth = chip.width,
                 room = constraints.maxWidth,
                 buttonRowHeight = 48.dp.roundToPx(),
-                blendBarHeight = visibleArea.blendBarHeightPx,
+                barHeights = listOf(visibleArea.blendBarHeightPx, visibleArea.weatherBarHeightPx),
                 gap = 8.dp.roundToPx(),
             )
         val width = chip.width.coerceAtMost(constraints.maxWidth)
@@ -191,13 +191,13 @@ internal fun phoneRecordingChipLift(
     chipWidth: Int,
     room: Int,
     buttonRowHeight: Int,
-    blendBarHeight: Int,
+    barHeights: List<Int>,
     gap: Int,
 ): Int =
-    when {
-        chipWidth <= room -> 0
-        blendBarHeight > 0 -> buttonRowHeight + gap + blendBarHeight + gap
-        else -> buttonRowHeight + gap
+    if (chipWidth <= room) {
+        0
+    } else {
+        buttonRowHeight + gap + barHeights.filter { it > 0 }.sumOf { it + gap }
     }
 
 @StringRes

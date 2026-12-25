@@ -289,6 +289,7 @@ internal enum class PhoneMapLibreStyleReplayPart(
     ROUTE_ANALYSIS("route_analysis", "overlay_reapplied"),
     SELECTION("selection", "overlay_reapplied"),
     DISTANCE("distance", "overlay_reapplied"),
+    WEATHER("weather", "overlay_reapplied"),
 }
 
 internal data class PhoneMapLibreStyleReplayUpdate(

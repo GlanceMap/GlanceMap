@@ -30,6 +30,8 @@ internal data class PhoneMapTrackOverlayInputs(
     val recording: PhoneRecordingUiState,
     val hike: PhoneHikeRouteModel?,
     val tripOverlays: List<PhoneMapGpxOverlay>?,
+    /** The activity's line in the colours of the weather met on it, drawn over the line itself. */
+    val weatherOverlays: List<PhoneMapGpxOverlay> = emptyList(),
     /** GPX files opened with Just look; shown even while the tracks layer is off. */
     val openedFiles: List<PhoneGpxOpenFile> = emptyList(),
 )
@@ -92,6 +94,7 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             temporaryOverlays,
             inputs.showTracks,
             tripOverlays,
+            inputs.weatherOverlays,
         ) {
             if (!inputs.showTracks && temporaryOverlays.isNotEmpty()) {
                 temporaryOverlays
@@ -103,7 +106,8 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
                         ?.removePrefix("gpx/")
                 // The recording comes last, so it is drawn over the route it follows.
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
-                    listOfNotNull(hikeOverlay) + temporaryOverlays + tripOverlays + listOfNotNull(recordingOverlay)
+                    listOfNotNull(hikeOverlay) + temporaryOverlays + tripOverlays +
+                    inputs.weatherOverlays.takeIf { hikeOverlay != null }.orEmpty() + listOfNotNull(recordingOverlay)
             }
         }
     return PhoneMapTrackOverlays(savedGeometry, fitSegments, overlays, temporaryOverlays.isNotEmpty())

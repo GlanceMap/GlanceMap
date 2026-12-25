@@ -27,25 +27,26 @@ class PhoneLayerTileOrderTest {
         val saved = listOf(Shortcut.TERRAIN_3D, Shortcut.ELEVATION, Shortcut.NIGHT)
 
         assertEquals(
-            listOf(Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.ELEVATION, Shortcut.NIGHT, M),
+            listOf(Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.ELEVATION, Shortcut.NIGHT, M, F),
             saved.upgradedShortcutOrder(savedVersion = 1),
         )
         // With 3D hidden it follows the nearest shown shortcut before it in the default order.
         assertEquals(
-            listOf(Shortcut.MEASURE, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
+            listOf(Shortcut.MEASURE, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M, F),
             listOf(Shortcut.MEASURE, Shortcut.NIGHT).upgradedShortcutOrder(savedVersion = 1),
         )
         assertEquals(
-            listOf(Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.CONTOURS, M),
+            listOf(Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.CONTOURS, M, F),
             listOf(Shortcut.CONTOURS).upgradedShortcutOrder(1),
         )
         // Version 2 already knew Hillshade, so one hidden there stays hidden while Slope joins.
         assertEquals(
-            listOf(Shortcut.TERRAIN_3D, Shortcut.SLOPE, M),
+            listOf(Shortcut.TERRAIN_3D, Shortcut.SLOPE, M, F),
             listOf(Shortcut.TERRAIN_3D).upgradedShortcutOrder(2),
         )
-        // Version 3 lacked only the magnifier.
-        assertEquals(listOf(Shortcut.NIGHT, M), listOf(Shortcut.NIGHT).upgradedShortcutOrder(3))
+        // Version 3 lacked the magnifier and the forecast, version 5 only the forecast.
+        assertEquals(listOf(Shortcut.NIGHT, M, F), listOf(Shortcut.NIGHT).upgradedShortcutOrder(3))
+        assertEquals(listOf(M, F, Shortcut.NIGHT), listOf(M, Shortcut.NIGHT).upgradedShortcutOrder(5))
     }
 
     @Test
@@ -53,7 +54,7 @@ class PhoneLayerTileOrderTest {
         val saved = listOf(Shortcut.NIGHT, Shortcut.TERRAIN_3D, Shortcut.ELEVATION)
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M, F),
             saved.upgradedShortcutOrder(savedVersion = 0),
         )
     }
@@ -116,7 +117,7 @@ class PhoneLayerTileOrderTest {
         val loaded = PhoneLayerPreferences(stored).load()
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M, F),
             loaded.visibleShortcuts,
         )
         PhoneLayerPreferences(stored).save(loaded.copy(visibleShortcuts = loaded.visibleShortcuts - Shortcut.HILLSHADE))
@@ -209,7 +210,7 @@ class PhoneLayerTileOrderTest {
         val loaded = PhoneLayerPreferences(stored).load()
 
         assertEquals(
-            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M),
+            listOf(Shortcut.ELEVATION, Shortcut.TERRAIN_3D, Shortcut.HILLSHADE, Shortcut.SLOPE, Shortcut.NIGHT, M, F),
             loaded.visibleShortcuts,
         )
         assertEquals(
@@ -233,6 +234,22 @@ class PhoneLayerTileOrderTest {
         assertEquals(R.string.map_layer_overlay_slope_note, layerShortcutMessage(listOf(shown), explained = null))
         shown.onClick()
         assertEquals(false, changed?.reliefOverlayEnabled)
+    }
+
+    @Test
+    fun forecastWorksOnEveryMapButNotIn3d() {
+        var changed: PhoneMapSettings? = null
+        listOf(PhoneMapSource.Online, mapsforge, mbtiles, PhoneMapSource.NoMap).forEach { base ->
+            val spec = layerWeatherSpec(layerState(base, hasElevation = false)) { changed = it }
+            assertTrue(spec.enabled && !spec.checked)
+            spec.onClick()
+            assertEquals(true, changed?.weatherOverlayEnabled)
+        }
+        val on = PhoneMapSettings(weatherOverlayEnabled = true)
+        val in3d = layerState(mapsforge, hasElevation = true).copy(mapSettings = on, terrain3dEnabled = true)
+        val greyed = layerWeatherSpec(in3d) {}
+        assertFalse(greyed.enabled || greyed.checked)
+        assertEquals(LayerOverlayBlock.TERRAIN_3D.reason, greyed.reason)
     }
 
     @Test
@@ -268,5 +285,6 @@ class PhoneLayerTileOrderTest {
 
     private companion object {
         val M = Shortcut.MAGNIFIER
+        val F = Shortcut.WEATHER
     }
 }

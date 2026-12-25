@@ -78,6 +78,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
     private var appliedPoiSettings = PhoneMapPoiSettings()
     private var appliedMapSettings = PhoneMapSettings()
     private var appliedLocation: PhoneMapLocation? = null
+    private val weather = PhoneWeatherLayerHolder(mapView)
     private var updatePending = false
     private var disposed = false
 
@@ -91,6 +92,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             // many markers could wait for as many frames.
             synchronized(layers) {
                 if (disposed) return@mutateLayers
+                weather.show(layers, state.weather)
                 if (appliedGpxOverlays != state.gpxOverlays || appliedGpxSettings != state.gpxSettings) {
                     syncGpxLayers(layers, state.gpxOverlays, state.gpxSettings)
                     orderPhoneOfflineTrailLines(layers, state.gpxOverlays, gpxLayersById)
@@ -133,7 +135,8 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
             appliedPois == state.pois &&
             appliedPoiSettings == state.poiSettings &&
             appliedMapSettings == state.mapSettings &&
-            appliedLocation == state.location
+            appliedLocation == state.location &&
+            weather.shapes == state.weather
 
     fun dispose() {
         if (disposed) return
@@ -158,6 +161,7 @@ internal class PhoneOfflineMapsforgeOverlayLayers(
                 poiMarkerBitmapCache.clear()
                 locationAccuracyCircle?.let { circle -> layers.remove(circle) }
                 locationAccuracyCircle = null
+                weather.show(layers, null)
             }
         }
     }
@@ -418,7 +422,9 @@ private fun addPhoneGpxLayer(
                 phoneGpxBaseIndex(
                     baseLayer?.let(layers::indexOf) ?: -1,
                     layers.getLayers().indexOfLast {
-                        it is PhoneTileOverlayDownloadLayer || it is PhoneConditionsTileLayer
+                        it is PhoneTileOverlayDownloadLayer ||
+                            it is PhoneConditionsTileLayer ||
+                            it is PhoneWeatherOverlayLayer
                     },
                 ),
             layerCount = layers.size(),
@@ -427,7 +433,7 @@ private fun addPhoneGpxLayer(
     layers.add(index, layer)
 }
 
-/** GPX goes above the base map and above every online overlay drawn over it. */
+/** GPX goes above the base map and above every overlay drawn over it: online tiles, radar and the forecast. */
 internal fun phoneGpxBaseIndex(
     baseIndex: Int,
     topTileOverlayIndex: Int,

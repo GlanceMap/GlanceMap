@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.weather
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.glancemapcompanionapp.map.weather.WEATHER_MAP_FILE_PREFIX
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
@@ -22,7 +23,7 @@ internal interface WeatherForecastStore {
 
     suspend fun record(forecast: WeatherForecast)
 
-    /** Deletes every saved snapshot, for all locations. */
+    /** Deletes every saved snapshot, for all locations, and the weather saved for the map. */
     suspend fun clear()
 }
 
@@ -73,7 +74,7 @@ internal class FileWeatherForecastStore(
             val directory = directory()
             File(directory, "$LEGACY_FILE_NAME.tmp").delete()
             val leftovers =
-                (listOf(File(directory, LEGACY_FILE_NAME)) + snapshotFiles(directory).map { it.file })
+                (listOf(File(directory, LEGACY_FILE_NAME)) + pointFiles(directory) + mapFiles(directory))
                     .filter { file -> file.exists() && !file.delete() }
             check(leftovers.isEmpty()) { "Unable to delete weather history" }
         }
@@ -189,6 +190,14 @@ internal class FileWeatherForecastStore(
                 .orEmpty()
                 .mapNotNull(SnapshotFile::parse)
                 .sortedByDescending(SnapshotFile::fetchedAtEpochMillis)
+
+        /** The forecasts drawn on the map ([WEATHER_MAP_FILE_PREFIX]) share this folder and are history too. */
+        fun pointFiles(directory: File): List<File> = snapshotFiles(directory).map { it.file }
+
+        fun mapFiles(directory: File): List<File> {
+            val files = directory.listFiles().orEmpty()
+            return files.filter { it.name.startsWith(WEATHER_MAP_FILE_PREFIX) }
+        }
 
         /** Gson skips Kotlin's null checks, so a damaged snapshot can miss fields the screens need. */
         fun hasDisplayData(snapshot: WeatherForecast?): Boolean {

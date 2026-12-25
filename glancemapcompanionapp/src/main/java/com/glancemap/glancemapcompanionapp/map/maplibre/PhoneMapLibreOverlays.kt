@@ -24,6 +24,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.phoneMapMeasurementPalett
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.routetools.PHONE_ROUTE_TOOLS_PREVIEW_OVERLAY_ID
+import com.glancemap.glancemapcompanionapp.map.weather.WeatherMapShapes
 
 internal data class GpxOverlayState(
     val overlays: List<PhoneMapGpxOverlay>,
@@ -144,6 +145,21 @@ internal fun SynchronizeGpxOverlay(
                     onCameraInput = currentOnCameraInput,
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun SynchronizeWeatherOverlay(
+    runtime: MapRuntime,
+    weatherShown: () -> WeatherMapShapes?,
+) {
+    val weather = weatherShown()
+    val currentRuntime by rememberUpdatedState(runtime)
+    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, weather) {
+        runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
+            style.renderWeather(weather)
+            currentRuntime.recordStyleReplayPartApplied(PhoneMapLibreStyleReplayPart.WEATHER)
         }
     }
 }

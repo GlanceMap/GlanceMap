@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSettings
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.SynchronizePoiOverlay
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
+import com.glancemap.glancemapcompanionapp.map.weather.WeatherMapShapes
 
 internal data class PhoneMapLibreOverlayState(
     val runtime: MapRuntime,
@@ -24,6 +25,7 @@ internal data class PhoneMapLibreOverlayState(
     val selectionMarkers: List<PhoneMapPointSelectionMarker>,
     val measurement: PhoneMapDistanceMeasurement?,
     val playback: PhoneMapPlaybackInput? = null,
+    val weather: () -> WeatherMapShapes? = { null },
 )
 
 @Composable
@@ -56,6 +58,10 @@ internal fun PhoneMapLibrePrimaryOverlays(
                 isOwner = true,
             ),
         callbacks = fitCallbacks,
+    )
+    SynchronizeWeatherOverlay(
+        runtime = state.runtime,
+        weatherShown = { state.weather().takeIf { state.overlaysVisible } },
     )
     SynchronizeRouteAnalysisOverlay(
         runtime = state.runtime,
@@ -95,6 +101,10 @@ internal fun PhoneMapLibreComparisonOverlays(
         callbacks = fitCallbacks,
     )
     SynchronizeOnlineRasterOpacity(runtime = state.runtime, opacity = rasterOpacity)
+    SynchronizeWeatherOverlay(
+        runtime = state.runtime,
+        weatherShown = { state.weather().takeIf { state.overlaysVisible } },
+    )
     SynchronizeRouteAnalysisOverlay(
         runtime = state.runtime,
         analysis = state.routeAnalysis.takeIf { state.overlaysVisible },

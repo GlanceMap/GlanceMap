@@ -320,10 +320,5 @@ today, only the weekday within the last week, else the day and month, so it alwa
 (`phoneHikeWeatherUpdatedLabel`); in the error colour when an older saved forecast is shown; the
 footer keeps the full date and time with the Open-Meteo credit.
 
-Weather-colored GPX is deferred. A future implementation can derive contiguous route-distance
-intervals from this same planned forecast, intersect them with the original GPX segment geometry,
-and pass explicitly colored render segments through the shared phone map overlay boundary. Both
-Mapsforge and MapLibre already render colored segments. The design must preserve gap styling,
-direction arrows and route visibility, define precedence or an explicit user choice between
-weather and existing solid/elevation coloring, avoid rebuilding geometry on cursor movement, and
-cover both renderers and stale/unavailable areas. It must not color unsampled sections as known.
+The map colours the route by the weather met on it, and draws rain areas around it, while the Layers panel's Forecast
+layer is on: see `weather-map-overlay.md`.
