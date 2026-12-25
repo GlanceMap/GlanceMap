@@ -87,7 +87,7 @@
 
     <string name="hike_bubble_rain_amount">Deszcz %1$d%% · %2$s</string>
 
-    <string name="hike_checkpoint_near_route">Wybierz punkt na GPX.</string>
+    <string name="hike_checkpoint_near_route">Wybierz punkt na trasie.</string>
 
 
     <string name="hike_close_all_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
@@ -216,7 +216,7 @@
     <string name="hike_plan_trip_create">Utwórz</string>
     <string name="hike_tabs_options">Opcje kart</string>
     <string name="hike_activity_switch">%1$s. Przełącz na %2$s</string>
-    <string name="hike_trip_on_map">Pokaż GPX i punkty kontrolne</string>
+    <string name="hike_trip_on_map">Pokaż trasę i punkty kontrolne</string>
     <string name="hike_add_cursor_hint">Kursor na %1$s · przesuń profil, aby go przenieść</string>
     <string name="hike_trip_all_days">Wszystkie dni</string>
     <string name="hike_best_start_preferences">Preferencje</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="trip_delete">Eliminar el viaje</string>
 
-    <string name="trip_delete_message">Se eliminan sus días, comidas, noches y notas. Los archivos GPX permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
+    <string name="trip_delete_message">Se eliminan sus días, comidas, noches y notas. Las rutas permanecen en tu biblioteca. Esta acción no se puede deshacer.</string>
 
     <string name="trip_delete_title">¿Eliminar %1$s?</string>
 
@@ -12,7 +12,7 @@
 
     <string name="trip_duplicate_default_name">%1$s · Plan B</string>
 
-    <string name="trip_duplicate_gpx_shared">Usa los mismos archivos GPX de tu biblioteca. El tiempo se recarga para la copia.</string>
+    <string name="trip_duplicate_gpx_shared">Usa las mismas rutas de tu biblioteca. El tiempo se recarga para la copia.</string>
 
     <string name="trip_duplicate_keep_logistics">Conservar comidas, noches y reservas</string>
 
@@ -44,11 +44,11 @@
 
     <string name="day_done_next_day">El día %1$d empieza allí y pasa a ser de %2$s.</string>
 
-    <string name="day_done_not_on_route">No se pudo colocar ese punto en el GPX de este día. Inténtalo de nuevo más cerca de la ruta.</string>
+    <string name="day_done_not_on_route">No se pudo colocar ese punto en la ruta de este día. Inténtalo de nuevo más cerca de la ruta.</string>
 
-    <string name="day_done_off_route">Este punto está a %1$s del GPX; se usa el lugar más cercano de la ruta.</string>
+    <string name="day_done_off_route">Este punto está a %1$s de la ruta; se usa su lugar más cercano.</string>
 
-    <string name="day_done_own_gpx">El día siguiente tiene su propio GPX, así que no cambia.</string>
+    <string name="day_done_own_gpx">El día siguiente tiene su propia ruta, así que no cambia.</string>
 
     <string name="day_done_pick_on_map">Elegir en el mapa</string>
 
@@ -185,7 +185,7 @@
 
 
 
-    <string name="trip_gap_warning">El GPX del día siguiente empieza a %1$s de donde termina este día.</string>
+    <string name="trip_gap_warning">La ruta del día siguiente empieza a %1$s de donde termina este día.</string>
 
     <string name="trip_progress">%1$d de %2$d días de marcha hechos · quedan %3$s</string>
 
@@ -207,7 +207,7 @@
     <string name="trip_rebalance_short">Reequilibrar</string>
     <string name="trip_reset_food_nights">Restablecer comidas y noches</string>
     <string name="trip_reset_food_nights_title">¿Restablecer comidas y noches?</string>
-    <string name="trip_reset_food_nights_message">Borra las comidas y la noche (tipo, reserva y lugar) de cada día. Se conservan las horas de salida, pausas, notas, días hechos, días de descanso, paradas y archivos GPX.</string>
+    <string name="trip_reset_food_nights_message">Borra las comidas y la noche (tipo, reserva y lugar) de cada día. Se conservan las horas de salida, pausas, notas, días hechos, días de descanso, paradas y rutas.</string>
     <string name="trip_reset_food_nights_confirm">Restablecer</string>
     <string name="trip_tile_meals">Comidas</string>
     <string name="trip_tile_nights">Noches</string>

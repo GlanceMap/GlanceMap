@@ -23,21 +23,21 @@
     <string name="trip_add_rest">+ Jour de repos</string>
     <string name="trip_expanded">Développé</string>
     <string name="trip_collapsed">Réduit</string>
-    <string name="trip_choose_route">Choisir un GPX</string>
+    <string name="trip_choose_route">Choisir un itinéraire</string>
     <string name="trip_import_gpx">Importer un GPX</string>
     <string name="trip_library_routes">Depuis votre bibliothèque</string>
-    <string name="trip_load_route">Charger le GPX</string>
-    <string name="trip_load_route_all_days">Charger un GPX pour tous les jours</string>
+    <string name="trip_load_route">Charger l’itinéraire</string>
+    <string name="trip_load_route_all_days">Charger un itinéraire pour tous les jours</string>
     <string name="trip_load_route_title">Commencer avec votre itinéraire</string>
     <plurals name="trip_load_route_message">
         <item quantity="one" tools:ignore="ImpliedQuantity">Chargez le GPX de votre randonnée. Vous pourrez ensuite l’afficher sur la carte.</item>
-        <item quantity="many">Chargez un GPX pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
-        <item quantity="other">Chargez un GPX pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
+        <item quantity="many">Chargez un itinéraire pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
+        <item quantity="other">Chargez un itinéraire pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
     </plurals>
-    <string name="trip_load_route_replace">Cette opération remplace le GPX de chaque jour de randonnée et répartit le nouveau sur l’ensemble des jours. Les repas, les nuits et les notes restent associés à leurs jours.</string>
+    <string name="trip_load_route_replace">Cette opération remplace l’itinéraire de chaque jour de randonnée et répartit le nouveau sur l’ensemble des jours. Les repas, les nuits et les notes restent associés à leurs jours.</string>
     <string name="trip_use_route">Utiliser %1$s pour %2$s ? Il sera réparti sur les jours de randonnée.</string>
-    <string name="trip_use_route_replace">Utiliser %1$s pour %2$s ? Le GPX de chaque jour de randonnée sera remplacé et le nouvel itinéraire sera réparti sur les jours.</string>
-    <string name="trip_route_waiting">Ouvrez ou créez le séjour qui doit utiliser ce GPX.</string>
+    <string name="trip_use_route_replace">Utiliser %1$s pour %2$s ? L’itinéraire de chaque jour de randonnée sera remplacé et le nouveau sera réparti sur les jours.</string>
+    <string name="trip_route_waiting">Ouvrez ou créez le séjour qui doit utiliser cet itinéraire.</string>
     <string name="trip_daily_start">Départ chaque jour</string>
     <string name="trip_days">Jours</string>
     <string name="trip_fewer_days">Un jour de moins</string>
@@ -47,19 +47,27 @@
     <string name="trip_breaks_per_day">Pauses par jour</string>
     <string name="trip_load_gpx_hint">Facultatif · vous pourrez en ajouter ou en tracer un plus tard</string>
     <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s de marche</string>
-    <string name="trip_remove_gpx">Retirer ce GPX</string>
+    <string name="trip_remove_gpx">Retirer cet itinéraire</string>
     <string name="trip_walking_per_day">≈ %1$s de marche par jour</string>
     <string name="trip_split_equally_by">Répartir équitablement selon</string>
     <string name="trip_split_time">Durée</string>
     <string name="trip_split_climb">Dénivelé</string>
-    <string name="trip_use_gpx_count">Utiliser %1$d GPX</string>
-    <string name="trip_gpx_files">%1$d GPX dans l’ordre du voyage</string>
+    <plurals name="trip_use_gpx_count">
+        <item quantity="one">Utiliser %1$d itinéraire</item>
+        <item quantity="many">Utiliser %1$d itinéraires</item>
+        <item quantity="other">Utiliser %1$d itinéraires</item>
+    </plurals>
+    <plurals name="trip_gpx_files">
+        <item quantity="one">%1$d itinéraire dans l’ordre du voyage</item>
+        <item quantity="many">%1$d itinéraires dans l’ordre du voyage</item>
+        <item quantity="other">%1$d itinéraires dans l’ordre du voyage</item>
+    </plurals>
     <string name="trip_gpx_day_column">Jour</string>
-    <string name="trip_gpx_column_hint">GPX · maintenir pour déplacer</string>
-    <string name="trip_remove_all_gpx">Retirer ces GPX</string>
+    <string name="trip_gpx_column_hint">Itinéraire · maintenir pour déplacer</string>
+    <string name="trip_remove_all_gpx">Retirer ces itinéraires</string>
     <string name="trip_gpx_day">Jour %1$d</string>
     <string name="trip_gpx_days">Jours %1$d–%2$d</string>
-    <string name="trip_split_gpx_over_days_by">Répartir un GPX sur ses jours selon</string>
+    <string name="trip_split_gpx_over_days_by">Répartir un itinéraire sur ses jours selon</string>
     <string name="trip_add_notes">Ajouter des notes</string>
     <string name="trip_create">Créer</string>
     <string name="trip_route_to_choose">Planifier cette étape</string>
@@ -84,9 +92,9 @@
     <string name="trip_booked">Réservé</string>
     <string name="trip_place_name">Nom du lieu ou du refuge</string>
     <string name="trip_details_notes">Lieu, notes et détails</string>
-    <string name="trip_gpx_segment">Utiliser une partie de ce GPX</string>
-    <string name="trip_segment_invalid">Choisissez un début et une fin valides dans ce GPX.</string>
-    <string name="trip_remove_day_message">Supprimer ce jour et sa planification ? Les jours suivants avanceront d’une date. Le GPX restera dans votre bibliothèque.</string>
+    <string name="trip_gpx_segment">Utiliser une partie de cet itinéraire</string>
+    <string name="trip_segment_invalid">Choisissez un début et une fin valides dans cet itinéraire.</string>
+    <string name="trip_remove_day_message">Supprimer ce jour et sa planification ? Les jours suivants avanceront d’une date. L’itinéraire restera dans votre bibliothèque.</string>
     <string name="trip_overview">Vue d’ensemble du séjour</string>
     <string name="trip_meals_to_carry">Portions à emporter : %1$d · Voir le détail</string>
     <string name="trip_meal_totals">À emporter · Petit-déjeuner : %1$d · Déjeuner : %2$d · Dîner : %3$d\nFournis ou à acheter : %4$d</string>
@@ -120,7 +128,7 @@
         <item quantity="many">Supprimer %1$d séjours ?</item>
         <item quantity="other">Supprimer %1$d séjours ?</item>
     </plurals>
-    <string name="trip_delete_many_message">Les jours, repas, nuits et notes associés seront supprimés. Les fichiers GPX resteront dans votre bibliothèque. Cette action est irréversible.</string>
+    <string name="trip_delete_many_message">Les jours, repas, nuits et notes associés seront supprimés. Les itinéraires resteront dans votre bibliothèque. Cette action est irréversible.</string>
     <plurals name="trip_list_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="many">%1$d jours</item>
@@ -131,21 +139,21 @@
         <item quantity="many">%1$d jours de randonnée</item>
         <item quantity="other">%1$d jours de randonnée</item>
     </plurals>
-    <string name="trip_list_no_gpx">Aucun GPX pour le moment</string>
+    <string name="trip_list_no_gpx">Aucun itinéraire pour le moment</string>
     <string name="trip_list_done">%1$d sur %2$d terminés</string>
     <string name="trip_share_day_label">Jour %1$d</string>
     <string name="trip_share_night">Nuit : %1$s</string>
     <string name="trip_share_files_attached">Un fichier GPX pour chaque jour de randonnée est joint.</string>
     <string name="trip_share_failed">Impossible de préparer le partage de ce programme.</string>
-    <string name="trip_create_gpx">Créer le GPX</string>
-    <string name="trip_stage_split">Découper le GPX par</string>
+    <string name="trip_create_gpx">Créer l’itinéraire</string>
+    <string name="trip_stage_split">Découper l’itinéraire par</string>
     <string name="trip_stage_split_walking_time">Temps de marche estimé</string>
     <string name="trip_stage_split_distance">Distance</string>
     <string name="trip_stage_split_elevation_gain">Dénivelé positif</string>
     <string name="trip_stage_split_walking_time_description">Heures de marche similaires par jour de randonnée</string>
     <string name="trip_stage_split_distance_description">Distance similaire par jour de randonnée</string>
     <string name="trip_stage_split_elevation_gain_description">Dénivelé positif similaire par jour de randonnée</string>
-    <string name="trip_stage_split_selected">Découper le GPX par %1$s</string>
+    <string name="trip_stage_split_selected">Découper l’itinéraire par %1$s</string>
     <string name="trip_stage_split_hint">Utilisez Rééquilibrer les jours restants sur la carte du séjour pour appliquer ce choix aux arrêts déplaçables.</string>
     <plurals name="trip_day_count"><item quantity="one">%1$d jour</item><item quantity="many">%1$d jours</item><item quantity="other">%1$d jours</item></plurals>
     <plurals name="trip_hiker_count"><item quantity="one">%1$d randonneur</item><item quantity="many">%1$d randonneurs</item><item quantity="other">%1$d randonneurs</item></plurals>

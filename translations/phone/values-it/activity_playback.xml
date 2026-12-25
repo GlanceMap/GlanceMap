@@ -6,7 +6,7 @@
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_estimated">Stimato</string>
-    <string name="activity_playback_reopen">Questa scheda non ha più gli orari registrati, quindi sono stimati. Riapri il GPX dalla libreria per riprodurre quelli registrati.</string>
+    <string name="activity_playback_reopen">Questa scheda non ha più gli orari registrati, quindi sono stimati. Riapri l’attività dalla Biblioteca per riprodurre quelli registrati.</string>
     <string name="activity_playback_gap">Nessuna posizione registrata per questo momento</string>
     <string name="activity_playback_loading_3d">Caricamento 3D…</string>
     <string name="activity_playback_no_3d">Questa mappa non può essere mostrata in 3D, quindi il sorvolo resta in 2D.</string>

@@ -8,5 +8,5 @@
     <string name="snap_trails_save_failed">"Impossible d'enregistrer l'itinéraire calé."</string>
     <string name="snap_trails_saved">"Enregistré sous %1$s"</string>
     <string name="snap_trails_route_name">"%1$s (calé)"</string>
-    <string name="snap_trails_not_recording">"Ce GPX est un itinéraire planifié, pas un enregistrement. Seuls les enregistrements peuvent être calés sur les sentiers."</string>
+    <string name="snap_trails_not_recording">"C’est un itinéraire planifié, pas un enregistrement. Seuls les enregistrements peuvent être calés sur les sentiers."</string>
 </resources>

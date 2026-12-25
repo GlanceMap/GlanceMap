@@ -89,7 +89,7 @@ internal fun TripGpxMultiPicker(
                 enabled = ticked.isNotEmpty(),
                 onClick = { onUse(choices.filter { it.key in ticked }) },
                 modifier = Modifier.testTag("trip-use-gpx"),
-            ) { Text(stringResource(R.string.trip_use_gpx_count, ticked.size)) }
+            ) { Text(pluralStringResource(R.plurals.trip_use_gpx_count, ticked.size, ticked.size)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) } },
     )
@@ -116,7 +116,7 @@ internal fun TripGpxFiles(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Route, null, Modifier.size(18.dp))
                 Text(
-                    stringResource(R.string.trip_gpx_files, gpx.routes.size),
+                    pluralStringResource(R.plurals.trip_gpx_files, gpx.routes.size, gpx.routes.size),
                     Modifier.weight(1f).padding(horizontal = 8.dp),
                     style = MaterialTheme.typography.titleSmall,
                 )

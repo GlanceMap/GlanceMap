@@ -67,11 +67,11 @@
     <string name="phone_settings_disabled">Niedostępne</string>
     <string name="phone_poi_list_tap_show">Pokaż na mapie</string>
     <string name="phone_fullscreen_mode">Tryb pełnoekranowy</string>
-    <string name="phone_gpx_tools_settings">Tworzenie GPX</string>
+    <string name="phone_gpx_tools_settings">Tworzenie tras</string>
     <string name="phone_gpx_tools_summary">Domyślne ustawienia tworzenia tras</string>
     <string name="phone_gpx_advanced_filter">Filtr zaawansowany</string>
     <string name="phone_gpx_advanced_filter_summary">Dostosuj podejścia i zejścia w prowadzeniu i planach wędrówek. Dla większości śladów można zostawić wartości domyślne.</string>
-    <string name="phone_gpx_filter_auto_adjust">Automatyczne dopasowanie dla każdego GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Automatyczne dopasowanie dla każdej trasy</string>
     <string name="phone_gpx_filter_smoothing">Dystans wygładzania: %1$s</string>
     <string name="phone_gpx_filter_noise">Próg szumu: %1$s</string>
     <string name="phone_gpx_filter_trend">Próg trendu: %1$s</string>

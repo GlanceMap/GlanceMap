@@ -5,7 +5,7 @@ folders, and the user moves them with Move to folder. Placement is stored in
 `PhoneLibraryOrganization` (SharedPreferences `phone_library_organization`), keyed by
 `organizationKey()`; route files themselves never move.
 
-The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add GPX,
+The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add route,
 which opens the file picker, or Add POI and Download POIs) and New folder, in the open folder. The bar shows there only while
 routes are selected, with Move to folder. The Maps tab keeps its bottom bar with Import map and Download map.
 The header keeps the ⋮ button's place before the list publishes its menu, so the tabs do not move when the
@@ -148,7 +148,7 @@ leaves it and turns that filter on.
 Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
 summary line, a Hike | Bike switch, the main action (Open in Activity; Import for a GPX
 received from the watch; none for a folder GPX), then Send to watch, Open in Activity (only where it is not
-already the main action), GPX appearance and Edit GPX two to a row, each only where it applies. A recording adds
+already the main action), Route appearance and Edit route two to a row, each only where it applies. A recording adds
 its full statistics under a divider, so it can be used like any other GPX.
 
 The summary's estimate follows the Hike | Bike switch at once, with the same rule the activity screen uses to
@@ -158,14 +158,14 @@ summarised with their own Hike | Bike (`estimateActivity`, part of `PhoneLibrary
 estimate stored with it while its Hike | Bike is the settings' activity, and its GPX is read again only for the
 other one (`PhoneLibraryItem.Gpx.activityEstimateSeconds`). A recording always shows its recorded time.
 
-Edit GPX (`editLibraryGpx`) closes the dialog and the Library and opens GPX tools on the map on Modify route with
-this GPX already chosen (`PhoneRouteEditRequest`, taken once by `PhoneRouteBuilderEffects` as GPX tools opens, then
+Edit route (`editLibraryGpx`) closes the dialog and the Library and opens Route tools on the map on Modify route with
+this GPX already chosen (`PhoneRouteEditRequest`, taken once by `PhoneRouteBuilderEffects` as Route tools opens, then
 the builder's own `openBuilder`, `chooseToolKind(MODIFY)` and `selectRoute`). It is offered for a saved route,
 recordings included, and for a folder GPX the app may write; a GPX received from the watch, or a read-only folder
-file, has no Edit GPX. An unfinished route on the map is replaced, as when Modify is chosen in the panel.
+file, has no Edit route. An unfinished route on the map is replaced, as when Modify is chosen in the panel.
 
 A route's ⋯ menu (`LibraryGpxOverflowMenu`) goes from use to removal, in groups split by thin dividers:
-Open in Activity and Send to watch; Rename, GPX appearance and Edit GPX; Move to folder and Select;
+Open in Activity and Send to watch; Rename, Route appearance and Edit route; Move to folder and Select;
 Share, Open in another app and Export GPX; then Delete alone at the bottom in the error colour. A row that does not
 apply is left out (no Send to watch before a watch is known, no Move to folder outside folders), and so is a
 divider whose group would be empty.
@@ -197,7 +197,7 @@ A GPX track tapped on the map opens a card with the same figures, Open in Activi
 switch that turns off the same map visibility as the row's eye (`PhoneMapGpxViewModel.setVisible`); see
 "GPX track card" in `phone-map-popups.md`.
 
-GPX appearance and Edit GPX are the details dialog's actions of the same name, reachable without opening it.
+Route appearance and Edit route are the details dialog's actions of the same name, reachable without opening it.
 
 ## Trip folders
 
@@ -212,7 +212,7 @@ Both folders' menus also offer Open in Activity, which opens the trip as Activit
 
 ## Loading a GPX into a trip
 
-Trip Plan's Load GPX pickers (a day, the whole trip, and the New trip popup) list the same GPX as
+Trip Plan's Load route pickers (a day, the whole trip, and the New trip popup) list the same GPX as
 the Library's GPX list, whichever folder they are filed in: saved routes, GPX-folder files (phone recordings
 among them) and files received from the watch. They read the map's shared GPX state, so opening a picker scans
 nothing again. A picked file that is not yet a saved route is saved to the Library first, as Save does there

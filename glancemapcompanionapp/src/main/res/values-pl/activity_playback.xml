@@ -6,7 +6,7 @@
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_estimated">Szacunkowo</string>
-    <string name="activity_playback_reopen">Ta karta nie ma już zapisanych czasów, dlatego są szacowane. Otwórz ponownie plik GPX z biblioteki, aby odtworzyć zapisane.</string>
+    <string name="activity_playback_reopen">Ta karta nie ma już zapisanych czasów, dlatego są szacowane. Otwórz ponownie aktywność z biblioteki, aby odtworzyć zapisane.</string>
     <string name="activity_playback_gap">Brak zapisanej pozycji dla tego momentu</string>
     <string name="activity_playback_loading_3d">Ładowanie 3D…</string>
     <string name="activity_playback_no_3d">Tej mapy nie można wyświetlić w 3D, dlatego przelot pozostaje w 2D.</string>

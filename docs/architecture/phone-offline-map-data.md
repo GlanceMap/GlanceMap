@@ -268,7 +268,7 @@ and GPX folder operations; the sources retain ownership of persisted folder perm
 the map panel, including refreshing selections and bundle metadata after storage changes.
 A GPX folder file is read in place, so renaming or deleting it changes the user's own file. Its delete popup
 therefore offers two choices: Remove from Library, which keeps the file and records it in `PhoneGpxHiddenFiles`
-so every folder scan leaves it out, and Delete file. A read-only folder offers only the first. GPX sources
+so every folder scan leaves it out, and Delete file. A read-only folder offers only the first. Route sources
 settings show how many files are hidden and bring them all back; changing or clearing the folder also forgets
 them. Deleting a Library folder still deletes the GPX folder files inside it, with a warning. Map and POI
 folders are import sources: deleting in the app removes only the app's copy, which a later folder scan imports

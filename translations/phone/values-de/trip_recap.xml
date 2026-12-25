@@ -4,7 +4,7 @@
 
 
 
-    <string name="trip_delete_message">Tage, Mahlzeiten, Nächte und Notizen werden entfernt. GPX-Dateien bleiben in deiner Bibliothek. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="trip_delete_message">Tage, Mahlzeiten, Nächte und Notizen werden entfernt. Die Routen bleiben in deiner Bibliothek. Dies kann nicht rückgängig gemacht werden.</string>
 
 
 
@@ -24,7 +24,7 @@
 
 
 
-    <string name="trip_duplicate_gpx_shared">Verwendet dieselben GPX-Dateien aus deiner Bibliothek. Das Wetter wird für die Kopie neu geladen.</string>
+    <string name="trip_duplicate_gpx_shared">Verwendet dieselben Routen aus deiner Bibliothek. Das Wetter wird für die Kopie neu geladen.</string>
 
 
 
@@ -88,15 +88,15 @@
 
 
 
-    <string name="day_done_not_on_route">Dieser Punkt konnte nicht auf dem GPX dieses Tages platziert werden. Versuche es näher an der Route erneut.</string>
+    <string name="day_done_not_on_route">Dieser Punkt konnte nicht auf der Route dieses Tages platziert werden. Versuche es näher an der Route erneut.</string>
 
 
 
-    <string name="day_done_off_route">Dieser Punkt ist %1$s vom GPX entfernt; die nächstgelegene Stelle auf der Route wird verwendet.</string>
+    <string name="day_done_off_route">Dieser Punkt ist %1$s von der Route entfernt; ihre nächstgelegene Stelle wird verwendet.</string>
 
 
 
-    <string name="day_done_own_gpx">Der nächste Tag hat sein eigenes GPX und ändert sich daher nicht.</string>
+    <string name="day_done_own_gpx">Der nächste Tag hat seine eigene Route und ändert sich daher nicht.</string>
 
 
 
@@ -364,7 +364,7 @@
 
 
 
-    <string name="trip_gap_warning">Das GPX des nächsten Tages beginnt %1$s vom Ende dieses Tages entfernt.</string>
+    <string name="trip_gap_warning">Die Route des nächsten Tages beginnt %1$s vom Ende dieses Tages entfernt.</string>
 
 
 
@@ -396,7 +396,7 @@
     <string name="trip_rebalance_short">Neu verteilen</string>
     <string name="trip_reset_food_nights">Essen und Nächte zurücksetzen</string>
     <string name="trip_reset_food_nights_title">Essen und Nächte zurücksetzen?</string>
-    <string name="trip_reset_food_nights_message">Löscht die Mahlzeiten und die Nacht (Art, Buchung und Ort) aller Tage. Startzeiten, Pausen, Notizen, erledigte Tage, Ruhetage, Etappenziele und GPX-Dateien bleiben erhalten.</string>
+    <string name="trip_reset_food_nights_message">Löscht die Mahlzeiten und die Nacht (Art, Buchung und Ort) aller Tage. Startzeiten, Pausen, Notizen, erledigte Tage, Ruhetage, Etappenziele und Routen bleiben erhalten.</string>
     <string name="trip_reset_food_nights_confirm">Zurücksetzen</string>
     <string name="trip_tile_meals">Mahlzeiten</string>
     <string name="trip_tile_nights">Nächte</string>

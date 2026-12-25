@@ -322,7 +322,7 @@ the existing interval-based freshness window. GPS movements under 15 m reuse the
 origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
 tries installed routing packs for every target. Going online uses the one Online routing switch in GPX
-creation settings, shared with GPX creation and off by default (`PhoneGeneralSettingsPreferences.isOnlineRoutingEnabled`;
+creation settings, shared with Route creation and off by default (`PhoneGeneralSettingsPreferences.isOnlineRoutingEnabled`;
 it replaced a separate live routing fallback switch). When packs are missing and the switch is off, the card
 explains what going online sends and offers to enable it; the button turns the switch on and keeps it on. While it
 is on, a missing pack extends the settle time to 2 seconds before the app sends the current GPS fix

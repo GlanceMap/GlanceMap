@@ -17,13 +17,13 @@ connects it to the map screen, and `PhoneRouteToolsViewModel` owns the state.
 - **Points:** a green start dot, white in-between dots and a numbered last point. Every point-selection marker
   keeps a constant size on both renderers.
 - **Modes:** multi-point, to a destination, A to B and extend use the same card and buttons. Extend first
-  chooses its GPX in the GPX tools panel, which then closes. Coordinates and the modify tools stay in that panel.
+  chooses its GPX in the Route tools panel, which then closes. Coordinates and the modify tools stay in that panel.
 - The last mode that starts on the map is remembered (`PhoneRouteToolsPreferences`).
 - Deleting, closing, Back and changing mode ask first once there are two points.
 
 ## Routing choices
 
-Settings > GPX creation is the one place for them: route type, online routing, flatter routes, forest paths,
+Settings > Route creation is the one place for them: route type, online routing, flatter routes, forest paths,
 ferries, the live routing fallback and the advanced hike tuning. They live in the `phone_route_tools` store
 (`PhoneGpxToolPreferences`) and, for online routing, in the general settings. The builder only reads them
 (`PhoneRouteToolsPreferences.loadOptions`), so it can never save a style over the one chosen there.
@@ -40,7 +40,7 @@ in for the server's, so the same points can route a little differently offline. 
 `[PhoneRouting] event=route source=offline|online|offline_then_online points=… duration_ms=… result=ok|failed|cancelled`,
 without coordinates or server text.
 
-The card's gear opens GPX creation in the bottom panel, under the route that stays on the map
+The card's gear opens Route creation in the bottom panel, under the route that stays on the map
 (`openGpxCreationSettings`). The view model listens to both stores, so each change routes the draft again at
 once. Back from that page returns to the map and the unfinished route (`MapToolPanelState.openedOnSection`).
 The old GPX list panel is gone: routes are managed in the Library, and a `MapTool.GPX` panel leads there.
@@ -49,7 +49,7 @@ The old GPX list panel is gone: routes are managed in the Library, and a `MapToo
 
 The draft belongs to the view model, so opening Library, Layers, settings or Add POI, or leaving the map, keeps
 it. Other map prompts hide the builder until they finish. The draft ends when it is saved, deleted or closed,
-or with the app process. A mode that lives in the GPX tools panel still ends when the panel closes
+or with the app process. A mode that lives in the Route tools panel still ends when the panel closes
 (`phoneRoutePanelAction`).
 
 ## Routing
@@ -91,7 +91,7 @@ this section together.
 2. **Routing.** Each leg between two vias is routed on its own with the routing files on the phone
    (`PhoneBRouterRoutePlanner.createOfflinePreview`), even with Online routing on: one recording asks for hundreds
    of legs, too many for the hosted server, and no `[PhoneRouting]` line is logged per leg. The style is Settings >
-   GPX creation's for the recording's Hike or Bike type as the Library shows it (a bike recording never uses a hike
+   Route creation's for the recording's Hike or Bike type as the Library shows it (a bike recording never uses a hike
    style, nor the reverse: it then falls back to trekking bike or balanced hike). Hike is the default.
 3. **Acceptance.** A routed leg is used only if no part of it lies more than 35 m from the recorded leg and no part
    of the recorded leg lies more than 35 m from it (both lines sampled every 10 m), and it is at most 1.3 times the

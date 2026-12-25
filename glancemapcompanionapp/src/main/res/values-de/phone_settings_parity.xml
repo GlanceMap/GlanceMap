@@ -65,11 +65,11 @@
     <string name="phone_settings_disabled">Deaktiviert</string>
     <string name="phone_poi_list_tap_show">Auf der Karte anzeigen</string>
     <string name="phone_fullscreen_mode">Vollbildmodus</string>
-    <string name="phone_gpx_tools_settings">GPX-Erstellung</string>
+    <string name="phone_gpx_tools_settings">Routenerstellung</string>
     <string name="phone_gpx_tools_summary">Standards für die Routenerstellung</string>
     <string name="phone_gpx_advanced_filter">Erweiterter Filter</string>
     <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Führung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
-    <string name="phone_gpx_filter_auto_adjust">Automatisch pro GPX anpassen</string>
+    <string name="phone_gpx_filter_auto_adjust">Automatisch pro Route anpassen</string>
     <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$s</string>
     <string name="phone_gpx_filter_noise">Rauschschwelle: %1$s</string>
     <string name="phone_gpx_filter_trend">Trendschwelle: %1$s</string>

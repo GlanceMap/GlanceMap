@@ -249,7 +249,7 @@ colour. Tapping it grows it upward at the same width: a "Then" line when the fol
 enabled, and pause and end.
 The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
 still use the route profile, and recording totals keep their fixed filter.
-GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
+Route tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

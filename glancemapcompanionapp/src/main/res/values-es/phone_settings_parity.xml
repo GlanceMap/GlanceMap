@@ -66,11 +66,11 @@
     <string name="phone_settings_disabled">Deshabilitado</string>
     <string name="phone_poi_list_tap_show">Mostrar en el mapa</string>
     <string name="phone_fullscreen_mode">Modo pantalla completa</string>
-    <string name="phone_gpx_tools_settings">Creación de GPX</string>
+    <string name="phone_gpx_tools_settings">Creación de rutas</string>
     <string name="phone_gpx_tools_summary">Valores predeterminados para crear rutas</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzado</string>
     <string name="phone_gpx_advanced_filter_summary">Ajusta el ascenso y el descenso en el guiado y en los planes de excursión. En la mayoría de las trazas puedes dejar los valores predeterminados.</string>
-    <string name="phone_gpx_filter_auto_adjust">Ajuste automático por GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Ajuste automático por ruta</string>
     <string name="phone_gpx_filter_smoothing">Distancia de suavizado: %1$s</string>
     <string name="phone_gpx_filter_noise">Umbral de ruido: %1$s</string>
     <string name="phone_gpx_filter_trend">Umbral de tendencia: %1$s</string>

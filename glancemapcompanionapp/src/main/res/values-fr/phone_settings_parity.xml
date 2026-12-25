@@ -66,11 +66,11 @@
     <string name="phone_settings_disabled">Désactivé</string>
     <string name="phone_poi_list_tap_show">Afficher sur la carte</string>
     <string name="phone_fullscreen_mode">Mode plein écran</string>
-    <string name="phone_gpx_tools_settings">Création de GPX</string>
+    <string name="phone_gpx_tools_settings">Création d’itinéraires</string>
     <string name="phone_gpx_tools_summary">Valeurs par défaut de création d’itinéraire</string>
     <string name="phone_gpx_advanced_filter">Filtre avancé</string>
     <string name="phone_gpx_advanced_filter_summary">Affinez le dénivelé positif et négatif dans le guidage et les plans de randonnée. La plupart des traces peuvent garder les valeurs par défaut.</string>
-    <string name="phone_gpx_filter_auto_adjust">Ajustement automatique par GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Ajustement automatique par itinéraire</string>
     <string name="phone_gpx_filter_smoothing">Distance de lissage : %1$s</string>
     <string name="phone_gpx_filter_noise">Seuil de bruit : %1$s</string>
     <string name="phone_gpx_filter_trend">Seuil de tendance : %1$s</string>

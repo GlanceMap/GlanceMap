@@ -65,11 +65,11 @@
     <string name="phone_settings_disabled">Disabled</string>
     <string name="phone_poi_list_tap_show">Show on map</string>
     <string name="phone_fullscreen_mode">Fullscreen mode</string>
-    <string name="phone_gpx_tools_settings">GPX creation</string>
+    <string name="phone_gpx_tools_settings">Route creation</string>
     <string name="phone_gpx_tools_summary">Route creation defaults</string>
     <string name="phone_gpx_advanced_filter">Advanced Filter</string>
     <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent in guidance and hike plans. Most tracks can stay on the defaults.</string>
-    <string name="phone_gpx_filter_auto_adjust">Auto-adjust per GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Auto-adjust per route</string>
     <string name="phone_gpx_filter_smoothing">Smoothing distance: %1$s</string>
     <string name="phone_gpx_filter_noise">Noise threshold: %1$s</string>
     <string name="phone_gpx_filter_trend">Trend threshold: %1$s</string>

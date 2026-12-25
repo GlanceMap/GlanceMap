@@ -10,7 +10,7 @@
 
     <string name="phone_route_routing_mode">Modalità di calcolo del percorso</string>
 
-    <string name="route_builder_online_offer">Qui mancano i file di routing. Scaricali o vai online: il routing online invia i punti del percorso a BRouter dove mancano i file, e puoi disattivarlo nelle impostazioni di creazione GPX.</string>
+    <string name="route_builder_online_offer">Qui mancano i dati di routing. Scaricali o vai online: il routing online invia i punti del percorso a BRouter dove mancano i dati, e puoi disattivarlo nelle impostazioni Creazione percorsi.</string>
     <string name="route_builder_go_online">Vai online</string>
     <string name="route_builder_download_files">Scarica file</string>
 </resources>

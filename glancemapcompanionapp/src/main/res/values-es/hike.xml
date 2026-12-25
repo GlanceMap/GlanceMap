@@ -86,7 +86,7 @@
 
     <string name="hike_bubble_rain_amount">Lluvia %1$d%% · %2$s</string>
 
-    <string name="hike_checkpoint_near_route">Elige un punto del GPX.</string>
+    <string name="hike_checkpoint_near_route">Elige un punto de la ruta.</string>
 
 
     <string name="hike_close_all_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
@@ -215,7 +215,7 @@
     <string name="hike_plan_trip_create">Crear</string>
     <string name="hike_tabs_options">Opciones de pestañas</string>
     <string name="hike_activity_switch">%1$s. Cambiar a %2$s</string>
-    <string name="hike_trip_on_map">Mostrar GPX y puntos de control</string>
+    <string name="hike_trip_on_map">Mostrar ruta y puntos de control</string>
     <string name="hike_add_cursor_hint">Cursor en %1$s · desliza el perfil para moverlo</string>
     <string name="hike_trip_all_days">Todos los días</string>
     <string name="hike_best_start_preferences">Preferencias</string>

@@ -2,9 +2,9 @@
 <resources>
     <string name="app_name">GlanceMap</string>
 
-    <string name="briefing_choose_a_gpx_route_to_prepare_a">Elige una ruta GPX para preparar un resumen antes de salir.</string>
+    <string name="briefing_choose_a_gpx_route_to_prepare_a">Elige una ruta para preparar un resumen antes de salir.</string>
     <string name="briefing_choose_a_route">Elegir una ruta</string>
-    <string name="briefing_choose_an_imported_gpx_route_to_load">Elige una ruta GPX importada para cargar su previsión.</string>
+    <string name="briefing_choose_an_imported_gpx_route_to_load">Elige una ruta importada para cargar su previsión.</string>
     <string name="briefing_choose_another_route">Elegir otra ruta</string>
     <string name="briefing_feels_value">sensación de %1$s</string>
     <string name="briefing_forecasts_are_available_without_a_trip_plan">Puedes consultar la previsión sin un plan de viaje.</string>
@@ -31,7 +31,7 @@
     <string name="map_title">"Mapa"</string>
     <string name="map_tool_poi_title">"POI"</string>
     <string name="map_tool_rec_title">"REC"</string>
-    <string name="map_tool_gpx_title">"GPX"</string>
+    <string name="map_tool_gpx_title">"Rutas"</string>
     <string name="map_tool_maps_title">"Mapas"</string>
     <string name="map_tool_settings_title">"Ajustes"</string>
     <string name="map_tool_poi_settings_title">"Configuración de POI"</string>
@@ -60,7 +60,7 @@
     <string name="phone_rec_interval_off">"Desactivado"</string>
     <string name="phone_rec_interval_same_as_screen_on">"Igual que con pantalla encendida"</string>
     <string name="phone_rec_distance_meters">"%1$.0f m"</string>
-    <string name="gpx_appearance_customize">"Aspecto del GPX"</string>
+    <string name="gpx_appearance_customize">"Aspecto de las rutas"</string>
     <string name="map_poi_save">"Guardar"</string>
     <string name="map_poi_saving">"Guardando…"</string>
     <string name="map_poi_cancel">"Cancelar"</string>
@@ -90,10 +90,10 @@
     <string name="map_route_tools_reshape_route">"Cambiar forma de ruta"</string>
     <string name="map_route_tools_change_start">"Cambiar inicio"</string>
     <string name="map_route_tools_change_end">"Cambiar final"</string>
-    <string name="map_route_tools_reverse_gpx">"Invertir GPX"</string>
+    <string name="map_route_tools_reverse_gpx">"Invertir ruta"</string>
     <string name="map_route_tools_undo_point_content_description">"Quitar último punto"</string>
     <string name="map_route_tools_create">"Crear ruta"</string>
-    <string name="map_tools_gpx_settings_appearance_heading">"Aspecto del GPX"</string>
+    <string name="map_tools_gpx_settings_appearance_heading">"Aspecto de las rutas"</string>
     <string name="map_tools_gpx_route_analyzer">"Analizador de rutas"</string>
     <string name="map_route_analyzer_eta_header">"ETA"</string>
     <string name="map_tools_gpx_advanced_eta">"ETA avanzada"</string>
@@ -211,7 +211,7 @@
     <string name="live_tracking_rec_ready">El seguimiento en vivo se inicia con REC</string>
     <string name="live_tracking_rec_live">El seguimiento en vivo está activado</string>
     <string name="live_tracking_rec_start_failed">No se pudo iniciar el seguimiento en vivo</string>
-    <string name="live_tracking_action_select_gpx">"Seleccionar GPX"</string>
+    <string name="live_tracking_action_select_gpx">"Seleccionar ruta"</string>
     <string name="refuges_source_label">"Fuente"</string>
     <string name="refuges_area_method_map_picker">"Elegir en el mapa"</string>
     <string name="quick_guide_stay_icon_content_description">"Mantener activo"</string>
@@ -237,7 +237,7 @@
     <string name="route_tools_pick_the_new_bend_point_first">"Elige primero el nuevo punto de curva."</string>
     <string name="route_tools_pick_the_new_start_first">"Elige primero el nuevo inicio."</string>
     <string name="route_tools_pick_the_new_end_first">"Elige primero el nuevo final."</string>
-    <string name="route_library_enter_a_gpx_name_first">"Introduce primero un nombre GPX."</string>
+    <string name="route_library_enter_a_gpx_name_first">"Introduce primero un nombre de ruta."</string>
     <string name="transfer_notification_file_transfers">"Transferencias"</string>
     <string name="offline_bundle_repair_needed">"Reparación necesaria"</string>
     <string name="offline_bundle_update_available">"Actualización disponible"</string>
@@ -400,13 +400,13 @@
 
     <string name="gpx_appearance_apply">Aplicar cambios</string>
 
-    <string name="gpx_appearance_apply_all">Todos los GPX</string>
+    <string name="gpx_appearance_apply_all">Todas las rutas</string>
 
-    <string name="gpx_appearance_apply_description">«Solo los ajustes heredados» conserva los valores personalizados de archivos y carpetas. «Todos los GPX» reemplaza los valores personalizados de las propiedades que cambiaste. Las demás propiedades no cambian.</string>
+    <string name="gpx_appearance_apply_description">«Solo los ajustes heredados» conserva los valores personalizados de rutas y carpetas. «Todas las rutas» reemplaza los valores personalizados de las propiedades que cambiaste. Las demás propiedades no cambian.</string>
 
     <string name="gpx_appearance_apply_inherited">Solo ajustes heredados</string>
 
-    <string name="gpx_appearance_apply_title">Aplicar los cambios de apariencia del GPX</string>
+    <string name="gpx_appearance_apply_title">Aplicar los cambios de aspecto de las rutas</string>
 
     <string name="gpx_appearance_inheritance_hint">Cada propiedad sigue el archivo, la carpeta más cercana, las carpetas superiores y después los ajustes generales. Al cambiar una propiedad, se personaliza aquí.</string>
 
@@ -464,7 +464,7 @@
 
     <string name="hike_checkpoint_name">Nombre</string>
 
-    <string name="hike_checkpoint_route_time">Los tiempos siguen el GPX, sin contar desvíos a un lugar cercano.</string>
+    <string name="hike_checkpoint_route_time">Los tiempos siguen la ruta, sin contar desvíos a un lugar cercano.</string>
 
     <string name="hike_checkpoints">Puntos de control</string>
     <plurals name="hike_checkpoint_count"><item quantity="one">%1$d punto de control</item><item quantity="many">%1$d puntos de control</item>
@@ -528,7 +528,7 @@
 
     <string name="hike_time_zone">Zona horaria (opcional)</string>
 
-    <string name="hike_times_estimated">Los tiempos de marcha usan tus ajustes de ritmo GPX. Las paradas previstas afectan a las horas de llegada y al tiempo.</string>
+    <string name="hike_times_estimated">Los tiempos de marcha usan tus ajustes de ritmo. Las paradas previstas afectan a las horas de llegada y al tiempo.</string>
 
 
     <string name="hike_weather_time_unavailable">No hay previsión para esta hora de llegada.</string>
@@ -560,7 +560,7 @@
 
     <string name="home_title">GlanceMap Companion</string>
 
-    <string name="library_add_gpx">Añadir GPX</string>
+    <string name="library_add_gpx">Añadir ruta</string>
 
     <string name="library_bundle_attention">Requiere atención</string>
 
@@ -581,9 +581,9 @@
 
     <string name="library_bundle_summary">Zona sin conexión</string>
 
-    <string name="library_change_gpx">Cambiar GPX de la Biblioteca</string>
+    <string name="library_change_gpx">Cambiar ruta de la Biblioteca</string>
 
-    <string name="library_choose_gpx">Elegir GPX de la Biblioteca</string>
+    <string name="library_choose_gpx">Elegir ruta de la Biblioteca</string>
 
     <string name="library_create_folder">Crear carpeta</string>
 
@@ -637,7 +637,7 @@
 
     <string name="library_folder_show_all">Mostrar todo en el mapa</string>
 
-    <string name="library_gpx_unavailable">Este GPX ya no está disponible en el teléfono.</string>
+    <string name="library_gpx_unavailable">Esta ruta ya no está disponible en el teléfono.</string>
 
     <string name="library_hidden_by_layers">Oculto por el ajuste de visualización de Capas</string>
 
@@ -759,9 +759,9 @@
 
     <string name="library_online_previews_attribution">© colaboradores de OpenStreetMap · proveedores de mapas</string>
 
-    <string name="library_open_gpx_library">Abrir la biblioteca GPX</string>
+    <string name="library_open_gpx_library">Abrir la biblioteca de rutas</string>
 
-    <string name="library_edit_gpx">Editar GPX</string>
+    <string name="library_edit_gpx">Editar ruta</string>
 
     <string name="library_open_map">Abrir mapa sin conexión</string>
 
@@ -769,7 +769,7 @@
 
     <string name="library_organization_save_error">No se ha podido guardar este cambio de la Biblioteca. Tus archivos no se han movido ni eliminado.</string>
 
-    <string name="library_picker_empty">No hay archivos GPX que coincidan. Añade primero un GPX a tu Biblioteca.</string>
+    <string name="library_picker_empty">No hay rutas que coincidan. Añade primero una ruta a tu Biblioteca.</string>
 
     <string name="library_poi_none_here">No hay POI aquí</string>
     <string name="library_poi_delete_failed">No se pudo eliminar este POI. Ha vuelto a la lista.</string>
@@ -840,7 +840,7 @@
 
     <string name="live_hike_add_a_date_to_value_in_trip">Añade una fecha a %1$s en el Plan de viaje antes de cargar su previsión.</string>
 
-    <string name="live_hike_add_a_planned_start_time_in_trip">Añade una hora de inicio prevista en el Plan de viaje para ajustar el tiempo a los puntos del GPX.</string>
+    <string name="live_hike_add_a_planned_start_time_in_trip">Añade una hora de inicio prevista en el Plan de viaje para ajustar el tiempo a los puntos de la ruta.</string>
 
     <string name="live_hike_altitude">Altitud</string>
 
@@ -945,9 +945,9 @@
 
     <string name="live_tracking_action_update_alerts">Actualizar alertas</string>
 
-    <string name="live_tracking_action_use_this_gpx">Usar este GPX</string>
+    <string name="live_tracking_action_use_this_gpx">Usar esta ruta</string>
 
-    <string name="live_tracking_active_update_hint">El seguimiento está activo. Puedes cambiar el GPX o el comentario y tocar Enviar actualización.</string>
+    <string name="live_tracking_active_update_hint">El seguimiento está activo. Puedes cambiar la ruta o el comentario y tocar Enviar actualización.</string>
 
     <string name="live_tracking_alert_recipients_label">Enviar también alertas de seguridad a:</string>
 
@@ -975,7 +975,7 @@
 
     <string name="live_tracking_choose_where_to_save_the_recorded_gpx">Elige dónde guardar el GPX grabado</string>
 
-    <string name="live_tracking_clear_gpx_content_description">Quitar el GPX seleccionado</string>
+    <string name="live_tracking_clear_gpx_content_description">Quitar la ruta seleccionada</string>
 
     <string name="live_tracking_comments_label">Comentarios</string>
 
@@ -1056,7 +1056,7 @@
 
     <string name="live_tracking_invalid_recipient_error">Introduce un correo electrónico válido o un número de teléfono que empiece por +</string>
 
-    <string name="live_tracking_last_selected_gpx">El último GPX seleccionado en Enviar al reloj</string>
+    <string name="live_tracking_last_selected_gpx">La última ruta seleccionada en Enviar al reloj</string>
 
     <string name="live_tracking_location_disclosure_message">GlanceMap recoge tu ubicación durante una sesión activa de seguimiento en vivo para mostrar tu posición y enviar actualizaciones al servidor de seguimiento seleccionado y a las personas que tengan tu enlace de seguimiento compartido. No se utiliza para publicidad.</string>
 
@@ -1070,7 +1070,7 @@
 
     <string name="live_tracking_no_email_address_selected">Ninguna dirección de correo seleccionada</string>
 
-    <string name="live_tracking_no_gpx_selected">Ningún GPX seleccionado</string>
+    <string name="live_tracking_no_gpx_selected">Ninguna ruta seleccionada</string>
 
     <string name="live_tracking_no_movement_alert_must_be_at_least">La alerta por falta de movimiento debe ser de al menos 10 minutos o estar desactivada.</string>
 
@@ -1106,7 +1106,7 @@
 
     <string name="live_tracking_pick_phone_content_description">Elegir número de teléfono de los contactos</string>
 
-    <string name="live_tracking_plan_optional_hint">Añade una ruta GPX o comentarios solo si quieres incluirlos en el seguimiento.</string>
+    <string name="live_tracking_plan_optional_hint">Añade una ruta o comentarios solo si quieres incluirlos en el seguimiento.</string>
 
     <string name="live_tracking_planned_route_title">Ruta prevista y comentarios (opcional)</string>
 
@@ -1142,9 +1142,9 @@
 
     <string name="live_tracking_saving_settings">Guardando ajustes</string>
 
-    <string name="live_tracking_selected_gpx_fallback">GPX seleccionado</string>
+    <string name="live_tracking_selected_gpx_fallback">Ruta seleccionada</string>
 
-    <string name="live_tracking_selected_gpx_name">Nombre del GPX: %1$s</string>
+    <string name="live_tracking_selected_gpx_name">Nombre de la ruta: %1$s</string>
 
     <string name="live_tracking_send_failed_value">Error al enviar: %1$s</string>
 
@@ -1204,9 +1204,9 @@
 
     <string name="live_tracking_unable_to_create_group_value">No se puede crear el grupo: %1$s</string>
 
-    <string name="live_tracking_update_planned_route_hint">Elige otro GPX en cualquier momento y toca Enviar actualización para actualizar la ruta prevista.</string>
+    <string name="live_tracking_update_planned_route_hint">Elige otra ruta en cualquier momento y toca Enviar actualización para actualizar la ruta prevista.</string>
 
-    <string name="live_tracking_use_selected_gpx_title">¿Usar el GPX seleccionado?</string>
+    <string name="live_tracking_use_selected_gpx_title">¿Usar la ruta seleccionada?</string>
 
     <string name="live_tracking_value_last_successful_update_value">%1$s. Última actualización correcta: %2$s</string>
 
@@ -1340,7 +1340,7 @@
     <string name="map_checkpoint_altitude">alt. %1$s</string>
     <string name="map_checkpoint_place_details">Detalles del lugar</string>
 
-    <string name="map_checkpoint_off_route_hint">La distancia en vivo y la hora de llegada volverán cuando estés de nuevo en el GPX.</string>
+    <string name="map_checkpoint_off_route_hint">La distancia en vivo y la hora de llegada volverán cuando estés de nuevo en la ruta.</string>
 
     <string name="map_checkpoint_passed">Pasado · %1$s detrás de ti</string>
 
@@ -1357,8 +1357,8 @@
 
 
     <string name="map_content_delete_message">¿Eliminar %1$s?</string>
-    <string name="map_gpx_folder_file_remove_title">Quitar GPX</string>
-    <string name="map_gpx_folder_file_remove_hint">«Quitar de la biblioteca» lo oculta en la aplicación y conserva el archivo en tu carpeta GPX. Puedes volver a mostrarlo en los ajustes de «Fuentes GPX».</string>
+    <string name="map_gpx_folder_file_remove_title">Quitar ruta</string>
+    <string name="map_gpx_folder_file_remove_hint">«Quitar de la biblioteca» la oculta en la aplicación y conserva el archivo en tu carpeta GPX. Puedes volver a mostrarla en los ajustes de «Fuentes de rutas».</string>
     <string name="map_gpx_folder_file_delete_hint">«Eliminar archivo» elimina el original de tu teléfono. Esta acción no se puede deshacer.</string>
     <string name="map_gpx_folder_file_remove">Quitar de la biblioteca</string>
     <string name="map_gpx_folder_file_delete">Eliminar archivo</string>
@@ -1459,9 +1459,9 @@
 
 
 
-    <string name="map_gpx_hide_content_description">Ocultar la traza GPX</string>
+    <string name="map_gpx_hide_content_description">Ocultar la ruta</string>
 
-    <string name="map_gpx_show_content_description">Mostrar la traza GPX</string>
+    <string name="map_gpx_show_content_description">Mostrar la ruta</string>
 
     <string name="map_home_description">Explora el mapa topográfico</string>
 
@@ -1715,7 +1715,7 @@
 
     <string name="map_route_analyzer_select_point_b">Seleccionar punto B</string>
 
-    <string name="map_route_analyzer_select_point_b_hint">Mantén pulsada la misma traza GPX para colocar el punto B.</string>
+    <string name="map_route_analyzer_select_point_b_hint">Mantén pulsada la misma ruta para colocar el punto B.</string>
     <string name="map_route_analyzer_start_mark">S</string>
     <string name="map_route_analyzer_end_mark">E</string>
     <string name="map_route_analyzer_add_point_b">Añadir punto B</string>
@@ -1740,14 +1740,14 @@
 
 
 
-    <string name="map_route_tools_extend_hint">Elige un GPX, coloca el destino bajo la cruz y pulsa +.</string>
+    <string name="map_route_tools_extend_hint">Elige una ruta, coloca el destino bajo la cruz y pulsa +.</string>
 
 
     <string name="map_route_tools_keep_section">Conservar solo A–B</string>
 
-    <string name="map_route_tools_modify_hint">Elige una edición, selecciona un GPX y sigue las indicaciones del mapa.</string>
+    <string name="map_route_tools_modify_hint">Elige una edición, selecciona una ruta y sigue las indicaciones del mapa.</string>
 
-    <string name="map_route_tools_modify_route">Modificar una ruta GPX</string>
+    <string name="map_route_tools_modify_route">Modificar una ruta</string>
 
 
 
@@ -1758,7 +1758,7 @@
 
     <string name="map_route_tools_new_start_missing">Nuevo inicio no seleccionado.</string>
 
-    <string name="map_route_tools_no_routes">No hay rutas GPX cargadas disponibles.</string>
+    <string name="map_route_tools_no_routes">No hay rutas cargadas disponibles.</string>
 
 
     <string name="map_route_tools_point_a_missing">Punto A no seleccionado.</string>
@@ -1786,9 +1786,9 @@
 
     <string name="map_route_tools_reshape_bend_missing">Nueva curva no seleccionada.</string>
 
-    <string name="map_route_tools_reverse_ready">GPX listo para invertir.</string>
+    <string name="map_route_tools_reverse_ready">Ruta lista para invertir.</string>
 
-    <string name="map_route_tools_route_missing">Elige una ruta GPX.</string>
+    <string name="map_route_tools_route_missing">Elige una ruta.</string>
 
     <string name="map_route_tools_routing">Creando ruta…</string>
 
@@ -1925,7 +1925,7 @@
 
     <string name="map_tool_action_split_size">Restaurar el tamaño del panel (%1$d%%)</string>
 
-    <string name="map_tool_gpx_tools_title">Herramientas GPX</string>
+    <string name="map_tool_gpx_tools_title">Herramientas de ruta</string>
 
     <string name="map_tool_grip_hint_title">Agarres del panel</string>
     <string name="map_tool_grip_hint_tap_left">Toca a la izquierda</string>
@@ -1958,7 +1958,7 @@
 
     <string name="map_tools_gpx_downhill_rate">Ritmo de bajada</string>
 
-    <string name="map_tools_gpx_empty">No hay archivos GPX disponibles.</string>
+    <string name="map_tools_gpx_empty">No hay rutas disponibles.</string>
 
     <string name="map_tools_gpx_flat_speed">Velocidad en llano</string>
 
@@ -1992,7 +1992,7 @@
 
     <string name="map_tools_gpx_settings_select_folder">Seleccionar carpeta GPX</string>
 
-    <string name="map_tools_gpx_settings_sources_heading">Fuentes GPX</string>
+    <string name="map_tools_gpx_settings_sources_heading">Fuentes de rutas</string>
 
     <string name="map_tools_gpx_settings_sources_summary">Biblioteca de rutas y carpetas GPX</string>
 
@@ -2180,7 +2180,7 @@
 
     <string name="map_tools_settings_reset_defaults_done">Ajustes restablecidos a los valores predeterminados</string>
 
-    <string name="map_tools_settings_reset_defaults_message">Restablece los ajustes y temas a sus valores predeterminados y desactiva las trazas GPX y fuentes de POI activas. Se conservan tus archivos, mapas sin conexión, ubicación de almacenamiento e idioma.</string>
+    <string name="map_tools_settings_reset_defaults_message">Restablece los ajustes y temas a sus valores predeterminados y desactiva las rutas y fuentes de POI activas. Se conservan tus archivos, mapas sin conexión, ubicación de almacenamiento e idioma.</string>
 
     <string name="map_tools_settings_reset_defaults_recording">Detén la grabación antes de restablecer los ajustes</string>
 
@@ -2284,9 +2284,9 @@
 
     <string name="trip_plan_add_a_day">AÑADIR UN DÍA</string>
 
-    <string name="trip_plan_add_a_route_below_for_each_hiking">Añade abajo una ruta para cada día de marcha, o añade el mismo GPX largo varias veces y define el tramo de cada día.</string>
+    <string name="trip_plan_add_a_route_below_for_each_hiking">Añade abajo una ruta para cada día de marcha, o añade la misma ruta larga varias veces y define el tramo de cada día.</string>
 
-    <string name="trip_plan_aligns_hourly_weather_to_the_gpx_start">Ajusta el tiempo por horas al inicio, punto medio y final del GPX.</string>
+    <string name="trip_plan_aligns_hourly_weather_to_the_gpx_start">Ajusta el tiempo por horas al inicio, punto medio y final de la ruta.</string>
 
     <string name="trip_plan_around_value">Hacia las %1$s</string>
 
@@ -2300,7 +2300,7 @@
 
     <string name="trip_plan_could_not_load_the_trip_plan">No se ha podido cargar el plan de viaje.</string>
 
-    <string name="trip_plan_could_not_prepare_this_day_s_gpx">No se ha podido preparar el GPX de este día para la transferencia.</string>
+    <string name="trip_plan_could_not_prepare_this_day_s_gpx">No se ha podido preparar la ruta de este día para la transferencia.</string>
 
     <string name="trip_plan_could_not_update_the_trip_plan">No se ha podido actualizar el plan de viaje.</string>
 
@@ -2337,9 +2337,9 @@
 
     <string name="trip_plan_forecast_unavailable">Previsión no disponible</string>
 
-    <string name="trip_plan_from_gpx_route_distance_elevation_and_waypoints">A partir de la distancia, la altitud y los puntos de paso de la ruta GPX. No deduce el estado del sendero ni los peligros.</string>
+    <string name="trip_plan_from_gpx_route_distance_elevation_and_waypoints">A partir de la distancia, la altitud y los puntos de paso de la ruta. No deduce el estado del sendero ni los peligros.</string>
 
-    <string name="trip_plan_gpx_start_midpoint_and_finish">Inicio, punto medio y final del GPX</string>
+    <string name="trip_plan_gpx_start_midpoint_and_finish">Inicio, punto medio y final de la ruta</string>
 
     <string name="trip_plan_gpx_waypoint">PUNTO DE PASO GPX</string>
 
@@ -2395,13 +2395,13 @@
 
     <string name="trip_plan_the_end_must_be_after_the_start">El final debe ser posterior al inicio.</string>
 
-    <string name="trip_plan_the_end_must_be_within_this_gpx">El final debe estar dentro de este GPX.</string>
+    <string name="trip_plan_the_end_must_be_within_this_gpx">El final debe estar dentro de esta ruta.</string>
 
-    <string name="trip_plan_this_day_s_gpx_is_no_longer">"El GPX de este día ya no está disponible."</string>
+    <string name="trip_plan_this_day_s_gpx_is_no_longer">"La ruta de este día ya no está disponible."</string>
 
-    <string name="trip_plan_this_gpx_day_has_no_route_distance">Este día GPX no tiene distancia de ruta para tomar muestras.</string>
+    <string name="trip_plan_this_gpx_day_has_no_route_distance">La ruta de este día no tiene distancia para tomar muestras.</string>
 
-    <string name="trip_plan_to_use_the_rest_of_this_gpx">para usar el resto de este GPX (%1$s).</string>
+    <string name="trip_plan_to_use_the_rest_of_this_gpx">para usar el resto de esta ruta (%1$s).</string>
 
     <string name="trip_plan_today">" • HOY"</string>
 
@@ -2434,13 +2434,13 @@
 
     <string name="trip_profile_day_value_plan_profile">Perfil previsto del día %1$d</string>
 
-    <string name="trip_profile_elevation_comes_from_the_gpx_weather_is">La altitud procede del GPX. El tiempo solo se muestra en las muestras preparadas de inicio, punto medio y final del GPX; no se inventa tiempo entre ellas.</string>
+    <string name="trip_profile_elevation_comes_from_the_gpx_weather_is">La altitud procede de la ruta. El tiempo solo se muestra en las muestras preparadas de inicio, punto medio y final de la ruta; no se inventa tiempo entre ellas.</string>
 
     <string name="trip_profile_elevation_distance_planned_time">ALTITUD • DISTANCIA • HORA PREVISTA</string>
 
     <string name="trip_profile_finish_value">Llegada • %1$s</string>
 
-    <string name="trip_profile_forecast_unavailable_at_this_gpx_location">Previsión no disponible en esta ubicación del GPX.</string>
+    <string name="trip_profile_forecast_unavailable_at_this_gpx_location">Previsión no disponible en este punto de la ruta.</string>
 
     <string name="trip_profile_load_day_weather_to_add_start_midpoint">Carga el tiempo del día para añadir a este perfil las condiciones de inicio, punto medio y final.</string>
 
@@ -2450,9 +2450,9 @@
 
     <string name="trip_profile_start_0_km">"Inicio • 0 km"</string>
 
-    <string name="trip_profile_the_gpx_has_insufficient_elevation_values_so">El GPX no tiene suficientes valores de altitud, por lo que solo se muestran los marcadores de distancia y tiempo.</string>
+    <string name="trip_profile_the_gpx_has_insufficient_elevation_values_so">La ruta no tiene suficientes valores de altitud, por lo que solo se muestran los marcadores de distancia y tiempo.</string>
 
-    <string name="trip_profile_this_gpx_day_does_not_contain_enough">Este día GPX no contiene suficientes puntos para un perfil de altitud.</string>
+    <string name="trip_profile_this_gpx_day_does_not_contain_enough">La ruta de este día no contiene suficientes puntos para un perfil de altitud.</string>
 
     <string name="trip_profile_value_value_m_scroll_sideways_to_inspect">%1$d–%2$d m • desplázate a los lados para ver la ruta</string>
 
@@ -2462,7 +2462,7 @@
 
     <string name="trip_timeline_climb">Ascenso</string>
 
-    <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta GPX. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
+    <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
     <string name="trip_weather_along">En el camino</string>
 
     <string name="offline_bundle_a_map_is_required_for_a_phone">Se necesita un mapa para un paquete del teléfono.</string>
@@ -2727,11 +2727,11 @@
 
     <string name="phone_guidance_reverse_action">Invertir ruta</string>
 
-    <string name="phone_guidance_reverse_message">Estás más cerca del final de la ruta. ¿Seguir el GPX en sentido inverso?</string>
+    <string name="phone_guidance_reverse_message">Estás más cerca del final de la ruta. ¿Seguirla en sentido inverso?</string>
 
     <string name="phone_guidance_reverse_title">¿Invertir esta ruta?</string>
 
-    <string name="phone_guidance_route_unavailable">Esta ruta GPX no está disponible o no tiene suficientes puntos.</string>
+    <string name="phone_guidance_route_unavailable">Esta ruta no está disponible o no tiene suficientes puntos.</string>
 
     <string name="phone_guidance_speech_arrived">Has llegado.</string>
 
@@ -3001,9 +3001,9 @@
 
     <string name="quick_guide_live_tracking_start_title">Empezar</string>
 
-    <string name="quick_guide_live_tracking_updates_change">Durante el seguimiento puedes cambiar el GPX y compartir un nuevo comentario tocando «Enviar actualización».</string>
+    <string name="quick_guide_live_tracking_updates_change">Durante el seguimiento puedes cambiar la ruta y compartir un nuevo comentario tocando «Enviar actualización».</string>
 
-    <string name="quick_guide_live_tracking_updates_plan">Si quieres, sube una ruta GPX o añade un comentario para enviarlo a tus contactos.</string>
+    <string name="quick_guide_live_tracking_updates_plan">Si quieres, sube una ruta o añade un comentario para enviarlo a tus contactos.</string>
 
     <string name="quick_guide_live_tracking_updates_start">Inicia el seguimiento.</string>
 
@@ -3034,7 +3034,7 @@
 
     <string name="quick_guide_transfer_areas_refresh">Actualizar la última importación repite la zona anterior.</string>
 
-    <string name="quick_guide_transfer_areas_routing">Enrutamiento descarga datos para crear rutas GPX sin conexión en el reloj.</string>
+    <string name="quick_guide_transfer_areas_routing">Enrutamiento descarga datos para crear rutas sin conexión en el reloj.</string>
 
     <string name="quick_guide_transfer_areas_title">Zonas de POI y enrutamiento</string>
 
@@ -3208,9 +3208,9 @@
 
     <string name="route_library_could_not_load_routes">No se han podido cargar las rutas.</string>
 
-    <string name="route_library_could_not_read_the_generated_gpx_route">No se ha podido leer la ruta GPX generada.</string>
+    <string name="route_library_could_not_read_the_generated_gpx_route">No se ha podido leer la ruta generada.</string>
 
-    <string name="route_library_could_not_read_the_gpx_route">No se ha podido leer la ruta GPX.</string>
+    <string name="route_library_could_not_read_the_gpx_route">No se ha podido leer la ruta.</string>
 
     <string name="route_library_could_not_select_the_route">No se ha podido seleccionar la ruta.</string>
 
@@ -3224,9 +3224,9 @@
 
     <string name="route_library_selected_route">"Ruta seleccionada"</string>
 
-    <string name="route_library_the_gpx_route_could_not_be_deleted">No se ha podido eliminar la ruta GPX.</string>
+    <string name="route_library_the_gpx_route_could_not_be_deleted">No se ha podido eliminar la ruta.</string>
 
-    <string name="route_library_the_gpx_route_could_not_be_found">No se ha podido encontrar la ruta GPX.</string>
+    <string name="route_library_the_gpx_route_could_not_be_found">No se ha podido encontrar la ruta.</string>
 
 
 
@@ -3236,17 +3236,17 @@
 
     <string name="route_tools_choose_a_route_type_first">"Elige primero un tipo de ruta."</string>
 
-    <string name="route_tools_choose_an_editable_gpx_route">Elige una ruta GPX editable.</string>
+    <string name="route_tools_choose_an_editable_gpx_route">Elige una ruta editable.</string>
 
     <string name="route_tools_enter_a_valid_latitude_between_90_and">Introduce una latitud válida entre -90 y 90.</string>
 
     <string name="route_tools_enter_a_valid_longitude_between_180_and">Introduce una longitud válida entre -180 y 180.</string>
 
-    <string name="route_tools_move_the_selected_point_closer_to_the">Acerca el punto seleccionado al GPX activo.</string>
+    <string name="route_tools_move_the_selected_point_closer_to_the">Acerca el punto seleccionado a la ruta activa.</string>
 
-    <string name="route_tools_new_gpx">"nuevo GPX"</string>
+    <string name="route_tools_new_gpx">"nueva ruta"</string>
 
-    <string name="route_tools_pick_a_route_point_before_the_end">Elige un punto de la ruta antes del final del GPX.</string>
+    <string name="route_tools_pick_a_route_point_before_the_end">Elige un punto antes del final de la ruta.</string>
 
     <string name="route_tools_pick_point_a_on_the_route_first">Elige primero el punto A en la ruta.</string>
 
@@ -3260,9 +3260,9 @@
 
     <string name="route_tools_select_two_different_points_on_the_route">Selecciona dos puntos diferentes en la ruta.</string>
 
-    <string name="route_tools_the_selected_gpx_has_no_editable_route">El GPX seleccionado no tiene ninguna ruta editable.</string>
+    <string name="route_tools_the_selected_gpx_has_no_editable_route">La ruta seleccionada no se puede editar.</string>
 
-    <string name="route_tools_the_selected_gpx_has_no_route_points">El GPX seleccionado no tiene puntos de ruta.</string>
+    <string name="route_tools_the_selected_gpx_has_no_route_points">La ruta seleccionada no tiene puntos.</string>
 
 
     <string name="routing_action_downloading">Descargando…</string>
@@ -3295,7 +3295,7 @@
 
     <string name="routing_download_finished_status">Descarga de datos de enrutamiento terminada.</string>
 
-    <string name="routing_download_intro">Descarga datos de las zonas que usas para crear rutas GPX directamente en tu reloj, incluso sin conexión.</string>
+    <string name="routing_download_intro">Descarga datos de las zonas que usas para crear rutas directamente en tu reloj, incluso sin conexión.</string>
 
     <string name="routing_download_title">Planifica rutas sin conexión</string>
 
@@ -3433,7 +3433,7 @@
 
     <string name="storage_migration_the_verified_glancemap_directory_could_not_be">No se ha podido activar el directorio verificado de GlanceMap.</string>
 
-    <string name="today_hike_add_or_change_gpx">Añadir o cambiar GPX</string>
+    <string name="today_hike_add_or_change_gpx">Añadir o cambiar ruta</string>
 
     <string name="tracking_notification_gps_stored_for_retry_value_waiting">GPS guardado para reintentar (%1$d en espera)</string>
 
@@ -3543,7 +3543,7 @@
 
     <string name="transfer_gpx_intro">GlanceMap puede leer y mostrar trazas .gpx.</string>
 
-    <string name="transfer_gpx_route_planning_hint">Envía datos de planificación de rutas al reloj para crear rutas GPX directamente en la app del reloj.</string>
+    <string name="transfer_gpx_route_planning_hint">Envía datos de planificación de rutas al reloj para crear rutas directamente en la app del reloj.</string>
 
     <string name="transfer_gpx_sources_intro">Descarga un GPX de tu sitio web favorito o crea tu propia ruta:</string>
 
@@ -3608,7 +3608,7 @@
     <string name="transfer_selected_file_row">%1$d. %2$s</string>
 
     <plurals name="transfer_selected_files_title"><item quantity="one">%1$d archivo seleccionado</item><item quantity="other">%1$d archivos seleccionados</item><item quantity="many">%1$d archivos seleccionados</item></plurals>
-    <string name="transfer_send_to_watch_description">Mapas, GPX, POI y archivos de enrutamiento</string>
+    <string name="transfer_send_to_watch_description">Mapas, rutas, POI y datos de enrutamiento</string>
 
     <string name="transfer_status_preparing">Preparando…</string>
 

@@ -66,11 +66,11 @@
     <string name="phone_settings_disabled">Disabilitato</string>
     <string name="phone_poi_list_tap_show">Mostra sulla mappa</string>
     <string name="phone_fullscreen_mode">Modalità schermo intero</string>
-    <string name="phone_gpx_tools_settings">Creazione GPX</string>
+    <string name="phone_gpx_tools_settings">Creazione percorsi</string>
     <string name="phone_gpx_tools_summary">Impostazioni predefinite per la creazione di percorsi</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzato</string>
     <string name="phone_gpx_advanced_filter_summary">Regola con precisione dislivello positivo e negativo nella guida e nei piani di escursione. Per la maggior parte delle tracce puoi lasciare i valori predefiniti.</string>
-    <string name="phone_gpx_filter_auto_adjust">Regolazione automatica per GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Regolazione automatica per percorso</string>
     <string name="phone_gpx_filter_smoothing">Distanza di livellamento: %1$s</string>
     <string name="phone_gpx_filter_noise">Soglia di rumore: %1$s</string>
     <string name="phone_gpx_filter_trend">Soglia di tendenza: %1$s</string>
