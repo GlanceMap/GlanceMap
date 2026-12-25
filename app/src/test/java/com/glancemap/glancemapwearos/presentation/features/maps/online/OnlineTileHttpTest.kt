@@ -8,8 +8,6 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +27,7 @@ class OnlineTileHttpTest {
     private val loads = mutableListOf<OnlineTileLoad>()
     private val http =
         OnlineTileHttp(
-            baseClient =
+            client =
                 OkHttpClient
                     .Builder()
                     .addInterceptor { chain ->
@@ -49,15 +47,15 @@ class OnlineTileHttpTest {
         ).also { it.onTileMissing = { missing++ } }
 
     @Test
-    fun mapsforgeReadsATileThroughTheUrlAndItsLoadIsReported() {
+    fun mapsforgeReadsATileThroughTheUrl() {
         val bytes = URL(null, TILE, http.streams).openConnection().getInputStream().use { it.readBytes() }
 
         assertArrayEquals(byteArrayOf(1, 2, 3), bytes)
-        val load = loads.single()
-        assertEquals(15, load.zoom)
-        assertEquals(3, load.bytes)
-        assertEquals(200L, load.totalMs)
-        assertNull(load.error)
+        assertEquals(
+            "event=tile host=a.tile.opentopomap.org zoom=15 connection=wifi source=stored " +
+                "firstByteMs=200 totalMs=200 bytes=3 error=none",
+            loads.single().telemetryLine("wifi"),
+        )
         assertEquals(0, missing)
     }
 
@@ -68,7 +66,6 @@ class OnlineTileHttpTest {
         repeat(20) { assertThrows(IOException::class.java) { http.load(TILE) } }
 
         assertEquals(1, requests)
-        assertNotNull(loads.single().error)
         // Every miss still reminds the map to look again later.
         assertEquals(21, missing)
     }
@@ -96,19 +93,13 @@ class OnlineTileHttpTest {
                 }
                 start()
             }
-        val stored =
-            OnlineTileHttp(
-                baseClient = OkHttpClient.Builder().cache(Cache(folder.root, 1_000_000)).build(),
-                onLoad = loads::add,
-            )
+        val stored = OnlineTileHttp(OkHttpClient.Builder().cache(Cache(folder.root, 1_000_000)).build())
         val address = "http://127.0.0.1:${server.address.port}"
         stored.load("$address/15/1/1.png")
         server.stop(0)
-        stored.storedTilesOnly = true
 
         assertArrayEquals(byteArrayOf(4, 5, 6), stored.load("$address/15/1/1.png").bytes)
         assertThrows(IOException::class.java) { stored.load("$address/15/2/2.png") }
-        assertEquals(listOf(false, true), loads.filter { it.error == null }.map { it.fromStorage })
     }
 
     private companion object {

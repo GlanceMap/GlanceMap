@@ -16,9 +16,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapwearos.core.maps.DEFAULT_TERRAIN_3D_VIEWING_ANGLE
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
+import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
+import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.buildMapRendererThemeOrNull
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTrial
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineTilePixels
 import com.glancemap.glancemapwearos.presentation.features.maps.resolveDemFile
 import earth.worldwind.layer.atmosphere.AtmosphereLayer
 import earth.worldwind.render.RenderContext
@@ -127,12 +131,12 @@ private suspend fun runWatchWorldWindSession(
     try {
         var source = holder.renderer.terrainSource()
         repeat(40) {
-            if (source?.mapFile?.absolutePath == mapPath) return@repeat
+            if (source?.mapFile?.path == mapPath) return@repeat
             delay(250)
             source = holder.renderer.terrainSource()
         }
         val currentSource =
-            checkNotNull(source?.takeIf { it.mapFile.absolutePath == mapPath }) { "Selected map is not ready" }
+            checkNotNull(source?.takeIf { it.mapFile.path == mapPath }) { "Selected map is not ready" }
         var center = holder.mapView.model.mapViewPosition.center
         withContext(Dispatchers.IO) {
             // 3D draws with the selected map theme, which can be the bundled 3D hiking theme.
@@ -146,12 +150,14 @@ private suspend fun runWatchWorldWindSession(
                         currentSource.externalTheme,
                     ),
                 ) { "Selected theme unavailable" }
+            val onlineTiles = onlineMapOf(mapPath)?.let { OnlineTilePixels(it, OnlineMapTrial.http(context)) }
             val tileDiskCache = WorldWindTileDiskCache.shared(context).also { it.trim() }
             imagery =
                 WorldWindMapsforge(
                     currentSource,
                     theme,
-                    tileDiskCache,
+                    tileDiskCache.takeIf { onlineTiles == null },
+                    onlineTiles,
                 )
             val mapBounds = checkNotNull(imagery).bounds
             center =
@@ -363,7 +369,14 @@ private suspend fun observeWorldWindRenderProgress(
     val progress = WorldWindRenderProgress()
     var lastProgressLogAt: Long? = null
     try {
+        var demGeneration = DemSignatureStore.generation()
         while (currentCoroutineContext().isActive) {
+            if (demGeneration != DemSignatureStore.generation()) {
+                // New elevation data: the view keeps the heights it has read, also where there were none.
+                demGeneration = DemSignatureStore.generation()
+                elevation.coverage.clear()
+                session.view?.requestRedraw()
+            }
             val now = SystemClock.elapsedRealtime()
             val visible = imagery.visibleTiles.get()
             val pendingElevation = elevation.pendingGrids.get()

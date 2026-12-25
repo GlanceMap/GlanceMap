@@ -1,6 +1,8 @@
 package com.glancemap.glancemapwearos.presentation.features.maps.online
 
 import android.app.ActivityManager
+import com.glancemap.glancemapwearos.core.maps.OnlineMap
+import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.presentation.features.maps.computeTileCacheConfig
 import com.glancemap.glancemapwearos.presentation.features.maps.mutateLayers
 import org.mapsforge.core.graphics.Canvas
@@ -33,12 +35,15 @@ internal class OnlineTileLayer(
     mapView: MapView,
     cache: InMemoryTileCache,
     http: OnlineTileHttp,
+    private val map: OnlineMap,
 ) : TileDownloadLayer(
         cache,
         mapView.model.mapViewPosition,
-        openTopoMapSource(http),
+        onlineTileSource(map, http),
         AndroidGraphicFactory.INSTANCE,
     ) {
+    private val viewTimer = OnlineViewTimer()
+
     override fun draw(
         view: BoundingBox,
         zoom: Byte,
@@ -46,7 +51,8 @@ internal class OnlineTileLayer(
         topLeft: Point,
         rotation: Rotation,
     ) {
-        if (zoom <= OPEN_TOPO_MAP_MAX_ZOOM) {
+        if (DebugTelemetry.isEnabled()) recordViewProgress(view, zoom)
+        if (zoom <= map.maxZoom) {
             super.draw(view, zoom, canvas, topLeft, rotation)
             return
         }
@@ -54,6 +60,16 @@ internal class OnlineTileLayer(
         tileCache.setWorkingSet(positions.mapTo(mutableSetOf<Job>()) { createJob(sourceTile(it.tile)) })
         positions.forEach { drawEnlarged(it, canvas) }
         jobQueue.notifyWorkers()
+    }
+
+    private fun recordViewProgress(
+        view: BoundingBox,
+        zoom: Byte,
+    ) {
+        val jobs = LayerUtil.getTiles(view, zoom, displayModel.tileSize).map { createJob(sourceTile(it)) }.distinct()
+        viewTimer.update(missingTiles = jobs.count { !tileCache.containsKey(it) })?.let { waitedMs ->
+            OnlineMapDiagnostics.viewReady(map, zoom, jobs.size, waitedMs)
+        }
     }
 
     private fun drawEnlarged(
@@ -66,7 +82,7 @@ internal class OnlineTileLayer(
             if (!tileCache.containsKey(job)) jobQueue.add(job)
             return
         }
-        val crop = onlineTileCrop(position.tile, OPEN_TOPO_MAP_MAX_ZOOM)
+        val crop = onlineTileCrop(position.tile, map.maxZoom)
         val x = position.point.x.roundToInt()
         val y = position.point.y.roundToInt()
         val size = displayModel.tileSize
@@ -74,69 +90,69 @@ internal class OnlineTileLayer(
         bitmap.decrementRefCount()
     }
 
-    private fun sourceTile(tile: Tile): Tile = onlineSourceTile(tile, OPEN_TOPO_MAP_MAX_ZOOM)
-
-    /** How many of the tiles in [view] are ready to draw, out of all of them. */
-    fun readyTiles(
-        view: BoundingBox,
-        zoom: Byte,
-    ): Pair<Int, Int> {
-        val jobs = LayerUtil.getTiles(view, zoom, displayModel.tileSize).map { createJob(sourceTile(it)) }.distinct()
-        return jobs.count(tileCache::containsKey) to jobs.size
-    }
+    private fun sourceTile(tile: Tile): Tile = onlineSourceTile(tile, map.maxZoom)
 }
 
-private fun openTopoMapSource(http: OnlineTileHttp): OnlineTileSource =
-    object : OnlineTileSource(arrayOf("a.tile.opentopomap.org"), 443) {
-        override fun getTileUrl(tile: Tile): URL = URL(null, openTopoMapTileUrl(tile), http.streams)
+private fun onlineTileSource(
+    map: OnlineMap,
+    http: OnlineTileHttp,
+): OnlineTileSource =
+    object : OnlineTileSource(arrayOf(map.id), 443) {
+        override fun getTileUrl(tile: Tile): URL {
+            val address = map.tileUrl(tile.zoomLevel.toInt(), tile.tileX, tile.tileY)
+            return URL(null, address, http.streams)
+        }
     }.apply {
         setProtocol("https")
         setTileSize(256)
-        setZoomLevelMax(OPEN_TOPO_MAP_MAX_ZOOM.toByte())
+        setZoomLevelMax(map.maxZoom.toByte())
         setParallelRequestsLimit(ONLINE_TILE_PARALLEL_REQUESTS)
     }
+
+private class ShownMap(
+    val map: OnlineMap,
+    val layer: OnlineTileLayer,
+    val cache: InMemoryTileCache,
+)
 
 /** Puts the online layer under everything else on [mapView], and takes it off again. */
 internal class OnlineMapLayerOwner(
     private val mapView: MapView,
     private val http: OnlineTileHttp,
 ) {
-    private var wanted = false
+    private var wanted: OnlineMap? = null
     private var retryScheduled = false
-    private var shown: Pair<OnlineTileLayer, InMemoryTileCache>? = null
+    private var shown: ShownMap? = null
 
     init {
         mapsforgeDownloadLogger.level = Level.OFF
         http.onTileMissing = { mapView.post(::scheduleRetry) }
     }
 
-    fun show(visible: Boolean) {
-        if (wanted == visible) return
-        wanted = visible
+    /** Shows [map] in place of any other online map; null shows none. */
+    fun show(map: OnlineMap?) {
+        if (wanted == map) return
+        wanted = map
+        OnlineMapDiagnostics.mapShown(map)
         mapView.mutateLayers(this, ::sync)
     }
 
-    /** How many of the tiles on screen are ready to draw, out of all of them. */
-    fun readyTiles(): Pair<Int, Int> {
-        val (layer, _) = shown ?: return 0 to 0
-        return layer.readyTiles(mapView.boundingBox, mapView.model.mapViewPosition.zoomLevel)
-    }
-
     private fun sync(layers: Layers) {
-        val current = shown
-        if (wanted && current == null) {
-            val cache = InMemoryTileCache(tilesInMemory())
-            val layer = OnlineTileLayer(mapView, cache, http)
-            shown = layer to cache
-            layers.add(0, layer)
-            layer.start()
-        } else if (!wanted && current != null) {
-            val (layer, cache) = current
-            shown = null
-            layers.remove(layer)
-            layer.onDestroy()
-            cache.destroy()
+        val map = wanted
+        if (shown?.map == map) return
+        shown?.let { old ->
+            layers.remove(old.layer)
+            old.layer.onDestroy()
+            old.cache.destroy()
         }
+        shown =
+            map?.let {
+                val cache = InMemoryTileCache(tilesInMemory())
+                val layer = OnlineTileLayer(mapView, cache, http, it)
+                layers.add(0, layer)
+                layer.start()
+                ShownMap(it, layer, cache)
+            }
     }
 
     /** Nothing redraws a map that stands still, so missing tiles need a reminder once internet may be back. */
@@ -145,7 +161,7 @@ internal class OnlineMapLayerOwner(
         retryScheduled = true
         mapView.postDelayed({
             retryScheduled = false
-            if (mapView.hasWindowFocus()) shown?.first?.requestRedraw()
+            if (mapView.hasWindowFocus()) shown?.layer?.requestRedraw()
         }, ONLINE_TILE_RETRY_MS)
     }
 

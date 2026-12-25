@@ -1,7 +1,7 @@
 # Watch online map trial
 
-A trial of one online map, OpenTopoMap, on the watch. It answers two questions before a full feature is built: how
-fast tiles arrive over Bluetooth, Wi-Fi and the watch's mobile data, and what downloading them costs in battery.
+A trial of online maps on the watch: OpenTopoMap, OpenStreetMap, CyclOSM and Esri World Imagery, chosen in the
+first row of the Maps list, whose arrow opens the four maps. Addresses and zoom limits match the phone's map list.
 
 Only the `onlineMapTrial` build type contains it (`BuildConfig.WATCH_ONLINE_MAP_TRIAL`). That build has its own
 application id, so it installs next to the normal app and shares none of its maps, tracks or settings:
@@ -10,33 +10,52 @@ application id, so it installs next to the normal app and shares none of its map
 
 ## How it works
 
-- The chosen map is still one stored string. `online:opentopomap` takes the place of a file path.
-- `MapRenderer` is told that no map is chosen, a state it already handles. Hill shading, slope, live elevation and 3D
-  are therefore off with the online map.
-- `OnlineMapLayerOwner` puts a Mapsforge `TileDownloadLayer` under the tracks and places. Beyond zoom 17, the deepest
-  the server has, tiles are enlarged, as the phone does for its overlays.
-- `OnlineTileHttp` stores tiles on the watch for as long as the server's cache headers allow (7 days), up to 48 MB.
-  There is no "save this area": the service does not want mass downloads. A tile that failed is asked for again after
+- The chosen map is still one stored string. `online:<map id>` (`OnlineMap.selection`) takes the place of a file path.
+- Map settings, Online maps chooses which maps the drop-down lists (`OnlineMapSettings`). All are listed by default,
+  and the map in use stays listed so that it can be switched off.
+- Map files come first. With "Auto-switch to online" (off by default) `OnlineMapChooser` shows another map while the
+  user is outside the chosen map file: the smallest installed map file that covers them, else the online map used
+  last. The chosen file returns once they are back. The stored choice does not change, and a map file standing in is
+  drawn with the chosen map's theme. Leaving counts from about 200 m past the edge. A file picked by hand stays, even from far away, until
+  the user has been inside it. The area is the file's bounding box, which can be larger than what it really covers.
+- `OnlineMapLayerOwner` puts a Mapsforge `TileDownloadLayer` under the tracks and places. Beyond the deepest zoom a
+  server has, tiles are enlarged, as the phone does for its overlays.
+- `MapRenderer` draws no map of its own then, but still adds hill shading and slope over it. Buttons, taps, settings
+  and route tools behave as with a map file.
+- "Online elevation" (on by default) fetches the elevation that hill shading, slope, live elevation and 3D need. While
+  one of them is on and an online map is shown, `OnlineElevation` builds the 1° areas in view from Mapterhorn, one at a
+  time, with the code and into the folders of the normal elevation download. So it is kept, works without internet
+  later, serves map files too, and follows the Standard or Detailed choice. It fetches nothing when more than four
+  areas are in view. A failed area is tried again after a minute. The 3D view starts once the area at the centre is
+  there. With the switch off, any installed data counts and places without data show the map without terrain.
+- "Online routing" (off by default, as in the phone app, because it sends the route's points to brouter.de) lets
+  `OnlineFallbackRoutePlanner` ask BRouter's server. Routing files on the watch come first when they cover the route;
+  the server answers when they do not, or when they give no route. This works with any map. A loop takes up to three
+  requests, each correcting the search radius with the length of the last answer.
+- 3D drapes the online tiles over the terrain (`OnlineTilePixels`), four downloads at a time.
+- Hill shading works on online maps whatever the theme: `OnlineData.mapShown` lifts the per-theme limit.
+- Themes, map label size, the 3D hiking theme and the zoom-out limit change map files only. Changing one while an
+  online map is on the screen opens a pop-up that says so, once per visit of the page
+  (`rememberOfflineMapOnlyNotice`). The Theme page has an info button on top, which opens by itself the first time.
+- Online maps zoom out to level 1.
+- `OnlineTileHttp` stores tiles on the watch for as long as each server's cache headers allow, up to 48 MB in all.
+  There is no "save this area": the services do not want mass downloads. A tile that failed is asked for again after
   10 seconds, not at every redraw.
-- The credit shows for six seconds on the map and always in the Maps list.
+- The credit shows for six seconds on the map and always in the drop-down.
 - The "No map for this area" prompt stays away while an online map is chosen.
 
-## Tests on the watch
+## Recording what happens
 
-Maps, "Speed and battery test":
+A full diagnostics capture (Settings, Debugging) also holds `OnlineMap` lines: every tile request with its server,
+zoom, connection, time and size, how long each view took to complete, and which map was shown. `event=elevation` gives the time each elevation area took, and `RouteTools event=route`
+where a route was calculated and how long it took. These lines leave out tile numbers, because they would show where
+the wearer was; other parts of a full capture may still do so.
 
-- Speed: eight mountain views, each loaded from nothing, then again from stored tiles. Reports the time to the first tile
-  and to a full view; the second pass shows how much of it is the watch itself.
-- Battery: ten minutes along a 15 km path with downloads, then the same path from stored tiles. The difference is the
-  cost of downloading. The watch must be off its charger with the screen at a fixed brightness.
-
-Each test asks Android for the chosen connection and says so when there is none. Results are shown on the watch and
-written to `Android/data/<application id>/files/online-map-trial/` (`results.txt`, `tiles.csv`). The files hold times,
-sizes and connection types, not tile numbers, because those would show where the wearer was.
-
-A computer connected over Wi-Fi keeps the watch's Wi-Fi awake, so disconnect it before a Bluetooth or battery test.
+The phone app cannot receive the export, because the trial has its own application id. The trial therefore saves a
+copy in `Android/data/<application id>/files/diagnostics/`, where adb can read it.
 
 ## Before a real feature
 
-Choose from several maps, translate the texts, offer the offline map when internet is lost, share the source list and
-the zoom helpers with the phone, and use the app's own name in the User-Agent as the phone does.
+Settle the Esri licence (see `online-map-providers.md`), add online routing and elevation on the watch to the privacy policy,
+translate the texts, offer the offline map when internet is lost, share the source list and the zoom helpers with the
+phone, and use the app's own name in the User-Agent as the phone does.

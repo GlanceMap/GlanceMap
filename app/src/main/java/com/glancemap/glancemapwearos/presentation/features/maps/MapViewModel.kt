@@ -15,6 +15,10 @@ import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
 import com.glancemap.glancemapwearos.core.maps.DemCoverageSummary
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
+import com.glancemap.glancemapwearos.core.maps.OnlineData
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
+import com.glancemap.glancemapwearos.core.maps.offlineMapPathOf
+import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.core.maps.theme.validateExternalRenderTheme
 import com.glancemap.glancemapwearos.core.routing.RoutingCoverageUtils
 import com.glancemap.glancemapwearos.core.service.diagnostics.MapHotPathDiagnostics
@@ -29,10 +33,10 @@ import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds
 import com.glancemap.glancemapwearos.domain.model.maps.theme.mapsforge.MapsforgeThemeCatalog
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapChooser
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapLayerOwner
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTrial
-import com.glancemap.glancemapwearos.presentation.features.maps.online.isOnlineMapSelection
-import com.glancemap.glancemapwearos.presentation.features.maps.online.offlineMapPathOf
+import com.glancemap.glancemapwearos.presentation.features.maps.online.createOnlineElevation
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.bundled.BundledAssetThemeComposer
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateMagneticMotionFallback
 import com.glancemap.glancemapwearos.presentation.features.navigate.StartupLocationWaitMessage
@@ -192,6 +196,24 @@ class MapViewModel(
         settingsRepository.selectedMapPath
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** Which map is drawn: [selectedMapPath], or an online map standing in for it. */
+    internal val mapChooser =
+        OnlineMapChooser(
+            settings = settingsRepository.onlineMaps,
+            chosenMap = selectedMapPath,
+            areas = { mapFiles.value.associate { it.path to it.bounds } },
+            scope = viewModelScope,
+        )
+
+    internal val onlineElevation =
+        viewModelScope.createOnlineElevation(
+            context.applicationContext,
+            settingsRepository,
+            themeRepository,
+            mapChooser.shownMap,
+            onAreaAdded = ::refreshMapLayer,
+        )
+
     private val _mapTerrainUnavailable = MutableStateFlow<String?>(null)
     val mapTerrainUnavailable: StateFlow<String?> = _mapTerrainUnavailable.asStateFlow()
     private var mapSelectionJob: Job? = null
@@ -248,8 +270,10 @@ class MapViewModel(
         selectedMapPath
             .onEach { newPath ->
                 offlineStartCenter.onSelectedMapPathChanged(newPath)
-                requestMapLayerUpdate(newPath)
             }.launchIn(viewModelScope)
+        mapChooser.shownMap
+            .onEach { newPath -> requestMapLayerUpdate(newPath) }
+            .launchIn(viewModelScope)
 
         settingsRepository.offlineMode
             .distinctUntilChanged()
@@ -377,7 +401,7 @@ class MapViewModel(
         )
 
         setMapRenderer(renderer)
-        requestMapLayerUpdate(selectedMapPath.value)
+        requestMapLayerUpdate(mapChooser.shownMap.value)
 
         return holder
     }
@@ -395,7 +419,7 @@ class MapViewModel(
         rendererWorkJobGeneration = null
         rendererConfigJob?.cancel()
         rendererConfigJob = null
-        onlineMap?.show(false)
+        onlineMap?.show(null)
         onlineMap = null
         mapHolder?.renderer?.destroy()
         runCatching { mapHolder?.mapView?.destroyAll() }
@@ -533,7 +557,8 @@ class MapViewModel(
                 renderer
                     ?.hillshadeTerrainUnavailableEvent
                     ?.onEach { event ->
-                        _hillshadeTerrainUnavailableEvent.value = event
+                        val onItsWay = OnlineData.elevation && isOnlineMapSelection(mapChooser.shownMap.value)
+                        _hillshadeTerrainUnavailableEvent.value = event.takeUnless { onItsWay }
                         event?.let {
                             TerrainDiagnostics.record(
                                 event = "terrain_unavailable_forwarded",
@@ -630,7 +655,7 @@ class MapViewModel(
             }
 
             // Force refresh path/signature checks (handles file replacement with same path).
-            requestMapLayerUpdate(selectedMapPath.value)
+            requestMapLayerUpdate(mapChooser.shownMap.value)
 
             mapMetadataLoadJob =
                 viewModelScope.launch {
@@ -762,6 +787,7 @@ class MapViewModel(
 
     fun selectMapPath(path: String?) {
         mapSelectionJob?.cancel()
+        mapChooser.onMapPicked(path)
         _mapTerrainUnavailable.value = null
         mapSelectionJob =
             viewModelScope.launch {
@@ -797,7 +823,7 @@ class MapViewModel(
     }
 
     fun refreshMapLayer() {
-        requestMapLayerUpdate(selectedMapPath.value)
+        requestMapLayerUpdate(mapChooser.shownMap.value)
     }
 
     suspend fun clearDerivedCaches(): AppDerivedCacheCleanupResult {
@@ -1004,9 +1030,8 @@ class MapViewModel(
     }
 
     private fun requestMapLayerUpdate(path: String?) {
-        // The offline renderer sees an online map as no map; the online layer draws it instead.
-        pendingMapLayerPath = offlineMapPathOf(path)
-        onlineMap?.show(isOnlineMapSelection(path))
+        pendingMapLayerPath = path?.trim()?.takeIf { it.isNotEmpty() }
+        onlineMap?.show(onlineMapOf(path))
         val previousPath = lastRequestedMapLayerPath
         lastRequestedMapLayerPath = pendingMapLayerPath
         pendingMapChangeIndicator =
@@ -1014,7 +1039,7 @@ class MapViewModel(
             (
                 !initialMapLoadIndicatorPending &&
                     previousPath != null &&
-                    pendingMapLayerPath != null &&
+                    offlineMapPathOf(pendingMapLayerPath) != null &&
                     previousPath != pendingMapLayerPath
             )
         MapHotPathDiagnostics.recordEvent(
@@ -1065,7 +1090,7 @@ class MapViewModel(
                 val showInitialMapLoadIndicator =
                     initialMapLoadIndicatorPending &&
                         !pendingExternalCacheClear &&
-                        !pendingMapLayerPath.isNullOrBlank()
+                        offlineMapPathOf(pendingMapLayerPath) != null
                 if (showInitialMapLoadIndicator) {
                     initialMapLoadIndicatorPending = false
                 }
@@ -1317,7 +1342,7 @@ class MapViewModel(
             renderer.onExternalCachesCleared()
             // Cancellation while waiting for renderer IO must leave this request pending.
             pendingExternalCacheClear = false
-            renderer.updateMapLayer(offlineMapPathOf(selectedMapPath.value))
+            renderer.updateMapLayer(mapChooser.shownMap.value)
             applyLatestZoomBounds(reason = "external_cache_clear")
         } else {
             renderer.updateMapLayer(pendingMapLayerPath)

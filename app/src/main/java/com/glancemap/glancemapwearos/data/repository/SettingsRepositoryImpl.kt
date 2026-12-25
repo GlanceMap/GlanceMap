@@ -52,20 +52,12 @@ private fun legacyZoomScaleMeters(zoom: Int): Int =
         latitudeDegrees = MAP_ZOOM_REPRESENTATIVE_LATITUDE_DEGREES,
     ).roundToInt()
 
-internal fun sanitizeMapLabelSize(size: String?): String =
-    when (size) {
-        SettingsRepository.MAP_LABEL_SIZE_SMALL,
-        SettingsRepository.MAP_LABEL_SIZE_DEFAULT,
-        SettingsRepository.MAP_LABEL_SIZE_LARGE,
-        SettingsRepository.MAP_LABEL_SIZE_EXTRA_LARGE,
-        -> size
-        else -> SettingsRepository.MAP_LABEL_SIZE_DEFAULT
-    }
-
 class SettingsRepositoryImpl private constructor(
     private val context: Context,
 ) : SettingsRepository,
     MapZoomGestureSettings by MapZoomGestureSettingsStore(context.dataStore) {
+    override val onlineMaps: OnlineMapSettings = OnlineMapSettingsStore(context.dataStore)
+
     private val markerStyleCachePrefs by lazy {
         context.getSharedPreferences(CACHE_PREFS_NAME, Context.MODE_PRIVATE)
     }

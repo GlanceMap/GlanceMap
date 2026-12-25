@@ -27,6 +27,7 @@ import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
+import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeListItem
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds
@@ -148,6 +149,8 @@ fun ThemeSettingsScreen(
 ) {
     val resources = LocalResources.current
     val listTokens = rememberSettingsListTokens()
+    val themeInfo = rememberThemeInfo(mapViewModel.mapChooser.settings)
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val themeItems by themeViewModel.themeItems.collectAsState()
     val expandedGroups = remember { mutableStateMapOf<String, Boolean>() }
     val selectedStyle =
@@ -259,8 +262,12 @@ fun ThemeSettingsScreen(
     )
 
     WearSettingsListScreen(listTokens = listTokens, horizontalAlignment = Alignment.CenterHorizontally) {
+        themeInfo.button(this)
         item {
-            GeneralSettingsShortcutChip(onClick = onOpenGeneralSettings)
+            GeneralSettingsShortcutChip(
+                onClick = onOpenGeneralSettings,
+                applyTopPadding = !BuildConfig.WATCH_ONLINE_MAP_TRIAL,
+            )
         }
 
         item {
@@ -277,6 +284,7 @@ fun ThemeSettingsScreen(
                 checked = nightModeToggle?.enabled == true,
                 onCheckedChanged = { enabled ->
                     themeViewModel.setGlobalToggle(ThemeUiIds.NIGHT_MODE, enabled)
+                    noticeOfflineMapOnly()
                 },
                 label = stringResource(R.string.settings_night_mode),
                 secondaryLabel =
@@ -321,7 +329,10 @@ fun ThemeSettingsScreen(
                         selectedValue = it,
                         options = themePickerOptions,
                         secondaryLabel = selectedTheme?.name?.ifBlank { selectedTheme.id } ?: "-",
-                        onSelect = themeViewModel::setTheme,
+                        onSelect = {
+                            themeViewModel.setTheme(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
             }
@@ -359,7 +370,10 @@ fun ThemeSettingsScreen(
                         selectedValue = osMapStyleUi.selectedModeValue,
                         options = osMapStyleUi.modeOptions,
                         secondaryLabel = osMapStyleUi.selectedModeLabel,
-                        onSelect = themeViewModel::setMapStyle,
+                        onSelect = {
+                            themeViewModel.setMapStyle(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
                 item {
@@ -378,7 +392,10 @@ fun ThemeSettingsScreen(
                         selectedValue = osMapStyleUi.selectedVariantValue,
                         options = osMapStyleUi.variantOptions,
                         secondaryLabel = osMapStyleUi.selectedVariantLabel,
-                        onSelect = themeViewModel::setMapStyle,
+                        onSelect = {
+                            themeViewModel.setMapStyle(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
             } else {
@@ -390,7 +407,10 @@ fun ThemeSettingsScreen(
                             selectedValue = it,
                             options = stylePickerOptions,
                             secondaryLabel = selectedStyle?.name?.ifBlank { selectedStyle.id } ?: "-",
-                            onSelect = themeViewModel::setMapStyle,
+                            onSelect = {
+                                themeViewModel.setMapStyle(it)
+                                noticeOfflineMapOnly()
+                            },
                         )
                     }
                 }
@@ -456,6 +476,7 @@ fun ThemeSettingsScreen(
                             onCheckedChanged = { _ ->
                                 if (canToggleOverlays) {
                                     themeViewModel.toggleOverlay(row.overlay.layerId)
+                                    noticeOfflineMapOnly()
                                 }
                             },
                             label = row.overlay.name.ifBlank { row.overlay.layerId },
