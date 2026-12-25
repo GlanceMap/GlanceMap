@@ -123,8 +123,9 @@ weather page or the app goes into the background.
 
 Showing weather on the companion map sends a grid of up to 144 coordinates around
 your planned activity, or around the middle of the map when none is planned. It
-is requested when you turn the layer on, open or change an activity while it is
-on, or refresh it; never on a timer, and it is off each time the app starts.
+is requested when you turn the layer on, when you open, change, close or hide an
+activity while it is on, or when you refresh it; never on a timer, and it is off
+each time the app starts.
 
 When you show an online map in the companion app, or compare two of them, the
 app requests map images for the viewed area from that map's provider. The

@@ -18,8 +18,9 @@ the map's own slot and the bar in the bar, so sliding, playback and moving the m
 ## When it asks for a forecast
 
 `PhoneMapSettings.weatherOverlayEnabled` is not saved, so every start of the app begins without weather.
-`WeatherMapController` loads only when the user turns the layer on, opens or changes an activity while it is on, or
-presses refresh. Moving the map or waiting never sends a request; off the loaded area the bar says so instead.
+`WeatherMapController` loads only when the user turns the layer on, opens, changes, closes or hides an activity while it
+is on, or presses refresh. Closing or hiding one loads the middle of the map instead. Moving the map or waiting never
+sends a request; off the loaded area the bar says so instead.
 A saved forecast shows first. A new one is requested when that is older than 30 minutes, like the app's other
 forecasts, or does not reach the whole time. A failed request keeps the saved forecast with its age, in the error colour
 once it is over three hours old, about how often the models start afresh.
