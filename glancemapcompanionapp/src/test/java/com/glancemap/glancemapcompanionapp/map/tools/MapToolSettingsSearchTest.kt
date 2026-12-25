@@ -15,7 +15,7 @@ class MapToolSettingsSearchTest {
             item("Center button", "Map settings"),
             item("GPS accuracy circle", "Map settings › Display"),
             item("Units", "User profile", related = "Metric Imperial"),
-            item("Off-route alerts", "TBT settings"),
+            item("Off-route alerts", "Guidance settings"),
             item("Précision de l’écran", "Réglages"),
             item("Wygładzanie śladu", "REC"),
         )

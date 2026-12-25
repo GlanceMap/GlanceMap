@@ -2,7 +2,7 @@
 <resources>
     <string name="hike_profile_description">Planned route elevation and time profile. Adjust to explore the route.</string>
     <string name="hike_back_pois">Back to POIs</string>
-    <string name="hike_checkpoint_near_route">Choose a point on the GPX.</string>
+    <string name="hike_checkpoint_near_route">Choose a point on the route.</string>
     <string name="hike_weather_partial">Some route forecasts are unavailable. Loaded forecasts remain available.</string>
     <string name="hike_weather_not_loaded">Load route weather to see conditions along the profile.</string>
     <string name="hike_time_unavailable">Set departure</string>
@@ -70,13 +70,13 @@
     <string name="hike_tabs_menu">Open an activity</string>
     <string name="hike_tabs_options">Tab options</string>
     <string name="hike_activity_switch">%1$s. Switch to %2$s</string>
-    <string name="hike_trip_on_map">Show GPX and checkpoints</string>
+    <string name="hike_trip_on_map">Show route and checkpoints</string>
     <string name="hike_open_new_tab">Open in a new tab…</string>
     <string name="hike_close_all_tabs">Close all tabs</string>
     <string name="hike_no_tabs">No activity open</string>
     <string name="hike_close_active_title">Close the Active activity?</string>
-    <string name="hike_close_active_message">Phone guidance follows the Active activity and will stop. Its plan is kept if you open the route again. REC and watch guidance continue separately.</string>
-    <string name="hike_close_all_message">Phone guidance follows the Active activity and will stop. All plans are kept if you open the routes again. REC and watch guidance continue separately.</string>
+    <string name="hike_close_active_message">Phone guidance follows the Active activity and will stop. Its plan is kept if you open the route again. Recording and watch guidance continue separately.</string>
+    <string name="hike_close_all_message">Phone guidance follows the Active activity and will stop. All plans are kept if you open the routes again. Recording and watch guidance continue separately.</string>
     <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Only %1$d min of daylight left at the finish (sunset %2$s)</string>
     <string name="hike_alert_low_daylight_estimated">Only about %1$d min of daylight left at the finish (estimated sunset %2$s)</string>
@@ -119,7 +119,7 @@
     </plurals>
     <string name="hike_best_start_dark">ends after sunset</string>
     <string name="hike_active_badge">Active activity</string>
-    <string name="hike_settings_title">TBT settings</string>
+    <string name="hike_settings_title">Guidance settings</string>
     <string name="hike_plan_trip">Plan as a trip</string>
     <string name="hike_plan_trip_name">Name</string>
     <string name="hike_plan_trip_days">Hiking days</string>

@@ -2,7 +2,7 @@
     <string name="route_builder_mode_multi_point">"Mehrpunkt"</string>
     <string name="route_builder_mode_point_a_to_b">"Von A nach B"</string>
     <string name="route_builder_mode_destination">"Zu einem Ziel"</string>
-    <string name="route_builder_mode_extend">"GPX verlängern"</string>
+    <string name="route_builder_mode_extend">"Route verlängern"</string>
     <string name="route_builder_mode_with_points">"%1$s · %2$d"</string>
     <string name="route_builder_change_mode">"Routenart ändern"</string>
     <string name="route_builder_place_start">"Startpunkt setzen"</string>

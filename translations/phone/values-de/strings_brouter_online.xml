@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_route_offline_description">Verwendet auf diesem Telefon gespeicherte Routing-Dateien und funktioniert ohne Internet.</string>
+    <string name="phone_route_offline_description">Verwendet auf diesem Telefon gespeicherte Routingdaten und funktioniert ohne Internet.</string>
 
 
 
@@ -8,7 +8,7 @@
 
 
 
-    <string name="phone_route_online_description">Verwendet zuerst die Routing-Dateien auf diesem Telefon und sendet die Routenpunkte nur dort an brouter.de, wo sie fehlen.</string>
+    <string name="phone_route_online_description">Verwendet zuerst die Routingdaten auf diesem Telefon und sendet die Routenpunkte nur dort an brouter.de, wo sie fehlen.</string>
 
 
 
@@ -20,7 +20,7 @@
 
 
 
-    <string name="route_builder_online_offer">Hier fehlen Routing-Dateien. Lade sie herunter oder gehe online: Online-Routing sendet deine Routenpunkte an BRouter, wo Dateien fehlen, und du kannst es in den Einstellungen zur GPX-Erstellung ausschalten.</string>
+    <string name="route_builder_online_offer">Hier fehlen Routingdaten. Lade sie herunter oder gehe online: Online-Routing sendet deine Routenpunkte an BRouter, wo Daten fehlen, und du kannst es in den Einstellungen zur Routenerstellung ausschalten.</string>
     <string name="route_builder_go_online">Online gehen</string>
     <string name="route_builder_download_files">Dateien laden</string>
 </resources>

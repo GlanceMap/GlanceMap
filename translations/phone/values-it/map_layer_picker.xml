@@ -20,7 +20,7 @@
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_no_map">Nessuna mappa</string>
-    <string name="map_layer_no_map_detail">Solo le tue tracce, i POI e la posizione</string>
+    <string name="map_layer_no_map_detail">Solo i tuoi percorsi, i POI e la posizione</string>
     <string name="map_layer_picker_imagery_date_unknown">"Data delle immagini non disponibile · online"</string>
     <string name="map_layer_overlays_title">Sovrapposizioni</string>
     <string name="map_layer_overlay_seamarks">Segnali</string>
@@ -63,7 +63,7 @@
     <string name="map_layer_night_unavailable">Solo sulle mappe offline.</string>
     <string name="map_layer_contours_unavailable">Solo sulle mappe MBTiles. Le altre mappe hanno le proprie curve di livello o non ne hanno.</string>
     <string name="map_layer_contours_unavailable_mbtiles">Non su questa mappa MBTiles. Le curve di livello richiedono una mappa vettoriale in formato OpenMapTiles.</string>
-    <string name="map_layer_contours_unavailable_no_elevation">Nessun dato di quota per l’area di questa mappa. Nella Biblioteca, apri il menu della mappa e tocca “Scarica dati altimetrici e di percorso”.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Nessun dato di quota per l’area di questa mappa. Nella Biblioteca, apri il menu della mappa e tocca “Scarica dati altimetrici e di routing”.</string>
     <string name="map_layer_hillshade_unavailable">Non sulle mappe MBTiles né senza mappa. Sulle mappe MBTiles vettoriali usa “Curve”.</string>
     <string name="map_layer_buildings_unavailable">Solo sulla mappa online OpenFreeMap e non accanto a una mappa offline.</string>
     <string name="map_layer_overlay_names">Nomi</string>

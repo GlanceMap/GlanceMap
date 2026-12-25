@@ -166,7 +166,7 @@ route files.
   follows another route). The sheet no longer has a Today's activity button.
 - Day distance, ascent, descent, and estimated duration are calculated from the shared trail
   profile over the saved distance range.
-- The trip's **Split GPX by** preference is used when loading one GPX for the whole trip.
+- The trip's **Split route by** preference is used when loading one GPX for the whole trip.
   It aims for equal estimated walking time (the default for new and older trips), distance,
   or elevation gain across hiking days and skips days off. Initial boundaries use GPX points.
   Elevation gain falls back to distance when there is no ascent. Editing the preference
@@ -177,7 +177,7 @@ route files.
   the popup under hikers, start and breaks, as the stage split does when editing a trip. A new trip has
   no notes field; editing the trip offers "Add notes". Create saves
   the trip and splits that GPX across its hiking days. Drawing a new GPX stays on the overview.
-- Its Load GPX picker can tick several GPX (and phone storage can pick several files); each is saved
+- Its Load route picker can tick several GPX (and phone storage can pick several files); each is saved
   to the Library like one. Several GPX start in name order, numbers as numbers ("Stage 2" before
   "Stage 10"), and the popup lists them in trip order (`TripGpxFiles`, state in `TripEditorGpx`). A long
   press on a row drags it to another place (`PhoneReorderableColumn` in long-press mode, as the online

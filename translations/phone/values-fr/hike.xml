@@ -2,7 +2,7 @@
 <resources>
     <string name="hike_profile_description">Profil d’altitude et de durée de l’itinéraire prévu. Ajustez-le pour explorer l’itinéraire.</string>
     <string name="hike_back_pois">Retour aux POI</string>
-    <string name="hike_checkpoint_near_route">Choisissez un point plus proche du GPX. Faites d’abord glisser le profil là où l’itinéraire se chevauche.</string>
+    <string name="hike_checkpoint_near_route">Choisissez un point plus proche de l’itinéraire. Faites d’abord glisser le profil là où l’itinéraire se chevauche.</string>
     <string name="hike_weather_partial">Certaines prévisions sur l’itinéraire sont indisponibles. Les prévisions déjà chargées restent accessibles.</string>
     <string name="hike_weather_not_loaded">Chargez la météo de l’itinéraire pour voir les conditions le long du profil.</string>
     <string name="hike_time_unavailable">Définir le départ</string>
@@ -71,8 +71,8 @@
     <string name="hike_close_all_tabs">Fermer tous les onglets</string>
     <string name="hike_no_tabs">Aucune activité ouverte</string>
     <string name="hike_close_active_title">Fermer l’activité en cours ?</string>
-    <string name="hike_close_active_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. REC et le guidage de la montre continueront séparément.</string>
-    <string name="hike_close_all_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. REC et le guidage de la montre continueront séparément.</string>
+    <string name="hike_close_active_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Son plan sera conservé si vous rouvrez l’itinéraire. L’enregistrement et le guidage de la montre continueront séparément.</string>
+    <string name="hike_close_all_message">Le guidage du téléphone suit l’activité en cours et s’arrêtera. Tous les plans seront conservés si vous rouvrez les itinéraires. L’enregistrement et le guidage de la montre continueront séparément.</string>
     <string name="hike_bubble_rain_amount">Pluie %1$d%% · %2$s</string>
     <string name="hike_alert_low_daylight">Il ne reste que %1$d min de jour à l’arrivée (coucher du soleil à %2$s)</string>
     <string name="hike_alert_low_daylight_estimated">Il ne reste qu’environ %1$d min de jour à l’arrivée (coucher du soleil estimé à %2$s)</string>
@@ -115,7 +115,7 @@
     </plurals>
     <string name="hike_best_start_dark">se termine après le coucher du soleil</string>
     <string name="hike_active_badge">Activité en cours</string>
-    <string name="hike_settings_title">Paramètres TBT</string>
+    <string name="hike_settings_title">Paramètres de guidage</string>
     <string name="hike_plan_trip">Planifier en séjour</string>
     <string name="hike_plan_trip_name">Nom</string>
     <string name="hike_plan_trip_days">Jours de marche</string>
@@ -126,7 +126,7 @@
     <string name="hike_plan_trip_create">Créer</string>
     <string name="hike_tabs_options">Options des onglets</string>
     <string name="hike_activity_switch">%1$s. Passer à %2$s</string>
-    <string name="hike_trip_on_map">Afficher le GPX et les étapes</string>
+    <string name="hike_trip_on_map">Afficher l’itinéraire et les étapes</string>
     <string name="hike_add_cursor_hint">Curseur à %1$s · faites glisser le profil pour le déplacer</string>
     <string name="hike_trip_all_days">Tous les jours</string>
     <string name="hike_best_start_preferences">Préférences</string>

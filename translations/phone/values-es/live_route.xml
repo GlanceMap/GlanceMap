@@ -14,7 +14,7 @@
 
     <string name="map_live_route_lock">Bloquear ruta</string>
 
-    <string name="map_live_route_online_fallback_description">Aquí faltan paquetes de enrutamiento. La alternativa en línea envía tu ubicación y el marcador a BRouter donde faltan paquetes. Puedes desactivarla en los ajustes de Creación de GPX.</string>
+    <string name="map_live_route_online_fallback_description">Aquí faltan datos de enrutamiento. La alternativa en línea envía tu ubicación y el marcador a BRouter donde faltan datos. Puedes desactivarla en los ajustes de Creación de rutas.</string>
 
     <string name="map_live_route_retry_save">Error al guardar · Reintentar</string>
 

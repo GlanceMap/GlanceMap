@@ -6,7 +6,7 @@
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_estimated">Estimado</string>
-    <string name="activity_playback_reopen">Esta pestaña ya no tiene los tiempos grabados, así que son estimados. Vuelve a abrir el GPX desde la biblioteca para reproducir los grabados.</string>
+    <string name="activity_playback_reopen">Esta pestaña ya no tiene los tiempos grabados, así que son estimados. Vuelve a abrir la actividad desde la biblioteca para reproducir los grabados.</string>
     <string name="activity_playback_gap">No hay posición registrada para este momento</string>
     <string name="activity_playback_loading_3d">Cargando 3D…</string>
     <string name="activity_playback_no_3d">Este mapa no se puede mostrar en 3D, así que el sobrevuelo sigue en 2D.</string>

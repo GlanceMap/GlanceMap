@@ -2,11 +2,11 @@
     <string name="library_snap_to_trails">Snap to trails</string>
     <string name="snap_trails_working">Snapping to trails…</string>
     <string name="snap_trails_progress">Snapping to trails… %1$d of %2$d</string>
-    <string name="snap_trails_missing_data">Routing files for this area are not on the phone. Download them, then continue.</string>
+    <string name="snap_trails_missing_data">Routing data for this area is not on the phone. Download it, then continue.</string>
     <string name="snap_trails_on_trails">%1$d%% on trails</string>
     <string name="snap_trails_failed">Could not snap this recording to trails. Nothing was saved.</string>
     <string name="snap_trails_save_failed">Could not save the snapped route.</string>
     <string name="snap_trails_saved">Saved as %1$s</string>
     <string name="snap_trails_route_name">%1$s (snapped)</string>
-    <string name="snap_trails_not_recording">This GPX is a planned route, not a recording. Only recordings can be snapped to trails.</string>
+    <string name="snap_trails_not_recording">This is a planned route, not a recording. Only recordings can be snapped to trails.</string>
 </resources>

@@ -135,14 +135,14 @@
 
 
 
-    <string name="hike_checkpoint_near_route">Wähle einen Punkt auf dem GPX.</string>
+    <string name="hike_checkpoint_near_route">Wähle einen Punkt auf der Route.</string>
 
 
 
 
 
 
-    <string name="hike_close_all_message">Die Führung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Alle Pläne bleiben erhalten, wenn du die Routen wieder öffnest. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_close_all_message">Die Zielführung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Alle Pläne bleiben erhalten, wenn du die Routen wieder öffnest. Die Aufzeichnung und die Zielführung auf der Uhr laufen unabhängig weiter.</string>
 
 
 
@@ -150,7 +150,7 @@
 
 
 
-    <string name="hike_close_active_message">Die Führung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Ihr Plan bleibt erhalten, wenn du die Route wieder öffnest. REC und die Führung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_close_active_message">Die Zielführung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Ihr Plan bleibt erhalten, wenn du die Route wieder öffnest. Die Aufzeichnung und die Zielführung auf der Uhr laufen unabhängig weiter.</string>
 
 
 
@@ -263,7 +263,7 @@
 
 
 
-    <string name="hike_settings_title">TBT-Einstellungen</string>
+    <string name="hike_settings_title">Zielführungseinstellungen</string>
 
 
 
@@ -384,7 +384,7 @@
     <string name="hike_plan_trip_create">Erstellen</string>
     <string name="hike_tabs_options">Tab-Optionen</string>
     <string name="hike_activity_switch">%1$s. Zu %2$s wechseln</string>
-    <string name="hike_trip_on_map">GPX und Checkpoints zeigen</string>
+    <string name="hike_trip_on_map">Route und Checkpoints zeigen</string>
     <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
     <string name="hike_trip_all_days">Alle Tage</string>
     <string name="hike_best_start_preferences">Vorlieben</string>

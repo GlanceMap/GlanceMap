@@ -201,22 +201,22 @@ metric names. The storage keeps the watch's page encoding (1 to 5 rows of 1 to 4
 phone UI calls them rows. Default rows lead with active time, distance and ascent and leave out
 heart rate and cadence, which the phone cannot measure. A row lays out by its metric count: one
 metric large, two or three across, four as two by two. "Show" chooses all rows stacked or one row
-at a time with a pager. Rows and their metrics are reordered by dragging in General › REC
+at a time with a pager. Rows and their metrics are reordered by dragging in General › Recording
 settings, which also resets them to the defaults. An open row shows layout tiles (1, 2, 3, 2 × 2)
 that set its metric count: fewer keeps its first metrics, more adds metrics not yet on the dashboard
 (`resizePhoneDashboardRow`). Add row asks for the new row's layout first, shows the metrics it
 starts with, and opens it; closed rows show only their small layout sketch. Unsupported readings display a dash; dashboard
 selection does not change recording, sensor-source or GPX calculations.
-The REC panel shows only the dashboard: its header holds the status chip, the hike/bike chip
-(locked while recording), pause/resume, stop and a gear that opens General › REC settings at the
-panel's current height; Back from there returns to the REC panel, and the header's General settings shortcut opens General settings. When the REC panel is closed during a recording or pause, a pale chip
+The Record panel shows only the dashboard: its header holds the status chip, the hike/bike chip
+(locked while recording), pause/resume, stop and a gear that opens General › Recording settings at the
+panel's current height; Back from there returns to the Record panel, and the header's General settings shortcut opens General settings. When the Record panel is closed during a recording or pause, a pale chip
 (`PhoneRecordingMapChip.kt`) sits at the bottom right of the map: a green button that pauses or
 resumes at once, a red stop button beside it that opens the same save recap as the panel's stop, and the
 elapsed time, dimmed while paused. Tapping the time opens the panel. Its buttons are 32 dp circles in 36 dp touch
 targets and it has no status dot, so up to 9:59:59 it fits beside the centre button on a 360 dp wide phone (it
 was about 170 dp wide and rose above that row). While the full-screen button is on the map the chip moves above
 it, and above the comparison slider when it shows, since both do not fit beside the centre button.
-During a recording, only auto-pause and progress vibration can be changed in REC settings; the
+During a recording, only auto-pause and progress vibration can be changed in Recording settings; the
 service takes them from `PhoneRecordingSettingsState` (`PhoneRecordingSettings.withLiveRecordingSettings`)
 and saves them in the draft at once, so a recovered recording keeps them. GPS timing, smoothing and the elevation source stay as the recording
 started, because the track and elevation depend on them. Turning auto-pause off while auto-paused
@@ -249,7 +249,7 @@ colour. Tapping it grows it upward at the same width: a "Then" line when the fol
 enabled, and pause and end.
 The GPX elevation filter applies to guidance sessions and hike plans. Library and GPX analysis totals
 still use the route profile, and recording totals keep their fixed filter.
-GPX tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
+Route tools settings are the route builder's defaults, stored per activity in `phone_route_tools`.
 - Do not expose Mapsforge or MapLibre types from this module.
 - Keep public units explicit in names, for example `distanceMeters` and `initialBearingDegrees`.
 - Preserve existing behavior with focused unit tests whenever extracting watch logic.

@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="phone_settings_turn_by_turn">Ajustes de giro a giro</string>
+    <string name="phone_settings_turn_by_turn">Ajustes de guiado</string>
     <string name="phone_settings_turn_by_turn_summary">Avisos por voz y vibración, mejor salida</string>
     <string name="phone_rec_distance_vibration">Vibración por distancia</string>
     <string name="phone_rec_time_vibration">Vibración por tiempo</string>
-    <string name="phone_rec_with_guidance">REC con guiado</string>
+    <string name="phone_rec_with_guidance">Grabar con guiado</string>
     <string name="phone_rec_dashboard">Panel</string>
     <string name="phone_rec_dashboard_summary">Filas y métricas</string>
     <string name="phone_rec_dashboard_page">Fila %1$d de %2$d</string>
@@ -66,11 +66,11 @@
     <string name="phone_settings_disabled">Deshabilitado</string>
     <string name="phone_poi_list_tap_show">Mostrar en el mapa</string>
     <string name="phone_fullscreen_mode">Modo pantalla completa</string>
-    <string name="phone_gpx_tools_settings">Creación de GPX</string>
+    <string name="phone_gpx_tools_settings">Creación de rutas</string>
     <string name="phone_gpx_tools_summary">Valores predeterminados para crear rutas</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzado</string>
     <string name="phone_gpx_advanced_filter_summary">Ajusta el ascenso y el descenso en el guiado y en los planes de excursión. En la mayoría de las trazas puedes dejar los valores predeterminados.</string>
-    <string name="phone_gpx_filter_auto_adjust">Ajuste automático por GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Ajuste automático por ruta</string>
     <string name="phone_gpx_filter_smoothing">Distancia de suavizado: %1$s</string>
     <string name="phone_gpx_filter_noise">Umbral de ruido: %1$s</string>
     <string name="phone_gpx_filter_trend">Umbral de tendencia: %1$s</string>
@@ -134,7 +134,7 @@
     <string name="phone_folder_sd_card">Tarjeta SD</string>
     <string name="phone_map_folder_selected_path">Carpeta de mapas: %1$s</string>
     <string name="phone_rec_source">Fuente</string>
-    <string name="phone_rec_source_summary">GPS, DEM y sensores</string>
+    <string name="phone_rec_source_summary">GPS, altitud y sensores</string>
     <string name="phone_rec_advanced_summary">Suavizado, vibración de progreso</string>
     <string name="map_tools_settings_luggage_weight">Peso del equipaje</string>
     <string name="phone_settings_advanced_general_summary">Almacenamiento, caché y restablecimiento</string>
@@ -159,7 +159,7 @@
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d archivo POI</item><item quantity="many">%1$d archivos POI</item><item quantity="other">%1$d archivos POI</item></plurals>
     <string name="phone_sensor_capabilities_summary">%1$d de %2$d disponibles</string>
     <string name="phone_ext_sensors_heading">Sensores externos</string>
-    <string name="phone_ext_sensors_hint">Vincula una banda pectoral Bluetooth de frecuencia cardíaca. Se conecta mientras graba REC y le aporta la frecuencia cardíaca.</string>
+    <string name="phone_ext_sensors_hint">Vincula una banda pectoral Bluetooth de frecuencia cardíaca. Se conecta mientras grabas y aporta a la grabación la frecuencia cardíaca.</string>
     <string name="phone_ext_scan">Buscar sensores</string>
     <string name="phone_ext_stop_scan">Detener búsqueda</string>
     <string name="phone_ext_allow_bluetooth">Permitir Bluetooth</string>
@@ -175,11 +175,11 @@
     <string name="phone_ext_heart_strap">Banda pectoral</string>
     <string name="phone_ext_connected">Conectada</string>
     <string name="phone_ext_connecting">Conectando</string>
-    <string name="phone_ext_not_connected">Se conecta mientras graba REC</string>
+    <string name="phone_ext_not_connected">Se conecta mientras grabas</string>
     <string name="phone_ext_battery">Batería %1$d%%</string>
     <string name="phone_ext_forget">Olvidar</string>
     <string name="phone_ext_forget_title">¿Olvidar este sensor?</string>
-    <string name="phone_ext_forget_message">%1$s dejará de conectarse durante REC.</string>
+    <string name="phone_ext_forget_message">%1$s dejará de conectarse durante la grabación.</string>
     <string name="phone_ext_unsupported">%1$s aún no es compatible con el teléfono</string>
     <string name="phone_ext_unsupported_detail">El teléfono registra la frecuencia cardíaca de una banda pectoral Bluetooth. Los pods de carrera y los sensores de bici funcionan en el reloj.</string>
     <string name="phone_ext_unnamed_device">Dispositivo Bluetooth %1$s</string>

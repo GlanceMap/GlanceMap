@@ -2,7 +2,7 @@
 <resources>
     <string name="trip_delete">Usuń wyprawę</string>
 
-    <string name="trip_delete_message">Jej dni, posiłki, noclegi i notatki zostaną usunięte. Pliki GPX pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
+    <string name="trip_delete_message">Jej dni, posiłki, noclegi i notatki zostaną usunięte. Trasy pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
 
     <string name="trip_delete_title">Usunąć %1$s?</string>
 
@@ -12,7 +12,7 @@
 
     <string name="trip_duplicate_default_name">%1$s · Plan B</string>
 
-    <string name="trip_duplicate_gpx_shared">Używa tych samych plików GPX z biblioteki. Pogoda dla kopii zostanie wczytana ponownie.</string>
+    <string name="trip_duplicate_gpx_shared">Używa tych samych tras z biblioteki. Pogoda dla kopii zostanie wczytana ponownie.</string>
 
     <string name="trip_duplicate_keep_logistics">Zachowaj posiłki, noclegi i rezerwacje</string>
 
@@ -44,11 +44,11 @@
 
     <string name="day_done_next_day">Dzień %1$d zaczyna się tam i będzie mieć %2$s.</string>
 
-    <string name="day_done_not_on_route">Nie udało się umieścić tego punktu na GPX tego dnia. Spróbuj ponownie bliżej trasy.</string>
+    <string name="day_done_not_on_route">Nie udało się umieścić tego punktu na trasie tego dnia. Spróbuj ponownie bliżej niej.</string>
 
-    <string name="day_done_off_route">Ten punkt jest %1$s od GPX; użyto najbliższego miejsca na trasie.</string>
+    <string name="day_done_off_route">Ten punkt jest %1$s od trasy; użyto jej najbliższego miejsca.</string>
 
-    <string name="day_done_own_gpx">Następny dzień ma własny GPX, więc się nie zmienia.</string>
+    <string name="day_done_own_gpx">Następny dzień ma własną trasę, więc się nie zmienia.</string>
 
     <string name="day_done_pick_on_map">Wybierz na mapie</string>
 
@@ -186,7 +186,7 @@
 
 
 
-    <string name="trip_gap_warning">GPX następnego dnia zaczyna się %1$s od miejsca zakończenia tego dnia.</string>
+    <string name="trip_gap_warning">Trasa następnego dnia zaczyna się %1$s od miejsca zakończenia tego dnia.</string>
 
     <string name="trip_progress">Ukończono %1$d z %2$d dni wędrówki · pozostało %3$s</string>
 
@@ -208,7 +208,7 @@
     <string name="trip_rebalance_short">Rozłóż ponownie</string>
     <string name="trip_reset_food_nights">Wyczyść posiłki i noclegi</string>
     <string name="trip_reset_food_nights_title">Wyczyścić posiłki i noclegi?</string>
-    <string name="trip_reset_food_nights_message">Usuwa posiłki i nocleg (rodzaj, rezerwację i miejsce) każdego dnia. Godziny startu, przerwy, notatki, ukończone dni, dni odpoczynku, postoje i pliki GPX zostają.</string>
+    <string name="trip_reset_food_nights_message">Usuwa posiłki i nocleg (rodzaj, rezerwację i miejsce) każdego dnia. Godziny startu, przerwy, notatki, ukończone dni, dni odpoczynku, postoje i trasy zostają.</string>
     <string name="trip_reset_food_nights_confirm">Wyczyść</string>
     <string name="trip_tile_meals">Posiłki</string>
     <string name="trip_tile_nights">Noclegi</string>

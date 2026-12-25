@@ -324,7 +324,7 @@ private val sacScaleOptions =
 internal fun GpxSettingsShortcutChip(onClick: () -> Unit) {
     AdaptiveSettingsShortcutChip(
         standardLabel = stringResource(R.string.settings_gpx_settings),
-        compactLabel = stringResource(R.string.common_gpx),
+        compactLabel = stringResource(R.string.common_routes),
         standardSecondaryLabel = stringResource(R.string.settings_back_to_gpx_settings),
         compactSecondaryLabel = stringResource(R.string.common_back),
         iconImageVector = Icons.Filled.Folder,

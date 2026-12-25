@@ -20,10 +20,14 @@ terms when their translators establish the wording.
 |---|---|---|---|---|---|---|
 | Map | Karte | Mapa | Carte | Mappa | Mapa | `download_map` |
 | Route | Route | Ruta | Itinéraire | Percorso | Trasa | `gpx_route` |
+| Routes | Routen | Rutas | Itinéraires | Percorsi | Trasy | `common_routes` |
 | Routing | Routenberechnung | Cálculo de rutas | Itinéraires | Calcolo percorsi | Wyznaczanie tras | `download_routing` |
+| Routing data | Routingdaten | Datos de enrutamiento | Données d’itinéraire | Dati di routing | Dane routingu | `maps_routing_data` |
 | Navigation (Navigate menu) — Navigate | Navigieren | Navegar | Naviguer | Naviga | Nawigacja | `navigation_navigate` |
+| Guidance | Zielführung | Guiado | Guidage | Guida | Prowadzenie | `common_tbt` |
 | Recording | Aufzeichnung | Grabación | Enregistrement | Registrazione | Rejestracja | `common_recording` |
 | Elevation | Höhe | Altitud | Altitude | Quota | Wysokość | `common_elevation` |
+| Elevation data | Höhendaten | Datos de altitud | Données d’altitude | Dati altimetrici | Dane wysokości | `maps_elevation_data` |
 | Terrain (Standard terrain) — Standard terrain | Standardgelände | Relieve estándar | Relief standard | Terreno standard | Teren standardowy | `dem_standard_terrain` |
 | Download | Herunterladen | Descargar | Télécharger | Scarica | Pobierz | `common_download` |
 | Refresh | Aktualisieren | Actualizar | Actualiser | Aggiorna | Odśwież | `download_refresh` |
@@ -42,7 +46,7 @@ terms when their translators establish the wording.
 | Close | Schließen | Cerrar | Fermer | Chiudi | Zamknij | `common_close` |
 | Save | Speichern | Guardar | Enregistrer | Salva | Zapisz | `common_save` |
 | Start | Starten | Iniciar | Démarrer | Avvia | Start | `common_start` |
-| Track | Track | traza | trace | traccia | ślad | `settings_track_color` |
+| Track | Track | traza | trace | traccia | ślad | `settings_track_smoothing` |
 | Compass | Kompass | brújula | Boussole | Bussola | Kompas | `common_compass_not_available_on_this_watch` |
 | Cache | Cache | caché | cache | cache | pamięć podręczna | `settings_clear_cache` |
 | Transfer | Übertragung | Transferencia | Transfert | Trasferimento | Transfer | `download_transfer_paused_for_more_than_s` |
@@ -55,6 +59,17 @@ terms when their translators establish the wording.
   currently labelled “Itinéraires”; its route noun is “Itinéraire”. The Navigate
   row records the existing menu wording, including verbs, not a forced noun for
   every screen.
+- **Route / GPX / activity:** Route is what people choose, see, follow, edit or
+  plan. GPX names only the file, its folder or format, and importing, exporting,
+  sharing and waypoints. Activity is something recorded. The watch's small map
+  shortcut keeps “GPX” (`common_gpx`) because longer words do not fit there.
+- **Guidance:** following a route, on the watch and on the phone. Do not write
+  “turn-by-turn”, “TBT” or “navigation” for it.
+- **Routing data / elevation data:** what is downloaded to create routes and to
+  show heights. Do not call them packs, files or DEM. “Tiles” is only for picking
+  squares on the map.
+- **Record / recording:** Record is the button and Recording the state. “REC” is
+  only for watch labels where space is short.
 - **Recording / save / track:** recording is an ongoing activity. Save is an
   action. A saved recording and its track may legitimately use different nouns.
 - **Elevation / terrain:** the elevation row follows the common UI metric. Other
@@ -70,7 +85,7 @@ terms when their translators establish the wording.
 - **Cache:** this is disposable temporary data, not the downloaded maps or GPX
   originals. Preserve that distinction in destructive-action descriptions.
 - **Names and abbreviations:** keep GlanceMap, OpenStreetMap, Mapsforge, BRouter,
-  Refuges.info, GPS, GPX, POI, DEM, REC and TBT unchanged where intentional.
+  Refuges.info, GPS, GPX, POI and REC unchanged where intentional.
   Weblate can mark these glossary terms untranslatable. Do not force an English
   technical abbreviation into prose where a clear existing local term is used.
 

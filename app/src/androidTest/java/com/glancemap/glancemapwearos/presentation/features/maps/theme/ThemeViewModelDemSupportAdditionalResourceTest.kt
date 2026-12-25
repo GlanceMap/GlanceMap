@@ -34,7 +34,7 @@ class ThemeViewModelDemSupportAdditionalResourceTest {
     @Test
     fun demSummaryReportsUpstreamUnavailableTilesAsCompleteWithPartialCoverage() {
         assertEquals(
-            "DEM download complete: 4 upstream tiles unavailable.",
+            "Elevation download complete: 4 upstream tiles unavailable.",
             buildDemSummaryMessage(
                 downloaded = 48,
                 skipped = 2,
@@ -49,7 +49,7 @@ class ThemeViewModelDemSupportAdditionalResourceTest {
     @Test
     fun demSummaryReportsCompleteSelectedSourceDownloadAsSuccessful() {
         assertEquals(
-            "DEM download successful.",
+            "Elevation download successful.",
             buildDemSummaryMessage(
                 downloaded = 48,
                 skipped = 2,
@@ -64,7 +64,7 @@ class ThemeViewModelDemSupportAdditionalResourceTest {
     @Test
     fun demSummaryReportsFailedTilesAsIncomplete() {
         assertEquals(
-            "DEM download incomplete: 1 failed.",
+            "Elevation download incomplete: 1 failed.",
             buildDemSummaryMessage(
                 downloaded = 1,
                 skipped = 0,

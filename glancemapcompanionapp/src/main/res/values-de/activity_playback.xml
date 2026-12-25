@@ -6,7 +6,7 @@
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_estimated">Geschätzt</string>
-    <string name="activity_playback_reopen">Dieser Tab enthält die aufgezeichneten Zeiten nicht mehr, daher sind sie geschätzt. Öffne das GPX erneut aus der Bibliothek, um die aufgezeichneten abzuspielen.</string>
+    <string name="activity_playback_reopen">Dieser Tab enthält die aufgezeichneten Zeiten nicht mehr, daher sind sie geschätzt. Öffne die Aktivität erneut aus der Bibliothek, um die aufgezeichneten abzuspielen.</string>
     <string name="activity_playback_gap">Für diesen Zeitpunkt wurde keine Position aufgezeichnet</string>
     <string name="activity_playback_loading_3d">3D wird geladen…</string>
     <string name="activity_playback_no_3d">Diese Karte kann nicht in 3D angezeigt werden, daher bleibt der Rundflug in 2D.</string>

@@ -176,7 +176,7 @@ The user's answers to the proposal's open questions:
 - **Days that become none.** A linked trip keeps syncing after its last routed day goes, so the old day files
   and nights leave the Library and the map, and its full GPX shows again. Trips never linked still wait for
   their first routed day.
-- **Trip days as inputs.** The Load GPX pickers list every Library GPX, trip day files included. A day file is
+- **Trip days as inputs.** The Load route pickers list every Library GPX, trip day files included. A day file is
   its trip's output, rewritten on edits and deleted with its day. So when a plan picks one, it gets a copy of
   its own, named "<trip folder> – <day>", and plans from that.
 - **Trip deletes.** The popup records its choices with `TripLibraryViewModel.chooseDeletion`. They apply once

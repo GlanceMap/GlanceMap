@@ -14,7 +14,7 @@
 
     <string name="map_live_route_lock">Blocca percorso</string>
 
-    <string name="map_live_route_online_fallback_description">Qui mancano i pacchetti di routing. Il fallback online invia la tua posizione e il puntatore a BRouter dove mancano i pacchetti. Puoi disattivarlo nelle impostazioni Creazione GPX.</string>
+    <string name="map_live_route_online_fallback_description">Qui mancano i dati di routing. Il fallback online invia la tua posizione e il puntatore a BRouter dove mancano i dati. Puoi disattivarlo nelle impostazioni Creazione percorsi.</string>
 
     <string name="map_live_route_retry_save">Salvataggio non riuscito · Riprova</string>
 

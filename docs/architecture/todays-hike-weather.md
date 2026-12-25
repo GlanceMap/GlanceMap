@@ -189,8 +189,8 @@ timeline, the forecast, the time zone, the planned start's time of day or the pr
 stays shown while a new search runs.
 
 **Best start preferences** (`PhoneHikeBestStartSettings.kt`, saved in `phone_hike_best_start`) live on a Best start
-page of the TBT settings (`MapToolFeatureSettingsSection.HIKE_BEST_START`, whose row sums them up, such as
-"From sunrise · Balanced · 3 days"). The same page opens from General settings → TBT settings (the guidance
+page of the Guidance settings (`MapToolFeatureSettingsSection.HIKE_BEST_START`, whose row sums them up, such as
+"From sunrise · Balanced · 3 days"). The same page opens from General settings → Guidance settings (the guidance
 page, `GENERAL_TURN_BY_TURN`), whose Back returns there, and the dialog's Preferences button edits them in place and reruns the search:
 
 - **Earliest start**: sunrise (default; 05:00 when the forecast has no sunrise) or a fixed hour, 03:00 to 10:00.
@@ -218,7 +218,7 @@ row sits before that stop with the distance so far, and passed stops are muted. 
 lines, so the layout does not move as the fix comes and goes. A fix is fresh by the map location marker's rule
 for the map's expected GPS interval (`isPhoneHikeFixFresh`, `phoneMapMarkerFreshnessMaxAgeMillis`: three
 intervals, 10 to 30 s), so the card does not blink between two normal fixes. Older, the card and the row turn
-grey and keep the last fix's values, marked "~", with the fix's age and time, with or without phone navigation;
+grey and keep the last fix's values, marked "~", with the fix's age and time, with or without phone guidance;
 they leave only when the position leaves the route. With no position at all, the card says it is waiting for one. This replaces the "Next: …"
 line and the long "estimate needs a fresh position" note.
 
@@ -288,7 +288,7 @@ what the tab shows: the whole GPX, the planned trip day cut from it, or the fold
 (`PhoneHikeWatchSend.kt`). A day is recognised by its route, start and length. The old briefing card that held this button is gone: live progress is in the
 guidance card, and watch progress is on its own screen.
 
-**Start phone navigation** is a navigation icon in the header row, before the Hike / Bike switch. It hides while this route is guided, and while
+**Start phone guidance** is a navigation icon in the header row, before the Hike / Bike switch. It hides while this route is guided, and while
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 

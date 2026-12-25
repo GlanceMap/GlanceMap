@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="phone_settings_turn_by_turn">Ustawienia nawigacji zakręt po zakręcie</string>
+    <string name="phone_settings_turn_by_turn">Ustawienia prowadzenia</string>
     <string name="phone_settings_turn_by_turn_summary">Komunikaty głosowe i wibracje, najlepsze wyjście</string>
     <string name="phone_rec_distance_vibration">Wibracja co dystans</string>
     <string name="phone_rec_time_vibration">Wibracja co czas</string>
-    <string name="phone_rec_with_guidance">REC z prowadzeniem</string>
+    <string name="phone_rec_with_guidance">Nagrywanie z prowadzeniem</string>
     <string name="phone_rec_dashboard">Pulpit</string>
     <string name="phone_rec_dashboard_summary">Wiersze i wskaźniki</string>
     <string name="phone_rec_dashboard_page">Wiersz %1$d z %2$d</string>
@@ -67,11 +67,11 @@
     <string name="phone_settings_disabled">Niedostępne</string>
     <string name="phone_poi_list_tap_show">Pokaż na mapie</string>
     <string name="phone_fullscreen_mode">Tryb pełnoekranowy</string>
-    <string name="phone_gpx_tools_settings">Tworzenie GPX</string>
+    <string name="phone_gpx_tools_settings">Tworzenie tras</string>
     <string name="phone_gpx_tools_summary">Domyślne ustawienia tworzenia tras</string>
     <string name="phone_gpx_advanced_filter">Filtr zaawansowany</string>
     <string name="phone_gpx_advanced_filter_summary">Dostosuj podejścia i zejścia w prowadzeniu i planach wędrówek. Dla większości śladów można zostawić wartości domyślne.</string>
-    <string name="phone_gpx_filter_auto_adjust">Automatyczne dopasowanie dla każdego GPX</string>
+    <string name="phone_gpx_filter_auto_adjust">Automatyczne dopasowanie dla każdej trasy</string>
     <string name="phone_gpx_filter_smoothing">Dystans wygładzania: %1$s</string>
     <string name="phone_gpx_filter_noise">Próg szumu: %1$s</string>
     <string name="phone_gpx_filter_trend">Próg trendu: %1$s</string>
@@ -135,7 +135,7 @@
     <string name="phone_folder_sd_card">Karta SD</string>
     <string name="phone_map_folder_selected_path">Folder map: %1$s</string>
     <string name="phone_rec_source">Źródło</string>
-    <string name="phone_rec_source_summary">GPS, DEM i czujniki</string>
+    <string name="phone_rec_source_summary">GPS, wysokość i czujniki</string>
     <string name="phone_rec_advanced_summary">Wygładzanie, wibracje postępu</string>
     <string name="map_tools_settings_luggage_weight">Waga bagażu</string>
     <string name="phone_settings_advanced_general_summary">Pamięć, pamięć podręczna i resetowanie</string>

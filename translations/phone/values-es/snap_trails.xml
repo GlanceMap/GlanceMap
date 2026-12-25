@@ -2,11 +2,11 @@
     <string name="library_snap_to_trails">"Ajustar a senderos"</string>
     <string name="snap_trails_working">"Ajustando a senderos…"</string>
     <string name="snap_trails_progress">"Ajustando a senderos… %1$d de %2$d"</string>
-    <string name="snap_trails_missing_data">"Los archivos de rutas de esta zona no están en el teléfono. Descárgalos y luego continúa."</string>
+    <string name="snap_trails_missing_data">"Los datos de enrutamiento de esta zona no están en el teléfono. Descárgalos y luego continúa."</string>
     <string name="snap_trails_on_trails">"%1$d%% en senderos"</string>
     <string name="snap_trails_failed">"No se pudo ajustar esta grabación a senderos. No se guardó nada."</string>
     <string name="snap_trails_save_failed">"No se pudo guardar la ruta ajustada."</string>
     <string name="snap_trails_saved">"Guardada como %1$s"</string>
     <string name="snap_trails_route_name">"%1$s (ajustada)"</string>
-    <string name="snap_trails_not_recording">"Este GPX es una ruta planificada, no una grabación. Solo las grabaciones se pueden ajustar a senderos."</string>
+    <string name="snap_trails_not_recording">"Es una ruta planificada, no una grabación. Solo las grabaciones se pueden ajustar a senderos."</string>
 </resources>

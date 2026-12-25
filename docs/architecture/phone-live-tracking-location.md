@@ -44,7 +44,7 @@ Not yet confirmed with Arkluz, and to be checked against the development server 
 
 ## Starting with a recording
 
-"Start with REC", in the live tracking setup, starts live tracking with each new phone recording and stops it when
+"Start with recording", in the live tracking setup, starts live tracking with each new phone recording and stops it when
 the recording is saved or discarded. `LiveTrackingWithRecording` follows `PhoneRecordingSessionStore` from the
 application, so every way to start a recording counts; `LiveTrackingRecordingFollower` holds the rules:
 
@@ -57,5 +57,5 @@ application, so every way to start a recording counts; `LiveTrackingRecordingFol
   never holds back the tracking; if it fails, Send update on the page sends it.
 - Android can refuse the start when the recording began with the app in the background; a message says so.
 
-The REC header shows the state: a grey crossed icon (off), green (starts with REC) or red (live). Before a recording
+The Record header shows the state: a grey crossed icon (off), green (starts with recording) or red (live). Before a recording
 a tap switches the setting, during one it starts live tracking, and while live or without a setup it opens the page.
