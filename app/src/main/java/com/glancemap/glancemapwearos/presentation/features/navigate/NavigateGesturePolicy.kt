@@ -45,10 +45,19 @@ internal fun shouldRunNavigateTimeChipClock(
     showTime: Boolean,
 ): Boolean = visible && isScreenInteractive && showTime
 
+/** While the tools are open only the time stays, because their REC button shows the recording. */
+internal fun shouldShowNavigateTimeChip(
+    showTime: Boolean,
+    recordingActive: Boolean,
+    toolsOpen: Boolean,
+): Boolean = showTime || (recordingActive && !toolsOpen)
+
+/** The chip's touch area reaches over the top tool, so it lets taps through while the tools are open. */
 internal fun shouldEnableNavigateTimeChipTap(
     recordingActive: Boolean,
     guidanceSessionActive: Boolean,
-): Boolean = recordingActive || guidanceSessionActive
+    toolsOpen: Boolean,
+): Boolean = !toolsOpen && (recordingActive || guidanceSessionActive)
 
 internal fun shouldEnterPanningAfterDoubleTap(
     center: LatLong?,

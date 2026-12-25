@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,11 +57,44 @@ import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.presentation.ui.cappedFontScale
 
+private val TRAY_ROW_HEIGHT = 48.dp
+private const val TRAY_ROWS = 3
+
+/** Where the time ends below the top edge, with a small gap. */
+private val TIME_ROOM = 28.dp
+
+/** How far Full moves down inside its touch area, and how far the whole tray moves down. */
+internal data class ShortcutTrayTimeRoom(
+    val fullDrop: Dp = 0.dp,
+    val trayDrop: Dp = 0.dp,
+)
+
+/** A chip's height, and how far it is drawn below the middle of its touch area. */
+private data class ShortcutChipSize(
+    val height: Dp,
+    val visualDrop: Dp = 0.dp,
+)
+
+/** Keeps Full clear of the time. Only watches too small for that move the grid off the side buttons' line. */
+internal fun shortcutTrayTimeRoom(
+    screenHeight: Dp,
+    actionHeight: Dp,
+): ShortcutTrayTimeRoom {
+    val spareInRow = (TRAY_ROW_HEIGHT - shortcutChipHeight(actionHeight)) / 2
+    val fullTop = screenHeight / 2 - TRAY_ROW_HEIGHT * 2 + spareInRow
+    val missing = (TIME_ROOM - fullTop).coerceAtLeast(0.dp)
+    val fullDrop = missing.coerceAtMost(spareInRow)
+    return ShortcutTrayTimeRoom(fullDrop = fullDrop, trayDrop = missing - fullDrop)
+}
+
+private fun shortcutChipHeight(actionHeight: Dp): Dp = (actionHeight + 6.dp).coerceIn(32.dp, 36.dp)
+
 // Keep the existing actions and 48 dp chip targets together in the compact tray.
 @Composable
 @Suppress("FunctionNaming", "LongMethod", "LongParameterList")
 internal fun BoxScope.RouteShortcutTray(
     expanded: Boolean,
+    timeShown: Boolean,
     mapFocusMode: Boolean,
     keepAppOpen: Boolean,
     edgePadding: Dp,
@@ -82,19 +116,21 @@ internal fun BoxScope.RouteShortcutTray(
     val resources = LocalResources.current
     var headingReferenceIndex by remember(headingReferenceTestActive) { mutableIntStateOf(0) }
     val headingReferenceDeg = headingReferenceIndex * 90f
-    Box(
+    val chipSize = ShortcutChipSize(actionHeight)
+    BoxWithConstraints(
         modifier =
             Modifier
                 .align(Alignment.Center)
                 .fillMaxSize(),
     ) {
+        val timeRoom = if (timeShown) shortcutTrayTimeRoom(maxHeight, actionHeight) else ShortcutTrayTimeRoom()
         AnimatedVisibility(
             visible = expanded,
             modifier =
                 Modifier
                     .align(Alignment.Center)
                     // Center the 2×2 grid on the side buttons, with Full one row above.
-                    .offset(y = -24.dp),
+                    .offset(y = timeRoom.trayDrop - TRAY_ROW_HEIGHT / 2),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -102,7 +138,7 @@ internal fun BoxScope.RouteShortcutTray(
                 modifier =
                     Modifier
                         .heightIn(
-                            max = 144.dp,
+                            max = TRAY_ROW_HEIGHT * TRAY_ROWS,
                         ).verticalScroll(rememberScrollState(), enabled = headingReferenceTestActive),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -118,12 +154,12 @@ internal fun BoxScope.RouteShortcutTray(
                                     R.string.gpx_ref,
                                     headingReferenceLabel(headingReferenceIndex, resources),
                                 ),
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = { headingReferenceIndex = (headingReferenceIndex + 1) % 4 },
                         )
                         ShortcutActionChip(
                             text = stringResource(R.string.gpx_mark),
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = { onHeadingReferenceMark(headingReferenceDeg) },
                         )
                     }
@@ -137,7 +173,7 @@ internal fun BoxScope.RouteShortcutTray(
                                 R.string.navigation_map_focus_shortcut
                             },
                         ),
-                    height = actionHeight,
+                    size = ShortcutChipSize(actionHeight, visualDrop = timeRoom.fullDrop),
                     onClick = onMapFocusClick,
                     accessibilityLabel =
                         stringResource(
@@ -164,7 +200,7 @@ internal fun BoxScope.RouteShortcutTray(
                     Column {
                         ShortcutActionChip(
                             text = stringResource(R.string.common_poi),
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = onCreatePoiClick,
                         ) {
                             Icon(
@@ -176,7 +212,7 @@ internal fun BoxScope.RouteShortcutTray(
                         }
                         ShortcutActionChip(
                             text = stringResource(R.string.common_gpx),
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = onGpxToolsClick,
                         ) {
                             Icon(
@@ -190,7 +226,7 @@ internal fun BoxScope.RouteShortcutTray(
                     Column {
                         ShortcutActionChip(
                             text = stringResource(R.string.gpx_stay),
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = onKeepAppOpenClick,
                         ) {
                             Icon(
@@ -216,7 +252,7 @@ internal fun BoxScope.RouteShortcutTray(
                                     recordingSaving -> stringResource(R.string.common_save)
                                     else -> stringResource(R.string.common_rec)
                                 },
-                            height = actionHeight,
+                            size = chipSize,
                             onClick = onRecordingClick,
                         ) {
                             RecordingShortcutIcon(
@@ -276,15 +312,15 @@ private fun headingReferenceLabel(
 @Suppress("FunctionNaming")
 private fun ShortcutActionChip(
     text: String,
-    height: Dp,
+    size: ShortcutChipSize,
     onClick: () -> Unit,
     accessibilityLabel: String? = null,
     icon: (@Composable () -> Unit)? = null,
 ) {
-    val hitTargetHeight = height.coerceAtLeast(48.dp)
+    val hitTargetHeight = size.height.coerceAtLeast(TRAY_ROW_HEIGHT)
     val hitTargetWidth = 68.dp.coerceAtLeast(48.dp)
     val visualWidth = 64.dp
-    val visualHeight = (height + 6.dp).coerceIn(32.dp, 36.dp)
+    val visualHeight = shortcutChipHeight(size.height)
 
     Box(
         modifier =
@@ -302,6 +338,7 @@ private fun ShortcutActionChip(
         Row(
             modifier =
                 Modifier
+                    .offset(y = size.visualDrop)
                     .width(visualWidth)
                     .height(visualHeight)
                     .background(

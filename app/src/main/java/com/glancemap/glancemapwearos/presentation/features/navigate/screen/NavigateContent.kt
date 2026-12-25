@@ -767,8 +767,7 @@ internal fun NavigateContent(
         !fullScreenPopupExpanded &&
             adaptive.fontScale > 1f &&
             ((showScaleBar && mapChrome.shows(MapFocusControl.SCALE)) || routeToolModeActive)
-    val shouldSuppressNavigateTime =
-        shortcutTrayExpanded || !mapChrome.shows(MapFocusControl.TIME) || suppressNavigateTimeForLayout
+    val shouldSuppressNavigateTime = !mapChrome.shows(MapFocusControl.TIME) || suppressNavigateTimeForLayout
     MapFocusModeEffects(mapFocusState)
     val overlayOwnsRotary = expandedOverlayState.overlayOwnsRotary
 
@@ -1363,6 +1362,7 @@ internal fun NavigateContent(
                 if (mapChrome.showToolsControl) {
                     RouteShortcutTray(
                         expanded = shortcutTrayExpanded,
+                        timeShown = clockChipWidthPx > 0,
                         mapFocusMode = mapFocusState.mapFocusMode,
                         keepAppOpen = keepAppOpen,
                         edgePadding = sideButtonEdgePadding,
@@ -1455,17 +1455,17 @@ internal fun NavigateContent(
                 )
             }
 
-            // The tray owns the top-center slot; its REC shortcut keeps recording actions available.
+            // The open tray leaves room for the time only; its REC shortcut keeps recording actions available.
             CenteredNavigateTimeChip(
                 visible =
                     !fullScreenPopupExpanded &&
-                        !shortcutTrayExpanded &&
                         !suppressNavigateTimeForLayout &&
-                        (
-                            (mapChrome.shows(MapFocusControl.TIME) && showNavigateTime) ||
-                                traceRecordingState.active ||
-                                traceRecordingState.saving
+                        shouldShowNavigateTimeChip(
+                            showTime = showNavigateTime && mapChrome.shows(MapFocusControl.TIME),
+                            recordingActive = traceRecordingState.active || traceRecordingState.saving,
+                            toolsOpen = shortcutTrayExpanded,
                         ),
+                toolsOpen = shortcutTrayExpanded,
                 showTime = showNavigateTime && mapChrome.shows(MapFocusControl.TIME),
                 isScreenInteractive = screenState.isInteractive,
                 timeFormat = navigateTimeFormat,

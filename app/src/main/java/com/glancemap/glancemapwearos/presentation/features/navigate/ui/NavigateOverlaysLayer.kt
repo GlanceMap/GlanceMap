@@ -486,6 +486,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
     if (mapChrome.showToolsControl) {
         RouteShortcutTray(
             expanded = shortcutTrayExpanded,
+            timeShown = clockChipWidth > 0.dp,
             mapFocusMode = mapFocusMode,
             keepAppOpen = keepAppOpen,
             edgePadding = sideButtonEdgePadding,

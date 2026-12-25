@@ -50,18 +50,41 @@ class NavigateVisualWorkPolicyTest {
             shouldEnableNavigateTimeChipTap(
                 recordingActive = true,
                 guidanceSessionActive = false,
+                toolsOpen = false,
             ),
         )
         assertTrue(
             shouldEnableNavigateTimeChipTap(
                 recordingActive = false,
                 guidanceSessionActive = true,
+                toolsOpen = false,
             ),
         )
         assertFalse(
             shouldEnableNavigateTimeChipTap(
                 recordingActive = false,
                 guidanceSessionActive = false,
+                toolsOpen = false,
+            ),
+        )
+    }
+
+    @Test
+    fun openToolsKeepTheTimeButNotTheRecordingStatus() {
+        assertTrue(shouldShowNavigateTimeChip(showTime = true, recordingActive = false, toolsOpen = true))
+        assertTrue(shouldShowNavigateTimeChip(showTime = true, recordingActive = true, toolsOpen = true))
+        assertTrue(shouldShowNavigateTimeChip(showTime = false, recordingActive = true, toolsOpen = false))
+        assertFalse(shouldShowNavigateTimeChip(showTime = false, recordingActive = true, toolsOpen = true))
+        assertFalse(shouldShowNavigateTimeChip(showTime = false, recordingActive = false, toolsOpen = false))
+    }
+
+    @Test
+    fun navigateTimeChipLetsTapsThroughToTheOpenTools() {
+        assertFalse(
+            shouldEnableNavigateTimeChipTap(
+                recordingActive = true,
+                guidanceSessionActive = true,
+                toolsOpen = true,
             ),
         )
     }

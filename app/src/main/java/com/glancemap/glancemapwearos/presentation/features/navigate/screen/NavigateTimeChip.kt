@@ -42,6 +42,7 @@ import kotlinx.coroutines.isActive
 @Composable
 internal fun CenteredNavigateTimeChip(
     visible: Boolean,
+    toolsOpen: Boolean,
     showTime: Boolean,
     isScreenInteractive: Boolean,
     timeFormat: String,
@@ -98,6 +99,7 @@ internal fun CenteredNavigateTimeChip(
         shouldEnableNavigateTimeChipTap(
             recordingActive = recordingActive,
             guidanceSessionActive = guidanceSessionActive,
+            toolsOpen = toolsOpen,
         )
     Box(
         modifier =
