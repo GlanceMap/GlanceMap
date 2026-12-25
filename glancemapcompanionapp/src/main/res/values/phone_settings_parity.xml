@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_settings_turn_by_turn">Turn-by-turn settings</string>
+    <string name="phone_settings_turn_by_turn">Guidance settings</string>
     <string name="phone_settings_turn_by_turn_summary">Voice and vibration alerts, best start</string>
     <string name="phone_rec_distance_vibration">Distance vibration</string>
     <string name="phone_rec_time_vibration">Time vibration</string>
-    <string name="phone_rec_with_guidance">REC with guidance</string>
+    <string name="phone_rec_with_guidance">Record with guidance</string>
     <string name="phone_rec_dashboard">Dashboard</string>
     <string name="phone_rec_dashboard_summary">Rows and metrics</string>
     <string name="phone_rec_dashboard_page">Row %1$d of %2$d</string>
@@ -67,7 +67,7 @@
     <string name="phone_fullscreen_mode">Fullscreen mode</string>
     <string name="phone_gpx_tools_settings">Route creation</string>
     <string name="phone_gpx_tools_summary">Route creation defaults</string>
-    <string name="phone_gpx_advanced_filter">Advanced Filter</string>
+    <string name="phone_gpx_advanced_filter">Advanced filter</string>
     <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent in guidance and hike plans. Most tracks can stay on the defaults.</string>
     <string name="phone_gpx_filter_auto_adjust">Auto-adjust per route</string>
     <string name="phone_gpx_filter_smoothing">Smoothing distance: %1$s</string>
@@ -93,7 +93,7 @@
     <string name="phone_route_custom_hike">Custom hike</string>
     <string name="phone_route_touring_bike">Touring bike</string>
     <string name="phone_route_road_bike">Roadbike</string>
-    <string name="phone_route_quiet_road_bike">Roadbike Low-traffic</string>
+    <string name="phone_route_quiet_road_bike">Roadbike low-traffic</string>
     <string name="phone_route_gravel">Gravel</string>
     <string name="phone_route_mtb">MTB</string>
     <string name="phone_route_moderate">Moderate</string>
@@ -141,7 +141,7 @@
         <item quantity="other">%1$d map files</item>
     </plurals>
     <string name="phone_rec_source">Source</string>
-    <string name="phone_rec_source_summary">GPS, DEM &amp; sensors</string>
+    <string name="phone_rec_source_summary">GPS, elevation &amp; sensors</string>
     <string name="phone_rec_advanced_summary">Smoothing, progress vibration</string>
     <string name="map_tools_settings_luggage_weight">Luggage weight</string>
     <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
@@ -164,7 +164,7 @@
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d POI file</item><item quantity="other">%1$d POI files</item></plurals>
     <string name="phone_sensor_capabilities_summary">%1$d of %2$d available</string>
     <string name="phone_ext_sensors_heading">External sensors</string>
-    <string name="phone_ext_sensors_hint">Link a Bluetooth heart-rate chest strap. It connects while REC runs and gives the recording its heart rate.</string>
+    <string name="phone_ext_sensors_hint">Link a Bluetooth heart-rate chest strap. It connects while you record and gives the recording its heart rate.</string>
     <string name="phone_ext_scan">Scan sensors</string>
     <string name="phone_ext_stop_scan">Stop scan</string>
     <string name="phone_ext_allow_bluetooth">Allow Bluetooth</string>
@@ -180,11 +180,11 @@
     <string name="phone_ext_heart_strap">Heart strap</string>
     <string name="phone_ext_connected">Connected</string>
     <string name="phone_ext_connecting">Connecting</string>
-    <string name="phone_ext_not_connected">Connects while REC runs</string>
+    <string name="phone_ext_not_connected">Connects while recording</string>
     <string name="phone_ext_battery">Battery %1$d%%</string>
     <string name="phone_ext_forget">Forget</string>
     <string name="phone_ext_forget_title">Forget this sensor?</string>
-    <string name="phone_ext_forget_message">%1$s will no longer connect during REC.</string>
+    <string name="phone_ext_forget_message">%1$s will no longer connect while recording.</string>
     <string name="phone_ext_unsupported">%1$s is not supported on the phone yet</string>
     <string name="phone_ext_unsupported_detail">The phone records heart rate from a Bluetooth chest strap. Run pods and bike sensors work on the watch.</string>
     <string name="phone_ext_unnamed_device">Bluetooth device %1$s</string>

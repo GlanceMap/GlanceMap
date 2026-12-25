@@ -2,7 +2,7 @@
     <string name="library_snap_to_trails">"An Wege anpassen"</string>
     <string name="snap_trails_working">"Wird an Wege angepasst…"</string>
     <string name="snap_trails_progress">"Wird an Wege angepasst… %1$d von %2$d"</string>
-    <string name="snap_trails_missing_data">"Die Routing-Dateien für dieses Gebiet fehlen auf dem Telefon. Lade sie herunter und fahre dann fort."</string>
+    <string name="snap_trails_missing_data">"Die Routingdaten für dieses Gebiet fehlen auf dem Telefon. Lade sie herunter und fahre dann fort."</string>
     <string name="snap_trails_on_trails">"%1$d%% auf Wegen"</string>
     <string name="snap_trails_failed">"Diese Aufzeichnung konnte nicht an Wege angepasst werden. Es wurde nichts gespeichert."</string>
     <string name="snap_trails_save_failed">"Die angepasste Route konnte nicht gespeichert werden."</string>

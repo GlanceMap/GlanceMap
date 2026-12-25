@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="phone_settings_turn_by_turn">Abbiegehinweise</string>
+    <string name="phone_settings_turn_by_turn">Zielführungseinstellungen</string>
     <string name="phone_settings_turn_by_turn_summary">Sprach- und Vibrationshinweise, bester Start</string>
     <string name="phone_rec_distance_vibration">Vibration nach Distanz</string>
     <string name="phone_rec_time_vibration">Vibration nach Zeit</string>
-    <string name="phone_rec_with_guidance">REC mit Führung</string>
+    <string name="phone_rec_with_guidance">Aufzeichnen mit Zielführung</string>
     <string name="phone_rec_dashboard">Dashboard</string>
     <string name="phone_rec_dashboard_summary">Zeilen und Messwerte</string>
     <string name="phone_rec_dashboard_page">Zeile %1$d von %2$d</string>
@@ -68,13 +68,13 @@
     <string name="phone_gpx_tools_settings">Routenerstellung</string>
     <string name="phone_gpx_tools_summary">Standards für die Routenerstellung</string>
     <string name="phone_gpx_advanced_filter">Erweiterter Filter</string>
-    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Führung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
+    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Zielführung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
     <string name="phone_gpx_filter_auto_adjust">Automatisch pro Route anpassen</string>
     <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$s</string>
     <string name="phone_gpx_filter_noise">Rauschschwelle: %1$s</string>
     <string name="phone_gpx_filter_trend">Trendschwelle: %1$s</string>
     <string name="phone_guidance_compact_popup">Kleines Karten-Pop-up</string>
-    <string name="phone_guidance_screen_off_saver">Sparmodus bei ausgeschaltetem Bildschirm: spätere Hinweise, nur Führung</string>
+    <string name="phone_guidance_screen_off_saver">Sparmodus bei ausgeschaltetem Bildschirm: spätere Hinweise, nur Zielführung</string>
     <string name="phone_guidance_elevation_progress">Höhenfortschritt (▲ bergauf · ▼ bergab)</string>
     <string name="phone_gps_screen_on">Bildschirm an</string>
     <string name="phone_gps_screen_off">Bildschirm aus</string>
@@ -133,7 +133,7 @@
     <string name="phone_folder_sd_card">SD-Karte</string>
     <string name="phone_map_folder_selected_path">Kartenordner: %1$s</string>
     <string name="phone_rec_source">Quelle</string>
-    <string name="phone_rec_source_summary">GPS, DEM &amp; Sensoren</string>
+    <string name="phone_rec_source_summary">GPS, Höhe &amp; Sensoren</string>
     <string name="phone_rec_advanced_summary">Glättung, Fortschrittsvibration</string>
     <string name="map_tools_settings_luggage_weight">Gepäckgewicht</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>

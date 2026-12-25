@@ -42,7 +42,7 @@ class ThemeViewModelDemSupportResourceTest {
             )
 
         assertEquals(
-            "DEM download timed out. Retry when the watch internet connection is stable.",
+            "Elevation download timed out. Retry when the watch internet connection is stable.",
             message,
         )
     }

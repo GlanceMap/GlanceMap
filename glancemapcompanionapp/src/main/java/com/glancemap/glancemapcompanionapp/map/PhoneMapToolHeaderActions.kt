@@ -212,12 +212,11 @@ private fun PhoneRecordingActivityChip(
     )
 }
 
-/** "REC" before a recording, a red "● REC" while recording, and a yellow paused or auto-paused chip. */
+/** "Record" before a recording, a red "● Recording" chip during it, and a yellow paused or auto-paused chip. */
 @Composable
 private fun PhoneRecordingStatusChip(session: RecordingSessionLifecycleState) {
-    val title = stringResource(R.string.map_tool_rec_title)
     if (session.phase != RecordingSessionPhase.RECORDING && session.phase != RecordingSessionPhase.PAUSED) {
-        Text(title, maxLines = 1)
+        Text(stringResource(R.string.map_tool_rec_title), maxLines = 1)
         return
     }
     val paused = session.phase == RecordingSessionPhase.PAUSED
@@ -238,7 +237,7 @@ private fun PhoneRecordingStatusChip(session: RecordingSessionLifecycleState) {
                 modifier = Modifier.size(if (paused) 14.dp else 10.dp),
             )
             Text(
-                text = if (paused) stringResource(phoneRecordingChipStatus(session)) else title,
+                text = stringResource(phoneRecordingChipStatus(session)),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

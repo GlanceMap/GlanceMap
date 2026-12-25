@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_watch_navigation">"Navegación"</string>
+    <string name="live_watch_navigation">"Guiado"</string>
     <string name="live_watch_page">"Página %1$d"</string>
     <string name="live_watch_show_all_pages">"Mostrar todas las páginas"</string>
     <string name="live_watch_show_fewer_pages">"Mostrar menos páginas"</string>

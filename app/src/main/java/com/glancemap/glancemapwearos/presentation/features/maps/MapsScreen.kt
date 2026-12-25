@@ -752,7 +752,7 @@ fun MapsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Landscape,
-                        contentDescription = stringResource(R.string.maps_dem_data),
+                        contentDescription = stringResource(R.string.maps_elevation_data),
                         modifier = Modifier.size(headerActionIconSize),
                     )
                 }

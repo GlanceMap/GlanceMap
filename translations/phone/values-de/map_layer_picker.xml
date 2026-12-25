@@ -36,7 +36,7 @@
     <string name="map_layer_picker_group_offline">Offline</string>
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_no_map">Keine Karte</string>
-    <string name="map_layer_no_map_detail">Nur deine Tracks, POIs und Position</string>
+    <string name="map_layer_no_map_detail">Nur deine Routen, POIs und Position</string>
     <string name="map_layer_picker_imagery_date_unknown">"Aufnahmedatum unbekannt · online"</string>
     <string name="map_layer_overlays_title">Overlays</string>
     <string name="map_layer_overlay_seamarks">Seezeichen</string>

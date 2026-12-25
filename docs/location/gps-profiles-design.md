@@ -119,7 +119,7 @@ Rules:
 - **Switching mid-recording**: the profile keeps its target ("a point about every 30 s") and the
   other source's request applies.
 
-## Level 2: TBT GPS mode (TBT settings)
+## Level 2: TBT GPS mode (Guidance settings)
 
 | Mode | Screen off | Screen on | Screen-off alerts |
 |---|---|---|---|

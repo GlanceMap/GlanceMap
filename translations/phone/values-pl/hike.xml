@@ -90,11 +90,11 @@
     <string name="hike_checkpoint_near_route">Wybierz punkt na trasie.</string>
 
 
-    <string name="hike_close_all_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_close_all_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Wszystkie plany zostaną zachowane, jeśli ponownie otworzysz trasy. Nagrywanie i prowadzenie na zegarku działają niezależnie.</string>
 
     <string name="hike_close_all_tabs">Zamknij wszystkie karty</string>
 
-    <string name="hike_close_active_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Jej plan zostanie zachowany, jeśli ponownie otworzysz trasę. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_close_active_message">Prowadzenie w telefonie podąża za bieżącą aktywnością i zostanie zatrzymane. Jej plan zostanie zachowany, jeśli ponownie otworzysz trasę. Nagrywanie i prowadzenie na zegarku działają niezależnie.</string>
 
     <string name="hike_close_active_title">Zamknąć bieżącą aktywność?</string>
 
@@ -151,7 +151,7 @@
 
     <string name="hike_set_departure_cta">Ustaw godzinę wyjścia, aby zobaczyć pogodę</string>
 
-    <string name="hike_settings_title">Ustawienia TBT</string>
+    <string name="hike_settings_title">Ustawienia prowadzenia</string>
 
     <string name="hike_share_plan">Udostępnij plan</string>
 

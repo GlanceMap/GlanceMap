@@ -310,7 +310,7 @@ the toggle (`showsLiveRoute`), but not beside another tool or over a full-screen
 immediately asks the user to pan the map or reports that it is waiting for GPS. Showing the card
 also installs the bundled routing profiles and parses the active preset's profile into BRouter's
 shared profile cache in the background (`warmUpOfflinePreview`), so the first route does not pay for
-that parse; routing packs are still read per route. It uses the current trusted GPS fix and the
+that parse; routing data is still read per route. It uses the current trusted GPS fix and the
 detached map pointer. Offline routing starts after 150 ms of pointer stillness. The card reports that it is finding a route as soon as
 a destination is available, with a small spinner. While the next route is found, the card stays in
 place with the last route's figures and its Lock and Save buttons turned off; the old line leaves the
@@ -321,7 +321,7 @@ current follow mode. Active recording or guidance supplies fixes at its own cade
 the existing interval-based freshness window. GPS movements under 15 m reuse the current
 origin for that target. Leaving the map, turning GPS off, opening a competing map
 tool, starting a storage move, or changing the target cancels the old request. The preview
-tries installed routing packs for every target. Going online uses the one Online routing switch in GPX
+tries installed routing data for every target. Going online uses the one Online routing switch in Route
 creation settings, shared with Route creation and off by default (`PhoneGeneralSettingsPreferences.isOnlineRoutingEnabled`;
 it replaced a separate live routing fallback switch). When packs are missing and the switch is off, the card
 explains what going online sends and offers to enable it; the button turns the switch on and keeps it on. While it

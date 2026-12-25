@@ -2,7 +2,7 @@
     <string name="library_snap_to_trails">"Caler sur les sentiers"</string>
     <string name="snap_trails_working">"Calage sur les sentiers…"</string>
     <string name="snap_trails_progress">"Calage sur les sentiers… %1$d sur %2$d"</string>
-    <string name="snap_trails_missing_data">"Les fichiers de routage de cette zone ne sont pas sur le téléphone. Téléchargez-les, puis continuez."</string>
+    <string name="snap_trails_missing_data">"Les données d’itinéraire de cette zone ne sont pas sur le téléphone. Téléchargez-les, puis continuez."</string>
     <string name="snap_trails_on_trails">"%1$d%% sur sentiers"</string>
     <string name="snap_trails_failed">"Impossible de caler cet enregistrement sur les sentiers. Rien n'a été enregistré."</string>
     <string name="snap_trails_save_failed">"Impossible d'enregistrer l'itinéraire calé."</string>

@@ -47,11 +47,11 @@ class WatchTranslationResourceTest {
             resources.getString(R.string.download_area_size, "120 MB", "Europe"),
         )
         assertEquals(
-            "DEM tile has invalid HGT size: 1 byte.",
+            "Elevation file has invalid HGT size: 1 byte.",
             resources.getQuantityString(R.plurals.dem_dem_tile_has_invalid_hgt_size_bytes, 1, 1L),
         )
         assertEquals(
-            "DEM tile has invalid HGT size: 2 bytes.",
+            "Elevation file has invalid HGT size: 2 bytes.",
             resources.getQuantityString(R.plurals.dem_dem_tile_has_invalid_hgt_size_bytes, 2, 2L),
         )
         assertEquals(

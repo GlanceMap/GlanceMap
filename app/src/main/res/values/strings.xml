@@ -43,7 +43,7 @@
     <string name="map_open_display_settings">Open display settings</string>
     <string name="map_zoom">Zoom</string>
     <string name="map_open_zoom_settings">Open zoom settings</string>
-    <string name="map_recenter_delay_seconds">Recenter Delay: %1$ds</string>
+    <string name="map_recenter_delay_seconds">Recenter delay: %1$ds</string>
     <string name="map_dem_download_progress">Elevation %1$d%% · %2$d/%3$d</string>
 
     <string name="navigation_updating_map">Updating map</string>
@@ -56,32 +56,32 @@
     <string name="navigation_auto_recenter_off">Auto recenter off</string>
     <string name="navigation_auto_recenter_badge" translatable="false">A</string>
 
-    <string name="gps_source">GPS Source</string>
-    <string name="gps_source_watch_only">Watch Only (more ⚡)</string>
-    <string name="gps_source_auto">Auto (Watch + Phone)</string>
+    <string name="gps_source">GPS source</string>
+    <string name="gps_source_watch_only">Watch only (more ⚡)</string>
+    <string name="gps_source_auto">Auto (watch + phone)</string>
     <string name="gps_profile">GPS profile</string>
     <string name="gps_profile_rec_summary">REC: %1$s on · %2$s off</string>
-    <string name="gps_profile_tbt_summary">TBT: %1$s on · %2$s off</string>
+    <string name="gps_profile_tbt_summary">Guidance: %1$s on · %2$s off</string>
     <string name="gps_advanced">Advanced</string>
-    <string name="gps_advanced_summary">Custom REC and TBT timing</string>
+    <string name="gps_advanced_summary">Custom REC and guidance timing</string>
     <string name="gps_settings">GPS settings</string>
     <string name="gps_profiles_and_source">Profiles and source</string>
     <string name="gps_basic_interval_summary">Basic GPS uses 3s when the screen is on.</string>
-    <string name="gps_recording_guidance_interval_summary">REC + TBT: shorter timing is used.</string>
+    <string name="gps_recording_guidance_interval_summary">REC + guidance: shorter timing is used.</string>
     <string name="gps_recording_activity_summary">Hike: 3s. Bike: 1s.</string>
     <string name="screen_on">Screen on</string>
     <string name="screen_off">Screen off</string>
     <string name="gps_recording_screen_on">REC screen on</string>
     <string name="gps_recording_screen_off">REC screen off</string>
-    <string name="gps_recording_off_warning">REC can have gaps while the screen is off.</string>
-    <string name="gps_recording_screen_off_disabled_warning">Screen-off REC GPS is off. Saved recordings can have gaps, and GPS may take a moment to catch up when you look at the watch.</string>
+    <string name="gps_recording_off_warning">Recordings can have gaps while the screen is off.</string>
+    <string name="gps_recording_screen_off_disabled_warning">GPS for recording is off while the screen is off. Saved recordings can have gaps, and GPS may take a moment to catch up when you look at the watch.</string>
     <string name="gps_auto_pause">Auto-pause</string>
-    <string name="gps_guidance_screen_on">TBT screen on</string>
-    <string name="gps_guidance_screen_off">TBT screen off</string>
-    <string name="gps_guidance_screen_on_off_warning">TBT will use normal map GPS only while the screen is on.</string>
-    <string name="gps_guidance_screen_off_warning">TBT alerts pause while the screen is off.</string>
-    <string name="gps_guidance_screen_off_disabled_warning">Screen-off TBT GPS is off. Alerts will not work while the screen is off, and GPS may take a moment to catch up when you look at the watch.</string>
-    <string name="gps_guidance_screen_on_disabled_warning">Screen-on TBT GPS is off. TBT can still use normal map GPS when available.</string>
+    <string name="gps_guidance_screen_on">Guidance screen on</string>
+    <string name="gps_guidance_screen_off">Guidance screen off</string>
+    <string name="gps_guidance_screen_on_off_warning">Guidance will use normal map GPS only while the screen is on.</string>
+    <string name="gps_guidance_screen_off_warning">Guidance alerts pause while the screen is off.</string>
+    <string name="gps_guidance_screen_off_disabled_warning">Guidance GPS is off while the screen is off. Alerts will not work while the screen is off, and GPS may take a moment to catch up when you look at the watch.</string>
+    <string name="gps_guidance_screen_on_disabled_warning">Guidance GPS is off while the screen is on. Guidance can still use normal map GPS when available.</string>
     <string name="gps_use_other_apps">Use GPS from other apps</string>
     <string name="gps_other_apps_on_during_capture">On during capture</string>
     <string name="gps_other_apps_off_during_capture">Off during capture</string>
@@ -153,12 +153,12 @@
     <string name="common_source">"Source"</string>
     <string name="common_speed">"Speed"</string>
     <string name="common_start">"Start"</string>
-    <string name="common_tbt">"TBT"</string>
+    <string name="common_tbt">"Guidance"</string>
     <string name="common_this_watch_does_not_expose_a_hardware_compass_to_apps_maps_gps_navigat">"This watch does not expose a hardware compass to apps. Maps, GPS navigation and activity recording will continue to work, but compass-follow map rotation and directional heading may be limited."</string>
     <string name="common_time">"Time"</string>
     <string name="common_unavailable">"Unavailable"</string>
     <string name="common_value_unit">"%1$s %2$s"</string>
-    <string name="common_wait_for_a_fresh_gps_position_then_start_rec_again">"Wait for a fresh GPS position, then start REC again."</string>
+    <string name="common_wait_for_a_fresh_gps_position_then_start_rec_again">"Wait for a fresh GPS position, then start recording again."</string>
     <string name="common_yes">"Yes"</string>
     <plurals name="compass_calibration_hold_instructions">
         <item quantity="one">"Then hold still for %1$d second."</item>
@@ -234,34 +234,34 @@
     </plurals>
     <string name="dem_checking_watch_internet">"Checking watch internet..."</string>
     <plurals name="dem_dem_download_complete_upstream_tiles_unavailable">
-        <item quantity="one">"DEM download complete: %1$d upstream tile unavailable."</item>
-        <item quantity="other">"DEM download complete: %1$d upstream tiles unavailable."</item>
+        <item quantity="one">"Elevation download complete: %1$d upstream tile unavailable."</item>
+        <item quantity="other">"Elevation download complete: %1$d upstream tiles unavailable."</item>
     </plurals>
-    <string name="dem_dem_download_failed">"DEM download failed."</string>
-    <string name="dem_dem_download_incomplete">"DEM download incomplete."</string>
+    <string name="dem_dem_download_failed">"Elevation download failed."</string>
+    <string name="dem_dem_download_incomplete">"Elevation download incomplete."</string>
     <plurals name="dem_dem_download_incomplete_failed">
-        <item quantity="one">"DEM download incomplete: %1$d failed."</item>
-        <item quantity="other">"DEM download incomplete: %1$d failed."</item>
+        <item quantity="one">"Elevation download incomplete: %1$d failed."</item>
+        <item quantity="other">"Elevation download incomplete: %1$d failed."</item>
     </plurals>
-    <string name="dem_dem_download_incomplete_retry_to_finish">"DEM download incomplete. Retry to finish."</string>
-    <string name="dem_dem_download_incomplete_unavailable_failed">"DEM download incomplete: %1$s, %2$s."</string>
-    <string name="dem_dem_download_successful">"DEM download successful."</string>
-    <string name="dem_dem_download_timed_out_retry_when_the_watch_internet_connection_is_sta">"DEM download timed out. Retry when the watch internet connection is stable."</string>
+    <string name="dem_dem_download_incomplete_retry_to_finish">"Elevation download incomplete. Retry to finish."</string>
+    <string name="dem_dem_download_incomplete_unavailable_failed">"Elevation download incomplete: %1$s, %2$s."</string>
+    <string name="dem_dem_download_successful">"Elevation download successful."</string>
+    <string name="dem_dem_download_timed_out_retry_when_the_watch_internet_connection_is_sta">"Elevation download timed out. Retry when the watch internet connection is stable."</string>
     <plurals name="dem_dem_gzip_contains_invalid_hgt_size_bytes">
-        <item quantity="one">"DEM GZIP contains invalid HGT size: %1$d byte."</item>
-        <item quantity="other">"DEM GZIP contains invalid HGT size: %1$d bytes."</item>
+        <item quantity="one">"Elevation GZIP contains invalid HGT size: %1$d byte."</item>
+        <item quantity="other">"Elevation GZIP contains invalid HGT size: %1$d bytes."</item>
     </plurals>
     <plurals name="dem_dem_tile_has_invalid_hgt_size_bytes">
-        <item quantity="one">"DEM tile has invalid HGT size: %1$d byte."</item>
-        <item quantity="other">"DEM tile has invalid HGT size: %1$d bytes."</item>
+        <item quantity="one">"Elevation file has invalid HGT size: %1$d byte."</item>
+        <item quantity="other">"Elevation file has invalid HGT size: %1$d bytes."</item>
     </plurals>
-    <string name="dem_dem_tile_is_empty">"DEM tile is empty."</string>
-    <string name="dem_dem_tile_was_not_saved">"DEM tile was not saved."</string>
+    <string name="dem_dem_tile_is_empty">"Elevation file is empty."</string>
+    <string name="dem_dem_tile_was_not_saved">"Elevation file was not saved."</string>
     <plurals name="dem_dem_zip_contains_invalid_hgt_size_bytes">
-        <item quantity="one">"DEM ZIP contains invalid HGT size: %1$d byte."</item>
-        <item quantity="other">"DEM ZIP contains invalid HGT size: %1$d bytes."</item>
+        <item quantity="one">"Elevation ZIP contains invalid HGT size: %1$d byte."</item>
+        <item quantity="other">"Elevation ZIP contains invalid HGT size: %1$d bytes."</item>
     </plurals>
-    <string name="dem_dem_zip_does_not_contain_an_hgt_file">"DEM ZIP does not contain an HGT file."</string>
+    <string name="dem_dem_zip_does_not_contain_an_hgt_file">"Elevation ZIP does not contain an HGT file."</string>
     <string name="dem_detailed">"Detailed"</string>
     <string name="dem_detailed_terrain">"Detailed terrain"</string>
     <plurals name="dem_downloaded_count">
@@ -274,9 +274,9 @@
         <item quantity="other">"%1$d failed"</item>
     </plurals>
     <string name="dem_failed_reading_selected_map_area">"Failed reading selected map area."</string>
-    <string name="dem_invalid_tile">"Invalid DEM tile."</string>
-    <string name="dem_no_dem_tiles_required_for_this_map">"No DEM tiles required for this map."</string>
-    <string name="dem_no_internet_on_watch_downloaded_already_on_watch_remaining_reconnect_a">"No internet on watch. %1$s, %2$s, %3$s. Reconnect and retry to finish DEM."</string>
+    <string name="dem_invalid_tile">"Invalid elevation file."</string>
+    <string name="dem_no_dem_tiles_required_for_this_map">"No elevation data needed for this map."</string>
+    <string name="dem_no_internet_on_watch_downloaded_already_on_watch_remaining_reconnect_a">"No internet on watch. %1$s, %2$s, %3$s. Reconnect and retry to finish the elevation download."</string>
     <string name="dem_no_map_selected_select_a_map_first">"No map selected. Select a .map first."</string>
     <string name="dem_reading_map_area">"Reading map area..."</string>
     <plurals name="dem_remaining_count">
@@ -375,7 +375,7 @@
     <string name="download_cancelled">"Cancelled"</string>
     <string name="download_cannot_create_download_directory">"Cannot create download directory"</string>
     <string name="download_cannot_reach_phone_http_server">"Cannot reach phone HTTP server (%1$s)"</string>
-    <string name="download_cannot_read_map_bounds_for_dem">"Cannot read map bounds for DEM."</string>
+    <string name="download_cannot_read_map_bounds_for_dem">"Cannot read map bounds for elevation data."</string>
     <string name="download_cannot_read_map_bounds_for_refuges_info">"Cannot read map bounds for Refuges.info."</string>
     <string name="download_cannot_read_map_bounds_for_routing">"Cannot read map bounds for routing."</string>
     <string name="download_changed_files">"\n\nChanged: %1$s"</string>
@@ -415,17 +415,17 @@
     <string name="download_delete_bundle">"Delete bundle?"</string>
     <string name="download_delete_failed">"Delete failed"</string>
     <string name="download_delete_mode">"Delete mode"</string>
-    <string name="download_dem">"%1$s DEM"</string>
-    <string name="download_dem_needs_the_map_in_this_bundle_or_an_installed_map_for">"DEM needs the map in this bundle or an installed map for %1$s."</string>
-    <string name="download_dem_tile_has_an_invalid_gzip_header">"DEM tile has an invalid GZIP header."</string>
-    <string name="download_dem_tile_has_an_invalid_uncompressed_size">"DEM tile has an invalid uncompressed size."</string>
-    <string name="download_dem_tile_is_missing_empty_or_truncated">"DEM tile is missing, empty, or truncated."</string>
+    <string name="download_dem">"Elevation: %1$s"</string>
+    <string name="download_dem_needs_the_map_in_this_bundle_or_an_installed_map_for">"Elevation data needs the map in this bundle or an installed map for %1$s."</string>
+    <string name="download_dem_tile_has_an_invalid_gzip_header">"Elevation file has an invalid GZIP header."</string>
+    <string name="download_dem_tile_has_an_invalid_uncompressed_size">"Elevation file has an invalid uncompressed size."</string>
+    <string name="download_dem_tile_is_missing_empty_or_truncated">"Elevation file is missing, empty, or truncated."</string>
     <string name="download_dem_tile_progress_detail">"%1$s %2$d/%3$d · %4$s"</string>
     <plurals name="download_dem_tiles">
-        <item quantity="one">"%1$s DEM · %2$d tile"</item>
-        <item quantity="other">"%1$s DEM · %2$d tiles"</item>
+        <item quantity="one">"Elevation: %1$s · %2$d tile"</item>
+        <item quantity="other">"Elevation: %1$s · %2$d tiles"</item>
     </plurals>
-    <string name="download_dem_unavailable">"%1$s DEM unavailable"</string>
+    <string name="download_dem_unavailable">"Elevation data unavailable: %1$s"</string>
     <string name="download_download_canceled">"Download canceled"</string>
     <string name="download_download_complete">"Download complete"</string>
     <string name="download_download_failed">"Download failed"</string>
@@ -436,7 +436,7 @@
     <string name="download_elevation">"%1$s elevation"</string>
     <string name="download_elevation_adds_altitude_slope_and_terrain_shading">"Elevation adds altitude, slope, and terrain shading capability."</string>
     <string name="download_elevation_quality">"Elevation quality"</string>
-    <string name="download_enable_maps_poi_routing_dem_or_refuges_info_in_bundle_settings">"Enable Maps, POI, Routing, DEM, or Refuges.info in Bundle settings."</string>
+    <string name="download_enable_maps_poi_routing_dem_or_refuges_info_in_bundle_settings">"Enable Maps, POI, Routing, Elevation, or Refuges.info in Bundle settings."</string>
     <string name="download_enter_delete_mode">"Enter delete mode"</string>
     <string name="download_enter_refresh_mode">"Enter refresh mode"</string>
     <string name="download_existing_files_will_be_replaced_after_the_download_completes">"\n\nExisting files will be replaced after the download completes."</string>
@@ -467,10 +467,10 @@
         <item quantity="other">"%1$d items"</item>
     </plurals>
     <string name="download_kb">"%1$s KB"</string>
-    <string name="download_large_detailed_dem">"Large detailed DEM"</string>
+    <string name="download_large_detailed_dem">"Detailed elevation (large)"</string>
     <plurals name="download_large_detailed_dem_tiles">
-        <item quantity="one">"Large detailed DEM · %1$d tile"</item>
-        <item quantity="other">"Large detailed DEM · %1$d tiles"</item>
+        <item quantity="one">"Detailed elevation (large) · %1$d tile"</item>
+        <item quantity="other">"Detailed elevation (large) · %1$d tiles"</item>
     </plurals>
     <string name="download_location_permission_is_needed">"Location permission is needed"</string>
     <string name="download_map">"Map"</string>
@@ -512,7 +512,7 @@
         <item quantity="one">"Preparing %1$d area"</item>
         <item quantity="other">"Preparing %1$d areas"</item>
     </plurals>
-    <string name="download_preparing_download">"Preparing Download…"</string>
+    <string name="download_preparing_download">"Preparing download…"</string>
     <string name="download_receiving">"Receiving: %1$s"</string>
     <string name="download_receiving_bluetooth">"Receiving (Bluetooth)…"</string>
     <string name="download_receiving_mb">"Receiving… %1$d MB"</string>
@@ -586,7 +586,7 @@
         <item quantity="one">"%1$d selected"</item>
         <item quantity="other">"%1$d selected"</item>
     </plurals>
-    <string name="download_server_error">"Server Error %1$d: %2$s"</string>
+    <string name="download_server_error">"Server error %1$d: %2$s"</string>
     <string name="download_server_rejected_resume_too_many_times">"Server rejected resume too many times"</string>
     <string name="download_size">"Size: %1$s%2$s"</string>
     <string name="download_some_files_for_could_not_be_checked_refresh_anyway">"Some files for %1$s could not be checked.\n\nRefresh anyway?"</string>
@@ -672,7 +672,7 @@
     <string name="gpx_decrease_loop_distance">"Decrease loop distance"</string>
     <string name="gpx_delete">"Delete \'%1$s\'?"</string>
     <string name="gpx_delete_gpx">"Delete route"</string>
-    <string name="gpx_delete_track">"Delete Track?"</string>
+    <string name="gpx_delete_track">"Delete route?"</string>
     <string name="gpx_dest">"Dest"</string>
     <string name="gpx_destination">"destination"</string>
     <string name="gpx_destination_2">"DESTINATION"</string>
@@ -700,7 +700,7 @@
     </plurals>
     <string name="gpx_failed_to_rename_the_gpx">"Failed to rename the route."</string>
     <string name="gpx_favors_paths_marked_hiking_routes_and_more_natural_feeling_terrain">"Favors paths, marked hiking routes, and more natural-feeling terrain."</string>
-    <string name="gpx_file_transfers">"File Transfers"</string>
+    <string name="gpx_file_transfers">"File transfers"</string>
     <string name="gpx_find_another_loop">"Find another loop"</string>
     <string name="gpx_finding_loop">"Finding loop..."</string>
     <string name="gpx_good_default_for_most_hikes_with_balanced_path_and_difficulty_choices">"Good default for most hikes, with balanced path and difficulty choices."</string>
@@ -720,17 +720,17 @@
     <string name="gpx_help_bike_icon">"[bike]"</string>
     <string name="gpx_help_delete_icon">"[delete]"</string>
     <string name="gpx_help_edit_icon">"[edit]"</string>
-    <string name="gpx_help_edit_tracks">"Use %1$s and %2$s to edit or delete tracks."</string>
+    <string name="gpx_help_edit_tracks">"Use %1$s and %2$s to edit or delete routes."</string>
     <string name="gpx_help_elevation">"Long press for elevation."</string>
     <string name="gpx_help_guidance_icon">"[guidance]"</string>
     <string name="gpx_help_hike_icon">"[hike]"</string>
     <string name="gpx_help_route_icon">"[route]"</string>
     <string name="gpx_help_send_icon">"[send]"</string>
     <string name="gpx_help_send_to_phone">"Use %1$s to send GPX to phone."</string>
-    <string name="gpx_help_start_guidance">"Use %1$s to start turn-by-turn."</string>
+    <string name="gpx_help_start_guidance">"Use %1$s to start guidance."</string>
     <string name="gpx_help_switch_tracks">"Tap %1$s to switch between routes, REC hike %2$s and REC bike %3$s."</string>
     <string name="gpx_help_title">"Route actions"</string>
-    <string name="gpx_help_toggle_tracks">"Toggle tracks on the map."</string>
+    <string name="gpx_help_toggle_tracks">"Toggle routes on the map."</string>
     <string name="gpx_hike_recordings_will_appear_here">"Hike recordings will appear here."</string>
     <string name="gpx_hr_avg">"HR (Avg)"</string>
     <string name="gpx_increase">"Increase %1$s"</string>
@@ -742,7 +742,7 @@
     <string name="gpx_lat">"Lat"</string>
     <string name="gpx_latitude_90_to_90">"Latitude: -90 to 90."</string>
     <string name="gpx_loading_poi">"Loading POI..."</string>
-    <string name="gpx_location_service">"Location Service"</string>
+    <string name="gpx_location_service">"Location service"</string>
     <string name="gpx_lon">"Lon"</string>
     <string name="gpx_loop">"Loop"</string>
     <string name="gpx_loop_by">"Loop by"</string>
@@ -854,7 +854,7 @@
     <string name="gpx_reverse_gpx">"Reverse route"</string>
     <string name="gpx_reverse_the_active_gpx_so_the_end_becomes_the_start">"Reverse the active route so the end becomes the start."</string>
     <string name="gpx_roadbike">"Roadbike"</string>
-    <string name="gpx_roadbike_low_traffic">"Roadbike Low-traffic"</string>
+    <string name="gpx_roadbike_low_traffic">"Roadbike low-traffic"</string>
     <string name="gpx_route">"Route"</string>
     <string name="gpx_route_2">"route"</string>
     <string name="gpx_route_ascent_descent">"↑%1$s  ↓%2$s"</string>
@@ -862,13 +862,13 @@
     <string name="gpx_route_endpoints">"Route endpoints"</string>
     <string name="gpx_route_point">"route point"</string>
     <string name="gpx_route_type">"Route type"</string>
-    <string name="gpx_routing_data_format_does_not_match_this_app_update_glancemap_or_refres">"Routing data format does not match this app. Update GlanceMap or refresh routing packs."</string>
+    <string name="gpx_routing_data_format_does_not_match_this_app_update_glancemap_or_refres">"Routing data format does not match this app. Update GlanceMap or refresh the routing data."</string>
     <string name="gpx_routing_data_is_damaged_open_downloads_check_the_bundle_for_updates_th">"Routing data is damaged. Open Downloads, check the bundle for updates, then choose Refresh to repair it."</string>
     <string name="gpx_routing_data_missing">"Routing data missing"</string>
-    <string name="gpx_routing_missing">"Routing Missing"</string>
-    <string name="gpx_routing_packs_are_newer_than_this_app_supports_update_glancemap_then_r">"Routing packs are newer than this app supports. Update GlanceMap, then refresh routing packs."</string>
-    <string name="gpx_routing_packs_missing_for_selected_map">"Routing packs missing for selected map"</string>
-    <string name="gpx_routing_packs_use_an_older_format_refresh_the_routing_packs">"Routing packs use an older format. Refresh the routing packs."</string>
+    <string name="gpx_routing_missing">"Routing missing"</string>
+    <string name="gpx_routing_packs_are_newer_than_this_app_supports_update_glancemap_then_r">"Routing data is newer than this app supports. Update GlanceMap, then refresh the routing data."</string>
+    <string name="gpx_routing_packs_missing_for_selected_map">"Routing data missing for selected map"</string>
+    <string name="gpx_routing_packs_use_an_older_format_refresh_the_routing_packs">"Routing data uses an older format. Refresh the routing data."</string>
     <string name="gpx_routing_profiles_missing_reopen_route_tools_and_try_again">"Routing profiles missing. Reopen route tools and try again."</string>
     <string name="gpx_save_as_new">"Save as new"</string>
     <string name="gpx_save_failed">"Save failed"</string>
@@ -1027,11 +1027,11 @@
     <string name="map_detailed_ready">"Detailed ready"</string>
     <string name="map_elevate" translatable="false">"Elevate"</string>
     <string name="map_elevate_winter" translatable="false">"Elevate Winter"</string>
-    <string name="map_enabled_overlays">"Enabled Overlays"</string>
+    <string name="map_enabled_overlays">"Enabled overlays"</string>
     <string name="map_enter_a_map_name_first">"Enter a map name first."</string>
     <string name="map_eta_row">"%1$s %2$s"</string>
     <string name="map_french_kiss" translatable="false">"French Kiss"</string>
-    <string name="map_hill_shading_title">"Hill Shading"</string>
+    <string name="map_hill_shading_title">"Hill shading"</string>
     <string name="map_imported_theme">"Imported theme"</string>
     <string name="map_map_details">"Map details"</string>
     <string name="map_mapsforge" translatable="false">"Mapsforge"</string>
@@ -1040,9 +1040,9 @@
     <string name="map_night">"Night - %1$s"</string>
     <string name="map_no_elevation">"No elevation"</string>
     <string name="map_no_render_theme_xml_found">"No render theme XML found"</string>
-    <string name="map_no_routing_packs">"No routing packs"</string>
-    <string name="map_no_routing_packs_installed">"No routing packs installed."</string>
-    <string name="map_no_routing_packs_required">"No routing packs required"</string>
+    <string name="map_no_routing_packs">"No routing data"</string>
+    <string name="map_no_routing_packs_installed">"No routing data installed."</string>
+    <string name="map_no_routing_packs_required">"No routing data needed"</string>
     <string name="map_none_installed">"none installed"</string>
     <string name="map_not_a_valid_mapsforge_theme_package">"Not a valid Mapsforge theme package"</string>
     <string name="map_openhiking" translatable="false">"OpenHiking"</string>
@@ -1051,13 +1051,13 @@
     <string name="map_routes_labels">"Routes &amp; labels"</string>
     <string name="map_routing_coverage_unavailable">"Routing coverage unavailable"</string>
     <plurals name="map_routing_pack_summary">
-        <item quantity="one">"%1$d pack · %2$s"</item>
-        <item quantity="other">"%1$d packs · %2$s"</item>
+        <item quantity="one">"%1$d area · %2$s"</item>
+        <item quantity="other">"%1$d areas · %2$s"</item>
     </plurals>
     <string name="map_routing_partially_available">"Routing partially available"</string>
     <string name="map_routing_ready">"Routing ready"</string>
     <string name="map_routing_unavailable">"Routing unavailable"</string>
-    <string name="map_slope_overlay_title">"Slope Overlay"</string>
+    <string name="map_slope_overlay_title">"Slope overlay"</string>
     <string name="map_standard_ready">"Standard ready"</string>
     <string name="map_the_map_could_not_be_found">"The map could not be found."</string>
     <string name="map_the_map_is_outside_the_app_storage">"The map is outside the app storage."</string>
@@ -1068,7 +1068,7 @@
     <string name="map_theme_package_is_damaged">"Theme package is damaged"</string>
     <string name="map_theme_package_is_too_large">"Theme package is too large"</string>
     <string name="map_theme_resources_are_missing">"Theme resources are missing"</string>
-    <string name="map_theme_style">"Theme Style"</string>
+    <string name="map_theme_style">"Theme style"</string>
     <string name="map_tiramisu" translatable="false">"Tiramisu"</string>
     <string name="map_unknown">"Unknown"</string>
     <string name="map_voluntary" translatable="false">"Voluntary"</string>
@@ -1079,45 +1079,42 @@
     <string name="maps_click_on_elevation_icon_to_download_elevation_that_adds_altitude_slope">"Click on Elevation icon to download elevation that adds altitude, slope, and terrain shading."</string>
     <string name="maps_delete">"Delete %1$s"</string>
     <string name="maps_delete_all">"Delete all"</string>
-    <string name="maps_delete_all_dem_files_from_the_watch">"Delete all %1$s DEM files from the watch?"</string>
+    <string name="maps_delete_all_dem_files_from_the_watch">"Delete all elevation data (%1$s) from the watch?"</string>
     <string name="maps_delete_all_routing_data">"Delete all routing data?"</string>
-    <string name="maps_delete_dem_source">"Delete DEM source?"</string>
-    <string name="maps_delete_dem_tile">"Delete DEM tile?"</string>
+    <string name="maps_delete_dem_source">"Delete elevation data?"</string>
+    <string name="maps_delete_dem_tile">"Delete elevation file?"</string>
     <string name="maps_delete_map">"Delete Map?"</string>
-    <string name="maps_delete_routing_pack">"Delete routing pack?"</string>
-    <string name="maps_delete_routing_pack_2">"Delete routing pack"</string>
-    <string name="maps_dem">"DEM"</string>
-    <string name="maps_dem_data">"DEM data"</string>
-    <string name="maps_dem_download_failed">"DEM download failed"</string>
-    <string name="maps_dem_downloaded">"DEM downloaded"</string>
-    <string name="maps_dem_means_elevation_data">"DEM means elevation data"</string>
-    <string name="maps_dem_setup">"DEM Setup"</string>
+    <string name="maps_delete_routing_pack">"Delete routing data?"</string>
+    <string name="maps_delete_routing_pack_2">"Delete routing data"</string>
+    <string name="maps_dem_download_failed">"Elevation download failed"</string>
+    <string name="maps_dem_downloaded">"Elevation data downloaded"</string>
+    <string name="maps_dem_setup">"Elevation data"</string>
     <string name="maps_dist">"Dist %1$s"</string>
-    <string name="maps_download_dem">"Download DEM"</string>
+    <string name="maps_download_dem">"Download elevation data"</string>
     <string name="maps_empty_state_help">"Download maps on the watch or add .map files from the companion phone app."</string>
-    <string name="maps_download_remaining_dem">"Download remaining DEM"</string>
+    <string name="maps_download_remaining_dem">"Download remaining elevation data"</string>
     <string name="maps_elevation_data">"Elevation data"</string>
     <string name="maps_elevation_data_needed">"Elevation data needed"</string>
     <string name="maps_elevation_icon">"Elevation icon"</string>
     <string name="maps_failed_to_rename_the_map">"Failed to rename the map."</string>
-    <string name="maps_for_each_offline_map_use_the_dem_icon_to_download_elevation_data_dem_g">"For each offline map, use the DEM icon to download elevation data (DEM).\nGrey icon means not downloaded.\nGreen icon means ready for hill/slope layers."</string>
+    <string name="maps_for_each_offline_map_use_the_dem_icon_to_download_elevation_data_dem_g">"For each offline map, use the elevation icon to download elevation data.\nGrey icon means not downloaded.\nGreen icon means ready for hill/slope layers."</string>
     <string name="maps_for_shading_slope_and_altitude">"For shading, slope and altitude."</string>
     <string name="maps_grey_means_missing_amber_partial_green_ready">"Grey means missing, amber partial, green ready."</string>
-    <string name="maps_hill_shading_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_ico">"Hill shading needs DEM data for this map.\nOpen Maps and tap the DEM icon to download it.\nWhen it is ready, come back and enable Hill shading again."</string>
-    <string name="maps_live_elevation_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_i">"Live elevation needs DEM data for this map.\nOpen Maps and tap the DEM icon to download it.\nWhen it is ready, come back and enable Live elevation again."</string>
-    <string name="maps_map_actions">"Map Actions"</string>
+    <string name="maps_hill_shading_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_ico">"Hill shading needs elevation data for this map.\nOpen Maps and tap the elevation icon to download it.\nWhen it is ready, come back and enable Hill shading again."</string>
+    <string name="maps_live_elevation_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_i">"Live elevation needs elevation data for this map.\nOpen Maps and tap the elevation icon to download it.\nWhen it is ready, come back and enable Live elevation again."</string>
+    <string name="maps_map_actions">"Map actions"</string>
     <string name="maps_map_actions_help">"Map actions help"</string>
     <string name="maps_map_coverage">"Map coverage"</string>
-    <string name="maps_map_settings">"Map Settings"</string>
+    <string name="maps_map_settings">"Map settings"</string>
     <string name="maps_no_detailed_or_standard_terrain_data_is_available_for_this_area_open_m">"No Detailed or Standard terrain data is available for this area.\nOpen Maps and download terrain data to display hill shading here."</string>
-    <string name="maps_dem_internet_required">"No internet on watch. Connect Wi-Fi or phone internet, then retry DEM download."</string>
+    <string name="maps_dem_internet_required">"No internet on watch. Connect Wi-Fi or phone internet, then retry the elevation download."</string>
     <string name="maps_no_terrain_data">"No terrain data"</string>
     <string name="maps_quality_for_new_downloads">"Quality for new downloads."</string>
     <string name="maps_rename_map">"Rename map"</string>
     <string name="maps_routing_data">"Routing data"</string>
     <string name="maps_select_a_map">"Select a map"</string>
     <string name="maps_select_an_offline_map_first">"Select an offline map first."</string>
-    <string name="maps_slope_overlay_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_ic">"Slope overlay needs DEM data for this map.\nOpen Maps and tap the DEM icon to download it.\nWhen it is ready, come back and enable Slope overlay again."</string>
+    <string name="maps_slope_overlay_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_ic">"Slope overlay needs elevation data for this map.\nOpen Maps and tap the elevation icon to download it.\nWhen it is ready, come back and enable Slope overlay again."</string>
     <string name="maps_toggle_a_map_to_use_it_on_navigate">"Toggle a map to use it on Navigate."</string>
     <string name="maps_use_the_download_bundle_or_the_phone_app_to_send_map_and_routing_to_th">"Use the download bundle or the phone app to send .map and routing to the watch."</string>
     <string name="navigate_a">"A"</string>
@@ -1142,7 +1139,7 @@
     <string name="navigate_dismiss_guidance_controls">"Dismiss guidance controls"</string>
     <string name="navigate_e">"E"</string>
     <string name="navigate_end">"End"</string>
-    <string name="navigate_end_turn_by_turn_guidance">"End turn-by-turn guidance?"</string>
+    <string name="navigate_end_turn_by_turn_guidance">"End guidance?"</string>
     <string name="navigate_enter_valid_coordinates">"Enter valid coordinates."</string>
     <string name="navigate_failed_to_rename_the_poi">"Failed to rename the POI."</string>
     <string name="navigate_failed_to_start_guidance">"Failed to start guidance."</string>
@@ -1150,7 +1147,7 @@
     <string name="navigate_from_gpx">"%1$s from route"</string>
     <string name="navigate_gpx_preview">"Route preview"</string>
     <string name="navigate_gpx_start">"Route start"</string>
-    <string name="navigate_grant_permission">"Grant Permission"</string>
+    <string name="navigate_grant_permission">"Grant permission"</string>
     <string name="navigate_guide">"Guide"</string>
     <string name="navigate_guide_back">"Guide back?"</string>
     <string name="navigate_ignore">"Ignore"</string>
@@ -1198,8 +1195,8 @@
     <string name="navigate_slope_rendering_in_progress">"Slope rendering in progress"</string>
     <string name="navigate_3d_terrain_loading">Loading 3D terrain</string>
     <string name="navigate_3d_terrain_partial_error">Some 3D map tiles could not be loaded</string>
-    <string name="maps_3d_terrain_dem_required">3D terrain needs elevation data for this map. Open Maps and tap DEM to download it.</string>
-    <string name="maps_terrain_features_disabled_no_dem">No elevation data is available for this map. 3D terrain, hill shading and slope overlay were turned off. Tap DEM to download it.</string>
+    <string name="maps_3d_terrain_dem_required">3D terrain needs elevation data for this map. Open Maps and tap the elevation icon to download it.</string>
+    <string name="maps_terrain_features_disabled_no_dem">No elevation data is available for this map. 3D terrain, hill shading and slope overlay were turned off. Tap the elevation icon to download it.</string>
     <string name="navigate_start_from_nearest_point">"Start from nearest point?"</string>
     <string name="navigate_stay_open">"Stay open"</string>
     <string name="navigate_stay_uses_notifications_while_glancemap_remains_active">"Stay uses notifications while GlanceMap remains active."</string>
@@ -1302,14 +1299,14 @@
     <string name="navigation_spaced_elevation">" %1$s"</string>
     <string name="navigation_spoken_distance_action">"%1$s, %2$s"</string>
     <string name="navigation_start">"Start %1$s"</string>
-    <string name="navigation_tap_to_return_to_navigation">"Tap to return to navigation"</string>
+    <string name="navigation_tap_to_return_to_navigation">"Tap to return to guidance"</string>
     <string name="navigation_the_cumulative_route_distances_must_match_the_track_points">"The cumulative route distances must match the track points."</string>
     <string name="navigation_then">"%1$s, then %2$s"</string>
     <string name="navigation_then_2">"Then %1$s"</string>
     <string name="navigation_then_in">"Then %1$s in %2$s"</string>
     <string name="navigation_to_route">"To route"</string>
     <string name="navigation_to_start">"To start"</string>
-    <string name="navigation_turn_by_turn_guidance">"Turn-by-turn guidance"</string>
+    <string name="navigation_turn_by_turn_guidance">"Guidance"</string>
     <string name="navigation_turn_left">"turn left"</string>
     <string name="navigation_turn_left_2">"Turn left"</string>
     <string name="navigation_turn_right">"turn right"</string>
@@ -1318,7 +1315,7 @@
     <string name="navigation_value">"%1$s / %2$s"</string>
     <string name="navigation_waiting_for_gps">"Waiting for GPS"</string>
     <string name="navigation_waiting_gps">"Waiting GPS"</string>
-    <string name="poi_alpine_huts">"Alpine Huts"</string>
+    <string name="poi_alpine_huts">"Alpine huts"</string>
     <string name="poi_camp">"Camp"</string>
     <string name="poi_camping">"Camping"</string>
     <string name="poi_collapse_categories">"Collapse categories"</string>
@@ -1354,11 +1351,11 @@
     <string name="poi_peak">"Peak"</string>
     <string name="poi_peaks">"Peaks"</string>
     <string name="poi_poi">"%1$s/%2$s POI"</string>
-    <string name="poi_poi_actions">"POI Actions"</string>
+    <string name="poi_poi_actions">"POI actions"</string>
     <string name="poi_poi_actions_help">"POI actions help"</string>
     <string name="poi_poi_files">"POI files"</string>
     <string name="poi_poi_not_found">"POI not found."</string>
-    <string name="poi_poi_settings">"POI Settings"</string>
+    <string name="poi_poi_settings">"POI settings"</string>
     <string name="poi_point">"Point %1$d"</string>
     <string name="poi_rename_saved_place">"Rename saved place"</string>
     <string name="poi_saved_places">"Saved places"</string>
@@ -1407,7 +1404,7 @@
     <string name="recording_heart_strap">"Heart strap"</string>
     <string name="recording_max_cad">"Max cad"</string>
     <string name="recording_max_pace">"Max pace"</string>
-    <string name="recording_max_power">"Max Power"</string>
+    <string name="recording_max_power">"Max power"</string>
     <string name="recording_max_speed">"Max speed"</string>
     <string name="recording_no_devices_found_yet">"No devices found yet."</string>
     <string name="recording_no_linked_device">"No linked device: %1$s."</string>
@@ -1453,13 +1450,13 @@
     <string name="settings_0f_m">"%1$.0f m"</string>
     <string name="settings_10_5_3_s">"10 → 5 → 3 s"</string>
     <string name="settings_12_hour">"12-hour"</string>
-    <string name="settings_1_clean_previous_logs">"1. Clean Previous Logs"</string>
+    <string name="settings_1_clean_previous_logs">"1. Clean previous logs"</string>
     <string name="settings_1f_m">"%1$.1f m"</string>
     <string name="settings_1f_ft">"%1$.1f ft"</string>
     <string name="settings_24_hour">"24-hour"</string>
-    <string name="settings_2_start_capturing">"2. Start Capturing"</string>
-    <string name="settings_3_export_diagnostic">"3. Export Diagnostic"</string>
-    <string name="settings_3_resend_diagnostic">"3. Resend Diagnostic"</string>
+    <string name="settings_2_start_capturing">"2. Start capturing"</string>
+    <string name="settings_3_export_diagnostic">"3. Export diagnostic"</string>
+    <string name="settings_3_resend_diagnostic">"3. Resend diagnostic"</string>
     <string name="settings_5_3_1_s">"5 → 3 → 1 s"</string>
     <string name="settings_accuracy_3_noise_deg_response_source_match">"accuracy=%1$s (%2$s/3), noise=%3$s deg, response=%4$s, source match=%5$s%%"</string>
     <string name="settings_accuracy_colors">"▽ Accuracy colors"</string>
@@ -1467,13 +1464,13 @@
     <string name="settings_active_battery_benchmark_invalid">"Active · battery benchmark invalid"</string>
     <string name="settings_active_stop_manually_when_finished">"Active · stop manually when finished"</string>
     <string name="settings_adaptive_recommended">"Adaptive · recommended"</string>
-    <string name="settings_adaptive_tbt_near_turns">"Adaptive TBT: %1$s near turns."</string>
+    <string name="settings_adaptive_tbt_near_turns">"Adaptive guidance: %1$s near turns."</string>
     <string name="settings_adaptive_track_smoothing_reduces_gps_noise_while_preserving_confirmed">"Adaptive track smoothing reduces GPS noise while preserving confirmed turns. Strong creates a cleaner track but may shorten tight corners or switchbacks."</string>
     <string name="settings_add_another_page_below">"Add another page below"</string>
     <string name="settings_add_dashboard_page">"Add dashboard page"</string>
     <string name="settings_advanced">"Advanced..."</string>
     <string name="settings_advanced_eta">"Advanced ETA"</string>
-    <string name="settings_advanced_filter">"Advanced Filter"</string>
+    <string name="settings_advanced_filter">"Advanced filter"</string>
     <string name="settings_advanced_hike_routing">"▾ Advanced hike routing"</string>
     <string name="settings_advanced_hike_routing_2">"▸ Advanced hike routing"</string>
     <string name="settings_advanced_options">"Advanced options"</string>
@@ -1502,7 +1499,7 @@
     <string name="settings_back_to_rec_settings">"Back to REC settings"</string>
     <string name="settings_back_to_sensor_sources">"Back to sensor sources"</string>
     <string name="settings_back_to_settings_menu">"Back to settings menu"</string>
-    <string name="settings_back_to_turn_by_turn">"Back to turn-by-turn"</string>
+    <string name="settings_back_to_turn_by_turn">"Back to guidance"</string>
     <string name="settings_backpack">"Backpack"</string>
     <string name="settings_buzz_on_each_zoom_step">"Buzz on each zoom step"</string>
     <string name="settings_crown_vibration">"Crown vibration"</string>
@@ -1543,7 +1540,7 @@
     <string name="settings_clearing_partial_transfer">"Clearing partial files..."</string>
     <string name="settings_closest_in">"Closest in"</string>
     <string name="settings_collapsed_section">"▸ %1$s"</string>
-    <string name="settings_color_mode">"Color Mode"</string>
+    <string name="settings_color_mode">"Color mode"</string>
     <string name="settings_colored_circle">"Colored circle"</string>
     <string name="settings_compass_deep_trace">"Compass deep trace"</string>
     <string name="settings_compass_help">"Compass help"</string>
@@ -1566,7 +1563,7 @@
     <string name="settings_could_not_finish_compatibility_test">"Could not finish compatibility test."</string>
     <string name="settings_diagnostics_phone_send_failed">"Couldn\'t send diagnostics to your phone.\nTap Resend Diagnostic to try again."</string>
     <string name="settings_create_poi_or_route">"Create POI or route"</string>
-    <string name="settings_credits_legal">"Credits &amp; Legal"</string>
+    <string name="settings_credits_legal">"Credits &amp; legal"</string>
     <string name="settings_crown_direction">"Crown direction"</string>
     <string name="settings_crown_zoom">"Crown zoom"</string>
     <string name="settings_custom">"Custom %1$s"</string>
@@ -1600,14 +1597,14 @@
     <string name="settings_delete_this_page">"Delete this page"</string>
     <string name="settings_deleting">"Deleting…"</string>
     <string name="settings_diagnostic_ready_check_your_phone">"Diagnostic ready - check your phone"</string>
-    <string name="settings_diagnostics_export">"Diagnostics Export"</string>
+    <string name="settings_diagnostics_export">"Diagnostics export"</string>
     <string name="settings_diagnostics_export_info">"Diagnostics export info"</string>
     <string name="settings_disabled">"Disabled"</string>
     <string name="settings_disabled_in_battery_benchmark">"Disabled in battery benchmark"</string>
     <string name="settings_distance_vibration">"Distance vibration"</string>
     <string name="settings_dot_cone">"Dot + cone"</string>
     <string name="settings_dot_only">"Dot"</string>
-    <string name="settings_downhill_rate">"Downhill Rate"</string>
+    <string name="settings_downhill_rate">"Downhill rate"</string>
     <string name="settings_dp">"%2$s: %1$s dp"</string>
     <string name="settings_edit_hike_route_profile">"Edit hike route profile"</string>
     <string name="settings_elevation_ring">"Elevation ring"</string>
@@ -1641,7 +1638,7 @@
     <string name="settings_gb">"%1$.2f GB"</string>
     <string name="settings_general">"General"</string>
     <string name="settings_general_diagnostics_running">"General diagnostics running"</string>
-    <string name="settings_general_settings">"General Settings"</string>
+    <string name="settings_general_settings">"General settings"</string>
     <string name="settings_generating_diagnostics_file">"Generating diagnostics file..."</string>
     <string name="settings_go_to_gpx_start">"Go to route start"</string>
     <string name="settings_good">"Good"</string>
@@ -1686,7 +1683,7 @@
     <string name="settings_gps_batching_check_failed_unsupported">"Needs Android 12 or later"</string>
     <string name="settings_gps_batching_check_failed_screen_stayed_on">"Screen stayed on. Retry"</string>
     <string name="settings_gps_batching_check_failed_screen_on_early">"Screen turned on too early. Retry"</string>
-    <string name="settings_gps_dem_sensors">"GPS, DEM, sensors"</string>
+    <string name="settings_gps_dem_sensors">"GPS, elevation, sensors"</string>
     <string name="settings_gps_settings_info">"GPS settings info"</string>
     <string name="settings_gpx_appearance">"Route appearance"</string>
     <string name="settings_gpx_settings">"Route settings"</string>
@@ -1702,7 +1699,7 @@
     <string name="settings_hide_and">"Hide + and -"</string>
     <string name="settings_hide_arrows">"Hide arrows"</string>
     <string name="settings_hide_only">"Hide + only"</string>
-    <string name="settings_hide_tbt_chip_on_the_map">"Hide TBT chip on the map"</string>
+    <string name="settings_hide_tbt_chip_on_the_map">"Hide guidance chip on the map"</string>
     <string name="settings_high">"High"</string>
     <string name="settings_hike_and_bike_keep_separate_dashboards">"Hike and Bike keep separate dashboards."</string>
     <string name="settings_hike_dashboard">"Hike dashboard"</string>
@@ -1751,9 +1748,9 @@
     <string name="settings_long_battery">"Long battery"</string>
     <string name="settings_long_battery_less_detail">"Long battery · less detail"</string>
     <string name="settings_long_press_a_dashboard_measure_to_replace_it">"Long press a dashboard measure to replace it."</string>
-    <string name="settings_long_press_a_metric_in_the_tbt_popup_to_change_it">"Long press a metric in the TBT popup to change it."</string>
+    <string name="settings_long_press_a_metric_in_the_tbt_popup_to_change_it">"Long press a metric in the guidance popup to change it."</string>
     <string name="settings_long_press_action">"Long press action"</string>
-    <string name="settings_long_press_on_track">"Long press on track"</string>
+    <string name="settings_long_press_on_track">"Long press on route"</string>
     <string name="settings_long_press_the_popup_to_pause_or_stop_guidance">"Long press the popup to pause or stop guidance."</string>
     <string name="settings_long_press_the_time_or_rec_popup_for_pause_stop_and_discard_controls">"Long press the time or REC popup for pause, stop and discard controls."</string>
     <string name="settings_long_route_adjustment">"Long route adjustment"</string>
@@ -1871,13 +1868,13 @@
     <string name="settings_progress_vibration_is_off_by_default_set_it_in_advanced_to_buzz_at_a_d">"Progress vibration is off by default. Set it in Advanced to buzz at a distance or active-time interval."</string>
     <string name="settings_ready">"%1$s ready"</string>
     <string name="settings_rec_settings">"REC settings"</string>
-    <string name="settings_rec_tbt_use_the_shorter_timing">"REC + TBT use the shorter timing."</string>
+    <string name="settings_rec_tbt_use_the_shorter_timing">"REC + guidance use the shorter timing."</string>
     <string name="settings_rec_with_guidance">"REC with guidance"</string>
-    <string name="settings_recalibrate_compass">"Recalibrate Compass"</string>
+    <string name="settings_recalibrate_compass">"Recalibrate compass"</string>
     <string name="settings_recalibration_needs_orientation_provider_set_to_custom_sensors">"Recalibration needs Orientation provider set to Custom sensors."</string>
-    <string name="settings_recommended_setup_google_fused_quick_test_stand_still_face_a_clear_lan">"Recommended setup: Google Fused.\n\nQuick test: stand still, face a clear landmark, then switch North-up / Compass.\nThe map should keep the same direction and should not jump after open or wake.\n\nNorth reference:\nGoogle Fused chooses it automatically.\nWith Custom sensors, use True north for maps,\nor Magnetic north to match a magnetic compass.\n\nIf Google Fused still feels wrong on your watch,\nswitch Orientation provider to Custom sensors.\nCustom mode prefers Rotation vector when available,\nand gives you Recalibrate Compass, source test,\nheading source selection, and accuracy-color options."</string>
+    <string name="settings_recommended_setup_google_fused_quick_test_stand_still_face_a_clear_lan">"Recommended setup: Google Fused.\n\nQuick test: stand still, face a clear landmark, then switch North-up / Compass.\nThe map should keep the same direction and should not jump after open or wake.\n\nNorth reference:\nGoogle Fused chooses it automatically.\nWith Custom sensors, use True north for maps,\nor Magnetic north to match a magnetic compass.\n\nIf Google Fused still feels wrong on your watch,\nswitch Orientation provider to Custom sensors.\nCustom mode prefers Rotation vector when available,\nand gives you Recalibrate compass, source test,\nheading source selection, and accuracy-color options."</string>
     <string name="settings_recording_info">"Recording info"</string>
-    <string name="settings_recording_sources">"Recording Sources"</string>
+    <string name="settings_recording_sources">"Recording sources"</string>
     <string name="settings_reduce_speed_on_long_routes">"Reduce speed on long routes"</string>
     <string name="settings_reference_north">"Reference north: %1$s"</string>
     <string name="settings_remaining_distance_time">"Remaining distance &amp; time"</string>
@@ -1888,13 +1885,13 @@
     <string name="settings_requested">"Requested: %1$s"</string>
     <string name="settings_reset_defaults">"Reset defaults"</string>
     <string name="settings_reset_now">"Reset now"</string>
-    <string name="settings_reset_to_default">"Reset to Default"</string>
+    <string name="settings_reset_to_default">"Reset to default"</string>
     <string name="settings_reset_to_defaults">"Reset to defaults"</string>
     <string name="settings_right_measure">"Right measure"</string>
     <string name="settings_rotation_vector">"Rotation vector: %1$s"</string>
     <string name="settings_rotation_vector_2">"Rotation vector"</string>
     <string name="settings_route_alerts_and_battery">"Route, alerts and battery"</string>
-    <string name="settings_route_analyzer">"Route Analyzer"</string>
+    <string name="settings_route_analyzer">"Route analyzer"</string>
     <string name="settings_route_creation_defaults">"Route creation defaults"</string>
     <string name="settings_route_metrics_and_pages">"Route metrics and pages"</string>
     <string name="settings_route_start_behavior">"Route start behavior"</string>
@@ -1920,8 +1917,8 @@
     <string name="settings_sensor_name_address">"%2$s · %1$s"</string>
     <string name="settings_sensor_sources">"Sensor sources"</string>
     <string name="settings_sensor_status">"Sensor status"</string>
-    <string name="settings_set_rec_gps_timing_in_gps_settings_shorter_timing_gives_a_more_detaile">"Set REC GPS timing in GPS settings. Shorter timing gives a more detailed track but uses more battery."</string>
-    <string name="settings_set_tbt_gps_timing_in_gps_settings_faster_timing_gives_more_reliable_a">"Set TBT GPS timing in GPS settings. Faster timing gives more reliable alerts but uses more battery."</string>
+    <string name="settings_set_rec_gps_timing_in_gps_settings_shorter_timing_gives_a_more_detaile">"Set the GPS timing for recording in GPS settings. Shorter timing gives a more detailed track but uses more battery."</string>
+    <string name="settings_set_tbt_gps_timing_in_gps_settings_faster_timing_gives_more_reliable_a">"Set the GPS timing for guidance in GPS settings. Faster timing gives more reliable alerts but uses more battery."</string>
     <string name="settings_settings">"settings"</string>
     <string name="settings_settings_menu">"Settings menu"</string>
     <string name="settings_setup">"Setup"</string>
@@ -1932,7 +1929,7 @@
     <string name="settings_show_off_route_status_only">"Show off-route status only"</string>
     <string name="settings_show_on_map">"Show on map"</string>
     <string name="settings_show_saved_activity">"Show saved activity"</string>
-    <string name="settings_show_tbt_chip_on_the_map">"Show TBT chip on the map"</string>
+    <string name="settings_show_tbt_chip_on_the_map">"Show guidance chip on the map"</string>
     <string name="settings_show_time_on_map">"Show time on map"</string>
     <string name="settings_show_uncertainty_radius">"Show uncertainty radius"</string>
     <string name="settings_silent_guidance">"Silent guidance"</string>
@@ -1950,7 +1947,7 @@
     <string name="settings_start_compass_trace_invalidates_benchmark">"Start compass trace · invalidates benchmark"</string>
     <string name="settings_start_heading_reference_test">"Start heading reference test"</string>
     <string name="settings_start_nearest">"Start nearest"</string>
-    <string name="settings_starts_with_turn_by_turn">"Starts with turn-by-turn"</string>
+    <string name="settings_starts_with_turn_by_turn">"Starts with guidance"</string>
     <string name="settings_step_follow_the_on_screen_step_for_best_result">"%1$s\nStep %2$s/%3$s\nFollow the on-screen step for best result."</string>
     <string name="settings_steps">"Steps"</string>
     <string name="settings_stop_export">"Stop &amp; export"</string>
@@ -1967,9 +1964,9 @@
     <string name="settings_tap_rec_to_start_recording">"Tap REC to start recording."</string>
     <string name="settings_tap_the_small_guidance_popup_to_open_the_full_turn_view">"Tap the small guidance popup to open the full turn view."</string>
     <string name="settings_tap_the_speaker_icon_in_the_full_turn_view_to_switch_voice_guidance_on">"Tap the speaker icon in the full turn view to switch voice guidance on or off."</string>
-    <string name="settings_tbt_dashboard">"TBT dashboard"</string>
-    <string name="settings_tbt_off">"TBT off: %1$s."</string>
-    <string name="settings_tbt_settings">"TBT settings"</string>
+    <string name="settings_tbt_dashboard">"Guidance dashboard"</string>
+    <string name="settings_tbt_off">"Guidance off: %1$s."</string>
+    <string name="settings_tbt_settings">"Guidance settings"</string>
     <string name="settings_test_complete">"Test complete"</string>
     <string name="settings_test_failed">"Test failed"</string>
     <string name="settings_test_unavailable">"Test unavailable"</string>
@@ -1984,24 +1981,24 @@
     <string name="settings_time_format">"Time format"</string>
     <string name="settings_time_vibration">"Time vibration"</string>
     <string name="settings_top_measure">"Top measure"</string>
-    <string name="settings_track_color">"Track Color"</string>
-    <string name="settings_track_color_and_width">"Track color and width"</string>
-    <string name="settings_track_direction">"Track direction"</string>
-    <string name="settings_track_opacity">"Track Opacity"</string>
+    <string name="settings_track_color">"Route color"</string>
+    <string name="settings_track_color_and_width">"Route color and width"</string>
+    <string name="settings_track_direction">"Route direction"</string>
+    <string name="settings_track_opacity">"Route opacity"</string>
     <string name="settings_track_smoothing">"Track smoothing"</string>
-    <string name="settings_track_width">"Track Width"</string>
+    <string name="settings_track_width">"Route width"</string>
     <string name="settings_trend_threshold">"Trend threshold"</string>
     <string name="settings_true">"True"</string>
     <string name="settings_true_north">"True north"</string>
     <string name="settings_true_north_sensor_fallback">"True north (sensor fallback)"</string>
-    <string name="settings_try_again">"Try Again"</string>
+    <string name="settings_try_again">"Try again"</string>
     <string name="settings_tune_gpx_elevation_totals">"Tune route elevation totals"</string>
     <string name="settings_turn_alerts">"Turn alerts"</string>
     <string name="settings_turn_bluetooth_on">"Turn Bluetooth on"</string>
-    <string name="settings_turn_by_turn">"Turn-by-turn"</string>
-    <string name="settings_turn_by_turn_dashboard_info">"Turn-by-turn dashboard info"</string>
-    <string name="settings_turn_by_turn_info">"Turn-by-turn info"</string>
-    <string name="settings_turn_by_turn_settings">"Turn-by-turn settings"</string>
+    <string name="settings_turn_by_turn">"Guidance"</string>
+    <string name="settings_turn_by_turn_dashboard_info">"Guidance dashboard info"</string>
+    <string name="settings_turn_by_turn_info">"Guidance info"</string>
+    <string name="settings_turn_by_turn_settings">"Guidance settings"</string>
     <string name="settings_turn_instructions_depend_on_the_gpx_geometry_or_routing_hints_availabl">"Turn instructions depend on the route geometry or routing hints available in the file."</string>
     <string name="settings_turn_slowly_left_right">"Turn slowly left/right: %1$s"</string>
     <string name="settings_type_heading">"Type heading"</string>
@@ -2009,7 +2006,7 @@
     <string name="settings_unknown">"unknown"</string>
     <string name="settings_unreliable">"Unreliable"</string>
     <string name="settings_uphill_downhill">"▲ uphill · ▼ downhill"</string>
-    <string name="settings_uphill_rate">"Uphill Rate"</string>
+    <string name="settings_uphill_rate">"Uphill rate"</string>
     <string name="settings_use">"Use %1$s"</string>
     <string name="settings_use_for_a_declination_adjusted_reference">"Use for a declination-adjusted reference"</string>
     <string name="settings_use_for_a_physical_handheld_compass">"Use for a physical handheld compass"</string>
@@ -2033,7 +2030,7 @@
     <string name="settings_watch">"Watch"</string>
     <string name="settings_watch_gps">"Watch/GPS"</string>
     <string name="settings_watch_sensor">"Watch sensor"</string>
-    <string name="settings_weight_and_backpack_improve_hiking_calories_bike_weight_improves_cycli">"Weight and backpack improve hiking calories.\nBike weight improves cycling ETA and calories.\nActivity changes default route tools, ETA and dashboard choices.\nCalories use Pandolf/Santee and LCDA with speed and slope.\nDEM elevation is used when available."</string>
+    <string name="settings_weight_and_backpack_improve_hiking_calories_bike_weight_improves_cycli">"Weight and backpack improve hiking calories.\nBike weight improves cycling ETA and calories.\nActivity changes default route tools, ETA and dashboard choices.\nCalories use Pandolf/Santee and LCDA with speed and slope.\nElevation data is used when available."</string>
     <string name="settings_wheel_circumference">"Wheel circumference"</string>
     <string name="settings_wheel_size">"Wheel size"</string>
     <string name="settings_wheel_size_ble_setup">"Wheel size + BLE setup"</string>

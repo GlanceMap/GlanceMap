@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="phone_settings_turn_by_turn">Paramètres de guidage virage par virage</string>
+    <string name="phone_settings_turn_by_turn">Paramètres de guidage</string>
     <string name="phone_settings_turn_by_turn_summary">Alertes vocales et vibrations, meilleur départ</string>
     <string name="phone_rec_distance_vibration">Vibration à la distance</string>
     <string name="phone_rec_time_vibration">Vibration au temps</string>
-    <string name="phone_rec_with_guidance">REC avec guidage</string>
+    <string name="phone_rec_with_guidance">Enregistrer avec guidage</string>
     <string name="phone_rec_dashboard">Tableau de bord</string>
     <string name="phone_rec_dashboard_summary">Lignes et mesures</string>
     <string name="phone_rec_dashboard_page">Ligne %1$d sur %2$d</string>
@@ -134,7 +134,7 @@
     <string name="phone_folder_sd_card">Carte SD</string>
     <string name="phone_map_folder_selected_path">Dossier des cartes : %1$s</string>
     <string name="phone_rec_source">Source</string>
-    <string name="phone_rec_source_summary">GPS, MNT et capteurs</string>
+    <string name="phone_rec_source_summary">GPS, altitude et capteurs</string>
     <string name="phone_rec_advanced_summary">Lissage, vibration de progression</string>
     <string name="map_tools_settings_luggage_weight">Poids des bagages</string>
     <string name="phone_settings_advanced_general_summary">Stockage, cache et réinitialisation</string>

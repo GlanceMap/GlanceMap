@@ -28,7 +28,7 @@
 
 
 
-    <string name="map_live_route_online_fallback_description">Hier fehlen Routing-Daten. Der Online-Fallback sendet deinen Standort und die Markierung an BRouter, wo Daten fehlen. Du kannst ihn in den Einstellungen zur Routenerstellung ausschalten.</string>
+    <string name="map_live_route_online_fallback_description">Hier fehlen Routingdaten. Der Online-Fallback sendet deinen Standort und die Markierung an BRouter, wo Daten fehlen. Du kannst ihn in den Einstellungen zur Routenerstellung ausschalten.</string>
 
 
 

@@ -187,7 +187,7 @@ changed the recording generation before its result could be committed.
 ## Phone heart-rate strap
 
 Phones have no heart-rate sensor, so the companion's only heart-rate source is a Bluetooth
-chest strap linked in General settings > REC settings > Source > External sensors. That section
+chest strap linked in General settings > Recording settings > Source > External sensors. That section
 scans for 10 seconds, lists recognised sensors first and links one strap; devices that advertise no
 known service may still be linked, as on the watch. Run pods and cycling sensors are listed but not
 linkable on the phone: feeding their cadence, speed or distance into the phone recording would change

@@ -39,7 +39,7 @@ class BRouterRoutePlannerHelpersResourceTest {
                 resources = resources,
             )
 
-        assertEquals("Routing packs use an older format. Refresh the routing packs.", message)
+        assertEquals("Routing data uses an older format. Refresh the routing data.", message)
     }
 
     @Test
@@ -51,7 +51,7 @@ class BRouterRoutePlannerHelpersResourceTest {
             )
 
         assertEquals(
-            "Routing packs are newer than this app supports. Update GlanceMap, then refresh routing packs.",
+            "Routing data is newer than this app supports. Update GlanceMap, then refresh the routing data.",
             message,
         )
     }

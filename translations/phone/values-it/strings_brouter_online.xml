@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_route_offline_description">Utilizza i file di routing memorizzati su questo telefono e funziona senza internet.</string>
+    <string name="phone_route_offline_description">Utilizza i dati di routing memorizzati su questo telefono e funziona senza internet.</string>
 
     <string name="phone_route_offline_title">Routing offline</string>
 
-    <string name="phone_route_online_description">Usa prima i file di routing di questo telefono e invia i punti del percorso a brouter.de solo dove mancano.</string>
+    <string name="phone_route_online_description">Usa prima i dati di routing di questo telefono e invia i punti del percorso a brouter.de solo dove mancano.</string>
 
     <string name="phone_route_online_title">Routing online</string>
 

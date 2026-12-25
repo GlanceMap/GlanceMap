@@ -37,7 +37,7 @@ class CompassRecalibrationDialogSupportResourceTest {
     @Test
     fun resultButtonLabelSwitchesBetweenDoneAndRetry() {
         assertEquals("Done", recalibrationResultButtonLabel(succeeded = true, resources = resources))
-        assertEquals("Try Again", recalibrationResultButtonLabel(succeeded = false, resources = resources))
+        assertEquals("Try again", recalibrationResultButtonLabel(succeeded = false, resources = resources))
     }
 
     @Test

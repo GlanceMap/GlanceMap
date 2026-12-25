@@ -1,11 +1,11 @@
 <resources>
-    <string name="offline_feature_stop_failed">The current navigation could not be stopped. Try again.</string>
-    <string name="offline_feature_session_changed">Navigation changed while the route was being prepared. Try again.</string>
-    <string name="offline_feature_navigation_failed">Navigation unavailable</string>
+    <string name="offline_feature_stop_failed">The current guidance could not be stopped. Try again.</string>
+    <string name="offline_feature_session_changed">Guidance changed while the route was being prepared. Try again.</string>
+    <string name="offline_feature_navigation_failed">Guidance unavailable</string>
     <string name="offline_feature_navigate">Navigate to this place</string>
     <string name="offline_feature_save_poi">Save as POI</string>
-    <string name="offline_feature_replace_title">Replace current navigation?</string>
-    <string name="offline_feature_replace_message">The current turn-by-turn route will stop when the new route is ready.</string>
+    <string name="offline_feature_replace_title">Replace current guidance?</string>
+    <string name="offline_feature_replace_message">The current guidance will stop when the new route is ready.</string>
     <string name="offline_feature_replace_action">Replace route</string>
     <string name="offline_feature_routing_failed">Unable to create a route. Check your connection or download routing data for this area.</string>
 
@@ -32,7 +32,7 @@
     <string name="library_kind_summary">%1$s · %2$s</string>
     <string name="library_route_estimated_time">~%1$s</string>
     <string name="library_offline_areas">Offline areas</string>
-    <string name="library_offline_elevation">Elevation (DEM)</string>
+    <string name="library_offline_elevation">Elevation</string>
     <string name="library_offline_routing">Routing</string>
     <string name="library_offline_areas_description">Download maps, POIs, routing and elevation for an area. Choose what to include for offline use.</string>
     <string name="library_offline_elevation_description">Elevation data for terrain and elevation readings without internet. Files added separately and from areas are available here.</string>
@@ -173,7 +173,7 @@
     <string name="library_map_open_error">"Could not open this offline map. Check that the file is still available and valid."</string>
     <string name="app_name">GlanceMap</string>
     <string name="common_back_to_home_content_description">Back to map</string>
-    <string name="common_quick_guide_content_description">Quick Guide</string>
+    <string name="common_quick_guide_content_description">Quick guide</string>
     <string name="menu_open_content_description">Open menu</string>
     <string name="menu_title">GlanceMap</string>
     <string name="today_hike_add_or_change_gpx">Add or change route</string>
@@ -371,12 +371,12 @@
     <string name="live_tracking_title">Live Tracking</string>
     <string name="live_tracking_title_development">Live Tracking (dev)</string>
     <string name="live_tracking_home_description">Share your GPS location</string>
-    <string name="map_legend_title">Map Legend</string>
+    <string name="map_legend_title">Map legend</string>
     <string name="map_legend_home_description">Open theme legends and reference pages</string>
     <string name="map_title">Map</string>
     <string name="map_home_description">Explore the topographic map</string>
     <string name="map_tool_poi_title">POI</string>
-    <string name="map_tool_rec_title">REC</string>
+    <string name="map_tool_rec_title">Record</string>
     <string name="map_tool_gpx_title">Routes</string>
     <string name="map_tool_gpx_tools_title">Route tools</string>
     <string name="map_tool_maps_title">Maps</string>
@@ -410,7 +410,7 @@
     <string name="phone_rec_status_permission">Location permission is needed to record.</string>
     <string name="phone_rec_profile_hike">Hike</string>
     <string name="phone_rec_profile_bike">Bike</string>
-    <string name="phone_rec_settings_title">REC settings</string>
+    <string name="phone_rec_settings_title">Recording settings</string>
     <string name="phone_rec_settings_activity">Activity</string>
     <string name="phone_rec_gps_preset">GPS profile: %1$s</string>
     <string name="phone_rec_screen_on_interval">GPS fix, screen on</string>
@@ -420,7 +420,7 @@
     <string name="phone_rec_elevation_source">Elevation: %1$s</string>
     <string name="phone_rec_show_saved_activities">Show saved activity</string>
     <string name="phone_rec_sensor_status">Sensors: %1$s</string>
-    <string name="phone_rec_no_elevation_sensor">No barometer; elevation uses local DEM or GPS fallback.</string>
+    <string name="phone_rec_no_elevation_sensor">No barometer; elevation uses local elevation data, or GPS if there is none.</string>
     <string name="phone_rec_notification_title">GlanceMap recording</string>
     <string name="phone_rec_notification_recording">Recording activity</string>
     <string name="phone_rec_notification_paused">Recording paused</string>
@@ -433,7 +433,7 @@
     <string name="phone_rec_smoothing_adaptive">Adaptive</string>
     <string name="phone_rec_smoothing_strong">Strong</string>
     <string name="phone_rec_elevation_auto">Automatic</string>
-    <string name="phone_rec_elevation_dem">Local DEM</string>
+    <string name="phone_rec_elevation_dem">Local elevation data</string>
     <string name="phone_rec_elevation_gps">GPS altitude</string>
     <string name="phone_rec_elevation_off">Off</string>
     <string name="phone_rec_vibration_off">Off</string>
@@ -452,8 +452,8 @@
     <string name="phone_rec_time_format">%1$02d:%2$02d:%3$02d</string>
     <string name="map_poi_add_title">Add POI</string>
     <string name="gpx_appearance_customize">Route appearance</string>
-    <string name="gpx_appearance_width">Track width</string>
-    <string name="gpx_appearance_opacity">Track opacity</string>
+    <string name="gpx_appearance_width">Route width</string>
+    <string name="gpx_appearance_opacity">Route opacity</string>
     <string name="gpx_appearance_apply">Apply changes</string>
     <string name="gpx_appearance_apply_title">Apply route appearance changes</string>
     <string name="gpx_appearance_apply_description">Only inherited settings keeps custom route and folder values. All routes replaces custom values for the properties you changed. Other properties stay unchanged.</string>
@@ -636,8 +636,8 @@
     <string name="map_route_tools_routing">Creating route…</string>
     <string name="map_tools_gpx_settings_sources_heading">Route sources</string>
     <string name="map_tools_gpx_settings_sources_summary">Route library and GPX folders</string>
-    <string name="map_tools_gpx_settings_appearance_summary">Track color, width, and direction</string>
-    <string name="map_tools_gpx_settings_route_library">Route Library</string>
+    <string name="map_tools_gpx_settings_appearance_summary">Route color, width, and direction</string>
+    <string name="map_tools_gpx_settings_route_library">Route library</string>
     <string name="map_tools_gpx_settings_route_library_available">Available routes are shown in the Library.</string>
     <string name="map_tools_gpx_settings_folder_heading">GPX folder</string>
     <string name="map_tools_gpx_settings_select_folder">Select GPX folder</string>
@@ -649,7 +649,7 @@
     <string name="map_tools_gpx_settings_folder_permission_lost">GPX folder access is unavailable. Choose the folder again.</string>
     <string name="map_tools_gpx_settings_folder_scan_failed">The GPX folder could not be scanned.</string>
     <string name="map_tools_gpx_settings_appearance_heading">Route appearance</string>
-    <string name="map_tools_gpx_route_analyzer">Route Analyzer</string>
+    <string name="map_tools_gpx_route_analyzer">Route analyzer</string>
     <string name="map_route_analyzer_select_point_b">Select point B</string>
     <string name="map_route_analyzer_select_point_b_hint">Long-press the same route to place point B.</string>
     <string name="map_route_analyzer_start_mark">S</string>
@@ -665,10 +665,10 @@
     <string name="map_tools_gpx_stamina_adjustment">Long route adjustment</string>
     <string name="map_tools_gpx_color_mode_solid">Solid color</string>
     <string name="map_tools_gpx_color_mode_elevation">Elevation</string>
-    <string name="map_tools_gpx_track_color">Track color</string>
-    <string name="map_tools_gpx_track_direction">Track direction</string>
-    <string name="map_tools_gpx_track_width_value">Track width: %1$d dp</string>
-    <string name="map_tools_gpx_track_opacity_value">Track opacity: %1$d%%</string>
+    <string name="map_tools_gpx_track_color">Route color</string>
+    <string name="map_tools_gpx_track_direction">Route direction</string>
+    <string name="map_tools_gpx_track_width_value">Route width: %1$d dp</string>
+    <string name="map_tools_gpx_track_opacity_value">Route opacity: %1$d%%</string>
     <string name="map_tools_poi_global_visibility">Show points of interest on the map</string>
     <string name="map_tools_poi_visibility_count">%1$d / %2$d folders enabled · %3$d POIs</string>
     <string name="map_tools_poi_sources_heading">POI folders</string>
@@ -861,7 +861,7 @@
     <string name="map_bundle_phase_installing_map">Installing map</string>
     <string name="map_bundle_phase_downloading_poi">Downloading POI database</string>
     <string name="map_bundle_phase_installing_poi">Installing POI database</string>
-    <string name="map_bundle_phase_downloading_routing">Downloading routing packs</string>
+    <string name="map_bundle_phase_downloading_routing">Downloading routing data</string>
     <string name="map_bundle_phase_downloading_dem">Downloading elevation</string>
     <string name="map_bundle_phase_checking">Checking files on this phone</string>
     <string name="map_bundle_phase_downloading_refuges">Downloading Refuges.info POI</string>
@@ -883,7 +883,7 @@
     <string name="map_bundle_error_invalid_refuges">The Refuges.info POI database could not be validated.</string>
     <string name="map_bundle_failure_map">Map download failed</string>
     <string name="map_bundle_failure_poi">POI download failed</string>
-    <string name="map_bundle_failure_routing">Routing download failed</string>
+    <string name="map_bundle_failure_routing">Routing data download failed</string>
     <string name="map_bundle_failure_dem">Elevation download failed</string>
     <string name="map_bundle_failure_refuges">Refuges.info download failed</string>
     <string name="map_gpx_hide_content_description">Hide route</string>
@@ -955,7 +955,7 @@
     <string name="map_feature_type_track">Track</string>
     <string name="map_feature_type_road">Road</string>
     <string name="map_feature_type_other">Map feature</string>
-    <string name="settings_credits_legal_title">Credits &amp; Legal</string>
+    <string name="settings_credits_legal_title">Credits &amp; legal</string>
     <string name="common_action_back">Back</string>
     <string name="common_action_cancel">Cancel</string>
     <string name="common_action_dismiss">Dismiss</string>
@@ -973,7 +973,7 @@
     <string name="common_action_stop">Stop</string>
     <string name="common_status_waiting">Waiting…</string>
     <string name="common_content_description_back">Back</string>
-    <string name="common_refresh_watch_list_content_description">Refresh Watch List</string>
+    <string name="common_refresh_watch_list_content_description">Refresh watch list</string>
     <string name="transfer_section_download_title">1. Download</string>
     <string name="transfer_section_select_files_title">2. Select files (.gpx / .map / .poi / .rd5 / .hgt / .hgt.gz / theme .zip)</string>
     <string name="transfer_section_select_watch_title">3. Select watch</string>
@@ -996,8 +996,8 @@
     <string name="transfer_history_failure">Fail</string>
     <string name="transfer_action_cancel_transfer">Cancel Transfer?</string>
     <string name="transfer_cancel_transfer_message">Are you sure you want to stop sending files?</string>
-    <string name="transfer_action_confirm_stop">Yes, Stop</string>
-    <string name="transfer_action_continue_sending">No, Continue</string>
+    <string name="transfer_action_confirm_stop">Yes, stop</string>
+    <string name="transfer_action_continue_sending">No, continue</string>
     <string name="transfer_action_stopping">Stopping…</string>
     <string name="transfer_action_manage_downloads">Manage downloaded files</string>
     <string name="transfer_download_notifications_off">Notifications are off. Transfers still work, but background progress alerts may be hidden.</string>
@@ -1038,11 +1038,11 @@
     <string name="map_legend_theme_label">Theme legend</string>
     <string name="map_legend_select_theme_content_description">Select theme</string>
     <string name="map_legend_no_public_link">No public legend link found yet for this theme.</string>
-    <string name="transfer_manage_downloads_message">Generated POI and routing files stay in the companion app until you clear them.</string>
+    <string name="transfer_manage_downloads_message">Generated POI files and routing data stay in the companion app until you clear them.</string>
     <string name="transfer_manage_loading_phone_files">Loading phone files…</string>
     <string name="transfer_manage_clearing_phone_files">Clearing phone files…</string>
     <string name="transfer_manage_imported_poi_label">Imported POI</string>
-    <string name="transfer_manage_routing_packs_label">Routing packs (.rd5)</string>
+    <string name="transfer_manage_routing_packs_label">Routing data (.rd5)</string>
     <string name="transfer_manage_clear_poi">Clear POI</string>
     <string name="transfer_manage_clear_routing">Clear routing</string>
     <string name="transfer_manage_clear_all">Clear all</string>
@@ -1091,7 +1091,7 @@
     <string name="live_tracking_privacy_email_data">Notification and alert emails are saved locally for convenience and sent to Arkluz only when you configure them.</string>
     <string name="live_tracking_privacy_offline_data">If the network is unavailable, GPS points may be stored locally for retry. Arkluz tracks are expected to be deleted after 7 days.</string>
     <string name="live_tracking_contact_action">Contact</string>
-    <string name="live_tracking_arkluz_website_action">Arkluz Website</string>
+    <string name="live_tracking_arkluz_website_action">Arkluz website</string>
     <string name="live_tracking_contributions">Contributions: Jérôme Seydoux.</string>
     <string name="live_tracking_setup_description">Connect to an existing group or create a new private group.</string>
     <string name="live_tracking_private_group_title">Private group</string>
@@ -1148,14 +1148,14 @@
     <string name="live_tracking_action_delete_recorded_tracks">Delete recorded tracks</string>
     <string name="live_tracking_action_edit_setup">Edit live tracking setup</string>
     <string name="live_tracking_action_set_up">Set up live tracking</string>
-    <string name="live_tracking_guide_content_description">Live Tracking Guide</string>
+    <string name="live_tracking_guide_content_description">Live Tracking guide</string>
     <string name="live_tracking_participant_panel_title">Participant:</string>
     <string name="live_tracking_notifications_title">Notifications</string>
     <string name="live_tracking_recording_title">Recording</string>
-    <string name="live_tracking_start_with_rec">Start with REC</string>
-    <string name="live_tracking_start_with_rec_hint">Live Tracking starts when a recording starts and stops when it ends. Pausing REC keeps sharing your position.</string>
-    <string name="live_tracking_rec_off">Live Tracking does not start with REC</string>
-    <string name="live_tracking_rec_ready">Live Tracking starts with REC</string>
+    <string name="live_tracking_start_with_rec">Start with recording</string>
+    <string name="live_tracking_start_with_rec_hint">Live Tracking starts when a recording starts and stops when it ends. Pausing the recording keeps sharing your position.</string>
+    <string name="live_tracking_rec_off">Live Tracking does not start with recording</string>
+    <string name="live_tracking_rec_ready">Live Tracking starts with recording</string>
     <string name="live_tracking_rec_live">Live Tracking is on</string>
     <string name="live_tracking_rec_start_failed">Live Tracking could not start</string>
     <string name="live_tracking_notification_recipients_label">Send tracking notifications &amp; safety alerts to:</string>
@@ -1272,18 +1272,18 @@
     <string name="routing_tile_bbox">Tile bbox: %1$s</string>
     <string name="routing_manual_bbox_hint">Enter BBox (rectangle) as west,south,east,north (minLon,minLat,maxLon,maxLat). Example: 1.40,42.43,1.79,42.66</string>
     <plurals name="routing_packs_title">
-        <item quantity="one">Routing pack (%1$d)</item>
-        <item quantity="other">Routing packs (%1$d)</item>
+        <item quantity="one">Routing data (%1$d)</item>
+        <item quantity="other">Routing data (%1$d)</item>
     </plurals>
-    <string name="routing_download_complete_hint">Download complete. You can save the routing file(s) on phone or send them to the watch.</string>
+    <string name="routing_download_complete_hint">Download complete. You can save the routing data on the phone or send it to the watch.</string>
     <string name="routing_action_downloading">Downloading…</string>
-    <string name="refuges_refresh_watch_maps_content_description">Refresh Watch Maps</string>
+    <string name="refuges_refresh_watch_maps_content_description">Refresh watch maps</string>
     <string name="refuges_bbox_label">BBox</string>
     <string name="refuges_file_name_label">File name (.poi)</string>
     <string name="refuges_action_save_on_phone">Save on phone</string>
     <string name="routing_download_title">Plan routes offline</string>
-    <string name="routing_update_watch_list_content_description">Update Watch List</string>
-    <string name="routing_update_watch_maps_content_description">Update Watch Maps</string>
+    <string name="routing_update_watch_list_content_description">Update watch list</string>
+    <string name="routing_update_watch_maps_content_description">Update watch maps</string>
     <string name="routing_area_method_watch_map">Auto from watch map</string>
     <string name="routing_area_method_tile_picker">Pick routing tiles</string>
     <string name="routing_area_method_manual_bbox">Enter BBox manually</string>
@@ -1296,8 +1296,8 @@
     <string name="routing_reconnect_watch_first">Reconnect watch first</string>
     <string name="routing_download_intro">Download data for the areas you use to create routes directly on your watch, even without a connection.</string>
     <string name="routing_download_files_hint">The files are downloaded to your phone. In section 2, select the ones you want to send to the watch.</string>
-    <string name="routing_downloading_status">Downloading routing packs…</string>
-    <string name="routing_download_finished_status">Routing download finished.</string>
+    <string name="routing_downloading_status">Downloading routing data…</string>
+    <string name="routing_download_finished_status">Routing data downloaded.</string>
     <plurals name="home_debug_capture_active_message">
         <item quantity="one">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured line: %1$d</item>
         <item quantity="other">Diagnostics capture is running. Close this dialog to continue, or stop and save when you are done.\n\nCaptured lines: %1$d</item>
@@ -1321,19 +1321,19 @@
     <string name="phone_welcome_side_menu">Side menu</string>
     <string name="phone_welcome_menu">Tap the top-left menu for watch tools, planning, Live Tracking, and settings.</string>
     <string name="phone_welcome_start">Start exploring</string>
-    <string name="quick_guide_dialog_title_transfer">Send to Watch Guide</string>
+    <string name="quick_guide_dialog_title_transfer">Send to Watch guide</string>
     <string name="quick_guide_dialog_title_live_tracking">Live Tracking</string>
-    <string name="quick_guide_dialog_title_map_legend">Map Legend Guide</string>
+    <string name="quick_guide_dialog_title_map_legend">Map legend guide</string>
     <string name="quick_guide_step">Step %1$d of %2$d</string>
     <string name="quick_guide_bullet_line">• %1$s</string>
     <string name="quick_guide_stay_open">• Tap %1$s tools, then %2$s Stay. You can also enable Always-on display.</string>
     <string name="quick_guide_transfer_files_title">Get files ready</string>
-    <string name="quick_guide_transfer_files_download">Use 1. Download to get Mapsforge OSM .map, POI, GPX, or routing files.</string>
+    <string name="quick_guide_transfer_files_download">Use 1. Download to get Mapsforge OSM .map files, POI, GPX or routing data.</string>
     <string name="quick_guide_transfer_files_select">Tap 2. Select file(s) to add files from the phone:</string>
     <string name="quick_guide_transfer_files_map">.map = offline map</string>
     <string name="quick_guide_transfer_files_poi">.poi = points of interest</string>
     <string name="quick_guide_transfer_files_gpx">.gpx = route/track</string>
-    <string name="quick_guide_transfer_files_routing">.rd5 = offline routing tile</string>
+    <string name="quick_guide_transfer_files_routing">.rd5 = offline routing data</string>
     <string name="quick_guide_transfer_files_elevation">.hgt / .hgt.zip / .hgt.gz = elevation data for hill shading / slope</string>
     <string name="quick_guide_transfer_watch_title">Prepare the watch</string>
     <string name="quick_guide_transfer_watch_open">Open GlanceMap on the watch and keep it near the phone.</string>
@@ -1362,7 +1362,7 @@
     <string name="quick_guide_live_tracking_links_participant">Participant link opens your own live track.</string>
     <string name="quick_guide_live_tracking_links_group">Group link opens the shared group map.</string>
     <string name="quick_guide_live_tracking_links_share">Use View &amp; Share to open or share your live tracking links.</string>
-    <string name="quick_guide_map_legend_title">Map Legend</string>
+    <string name="quick_guide_map_legend_title">Map legend</string>
     <string name="quick_guide_map_legend_intro">Use this area to open reference material for the map themes used by GlanceMap.</string>
     <string name="quick_guide_map_legend_select">Select the theme you use on the watch.</string>
     <string name="quick_guide_map_legend_reference">Open the legend PDF or reference page to understand symbols, colors, and paths.</string>
@@ -1502,8 +1502,8 @@
     <string name="live_hike_waiting_for_a_watch_update">"Waiting for a watch update"</string>
     <string name="live_hike_live_hike_sync_is_off">Live Watch is off</string>
     <string name="live_hike_progress_will_appear_here_as_soon_as">Progress will appear here as soon as the watch sends it.</string>
-    <string name="live_hike_turn_it_on_to_receive_watch_progress">Turn it on to see watch recording or navigation here.</string>
-    <string name="live_hike_start_turn_by_turn_navigation_or_recording">"Start turn-by-turn navigation or recording on the watch, then keep the companion open while it connects."</string>
+    <string name="live_hike_turn_it_on_to_receive_watch_progress">Turn it on to see watch recording or guidance here.</string>
+    <string name="live_hike_start_turn_by_turn_navigation_or_recording">"Start guidance or recording on the watch, then keep the companion open while it connects."</string>
     <string name="live_hike_if_this_stays_empty_install_a_watch">If this stays empty, update GlanceMap on the watch. The phone never starts a watch recording on its own.</string>
     <string name="live_hike_done">Done</string>
     <string name="live_hike_left">Left</string>
@@ -1516,7 +1516,7 @@
     <string name="live_hike_off_route_check_the_watch">"Off route — check the watch"</string>
     <string name="live_hike_recording_paused">"Recording paused"</string>
     <string name="live_hike_recording">"Recording"</string>
-    <string name="live_hike_navigation_paused">"Navigation paused"</string>
+    <string name="live_hike_navigation_paused">"Guidance paused"</string>
     <string name="live_hike_on_route">"On route"</string>
     <string name="live_hike_heading_to_the_start">"Heading to the start"</string>
     <string name="live_hike_waiting_for_gps">"Waiting for GPS"</string>
@@ -1591,9 +1591,9 @@
     <string name="map_picker_large_for_osm_it_may_be_slow">"Large for OSM. It may be slow or fail on dense areas."</string>
     <string name="map_picker_area_size_looks_ok_poi_count_is">"Area size looks OK. POI count is checked during import."</string>
     <string name="routing_picker_routing_picker_unavailable">"Routing picker unavailable"</string>
-    <string name="routing_picker_pan_the_map_then_tap_tiles_to">"Pan the map, then tap tiles to select or remove routing packs."</string>
-    <string name="routing_picker_darker_square_routing_already_on_watch">"Darker square: routing already on watch"</string>
-    <string name="routing_picker_selected_routing_packs_value">"Selected routing packs (%1$d)"</string>
+    <string name="routing_picker_pan_the_map_then_tap_tiles_to">"Pan the map, then tap tiles to select or remove routing data."</string>
+    <string name="routing_picker_darker_square_routing_already_on_watch">"Darker square: routing data already on watch"</string>
+    <string name="routing_picker_selected_routing_packs_value">"Selected tiles (%1$d)"</string>
     <string name="routing_picker_tap_tiles_on_the_map">"Tap tiles on the map."</string>
     <string name="routing_picker_use_tiles">"Use tiles"</string>
     <string name="map_picker_this_device_does_not_report_vulkan_support">"This device does not report Vulkan support. Use manual bbox or watch map area instead."</string>
@@ -1681,14 +1681,14 @@
     <string name="tracking_notification_live_tracking_stopped">"Live tracking stopped"</string>
     <string name="tracking_notification_live_tracking_running">"Live tracking running"</string>
     <string name="tracking_notification_stop_live_tracking">"Stop live tracking"</string>
-    <string name="diagnostics_notification_diagnostics_ready">"Diagnostics Ready"</string>
+    <string name="diagnostics_notification_diagnostics_ready">"Diagnostics ready"</string>
     <string name="diagnostics_notification_tap_to_open_email_draft">"Tap to open email draft"</string>
-    <string name="diagnostics_notification_diagnostics_email">"Diagnostics Email"</string>
+    <string name="diagnostics_notification_diagnostics_email">"Diagnostics email"</string>
     <string name="diagnostics_notification_notifications_for_diagnostics_email_drafts">"Notifications for diagnostics email drafts"</string>
-    <string name="transfer_notification_file_transfers">"File Transfers"</string>
-    <string name="transfer_notification_transfer_complete">"Transfer Complete"</string>
+    <string name="transfer_notification_file_transfers">"File transfers"</string>
+    <string name="transfer_notification_transfer_complete">"Transfer complete"</string>
     <string name="transfer_notification_sent_value_to_value">"Sent %1$s to %2$s"</string>
-    <string name="transfer_notification_transfer_failed">"Transfer Failed"</string>
+    <string name="transfer_notification_transfer_failed">"Transfer failed"</string>
     <string name="transfer_notification_time_limit">"Android\'s time limit stopped the transfer. Send the files again to continue."</string>
     <string name="transfer_notification_transferring">"Transferring…"</string>
     <string name="offline_bundle_repair_needed">"Repair needed"</string>
@@ -1697,7 +1697,7 @@
     <string name="offline_bundle_could_not_verify_retry_refresh">"Could not verify — retry refresh"</string>
     <string name="offline_bundle_value_optional_coverage_tile_s_unavailable">"%1$d optional coverage tile(s) unavailable."</string>
     <string name="offline_bundle_brouter_routing">"BRouter routing"</string>
-    <string name="offline_bundle_download_routing_packs_for_this_map">"Download routing packs for this map"</string>
+    <string name="offline_bundle_download_routing_packs_for_this_map">"Download routing data for this map"</string>
     <string name="offline_bundle_download_refuges_and_mountain_poi_for_this">"Download refuges and mountain POI for this map"</string>
 
     <!-- Remaining companion status and notification text -->
@@ -1745,20 +1745,20 @@
     <string name="phone_files_no_previous_routing_download_found">"No previous routing download found."</string>
     <string name="phone_files_routing_download_already_running">"Routing download already running."</string>
     <string name="phone_files_transfer_in_progress_please_wait_or_cancel">"Transfer in progress. Please wait or cancel."</string>
-    <string name="phone_files_preparing_routing_packs">"Preparing routing packs…"</string>
-    <string name="phone_files_refreshing_selected_routing_packs">"Refreshing selected routing packs…"</string>
-    <string name="phone_files_adding_routing_packs_to_selected_files">"Adding routing packs to selected files…"</string>
-    <string name="phone_files_no_requested_routing_packs_are_available">"No requested routing packs are available "</string>
+    <string name="phone_files_preparing_routing_packs">"Preparing routing data…"</string>
+    <string name="phone_files_refreshing_selected_routing_packs">"Refreshing selected routing data…"</string>
+    <string name="phone_files_adding_routing_packs_to_selected_files">"Adding routing data to selected files…"</string>
+    <string name="phone_files_no_requested_routing_packs_are_available">"None of the requested routing data is available "</string>
     <string name="phone_files_value_unavailable">"(%1$d unavailable)."</string>
-    <string name="phone_files_routing_refreshed_value_pack_s_updated">"Routing refreshed: %1$d pack(s) updated, "</string>
+    <string name="phone_files_routing_refreshed_value_pack_s_updated">"Routing data refreshed: %1$d updated, "</string>
     <string name="phone_files_value_unavailable_2">"%1$d unavailable."</string>
-    <string name="phone_files_routing_refreshed_value_pack_s_updated_2">"Routing refreshed: %1$d pack(s) updated."</string>
-    <string name="phone_files_routing_ready_value_downloaded">"Routing ready: %1$d downloaded, "</string>
-    <string name="phone_files_routing_ready_value_downloaded_value_already_present">"Routing ready: %1$d downloaded, %2$d already present."</string>
-    <string name="phone_files_routing_already_available_value_pack_s_already">"Routing already available (%1$d pack(s) already present), "</string>
-    <string name="phone_files_routing_ready_value_pack_s_downloaded">"Routing ready: %1$d pack(s) downloaded."</string>
-    <string name="phone_files_routing_already_available_value_pack_s_already_2">"Routing already available (%1$d pack(s) already present)."</string>
-    <string name="phone_files_routing_packs_ready">"Routing packs ready."</string>
+    <string name="phone_files_routing_refreshed_value_pack_s_updated_2">"Routing data refreshed: %1$d updated."</string>
+    <string name="phone_files_routing_ready_value_downloaded">"Routing data ready: %1$d downloaded, "</string>
+    <string name="phone_files_routing_ready_value_downloaded_value_already_present">"Routing data ready: %1$d downloaded, %2$d already present."</string>
+    <string name="phone_files_routing_already_available_value_pack_s_already">"Routing data already available (%1$d already present), "</string>
+    <string name="phone_files_routing_ready_value_pack_s_downloaded">"Routing data ready: %1$d downloaded."</string>
+    <string name="phone_files_routing_already_available_value_pack_s_already_2">"Routing data already available (%1$d already present)."</string>
+    <string name="phone_files_routing_packs_ready">"Routing data ready."</string>
     <string name="phone_files_routing_download_cancelled">"Routing download cancelled."</string>
     <string name="phone_files_routing_download_failed">"Routing download failed."</string>
     <string name="phone_files_cancelling_routing_download">"Cancelling routing download…"</string>
@@ -1829,7 +1829,7 @@
     <string name="offline_bundle_poi_must_be_installed_for_a_phone">"POI must be installed for a phone bundle."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_routing">"Cannot read map bounds for routing."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_elevation">"Cannot read map bounds for elevation."</string>
-    <string name="offline_bundle_routing_bundle_is_incomplete">"Routing bundle is incomplete."</string>
+    <string name="offline_bundle_routing_bundle_is_incomplete">"Routing data is incomplete."</string>
     <string name="offline_bundle_cannot_read_map_bounds_for_refuges_info">"Cannot read map bounds for Refuges.info."</string>
     <string name="offline_bundle_using_saved_value_archive">"Using saved %1$s archive."</string>
     <string name="offline_bundle_incomplete_download_for_value_value_value_bytes">"Incomplete download for %1$s: %2$d/%3$d bytes."</string>
@@ -1883,7 +1883,7 @@
     <string name="phone_files_no_phone_files_were_removed">"No phone files were removed."</string>
     <string name="phone_files_value_phone_file_s_cleared">"%1$d phone file(s) cleared."</string>
     <string name="phone_files_value_poi_file_s_cleared">"%1$d POI file(s) cleared."</string>
-    <string name="phone_files_value_routing_file_s_cleared">"%1$d routing file(s) cleared."</string>
+    <string name="phone_files_value_routing_file_s_cleared">"Routing data cleared (%1$d)."</string>
     <string name="phone_files_value_file_s_value">"%1$d file(s) · %2$s"</string>
     <string name="phone_files_no_files">"No files"</string>
     <string name="live_tracking_status_not_started">"Not started"</string>
@@ -1979,9 +1979,9 @@
     <string name="map_search_attribution">Search: Photon · © OpenStreetMap contributors</string>
     <string name="phone_rec_gps_custom">Custom</string>
     <string name="phone_rec_status_location_unavailable">Location unavailable. Check location settings, then pause and resume to retry.</string>
-    <string name="phone_guidance_start_cd">Start phone navigation for %1$s</string>
-    <string name="phone_guidance_starting_cd">Preparing phone navigation for %1$s</string>
-    <string name="phone_guidance_title">Phone navigation</string>
+    <string name="phone_guidance_start_cd">Start phone guidance for %1$s</string>
+    <string name="phone_guidance_starting_cd">Preparing phone guidance for %1$s</string>
+    <string name="phone_guidance_title">Phone guidance</string>
     <string name="phone_guidance_loading">Preparing route…</string>
     <string name="phone_guidance_stop">Stop</string>
     <string name="phone_guidance_to_start">Head to the route start</string>
@@ -2016,25 +2016,25 @@
     <string name="phone_guidance_reverse_title">Reverse this route?</string>
     <string name="phone_guidance_reverse_message">You are closer to the route end. Follow it in reverse?</string>
     <string name="phone_guidance_reverse_action">Reverse route</string>
-    <string name="phone_guidance_location_permission_required">Allow location access to start phone navigation.</string>
+    <string name="phone_guidance_location_permission_required">Allow location access to start phone guidance.</string>
     <string name="phone_guidance_gps_unavailable">GPS is unavailable. Guidance will resume when a location fix is available.</string>
-    <string name="phone_guidance_permission_required">Location permission is needed to continue phone navigation.</string>
+    <string name="phone_guidance_permission_required">Location permission is needed to continue phone guidance.</string>
     <string name="phone_guidance_retry_location">Retry location</string>
     <string name="phone_guidance_route_unavailable">This route is unavailable or does not have enough points.</string>
-    <string name="phone_guidance_start_failed">Phone navigation could not be started.</string>
-    <string name="phone_guidance_notification_channel">Phone navigation</string>
-    <string name="phone_guidance_notification_title">GlanceMap navigation</string>
+    <string name="phone_guidance_start_failed">Phone guidance could not be started.</string>
+    <string name="phone_guidance_notification_channel">Phone guidance</string>
+    <string name="phone_guidance_notification_title">GlanceMap guidance</string>
     <string name="phone_guidance_notification_active">Following %1$s</string>
-    <string name="phone_guidance_notification_gps_unavailable">Waiting for GPS to resume navigation</string>
-    <string name="phone_guidance_notification_permission_required">Location permission is needed to resume navigation</string>
-    <string name="phone_guidance_notification_paused">Phone navigation paused</string>
+    <string name="phone_guidance_notification_gps_unavailable">Waiting for GPS to resume guidance</string>
+    <string name="phone_guidance_notification_permission_required">Location permission is needed to resume guidance</string>
+    <string name="phone_guidance_notification_paused">Phone guidance paused</string>
     <string name="phone_guidance_notification_finished">Route complete</string>
-    <string name="phone_guidance_notification_pause">Pause navigation</string>
-    <string name="phone_guidance_notification_resume">Resume navigation</string>
-    <string name="phone_guidance_notification_stop">Stop navigation</string>
+    <string name="phone_guidance_notification_pause">Pause guidance</string>
+    <string name="phone_guidance_notification_resume">Resume guidance</string>
+    <string name="phone_guidance_notification_stop">Stop guidance</string>
     <string name="phone_guidance_end">End guidance</string>
-    <string name="phone_guidance_expand_controls">Expand navigation controls</string>
-    <string name="phone_guidance_collapse_controls">Collapse navigation controls</string>
+    <string name="phone_guidance_expand_controls">Expand guidance controls</string>
+    <string name="phone_guidance_collapse_controls">Collapse guidance controls</string>
     <string name="phone_guidance_paused_short">Paused</string>
     <string name="phone_guidance_distance_left">%1$s left</string>
     <string name="phone_guidance_speech_continue">Continue straight.</string>
@@ -2106,7 +2106,7 @@
     <string name="hike_profile_scroll_hint">Slide profile to explore</string>
     <string name="hike_elevation_unavailable">Elevation unavailable</string>
     <string name="hike_switch_active_title">Stop phone guidance?</string>
-    <string name="hike_switch_active_message">Phone guidance follows the current Active activity and will stop. This activity becomes the Active activity; the other stays open in a tab. REC and watch guidance continue separately.</string>
+    <string name="hike_switch_active_message">Phone guidance follows the current Active activity and will stop. This activity becomes the Active activity; the other stays open in a tab. Recording and watch guidance continue separately.</string>
     <string name="hike_switch_active">Stop guidance</string>
     <string name="hike_route_details">Route actions and details</string>
     <string name="hike_next_stop">Next stop</string>
@@ -2220,7 +2220,7 @@
     <string name="library_map_data_check_updates">Check for updates</string>
     <string name="library_map_data_checking_updates">Asking the servers: %1$d of %2$d files</string>
     <string name="library_map_data_stop_check">Stop</string>
-    <string name="library_map_data_up_to_date">The elevation and routing files on this phone are up to date.</string>
+    <string name="library_map_data_up_to_date">The elevation and routing data on this phone is up to date.</string>
     <string name="library_map_data_check_failed">Could not reach the server. Check the connection and try again.</string>
     <plurals name="library_map_data_updates_found">
         <item quantity="one">%1$d file is newer on the server or now available.</item>

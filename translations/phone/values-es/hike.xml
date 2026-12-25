@@ -87,11 +87,11 @@
     <string name="hike_checkpoint_near_route">Elige un punto de la ruta.</string>
 
 
-    <string name="hike_close_all_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. REC y el guiado del reloj continúan por separado.</string>
+    <string name="hike_close_all_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Todos los planes se conservan si vuelves a abrir las rutas. La grabación y el guiado del reloj continúan por separado.</string>
 
     <string name="hike_close_all_tabs">Cerrar todas las pestañas</string>
 
-    <string name="hike_close_active_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Su plan se conserva si vuelves a abrir la ruta. REC y el guiado del reloj continúan por separado.</string>
+    <string name="hike_close_active_message">El guiado del teléfono sigue la actividad en curso y se detendrá. Su plan se conserva si vuelves a abrir la ruta. La grabación y el guiado del reloj continúan por separado.</string>
 
     <string name="hike_close_active_title">¿Cerrar la actividad en curso?</string>
 
@@ -148,7 +148,7 @@
 
     <string name="hike_set_departure_cta">Define la salida para ver el tiempo</string>
 
-    <string name="hike_settings_title">Ajustes de TBT</string>
+    <string name="hike_settings_title">Ajustes de guiado</string>
 
     <string name="hike_share_plan">Compartir plan</string>
 

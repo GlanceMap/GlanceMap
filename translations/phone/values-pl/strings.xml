@@ -30,7 +30,7 @@
     <string name="library_clear_search">"Wyczyść wyszukiwanie"</string>
     <string name="map_title">"Mapa"</string>
     <string name="map_tool_poi_title">"POI"</string>
-    <string name="map_tool_rec_title">"REC"</string>
+    <string name="map_tool_rec_title">"Nagraj"</string>
     <string name="map_tool_gpx_title">"Trasy"</string>
     <string name="map_tool_maps_title">"Mapy"</string>
     <string name="map_tool_settings_title">"Ustawienia"</string>
@@ -99,7 +99,7 @@
     <string name="map_tools_gpx_advanced_eta">"Zaawansowane ETA"</string>
     <string name="map_tools_gpx_color_mode_solid">"Jednolity kolor"</string>
     <string name="map_tools_gpx_color_mode_elevation">"Wysokość"</string>
-    <string name="map_tools_gpx_track_direction">"Kierunek śladu"</string>
+    <string name="map_tools_gpx_track_direction">"Kierunek trasy"</string>
     <string name="map_tools_poi_source_unreadable">"Niedostępne"</string>
     <string name="map_tools_poi_link_gpx_waypoint_folders">"Powiąż foldery punktów GPX"</string>
     <string name="map_tools_poi_icon_size">"Rozmiar ikon POI"</string>
@@ -205,10 +205,10 @@
     <string name="live_tracking_action_start">"Start"</string>
     <string name="live_tracking_notifications_title">"Powiadomienia"</string>
     <string name="live_tracking_recording_title">Nagrywanie</string>
-    <string name="live_tracking_start_with_rec">Uruchamiaj z REC</string>
-    <string name="live_tracking_start_with_rec_hint">Śledzenie na żywo włącza się z nagrywaniem i kończy razem z nim. Wstrzymanie REC nie przerywa udostępniania pozycji.</string>
-    <string name="live_tracking_rec_off">Śledzenie na żywo nie włącza się z REC</string>
-    <string name="live_tracking_rec_ready">Śledzenie na żywo włącza się z REC</string>
+    <string name="live_tracking_start_with_rec">Uruchamiaj z nagrywaniem</string>
+    <string name="live_tracking_start_with_rec_hint">Śledzenie na żywo włącza się z nagrywaniem i kończy razem z nim. Wstrzymanie nagrywania nie przerywa udostępniania pozycji.</string>
+    <string name="live_tracking_rec_off">Śledzenie na żywo nie włącza się z nagrywaniem</string>
+    <string name="live_tracking_rec_ready">Śledzenie na żywo włącza się z nagrywaniem</string>
     <string name="live_tracking_rec_live">Śledzenie na żywo jest włączone</string>
     <string name="live_tracking_rec_start_failed">Nie udało się uruchomić śledzenia na żywo</string>
     <string name="live_tracking_action_select_gpx">"Wybierz trasę"</string>
@@ -410,9 +410,9 @@
 
     <string name="gpx_appearance_inheritance_hint">Każda właściwość pochodzi kolejno z pliku, najbliższego folderu, folderów nadrzędnych, a na końcu z ustawień ogólnych. Zmiana właściwości dostosowuje ją tutaj.</string>
 
-    <string name="gpx_appearance_opacity">Krycie śladu</string>
+    <string name="gpx_appearance_opacity">Krycie trasy</string>
 
-    <string name="gpx_appearance_width">Szerokość śladu</string>
+    <string name="gpx_appearance_width">Szerokość trasy</string>
 
     <string name="gpx_inherit_arrows">Użyj odziedziczonych strzałek kierunku</string>
 
@@ -507,7 +507,7 @@
 
     <string name="hike_switch_active">Zatrzymaj prowadzenie</string>
 
-    <string name="hike_switch_active_message">Prowadzenie w telefonie podąża za dotychczasową bieżącą aktywnością i zostanie zatrzymane. Ta aktywność stanie się bieżącą aktywnością; poprzednia pozostanie otwarta w karcie. REC i prowadzenie na zegarku działają niezależnie.</string>
+    <string name="hike_switch_active_message">Prowadzenie w telefonie podąża za dotychczasową bieżącą aktywnością i zostanie zatrzymane. Ta aktywność stanie się bieżącą aktywnością; poprzednia pozostanie otwarta w karcie. Nagrywanie i prowadzenie na zegarku działają niezależnie.</string>
 
     <string name="hike_switch_active_title">Zatrzymać prowadzenie w telefonie?</string>
 
@@ -679,7 +679,7 @@
     <string name="library_map_data_check_updates">Sprawdź aktualizacje</string>
     <string name="library_map_data_checking_updates">Odpytywanie serwerów: %1$d z %2$d plików</string>
     <string name="library_map_data_stop_check">Zatrzymaj</string>
-    <string name="library_map_data_up_to_date">Pliki wysokości i wyznaczania tras na tym telefonie są aktualne.</string>
+    <string name="library_map_data_up_to_date">Dane wysokości i routingu na tym telefonie są aktualne.</string>
     <string name="library_map_data_check_failed">Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.</string>
     <plurals name="library_map_data_updates_found"><item quantity="one">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="few">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="many">Pliki nowsze na serwerze lub już dostępne: %1$d.</item><item quantity="other">Pliki nowsze na serwerze lub już dostępne: %1$d.</item></plurals>
     <string name="library_map_data_download_updates">Pobierz aktualizacje</string>
@@ -696,7 +696,7 @@
 
     <string name="library_map_details">Szczegóły mapy</string>
 
-    <string name="library_map_download_data">Pobierz dane wysokości i wyznaczania tras</string>
+    <string name="library_map_download_data">Pobierz dane wysokości i routingu</string>
 
     <string name="library_map_open_error">Nie udało się otworzyć tej mapy offline. Sprawdź, czy plik jest nadal dostępny i poprawny.</string>
 
@@ -721,7 +721,7 @@
 
     <string name="library_offline_download">Pobierz do użytku offline</string>
 
-    <string name="library_offline_elevation">Wysokość (DEM)</string>
+    <string name="library_offline_elevation">Wysokość</string>
 
     <string name="library_offline_elevation_description">Dane wysokości dla terenu i odczytów wysokości bez internetu. Tutaj dostępne są pliki dodane osobno i pochodzące z obszarów.</string>
 
@@ -861,7 +861,7 @@
 
     <string name="live_hike_load_planned_weather">Wczytaj pogodę dla planu</string>
 
-    <string name="live_hike_navigation_paused">"Nawigacja wstrzymana"</string>
+    <string name="live_hike_navigation_paused">"Prowadzenie wstrzymane"</string>
 
     <string name="live_hike_nearest_planned_point_value">Najbliższy zaplanowany punkt: %1$s</string>
 
@@ -882,11 +882,11 @@
 
     <string name="live_hike_speed">Prędkość</string>
 
-    <string name="live_hike_start_turn_by_turn_navigation_or_recording">Uruchom nawigację lub rejestrację na zegarku, a następnie pozostaw aplikację towarzyszącą otwartą podczas łączenia.</string>
+    <string name="live_hike_start_turn_by_turn_navigation_or_recording">Uruchom prowadzenie lub nagrywanie na zegarku, a następnie pozostaw aplikację towarzyszącą otwartą podczas łączenia.</string>
 
     <string name="live_hike_time_left">Pozostały czas</string>
 
-    <string name="live_hike_turn_it_on_to_receive_watch_progress">Włącz, aby widzieć tu nagrywanie lub nawigację zegarka.</string>
+    <string name="live_hike_turn_it_on_to_receive_watch_progress">Włącz, aby widzieć tu nagrywanie lub prowadzenie na zegarku.</string>
 
     <string name="live_hike_value_of_route_complete">Ukończono %1$d%% trasy</string>
 
@@ -1274,7 +1274,7 @@
 
     <string name="map_bundle_failure_refuges">Pobieranie z Refuges.info nie powiodło się</string>
 
-    <string name="map_bundle_failure_routing">Pobieranie routingu nie powiodło się</string>
+    <string name="map_bundle_failure_routing">Pobieranie danych routingu nie powiodło się</string>
 
     <string name="map_bundle_folder_area_count">Obszary: %1$d</string>
 
@@ -1295,7 +1295,7 @@
 
     <string name="map_bundle_phase_downloading_refuges">Pobieranie POI z Refuges.info</string>
 
-    <string name="map_bundle_phase_downloading_routing">Pobieranie pakietów routingu</string>
+    <string name="map_bundle_phase_downloading_routing">Pobieranie danych routingu</string>
 
     <string name="map_bundle_phase_installing_map">Instalowanie mapy</string>
 
@@ -1967,7 +1967,7 @@
 
 
 
-    <string name="map_tools_gpx_settings_appearance_summary">Kolor, szerokość i kierunek śladu</string>
+    <string name="map_tools_gpx_settings_appearance_summary">Kolor, szerokość i kierunek trasy</string>
 
     <string name="map_tools_gpx_settings_change_folder">Zmień folder GPX</string>
 
@@ -1997,11 +1997,11 @@
 
     <string name="map_tools_gpx_stamina_adjustment">Korekta dla długich tras</string>
 
-    <string name="map_tools_gpx_track_color">Kolor śladu</string>
+    <string name="map_tools_gpx_track_color">Kolor trasy</string>
 
-    <string name="map_tools_gpx_track_opacity_value">Krycie śladu: %1$d%%</string>
+    <string name="map_tools_gpx_track_opacity_value">Krycie trasy: %1$d%%</string>
 
-    <string name="map_tools_gpx_track_width_value">Szerokość śladu: %1$d dp</string>
+    <string name="map_tools_gpx_track_width_value">Szerokość trasy: %1$d dp</string>
 
     <string name="map_tools_gpx_uphill_rate">Tempo podejścia</string>
 
@@ -2474,7 +2474,7 @@
 
     <string name="offline_bundle_download_refuges_and_mountain_poi_for_this">Pobierz schroniska i górskie POI dla tej mapy</string>
 
-    <string name="offline_bundle_download_routing_packs_for_this_map">"Pobierz pakiety routingu dla tej mapy"</string>
+    <string name="offline_bundle_download_routing_packs_for_this_map">"Pobierz dane routingu dla tej mapy"</string>
 
     <string name="offline_bundle_http_value_for_value">"HTTP %1$d dla %2$s"</string>
 
@@ -2492,7 +2492,7 @@
 
     <string name="offline_bundle_reconnecting">Ponowne łączenie…</string>
 
-    <string name="offline_bundle_routing_bundle_is_incomplete">Pakiet routingu jest niekompletny.</string>
+    <string name="offline_bundle_routing_bundle_is_incomplete">Dane routingu są niekompletne.</string>
 
     <string name="offline_bundle_up_to_date">Aktualne</string>
 
@@ -2502,22 +2502,22 @@
 
     <string name="offline_feature_navigate">Nawiguj do tego miejsca</string>
 
-    <string name="offline_feature_navigation_failed">Nawigacja niedostępna</string>
+    <string name="offline_feature_navigation_failed">Prowadzenie niedostępne</string>
 
     <string name="offline_feature_replace_action">Zastąp trasę</string>
 
-    <string name="offline_feature_replace_message">Bieżąca trasa z prowadzeniem zostanie zatrzymana, gdy nowa będzie gotowa.</string>
+    <string name="offline_feature_replace_message">Bieżące prowadzenie zostanie zatrzymane, gdy nowa trasa będzie gotowa.</string>
 
-    <string name="offline_feature_replace_title">Zastąpić bieżącą nawigację?</string>
+    <string name="offline_feature_replace_title">Zastąpić bieżące prowadzenie?</string>
 
     <string name="offline_feature_routing_failed">Nie można utworzyć trasy. Sprawdź połączenie lub pobierz dane routingu dla tego obszaru.</string>
 
 
     <string name="offline_feature_save_poi">Zapisz jako POI</string>
 
-    <string name="offline_feature_session_changed">Nawigacja zmieniła się podczas przygotowywania trasy. Spróbuj ponownie.</string>
+    <string name="offline_feature_session_changed">Prowadzenie zmieniło się podczas przygotowywania trasy. Spróbuj ponownie.</string>
 
-    <string name="offline_feature_stop_failed">Nie udało się zatrzymać bieżącej nawigacji. Spróbuj ponownie.</string>
+    <string name="offline_feature_stop_failed">Nie udało się zatrzymać bieżącego prowadzenia. Spróbuj ponownie.</string>
 
     <string name="phone_arkluz_authentication">GlanceMap nie mógł uwierzytelnić się w Arkluz. Zaktualizuj aplikację lub skontaktuj się z pomocą, jeśli jest już aktualna.</string>
 
@@ -2533,7 +2533,7 @@
 
     <string name="phone_files_adding_imported_poi_to_selected_files">Dodawanie zaimportowanych POI do wybranych plików…</string>
 
-    <string name="phone_files_adding_routing_packs_to_selected_files">Dodawanie pakietów routingu do wybranych plików…</string>
+    <string name="phone_files_adding_routing_packs_to_selected_files">Dodawanie danych routingu do wybranych plików…</string>
 
     <string name="phone_files_cancelling_poi_import">Anulowanie importu POI…</string>
 
@@ -2591,7 +2591,7 @@
 
     <string name="phone_files_no_previous_routing_download_found">Nie znaleziono poprzedniego pobierania routingu.</string>
 
-    <string name="phone_files_no_requested_routing_packs_are_available">"Żaden z żądanych pakietów routingu nie jest dostępny "</string>
+    <string name="phone_files_no_requested_routing_packs_are_available">"Żadne z żądanych danych routingu nie są dostępne "</string>
 
     <string name="phone_files_no_saved_phone_recording_available">Brak zapisanej rejestracji z telefonu</string>
 
@@ -2607,19 +2607,19 @@
 
     <string name="phone_files_preparing_openstreetmap_import">Przygotowywanie importu OpenStreetMap…</string>
 
-    <string name="phone_files_preparing_routing_packs">Przygotowywanie pakietów routingu…</string>
+    <string name="phone_files_preparing_routing_packs">Przygotowywanie danych routingu…</string>
 
     <string name="phone_files_reading_geojson_file">Odczytywanie pliku GeoJSON…</string>
 
     <string name="phone_files_reading_map_bounds">Odczytywanie granic mapy…</string>
 
-    <string name="phone_files_refreshing_selected_routing_packs">Odświeżanie wybranych pakietów routingu…</string>
+    <string name="phone_files_refreshing_selected_routing_packs">Odświeżanie wybranych danych routingu…</string>
 
     <string name="phone_files_route_kept_when_present">trasa zachowana, jeśli istnieje.</string>
 
-    <string name="phone_files_routing_already_available_value_pack_s_already">"Routing już dostępny (obecne pakiety: %1$d), "</string>
+    <string name="phone_files_routing_already_available_value_pack_s_already">"Dane routingu już dostępne (obecne: %1$d), "</string>
 
-    <string name="phone_files_routing_already_available_value_pack_s_already_2">Routing już dostępny (obecne pakiety: %1$d).</string>
+    <string name="phone_files_routing_already_available_value_pack_s_already_2">Dane routingu już dostępne (obecne: %1$d).</string>
 
     <string name="phone_files_routing_download_already_running">Pobieranie routingu już trwa.</string>
 
@@ -2627,17 +2627,17 @@
 
     <string name="phone_files_routing_download_failed">Pobieranie routingu nie powiodło się.</string>
 
-    <string name="phone_files_routing_packs_ready">Pakiety routingu gotowe.</string>
+    <string name="phone_files_routing_packs_ready">Dane routingu gotowe.</string>
 
-    <string name="phone_files_routing_ready_value_downloaded">"Routing gotowy: pobrane: %1$d, "</string>
+    <string name="phone_files_routing_ready_value_downloaded">"Dane routingu gotowe: pobrane: %1$d, "</string>
 
-    <string name="phone_files_routing_ready_value_downloaded_value_already_present">Routing gotowy: pobrane: %1$d, już obecne: %2$d.</string>
+    <string name="phone_files_routing_ready_value_downloaded_value_already_present">Dane routingu gotowe: pobrane: %1$d, już obecne: %2$d.</string>
 
-    <string name="phone_files_routing_ready_value_pack_s_downloaded">Routing gotowy: pobrane pakiety: %1$d.</string>
+    <string name="phone_files_routing_ready_value_pack_s_downloaded">Dane routingu gotowe: pobrane: %1$d.</string>
 
-    <string name="phone_files_routing_refreshed_value_pack_s_updated">"Odświeżono routing: zaktualizowane pakiety: %1$d, "</string>
+    <string name="phone_files_routing_refreshed_value_pack_s_updated">"Odświeżono dane routingu: %1$d, "</string>
 
-    <string name="phone_files_routing_refreshed_value_pack_s_updated_2">Odświeżono routing: zaktualizowane pakiety: %1$d.</string>
+    <string name="phone_files_routing_refreshed_value_pack_s_updated_2">Odświeżono dane routingu: %1$d.</string>
 
     <string name="phone_files_starting_import">Rozpoczynanie importu…</string>
 
@@ -2661,7 +2661,7 @@
 
     <string name="phone_files_value_poi_file_s_cleared">Usunięte pliki POI: %1$d.</string>
 
-    <string name="phone_files_value_routing_file_s_cleared">Usunięte pliki routingu: %1$d.</string>
+    <string name="phone_files_value_routing_file_s_cleared">Usunięto dane routingu (%1$d).</string>
 
     <string name="phone_files_value_saved_on_phone">Zapisano %1$s na telefonie.</string>
 
@@ -2671,7 +2671,7 @@
 
     <string name="phone_files_value_value_file_s_saved_on_phone">Pliki zapisane na telefonie: %1$d/%2$d. %3$s</string>
 
-    <string name="phone_guidance_collapse_controls">Zwiń sterowanie nawigacją</string>
+    <string name="phone_guidance_collapse_controls">Zwiń sterowanie prowadzeniem</string>
 
     <string name="phone_guidance_distance_left">Pozostało %1$s</string>
 
@@ -2679,7 +2679,7 @@
 
     <string name="phone_guidance_end">Zakończ prowadzenie</string>
 
-    <string name="phone_guidance_expand_controls">Rozwiń sterowanie nawigacją</string>
+    <string name="phone_guidance_expand_controls">Rozwiń sterowanie prowadzeniem</string>
 
     <string name="phone_guidance_gps_unavailable">GPS jest niedostępny. Prowadzenie zostanie wznowione, gdy pozycja będzie dostępna.</string>
 
@@ -2694,31 +2694,31 @@
 
     <string name="phone_guidance_loading">Przygotowywanie trasy…</string>
 
-    <string name="phone_guidance_location_permission_required">Zezwól na dostęp do lokalizacji, aby uruchomić nawigację w telefonie.</string>
+    <string name="phone_guidance_location_permission_required">Zezwól na dostęp do lokalizacji, aby uruchomić prowadzenie w telefonie.</string>
 
     <string name="phone_guidance_miles">%1$.1f mi</string>
 
     <string name="phone_guidance_notification_active">Podążanie: %1$s</string>
 
-    <string name="phone_guidance_notification_channel">Nawigacja w telefonie</string>
+    <string name="phone_guidance_notification_channel">Prowadzenie w telefonie</string>
 
-    <string name="phone_guidance_notification_gps_unavailable">Oczekiwanie na GPS, aby wznowić nawigację</string>
+    <string name="phone_guidance_notification_gps_unavailable">Oczekiwanie na GPS, aby wznowić prowadzenie</string>
 
-    <string name="phone_guidance_notification_pause">Wstrzymaj nawigację</string>
+    <string name="phone_guidance_notification_pause">Wstrzymaj prowadzenie</string>
 
-    <string name="phone_guidance_notification_paused">Nawigacja w telefonie wstrzymana</string>
+    <string name="phone_guidance_notification_paused">Prowadzenie w telefonie wstrzymane</string>
 
-    <string name="phone_guidance_notification_permission_required">Aby wznowić nawigację, potrzebne jest uprawnienie do lokalizacji</string>
+    <string name="phone_guidance_notification_permission_required">Aby wznowić prowadzenie, potrzebne jest uprawnienie do lokalizacji</string>
 
-    <string name="phone_guidance_notification_resume">Wznów nawigację</string>
+    <string name="phone_guidance_notification_resume">Wznów prowadzenie</string>
 
-    <string name="phone_guidance_notification_stop">Zatrzymaj nawigację</string>
+    <string name="phone_guidance_notification_stop">Zatrzymaj prowadzenie</string>
 
-    <string name="phone_guidance_notification_title">Nawigacja GlanceMap</string>
+    <string name="phone_guidance_notification_title">Prowadzenie GlanceMap</string>
 
     <string name="phone_guidance_paused_short">Wstrzymano</string>
 
-    <string name="phone_guidance_permission_required">Aby kontynuować nawigację w telefonie, potrzebne jest uprawnienie do lokalizacji.</string>
+    <string name="phone_guidance_permission_required">Aby kontynuować prowadzenie w telefonie, potrzebne jest uprawnienie do lokalizacji.</string>
 
     <string name="phone_guidance_remaining">Pozostało %1$s</string>
 
@@ -2751,9 +2751,9 @@
     <string name="phone_guidance_speech_slight_right">Trzymaj się lekko w prawo.</string>
 
 
-    <string name="phone_guidance_start_cd">Uruchom nawigację w telefonie dla: %1$s</string>
+    <string name="phone_guidance_start_cd">Uruchom prowadzenie w telefonie dla: %1$s</string>
 
-    <string name="phone_guidance_start_failed">Nie udało się uruchomić nawigacji w telefonie.</string>
+    <string name="phone_guidance_start_failed">Nie udało się uruchomić prowadzenia w telefonie.</string>
 
     <string name="phone_guidance_start_here_action">Zacznij tutaj</string>
 
@@ -2761,13 +2761,13 @@
 
     <string name="phone_guidance_start_here_title">Zacząć stąd?</string>
 
-    <string name="phone_guidance_starting_cd">Przygotowywanie nawigacji w telefonie dla: %1$s</string>
+    <string name="phone_guidance_starting_cd">Przygotowywanie prowadzenia w telefonie dla: %1$s</string>
 
     <string name="phone_guidance_stop">Zatrzymaj</string>
 
     <string name="phone_guidance_time">Czas %1$s</string>
 
-    <string name="phone_guidance_title">Nawigacja w telefonie</string>
+    <string name="phone_guidance_title">Prowadzenie w telefonie</string>
 
     <string name="phone_guidance_to_start">Idź na początek trasy</string>
 
@@ -2810,7 +2810,7 @@
 
     <string name="phone_rec_elevation_auto">Automatycznie</string>
 
-    <string name="phone_rec_elevation_dem">Lokalny DEM</string>
+    <string name="phone_rec_elevation_dem">Lokalne dane wysokości</string>
 
     <string name="phone_rec_elevation_gps">Wysokość GPS</string>
 
@@ -2825,7 +2825,7 @@
 
 
 
-    <string name="phone_rec_no_elevation_sensor">Brak barometru; wysokość pochodzi z lokalnego DEM lub zastępczo z GPS.</string>
+    <string name="phone_rec_no_elevation_sensor">Brak barometru; wysokość pochodzi z lokalnych danych wysokości lub zastępczo z GPS.</string>
 
     <string name="phone_rec_notification_channel">Rejestracja aktywności</string>
 
@@ -2860,7 +2860,7 @@
 
 
 
-    <string name="phone_rec_settings_title">Ustawienia REC</string>
+    <string name="phone_rec_settings_title">Ustawienia nagrywania</string>
 
     <string name="phone_rec_show_saved_activities">Pokaż zapisaną aktywność</string>
 
@@ -3037,7 +3037,7 @@
 
     <string name="quick_guide_transfer_areas_title">Obszary POI i routingu</string>
 
-    <string name="quick_guide_transfer_files_download">Użyj 1. Pobieranie, aby uzyskać pliki .map Mapsforge OSM, POI, GPX lub routingu.</string>
+    <string name="quick_guide_transfer_files_download">Użyj 1. Pobieranie, aby uzyskać pliki .map Mapsforge OSM, POI lub GPX albo dane routingu.</string>
 
     <string name="quick_guide_transfer_files_elevation">.hgt / .hgt.zip / .hgt.gz = dane wysokości do cieniowania rzeźby terenu / nachylenia</string>
 
@@ -3047,7 +3047,7 @@
 
     <string name="quick_guide_transfer_files_poi">.poi = punkty zainteresowania</string>
 
-    <string name="quick_guide_transfer_files_routing">.rd5 = kafelek routingu offline</string>
+    <string name="quick_guide_transfer_files_routing">.rd5 = dane routingu offline</string>
 
     <string name="quick_guide_transfer_files_select">W punkcie 2 dotknij Wybierz pliki, aby dodać pliki z telefonu:</string>
 
@@ -3288,17 +3288,17 @@
 
     <string name="routing_bbox_label">BBox</string>
 
-    <string name="routing_download_complete_hint">Pobieranie zakończone. Możesz zapisać pliki routingu w telefonie lub wysłać je na zegarek.</string>
+    <string name="routing_download_complete_hint">Pobieranie zakończone. Możesz zapisać dane routingu w telefonie lub wysłać je na zegarek.</string>
 
     <string name="routing_download_files_hint">Pliki są pobierane na telefon. W sekcji 2 wybierz te, które chcesz wysłać na zegarek.</string>
 
-    <string name="routing_download_finished_status">Pobieranie routingu zakończone.</string>
+    <string name="routing_download_finished_status">Pobrano dane routingu.</string>
 
     <string name="routing_download_intro">Pobierz dane obszarów, z których korzystasz, aby tworzyć trasy bezpośrednio na zegarku, nawet bez połączenia.</string>
 
     <string name="routing_download_title">Planuj trasy offline</string>
 
-    <string name="routing_downloading_status">Pobieranie pakietów routingu…</string>
+    <string name="routing_downloading_status">Pobieranie danych routingu…</string>
 
     <string name="routing_loading_watch_maps">Wczytywanie map z zegarka…</string>
 
@@ -3312,14 +3312,14 @@
 
     <string name="routing_no_watches_hint">Nie znaleziono zegarków. Pozostaw aplikację na zegarku otwartą i dotknij Odśwież.</string>
 
-    <plurals name="routing_packs_title"><item quantity="one">Pakiet routingu (%1$d)</item><item quantity="few">Pakiety routingu (%1$d)</item><item quantity="many">Pakiety routingu (%1$d)</item><item quantity="other">Pakiety routingu (%1$d)</item></plurals>
-    <string name="routing_picker_darker_square_routing_already_on_watch">Ciemniejszy kwadrat: routing jest już na zegarku</string>
+    <plurals name="routing_packs_title"><item quantity="one">Dane routingu (%1$d)</item><item quantity="few">Dane routingu (%1$d)</item><item quantity="many">Dane routingu (%1$d)</item><item quantity="other">Dane routingu (%1$d)</item></plurals>
+    <string name="routing_picker_darker_square_routing_already_on_watch">Ciemniejszy kwadrat: dane routingu są już na zegarku</string>
 
-    <string name="routing_picker_pan_the_map_then_tap_tiles_to">Przesuń mapę, a następnie dotykaj kafelków, aby wybrać lub usunąć pakiety routingu.</string>
+    <string name="routing_picker_pan_the_map_then_tap_tiles_to">Przesuń mapę, a następnie dotykaj kafelków, aby wybrać lub usunąć dane routingu.</string>
 
     <string name="routing_picker_routing_picker_unavailable">Wybór routingu niedostępny</string>
 
-    <string name="routing_picker_selected_routing_packs_value">"Wybrane pakiety routingu (%1$d)"</string>
+    <string name="routing_picker_selected_routing_packs_value">"Wybrane kafelki (%1$d)"</string>
 
     <string name="routing_picker_tap_tiles_on_the_map">Dotknij kafelków na mapie.</string>
 
@@ -3560,13 +3560,13 @@
 
     <string name="transfer_manage_clearing_phone_files">Usuwanie plików z telefonu…</string>
 
-    <string name="transfer_manage_downloads_message">Wygenerowane pliki POI i routingu pozostają w aplikacji towarzyszącej, dopóki ich nie wyczyścisz.</string>
+    <string name="transfer_manage_downloads_message">Wygenerowane pliki POI i dane routingu pozostają w aplikacji towarzyszącej, dopóki ich nie wyczyścisz.</string>
 
     <string name="transfer_manage_imported_poi_label">Zaimportowane POI</string>
 
     <string name="transfer_manage_loading_phone_files">Wczytywanie plików z telefonu…</string>
 
-    <string name="transfer_manage_routing_packs_label">Pakiety routingu (.rd5)</string>
+    <string name="transfer_manage_routing_packs_label">Dane routingu (.rd5)</string>
 
     <string name="transfer_map_sources_content_description">Źródła map</string>
 
