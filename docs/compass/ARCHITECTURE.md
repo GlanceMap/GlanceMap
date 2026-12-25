@@ -151,13 +151,25 @@ This module owns:
   duration plus the existing sample-retention slack. It retains the minimum sample count at lower
   sensor rates. Acquisition without that evidence, tracking, and recovery keep the longer history;
   faster corroborated acquisition does not shorten magnetic or disagreement recovery.
+- A provider jump that the relative witness contradicts during acquisition discards the witness
+  evidence before it. The full startup duration and minimum sample count then start again. Google
+  Fused can begin a request with one or more false headings; they delay acquisition only by their own
+  duration, not until they leave the retained history. They remain held and are never rendered over
+  a seeded heading.
 - A contradictory fused jump is quarantined at the existing confidence-dependent disagreement
   threshold. Strong provider confidence cannot override independent contradictory motion. Repeating
   the same suspect sample or entering magnetic degradation does not release its preserved anchor;
   the degraded path uses the same jump guard as tracking. Bounded degraded motion remains available
   when no suspect jump is held. A meaningful relative correction must corroborate the provider before
-  a held heading can move. A corrected provider may also clear quarantine by returning near the
-  preserved pre-quarantine heading while the watch is stationary; quarantine is never trusted.
+  a held heading can move. Either one clear step between two samples or a slower turn that both
+  sources complete together counts. The slower turn is measured from the last contradiction, must be
+  long enough that a provider which did not follow it would itself count as contradictory, and does
+  not accumulate while the magnetic field is unacceptable. A corrected provider may also clear
+  quarantine by returning near the preserved pre-quarantine heading while the watch is stationary;
+  quarantine is never trusted.
+- Every newly established contradiction starts its own unresolved episode, also while an earlier one
+  is still unresolved. A second jump is therefore released by the same corroboration as the first,
+  instead of being compared indefinitely with the residual accepted before it.
 - The optional Compass Deep Trace stores a bounded ordered decision-event ring. It records provider
   timing, integrity decisions, held output, render provenance, and explicit user reports while the
   trace is active. Consecutive unchanged render records are coalesced. The first quarantine or

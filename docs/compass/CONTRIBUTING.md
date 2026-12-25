@@ -47,6 +47,8 @@ Sanity check on watch:
 - after a previous hold, ordinary wake must restore the cone once fresh absolute heading is admitted
   by the wake gate and visual reconnection finishes; old disagreement metadata or motion-budget
   expiry alone must not keep it hidden, while a current magnetic/jump hold must still protect heading;
+- after a held heading jump in a normal field, a slow 90-degree turn (about 4 seconds) restores the
+  cone and reconnects without a snap; standing still or moving the arm slightly does not;
 - custom sensor/source combinations where available.
 
 ## Where To Change Code

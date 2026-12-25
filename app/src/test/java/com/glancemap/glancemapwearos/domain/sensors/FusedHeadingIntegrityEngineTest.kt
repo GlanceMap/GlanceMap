@@ -741,6 +741,136 @@ class FusedHeadingIntegrityEngineTest {
     }
 
     @Test
+    fun falseStartupHeadingsDoNotExtendTheStableAcquisitionWindow() {
+        val engine = integrityEngine()
+        engine.reset(seedHeadingDeg = 100f, atElapsedMs = 1_000L, clearSensorEvidence = true)
+        val replay = Replay(engine)
+        replay.magnetic(42f)
+        replay.advance(200L)
+
+        listOf(4.3f, 4.3f, 85.1f, 85.1f).forEach { falseHeadingDeg ->
+            replay.magnetic(42f)
+            replay.relative(0f)
+            val snapshot = replay.absolute(falseHeadingDeg, 25f, 180f)
+            assertTrue(snapshot.heldOutput)
+            assertEquals(100f, requireNotNull(snapshot.renderHeadingDeg), ANGLE_TOLERANCE_DEG)
+            replay.advance(20L)
+        }
+
+        // The configured 400 ms still has to pass in full after the last contradicted sample.
+        repeat(20) {
+            replay.magnetic(42f)
+            replay.relative(0f)
+            val snapshot = replay.absolute(120f, 25f, 180f)
+            assertEquals(CompassTrackingState.ACQUIRING, snapshot.state)
+            assertTrue(snapshot.heldOutput)
+            replay.advance(20L)
+        }
+        replay.magnetic(42f)
+        replay.relative(0f)
+        val acquired = replay.absolute(120f, 25f, 180f)
+
+        assertEquals(CompassTrackingState.TRACKING, acquired.state)
+        assertFalse(acquired.heldOutput)
+        assertFalse(acquired.trusted)
+    }
+
+    @Test
+    fun falseStartupHeadingStillRequiresTheMinimumSampleCountAtLowPower() {
+        val engine = integrityEngine()
+        engine.reset(seedHeadingDeg = 100f, atElapsedMs = 1_000L, clearSensorEvidence = true)
+        val replay = Replay(engine)
+        replay.magnetic(42f)
+        replay.advance(200L)
+        replay.magnetic(42f)
+        replay.relative(0f)
+        replay.absolute(4.3f, 25f, 180f)
+
+        repeat(8) { index ->
+            replay.advance(200L)
+            replay.magnetic(42f)
+            replay.relative(0f)
+            val snapshot = replay.absolute(120f, 25f, 180f)
+            val expected = if (index < 7) CompassTrackingState.ACQUIRING else CompassTrackingState.TRACKING
+            assertEquals(expected, snapshot.state)
+        }
+    }
+
+    @Test
+    fun slowCoherentTurnReleasesAHeldJumpAndRestoresTheWitness() {
+        val replay = Replay(integrityEngine())
+        replay.acquireStableHeading(headingDeg = 0f)
+        assertTrue(replay.holdStationaryJump(jumpDeg = 90f).headingJumpHeld)
+
+        // 25 degrees per second is only 0.5 degrees between samples.
+        val turn = replay.slowTurn(stepDeg = 0.5f, samples = 180, absoluteOffsetDeg = 90f)
+
+        val releaseIndex = turn.indexOfFirst { !it.headingJumpHeld }
+        assertTrue("Expected release after about 20 degrees, was sample $releaseIndex", releaseIndex in 38..42)
+        val settled = turn.last()
+        assertFalse(settled.quarantineActive)
+        assertFalse(settled.unresolvedIndependentDisagreement)
+        assertFalse(settled.relativeWitnessSuppressed)
+        assertEquals(180f, requireNotNull(settled.renderHeadingDeg), 1f)
+    }
+
+    @Test
+    fun smallMovementOrAProviderThatDoesNotTurnKeepsAJumpHeld() {
+        val sway = Replay(integrityEngine())
+        sway.acquireStableHeading(headingDeg = 0f)
+        sway.holdStationaryJump(jumpDeg = 90f)
+        repeat(300) { index ->
+            val swayDeg = 6f * kotlin.math.sin(index * 0.12f)
+            sway.advance(20L)
+            sway.magnetic(42f)
+            sway.relative(swayDeg)
+            assertTrue(sway.absolute(90f + swayDeg, 25f, 180f).headingJumpHeld)
+        }
+
+        val frozenProvider = Replay(integrityEngine())
+        frozenProvider.acquireStableHeading(headingDeg = 0f)
+        frozenProvider.holdStationaryJump(jumpDeg = 90f)
+        repeat(180) { index ->
+            frozenProvider.advance(20L)
+            frozenProvider.magnetic(42f)
+            frozenProvider.relative((index + 1) * 0.5f)
+            assertTrue(frozenProvider.absolute(90f, 25f, 180f).headingJumpHeld)
+        }
+    }
+
+    @Test
+    fun slowTurnDuringMagneticInterferenceKeepsAJumpHeldUntilTheFieldRecovers() {
+        val replay = Replay(integrityEngine())
+        replay.acquireStableHeading(headingDeg = 0f)
+        replay.holdStationaryJump(jumpDeg = 90f)
+
+        val disturbed = replay.slowTurn(stepDeg = 0.5f, samples = 120, absoluteOffsetDeg = 90f, fieldUt = 200f)
+        assertTrue(disturbed.all { it.headingJumpHeld })
+
+        // The turn made in the disturbed field does not count after recovery.
+        val recovered = replay.slowTurn(stepDeg = 0f, samples = 100, absoluteOffsetDeg = 90f, startDeg = 60f)
+        assertTrue(recovered.all { it.headingJumpHeld })
+        val fresh = replay.slowTurn(stepDeg = 0.5f, samples = 60, absoluteOffsetDeg = 90f, startDeg = 60f)
+        assertFalse(fresh.last().headingJumpHeld)
+    }
+
+    @Test
+    fun secondJumpBeforeTheFirstIsResolvedStillReleasesOnACoherentTurn() {
+        val replay = Replay(integrityEngine())
+        replay.acquireStableHeading(headingDeg = 0f)
+        replay.holdStationaryJump(jumpDeg = 90f)
+        val returned = replay.slowTurn(stepDeg = 0f, samples = 100, absoluteOffsetDeg = 0f).last()
+        assertFalse(returned.headingJumpHeld)
+        assertTrue(returned.unresolvedIndependentDisagreement)
+
+        assertTrue(replay.holdStationaryJump(jumpDeg = 90f, samples = 50).headingJumpHeld)
+        val turn = replay.slowTurn(stepDeg = 1.8f, samples = 50, absoluteOffsetDeg = 90f)
+
+        assertFalse("A 90 degree turn must be enough to release a repeated jump", turn.last().headingJumpHeld)
+        assertEquals(180f, requireNotNull(turn.last().renderHeadingDeg), 4f)
+    }
+
+    @Test
     fun coherentFastTurnWithoutWitnessUsesResponsiveBoundedCorrection() {
         val replay = Replay(integrityEngine())
         replay.acquireStableHeading(headingDeg = 0f)
@@ -895,6 +1025,27 @@ class FusedHeadingIntegrityEngineTest {
                     atElapsedMs = nowElapsedMs,
                 ),
             )
+
+        fun holdStationaryJump(
+            jumpDeg: Float,
+            samples: Int = 15,
+        ): FusedHeadingIntegritySnapshot = slowTurn(stepDeg = 0f, samples = samples, absoluteOffsetDeg = jumpDeg).last()
+
+        /** Turns the watch and the provider together; the provider keeps [absoluteOffsetDeg] throughout. */
+        fun slowTurn(
+            stepDeg: Float,
+            samples: Int,
+            absoluteOffsetDeg: Float,
+            fieldUt: Float = 42f,
+            startDeg: Float = 0f,
+        ): List<FusedHeadingIntegritySnapshot> =
+            List(samples) { index ->
+                val turnedDeg = startDeg + (index + 1) * stepDeg
+                advance(20L)
+                magnetic(fieldUt)
+                relative(turnedDeg)
+                absolute(absoluteOffsetDeg + turnedDeg, liveErrorDeg = 25f, conservativeErrorDeg = 180f)
+            }
 
         fun acquireStableHeading(headingDeg: Float): FusedHeadingIntegritySnapshot {
             if (magnetometerAvailable) {
