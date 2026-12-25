@@ -60,10 +60,12 @@ internal class OnlineFallbackRoutePlanner(
     ): RoutePlannerOutput =
         try {
             logged("offline_then_online") { online.create() }
+        } catch (error: CancellationException) {
+            throw error
         } catch (
             @Suppress("TooGenericExceptionCaught") onlineError: Exception,
         ) {
-            if (onlineError !is CancellationException) onlineError.addSuppressed(offlineError)
+            onlineError.addSuppressed(offlineError)
             throw onlineError
         }
 

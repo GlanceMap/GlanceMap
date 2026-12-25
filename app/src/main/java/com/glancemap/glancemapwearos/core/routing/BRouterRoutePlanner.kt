@@ -973,7 +973,10 @@ class BRouterRoutePlanner(
 
         fun distanceDifferenceFrom(targetDistanceMeters: Int): Int = abs(actualDistanceMeters() - targetDistanceMeters)
 
-        fun isCloseEnoughTo(targetDistanceMeters: Int): Boolean = isLoopCloseEnough(actualDistanceMeters(), targetDistanceMeters)
+        fun isCloseEnoughTo(targetDistanceMeters: Int): Boolean {
+            val actual = actualDistanceMeters()
+            return isLoopCloseEnough(actual, targetDistanceMeters)
+        }
     }
 
     private data class LoopDistanceSuggestions(

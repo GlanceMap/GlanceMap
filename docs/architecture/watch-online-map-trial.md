@@ -10,24 +10,28 @@ application id, so it installs next to the normal app and shares none of its map
 
 ## How it works
 
-- The chosen map is still one stored string. `online:<map id>` (`OnlineMap.selection`) takes the place of a file path.
+- The chosen map is still one stored string. `online:<map id>` (`OnlineMap.selection`) takes the place of a file
+  path.
 - Map settings, Online maps chooses which maps the drop-down lists (`OnlineMapSettings`). All are listed by default,
   and the map in use stays listed so that it can be switched off.
 - Map files come first. With "Auto-switch to online" (off by default) `OnlineMapChooser` shows another map while the
   user is outside the chosen map file: the smallest installed map file that covers them, else the online map used
   last. The chosen file returns once they are back. The stored choice does not change, and a map file standing in is
-  drawn with the chosen map's theme. Leaving counts from about 200 m past the edge. A file picked by hand stays, even from far away, until
-  the user has been inside it. The area is the file's bounding box, which can be larger than what it really covers.
+  drawn with the chosen map's theme. The position used is that of the dot on the map, also when its fix is old, so
+  the dot never sits on an empty map. Nothing switches while GPS is off. Leaving counts from about 200 m past the
+  edge. A file picked by hand stays, even from far away, until the user has been inside it. The area is the file's
+  bounding box, which can be larger than what it really covers.
 - `OnlineMapLayerOwner` puts a Mapsforge `TileDownloadLayer` under the tracks and places. Beyond the deepest zoom a
   server has, tiles are enlarged, as the phone does for its overlays.
 - `MapRenderer` draws no map of its own then, but still adds hill shading and slope over it. Buttons, taps, settings
   and route tools behave as with a map file.
-- "Online elevation" (on by default) fetches the elevation that hill shading, slope, live elevation and 3D need. While
-  one of them is on and an online map is shown, `OnlineElevation` builds the 1° areas in view from Mapterhorn, one at a
-  time, with the code and into the folders of the normal elevation download. So it is kept, works without internet
-  later, serves map files too, and follows the Standard or Detailed choice. It fetches nothing when more than four
-  areas are in view. A failed area is tried again after a minute. The 3D view starts once the area at the centre is
-  there. With the switch off, any installed data counts and places without data show the map without terrain.
+- "Online elevation" (on by default) fetches the elevation that hill shading, slope, live elevation and 3D need.
+  While one of them is on and an online map is shown, `OnlineElevation` builds the 1° areas in view from Mapterhorn,
+  one at a time, with the code and into the folders of the normal elevation download. So it is kept, works without
+  internet later, serves map files too, and follows the Standard or Detailed choice. It fetches nothing when more
+  than four areas are in view. A failed area is tried again after a minute. The 3D view starts once the area at the
+  centre is there, and waits up to ten seconds for the map position to be restored after a start (it is briefly at
+  0,0). With the switch off, any installed data counts and places without data show the map without terrain.
 - "Online routing" (off by default, as in the phone app, because it sends the route's points to brouter.de) lets
   `OnlineFallbackRoutePlanner` ask BRouter's server. Routing files on the watch come first when they cover the route;
   the server answers when they do not, or when they give no route. This works with any map. A loop takes up to three

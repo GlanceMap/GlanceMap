@@ -1285,8 +1285,8 @@ internal fun NavigateScreen(
                 !showPoiCoordinateEntryDialog &&
                 !showCreatedPoiRenameDialog &&
                 !createdPoiCreateInProgress
-        LaunchedEffect(missingMapPromptLocation, installedMapBounds) {
-            missingMapPromptLocation?.let(mapViewModel.mapChooser::onUserLocation)
+        LaunchedEffect(recenterTarget, installedMapBounds) {
+            recenterTarget?.let(mapViewModel.mapChooser::onUserLocation)
         }
         OnlineMapCredit(shownMapPath)
         OnlineElevationEffect(mapViewModel.onlineElevation, shownMapPath, mapView, terrainRuntime)

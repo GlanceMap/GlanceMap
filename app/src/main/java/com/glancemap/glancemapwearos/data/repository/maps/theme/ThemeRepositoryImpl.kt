@@ -3,8 +3,8 @@ package com.glancemap.glancemapwearos.data.repository.maps.theme
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.maps.theme.BundledRenderThemeAssetLocator
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeListItem
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds.DEFAULT_STYLE_ID
