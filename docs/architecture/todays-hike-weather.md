@@ -55,10 +55,17 @@ it moves less than about 12 pixels between updates; farther, it treats it as a n
 placement, up to 300 ms, and fades in. So a flyover fast enough on screen, as on a long route, made the marker blink
 while a short route did not. While playback is open, placement fades are turned off for that style
 (`PhoneMapLibrePlayback.kt`), so labels appear at once instead of fading, and they are restored when it closes.
+The marker's source is also updated synchronously (`playbackMarkerSourceOptions`). MapLibre otherwise converts new
+data and rebuilds the marker's tile on background threads, so the marker reached the screen a varying number of frames
+after the camera and trembled around the middle of the map.
+On a Mapsforge map the marker is drawn over the last rendered picture, which is only as large as the view and stays
+until the next one is ready. A flyover that outran the rendering carried the marker past that picture's edge, where it
+was skipped until the next one. The playback marker is now drawn there too (`phoneOfflineScreenMarkerIsDrawn`); the map
+under it can still be blank until its tiles are ready. How smooth both are on the Galaxy S8 still needs checking.
 
-The flyover opens in 2D. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps, raster MBTiles
-maps and online raster tiles), opens 3D at the marker and switches back during playback; later Plays keep the view chosen.
-On vector MBTiles maps and online vector styles, or when 3D fails to start, the flyover stays in 2D and the panel says so. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
+The first Play of a route opens 3D at the marker. The 3D chip, shown where the base map has 3D (`phoneMapSupports3d`: Mapsforge maps, raster MBTiles
+maps and online raster tiles), switches between 3D and 2D during playback; later Plays keep the view chosen.
+On vector MBTiles maps and online vector styles, or when 3D fails to start, the flyover plays in 2D and the panel says so, as it does on an offline map that misses the track. Closing restores the earlier 2D or 3D view, camera, tilt and map mode (`PhoneMapPlaybackView`),
 unless the location button was pressed meanwhile: the map then stays on the location.
 
 The companion GPX parser retains point times and playback-only discontinuities without changing track

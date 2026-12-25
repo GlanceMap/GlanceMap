@@ -25,6 +25,8 @@ internal class PhoneOfflineScreenMarker(
     internal val bitmap: Bitmap,
     private val mapViewPosition: MapViewPosition,
     private val displayFrameOwner: PhoneOfflineMapsforgeMapView?,
+    /** Whether it is also drawn outside the last rendered picture; see [phoneOfflineScreenMarkerIsDrawn]. */
+    private val outlivesFrame: Boolean = false,
 ) : Layer() {
     private val bitmapMatrix = AndroidGraphicFactory.INSTANCE.createMatrix()
 
@@ -58,7 +60,7 @@ internal class PhoneOfflineScreenMarker(
         rotation: Rotation,
     ) {
         val position = place
-        if (!boundingBox.contains(position)) return
+        if (!phoneOfflineScreenMarkerIsDrawn(position, boundingBox, outlivesFrame)) return
         val mapSize = MercatorProjection.getMapSize(zoomLevel, displayModel.tileSize)
         val pivotX = (MercatorProjection.longitudeToPixelX(position.longitude, mapSize) - topLeftPoint.x).toFloat()
         val pivotY = (MercatorProjection.latitudeToPixelY(position.latitude, mapSize) - topLeftPoint.y).toFloat()
@@ -75,3 +77,14 @@ internal class PhoneOfflineScreenMarker(
         canvas.restore()
     }
 }
+
+/**
+ * Whether a marker at [place] is drawn over the last rendered picture, which covers [frame]. That picture is only as
+ * large as the view and stays until the next one is ready, so a followed flyover can carry its marker past the edge.
+ * Skipped there, the marker vanished and came back with every new picture; the playback marker [outlivesFrame].
+ */
+internal fun phoneOfflineScreenMarkerIsDrawn(
+    place: LatLong,
+    frame: BoundingBox,
+    outlivesFrame: Boolean,
+): Boolean = outlivesFrame || frame.contains(place)
