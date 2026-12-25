@@ -1,6 +1,6 @@
 # Polityka prywatności GlanceMap
 
-Ostatnia aktualizacja: 2026-12-23
+Ostatnia aktualizacja: 2026-12-25
 
 Ta polityka prywatności dotyczy GlanceMap, w tym aplikacji na zegarek Wear OS i towarzyszącej aplikacji na Androida, rozpowszechnianych pod nazwą GlanceMap i pakietem `com.glancemap.glancemapwearos`.
 

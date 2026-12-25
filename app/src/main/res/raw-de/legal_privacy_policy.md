@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-12-23
+Zuletzt aktualisiert: 2026-12-25
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 

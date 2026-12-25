@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-12-23
+Dernière mise à jour : 2026-12-25
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 

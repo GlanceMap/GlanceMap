@@ -1,6 +1,6 @@
 # Informativa sulla privacy di GlanceMap
 
-Ultimo aggiornamento: 2026-12-23
+Ultimo aggiornamento: 2026-12-25
 
 Questa informativa si applica a GlanceMap, comprese l'app Wear OS per l'orologio e l'app companion Android, distribuite con il nome GlanceMap e il pacchetto `com.glancemap.glancemapwearos`.
 
