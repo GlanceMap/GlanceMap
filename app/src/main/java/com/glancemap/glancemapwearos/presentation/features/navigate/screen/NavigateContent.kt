@@ -15,13 +15,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
@@ -51,16 +49,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DEFAULT_TERRAIN_3D_VIEWING_ANGLE
 import com.glancemap.glancemapwearos.core.maps.MAP_ZOOM_MAX_LEVEL
@@ -78,6 +72,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapLayerMutationCoordinator
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.maps.online.PermanentMapCredit
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.RunWatchWorldWind
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.TERRAIN_LOG_TAG
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.TerrainGpxOverlay
@@ -1175,6 +1170,14 @@ internal fun NavigateContent(
                 )
             }
 
+            PermanentMapCredit(
+                shownMap = terrainMapPath,
+                aboveGuidanceProgress =
+                    !terrainVisible &&
+                        turnByTurnMapProgressEnabled &&
+                        (turnByTurnGuidanceState.active || turnByTurnGuidancePaused),
+            )
+
             if (!terrainVisible) {
                 CompositionLocalProvider(LocalFullscreenPopupTimeFormat provides navigateTimeFormat) {
                     NavigateOverlaysLayer(
@@ -1412,27 +1415,8 @@ internal fun NavigateContent(
                             resources = resources,
                         )
                     indicator?.let {
-                        Column(
-                            modifier = Modifier.align(Alignment.TopCenter).padding(top = zoomLabelTopPadding),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = it.label,
-                                modifier =
-                                    Modifier
-                                        .padding(top = 2.dp)
-                                        .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
-                                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 10.sp,
-                                lineHeight = 10.sp,
-                            )
-                            StandardScaleBar(
-                                width = zoomScaleBarWidth * it.widthRatio,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-                        }
+                        val position = Modifier.align(Alignment.TopCenter).padding(top = zoomLabelTopPadding)
+                        ScaleIndicatorBar(it, zoomScaleBarWidth, position)
                     }
                 }
             }

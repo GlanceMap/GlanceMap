@@ -23,6 +23,13 @@ class OnlineMapTest {
     }
 
     @Test
+    fun onlyEsriKeepsACreditOnTheMap() {
+        val permanent = OnlineMap.entries.filter { it.permanentCredit != null }
+        assertEquals(listOf(OnlineMap.ESRI_WORLD_IMAGERY), permanent)
+        assertEquals("Powered by Esri", OnlineMap.ESRI_WORLD_IMAGERY.permanentCredit)
+    }
+
+    @Test
     fun aMapFileKeepsItsPathAndNoMapStaysNoMap() {
         assertFalse(isOnlineMapSelection("/maps/Alps_West.map"))
         assertEquals("/maps/Alps_West.map", offlineMapPathOf(" /maps/Alps_West.map "))

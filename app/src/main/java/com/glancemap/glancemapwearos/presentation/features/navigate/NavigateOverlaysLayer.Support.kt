@@ -1252,6 +1252,31 @@ internal fun NorthUpLockedModeIcon(
     }
 }
 
+/** The scale's distance above its bar, for the flat map and the 3D view. */
+@Composable
+@Suppress("FunctionName")
+internal fun ScaleIndicatorBar(
+    indicator: ScaleIndicatorUi,
+    fullWidth: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = indicator.label,
+            modifier =
+                Modifier
+                    .padding(top = 2.dp)
+                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+            color = Color.White,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 10.sp,
+            lineHeight = 10.sp,
+        )
+        StandardScaleBar(width = fullWidth * indicator.widthRatio, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
 @Composable
 internal fun StandardScaleBar(
     width: Dp,

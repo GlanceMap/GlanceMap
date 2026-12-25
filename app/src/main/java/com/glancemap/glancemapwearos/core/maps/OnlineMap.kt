@@ -10,6 +10,8 @@ internal enum class OnlineMap(
     val credit: String,
     val maxZoom: Int,
     private val address: String,
+    /** Shown for as long as the map is, for makers whose terms do not let the credit fade. */
+    val permanentCredit: String? = null,
 ) {
     OPEN_TOPO_MAP(
         id = "opentopomap",
@@ -38,6 +40,7 @@ internal enum class OnlineMap(
         credit = "Esri, Vantor, Earthstar Geographics,\nand the GIS User Community",
         maxZoom = 19,
         address = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        permanentCredit = "Powered by Esri",
     ),
     ;
 

@@ -45,7 +45,9 @@ application id, so it installs next to the normal app and shares none of its map
 - `OnlineTileHttp` stores tiles on the watch for as long as each server's cache headers allow, up to 48 MB in all.
   There is no "save this area": the services do not want mass downloads. A tile that failed is asked for again after
   10 seconds, not at every redraw.
-- The credit shows for six seconds on the map and always in the drop-down.
+- The credit shows for six seconds on the map and always in the drop-down. Esri also asks for a credit that stays:
+  `PermanentMapCredit` keeps "Powered by Esri" along the lower left edge, flat and in 3D, at the same small size
+  whatever the text size, once the full credit is gone. Esri wants its data providers' names always visible too; that does not fit and is open.
 - The "No map for this area" prompt stays away while an online map is chosen.
 
 ## Recording what happens

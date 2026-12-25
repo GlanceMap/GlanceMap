@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +22,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.AnchorType
+import androidx.wear.compose.foundation.ArcPaddingValues
+import androidx.wear.compose.foundation.CurvedDirection
+import androidx.wear.compose.foundation.CurvedLayout
+import androidx.wear.compose.foundation.CurvedModifier
+import androidx.wear.compose.foundation.CurvedTextStyle
+import androidx.wear.compose.foundation.background
+import androidx.wear.compose.foundation.basicCurvedText
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.padding
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
@@ -37,9 +50,13 @@ import com.glancemap.glancemapwearos.core.maps.onlineMapForRow
 import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.presentation.features.settings.SettingsPickerChip
 import com.glancemap.glancemapwearos.presentation.ui.CompactIconHitTargetButton
+import com.glancemap.glancemapwearos.presentation.ui.cappedFontScale
 import kotlinx.coroutines.delay
 
 private const val CREDIT_VISIBLE_MS = 6_000L
+private const val CREDIT_END_ANGLE = 110f
+private val CREDIT_EDGE = 4.dp
+private val CREDIT_LINE = 18.dp
 
 /** As wide as the elevation and routing icons of the other rows. */
 private val ARROW_SLOT_WIDTH = 44.dp
@@ -134,12 +151,54 @@ private fun OnlineMapRow(
 @Composable
 internal fun OnlineMapCredit(selectedMap: String?) {
     val map = onlineMapOf(selectedMap) ?: return
+    if (isFullCreditVisible(map)) cappedFontScale { OnlineMapNote(map.credit, bottom = 44.dp) }
+}
+
+/** True for the first seconds that [map] is shown. */
+@Composable
+private fun isFullCreditVisible(map: OnlineMap): Boolean {
     var visible by remember(map) { mutableStateOf(true) }
     LaunchedEffect(map) {
         delay(CREDIT_VISIBLE_MS)
         visible = false
     }
-    if (visible) OnlineMapNote(map.credit, bottom = 44.dp)
+    return visible
+}
+
+/**
+ * Keeps the credit of a map that must always show one along the lower left edge, as far from it as the time is.
+ * During guidance the distance left has that place, and the credit moves one line further in.
+ */
+@Composable
+internal fun PermanentMapCredit(
+    shownMap: String?,
+    aboveGuidanceProgress: Boolean,
+) {
+    val map = onlineMapOf(shownMap)?.takeIf { it.permanentCredit != null } ?: return
+    // The full credit names the same makers and needs the room.
+    if (isFullCreditVisible(map)) return
+    val edge = if (aboveGuidanceProgress) CREDIT_EDGE + CREDIT_LINE else CREDIT_EDGE
+    // The credit is English on every watch, and stays small whatever the text size.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        cappedFontScale {
+            CurvedLayout(
+                modifier = Modifier.fillMaxSize(),
+                anchor = CREDIT_END_ANGLE,
+                anchorType = AnchorType.End,
+                angularDirection = CurvedDirection.Angular.Reversed,
+            ) {
+                basicCurvedText(
+                    text = map.permanentCredit.orEmpty(),
+                    style = CurvedTextStyle(color = Color.White, fontSize = 9.sp),
+                    modifier =
+                        CurvedModifier
+                            .padding(ArcPaddingValues(outer = edge))
+                            .background(Color.Black.copy(alpha = 0.6f), cap = StrokeCap.Round)
+                            .padding(radial = 1.dp, angular = 1.dp),
+                )
+            }
+        }
+    }
 }
 
 @Composable
