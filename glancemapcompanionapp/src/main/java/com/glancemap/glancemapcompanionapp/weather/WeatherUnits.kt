@@ -6,9 +6,9 @@ import androidx.compose.runtime.setValue
 import kotlin.math.roundToLong
 
 /**
- * The General settings units, published like the clock format so every weather text follows them without
- * threading a flag through each screen. Forecasts stay metric; only the shown text is converted, and weather
- * warnings keep comparing metric values.
+ * The General settings units, published like the clock format so every weather, Trips and Library text follows
+ * them without threading a flag through each screen. Forecasts stay metric; only the shown text is converted, and
+ * weather warnings keep comparing metric values.
  */
 internal object WeatherUnits {
     var isMetric by mutableStateOf(true)

@@ -23,7 +23,7 @@ private const val OVERLAY_TILE_CACHE_BYTES = 48L * 1024L * 1024L
  * Downloads the tile overlays drawn over an offline map and keeps them on disk, as MapLibre does over an online
  * one, so reopening the map does not ask for the same tiles again. Each service decides for how long: its cache
  * headers are followed as sent, an expired tile is checked with the server, and one it forbids to store is not
- * stored. Rain radar, lightning and heat hotspots have their own client, `phoneConditionsHttp`, without a disk cache.
+ * stored. The live overlays have their own client, `phoneConditionsHttp`, without a disk cache.
  */
 internal object PhoneOverlayTileHttp {
     private var client: OkHttpClient? = null

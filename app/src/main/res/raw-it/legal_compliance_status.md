@@ -1,6 +1,6 @@
 # Stato di conformità
 
-Ultima revisione: 2026-05-07
+Ultima revisione: 2026-12-23
 
 Legenda stati:
 - `DONE`: implementato e verificato.
@@ -124,6 +124,15 @@ Legenda stati:
      - Conservare attribuzione e obblighi di condivisione allo stesso modo nella documentazione del progetto.
      - Rivedere prima di qualsiasi passaggio a distribuzione commerciale.
 
+16. Condizioni dei servizi di mappe online e sovrapposizioni
+   - Stato: `PENDING`
+   - Prova:
+     - Ogni mappa online e ogni sovrapposizione è elencata in `licenses/COMPANION_EXTERNAL_SOURCES.md`, e la sua attribuzione è mostrata sulla mappa.
+   - Note:
+     - Esri World Imagery: confermare che le condizioni ne consentano l'uso in questa app, oppure rimuoverla.
+     - Waymarked Trails (Trova sentieri) e OpenSeaMap: chiedere ai gestori dell'uso dei loro server in un'app.
+     - Tracestrack e Open-Meteo: i piani gratuiti sono per uso non commerciale. Rivedere prima di qualsiasi passaggio a distribuzione commerciale.
+
 ## Criteri per repository pubblico e rilascio
 
 Per un repository o rilascio pubblico dell'app, risolvere tutti gli elementi `BLOCKER`.
@@ -136,4 +145,5 @@ Esito attuale:
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, senza blocchi di ridistribuzione registrati ancora aperti per i temi attuali.
 - Permesso OpenAndroMaps/Elevate e prove readme/licenza non sono più blocchi, in base alla conferma del responsabile e al readme sorgente di riserva versionato.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary e OS Map non sono più blocchi, in base alle conferme registrate e all'attuale modello non commerciale ove pertinente.
-- Le attività residue prima della pubblicazione sono operative e descritte in `docs/PUBLIC_REPO_CHECKLIST.md`, come metadati GitHub, attivazione Pages e segnalazioni di sicurezza.
+- Le condizioni dei servizi di mappe online e sovrapposizioni (punto 16) sono ancora aperte. Riguardano servizi online, non risorse incluse.
+- Le altre attività residue prima della pubblicazione sono operative e descritte in `docs/PUBLIC_REPO_CHECKLIST.md`, come metadati GitHub, attivazione Pages e segnalazioni di sicurezza.

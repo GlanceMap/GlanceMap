@@ -16,9 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.overlays.elevationNumber
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
+import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import com.glancemap.glancemapcompanionapp.weather.weatherConditionText
 import com.glancemap.glancemapcompanionapp.weather.weatherDistance
+import com.glancemap.glancemapcompanionapp.weather.weatherHeight
 import com.glancemap.glancemapcompanionapp.weather.weatherTemperature
 import com.glancemap.glancemapcompanionapp.weather.weatherWind
 import java.text.DateFormat
@@ -187,18 +191,28 @@ fun TripPlanDayUi.tripPlanTodaySummary(): String = briefing.tripPlanBriefingSumm
 private fun com.glancemap.trailcore.profile.TrailWindow.tripPlanBriefingSummary(): String =
     listOf(
         distanceMeters.toTripPlanDistance(),
-        "+${ascentMeters.roundToInt()} m",
+        "+${weatherHeight(ascentMeters)}",
         estimatedDurationSeconds.toTripPlanDuration(),
     ).joinToString("  •  ")
 
-internal fun Double.toTripPlanDistance(): String =
-    if (
-        this < 1_000.0
-    ) {
-        "${roundToInt()} m"
-    } else {
-        "%.1f km".format(this / 1_000.0)
+/** "850 m" or "12.3 km", or feet and miles. */
+internal fun Double.toTripPlanDistance(metric: Boolean = WeatherUnits.isMetric): String =
+    when {
+        !metric -> formatPhoneMapMeasuredDistance(this, isMetric = false)
+        this < 1_000.0 -> "${roundToInt()} m"
+        else -> "%.1f km".format(this / 1_000.0)
     }
+
+/** "↑2310 ↓2280 m", or feet; "—" for a height that is not known. */
+internal fun climbAndDescent(
+    ascentMeters: Double?,
+    descentMeters: Double?,
+    metric: Boolean = WeatherUnits.isMetric,
+): String {
+    val ascent = ascentMeters?.let { elevationNumber(it, metric).toString() } ?: "—"
+    val descent = descentMeters?.let { elevationNumber(it, metric).toString() } ?: "—"
+    return "↑$ascent ↓$descent ${if (metric) "m" else "ft"}"
+}
 
 internal fun Double.toTripPlanDuration(): String {
     val totalMinutes = (this / 60.0).roundToInt().coerceAtLeast(0)
@@ -207,7 +221,31 @@ internal fun Double.toTripPlanDuration(): String {
     return if (hours == 0) "$minutes min" else "$hours h ${minutes.toString().padStart(2, '0')} min"
 }
 
-internal fun Double.toTripPlanKilometers(): String = "%.2f".format(Locale.ROOT, this / 1_000.0)
+/** Metres in the unit a distance is typed in: a kilometre, or a mile. */
+internal fun typedDistanceUnitMeters(metric: Boolean = WeatherUnits.isMetric): Double =
+    if (metric) {
+        1_000.0
+    } else {
+        1_609.344
+    }
+
+/** A distance as text to edit, in kilometres or miles. */
+internal fun Double.toTypedDistance(metric: Boolean = WeatherUnits.isMetric): String {
+    val distance = this / typedDistanceUnitMeters(metric)
+    return "%.2f".format(Locale.ROOT, distance)
+}
+
+/** Metres from a distance typed in kilometres or miles; [unchangedMeters] when its text was not edited. */
+internal fun typedDistanceMeters(
+    text: String,
+    unchangedMeters: Double?,
+    metric: Boolean = WeatherUnits.isMetric,
+): Double? =
+    if (unchangedMeters != null && text == unchangedMeters.toTypedDistance(metric)) {
+        unchangedMeters
+    } else {
+        text.replace(',', '.').toDoubleOrNull()?.times(typedDistanceUnitMeters(metric))
+    }
 
 private fun String.toTripPlanDate(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
 

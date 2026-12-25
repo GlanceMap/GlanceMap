@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cottage
 import androidx.compose.material.icons.filled.Festival
@@ -18,15 +19,9 @@ import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Wc
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -71,28 +66,37 @@ internal fun rememberPhoneOfflineBundlePoiSourceState(
     editingPaused: Boolean,
 ): PhoneOfflineBundlePoiSourceState = remember(optionKey, editingPaused) { PhoneOfflineBundlePoiSourceState() }
 
-/** The POI switch and, while it is on, where the POI file comes from. */
+/** The POI card: its switch and, while it is on, where the POI file comes from. */
 @Composable
 internal fun PhoneOfflineBundlePoiOption(
     poi: PhoneOfflineBundlePoiChoice,
     onPoiChanged: (PhoneOfflineBundlePoiChoice) -> Unit,
 ) {
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.transfer_download_poi_label)) },
-        trailingContent = {
-            Switch(checked = poi.include, onCheckedChange = { onPoiChanged(poi.copy(include = it)) })
-        },
-    )
-    if (poi.include) {
-        PhoneOfflineBundlePoiSourceOptions(
-            source = poi.source,
-            onSourceChanged = { onPoiChanged(poi.copy(source = it)) },
+    PhoneOfflineBundleCard {
+        PhoneOfflineBundleSwitchRow(
+            title = stringResource(R.string.transfer_download_poi_label),
+            detail = if (poi.include) poi.source.summary() else null,
+            checked = poi.include,
+            onCheckedChange = { onPoiChanged(poi.copy(include = it)) },
         )
+        if (poi.include) {
+            PhoneOfflineBundlePoiSourceOptions(
+                source = poi.source,
+                onSourceChanged = { onPoiChanged(poi.copy(source = it)) },
+            )
+        }
     }
 }
 
-/** "All (OpenAndroMaps)" or "Choose (OSM)", and with OSM the categories to fetch. */
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PhoneOfflineBundlePoiSource.summary(): String =
+    if (isOsm) {
+        stringResource(R.string.map_bundle_poi_type_count, osmCategoryIds.size, osmPoiImportCategories().size)
+    } else {
+        stringResource(R.string.map_bundle_poi_source_all)
+    }
+
+/** Every place from OpenAndroMaps, or chosen types from OpenStreetMap with a chip for each. */
 @Composable
 internal fun PhoneOfflineBundlePoiSourceOptions(
     source: PhoneOfflineBundlePoiSource,
@@ -101,36 +105,30 @@ internal fun PhoneOfflineBundlePoiSourceOptions(
     var lastOsmCategoryIds by remember {
         mutableStateOf(source.osmCategoryIds.ifEmpty { defaultOsmPoiCategoryIds() })
     }
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = !source.isOsm,
-                onClick = { onSourceChanged(PhoneOfflineBundlePoiSource.ALL) },
-                shape = SegmentedButtonDefaults.itemShape(0, 2),
-                icon = {},
-                modifier = Modifier.testTag("bundle-poi-source-all"),
-            ) {
-                Text(stringResource(R.string.map_bundle_poi_source_all))
-            }
-            SegmentedButton(
-                selected = source.isOsm,
-                onClick = { onSourceChanged(PhoneOfflineBundlePoiSource.osm(lastOsmCategoryIds)) },
-                shape = SegmentedButtonDefaults.itemShape(1, 2),
-                icon = {},
-                modifier = Modifier.testTag("bundle-poi-source-osm"),
-            ) {
-                Text(stringResource(R.string.map_bundle_poi_source_osm))
-            }
-        }
-        if (source.isOsm) {
-            PhoneOfflineBundleOsmCategoryChips(
-                selectedIds = source.osmCategoryIds,
-                onSelectedIdsChanged = { ids ->
-                    lastOsmCategoryIds = ids
-                    onSourceChanged(PhoneOfflineBundlePoiSource.osm(ids))
-                },
-            )
-        }
+    Column(modifier = Modifier.selectableGroup()) {
+        PhoneOfflineBundleChoiceRow(
+            title = stringResource(R.string.map_bundle_poi_source_all),
+            detail = stringResource(R.string.map_bundle_poi_from, OPEN_ANDRO_MAPS_NAME),
+            selected = !source.isOsm,
+            onSelect = { onSourceChanged(PhoneOfflineBundlePoiSource.ALL) },
+            modifier = Modifier.testTag("bundle-poi-source-all"),
+        )
+        PhoneOfflineBundleChoiceRow(
+            title = stringResource(R.string.map_bundle_poi_source_osm),
+            detail = stringResource(R.string.map_bundle_poi_from, "OpenStreetMap"),
+            selected = source.isOsm,
+            onSelect = { onSourceChanged(PhoneOfflineBundlePoiSource.osm(lastOsmCategoryIds)) },
+            modifier = Modifier.testTag("bundle-poi-source-osm"),
+        )
+    }
+    if (source.isOsm) {
+        PhoneOfflineBundleOsmCategoryChips(
+            selectedIds = source.osmCategoryIds,
+            onSelectedIdsChanged = { ids ->
+                lastOsmCategoryIds = ids
+                onSourceChanged(PhoneOfflineBundlePoiSource.osm(ids))
+            },
+        )
     }
 }
 
@@ -142,7 +140,7 @@ private fun PhoneOfflineBundleOsmCategoryChips(
     onSelectedIdsChanged: (Set<String>) -> Unit,
 ) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         osmPoiImportCategories().forEach { category ->

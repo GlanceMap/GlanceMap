@@ -233,7 +233,16 @@ Notes :
 - L’appli accepte les fichiers de cartes/POI/GPX importés par l’utilisateur.
 - Leurs licences et droits de redistribution restent de sa responsabilité.
 
-## 14) Liste de contrôle pratique
+## 14) Robot Android
+
+- Le menu de l’appli du téléphone affiche le robot Android à côté de « Wear OS ».
+- Le robot Android est reproduit ou modifié à partir d’une œuvre créée et partagée par Google, et utilisé conformément aux conditions décrites dans la licence Creative Commons Attribution 3.0.
+- Sources :
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android et Wear OS sont des marques de Google LLC.
+
+## 15) Liste de contrôle pratique
 
 - Garder un écran légal accessible depuis les paramètres de la montre.
 - Garder `CREDITS_AND_THANKS.md` court et accessible.

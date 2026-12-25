@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.glancemap.glancemapwearos.data.repository.internal.sha256Hex
 import com.glancemap.glancemapwearos.presentation.features.gpx.normalizeUserFacingGpxText
 import com.glancemap.glancemapwearos.presentation.features.gpx.parseGpxData
 import com.glancemap.shared.transfer.WatchActivityEntry
@@ -15,7 +16,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import java.security.MessageDigest
 
 /**
  * The watch's side of activity sync with the phone: lists saved recordings, sends the ones the phone
@@ -47,13 +47,19 @@ class WatchActivityPhoneSync(
     suspend fun list(requestId: String): WatchActivityListResult =
         catalogMutex.withLock {
             withContext(Dispatchers.IO) {
+                val renames = gpxRepository.renames
+                // Read before the files: one renamed meanwhile is not in this list, and must not be forgotten for it.
+                val renamed = renames.renamed()
                 val files = gpxRepository.listGpxFiles()
                 val names = files.mapTo(HashSet()) { it.name }
                 val stale =
                     prefs.all.keys.filter { it.startsWith(ENTRY_PREFIX) && it.removePrefix(ENTRY_PREFIX) !in names }
                 if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach(::remove) }.apply()
                 val rows = files.map { file -> cached(file) ?: read(file) }
-                WatchActivityListResult(requestId, rows.mapNotNull { it.entry }, rows.mapNotNull { it.routeSha })
+                renames.forget(renamed - rows.mapNotNullTo(HashSet()) { it.entry?.sha256 ?: it.routeSha })
+                val activities =
+                    rows.mapNotNull { it.entry }.map { it.copy(earlierSha256s = renames.earlierThan(it.sha256)) }
+                WatchActivityListResult(requestId, activities, rows.mapNotNull { it.routeSha })
             }
         }
 
@@ -135,7 +141,7 @@ class WatchActivityPhoneSync(
                     durationSeconds =
                         (parsed.activityDurationSec ?: parsed.activitySummary?.durationSeconds)?.takeIf { it >= 0.0 },
                     sizeBytes = size,
-                    sha256 = file.sha256(),
+                    sha256 = file.sha256Hex(),
                 )
             } else {
                 null
@@ -145,7 +151,7 @@ class WatchActivityPhoneSync(
                 .put("modified", modified)
                 .put("size", size)
                 .put("activity", entry != null)
-        val routeSha = if (entry == null) file.sha256() else null
+        val routeSha = if (entry == null) file.sha256Hex() else null
         routeSha?.let { cached.put("sha256", it) }
         entry?.let {
             cached
@@ -158,24 +164,10 @@ class WatchActivityPhoneSync(
         return CatalogRow(entry, routeSha)
     }
 
-    private fun File.sha256(): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        inputStream().use { input ->
-            val buffer = ByteArray(HASH_BUFFER_BYTES)
-            while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
-
     private companion object {
         const val TAG = "WatchActivitySync"
         const val PREFS = "watch_activity_phone_sync"
         const val KEY_AUTO_IMPORT = "auto_import"
         const val ENTRY_PREFIX = "entry:"
-        const val HASH_BUFFER_BYTES = 64 * 1024
     }
 }

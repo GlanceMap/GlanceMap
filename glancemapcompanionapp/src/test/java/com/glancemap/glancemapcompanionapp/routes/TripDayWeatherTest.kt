@@ -32,6 +32,13 @@ class TripDayWeatherTest {
         assertEquals(2_000.0, targets[1].distanceFromDayStartMeters, 0.1)
         assertEquals("Day 2 start", targets[0].location.label)
         assertEquals("Day 2 finish", targets[1].location.label)
+        // On screen a route point is a distance, never its English label; a stay keeps its own name.
+        assertEquals("0 m", targets[0].placeText())
+        val hut = targets[0].location.copy(label = "Refuge des Bans")
+        assertEquals(
+            "Refuge des Bans",
+            targets[0].copy(position = TripDayWeatherSamplePosition.STAY, location = hut).placeText(),
+        )
     }
 
     @Test

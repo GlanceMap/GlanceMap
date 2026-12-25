@@ -21,8 +21,6 @@
     <string name="watch_activity_sync_refresh">Aggiorna</string>
     <string name="watch_activity_sync_empty">Tutto ciò che hai registrato sull’orologio è già su questo telefono.</string>
     <string name="watch_activity_sync_on_watch">Sull’orologio</string>
-    <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
-    <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">%1$s pronto</string>
     <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d attività sull’orologio</item><item quantity="many">%1$d attività sull’orologio</item><item quantity="other">%1$d attività sull’orologio</item></plurals>
     <plurals name="watch_activity_sync_banner_watches"><item quantity="one">%1$d attività sui tuoi orologi</item><item quantity="many">%1$d attività sui tuoi orologi</item><item quantity="other">%1$d attività sui tuoi orologi</item></plurals>

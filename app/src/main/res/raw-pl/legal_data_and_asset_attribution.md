@@ -233,7 +233,16 @@ Uwagi:
 - Aplikacja obsługuje importowane przez użytkownika pliki map/POI/GPX.
 - Licencje i prawa do rozpowszechniania plików użytkownika pozostają jego odpowiedzialnością.
 
-## 14) Praktyczna lista kontrolna zgodności
+## 14) Robot Androida
+
+- Menu aplikacji na telefon pokazuje robota Androida obok „Wear OS”.
+- Robot Androida jest odtworzony lub zmodyfikowany na podstawie dzieła stworzonego i udostępnionego przez Google i używany zgodnie z warunkami licencji Creative Commons Uznanie autorstwa 3.0.
+- Źródła:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android i Wear OS są znakami towarowymi Google LLC.
+
+## 15) Praktyczna lista kontrolna zgodności
 
 - Utrzymuj ekran prawny dostępny z ustawień zegarka.
 - Zachowaj przystępność i zwięzłość `CREDITS_AND_THANKS.md`.

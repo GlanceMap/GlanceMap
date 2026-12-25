@@ -367,7 +367,7 @@ internal fun ColumnScope.MainTrackingContent(
                 }
             }
             sendStatusMessage?.let { message ->
-                val isSendError = message.startsWith("Send failed", ignoreCase = true)
+                val isSendError = message.isMadeFrom(stringResource(R.string.live_tracking_send_failed_value))
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
@@ -425,7 +425,7 @@ internal fun ColumnScope.MainTrackingContent(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
                     color =
-                        if (message.startsWith("Download failed", ignoreCase = true)) {
+                        if (message.isMadeFrom(stringResource(R.string.live_tracking_download_failed_value))) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -463,7 +463,7 @@ internal fun ColumnScope.MainTrackingContent(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
                     color =
-                        if (message.startsWith("Delete failed", ignoreCase = true)) {
+                        if (message.isMadeFrom(stringResource(R.string.live_tracking_delete_failed_value))) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant

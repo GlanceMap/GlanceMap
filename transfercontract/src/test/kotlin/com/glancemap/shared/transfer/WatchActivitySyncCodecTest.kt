@@ -48,6 +48,15 @@ class WatchActivitySyncCodecTest {
     }
 
     @Test
+    fun `a renamed recording carries the checksums it had before`() {
+        val earlier = listOf("a".repeat(64), "b".repeat(64))
+        val renamed = activity.copy(earlierSha256s = earlier.map(String::uppercase))
+        val decoded = codec.decodeListResult(codec.encodeListResult(WatchActivityListResult("req-2", listOf(renamed))))
+
+        assertEquals(earlier, decoded?.activities?.single()?.earlierSha256s)
+    }
+
+    @Test
     fun `list result skips a malformed row and keeps the others`() {
         val encoded = String(codec.encodeListResult(WatchActivityListResult("req-3", listOf(activity))))
         val decoded = codec.decodeListResult((encoded + "\nactivity=broken").toByteArray())

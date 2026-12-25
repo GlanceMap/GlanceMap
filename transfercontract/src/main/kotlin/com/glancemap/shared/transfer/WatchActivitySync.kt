@@ -6,7 +6,9 @@ import java.util.Base64
  * One recording saved on the watch, as the phone lists it before importing.
  *
  * [sha256] is the file's checksum: the phone already keys watch imports on it, so it tells which
- * recordings are not on the phone yet.
+ * recordings are not on the phone yet. [earlierSha256s] are the checksums the same recording had before it was
+ * renamed on the watch, which rewrites its title. A watch from before this field sends none; a phone from before
+ * ignores them.
  */
 data class WatchActivityEntry(
     val fileName: String,
@@ -16,6 +18,7 @@ data class WatchActivityEntry(
     val durationSeconds: Double?,
     val sizeBytes: Long,
     val sha256: String,
+    val earlierSha256s: List<String> = emptyList(),
 ) {
     init {
         require(fileName.isNotBlank())
@@ -136,11 +139,12 @@ object WatchActivitySyncCodec {
 
 private const val FIELD_SEPARATOR = "\t"
 private const val ENTRY_FIELDS = 7
+private const val CHECKSUM_SEPARATOR = ","
 private const val CURRENT_VERSION = 1
 private val SUPPORTED_VERSIONS = setOf(CURRENT_VERSION)
 
 private fun encodeEntry(entry: WatchActivityEntry): String =
-    listOf(
+    listOfNotNull(
         encodeText(entry.fileName),
         encodeText(entry.title),
         entry.recordedAtEpochMillis.toString(),
@@ -148,6 +152,7 @@ private fun encodeEntry(entry: WatchActivityEntry): String =
         entry.durationSeconds?.toString().orEmpty(),
         entry.sizeBytes.toString(),
         entry.sha256.lowercase(),
+        entry.earlierSha256s.takeIf { it.isNotEmpty() }?.joinToString(CHECKSUM_SEPARATOR),
     ).joinToString(FIELD_SEPARATOR)
 
 /** A malformed row is skipped so one bad file does not hide the rest. */
@@ -163,6 +168,13 @@ private fun decodeEntry(encoded: String): WatchActivityEntry? =
             durationSeconds = fields[4].takeIf(String::isNotBlank)?.toDouble(),
             sizeBytes = fields[5].toLong(),
             sha256 = fields[6].lowercase(),
+            earlierSha256s =
+                fields
+                    .getOrNull(ENTRY_FIELDS)
+                    .orEmpty()
+                    .lowercase()
+                    .split(CHECKSUM_SEPARATOR)
+                    .filter(::isSha256),
         )
     }.getOrNull()
 

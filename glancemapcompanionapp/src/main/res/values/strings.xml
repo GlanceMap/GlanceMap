@@ -28,10 +28,7 @@
         <item quantity="other">%1$d maps</item>
     </plurals>
     <string name="library_offline_maps_hint">Works without signal</string>
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
-    <string name="library_route_distance" translatable="false">%1$.1f km</string>
-    <string name="library_route_elevation" translatable="false">%1$d m</string>
+    <string name="library_route_summary" translatable="false">%1$s · %2$s</string>
     <string name="library_kind_summary">%1$s · %2$s</string>
     <string name="library_route_estimated_time">~%1$s</string>
     <string name="library_offline_areas">Offline areas</string>
@@ -1457,10 +1454,10 @@
     <string name="trip_plan_date_yyyy_mm_dd_optional">"Date (YYYY-MM-DD, optional)"</string>
     <string name="trip_plan_planned_start_hh_mm_optional">"Planned start (HH:mm, optional)"</string>
     <string name="trip_plan_aligns_hourly_weather_to_the_gpx_start">"Aligns hourly weather to the GPX start, midpoint, and finish."</string>
-    <string name="trip_plan_start_km">"Start (km)"</string>
+    <string name="trip_plan_start_distance">"Start (%1$s)"</string>
     <string name="trip_plan_overnight_optional">"Overnight (optional)"</string>
     <string name="trip_plan_notes_optional">"Notes (optional)"</string>
-    <string name="trip_plan_end_km_optional">"End (km, optional)"</string>
+    <string name="trip_plan_end_distance_optional">"End (%1$s, optional)"</string>
     <string name="trip_plan_use_a_calendar_date_like_2026_08">"Use a calendar date like 2026-08-12."</string>
     <string name="trip_plan_use_a_24_hour_start_time_like">"Use a 24-hour start time like 07:30."</string>
     <string name="trip_plan_enter_a_valid_non_negative_start_distance">"Enter a valid non-negative start distance."</string>
@@ -1862,13 +1859,13 @@
     <string name="trip_timeline_climb">"Climb"</string>
     <string name="dem_standard_title">"Standard terrain"</string>
     <string name="dem_standard_short">"Standard"</string>
-    <string name="dem_standard_detail">"Smaller files, good for most maps"</string>
+    <string name="dem_standard_detail">"90 m between heights, smallest files"</string>
     <string name="dem_detailed_title">"Detailed terrain"</string>
     <string name="dem_detailed_short">"Detailed"</string>
-    <string name="dem_detailed_detail">"Sharper hills, much larger files"</string>
+    <string name="dem_detailed_detail">"30 m between heights, about 7× larger"</string>
     <string name="dem_fine_title">"Fine terrain"</string>
     <string name="dem_fine_short">"Fine"</string>
-    <string name="dem_fine_detail">"Finest relief, phone only; about 30 MB per 1° tile, adds Standard files for the watch and hill shading"</string>
+    <string name="dem_fine_detail">"10–20 m between heights, about 15× larger. Phone only, the watch gets Standard"</string>
     <string name="watch_status_disconnected">"Selected watch is not currently connected to the phone over Bluetooth / Wear OS. Reconnect it and tap refresh."</string>
     <string name="watch_status_timeout">"The watch did not answer. Check the Bluetooth / Wear OS connection, open the watch app, then tap refresh."</string>
     <string name="watch_connection_failed_to_read_watch_maps">"Failed to read watch maps."</string>
@@ -2198,8 +2195,10 @@
     <string name="phone_tracking_stopped_positions_retained">Stopped; %1$d positions retained for retry</string>
     <string name="phone_tracking_processing_error">Tracking data could not be processed: %1$s</string>
     <string name="map_bundle_content_map">Offline map (.map)</string>
-    <string name="map_bundle_poi_source_all">All (OpenAndroMaps)</string>
-    <string name="map_bundle_poi_source_osm">Choose (OSM)</string>
+    <string name="map_bundle_poi_source_all">All places</string>
+    <string name="map_bundle_poi_source_osm">Choose types</string>
+    <string name="map_bundle_poi_from">From %1$s</string>
+    <string name="map_bundle_poi_type_count">%1$d of %2$d types</string>
     <string name="map_bundle_poi_osm_fetched_on">OpenStreetMap POIs fetched on %1$s</string>
     <string name="offline_bundle_maps_must_be_installed_before_osm_poi">Install the map before fetching POIs from OpenStreetMap.</string>
     <string name="map_custom_themes_title">Custom themes</string>

@@ -687,6 +687,8 @@ class GpxViewModel(
         val guidanceTrack = turnByTurnGuidance.session.value?.trackId
         if (guidanceTrack != null && guidanceTrack !in existingPaths) {
             turnByTurnGuidance.clear()
+        } else {
+            turnByTurnGuidance.followReplacedRoute()
         }
     }
 
@@ -851,9 +853,9 @@ class GpxViewModel(
 
     fun stopTurnByTurnGuidance() = turnByTurnGuidance.stop()
 
-    fun pauseTurnByTurnGuidance() = turnByTurnGuidance.pause()
+    fun pauseTurnByTurnGuidance() = turnByTurnGuidance.setPaused(true)
 
-    fun resumeTurnByTurnGuidance() = turnByTurnGuidance.resume()
+    fun resumeTurnByTurnGuidance() = turnByTurnGuidance.setPaused(false)
 
     fun buildTurnByTurnGuideBackRoute(
         origin: LatLong,

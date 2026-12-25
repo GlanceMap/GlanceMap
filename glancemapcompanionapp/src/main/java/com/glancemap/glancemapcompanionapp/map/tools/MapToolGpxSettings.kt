@@ -196,7 +196,7 @@ private fun MapToolsGpxAnalysisSettings(
         checked = settings.advancedEtaEnabled,
         onCheckedChange = { enabled -> onSettingsChanged(settings.copy(advancedEtaEnabled = enabled)) },
     )
-    if (settings.advancedEtaEnabled) PhoneVerticalRateSettings(settings, onSettingsChanged)
+    if (settings.advancedEtaEnabled) PhoneVerticalRateSettings(settings, isMetric, onSettingsChanged)
 }
 
 private fun PhoneGpxFolderError.messageResource(): Int =

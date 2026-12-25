@@ -40,6 +40,28 @@ class FileRenameTest {
     }
 
     @Test
+    fun aRenamedCopyKeepsTheDateOfTheHike() {
+        val july = 1_752_000_000_000L
+        alps.setLastModified(july)
+        val renamed = File(folder.root, "Sunday hike.gpx").apply { writeText("alps") }
+
+        alps.keepDateFor(renamed)
+
+        assertEquals(july, renamed.lastModified())
+    }
+
+    @Test
+    fun aRewriteUnderTheSameNameKeepsItsNewDate() {
+        val rewritten = File(folder.newFolder("new"), alps.name).apply { writeText("other title") }
+        val date = rewritten.lastModified()
+        alps.setLastModified(1_752_000_000_000L)
+
+        alps.keepDateFor(rewritten)
+
+        assertEquals(date, rewritten.lastModified())
+    }
+
+    @Test
     fun theSameNameIsTheSameFile() {
         assertTrue(alps.isSameStoredFileAs(File(folder.root, "alps.map")))
         assertFalse(alps.wouldReplaceOnRenameTo(File(folder.root, "alps.map")))

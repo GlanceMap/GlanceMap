@@ -47,6 +47,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
+import com.glancemap.glancemapcompanionapp.map.weather.WeatherMapShapes
 import kotlin.math.abs
 
 internal data class PhoneOfflineMapsforgeCallbacks(
@@ -82,6 +83,7 @@ internal data class PhoneOfflineMapSurfaceState(
     val baseLayerOpacity: Float = 1f,
     val terrainDataVersion: Long = 0L,
     val hasTerrainData: Boolean = false,
+    val weather: WeatherMapShapes? = null,
     val gpxOverlays: List<PhoneMapGpxOverlay>,
     val gpxSettings: PhoneMapGpxSettings = PhoneMapGpxSettings(),
     val routeAnalysis: PhoneMapRouteAnalysis? = null,

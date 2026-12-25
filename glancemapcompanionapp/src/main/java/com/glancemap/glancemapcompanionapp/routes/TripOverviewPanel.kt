@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import kotlin.math.roundToInt
+import com.glancemap.glancemapcompanionapp.weather.weatherHeight
 
 /**
  * The whole trip inside the map's Hike panel: one chip per day, the trip's elevation profile coloured per
@@ -265,8 +265,8 @@ private fun TripOverviewSelectedDay(
             Text(
                 listOfNotNull(
                     ui.briefing.distanceMeters.toTripPlanDistance(),
-                    "↑ ${ui.briefing.ascentMeters.roundToInt()} m",
-                    "↓ ${ui.briefing.descentMeters.roundToInt()} m",
+                    "↑ ${weatherHeight(ui.briefing.ascentMeters)}",
+                    "↓ ${weatherHeight(ui.briefing.descentMeters)}",
                     ui.briefing.estimatedDurationSeconds.toTripPlanDuration(),
                     ui.energy.activityKcal
                         .takeIf { it > 0.0 }

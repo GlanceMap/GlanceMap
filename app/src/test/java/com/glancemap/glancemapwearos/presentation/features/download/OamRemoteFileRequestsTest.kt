@@ -35,6 +35,32 @@ class OamRemoteFileRequestsTest {
         assertEquals(listOf(older.name), outdated)
     }
 
+    @Test
+    fun placesStillBeingUnpackedKeepTheVersionInstalledBefore() {
+        val map = remoteFile("https://example.test/maps/map.zip", version = "new")
+        val poiUrl = area().poiZipUrl
+        val downloaded = listOf(map, remoteFile(poiUrl, version = "new"))
+        val installed =
+            installedBundle(demTileIds = emptyList()).copy(remoteFiles = listOf(remoteFile(poiUrl, version = "old")))
+
+        assertEquals(
+            listOf(map, remoteFile(poiUrl, version = "old")),
+            downloaded.withInstalledVersionOf(poiUrl, installed),
+        )
+        assertEquals(listOf(map), downloaded.withInstalledVersionOf(poiUrl, installed = null))
+    }
+
+    private fun remoteFile(
+        url: String,
+        version: String,
+    ) = OamRemoteFileMetadata(
+        url = url,
+        fileName = oamRemoteFileName(url),
+        entityTag = version,
+        lastModifiedMillis = null,
+        contentLengthBytes = null,
+    )
+
     private fun area(): OamDownloadArea =
         OamDownloadArea(
             id = "test-area",

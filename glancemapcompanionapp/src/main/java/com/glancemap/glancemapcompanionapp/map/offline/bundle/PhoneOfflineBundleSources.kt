@@ -119,4 +119,4 @@ private fun PhoneOfflineBundleWebsiteLink(source: ExternalDownloadSource) {
     }
 }
 
-private const val OPEN_ANDRO_MAPS_NAME = "OpenAndroMaps"
+internal const val OPEN_ANDRO_MAPS_NAME = "OpenAndroMaps"

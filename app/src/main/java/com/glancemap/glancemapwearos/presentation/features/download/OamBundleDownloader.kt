@@ -601,7 +601,7 @@ class OamBundleDownloader(
                     mapFileName = mapFileName,
                     poiFileName = existingBundle?.poiFileName,
                     refugesInfoFileName = existingBundle?.refugesInfoFileName,
-                    remoteFiles = remoteFilesByUrl.values,
+                    remoteFiles = remoteFilesByUrl.values.withInstalledVersionOf(area.poiZipUrl, existingBundle),
                 )
             }
 

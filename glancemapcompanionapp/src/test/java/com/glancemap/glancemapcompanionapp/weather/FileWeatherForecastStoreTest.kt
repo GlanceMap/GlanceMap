@@ -37,6 +37,7 @@ class FileWeatherForecastStoreTest {
             store.record(forecast("Other place", 49.0, 2_000L))
 
             File(directory, "snapshots-v2.json").writeText("""{"a":[]}""")
+            File(directory, "map_1000.json").writeText("{}")
             store.clear()
             store.clear()
 

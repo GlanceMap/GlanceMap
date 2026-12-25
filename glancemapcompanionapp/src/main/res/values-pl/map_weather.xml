@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_weather">Prognoza</string>
+    <string name="map_layer_weather_title">Prognoza pogody na mapie</string>
+    <string name="weather_map_refresh">Wczytaj nową prognozę</string>
+    <string name="weather_map_close">Ukryj pogodę</string>
+    <string name="weather_map_time">Czas prognozy</string>
+    <string name="weather_map_dry">Sucho</string>
+    <string name="weather_map_rain_light">Słaby deszcz</string>
+    <string name="weather_map_rain_heavy">Silny deszcz</string>
+    <string name="weather_map_snow_light">Słaby śnieg</string>
+    <string name="weather_map_snow_heavy">Silny śnieg</string>
+    <string name="weather_map_route_dry">Sucho na Twojej trasie</string>
+    <string name="weather_map_dry_until">Sucho do %1$s</string>
+    <string name="weather_map_until">%1$s do %2$s</string>
+    <string name="weather_map_route_wet">%1$s na Twojej trasie, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, później znowu</string>
+    <string name="weather_map_outside_area">Brak wczytanej prognozy w tym miejscu. Odśwież, aby ją wczytać.</string>
+    <string name="weather_map_too_far_ahead">Ten dzień jest zbyt odległy na prognozę.</string>
+    <string name="weather_map_area_unsupported">W tym obszarze nie można pokazać pogody.</string>
+    <string name="weather_map_updated">Aktualizacja: %1$s · Open-Meteo.com</string>
+</resources>

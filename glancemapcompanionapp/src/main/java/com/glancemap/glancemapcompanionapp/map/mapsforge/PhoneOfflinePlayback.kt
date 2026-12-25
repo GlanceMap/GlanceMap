@@ -63,6 +63,7 @@ internal class PhoneOfflinePlayback(
                 ),
             mapViewPosition = mapView.model.mapViewPosition,
             displayFrameOwner = mapView,
+            outlivesFrame = true,
         ).also { it.setDisplayModel(mapView.model.displayModel) }
 }
 

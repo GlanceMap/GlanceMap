@@ -23,6 +23,7 @@ import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
@@ -112,6 +113,13 @@ internal fun PublishOnlineCameraAfterPlayback(
     }
 }
 
+/**
+ * MapLibre normally prepares a source's new data on background threads, so the marker came a varying number of frames
+ * after the camera that follows it, and trembled around the middle of the map. Updated synchronously, both reach the
+ * screen in the same frame.
+ */
+internal fun playbackMarkerSourceOptions(): GeoJsonOptions = GeoJsonOptions().withSynchronousUpdate(true)
+
 private fun Style.playbackMarkerSource(): GeoJsonSource {
     if (getImage(PLAYBACK_ID) == null) {
         addImage(
@@ -119,7 +127,8 @@ private fun Style.playbackMarkerSource(): GeoJsonSource {
             createPhoneMapPointSelectionMarkerBitmap(PhoneMapPointSelectionMarkerKind.HIKE_INSPECTION),
         )
     }
-    val source = getSourceAs(PLAYBACK_ID) ?: GeoJsonSource(PLAYBACK_ID).also(::addSource)
+    val source =
+        getSourceAs(PLAYBACK_ID) ?: GeoJsonSource(PLAYBACK_ID, playbackMarkerSourceOptions()).also(::addSource)
     if (getLayer(PLAYBACK_ID) == null) {
         addLayer(
             SymbolLayer(PLAYBACK_ID, PLAYBACK_ID).withProperties(

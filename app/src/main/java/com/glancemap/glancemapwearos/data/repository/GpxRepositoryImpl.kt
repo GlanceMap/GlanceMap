@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.data.repository
 import android.content.Context
 import android.content.SharedPreferences
 import com.glancemap.glancemapwearos.data.repository.internal.AtomicStreamWriter
+import com.glancemap.glancemapwearos.data.repository.internal.GpxRenameHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,10 @@ class GpxRepositoryImpl(
 
     private val prefs: SharedPreferences by lazy {
         context.getSharedPreferences("gpx_metadata", Context.MODE_PRIVATE)
+    }
+
+    internal val renames by lazy {
+        GpxRenameHistory(context.getSharedPreferences("gpx_rename_history", Context.MODE_PRIVATE))
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.layers
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DownhillSkiing
@@ -145,7 +146,7 @@ internal fun LayerOverlays(
     hiddenMessage()
 }
 
-/** Rain radar, lightning and heat hotspots, over online and offline maps alike: choosing one turns the others off. */
+/** The live overlays, over online and offline maps alike: choosing one turns the others off. */
 internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverlaySpec> {
     fun spec(
         layer: PhoneConditionsLayer,
@@ -173,6 +174,12 @@ internal fun conditionsOverlaySpecs(block: LayerOverlayBlock?): List<LayerOverla
             Icons.Filled.Bolt,
             LayerOverlayBlock.LIGHTNING_AREA,
             R.string.map_conditions_lightning_note,
+        ),
+        spec(
+            PhoneConditionsLayer.SNOW,
+            Icons.Filled.AcUnit,
+            outsideBlock = null,
+            note = R.string.map_conditions_snow_note,
         ),
         spec(
             PhoneConditionsLayer.HOTSPOTS,

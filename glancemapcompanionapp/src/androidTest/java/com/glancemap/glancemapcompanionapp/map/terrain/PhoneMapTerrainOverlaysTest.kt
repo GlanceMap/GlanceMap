@@ -21,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapControlsState
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
+import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleDownloadState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayActions
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapCommonOverlayState
@@ -47,6 +48,7 @@ class PhoneMapTerrainOverlaysTest {
         var notice by mutableStateOf<Int?>(R.string.map_offline_map_missing)
         var poiActive by mutableStateOf(false)
         var showSheet by mutableStateOf(false)
+        val position = mutableStateOf<PhoneMapLiveMetricsPosition?>(null)
         val events = mutableListOf<String>()
         val tilt = PhoneWorldWindTiltControl()
         compose.setContent {
@@ -85,7 +87,7 @@ class PhoneMapTerrainOverlaysTest {
                                     ),
                                 location = null,
                                 elevationMeters = null,
-                                position = null,
+                                position = position,
                                 mapMode = PhoneMapMode(),
                                 mapSettings = PhoneMapSettings(),
                                 isMetric = true,

@@ -206,8 +206,10 @@ private suspend fun runWatchWorldWindSession(
                 override fun renderGround(rc: RenderContext) = Unit
             },
         )
+        val coverage = checkNotNull(elevation).coverage
         currentWindow.engine.globe.elevationModel
-            .addCoverage(checkNotNull(elevation).coverage)
+            .addCoverage(coverage)
+        currentWindow.engine.tessellator = WorldWindTessellator(coverage)
         currentWindow.initialize(center, angle, bearing, startGround)
         session.center = center
         val imageryProvider = checkNotNull(imagery)

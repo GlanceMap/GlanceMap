@@ -233,7 +233,16 @@ Hinweise:
 - Die App unterstützt vom Nutzer importierte Karten-, POI- und GPX-Dateien.
 - Lizenzen und Weiterverteilungsrechte bereitgestellter Dateien bleiben in der Verantwortung des Nutzers.
 
-## 14) Praktische Konformitätsprüfliste
+## 14) Android-Roboter
+
+- Das Menü der Telefon-App zeigt den Android-Roboter neben „Wear OS“.
+- Der Android-Roboter wird aus einem von Google erstellten und geteilten Werk reproduziert oder verändert und gemäß den Bedingungen der Creative-Commons-Lizenz „Namensnennung 3.0“ verwendet.
+- Quellen:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android und Wear OS sind Marken von Google LLC.
+
+## 15) Praktische Konformitätsprüfliste
 
 - Rechtliche Hinweise aus den Uhreinstellungen erreichbar halten.
 - `CREDITS_AND_THANKS.md` verständlich und kurz halten.

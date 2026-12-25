@@ -20,6 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPointSelectionMarker
 import com.glancemap.glancemapcompanionapp.map.routeanalysis.PhoneMapRouteAnalysis
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.weather.WeatherMapShapes
 
 internal data class PhoneMapOfflineSurfaceInputs(
     val mapUiState: PhoneMapUiState,
@@ -47,6 +48,8 @@ internal data class PhoneMapOfflineSurfaceInputs(
     val terrainDataVersion: Long,
     val hasElevationData: Boolean,
     val playback: ActivityPlaybackController? = null,
+    /** Read in the slot of the map, like [cameraState]: sliding through the hours composes nothing else. */
+    val weather: () -> WeatherMapShapes? = { null },
 )
 
 /** The mode of the map that only copies the other one's camera; the north lock holds for both. */
@@ -80,6 +83,7 @@ internal fun phoneMapOfflineBaseSurfaceState(
         terrainDataVersion = inputs.terrainDataVersion,
         hasTerrainData = inputs.hasElevationData,
         cameraOverride = cameraState.cameraForSynchronization(PhoneMapCameraRenderer.BASE),
+        weather = inputs.weather().takeIf { showOverlays },
         gpxOverlays = if (showOverlays) inputs.gpx.overlays else emptyList(),
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },
@@ -133,6 +137,7 @@ internal fun phoneMapOfflineComparisonSurfaceState(
         baseLayerOpacity = inputs.comparisonOpacity,
         terrainDataVersion = 0L,
         hasTerrainData = false,
+        weather = inputs.weather().takeIf { showOverlays },
         gpxOverlays = if (showOverlays) inputs.gpx.overlays else emptyList(),
         gpxSettings = inputs.gpx.settings,
         routeAnalysis = inputs.routeAnalysis.takeIf { showOverlays },

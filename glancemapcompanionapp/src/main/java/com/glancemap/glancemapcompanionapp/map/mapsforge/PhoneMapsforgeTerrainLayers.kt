@@ -17,25 +17,14 @@ import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.Layers
 import org.mapsforge.map.layer.cache.TileCache
-import org.mapsforge.map.layer.hills.AClasyHillShading
-import org.mapsforge.map.layer.hills.AdaptiveClasyHillShading
 import org.mapsforge.map.layer.hills.DemFile
 import org.mapsforge.map.layer.hills.HillsRenderConfig
-import org.mapsforge.map.layer.hills.MemoryCachingHgtReaderTileSource
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.model.MapViewPosition
 import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
 import java.io.File
-
-/**
- * How much less Mapsforge darkens slopes that face the light (north-west). Its default of 0.5 still
- * gives them half the shade, a grey veil over sunlit ground; 1 leaves them clear.
- */
-private const val PHONE_HILLSHADE_ASYMMETRY = 1.0
-
-/** Part of the saved tile cache id: raise it when the same DEM files are read differently. */
-private const val PHONE_HILLSHADE_INPUT_VERSION = 2
+import java.util.Locale
 
 /** The base layer the terrain layers are drawn over; No map has no [sourceFile], so it gets no hillshade. */
 internal data class PhoneMapsforgeTerrainBase(
@@ -170,18 +159,27 @@ internal class PhoneMapsforgeTerrainLayers(
                 )
                 return false
             }
-            terrainConfig = phoneHillshadeRenderConfig(demFolder)
-            terrainMapFile = MapFile(sourceFile)
-            terrainCache =
-                AndroidUtil.createExternalStorageTileCache(
-                    context,
-                    hillshadeCacheId(sourceFile, availableDemFiles),
-                    16,
-                    mapView.model.displayModel.tileSize,
-                    true,
-                )
+            val failures = PhoneHillshadeFailures()
+            val demTileIds =
+                availableDemFiles.mapTo(mutableSetOf()) { it.name.substringBefore('.').uppercase(Locale.ROOT) }
+            val shading = PhoneHillshadeTileSource(demFolder, demTileIds, failures, AndroidGraphicFactory.INSTANCE)
+            terrainConfig = phoneHillshadeRenderConfig(shading)
+            val tiles =
+                PhoneHillshadeTileCache(
+                    AndroidUtil.createExternalStorageTileCache(
+                        context,
+                        hillshadeCacheId(sourceFile, availableDemFiles),
+                        16,
+                        mapView.model.displayModel.tileSize,
+                        true,
+                    ),
+                    failures,
+                ) { shading.isStopped }
+            terrainCache = tiles
+            terrainMapFile = PhoneHillshadeMapFile(sourceFile, tiles::onTileStarted)
+            deleteOutdatedPhoneHillshadeTiles(context.externalCacheDir)
             val layer =
-                phoneHillshadeTileLayer(terrainCache, terrainMapFile, mapView.model.mapViewPosition, terrainConfig)
+                phoneHillshadeTileLayer(tiles, terrainMapFile, mapView.model.mapViewPosition, terrainConfig)
             layers.add(1.coerceAtMost(layers.size()), layer)
             hillshadeLayer = layer
             hillshadeTileCache = terrainCache
@@ -230,10 +228,10 @@ internal class PhoneMapsforgeTerrainLayers(
         sourceFile: File,
         demFiles: List<DemFile>,
     ): String =
-        "phone-hillshade-${phoneMapsforgeIdentityHash(
+        "$PHONE_HILLSHADE_BUCKET_PREFIX${phoneMapsforgeIdentityHash(
             "${sourceFile.absolutePath}|${requestedSettings.demSource.id}|" +
                 "$requestedDataVersion|${demFiles.joinToString { it.name }}|" +
-                "asymmetry=$PHONE_HILLSHADE_ASYMMETRY|input=$PHONE_HILLSHADE_INPUT_VERSION",
+                "asymmetry=$PHONE_HILLSHADE_ASYMMETRY",
         )}"
 
     private fun attachReliefOverlay(
@@ -265,27 +263,11 @@ internal class PhoneMapsforgeTerrainLayers(
     }
 }
 
-internal fun phoneHillshadeAlgorithm(): AdaptiveClasyHillShading =
-    AdaptiveClasyHillShading(
-        AClasyHillShading
-            .ClasyParams()
-            .setAsymmetryFactor(PHONE_HILLSHADE_ASYMMETRY)
-            .setReadingThreadsCount(1)
-            .setComputingThreadsCount(1)
-            .setPreprocess(false),
-        false,
-    ).setAdaptiveZoomEnabled(true)
-        .setCustomQualityScale(0.5)
-        .setZoomMinOverride(10)
-
-private fun phoneHillshadeRenderConfig(demFolder: PhoneMapsforgeDemFolder): HillsRenderConfig =
-    HillsRenderConfig(
-        MemoryCachingHgtReaderTileSource(
-            demFolder,
-            phoneHillshadeAlgorithm(),
-            AndroidGraphicFactory.INSTANCE,
-        ),
-    ).setMagnitudeScaleFactor(1f).setExternal(true).indexOnThread()
+private fun phoneHillshadeRenderConfig(shading: PhoneHillshadeTileSource): HillsRenderConfig =
+    HillsRenderConfig(shading)
+        .setMagnitudeScaleFactor(1f)
+        .setExternal(true)
+        .indexOnThread()
 
 private fun phoneHillshadeTileLayer(
     cache: TileCache,

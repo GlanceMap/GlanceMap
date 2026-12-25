@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layers panel shortcut; keep it one short word. -->
+    <string name="map_layer_quick_weather">Forecast</string>
+    <string name="map_layer_weather_title">Weather forecast on the map</string>
+    <string name="weather_map_refresh">Load new forecast</string>
+    <string name="weather_map_close">Hide weather</string>
+    <string name="weather_map_time">Forecast time</string>
+    <string name="weather_map_dry">Dry</string>
+    <string name="weather_map_rain_light">Light rain</string>
+    <string name="weather_map_rain_heavy">Heavy rain</string>
+    <string name="weather_map_snow_light">Light snow</string>
+    <string name="weather_map_snow_heavy">Heavy snow</string>
+    <string name="weather_map_route_dry">Dry on your route</string>
+    <!-- %1$s is a time, such as 14:30 or Fri 14:30. -->
+    <string name="weather_map_dry_until">Dry until %1$s</string>
+    <!-- %1$s is Rain, Snow or Thunderstorm; %2$s is a time. -->
+    <string name="weather_map_until">%1$s until %2$s</string>
+    <!-- %1$s is Rain, Snow or Thunderstorm; %2$s and %3$s are times. -->
+    <string name="weather_map_route_wet">%1$s on your route, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s expected, %2$s–%3$s</string>
+    <!-- %1$s is one of the sentences above. -->
+    <string name="weather_map_more_later">%1$s, more later</string>
+    <string name="weather_map_outside_area">No forecast loaded here. Refresh to load it.</string>
+    <string name="weather_map_too_far_ahead">This day is too far ahead for a forecast.</string>
+    <string name="weather_map_area_unsupported">Weather can\'t be shown in this area.</string>
+    <!-- %1$s is a time. Open-Meteo.com is a name. -->
+    <string name="weather_map_updated">Updated %1$s · Open-Meteo.com</string>
+</resources>

@@ -182,7 +182,7 @@ internal fun RouteStylePreset.toPlannerPreset(): RoutePlannerPreset =
 private fun RouteToolOptions.resolvedLoopDistanceMeters(etaModelConfig: GpxEtaModelConfig?): Int {
     val distanceKm =
         when (loopTargetMode) {
-            LoopTargetMode.DISTANCE -> loopDistanceKm.toDouble()
+            LoopTargetMode.DISTANCE -> loopDistanceToPlanKm()
             LoopTargetMode.TIME -> {
                 val hours = loopDurationMinutes / 60.0
                 hours * estimatedLoopSpeedKmPerHour(etaModelConfig)
@@ -195,7 +195,7 @@ private fun RouteToolOptions.resolvedLoopDistanceMeters(etaModelConfig: GpxEtaMo
 
 private fun RouteToolOptions.loopTargetLabel(resources: Resources): String =
     when (loopTargetMode) {
-        LoopTargetMode.DISTANCE -> resources.getString(R.string.gpx_km, loopDistanceKm)
+        LoopTargetMode.DISTANCE -> loopDistanceLabel(resources)
         LoopTargetMode.TIME -> formatLoopDuration(loopDurationMinutes, resources = resources)
     }
 

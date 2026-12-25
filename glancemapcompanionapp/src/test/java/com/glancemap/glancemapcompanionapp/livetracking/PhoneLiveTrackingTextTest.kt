@@ -2,8 +2,11 @@ package com.glancemap.glancemapcompanionapp.livetracking
 
 import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class PhoneLiveTrackingTextTest {
     @Test
@@ -30,6 +33,20 @@ class PhoneLiveTrackingTextTest {
             ),
         )
         assertEquals("Retained: 3", localizedLiveTrackingMessage("Stopped; 3 positions retained for retry", resources))
+    }
+
+    @Test
+    fun aFailureIsRecognisedInEveryLanguage() {
+        val failures = listOf("send", "download", "delete", "save").map { "live_tracking_${it}_failed_value" }
+        listOf("values", "values-de", "values-es", "values-fr", "values-it", "values-pl").forEach { folder ->
+            val strings = File("src/main/res/$folder/strings.xml").readText()
+            failures.forEach { name ->
+                val template = Regex("<string name=\"$name\">\"?(.*?)\"?</string>").find(strings)!!.groupValues[1]
+                assertTrue("$folder/$name", template.format("timeout").isMadeFrom(template))
+                assertFalse("$folder/$name", "Position sent".isMadeFrom(template))
+            }
+        }
+        assertFalse("Anything".isMadeFrom("%1\$s"))
     }
 
     @Test

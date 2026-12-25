@@ -1,6 +1,6 @@
 # Konformitätsstatus
 
-Zuletzt geprüft: 2026-05-07
+Zuletzt geprüft: 2026-12-23
 
 Statuslegende:
 - `DONE`: umgesetzt und geprüft.
@@ -124,6 +124,15 @@ Statuslegende:
      - Quellenangaben und Weitergabe-unter-gleichen-Bedingungen-Pflichten in der Projektdokumentation beibehalten.
      - Vor jeder Änderung zu kommerzieller Verteilung erneut prüfen.
 
+16. Nutzungsbedingungen der Onlinekarten und Overlays
+   - Status: `PENDING`
+   - Nachweis:
+     - Jede Onlinekarte und jedes Overlay steht in `licenses/COMPANION_EXTERNAL_SOURCES.md`, und die Quellenangabe wird auf der Karte gezeigt.
+   - Hinweise:
+     - Esri World Imagery: bestätigen, dass die Bedingungen die Nutzung in dieser App erlauben, oder die Karte entfernen.
+     - Waymarked Trails (Wanderwege finden) und OpenSeaMap: die Betreiber zur Nutzung ihrer Server in einer App befragen.
+     - Tracestrack und Open-Meteo: Die kostenlosen Angebote sind für nichtkommerzielle Nutzung bestimmt. Vor jeder Änderung zu kommerzieller Verteilung erneut prüfen.
+
 ## Freigabekriterien für öffentliches Repository und Veröffentlichung
 
 Für ein öffentliches Repository oder eine öffentliche App-Veröffentlichung alle `BLOCKER`-Punkte lösen.
@@ -136,4 +145,5 @@ Aktuelles Freigabeergebnis:
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, ohne verbleibende dokumentierte Weiterverteilungsblocker für die aktuellen Themen.
 - OpenAndroMaps/Elevate-Erlaubnis und Lizenz-/Readme-Nachweise sind laut Bestätigung des Projektverantwortlichen und versionierter Quell-Readme keine Blocker mehr.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary und OS Map sind aufgrund dokumentierter Bestätigungen und des aktuellen nichtkommerziellen Modells, soweit zutreffend, keine Blocker mehr.
-- Verbleibende Aufgaben vor Veröffentlichung sind operative Punkte in `docs/PUBLIC_REPO_CHECKLIST.md`, etwa GitHub-Metadaten, Pages-Aktivierung und Sicherheitsmeldungen.
+- Die Nutzungsbedingungen der Onlinekarten und Overlays (Punkt 16) sind noch offen. Sie betreffen Onlinedienste, nicht enthaltene Ressourcen.
+- Weitere verbleibende Aufgaben vor Veröffentlichung sind operative Punkte in `docs/PUBLIC_REPO_CHECKLIST.md`, etwa GitHub-Metadaten, Pages-Aktivierung und Sicherheitsmeldungen.

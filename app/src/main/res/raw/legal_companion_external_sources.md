@@ -74,7 +74,7 @@ This file lists third-party websites and APIs used by the companion app for down
 
 ## 7) Optional 3D terrain view (reviewed 2026-11-01)
 
-- Rendered on the device by WorldWind Kotlin 2.1.1 (Apache-2.0); see the third-party notices.
+- Rendered on the device by WorldWind Kotlin 2.2.1 (Apache-2.0); see the third-party notices.
   WorldWind's default imagery and elevation services are not used.
 - Offline maps: imagery comes from the selected local map and theme, and elevation from
   local elevation files. Offline maps never use network elevation.
@@ -236,13 +236,13 @@ Off until you turn them on. They load online, also over an offline map.
    - CC BY 4.0 (EUMETSAT Data Policy of 25 November 2025, articles 4 and 5). Credited on the map in the
      words of article 6: "EUMETSAT Meteosat product" and the year.
 
-10. Heat hotspots: NASA GIBS, VIIRS NOAA-20 thermal anomalies
+10. Snow cover and heat hotspots: NASA GIBS, VIIRS snow index (NOAA-20 and NOAA-21) and thermal anomalies (NOAA-20)
    - https://nasa-gibs.github.io/gibs-api-docs/ asks for an acknowledgement.
      GlanceMap credits "NASA GIBS / ESDIS" on the map, with the full names in the details.
    - https://www.earthdata.nasa.gov/data/near-real-time-data/about-lance/disclaimer
 
-- Rain radar, lightning and heat hotspots can be late or incomplete: an empty map does not mean dry or
-  safe, lightning shows flashes in clouds and is not a warning, and hotspots are neither fire perimeters
+- Rain radar, lightning, snow cover and heat hotspots can be late or incomplete: an empty map does not mean dry,
+  snow-free or safe, snow cover is no avalanche information, lightning shows flashes in clouds and is not a warning, and hotspots are neither fire perimeters
   nor an alert.
 
 ## 10) Trails and OpenStreetMap activity places (reviewed 2026-12-23)

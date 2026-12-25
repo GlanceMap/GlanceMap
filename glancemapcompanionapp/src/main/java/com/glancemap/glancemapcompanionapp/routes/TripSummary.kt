@@ -23,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import kotlin.math.roundToInt
 
 /**
  * The trip's header under its title, laid out the same whatever is filled in: the walk as one line, a full-width
@@ -126,7 +125,7 @@ internal fun tripStatsLine(
     descentMeters: Double,
     walkingSeconds: Double,
 ): String =
-    "${distanceMeters.toTripPlanDistance()} · ↑${ascentMeters.roundToInt()} ↓${descentMeters.roundToInt()} m · " +
+    "${distanceMeters.toTripPlanDistance()} · ${climbAndDescent(ascentMeters, descentMeters)} · " +
         walkingSeconds.toTripPlanDuration()
 
 /** The trip's food energy per hiker split into hiking and resting, and how both are estimated. */

@@ -304,7 +304,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
 
-    // Ktor Server (for HTTP transfers)
+    // Ktor Server (for HTTP transfers); the BOM also sets the version of the client WorldWind brings in.
+    implementation(platform(libs.ktor.bom))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.partial.content)
@@ -315,7 +316,7 @@ dependencies {
     // Native map picker
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
-    implementation("earth.worldwind:worldwind:2.2.0") {
+    implementation("earth.worldwind:worldwind:2.2.1") {
         // Mapsforge already supplies the identical AndroidSVG 1.4 classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }

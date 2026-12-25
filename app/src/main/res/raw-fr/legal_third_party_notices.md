@@ -15,9 +15,11 @@ Ce document couvre les logiciels et ressources libres utilisés par l’appli mo
 | OkHttp | `com.squareup.okhttp3:okhttp*` | Apache License 2.0 | https://github.com/square/okhttp |
 | Okio | `com.squareup.okio:okio*` | Apache License 2.0 | https://github.com/square/okio |
 | Gson | `com.google.code.gson:gson` | Apache License 2.0 | https://github.com/google/gson |
-| Accompanist | `com.google.accompanist:*` | Apache License 2.0 | https://github.com/google/accompanist |
+| Guava | `com.google.guava:*` | Apache License 2.0 | https://github.com/google/guava |
+| Checker Framework annotations | `org.checkerframework:checker-qual` | MIT License | https://github.com/typetools/checker-framework |
+| Timber | `com.jakewharton.timber:timber` | Apache License 2.0 | https://github.com/JakeWharton/timber |
 | AndroidSVG | `com.caverock:androidsvg` | Apache License 2.0 | https://github.com/BigBadaboom/androidsvg |
-| WorldWind Kotlin | `earth.worldwind:worldwind:2.1.1`, `earth.worldwind:worldwind-assets:1.0.0` | Apache License 2.0 ; le code GLU intégré comprend la licence ci-dessous | https://github.com/WorldWindEarth/WorldWindKotlin |
+| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.1`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0 ; le code GLU et le modèle d’atmosphère intégrés comprennent les licences ci-dessous | https://github.com/WorldWindEarth/WorldWindKotlin |
 | Mapsforge | `com.github.mapsforge.mapsforge:*` (`mapsforge-map`, `mapsforge-map-android`, `mapsforge-themes`, etc.) | LGPL-3.0-or-later (avec dérogation annoncée par Mapsforge pour liaison statique/œuvres dérivées dans le README) | https://github.com/mapsforge/mapsforge |
 | MapLibre Native Android | `org.maplibre.gl:*` (`android-sdk`, `android-sdk-geojson`, `android-sdk-turf`, `maplibre-android-gestures`) | BSD 2-Clause License | https://github.com/maplibre/maplibre-native |
 | BRouter | Modules intégrés `:brouter-core`, `:brouter-codec`, `:brouter-expressions`, `:brouter-mapaccess`, `:brouter-util` de `third_party/brouter/*` | MIT License | https://github.com/abrensch/brouter |
@@ -49,7 +51,7 @@ Ce fichier aide à examiner les dépendances transitives au-delà des familles p
 
 ## WorldWind Kotlin (vue de terrain 3D)
 
-- Version : 2.1.1, avec worldwind-assets 1.0.0.
+- Version : 2.2.1, avec worldwind-assets 1.1.0.
 - Source : https://github.com/WorldWindEarth/WorldWindKotlin
 - Licence : Apache-2.0.
 - Les dépendances transitives à l’exécution figurent dans `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
@@ -416,3 +418,36 @@ license instead of the original LGPL:
    REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR
    INABILITY TO USE THIS SOFTWARE, EVEN IF THE COPYRIGHT HOLDERS OR
    CONTRIBUTORS HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+### WorldWind atmosphere third-party licence
+
+WorldWind contains an atmosphere model adapted from
+https://github.com/ebruneton/precomputed_atmospheric_scattering:
+
+   Copyright (c) 2017 Eric Bruneton
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+
+   1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+   3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

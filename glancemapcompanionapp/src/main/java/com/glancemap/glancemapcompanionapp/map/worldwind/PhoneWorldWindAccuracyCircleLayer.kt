@@ -114,5 +114,5 @@ internal fun PhoneWorldWindAccuracyCircleEffect(
     }
 }
 
-/** Half the side of the 3D location marker, a 14 px square (`phoneWorldWindGpxLayer`). */
+/** Half the side of the 3D location marker, a 14 px square (`phoneWorldWindLocationMarker`). */
 private const val PHONE_WORLDWIND_MARKER_RADIUS_PX = PHONE_WORLDWIND_LOCATION_MARKER_SIZE_PX / 2f

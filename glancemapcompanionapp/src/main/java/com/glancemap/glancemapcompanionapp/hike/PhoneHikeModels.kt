@@ -211,6 +211,9 @@ internal class PhoneHikeRouteModel(
             buildTrailGuidanceEtaProjection(session.trackPoints, session.cumulativeDistancesMeters, route.etaConfig),
         )
     val distances: List<Double> get() = session.cumulativeDistancesMeters
+
+    /** The route in walking order, one point for each of [distances]. */
+    val trackPoints: List<TrailPoint> get() = session.trackPoints
     val totalDistanceMeters: Double get() = session.totalDistanceMeters
     val totalSeconds: Double get() = eta.totalSeconds ?: 0.0
     val graphPoints: List<PhoneHikeGraphPoint> = buildGraphPoints()

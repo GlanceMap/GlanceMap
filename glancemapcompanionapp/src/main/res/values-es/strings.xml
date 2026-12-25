@@ -258,13 +258,13 @@
     <string name="trip_timeline_finish">"Llegada"</string>
     <string name="dem_standard_title">"Relieve estándar"</string>
     <string name="dem_standard_short">"Estándar"</string>
-    <string name="dem_standard_detail">"Archivos más pequeños, aptos para la mayoría de mapas"</string>
+    <string name="dem_standard_detail">"90 m entre altitudes, los archivos más pequeños"</string>
     <string name="dem_detailed_title">"Relieve detallado"</string>
     <string name="dem_detailed_short">"Detallado"</string>
-    <string name="dem_detailed_detail">"Relieve más nítido, archivos mucho mayores"</string>
+    <string name="dem_detailed_detail">"30 m entre altitudes, unas 7× más grande"</string>
     <string name="dem_fine_title">"Relieve fino"</string>
     <string name="dem_fine_short">"Fino"</string>
-    <string name="dem_fine_detail">"Relieve más preciso, solo teléfono; unos 30 MB por tesela de 1°, añade los archivos estándar para el reloj y el sombreado"</string>
+    <string name="dem_fine_detail">"10–20 m entre altitudes, unas 15× más grande. Solo teléfono, el reloj recibe Estándar"</string>
     <string name="trip_weather_start">"Iniciar"</string>
     <string name="trip_weather_finish">"Llegada"</string>
     <string name="gpx_notification_expanded">"%1$s\n%2$s"</string>
@@ -798,9 +798,7 @@
 
     <string name="library_route_exported">GPX exportado</string>
 
-    <string name="library_route_summary">%1$.1f km · ↑%2$d ↓%3$d m</string>
 
-    <string name="library_route_summary_optional_elevation">%1$.1f km · ↑%2$s ↓%3$s m</string>
 
     <string name="library_routes_label">Rutas</string>
 
@@ -1247,8 +1245,10 @@
     <string name="map_bundle_area_sizes">%1$s de mapa · %2$s de POI</string>
 
     <string name="map_bundle_content_map">Mapa sin conexión (.map)</string>
-    <string name="map_bundle_poi_source_all">Todos (OpenAndroMaps)</string>
-    <string name="map_bundle_poi_source_osm">Elegir (OSM)</string>
+    <string name="map_bundle_poi_source_all">Todos los lugares</string>
+    <string name="map_bundle_poi_source_osm">Elegir tipos</string>
+    <string name="map_bundle_poi_from">De %1$s</string>
+    <string name="map_bundle_poi_type_count">%1$d de %2$d tipos</string>
     <string name="map_bundle_poi_osm_fetched_on">POI de OpenStreetMap obtenidos el %1$s</string>
     <string name="offline_bundle_maps_must_be_installed_before_osm_poi">El mapa debe instalarse antes de obtener los POI de OpenStreetMap.</string>
 
@@ -2329,7 +2329,7 @@
     <string name="trip_plan_edit_day_value">Editar día %1$d</string>
 
 
-    <string name="trip_plan_end_km_optional">"Final (km, opcional)"</string>
+    <string name="trip_plan_end_distance_optional">"Final (%1$s, opcional)"</string>
 
     <string name="trip_plan_enter_a_valid_non_negative_start_distance">Introduce una distancia de inicio válida y no negativa.</string>
 
@@ -2391,7 +2391,7 @@
     <string name="trip_plan_route_value">"Ruta: %1$s"</string>
 
 
-    <string name="trip_plan_start_km">"Inicio (km)"</string>
+    <string name="trip_plan_start_distance">"Inicio (%1$s)"</string>
 
     <string name="trip_plan_the_end_must_be_after_the_start">El final debe ser posterior al inicio.</string>
 

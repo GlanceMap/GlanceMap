@@ -1,6 +1,6 @@
 # Datenschutzerklärung für GlanceMap
 
-Zuletzt aktualisiert: 2026-12-17
+Zuletzt aktualisiert: 2026-12-25
 
 Diese Datenschutzerklärung gilt für GlanceMap einschließlich der Wear-OS-Uhr-App und der Android-Begleit-App, die unter dem Namen GlanceMap und dem Paket `com.glancemap.glancemapwearos` vertrieben werden.
 
@@ -18,7 +18,7 @@ Du brauchst kein Konto, um die App zu nutzen. Wir verkaufen deine personenbezoge
 
 - Genauer oder ungefährer Standort, wenn du die Berechtigung erteilst.
 - Für Live-Navigation, Kartenzentrierung, Zielführung, Ankunftszeit, Kompass-/Standortfunktionen und zugehörige GPS-Funktionen im Vordergrund.
-- Bei Nutzung von Live-Tracking in der Begleit-App wird der Telefonstandort an Arkluz gesendet, um deinen Live-Track für die eingerichtete Gruppe zu veröffentlichen.
+- Bei Nutzung von Live-Tracking in der Begleit-App wird der Telefonstandort an Arkluz gesendet, um deinen Live-Track für die eingerichtete Gruppe zu veröffentlichen. Wenn du „Mit REC starten“ einschaltest, beginnt es mit jeder Aufzeichnung, die du auf dem Telefon startest, und endet mit dieser Aufzeichnung.
 - Von dir gestartete Aufzeichnungen, Zielführungen und Live-Tracking-Sitzungen können den Standort weiter nutzen, wenn der Bildschirm aus oder die App nicht sichtbar ist. Währenddessen läuft ein Vordergrunddienst mit Benachrichtigung; die Standortnutzung für die Sitzung endet, wenn du sie beendest.
 - Die Begleit-App kann zusätzlich den Standort im Hintergrund anfragen (`ACCESS_BACKGROUND_LOCATION`, in Android „Immer zulassen“). Sie fragt nur beim Start von Live-Tracking danach, damit deine geteilte Position auch bei geschlossener oder nicht genutzter App aktualisiert wird. Diese Berechtigung ist optional: Du kannst sie ablehnen und Live-Tracking trotzdem starten, und du kannst sie jederzeit in den Android-Einstellungen widerrufen. Die Uhren-App fordert sie nicht an.
 
@@ -58,13 +58,21 @@ Daten können dein Gerät in folgenden Fällen verlassen:
 
 Wenn du Online-POI, Routen-, Höhen-, Kartenvorschaudaten oder Ähnliches anforderst, sendet die App die nötigen Angaben an den gewählten Anbieter, etwa den ausgewählten geografischen Bereich (Begrenzungsrahmen), Routenkachelnamen, Kartenkachelkoordinaten oder angeforderte Dateien.
 
+Wenn du in der Begleit-App eine Onlinekarte anzeigst oder zwei davon vergleichst, fordert die App beim Anbieter dieser Karte Kartenbilder für den angezeigten Bereich an. Dieser Bereich kann deinen eigenen Standort enthalten. Die Overlays Wanderrouten, Winterrouten, Skipisten, GPS-Spuren, Parks und Reservate, Wildruhezonen und Namen funktionieren genauso, auch über einer Offlinekarte. Parks und Reservate und Wildruhezonen fragen nur die Dienste der Länder ab, die auf der Karte sichtbar sind. Die Overlays sind ausgeschaltet, bis du sie einschaltest, und fordern nach dem Ausschalten keine Bilder mehr an. Diese Anbieter erhalten weder deine Tracks noch deinen aufgezeichneten Standort.
+
+Wenn du in der Begleit-App „Wanderwege finden“ öffnest, fragt sie Waymarked Trails nach den Wanderwegen rund um den auf der Karte angezeigten Bereich, und erneut, wenn du die Karte in ein anderes Gebiet verschiebst. Danach fragt sie Einzelheiten zu Wegen in der Liste und zu einem Weg ab, den du öffnest. Waymarked Trails erhält weder deine Tracks noch deinen aufgezeichneten Standort. Reicht dieser Bereich in die Schweiz oder nach Liechtenstein, fragt „Wanderwege finden“ auch das Geoportal des Bundes der Schweiz (`api3.geo.admin.ch`) nach den SchweizMobil-Routen des Gebiets und nach den Höhen entlang dieser Routen. Auch dieses erhält weder deine Tracks noch deinen aufgezeichneten Standort. Du kannst jede der beiden Quellen mit dem Filter „Quelle“ ausschalten.
+
+Reicht dieser Bereich nach Bayern, bietet „Wanderwege finden“ an, die offiziellen Wanderwege Bayerns herunterzuladen. Nur wenn du zustimmst, fordert die App diese Datei bei der Bayerischen Vermessungsverwaltung (`geodaten.bayern.de`) an. Sie ist für alle gleich: Die Behörde erhält weder das Gebiet noch deine Tracks oder deinen aufgezeichneten Standort. Die Suche in den heruntergeladenen Wegen findet auf dem Telefon statt. Eine neuere Datei fordert die App nur an, wenn du es ihr sagst, und du kannst die Wege jederzeit löschen.
+
+Bei eingeschaltetem Online-Routing sendet die Begleit-App die Punkte einer zu berechnenden Route an BRouter (`brouter.de`). Darunter kann dein aktueller Standort sein, etwa wenn eine Route dort beginnt, wo du gerade bist. Online-Routing ist ausgeschaltet, bis du es einschaltest. Ist es ausgeschaltet, werden Routen auf dem Telefon berechnet.
+
 Wenn du in der Companion-App das Overlay „Seezeichen“ einschaltest, fordert die Karte Bildkacheln mit Seezeichen für den angezeigten Bereich bei OpenSeaMap an. Das Overlay ist ausgeschaltet, bis du es einschaltest, und fordert nach dem Ausschalten keine Kacheln mehr an. Wenn du die Karte Open Waters: Seamap auswählst, werden Stil, Kacheln, Schriften und Symbole für den angezeigten Bereich bei Open Waters und VersaTiles angefordert. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort.
 
-Wenn du auf der Karte der Begleit-App Regenradar oder Hitzepunkte einschaltest, fordert die App Radarbilder von NOAA/NWS oder Hitzepunkt-Bilder von NASA GIBS an. Diese Anfragen enthalten den angezeigten Kartenausschnitt und die Bildzeit oder den UTC-Tag. Außerdem fragt die App jeden Dienst nach der Zeit seines neuesten Bildes, ohne Kartenposition. Das Regenradar sendet keine Anfragen, solange die Karte keinen Teil seines Abdeckungsgebiets in den USA zeigt. Die Anfragen enden, wenn du das Overlay ausschaltest, die Karte ausblendest, zu einer Offline- oder 3D-Karte wechselst oder die App verlässt. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort. Die Overlays werden nicht als Offline-Download angeboten, kürzlich angezeigte Bilder können aber im Kartencache bleiben.
+Wenn du auf der Karte der Begleit-App Regenradar, Blitze, Schneedecke oder Hitzepunkte einschaltest, fordert die App Radarbilder von NOAA/NWS (USA) oder EUMETNET OPERA (Europa, bereitgestellt von EUMETSAT), Blitzbilder von EUMETSAT oder Schnee- oder Hitzepunkt-Bilder von NASA GIBS an. Diese Anfragen enthalten den angezeigten Kartenausschnitt, beim europäischen Radar die Teile des Bildes, die ihn abdecken, und die Bildzeit oder den UTC-Tag, bei Schnee auch die Tage davor. Außerdem fragt die App jeden Dienst nach der Zeit seines neuesten Bildes, ohne Kartenposition. Das Regenradar sendet keine Anfragen, solange die Karte weder die USA noch Europa zeigt, und Blitze keine, solange sie weder Europa noch Afrika zeigt. Die Anfragen enden, wenn du das Overlay ausschaltest, die Karte ausblendest, zur 3D-Ansicht wechselst oder die App verlässt. Keiner der Dienste erhält deine Tracks oder deinen aufgezeichneten Standort. Die Overlays werden nicht als Offline-Download angeboten, kürzlich angezeigte Bilder können aber im Kartencache bleiben.
 
 Wie bei üblichen Internetanfragen können Anbieter auch Standardmetadaten wie IP-Adresse, Anfragezeit, User-Agent und ähnliche Verbindungsdaten erhalten.
 
-Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Wetter wird nur angefragt, wenn du es lädst, auswählst oder aktualisierst. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
+Wenn du in der Begleit-App Wetter anforderst, werden die gewählte Vorhersagekoordinate und gegebenenfalls die Routenhöhe an Open-Meteo gesendet. Du kannst einen GPX-Routenpunkt, einen Ort auf der Karte oder aus der Ortssuche oder deinen aktuellen Telefonstandort wählen. Der aktuelle Standort verwendet nach der Vordergrundberechtigung einen einzelnen aktuellen Standort und aktiviert weder Hintergrundverfolgung noch Aufzeichnung. Wetter wird nur angefragt, wenn du es lädst, auswählst oder aktualisierst. Die Standortabfrage endet, wenn du die Wetterseite verlässt oder die App in den Hintergrund geht. Für das Wetter auf der Karte wird ein Raster von bis zu 144 Koordinaten rund um deine geplante Aktivität oder um die Kartenmitte gesendet, wenn du es einschaltest, wenn du bei eingeschaltetem Wetter eine Aktivität öffnest, änderst, schließt oder ausblendest oder wenn du es aktualisierst. Vorhersagen werden begrenzt im privaten App-Speicher für die Offline-Nutzung abgelegt.
 
 Bei aktivierter Online-Orts- und Adresssuche werden Ortsanfragen an Photon gesendet, auch Suchen, die von selbst starten, wenn du beim Tippen von mindestens drei Zeichen innehältst. Französische Postadressen werden zuerst bei IGN Géoplateforme (Base Adresse Nationale) gesucht, mit Photon als Rückfall. Photon erhält den eingetippten oder abgeschickten Suchtext und die Koordinaten der Kartenmitte zur Gewichtung; IGN erhält die eingetippte oder abgeschickte Adresse und Postleitzahl. Bei aktivierter Onlinesuche sendet die Begleit-App außerdem den auf etwa 100 m gerundeten Vorhersagepunkt einmal an Photon, um den neben den Koordinaten angezeigten Ort oder das Gebiet zu benennen; der Name wird mit der Vorhersage auf dem Telefon gespeichert. Bei ausgeschalteter Onlinesuche werden nur heruntergeladene POI-Dateien durchsucht. Suchtexte und Adressen stehen nicht in den Suchdiagnoseprotokollen von GlanceMap.
 
@@ -74,20 +82,34 @@ Die Bibliothek der Begleit-App zeigt für jede Online-Karte eine kleine Vorschau
 
 Von der aktuellen App-Konfiguration genutzte Anbieter:
 
-- `api.open-meteo.com` (bei Wetteranfragen)
 - `photon.komoot.io` (Online-Ortssuche)
-- `data.geopf.fr` (französische Postadresssuche)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `a.tile.opentopomap.org`, `tiles.openfreemap.org` (auch das Overlay Namen), `a.tile-cyclosm.openstreetmap.fr`, `server.arcgisonline.com` (Esri), `sgx.geodatenzentrum.de` (TopPlusOpen) (weltweite Onlinekarten)
+- `tile.tracestrack.com`, `api.maptiler.com` (Onlinekarten, nur in dafür eingerichteten Versionen)
+- `data.geopf.fr` (IGN-Karten von Frankreich und das Overlay Parks und Reservate in Frankreich, französische Postadresssuche)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (swisstopo-Karten, Overlays Parks und Reservate und Wildruhezonen in der Schweiz)
+- `www.lfu.bayern.de` (optionales Overlay Parks und Reservate in Bayern)
+- `kart.miljodirektoratet.no` (optionales Overlay Parks und Reservate in Norwegen)
+- `services3.arcgis.com` (optionales Overlay Wildruhezonen in Tirol; angefragt werden alle Zonen Tirols auf einmal, nicht der angezeigte Bereich)
+- `mapsneu.wien.gv.at` (Österreich), `ags.cuzk.gov.cz` (Tschechien), `wmtsod1.bayernwolke.de` (Bayern), `geomap.reteunitaria.piemonte.it` (Piemont), `geoservices.buergernetz.bz.it` (Südtirol), `cache.kartverket.no` (Norwegen), `www.ign.es` (Spanien), `geoserveis.icgc.cat` (Katalonien), `cyberjapandata.gsi.go.jp` (Japan), `maps.six.nsw.gov.au` (New South Wales), `basemap.nationalmap.gov` (USA) (nationale und regionale Onlinekarten)
+- `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (Routen-Overlays, Wanderwege finden)
+- `api3.geo.admin.ch` (Wanderwege finden in der Schweiz und in Liechtenstein)
+- `geodaten.bayern.de` (optionaler Download der Wanderwege Bayerns)
+- `tiles.opensnowmap.org` (optionales Skipisten-Overlay)
+- `gps.tile.openstreetmap.org` (optionales GPS-Spuren-Overlay)
 - `tiles.mapterhorn.com` (Online-Geländeschattierung und -Höhendaten, Höhendaten-Downloads)
 - `tiles.openseamap.org` (optionales Seezeichen-Overlay)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (Karte Open Waters: Seamap)
-- `opengeo.ncep.noaa.gov` (optionales Regenradar)
-- `gibs.earthdata.nasa.gov` (optionale Hitzepunkte)
-- `brouter.de`
+- `opengeo.ncep.noaa.gov` (optionales Regenradar, USA)
+- `s3.r1.cloud.eumetsat.int` (optionales Regenradar, Europa)
+- `view.eumetsat.int` (optionale Blitze, Europa und Afrika)
+- `gibs.earthdata.nasa.gov` (optionale Schneedecke und Hitzepunkte)
+- `brouter.de` (Routing-Dateien, optionales Online-Routing)
 - `download.mapsforge.org`
 - `arkluz.com`
+- `api.open-meteo.com` (bei Wetteranfragen)
 
 Externe Karten- oder GPX-Downloadseiten, die du aus der Begleit-App öffnest, haben eigene Datenschutzrichtlinien.
 

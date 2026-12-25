@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +18,12 @@ class ExternalSensorLifecycleTest {
         assertEquals(30_000L, externalSensorReconnectDelayMs(4))
         assertEquals(60_000L, externalSensorReconnectDelayMs(5))
         assertEquals(60_000L, externalSensorReconnectDelayMs(20))
+    }
+
+    @Test
+    fun sensorKeepsTryingWhileBluetoothIsOffButNotWithoutBluetooth() {
+        assertTrue(retriesWithoutBluetooth(hasAdapter = true))
+        assertFalse(retriesWithoutBluetooth(hasAdapter = false))
     }
 
     @Test

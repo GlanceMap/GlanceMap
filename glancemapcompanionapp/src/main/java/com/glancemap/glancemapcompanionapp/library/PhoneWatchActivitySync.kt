@@ -83,7 +83,7 @@ internal data class WatchActivitySyncUiState(
     val watchShas: Set<String>
         get() =
             watches.flatMapTo(HashSet()) { watch ->
-                watch.activities.map { it.sha256.lowercase() } + watch.routeSha256s
+                watch.activities.flatMap(WatchActivityEntry::knownShas) + watch.routeSha256s
             }
 
     /** The same count for one watch, shown on its chip and in the sheet. */
@@ -111,6 +111,9 @@ internal fun WatchActivitySyncUiState.afterImportTimeout(shas: Set<String>): Wat
 
 private val WatchActivityRow.sha: String get() = entry.sha256.lowercase()
 
+/** Every checksum the phone may know this recording by: renaming it on the watch gives it another one. */
+private fun WatchActivityEntry.knownShas(): List<String> = (listOf(sha256) + earlierSha256s).map(String::lowercase)
+
 internal val WatchActivityRow.importable: Boolean
     get() = status == WatchActivityRowStatus.MISSING || isFailed
 
@@ -120,7 +123,8 @@ internal val WatchActivityRow.isFailed: Boolean
 
 /**
  * What the sheet lists: recordings not on the phone, plus ones imported in this session so their
- * "Added" state stays visible. Recordings already on the phone before are left out.
+ * "Added" state stays visible. Recordings already on the phone before are left out. A watch can hold the same
+ * recording under two names, as when one renamed on the phone was sent back; only the older file is listed.
  */
 internal fun watchActivityRows(
     activities: List<WatchActivityEntry>,
@@ -130,12 +134,15 @@ internal fun watchActivityRows(
     saveFailed: Set<String> = emptySet(),
 ): List<WatchActivityRow> =
     activities
-        .sortedByDescending(WatchActivityEntry::recordedAtEpochMillis)
+        .sortedBy(WatchActivityEntry::recordedAtEpochMillis)
+        .distinctBy { it.sha256.lowercase() }
+        .asReversed()
         .mapNotNull { entry ->
             val sha = entry.sha256.lowercase()
             val status =
                 when {
-                    sha in phoneShas -> WatchActivityRowStatus.ADDED.takeIf { sha in requested }
+                    entry.knownShas().any(phoneShas::contains) ->
+                        WatchActivityRowStatus.ADDED.takeIf { sha in requested }
                     sha in requested -> WatchActivityRowStatus.IMPORTING
                     sha in saveFailed -> WatchActivityRowStatus.SAVE_FAILED
                     sha in failed -> WatchActivityRowStatus.FAILED

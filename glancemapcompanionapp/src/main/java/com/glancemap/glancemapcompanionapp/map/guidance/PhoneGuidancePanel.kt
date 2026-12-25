@@ -59,6 +59,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.titleResource
+import com.glancemap.glancemapcompanionapp.weather.weatherHeight
 import com.glancemap.trailcore.guidance.TrailGuidanceCommand
 import com.glancemap.trailcore.guidance.TrailGuidanceMode
 import com.glancemap.trailcore.guidance.TrailGuidanceState
@@ -271,9 +272,8 @@ internal fun PhoneOffRouteOptions(
 ) {
     MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_guidance_off_route_distance),
-        selectedLabel = stringResource(R.string.phone_guidance_distance_meters, settings.offRouteThresholdMeters),
-        options =
-            PHONE_OFF_ROUTE_DISTANCES.map { it to stringResource(R.string.phone_guidance_distance_meters, it) },
+        selectedLabel = weatherHeight(settings.offRouteThresholdMeters.toDouble()),
+        options = PHONE_OFF_ROUTE_DISTANCES.map { it to weatherHeight(it.toDouble()) },
         onSelect = { value ->
             onChange(settings.copy(offRouteThresholdMeters = value))
         },

@@ -54,6 +54,25 @@ class PhoneWatchActivitySyncTest {
     }
 
     @Test
+    fun `a recording the watch holds under two names is listed once, as first saved`() {
+        val sentBack = entry("AA", recordedAt = 900L).copy(fileName = "Sunday hike.gpx")
+
+        val rows = watchActivityRows(listOf(sentBack, recent, old), emptySet(), emptySet(), emptySet())
+
+        assertEquals(listOf(recent, old), rows.map { it.entry })
+    }
+
+    @Test
+    fun `a recording renamed on the watch is not offered to a phone that has it`() {
+        val renamed = recent.copy(fileName = "Sunday hike.gpx", sha256 = "ee", earlierSha256s = listOf("BB"))
+
+        assertEquals(0, watchActivityRows(listOf(renamed), setOf("bb"), emptySet(), emptySet()).size)
+        assertEquals(1, watchActivityRows(listOf(renamed), setOf("aa"), emptySet(), emptySet()).size)
+        val state = WatchActivitySyncUiState(watches = listOf(watch("w1", renamed)))
+        assertEquals(setOf("ee", "bb"), state.watchShas)
+    }
+
+    @Test
     fun `checksums match whatever case the watch sends`() {
         val rows = watchActivityRows(listOf(entry("AB", 1L)), phoneShas = setOf("ab"), emptySet(), emptySet())
 

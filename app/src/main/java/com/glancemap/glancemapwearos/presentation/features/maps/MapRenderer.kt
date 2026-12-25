@@ -17,7 +17,7 @@ import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.domain.model.maps.theme.RenderThemeSource
 import com.glancemap.glancemapwearos.domain.model.maps.theme.mapsforge.MapsforgeThemeCatalog
 import com.glancemap.glancemapwearos.presentation.features.maps.online.indexAboveMap
-import com.glancemap.glancemapwearos.presentation.features.maps.online.openMapStore
+import com.glancemap.glancemapwearos.presentation.features.maps.online.openHillshadeStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,8 +30,6 @@ import org.mapsforge.map.android.util.AndroidUtil
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.datastore.MapDataStore
 import org.mapsforge.map.layer.cache.TileCache
-import org.mapsforge.map.layer.hills.HillsRenderConfig
-import org.mapsforge.map.layer.hills.MemoryCachingHgtReaderTileSource
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.XmlRenderTheme
@@ -210,7 +208,7 @@ class MapRenderer(
         val root = context.externalCacheDir ?: context.cacheDir
         File(root, RELIEF_OVERLAY_CACHE_DIR_NAME)
     }
-    private var hillsRenderConfig: HillsRenderConfig? = null
+    private var hillsRenderConfig: WearHillsRenderConfig? = null
     private var hillsRenderConfigDemSignature: String? = null
     private var activeHillshadeDemRootDirs: List<File> = emptyList()
     private var rebuildTileCacheRequested: Boolean = false
@@ -1192,7 +1190,7 @@ class MapRenderer(
     private suspend fun buildHillsRenderConfigOrNull(
         demSignature: String?,
         requiredDemTileIds: Set<String>?,
-    ): HillsRenderConfig? {
+    ): WearHillsRenderConfig? {
         val timingMarker = MapHotPathDiagnostics.beginAsync("mapRenderer.buildHillsRenderConfigOrNull")
         var timingStatus = "ok"
         val hasExistingConfiguration = hillsRenderConfig != null
@@ -1290,22 +1288,17 @@ class MapRenderer(
 
             val config =
                 runCatching {
-                    workOwner.prepare(release = HillsRenderConfig::interruptAndDestroy) {
+                    workOwner.prepare(release = WearHillsRenderConfig::interruptAndDestroy) {
                         val demFolder =
                             MapsforgeHillshadeDemFolder(
                                 demRootDirs = effectiveDemRootDirs,
                                 requiredTileIds = requiredDemTileIds,
                             )
-                        val tileSource =
-                            MemoryCachingHgtReaderTileSource(
-                                demFolder,
-                                createWearHillShadingAlgorithm(),
-                                AndroidGraphicFactory.INSTANCE,
-                            )
-                        HillsRenderConfig(tileSource)
-                            .setMagnitudeScaleFactor(1f)
-                            .setExternal(true)
-                            .indexOnThread()
+                        WearHillsRenderConfig(demFolder, AndroidGraphicFactory.INSTANCE).apply {
+                            setMagnitudeScaleFactor(1f)
+                            setExternal(true)
+                            indexOnThread()
+                        }
                     }
                 }.getOrElse { e ->
                     if (e is CancellationException) throw e
@@ -1470,13 +1463,13 @@ class MapRenderer(
                         }
                     },
                 ) {
-                    val cache = createHillshadeTileCache(cacheId)
+                    val cache = WearHillshadeTileCache(createHillshadeTileCache(cacheId), hillsConfig.failures)
                     runCatching {
                         cache to
                             MapHotPathDiagnostics.measure(
                                 stage = "mapRenderer.openHillshadeMapFile",
                                 detail = "file=${mapFile.name}",
-                            ) { openMapStore(mapFile) }
+                            ) { openHillshadeStore(mapFile, cache::onTileStarted) }
                     }.getOrElse { error ->
                         cache.destroy()
                         throw error
@@ -1496,7 +1489,7 @@ class MapRenderer(
         val layer =
             runCatching {
                 FirstVisibleHillshadeTileRendererLayer(
-                    tileCache = cache,
+                    hillshadeTileCache = cache,
                     mapDataStore = hillshadeMapStore,
                     mapViewPosition = mapView.model.mapViewPosition,
                     graphicFactory = AndroidGraphicFactory.INSTANCE,

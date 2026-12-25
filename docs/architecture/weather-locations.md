@@ -109,7 +109,7 @@ Here asks for the current location again, Map and Search reload their place. Wit
 source it opens the newest saved forecast as a saved snapshot, as before.
 
 History's Clear history button asks for confirmation, then deletes every shared snapshot
-file and the location repository's in-memory cache. Because Trip Plan and Activity
+file, the forecasts saved for the map (`weather-map-overlay.md`) and the location repository's in-memory cache. Because Trip Plan and Activity
 weather share those files, they need a fresh load before they work offline again. A displayed
 saved snapshot is cleared with it; a live forecast on screen stays. If deletion fails, a toast
 says so and the history is unchanged.

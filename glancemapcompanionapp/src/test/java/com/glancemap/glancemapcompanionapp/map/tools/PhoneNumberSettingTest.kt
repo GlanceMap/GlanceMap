@@ -60,8 +60,22 @@ class PhoneNumberSettingTest {
 
     @Test
     fun weightsStepByOneTenthOfAKilo() {
-        val body = phoneWeightSpec(35f..200f)
+        val body = phoneWeightSpec(35f..200f, isMetric = true)
         assertEquals(72.6f, phoneNumberStepped(72.5f, body, 1), 0.0001f)
         assertEquals(72.4f, phoneNumberStepped(72.5f, body, -1), 0.0001f)
+    }
+
+    @Test
+    fun weightsAndClimbingRatesFollowTheChosenUnits() {
+        val body = phoneWeightSpec(35f..200f, isMetric = false)
+        assertEquals("lb", body.unit)
+        assertEquals("159.8", phoneNumberText(72.5f * phoneWeightFactor(isMetric = false), body))
+        assertEquals(72.6f, phoneNumberFromText("160", body)!! / phoneWeightFactor(isMetric = false), 0.05f)
+
+        val climb = phoneVerticalRateSpec(isMetric = false, maxMetersPerHour = 1_000f)
+        assertEquals("ft/h", climb.unit)
+        assertEquals("1969", phoneNumberText(600f * phoneVerticalRateFactor(isMetric = false), climb))
+        assertEquals(3_280.84f, climb.range.endInclusive, 0.01f)
+        assertEquals("m/h", phoneVerticalRateSpec(isMetric = true, maxMetersPerHour = 1_000f).unit)
     }
 }

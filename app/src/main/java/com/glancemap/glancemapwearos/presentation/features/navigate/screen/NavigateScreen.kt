@@ -917,7 +917,11 @@ internal fun NavigateScreen(
             activeGpxDetailsCount = activeGpxDetails.size,
             coordinateSeed = mapView.model.mapViewPosition.center,
             poiSearchState = offlinePoiSearchUiState,
-            routeToolOptions = routeToolOptions,
+            routeToolOptions =
+                routeToolOptions.copy(
+                    activeGpxIsRecording = activeGpxDetails.singleOrNull()?.isActivity == true,
+                    isMetric = isMetric,
+                ),
             routeToolPreflightMessage = routeToolPreflightMessage,
             onRouteToolOptionsChange = {
                 routeToolPreflightMessage = null

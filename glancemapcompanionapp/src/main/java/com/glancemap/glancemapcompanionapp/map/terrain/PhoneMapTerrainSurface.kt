@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
@@ -15,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierGestur
 import com.glancemap.glancemapcompanionapp.map.magnifier.rememberMapMagnifier
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
+import com.glancemap.glancemapcompanionapp.map.tools.rememberHeldWhileMapCovered
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindCallbacks
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindLiveState
 import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview
@@ -27,6 +29,8 @@ private const val TERRAIN_POI_VIEWPORT_DELAY_MS = 300L
 
 internal data class PhoneMapTerrainSurfaceState(
     val preview: PhoneWorldWindPreview,
+    /** False while another tab covers the map: the view then stays loaded, but paused and without its overlays. */
+    val visible: Boolean,
     val onlineElevation: PhoneOnlineElevationRepository,
     val tiltControl: PhoneWorldWindTiltControl,
     /** A start picked on the map: live distance, its chips and its 3D line start there instead of GPS. */
@@ -43,6 +47,28 @@ internal data class PhoneMapTerrainSurfaceActions(
     val poisVisible: () -> Boolean,
     val onPoiViewportChanged: (PhoneMapViewport) -> Unit,
 )
+
+/**
+ * The 3D view to keep: the current one, or while another tab covers the map the one shown last, so that 3D is still
+ * loaded on return. A map or elevation changed meanwhile is loaded on return. Null once 3D is closed.
+ */
+internal class PhoneShownTerrainPreview {
+    private var shown: PhoneWorldWindPreview? = null
+
+    fun next(
+        current: PhoneWorldWindPreview?,
+        visible: Boolean,
+    ): PhoneWorldWindPreview? {
+        if (visible || current == null) shown = current
+        return shown
+    }
+}
+
+@Composable
+internal fun rememberShownTerrainPreview(
+    current: PhoneWorldWindPreview?,
+    visible: Boolean,
+): PhoneWorldWindPreview? = remember { PhoneShownTerrainPreview() }.next(current, visible)
 
 @Composable
 internal fun PhoneMapTerrainSurface(
@@ -61,7 +87,9 @@ private fun PhoneMapTerrainSurfaceContent(
     actions: PhoneMapTerrainSurfaceActions,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val magnifier = rememberMapMagnifier(state.live.mapSettings, state.live.measure)
+    // What moves or changes the view is held as well, so a view nobody sees does no work until it is back.
+    val live = rememberHeldWhileMapCovered(covered = !state.visible, state.live)
+    val magnifier = rememberMapMagnifier(live.mapSettings, live.measure)
     Box(Modifier.fillMaxSize().phoneMapMagnifierBubble(magnifier)) {
         DisposableEffect(Unit) {
             onDispose { actions.onHidden() }
@@ -71,18 +99,20 @@ private fun PhoneMapTerrainSurfaceContent(
                 preview = state.preview,
                 onlineElevation = state.onlineElevation,
                 tiltControl = state.tiltControl,
-                live = state.live,
+                live = if (state.visible) live else live.copy(playback = null),
                 callbacks = state.callbacks,
             )
         }
-        PhoneMapTerrainViewportEffect(
-            camera = state.camera,
-            visible = state.poisVisible,
-            currentCamera = actions.currentCamera,
-            poisVisible = actions.poisVisible,
-            onViewportChanged = actions.onPoiViewportChanged,
-        )
-        content()
+        if (state.visible) {
+            PhoneMapTerrainViewportEffect(
+                camera = state.camera,
+                visible = state.poisVisible,
+                currentCamera = actions.currentCamera,
+                poisVisible = actions.poisVisible,
+                onViewportChanged = actions.onPoiViewportChanged,
+            )
+            content()
+        }
     }
 }
 

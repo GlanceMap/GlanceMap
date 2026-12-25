@@ -163,6 +163,8 @@ internal data class PhoneMapSettings(
     /** Contour lines and hill shading made from elevation data, on vector MBTiles maps. */
     val contoursEnabled: Boolean = true,
     val nightModeEnabled: Boolean = false,
+    /** Never saved: each start of the app begins without weather, so it is only asked for when the user turns it on. */
+    val weatherOverlayEnabled: Boolean = false,
     val northReferenceMode: PhoneMapNorthReferenceMode = PhoneMapNorthReferenceMode.TRUE,
     val demSource: PhoneOfflineDemSource = PhoneOfflineDemSource.DEFAULT,
     val terrain3dHikingThemeEnabled: Boolean = false,

@@ -210,8 +210,9 @@ internal fun ColumnScope.SettingsContent(
                 style = MaterialTheme.typography.bodySmall,
                 color =
                     if (
-                        message.startsWith("Save failed", ignoreCase = true) ||
-                        message.contains("required", ignoreCase = true)
+                        message != stringResource(R.string.live_tracking_checking_sms_alerts) &&
+                        message != stringResource(R.string.live_tracking_saving_settings) &&
+                        message != stringResource(R.string.live_tracking_settings_saved)
                     ) {
                         MaterialTheme.colorScheme.error
                     } else {

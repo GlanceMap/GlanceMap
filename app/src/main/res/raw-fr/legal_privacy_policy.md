@@ -1,6 +1,6 @@
 # Politique de confidentialité de GlanceMap
 
-Dernière mise à jour : 2026-12-17
+Dernière mise à jour : 2026-12-25
 
 Cette politique s’applique à GlanceMap, notamment à l’appli montre Wear OS et à son compagnon Android, distribués sous le nom GlanceMap et le paquet `com.glancemap.glancemapwearos`.
 
@@ -18,7 +18,7 @@ Aucun compte n’est requis. Nous ne vendons pas vos données personnelles. Nous
 
 - Position précise ou approximative, avec votre autorisation.
 - Utilisée pour la navigation en direct, le centrage de la carte, le guidage, l’estimation d’arrivée, les fonctions de boussole/localisation et les fonctions GPS associées au premier plan.
-- Si vous utilisez le suivi en direct dans le compagnon, la position du téléphone est envoyée à Arkluz pour publier votre trace en direct dans le groupe configuré.
+- Si vous utilisez le suivi en direct dans le compagnon, la position du téléphone est envoyée à Arkluz pour publier votre trace en direct dans le groupe configuré. Si vous activez « Démarrer avec REC », il démarre avec chaque enregistrement lancé sur le téléphone et s’arrête à la fin de cet enregistrement.
 - Les enregistrements, le guidage et les sessions de suivi en direct que vous démarrez peuvent continuer à utiliser la position lorsque l’écran est éteint ou que l’application n’est pas visible. Un service de premier plan avec une notification fonctionne pendant ce temps, et l’utilisation de la position pour la session s’arrête lorsque vous y mettez fin.
 - Le compagnon peut aussi demander la position en arrière-plan (`ACCESS_BACKGROUND_LOCATION`, affichée par Android sous « Toujours autoriser »). Il ne la demande qu’au démarrage du suivi en direct, afin que votre position partagée continue d’être mise à jour même lorsque l’application est fermée ou inutilisée. Cette autorisation est facultative : vous pouvez la refuser et démarrer quand même le suivi en direct, et la retirer à tout moment dans les paramètres Android. L’application de la montre ne la demande pas.
 
@@ -58,11 +58,19 @@ Les données peuvent quitter votre appareil dans les cas suivants :
 
 Lorsque vous demandez des POI en ligne, des données d’itinéraire ou d’altitude, des aperçus du sélecteur de carte ou des données similaires, l’appli transmet au fournisseur choisi les informations nécessaires : zone géographique sélectionnée (rectangle englobant), noms des tuiles de calcul demandées, coordonnées des tuiles affichées ou fichiers demandés.
 
-Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
+Lorsque vous demandez la météo dans le compagnon, l’appli transmet à Open-Meteo les coordonnées choisies et éventuellement l’altitude de l’itinéraire. Vous pouvez choisir un point GPX, un lieu sur la carte ou par recherche, ou la position actuelle du téléphone. Cette dernière utilise une position récente après autorisation au premier plan, sans activer le suivi en arrière-plan ni l’enregistrement. La météo n’est demandée que lorsque vous choisissez de la charger, de la sélectionner ou de l’actualiser. L’acquisition de la position cesse lorsque vous quittez la page météo ou que l’appli passe en arrière-plan. Pour afficher la météo sur la carte, une grille de 144 coordonnées au maximum autour de votre activité prévue ou du centre de la carte est transmise lorsque vous l’activez, lorsque vous ouvrez, modifiez, fermez ou masquez une activité pendant que la météo est affichée, ou lorsque vous l’actualisez. Les prévisions sont conservées dans un espace privé limité pour consultation hors ligne.
+
+Lorsque vous affichez une carte en ligne dans l’appli compagnon, ou que vous en comparez deux, l’appli demande au fournisseur de cette carte les images de la zone affichée. Cette zone peut inclure votre propre position. Les superpositions Randonnée, Itinéraires d’hiver, Pistes de ski, Traces GPS, Parcs et réserves, Zones de tranquillité et Noms fonctionnent de la même façon, même sur une carte hors ligne. Parcs et réserves et Zones de tranquillité n’interrogent que les services des pays visibles sur la carte. Les superpositions sont désactivées tant que vous ne les activez pas et cessent de demander des images lorsque vous les désactivez. Ces fournisseurs ne reçoivent ni vos traces ni votre position enregistrée.
+
+Lorsque vous ouvrez Trouver des sentiers dans l’appli compagnon, elle demande à Waymarked Trails les sentiers de randonnée autour de la zone affichée sur la carte, puis de nouveau lorsque vous déplacez la carte vers une autre zone. Elle demande ensuite les détails de sentiers de la liste et du sentier que vous ouvrez. Waymarked Trails ne reçoit ni vos traces ni votre position enregistrée. Lorsque cette zone touche la Suisse ou le Liechtenstein, Trouver des sentiers demande aussi au géoportail fédéral suisse (`api3.geo.admin.ch`) les itinéraires SuisseMobile de la zone et les altitudes le long de ces itinéraires. Il ne reçoit pas non plus vos traces ni votre position enregistrée. Vous pouvez désactiver chacune des deux sources avec le filtre Source.
+
+Lorsque cette zone touche la Bavière, Trouver des sentiers propose de télécharger les sentiers officiels de Bavière. L’appli ne demande ce fichier à l’administration bavaroise du cadastre et de la topographie (`geodaten.bayern.de`) que si vous acceptez. Il est le même pour tout le monde : cette administration ne reçoit ni la zone, ni vos traces, ni votre position enregistrée. La recherche dans les sentiers téléchargés se fait sur le téléphone. L’appli ne demande un fichier plus récent que lorsque vous le lui dites, et vous pouvez supprimer les sentiers à tout moment.
+
+Lorsque le calcul d’itinéraire en ligne est activé, l’appli compagnon envoie à BRouter (`brouter.de`) les points de l’itinéraire à calculer. Ils peuvent inclure votre position actuelle, par exemple lorsqu’un itinéraire part de l’endroit où vous êtes. Le calcul d’itinéraire en ligne est désactivé tant que vous ne l’activez pas. Lorsqu’il est désactivé, les itinéraires sont calculés sur le téléphone.
 
 Lorsque vous activez la superposition Balisage dans l’application compagnon, la carte demande à OpenSeaMap les tuiles de balisage maritime de la zone affichée. La superposition est désactivée tant que vous ne l’activez pas et cesse de demander des tuiles lorsque vous la désactivez. Lorsque vous choisissez la carte Open Waters: Seamap, son style, ses tuiles, ses polices et ses symboles sont demandés à Open Waters et VersaTiles pour la zone affichée. Aucun de ces services ne reçoit vos traces ni votre position enregistrée.
 
-Lorsque vous activez Radar de pluie ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS ou des images de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée et l’heure de l’image ou le jour UTC. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre aucune partie de sa zone de couverture aux États-Unis. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à une carte hors ligne ou 3D, ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
+Lorsque vous activez Radar de pluie, Éclairs, Enneigement ou Points chauds sur la carte de l’application compagnon, l’application demande des images radar à NOAA/NWS (États-Unis) ou à EUMETNET OPERA (Europe, fournies par EUMETSAT), des images d’éclairs à EUMETSAT ou des images de neige ou de points chauds à NASA GIBS. Ces requêtes contiennent la zone de carte affichée, ou pour le radar européen les parties de l’image qui la couvrent, et l’heure de l’image ou le jour UTC ; pour la neige, aussi les jours précédents. L’application demande aussi à chaque service l’heure de sa dernière image, sans position sur la carte. Le radar de pluie n’envoie aucune requête tant que la carte ne montre ni les États-Unis ni l’Europe, et Éclairs aucune tant qu’elle ne montre ni l’Europe ni l’Afrique. Les requêtes cessent lorsque vous désactivez la superposition, masquez la carte, passez à la vue 3D ou quittez l’application. Aucun de ces services ne reçoit vos traces ni votre position enregistrée. Ces superpositions ne sont pas proposées en téléchargement hors ligne, mais des images récemment affichées peuvent rester dans le cache de la carte.
 
 Comme pour toute requête Internet ordinaire, ces fournisseurs peuvent aussi recevoir les métadonnées usuelles : adresse IP, heure de la requête, agent utilisateur ou informations de connexion similaires.
 
@@ -74,20 +82,34 @@ La Bibliothèque du compagnon affiche un petit aperçu de chaque carte en ligne 
 
 La configuration actuelle utilise notamment :
 
-- `api.open-meteo.com` (météo à votre demande)
 - `photon.komoot.io` (recherche de lieux en ligne)
-- `data.geopf.fr` (recherche d’adresses postales françaises)
 - `refuges.info`
 - `overpass-api.de`
 - `tile.openstreetmap.org`
+- `a.tile.opentopomap.org`, `tiles.openfreemap.org` (aussi la superposition Noms), `a.tile-cyclosm.openstreetmap.fr`, `server.arcgisonline.com` (Esri), `sgx.geodatenzentrum.de` (TopPlusOpen) (cartes en ligne mondiales)
+- `tile.tracestrack.com`, `api.maptiler.com` (cartes en ligne, seulement dans les versions configurées pour elles)
+- `data.geopf.fr` (cartes IGN de la France et superposition Parcs et réserves en France, recherche d’adresses postales françaises)
+- `wmts.geo.admin.ch`, `wms.geo.admin.ch` (cartes swisstopo, superpositions Parcs et réserves et Zones de tranquillité en Suisse)
+- `www.lfu.bayern.de` (superposition facultative Parcs et réserves en Bavière)
+- `kart.miljodirektoratet.no` (superposition facultative Parcs et réserves en Norvège)
+- `services3.arcgis.com` (superposition facultative Zones de tranquillité au Tyrol ; toutes les zones du Tyrol lui sont demandées en une fois, et non la zone affichée)
+- `mapsneu.wien.gv.at` (Autriche), `ags.cuzk.gov.cz` (Tchéquie), `wmtsod1.bayernwolke.de` (Bavière), `geomap.reteunitaria.piemonte.it` (Piémont), `geoservices.buergernetz.bz.it` (Tyrol du Sud), `cache.kartverket.no` (Norvège), `www.ign.es` (Espagne), `geoserveis.icgc.cat` (Catalogne), `cyberjapandata.gsi.go.jp` (Japon), `maps.six.nsw.gov.au` (Nouvelle-Galles du Sud), `basemap.nationalmap.gov` (États-Unis) (cartes en ligne nationales et régionales)
+- `tile.waymarkedtrails.org`, `hiking.waymarkedtrails.org` (superpositions d’itinéraires, Trouver des sentiers)
+- `api3.geo.admin.ch` (Trouver des sentiers en Suisse et au Liechtenstein)
+- `geodaten.bayern.de` (téléchargement facultatif des sentiers de Bavière)
+- `tiles.opensnowmap.org` (superposition facultative des pistes de ski)
+- `gps.tile.openstreetmap.org` (superposition facultative des traces GPS)
 - `tiles.mapterhorn.com` (ombrage et altitude en ligne, téléchargements d’altitude)
 - `tiles.openseamap.org` (superposition facultative du balisage maritime)
 - `tiles.openwaters.io`, `tiles.versatiles.org` (carte Open Waters: Seamap)
-- `opengeo.ncep.noaa.gov` (radar de pluie facultatif)
-- `gibs.earthdata.nasa.gov` (points chauds facultatifs)
-- `brouter.de`
+- `opengeo.ncep.noaa.gov` (radar de pluie facultatif, États-Unis)
+- `s3.r1.cloud.eumetsat.int` (radar de pluie facultatif, Europe)
+- `view.eumetsat.int` (éclairs facultatifs, Europe et Afrique)
+- `gibs.earthdata.nasa.gov` (enneigement et points chauds facultatifs)
+- `brouter.de` (fichiers de calcul d’itinéraire, calcul d’itinéraire en ligne facultatif)
 - `download.mapsforge.org`
 - `arkluz.com`
+- `api.open-meteo.com` (météo à votre demande)
 
 Si vous ouvrez des sites tiers de téléchargement de cartes ou GPX depuis le compagnon, leurs propres politiques de confidentialité s’appliquent.
 

@@ -7,8 +7,10 @@ import com.glancemap.glancemapwearos.core.routing.RoutePlanner
 import com.glancemap.glancemapwearos.data.repository.GpxExportRepository
 import com.glancemap.glancemapwearos.data.repository.GpxRepositoryImpl
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.data.repository.internal.sha256Hex
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingElevationProvider
+import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolSaveResult
 import com.glancemap.glancemapwearos.testing.FakeSettingsRepository
 import com.glancemap.glancemapwearos.testing.TestAndroidContext
 import com.glancemap.glancemapwearos.testing.TestIdResources
@@ -194,6 +196,56 @@ class GpxViewModelFlowTest {
 
             viewModel.startTurnByTurnGuidance(bad.absolutePath) {}
             awaitCondition { viewModel.turnByTurnGuidanceSession.value?.trackId == bad.absolutePath }
+            shutdown()
+        }
+
+    @Test
+    fun guidanceFollowsARouteThatIsReplacedWhileItRuns() =
+        runTest {
+            val route = writeGpx("alpha.gpx", "Alpha")
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.size == 1 }
+            viewModel.startTurnByTurnGuidance(route.absolutePath) {}
+            awaitCondition { viewModel.turnByTurnGuidanceSession.value != null }
+            viewModel.markTurnByTurnStartReached()
+            viewModel.pauseTurnByTurnGuidance()
+
+            val lastPoint = "lat=\"45.0100\" lon="
+            route.writeText(route.readText().replace("$lastPoint\"6.0000\"", "$lastPoint\"6.01234\""))
+            viewModel.loadGpxFiles()
+
+            awaitCondition {
+                viewModel.turnByTurnGuidanceSession.value
+                    ?.trackPoints
+                    ?.last()
+                    ?.latLong
+                    ?.longitude == 6.01234
+            }
+            assertTrue(viewModel.turnByTurnGuidanceSession.value?.startReached == true)
+            assertTrue(viewModel.turnByTurnGuidancePaused.value)
+            shutdown()
+        }
+
+    @Test
+    fun aRenamedRecordingRemembersTheChecksumThePhoneKnows() =
+        runTest {
+            val recording = writeGpx("Recording-1.gpx", "Morning hike")
+            val before = recording.sha256Hex()
+            createViewModel()
+            awaitCondition { viewModel.gpxFiles.value.size == 1 }
+
+            listOf("Recording-lake", "Recording-pass").forEach { name ->
+                var renamed: Result<RouteToolSaveResult>? = null
+                val path = gpxRepository.listGpxFiles().single().absolutePath
+                viewModel.renameRouteToolResult(path, name) { renamed = it }
+                awaitCondition { renamed != null }
+                assertTrue(renamed?.isSuccess == true)
+            }
+
+            val after = gpxRepository.listGpxFiles().single().sha256Hex()
+            val earlier = gpxRepository.renames.earlierThan(after)
+            assertEquals(2, earlier.size)
+            assertEquals(before, earlier.first())
             shutdown()
         }
 

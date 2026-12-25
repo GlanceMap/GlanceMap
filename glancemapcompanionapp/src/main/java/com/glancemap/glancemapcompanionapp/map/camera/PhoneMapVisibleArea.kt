@@ -44,6 +44,10 @@ internal class PhoneMapVisibleArea {
     /** Height of the map comparison slider above the bottom map buttons; 0 while it is not shown. */
     var blendBarHeightPx by mutableIntStateOf(0)
         internal set
+
+    /** Height of the weather time bar, which sits above the comparison slider; 0 while it is not shown. */
+    var weatherBarHeightPx by mutableIntStateOf(0)
+        internal set
 }
 
 /** Renderer pixels a panel covers at the left or the right edge (physical sides, whatever the layout direction). */

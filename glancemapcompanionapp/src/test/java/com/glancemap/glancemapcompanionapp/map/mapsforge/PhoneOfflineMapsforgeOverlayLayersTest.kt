@@ -116,4 +116,15 @@ class PhoneOfflineMapsforgeOverlayLayersTest {
     fun changedSegmentCountIsRebuilt() {
         assertFalse(canAppend(layerCountMatchesSegments = false))
     }
+
+    @Test
+    fun theForecastGoesAboveTheBaseMapAndUnderTracks() {
+        val blank = PhoneMapsforgeBlankLayer()
+        val radar = PhoneConditionsTileLayer { error("no download") }
+
+        assertEquals(0, phoneWeatherLayerIndex(emptyList()))
+        assertEquals(1, phoneWeatherLayerIndex(listOf(blank, radar)))
+        // A track must stay above the forecast wherever that was put.
+        assertEquals(3, phoneGpxInsertionIndex(baseIndex = phoneGpxBaseIndex(0, 2), layerCount = 5))
+    }
 }

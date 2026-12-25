@@ -86,7 +86,7 @@ internal fun DrawScope.drawPhoneHikeDistanceAxis(
     ticks.asReversed().forEach { tick ->
         val x = frame.xAt(tick.meters)
         val width = paint.measureText(tick.label)
-        val start = (x - width / 2f).coerceIn(frame.left, frame.right - width)
+        val start = frame.labelStart(x, width)
         if (start + width + gap <= nextEnd) {
             drawLine(tickColor.copy(alpha = .5f), Offset(x, frame.bottom), Offset(x, frame.bottom + 3.dp.toPx()))
             drawContext.canvas.nativeCanvas.drawText(tick.label, start, baseline, paint)

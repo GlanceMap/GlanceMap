@@ -22,8 +22,6 @@
     <string name="watch_activity_sync_refresh">Odśwież</string>
     <string name="watch_activity_sync_empty">Wszystko, co nagrano na zegarku, jest już na tym telefonie.</string>
     <string name="watch_activity_sync_on_watch">Na zegarku</string>
-    <string name="watch_activity_sync_summary">%1$.1f km · %2$s</string>
-    <string name="watch_activity_sync_distance">%1$.1f km</string>
     <string name="watch_file_export_ready">Gotowe: %1$s</string>
     <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d aktywność na zegarku</item><item quantity="few">%1$d aktywności na zegarku</item><item quantity="many">%1$d aktywności na zegarku</item><item quantity="other">%1$d aktywności na zegarku</item></plurals>
     <plurals name="watch_activity_sync_banner_watches"><item quantity="one">%1$d aktywność na zegarkach</item><item quantity="few">%1$d aktywności na zegarkach</item><item quantity="many">%1$d aktywności na zegarkach</item><item quantity="other">%1$d aktywności na zegarkach</item></plurals>

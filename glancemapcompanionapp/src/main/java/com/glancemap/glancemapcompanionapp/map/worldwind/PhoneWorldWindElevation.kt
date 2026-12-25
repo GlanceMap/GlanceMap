@@ -16,7 +16,6 @@ import earth.worldwind.geom.TileMatrix
 import earth.worldwind.geom.TileMatrixSet
 import earth.worldwind.globe.elevation.ElevationSource
 import earth.worldwind.globe.elevation.ElevationSourceFactory
-import earth.worldwind.globe.elevation.coverage.TiledElevationCoverage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,7 +58,7 @@ internal class PhoneWorldWindElevation(
             (resolutionSeconds.toDouble() / 3600.0).degrees,
         )
     val coverage =
-        TiledElevationCoverage(
+        PhoneWorldWindElevationCoverage(
             matrices,
             object : ElevationSourceFactory {
                 override val contentType = "Phone elevation"

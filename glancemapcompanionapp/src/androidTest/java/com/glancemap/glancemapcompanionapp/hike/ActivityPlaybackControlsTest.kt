@@ -120,7 +120,7 @@ class ActivityPlaybackControlsTest {
         assertTrue(chip3d.right <= close.left)
         assertTrue(close.right <= row.right)
         assertTrue("the controls sit under the start strip", short.top >= strip.bottom)
-        assertTrue("the flyover opens in 2D", controller.view?.is3d == false)
+        assertTrue("the flyover opens in 3D", controller.view?.is3d == true)
 
         composeRule.onNodeWithTag("hike-play-activity").performClick()
         composeRule.waitForIdle()

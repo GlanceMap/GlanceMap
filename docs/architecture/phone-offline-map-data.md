@@ -482,6 +482,32 @@ veil over mountain maps. With 1, flat and sunlit ground keep the map's colours. 
 disk between runs, so the factor is part of the cache id; add any other shading change to it.
 The watch still uses the default.
 
+Mapsforge treats a shading that failed or was stopped halfway as finished: a blank one. It then
+saved the tile, and an unshaded square came back from disk for good. The layer stops whenever the
+map closes, hillshade is switched off or another map opens, so a few tiles could be lost each time.
+Three parts prevent it (`PhoneHillshadeShading.kt`, `PhoneHillshadeTileCache.kt`):
+
+- `PhoneHillshadeAlgorithm` reports a shading that was cut short as an error, and drops it so that
+  it is computed again;
+- `PhoneHillshadeTileSource` counts the shadings missing where there is elevation, and does not
+  try again for 10 seconds. Ground without elevation is not a failure: it is saved unshaded;
+- `PhoneHillshadeTileCache` saves only complete tiles. An incomplete one is asked for again after
+  10 seconds, when the map is next drawn, so a broken elevation file cannot redraw the map endlessly.
+
+`PHONE_HILLSHADE_BUCKET_PREFIX` holds the version of the saved tiles. Raise it when tiles on disk must
+be drawn again; buckets of other versions are deleted when a hillshade layer opens.
+
+The watch had the same fault and has the same three parts (`WearHillshadeShading.kt`,
+`WearHillshadeTileCache.kt`), with these differences:
+
+- the watch keeps one shading source while layers come and go. A layer that is removed therefore stops
+  saving by itself (`stopSaving`, called before Mapsforge interrupts its tiles), and being stopped does
+  not count as a failure, so the next layer is shaded at once;
+- the pause doubles with every failure, from 10 seconds up to about 11 minutes, so that elevation that
+  stays unreadable is not read over and over on the watch's battery;
+- the version is `HILLSHADE_TILE_CACHE_SCHEMA_VERSION`, part of the bucket's hashed name. The watch's
+  normal cache cleanup removes buckets of other versions (unused for 14 days, or over the size limit).
+
 ### Slope overlay
 
 `PhoneReliefOverlayLayer` draws the watch-compatible slope bands over the offline map,
@@ -556,11 +582,17 @@ failure context and the update check. It delegates to:
 
 ### POI source
 
-The Bundle contents page's POI switch has a two-way choice under it, shown while POI is on:
-**All (OpenAndroMaps)**, the default and the only behaviour before the choice existed, or
-**Choose (OSM)**, with a chip per OpenStreetMap import category (`OsmPoiImportCategories.kt`:
-huts, water, toilets, food, parking, peaks, camping, viewpoints), starting from the Essentials set
-(huts, water, peaks). The last chip left on cannot be turned off. Refuges.info stays its own switch.
+Each item of the Bundle contents page is a card holding its switch and, while it is on, its options
+(`PhoneOfflineBundleContentRows.kt`). The POI card offers **All places** from OpenAndroMaps, the default and the
+only behaviour before the choice existed, or **Choose types** from OpenStreetMap, with a chip per import category
+(`OsmPoiImportCategories.kt`: huts, water, toilets, food, parking, peaks, camping, viewpoints, climbing, free-flying
+takeoffs and landings), starting from the Essentials set (huts, water, peaks). The last chip left on cannot be turned
+off. The line under POI sums the choice up ("3 of 11 types"). Refuges.info adds its places to either choice and also
+works with POI off, so it keeps its own switch in the card just below; another site that adds places belongs there as
+one more row.
+
+Each elevation option says how far apart its heights are and how its files compare with Standard. The sizes are
+rounded from 1° tiles in and near the Alps: about 2 MB for Standard, 11 to 17 MB for Detailed and 25 to 40 MB for Fine.
 
 The choice (`PhoneOfflineBundlePoiSource`) travels with the selection, the saved operation
 (`poi_source` in `phone_oam_download_operation`), the recovery checkpoint and the bundle record

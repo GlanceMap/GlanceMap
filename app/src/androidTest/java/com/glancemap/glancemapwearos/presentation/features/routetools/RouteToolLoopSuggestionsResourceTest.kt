@@ -75,6 +75,24 @@ class RouteToolLoopSuggestionsResourceTest {
     }
 
     @Test
+    fun distanceSuggestionsAreInMilesWhenMilesAreChosen() {
+        val retryOptions =
+            buildLoopRetryOptions(
+                base =
+                    RouteToolOptions(
+                        toolKind = RouteToolKind.CREATE,
+                        createMode = RouteCreateMode.LOOP_AROUND_HERE,
+                        loopShapeMode = LoopShapeMode.ALLOW_OUT_AND_BACK,
+                        isMetric = false,
+                    ),
+                error = LoopRouteSuggestionException(lowerDistanceMeters = 8_700, higherDistanceMeters = 11_300),
+                resources = resources,
+            )
+
+        assertEquals(listOf("5 mi", "7 mi"), retryOptions.map { it.label })
+    }
+
+    @Test
     fun outAndBackModeDoesNotOfferDuplicateOutAndBackRetry() {
         val options =
             RouteToolOptions(

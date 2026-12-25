@@ -18,6 +18,7 @@ fun TurnByTurnAdvancedSettingsScreen(
     val routeStartBehavior by viewModel.turnByTurnRouteStartBehavior.collectAsState()
     val reverseSuggestionMode by viewModel.turnByTurnReverseSuggestionMode.collectAsState()
     val turnAlertsMode by viewModel.turnByTurnTurnAlertsMode.collectAsState()
+    val isMetric by viewModel.isMetric.collectAsState()
     val offRouteThresholdMeters by viewModel.turnByTurnOffRouteAlertThresholdMeters.collectAsState()
     val offRouteRepeatSeconds by viewModel.turnByTurnOffRouteRepeatSeconds.collectAsState()
     val screenOffBatchingEnabled by viewModel.turnByTurnScreenOffBatchingEnabled.collectAsState()
@@ -62,8 +63,11 @@ fun TurnByTurnAdvancedSettingsScreen(
             SettingsOptionPickerRow(
                 label = stringResource(R.string.settings_off_route_distance),
                 selectedValue = offRouteThresholdMeters,
-                options = TurnByTurnOffRouteThresholdOptions.map { it to stringResource(R.string.settings_m, it) },
-                secondaryLabel = stringResource(R.string.settings_m, offRouteThresholdMeters),
+                options =
+                    TurnByTurnOffRouteThresholdOptions.map {
+                        it to shortDistanceLabel(it, isMetric, resources = resources)
+                    },
+                secondaryLabel = shortDistanceLabel(offRouteThresholdMeters, isMetric, resources = resources),
                 onSelect = viewModel::setTurnByTurnOffRouteAlertThresholdMeters,
             )
         }

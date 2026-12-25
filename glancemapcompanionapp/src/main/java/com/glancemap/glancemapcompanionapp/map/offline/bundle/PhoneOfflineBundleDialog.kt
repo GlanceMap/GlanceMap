@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -532,52 +532,60 @@ private fun bundleOptions(
     demSource: PhoneOfflineDemSource,
     onDemSourceChanged: (PhoneOfflineDemSource) -> Unit,
 ) {
-    val textResources = LocalResources.current
-    Column(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         if (allowMapAndPoi) {
-            ListItem(
-                headlineContent = { Text(textResources.getString(R.string.map_bundle_content_map)) },
-                trailingContent = { Switch(checked = includeMap, onCheckedChange = onIncludeMapChanged) },
-            )
+            PhoneOfflineBundleCard {
+                PhoneOfflineBundleSwitchRow(
+                    title = stringResource(R.string.map_bundle_content_map),
+                    checked = includeMap,
+                    onCheckedChange = onIncludeMapChanged,
+                )
+            }
             PhoneOfflineBundlePoiOption(poi = poi, onPoiChanged = onPoiChanged)
         }
         if (allowMapAndPoi && !includeMap && (includeRouting || includeDem || includeRefugesInfo)) {
             Text(stringResource(R.string.offline_bundle_maps_must_be_installed_before_routing_elevation))
         }
-        ListItem(
-            headlineContent = { Text(textResources.getString(R.string.offline_bundle_brouter_routing)) },
-            supportingContent = {
-                Text(
-                    textResources.getString(R.string.offline_bundle_download_routing_packs_for_this_map),
-                )
-            },
-            trailingContent = { Switch(checked = includeRouting, onCheckedChange = onIncludeRoutingChanged) },
-        )
-        ListItem(
-            headlineContent = { Text(textResources.getString(R.string.map_tools_gpx_color_mode_elevation)) },
-            supportingContent = { Text(stringResource(demSource.labelResource())) },
-            trailingContent = { Switch(checked = includeDem, onCheckedChange = onIncludeDemChanged) },
-        )
-        if (includeDem) {
-            PhoneOfflineDemSource.entries.forEach { source ->
-                ListItem(
-                    headlineContent = { Text(stringResource(source.shortLabelResource())) },
-                    leadingContent = {
-                        RadioButton(
+        // Places from other sites, each with its own switch: they add to the POI choice and do not depend on it.
+        PhoneOfflineBundleCard {
+            PhoneOfflineBundleSwitchRow(
+                title = "Refuges.info",
+                detail = stringResource(R.string.offline_bundle_download_refuges_and_mountain_poi_for_this),
+                checked = includeRefugesInfo,
+                onCheckedChange = onIncludeRefugesInfoChanged,
+            )
+        }
+        PhoneOfflineBundleCard {
+            PhoneOfflineBundleSwitchRow(
+                title = stringResource(R.string.offline_bundle_brouter_routing),
+                detail = stringResource(R.string.offline_bundle_download_routing_packs_for_this_map),
+                checked = includeRouting,
+                onCheckedChange = onIncludeRoutingChanged,
+            )
+        }
+        PhoneOfflineBundleCard {
+            PhoneOfflineBundleSwitchRow(
+                title = stringResource(R.string.map_tools_gpx_color_mode_elevation),
+                detail = stringResource(demSource.labelResource()),
+                checked = includeDem,
+                onCheckedChange = onIncludeDemChanged,
+            )
+            if (includeDem) {
+                Column(modifier = Modifier.selectableGroup()) {
+                    PhoneOfflineDemSource.entries.forEach { source ->
+                        PhoneOfflineBundleChoiceRow(
+                            title = stringResource(source.shortLabelResource()),
+                            detail = stringResource(source.detailLabelResource()),
                             selected = source == demSource,
-                            onClick = { onDemSourceChanged(source) },
+                            onSelect = { onDemSourceChanged(source) },
                         )
-                    },
-                )
+                    }
+                }
             }
         }
-        ListItem(
-            headlineContent = { Text("Refuges.info") },
-            supportingContent = {
-                Text(textResources.getString(R.string.offline_bundle_download_refuges_and_mountain_poi_for_this))
-            },
-            trailingContent = { Switch(checked = includeRefugesInfo, onCheckedChange = onIncludeRefugesInfoChanged) },
-        )
     }
 }
 

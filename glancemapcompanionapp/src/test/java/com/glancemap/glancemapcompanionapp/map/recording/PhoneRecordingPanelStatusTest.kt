@@ -54,6 +54,9 @@ class PhoneRecordingPanelStatusTest {
         assertEquals(56, chipLift(chipWidth = 121, room = 88))
         assertEquals(56, chipLift(chipWidth = 101, room = 88))
         assertEquals(128, chipLift(chipWidth = 121, room = 88, blendBarHeight = 64))
+        // With the weather time bar above the slider, the chip clears both.
+        assertEquals(236, chipLift(chipWidth = 121, room = 88, blendBarHeight = 64, weatherBarHeight = 100))
+        assertEquals(164, chipLift(chipWidth = 121, room = 88, weatherBarHeight = 100))
         // The slider alone does not move a chip that fits.
         assertEquals(0, chipLift(chipWidth = 121, room = 140, blendBarHeight = 64))
     }
@@ -62,7 +65,14 @@ class PhoneRecordingPanelStatusTest {
         chipWidth: Int,
         room: Int,
         blendBarHeight: Int = 0,
-    ) = phoneRecordingChipLift(chipWidth, room, buttonRowHeight = 48, blendBarHeight = blendBarHeight, gap = 8)
+        weatherBarHeight: Int = 0,
+    ) = phoneRecordingChipLift(
+        chipWidth,
+        room,
+        buttonRowHeight = 48,
+        barHeights = listOf(blendBarHeight, weatherBarHeight),
+        gap = 8,
+    )
 
     @Test
     fun mapChipTimeIsShortUntilAnHourHasPassed() {
