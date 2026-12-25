@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.maps
 
 import android.os.SystemClock
 import android.util.Log
+import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
 import com.glancemap.glancemapwearos.core.service.diagnostics.BenchmarkTrace
 import org.mapsforge.core.graphics.Canvas
 import org.mapsforge.core.model.BoundingBox
@@ -64,6 +65,8 @@ internal class ReliefOverlayLayer(
     }
 
     private val demRepository = ReliefDemRepository(demRootDirs, TAG, diskCache = demDiskCache)
+
+    @Volatile private var sampledGeneration = DemSignatureStore.generation()
     private val diskCache =
         ReliefOverlayDiskCache(
             diskCacheRootDir = diskCacheRootDir,
@@ -444,12 +447,22 @@ internal class ReliefOverlayLayer(
         return ((done * 100f) / total.toFloat()).toInt().coerceIn(0, 100)
     }
 
+    /** A missing tile is remembered as missing, so new elevation data would otherwise not be noticed. */
+    private fun forgetTilesWhenElevationDataChanged() {
+        val generation = DemSignatureStore.generation()
+        if (generation == sampledGeneration) return
+        sampledGeneration = generation
+        demRepository.clear()
+        synchronized(elevationSampleCache) { elevationSampleCache.clear() }
+    }
+
     fun sampleElevationMeters(
         lat: Double,
         lon: Double,
     ): Double? {
         if (isDestroyed) return null
         if (demRootDirs.none { it.exists() && it.isDirectory }) return null
+        forgetTilesWhenElevationDataChanged()
         val nowElapsedMs = SystemClock.elapsedRealtime()
         val key =
             quantizedElevationSampleKey(

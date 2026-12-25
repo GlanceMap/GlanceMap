@@ -36,6 +36,7 @@ fun MapZoomSettingsScreen(
     onOpenGeneralSettings: () -> Unit,
 ) {
     val listTokens = rememberSettingsListTokens()
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val crownZoomEnabled by viewModel.crownZoomEnabled.collectAsState()
     val mapPinchZoomEnabled by viewModel.mapPinchZoomEnabled.collectAsState()
     val crownZoomInverted by viewModel.crownZoomInverted.collectAsState()
@@ -123,7 +124,10 @@ fun MapZoomSettingsScreen(
                 label = stringResource(R.string.settings_farthest_out),
                 value = zoomMinScaleMeters,
                 isMetric = isMetric,
-                onValueChange = viewModel::setMapZoomMinScaleMeters,
+                onValueChange = {
+                    viewModel.setMapZoomMinScaleMeters(it)
+                    noticeOfflineMapOnly()
+                },
             )
         }
         item {

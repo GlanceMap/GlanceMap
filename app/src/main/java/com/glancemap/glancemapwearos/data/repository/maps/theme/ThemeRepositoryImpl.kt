@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.maps.theme.BundledRenderThemeAssetLocator
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeListItem
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds.DEFAULT_STYLE_ID
@@ -157,7 +158,7 @@ class ThemeRepositoryImpl(
         }
 
     private fun <T> observe(read: () -> T): Flow<T> =
-        combine(selectedMapPath, preferenceChanges(), externalThemes.changes) { path, _, _ ->
+        combine(selectedMapPath, preferenceChanges(), externalThemes.changes, OnlineData.mapShown) { path, _, _, _ ->
             synchronized(prefs) {
                 val changedMap = prefs.mapPath != path
                 prefs.mapPath = path
@@ -217,6 +218,12 @@ class ThemeRepositoryImpl(
             THEME_ID_OS_MAP_NIGHT,
             THEME_ID_HIKING_3D,
         )
+
+    /** Themes do not style online maps, so there none of them can rule hill shading out. */
+    private fun supportsHillShading(themeId: String?): Boolean {
+        val isOnlineMapShown = OnlineData.mapShown.value
+        return isOnlineMapShown || themeSupportsNativeHillShading(themeId)
+    }
 
     private fun themeSupportsNativeHillShading(themeId: String?): Boolean {
         val normalizedThemeId = themeId?.trim()?.takeIf { it.isNotEmpty() } ?: return false
@@ -789,8 +796,7 @@ class ThemeRepositoryImpl(
         val hillShadingPreferenceEnabled = hillShadingEnabledOrDefault()
         val renderingThemeId = if (nightModeEnabled) THEME_ID_MAPSFORGE else selectedThemeId
         val hillShadingEnabled =
-            hillShadingPreferenceEnabled &&
-                themeSupportsNativeHillShading(renderingThemeId)
+            hillShadingPreferenceEnabled && supportsHillShading(renderingThemeId)
         val reliefOverlayEnabled = reliefOverlayEnabledOrDefault()
         if (nightModeEnabled) {
             val darkOption =
@@ -892,7 +898,7 @@ class ThemeRepositoryImpl(
         val parsed = parsedForTheme(selectedThemeId)
         val selectedStyleId = selectedStyleIdOrDefault(selectedThemeId, parsed)
         val hillShadingEnabled = hillShadingEnabledOrDefault()
-        val hillShadingSupported = themeSupportsNativeHillShading(selectedThemeId)
+        val hillShadingSupported = supportsHillShading(selectedThemeId)
         val reliefOverlayEnabled = reliefOverlayEnabledOrDefault()
         val nightModeEnabled = nightModeEnabledOrDefault()
         val items = mutableListOf<ThemeListItem>()

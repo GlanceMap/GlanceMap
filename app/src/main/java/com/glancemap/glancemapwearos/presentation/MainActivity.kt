@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -79,6 +80,7 @@ import com.glancemap.glancemapwearos.presentation.features.settings.MapDisplaySe
 import com.glancemap.glancemapwearos.presentation.features.settings.MapFocusSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.MapSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.MapZoomSettingsScreen
+import com.glancemap.glancemapwearos.presentation.features.settings.OnlineMapSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.PoiSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.RecordingAdvancedSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.RecordingBikeSensorSettingsScreen
@@ -1106,13 +1108,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MapZoomSettingsScreen(
                                     viewModel = appContainer.settingsViewModel,
-                                    onOpenGeneralSettings = {
-                                        navController.navigate(WatchRoutes.SETTINGS) {
-                                            popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
                                 )
                             }
                         }
@@ -1124,13 +1120,19 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MapDisplaySettingsScreen(
                                     viewModel = appContainer.settingsViewModel,
-                                    onOpenGeneralSettings = {
-                                        navController.navigate(WatchRoutes.SETTINGS) {
-                                            popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
+                                )
+                            }
+                        }
+
+                        composable(WatchRoutes.ONLINE_MAP_SETTINGS) {
+                            DismissableScreen(
+                                onDismiss = { navController.popBackStack() },
+                                onSwipeLeftNavigate = navigateViaSwipeLeft,
+                            ) {
+                                OnlineMapSettingsScreen(
+                                    viewModel = appContainer.settingsViewModel,
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
                                 )
                             }
                         }
@@ -1487,3 +1489,11 @@ class MainActivity : ComponentActivity() {
 
 private const val COMPASS_HARDWARE_NOTICE_PREFS = "compass_hardware_notice"
 private const val COMPASS_HARDWARE_NOTICE_ACKNOWLEDGED = "acknowledged"
+
+private fun NavHostController.openGeneralSettings() {
+    navigate(WatchRoutes.SETTINGS) {
+        popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

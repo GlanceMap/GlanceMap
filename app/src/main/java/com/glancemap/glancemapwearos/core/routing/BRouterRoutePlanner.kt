@@ -321,6 +321,39 @@ private fun normalizeLookupVersionMismatch(
     }
 }
 
+internal fun RoutePlannerRequest.toSharedRequest(): BRouterRouteRequest =
+    BRouterRouteRequest(
+        origin = origin.toGeoPoint(),
+        destination = destination.toGeoPoint(),
+        viaPoints = viaPoints.map { it.toGeoPoint() },
+        preset = preset.toSharedPreset(),
+        useElevation = useElevation,
+        allowFerries = allowFerries,
+        customHikeParams = customHikeParams?.toSharedParams(),
+    )
+
+private fun LatLong.toGeoPoint(): GeoPoint = GeoPoint(latitude = latitude, longitude = longitude)
+
+private fun RoutePlannerPreset.toSharedPreset(): BRouterRoutePreset = BRouterRoutePreset.valueOf(name)
+
+private fun HikeRouteProfileParams.toSharedParams(): BRouterHikeProfileParams =
+    BRouterHikeProfileParams(
+        hikingRoutesPreference = hikingRoutesPreference,
+        pathPreference = pathPreference,
+        sacScaleLimit = sacScaleLimit,
+        sacScalePreferred = sacScalePreferred,
+        considerForest = considerForest,
+    )
+
+/** Within 18% of the wanted length, or 1 km for short loops. */
+internal fun isLoopCloseEnough(
+    actualDistanceMeters: Int,
+    targetDistanceMeters: Int,
+): Boolean {
+    val toleranceMeters = max(1_000, (targetDistanceMeters * 0.18).toInt())
+    return abs(actualDistanceMeters - targetDistanceMeters) <= toleranceMeters
+}
+
 class BRouterRoutePlanner(
     private val context: Context,
 ) : RoutePlanner {
@@ -941,8 +974,8 @@ class BRouterRoutePlanner(
         fun distanceDifferenceFrom(targetDistanceMeters: Int): Int = abs(actualDistanceMeters() - targetDistanceMeters)
 
         fun isCloseEnoughTo(targetDistanceMeters: Int): Boolean {
-            val toleranceMeters = max(1_000, (targetDistanceMeters * 0.18).toInt())
-            return distanceDifferenceFrom(targetDistanceMeters) <= toleranceMeters
+            val actual = actualDistanceMeters()
+            return isLoopCloseEnough(actual, targetDistanceMeters)
         }
     }
 
@@ -1178,30 +1211,6 @@ class BRouterRoutePlanner(
                 },
         )
     }
-
-    private fun RoutePlannerRequest.toSharedRequest(): BRouterRouteRequest =
-        BRouterRouteRequest(
-            origin = origin.toGeoPoint(),
-            destination = destination.toGeoPoint(),
-            viaPoints = viaPoints.map { it.toGeoPoint() },
-            preset = preset.toSharedPreset(),
-            useElevation = useElevation,
-            allowFerries = allowFerries,
-            customHikeParams = customHikeParams?.toSharedParams(),
-        )
-
-    private fun LatLong.toGeoPoint(): GeoPoint = GeoPoint(latitude = latitude, longitude = longitude)
-
-    private fun RoutePlannerPreset.toSharedPreset(): BRouterRoutePreset = BRouterRoutePreset.valueOf(name)
-
-    private fun HikeRouteProfileParams.toSharedParams(): BRouterHikeProfileParams =
-        BRouterHikeProfileParams(
-            hikingRoutesPreference = hikingRoutesPreference,
-            pathPreference = pathPreference,
-            sacScaleLimit = sacScaleLimit,
-            sacScalePreferred = sacScalePreferred,
-            considerForest = considerForest,
-        )
 
     private fun LatLong.toWaypoint(name: String): OsmNodeNamed =
         OsmNodeNamed().apply {
