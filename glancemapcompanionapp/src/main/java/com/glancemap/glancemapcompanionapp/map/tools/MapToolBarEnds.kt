@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
-// The end grips of the map toolbar: resize at the start, close at the end. A closed bar shows plain dots.
+// The end grips of the map toolbar: resize at the start, close and reopen at the end. Unused ones show plain dots.
 
 /**
  * Tap cycles the panel size; long-press and drag resizes it (gesture and semantics come from [resizeModifier]).
@@ -77,6 +77,41 @@ internal fun MapToolBarCloseGrip(
         MapToolBarGripMark(arrowUp = false, arrowBelow = true)
     }
 }
+
+/** The bar's end grip once a panel was closed: tap opens that panel again. The arrow turns up in its place. */
+@Composable
+internal fun MapToolBarReopenGrip(onReopen: () -> Unit) {
+    val description = stringResource(R.string.map_tool_action_reopen_content_description)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .clickable(onClick = onReopen, role = Role.Button, interactionSource = null, indication = null)
+                .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        MapToolBarGripMark(arrowUp = true, arrowBelow = true)
+    }
+}
+
+/**
+ * What the bar's end grip does: it closes the panel docked to the bar, which [dockedResize] also resizes; with no
+ * panel open, it opens the one closed last again.
+ */
+internal fun mapToolBarEndGripSlot(
+    state: MapToolPanelState,
+    dockedResize: Modifier?,
+    actions: MapToolScaffoldActions,
+): (@Composable () -> Unit)? =
+    when {
+        dockedResize != null -> {
+            { MapToolBarCloseGrip(dockedResize, actions.onClose) }
+        }
+        !state.isOpen && state.lastClosed != null -> {
+            { MapToolBarReopenGrip(actions.onReopen) }
+        }
+        else -> null
+    }
 
 /** Grip dots ([dotRows] rows of two), with an optional arrow above them or, with [arrowBelow], under them. */
 @Composable

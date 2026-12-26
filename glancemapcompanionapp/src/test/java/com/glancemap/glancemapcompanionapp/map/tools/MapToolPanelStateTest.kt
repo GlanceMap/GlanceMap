@@ -176,8 +176,8 @@ class MapToolPanelStateTest {
         val split = MapToolPanelState().select(MapTool.GPX)
         val expanded = split.expand()
 
-        assertEquals(MapToolPanelState(), split.select(MapTool.GPX))
-        assertEquals(MapToolPanelState(), expanded.select(MapTool.GPX))
+        assertEquals(MapToolPanelState(lastClosed = split), split.select(MapTool.GPX))
+        assertEquals(MapToolPanelState(lastClosed = expanded), expanded.select(MapTool.GPX))
     }
 
     @Test

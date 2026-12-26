@@ -73,6 +73,16 @@ class MapToolLauncherTest {
     }
 
     @Test
+    fun theEndGripClosesThePanelAndThenOpensItAgain() {
+        setContent()
+        click(R.string.library_title)
+        composeRule.onNodeWithTag("map-tool-grip-end").performClick()
+        composeRule.onNodeWithText("Library content").assertDoesNotExist()
+        composeRule.onNodeWithTag("map-tool-grip-end").performClick()
+        composeRule.onNodeWithText("Library content").assertIsDisplayed()
+    }
+
+    @Test
     fun libraryOpensItsOwnSplitPanelAndNewStaysSeparate() {
         setContent()
         click(R.string.library_title)
@@ -407,6 +417,7 @@ class MapToolLauncherTest {
                             onResizeFinished = {},
                             onBack = { ui.value = ui.value.onMapBack() },
                             onClose = { ui.value = ui.value.closeTool() },
+                            onReopen = { ui.value = ui.value.reopenLastTool() },
                             onFeatureSettings = {},
                         ),
                     mapContent = {

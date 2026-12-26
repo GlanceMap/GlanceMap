@@ -8,6 +8,13 @@ Maps settings › Display › "Bottom bar: icons only" (off by default, `toolbar
 labels of Library, Layers, Hike and New and lowers the bar from 50 to 40 dp; each item keeps its label as
 its accessibility name. The bar watches this one setting itself (`MapToolBarIconsOnly.kt`).
 
+The bar has a grip at each end. With a panel docked to it, the start grip changes the panel's size and the end
+grip closes it. The end grip then shows an up arrow, and a tap opens the panel closed last again, on the same page and at the
+same size (`MapToolPanelState.lastClosed`, `MapToolPanelReopen.kt`), however it was closed: the grip, a drag,
+its own item, Back, or a "show on map" action. It is saved with the map state. The Route tools panel does not
+come back, since leaving it ends the tool, nor do the full settings pages opened from the menu, which cover the
+bar. With nothing to reopen, and at the start while no panel is open, a grip shows plain dots and does nothing.
+
 - **Record** opens the Record card (`PhoneRecordingStartCard.kt`) at the top of the map, in the full-width
   place of result cards, with × to close it: a Hike | Bike switch, which changes the activity and its GPS preset
   as the Record header does (`rememberPhoneRecordingProfileSwitch`); Settings, which opens General settings > Recording

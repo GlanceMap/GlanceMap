@@ -104,23 +104,33 @@ private fun savePhoneMapUiState(state: PhoneMapUiState): Map<String, Any?> {
         "gpxVisible" to state.contentVisibility.gpxTracks,
         "routesVisible" to state.contentVisibility.routes,
         "poisVisible" to state.contentVisibility.pois,
-        "tool" to state.toolPanel.activeTool?.name,
-        "panelMode" to state.toolPanel.mode.name,
-        "panelFraction" to state.toolPanel.splitFraction,
-        "contentMode" to state.toolPanel.contentMode.name,
-        "settingsSection" to state.toolPanel.featureSettingsSection.name,
-        "librarySettingsTool" to state.toolPanel.librarySettingsTool?.name,
-        "openedOnSettings" to state.toolPanel.openedOnSettings,
-        "openedOnSection" to state.toolPanel.openedOnSection.name,
-        "openedFromSearch" to state.toolPanel.openedFromSearch,
-        "returnsToRecording" to state.toolPanel.returnsToRecording,
         "launcherExpanded" to state.toolLauncherExpanded,
         "orientation" to state.mapMode.orientation.name,
         "follow" to state.mapMode.follow.name,
         "manualBearing" to state.mapMode.manualBearingDegrees,
         "offlineMode" to state.mapMode.isOffline,
-    )
+    ) + savePanel(state.toolPanel) +
+        state.toolPanel.lastClosed
+            ?.let { savePanel(it, LAST_CLOSED_PANEL) }
+            .orEmpty()
 }
+
+private fun savePanel(
+    panel: MapToolPanelState,
+    prefix: String = "",
+): Map<String, Any?> =
+    mapOf(
+        "tool" to panel.activeTool?.name,
+        "panelMode" to panel.mode.name,
+        "panelFraction" to panel.splitFraction,
+        "contentMode" to panel.contentMode.name,
+        "settingsSection" to panel.featureSettingsSection.name,
+        "librarySettingsTool" to panel.librarySettingsTool?.name,
+        "openedOnSettings" to panel.openedOnSettings,
+        "openedOnSection" to panel.openedOnSection.name,
+        "openedFromSearch" to panel.openedFromSearch,
+        "returnsToRecording" to panel.returnsToRecording,
+    ).mapKeys { (key, _) -> prefix + key }
 
 private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? =
     runCatching {
@@ -144,21 +154,10 @@ private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? 
                     pois = values["poisVisible"] as Boolean,
                 ),
             toolPanel =
-                MapToolPanelState(
-                    activeTool = (values["tool"] as String?)?.let(MapTool::valueOf),
-                    mode = MapToolPanelMode.valueOf(values["panelMode"] as String),
-                    splitFraction = values["panelFraction"] as? Float ?: DEFAULT_MAP_TOOL_PANEL_FRACTION,
-                    contentMode = MapToolContentMode.valueOf(values["contentMode"] as String),
-                    featureSettingsSection = MapToolFeatureSettingsSection.valueOf(values["settingsSection"] as String),
-                    librarySettingsTool = (values["librarySettingsTool"] as String?)?.let(MapTool::valueOf),
-                    openedOnSettings = values["openedOnSettings"] == true,
-                    openedOnSection =
-                        (values["openedOnSection"] as String?)
-                            ?.let(MapToolFeatureSettingsSection::valueOf)
-                            ?: MapToolFeatureSettingsSection.ROOT,
-                    openedFromSearch = values["openedFromSearch"] == true,
-                    returnsToRecording = values["returnsToRecording"] == true,
-                ).normalizedSizing(),
+                values.panel().copy(
+                    // Nothing was closed yet, or the state was saved before the grip could reopen a panel.
+                    lastClosed = if ("${LAST_CLOSED_PANEL}tool" in values) values.panel(LAST_CLOSED_PANEL) else null,
+                ),
             toolLauncherExpanded = values["launcherExpanded"] as Boolean,
             mapMode =
                 PhoneMapMode(
@@ -168,6 +167,27 @@ private fun restorePhoneMapUiState(values: Map<String, Any?>): PhoneMapUiState? 
                 ).let { mode -> if (values["offlineMode"] == true) mode.toggleOfflineMode() else mode },
         )
     }.getOrNull()
+
+private fun Map<String, Any?>.panel(prefix: String = ""): MapToolPanelState {
+    val value = { key: String -> this[prefix + key] }
+    return MapToolPanelState(
+        activeTool = (value("tool") as String?)?.let(MapTool::valueOf),
+        mode = MapToolPanelMode.valueOf(value("panelMode") as String),
+        splitFraction = value("panelFraction") as? Float ?: DEFAULT_MAP_TOOL_PANEL_FRACTION,
+        contentMode = MapToolContentMode.valueOf(value("contentMode") as String),
+        featureSettingsSection = MapToolFeatureSettingsSection.valueOf(value("settingsSection") as String),
+        librarySettingsTool = (value("librarySettingsTool") as String?)?.let(MapTool::valueOf),
+        openedOnSettings = value("openedOnSettings") == true,
+        openedOnSection =
+            (value("openedOnSection") as String?)
+                ?.let(MapToolFeatureSettingsSection::valueOf)
+                ?: MapToolFeatureSettingsSection.ROOT,
+        openedFromSearch = value("openedFromSearch") == true,
+        returnsToRecording = value("returnsToRecording") == true,
+    ).normalizedSizing()
+}
+
+private const val LAST_CLOSED_PANEL = "lastClosed_"
 
 /** State saved before No map existed has no "baseNoMap" entry and restores as before. */
 private fun Map<String, Any?>.baseSource(): PhoneMapSource =

@@ -1857,6 +1857,7 @@
     <string name="map_theme_style_mountain_biking">Mountain bike</string>
 
     <string name="map_tool_action_collapse_content_description">Comprimi il pannello degli strumenti mappa</string>
+    <string name="map_tool_action_reopen_content_description">Riapri l’ultimo pannello</string>
 
     <string name="map_tool_action_expand_content_description">Espandi il pannello degli strumenti mappa</string>
 
@@ -1871,7 +1872,7 @@
     <string name="map_tool_grip_hint_tap_left">Tocca a sinistra</string>
     <string name="map_tool_grip_hint_tap_left_detail">intero o torna alla tua misura</string>
     <string name="map_tool_grip_hint_tap_right">Tocca a destra</string>
-    <string name="map_tool_grip_hint_tap_right_detail">chiudi</string>
+    <string name="map_tool_grip_hint_tap_right_detail">chiudi o riapri</string>
     <string name="map_tool_grip_hint_drag">Tieni premuta una maniglia e trascina</string>
     <string name="map_tool_grip_hint_drag_detail">su o giù per ridimensionare</string>
 

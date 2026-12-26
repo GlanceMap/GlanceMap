@@ -1916,6 +1916,7 @@
     <string name="map_theme_style_mountain_biking">Bicicleta de montaña</string>
 
     <string name="map_tool_action_collapse_content_description">Plegar el panel de herramientas del mapa</string>
+    <string name="map_tool_action_reopen_content_description">Volver a abrir el último panel</string>
 
     <string name="map_tool_action_expand_content_description">Desplegar el panel de herramientas del mapa</string>
 
@@ -1930,7 +1931,7 @@
     <string name="map_tool_grip_hint_tap_left">Toca a la izquierda</string>
     <string name="map_tool_grip_hint_tap_left_detail">completo o volver a tu tamaño</string>
     <string name="map_tool_grip_hint_tap_right">Toca a la derecha</string>
-    <string name="map_tool_grip_hint_tap_right_detail">cerrar</string>
+    <string name="map_tool_grip_hint_tap_right_detail">cerrar o volver a abrir</string>
     <string name="map_tool_grip_hint_drag">Mantén un asa y arrastra</string>
     <string name="map_tool_grip_hint_drag_detail">arriba o abajo para cambiar el tamaño</string>
 

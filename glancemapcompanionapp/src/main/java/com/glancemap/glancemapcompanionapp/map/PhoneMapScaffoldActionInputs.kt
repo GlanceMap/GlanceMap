@@ -10,10 +10,12 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolScaffoldActions
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import com.glancemap.glancemapcompanionapp.map.tools.closeSettingsPage
 import com.glancemap.glancemapcompanionapp.map.tools.cycleSize
 import com.glancemap.glancemapcompanionapp.map.tools.openGeneralSettingsAtCurrentSize
 import com.glancemap.glancemapcompanionapp.map.tools.openRecordingSettingsAtCurrentSize
 import com.glancemap.glancemapcompanionapp.map.tools.openSettingsSearch
+import com.glancemap.glancemapcompanionapp.map.tools.reopenLastTool
 import com.glancemap.glancemapcompanionapp.map.tools.resize
 
 internal data class PhoneMapScaffoldActionInputs(
@@ -50,9 +52,14 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
         onResizeFinished = { inputs.savePanelSizing(inputs.ui.value.toolPanel) },
         onBack = inputs.onBack,
         onClose = {
-            inputs.ui.value = inputs.ui.value.closeTool()
-            if (inputs.settingsPage) inputs.onOpenMenu()
+            if (inputs.settingsPage) {
+                inputs.ui.value = inputs.ui.value.closeSettingsPage()
+                inputs.onOpenMenu()
+            } else {
+                inputs.ui.value = inputs.ui.value.closeTool()
+            }
         },
+        onReopen = { inputs.ui.value = inputs.ui.value.reopenLastTool() },
         onFeatureSettings = { inputs.ui.value = inputs.ui.value.showFeatureSettings() },
         onOpenGeneralSettings = { inputs.ui.value = inputs.ui.value.openGeneralSettingsAtCurrentSize() },
         onSearchSettings = { inputs.ui.value = inputs.ui.value.openSettingsSearch() },

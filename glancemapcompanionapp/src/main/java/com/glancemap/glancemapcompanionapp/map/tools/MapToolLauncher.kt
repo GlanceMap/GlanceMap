@@ -68,9 +68,9 @@ internal fun MapToolLauncher(
             ends =
                 MapToolBarEnds(
                     start = dock.resizeGrip,
-                    end = dock.closeButton,
+                    end = dock.endGrip,
                 ),
-            rounded = dock.closeButton != null && !atTop,
+            rounded = dock.panelBelow && !atTop,
         ) {
             val itemModifier = Modifier.weight(1f).fillMaxHeight()
             MapToolBarItems(presentation, actions, showLabels = !iconsOnly, itemModifier)
@@ -136,13 +136,14 @@ internal fun MapToolBarItems(
 }
 
 /**
- * Where the bar sits relative to a docked portrait panel: [resizeGrip] at the start and [closeButton] at the
- * end. Without a docked panel both ends show plain grip dots and do nothing. [stripBelow] opens the New strip
- * under the bar, when the map above it is too short.
+ * Where the bar sits relative to a docked portrait panel ([panelBelow]): [resizeGrip] at the start and
+ * [endGrip] at the end, which closes the panel and then opens it again. A missing grip shows plain dots and does
+ * nothing. [stripBelow] opens the New strip under the bar, when the map above it is too short.
  */
 internal data class MapToolBarDock(
     val resizeGrip: (@Composable () -> Unit)? = null,
-    val closeButton: (@Composable () -> Unit)? = null,
+    val endGrip: (@Composable () -> Unit)? = null,
+    val panelBelow: Boolean = false,
     val atTop: Boolean = false,
     val stripBelow: Boolean = atTop,
 )
@@ -155,7 +156,7 @@ private data class MapToolBarEnds(
 
 /**
  * Equal-width items whose selection pill is centred on the icon, between two end slots: the resize grip
- * (start) and the close button (end) while a portrait panel is docked to the bar.
+ * (start) while a portrait panel is docked to the bar, and the close or reopen grip (end).
  */
 @Composable
 private fun MapToolBar(
@@ -204,7 +205,7 @@ private fun MapToolBar(
     }
 }
 
-// Wide enough for a comfortable touch target on the close button.
+// Wide enough for a comfortable touch target on the end grip.
 internal val mapToolBarGripWidth = 40.dp
 private const val MAP_TOOL_BAR_ITEMS = 4
 

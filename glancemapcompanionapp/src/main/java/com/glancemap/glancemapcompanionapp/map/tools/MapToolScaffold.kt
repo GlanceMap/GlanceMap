@@ -91,6 +91,8 @@ internal data class MapToolScaffoldActions(
     val onResizeFinished: () -> Unit,
     val onBack: () -> Unit,
     val onClose: () -> Unit,
+    /** Opens the panel closed last again, from the bar's end grip. */
+    val onReopen: () -> Unit = {},
     val onFeatureSettings: () -> Unit,
     /** Opens General settings from a panel's own settings pages. */
     val onOpenGeneralSettings: () -> Unit = {},
@@ -236,12 +238,8 @@ internal fun MapToolScaffold(
                             dock =
                                 MapToolBarDock(
                                     resizeGrip = mapToolBarResizeGripSlot(state, chrome, actions),
-                                    closeButton =
-                                        if (docked) {
-                                            { MapToolBarCloseGrip(chrome.resizeModifier, actions.onClose) }
-                                        } else {
-                                            null
-                                        },
+                                    endGrip = mapToolBarEndGripSlot(state, resizeModifier.takeIf { docked }, actions),
+                                    panelBelow = docked,
                                     atTop = dockedAtTop,
                                     stripBelow = newStripBelow,
                                 ),

@@ -1917,6 +1917,7 @@
     <string name="map_theme_style_mountain_biking">Kolarstwo górskie</string>
 
     <string name="map_tool_action_collapse_content_description">Zwiń panel narzędzi mapy</string>
+    <string name="map_tool_action_reopen_content_description">Otwórz ponownie ostatni panel</string>
 
     <string name="map_tool_action_expand_content_description">Rozwiń panel narzędzi mapy</string>
 
@@ -1931,7 +1932,7 @@
     <string name="map_tool_grip_hint_tap_left">Stuknij po lewej</string>
     <string name="map_tool_grip_hint_tap_left_detail">pełny lub powrót do twojego rozmiaru</string>
     <string name="map_tool_grip_hint_tap_right">Stuknij po prawej</string>
-    <string name="map_tool_grip_hint_tap_right_detail">zamknij</string>
+    <string name="map_tool_grip_hint_tap_right_detail">zamknij lub otwórz ponownie</string>
     <string name="map_tool_grip_hint_drag">Przytrzymaj uchwyt i przeciągnij</string>
     <string name="map_tool_grip_hint_drag_detail">w górę lub w dół, aby zmienić rozmiar</string>
 

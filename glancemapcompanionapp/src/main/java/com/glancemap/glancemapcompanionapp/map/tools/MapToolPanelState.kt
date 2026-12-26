@@ -86,7 +86,12 @@ internal data class MapToolPanelState(
     val openedFromSearch: Boolean = false,
     /** Opened from the REC panel's gear or the Record card's Settings: Back from [openedOnSection] shows REC. */
     val returnsToRecording: Boolean = false,
+    /** While no panel is open, the one closed last, as it was: a tap on the bar's end grip opens it again. */
+    val lastClosed: MapToolPanelState? = null,
 ) {
+    val isOpen: Boolean
+        get() = activeTool != null && mode != MapToolPanelMode.CLOSED
+
     val hasFeatureSettingsBack: Boolean
         get() = contentMode == MapToolContentMode.FEATURE_SETTINGS
 
@@ -94,9 +99,9 @@ internal data class MapToolPanelState(
     val settingsTool: MapTool?
         get() = librarySettingsTool ?: activeTool
 
-    fun select(tool: MapTool): MapToolPanelState =
-        when {
-            activeTool == tool && mode != MapToolPanelMode.CLOSED -> close()
+    fun select(tool: MapTool): MapToolPanelState {
+        if (activeTool == tool && isOpen) return close()
+        return when {
             // Switching tools from the toolbar keeps a full panel full.
             tool == MapTool.HIKE || tool == MapTool.LIBRARY ->
                 copy(
@@ -111,7 +116,9 @@ internal data class MapToolPanelState(
             openedOnSettings = false,
             openedFromSearch = false,
             returnsToRecording = false,
+            lastClosed = null,
         )
+    }
 
     fun showFeatureSettings(): MapToolPanelState =
         takeIf { activeTool in featureSettingsTools }
@@ -177,6 +184,8 @@ internal data class MapToolPanelState(
     fun close(): MapToolPanelState =
         MapToolPanelState(
             splitFraction = splitFraction,
+            // Leaving the route tools ends them, so there is nothing to come back to.
+            lastClosed = if (isOpen) takeIf { activeTool != MapTool.GPX_TOOLS } else lastClosed,
         )
 
     private fun sectionBelongsToTool(
@@ -429,7 +438,10 @@ internal data class PhoneMapUiState(
      */
     fun leaveSettingsPage(
         returnsToGeneral: Boolean,
-    ): PhoneMapUiState = if (returnsToGeneral) openToolPage(MapTool.SETTINGS, featureSettings = false) else closeTool()
+    ): PhoneMapUiState {
+        if (!returnsToGeneral) return closeSettingsPage()
+        return openToolPage(MapTool.SETTINGS, featureSettings = false)
+    }
 
     /** Drag-to-close passes through tiny sizes; keep the sizing the panel had before the drag. */
     fun closeToolAfterDrag(beforeDrag: MapToolPanelState): PhoneMapUiState = copy(toolPanel = beforeDrag.close())
