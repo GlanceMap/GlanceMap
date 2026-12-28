@@ -51,7 +51,7 @@ map. A folder's own state follows only the categories that hold POIs.
 
 OpenAndroMaps files list each kind of place once per activity: "Drinking water" is under
 Cycling, Hiking, Camping and more, with the same places. Shown as they are, the Andorra file
-has 29 folders and 243 sub-folders, 43 of them repeated. Both apps show the 9 folders and 51
+has 29 folders and 243 sub-folders, 43 of them repeated. Both apps show the 9 folders and 52
 sub-folders of `PoiFolder` and `PoiSubfolder` in `trailcore` instead (`PoiFolders.kt`), where
 every kind has one place. That list is the only copy; each app has its own translated labels
 (`poi_folders.xml`) and icons (`PhoneMapPoiFolderAppearance.kt`, on the watch
@@ -68,8 +68,8 @@ every kind has one place. That list is the only copy; each app has its own trans
   under "130: Shops" goes to Other shops. When that says nothing either, it goes to an extra
   sub-folder, Other places, which is otherwise never shown. Each unknown name is written to the
   debug capture (`event=unknown_poi_kinds`) so it can be added.
-- "noexit yes" (notes for map editors) is left out: not shown, not counted, and not added to the
-  phone's place search when a file is indexed.
+- "noexit yes" (notes for map editors) and "Motorway Junctions" are left out: not shown, not counted,
+  and not added to the phone's place search when a file is indexed. They are in `LEFT_OUT_NAMES`.
 - Folders and sub-folders without places are not listed. The order is that of the list, not
   alphabetical.
 
@@ -88,8 +88,9 @@ are not touched.
 own categories, same-named ones merged, inside the app's six groups (`SyntheticTopGroup`). In both,
 `PoiCategoryMetadata.aliases` holds the file's own categories behind each row, for the queries, and
 `places` the counts, so ticking or opening a folder counts nothing in the file. Both are kept in
-memory and in `cache/poi-metadata/categories`; raise `PoiCategoryMetadataCodec.version` when they
-change.
+memory and in `cache/poi-metadata/categories`. They are read again after a change of the shared list,
+as its `oamPoiListFingerprint` is part of `PoiCategoryMetadataCodec.version`; raise `LAYOUT` there when
+what is stored changes. The phone reads every file again after each app update.
 
 The watch stores what is ticked, not what is hidden, per file name in `enabled_categories_*`. A group
 or shared folder holds no POIs itself: `PoiCategoryTree` ticks it while something inside is ticked,

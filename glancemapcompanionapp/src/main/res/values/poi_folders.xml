@@ -30,7 +30,7 @@
     <string name="poi_kind_outdoor_and_sports_shops">Outdoor and sports shops</string>
     <string name="poi_kind_other_shops">Other shops</string>
     <string name="poi_kind_parking">Parking</string>
-    <string name="poi_kind_bus_and_train_stops">Bus and train stops</string>
+    <string name="poi_kind_public_transport">Public transport</string>
     <string name="poi_kind_bikes">Bikes</string>
     <string name="poi_kind_fuel_and_rest_areas">Fuel and rest areas</string>
     <string name="poi_kind_car_services_and_taxis">Car services and taxis</string>
@@ -45,7 +45,7 @@
     <string name="poi_kind_fountains_and_mills">Fountains and mills</string>
     <string name="poi_kind_climbing">Climbing</string>
     <string name="poi_kind_swimming">Swimming</string>
-    <string name="poi_kind_paddling">Paddling</string>
+    <string name="poi_kind_boating_and_water_sports">Boating and water sports</string>
     <string name="poi_kind_free_flying">Free flying</string>
     <string name="poi_kind_sports_grounds">Sports grounds</string>
     <string name="poi_kind_parks_and_playgrounds">Parks and playgrounds</string>
@@ -60,5 +60,6 @@
     <string name="poi_kind_schools_and_offices">Schools and offices</string>
     <string name="poi_kind_towns_and_villages">Towns and villages</string>
     <string name="poi_kind_radio_masts">Radio masts</string>
+    <string name="poi_kind_military_areas">Military areas</string>
     <string name="poi_kind_other_places">Other places</string>
 </resources>

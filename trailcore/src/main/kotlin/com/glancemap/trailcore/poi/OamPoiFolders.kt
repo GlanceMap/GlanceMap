@@ -38,8 +38,11 @@ data class OamPoiFolders(
 private val whitespace = Regex("""\s+""")
 private val numberedFolder = Regex("""^(\d{3}):\s""")
 
-/** Notes for map editors, such as "this road really ends here". Not places anyone would look for. */
-private val LEFT_OUT_NAMES = setOf("noexit yes")
+/**
+ * Names neither app shows, counts or finds, as nobody would look for them: notes for map editors ("this road
+ * really ends here") and the exits of motorways. To show one again, move it from here to a [PoiSubfolder].
+ */
+private val LEFT_OUT_NAMES = setOf("noexit yes", "motorway junctions")
 
 private val subfolderByName: Map<String, PoiSubfolder> =
     buildMap {
@@ -57,7 +60,7 @@ private val subfolderByFileFolder: Map<Int, PoiSubfolder> =
         10 to PoiSubfolder.BIKES,
         20 to PoiSubfolder.VIEWPOINTS,
         30 to PoiSubfolder.BIKES,
-        35 to PoiSubfolder.PADDLING,
+        35 to PoiSubfolder.BOATING_AND_WATER_SPORTS,
         40 to PoiSubfolder.CAMPSITES,
         50 to PoiSubfolder.HOTELS_AND_RENTALS,
         60 to PoiSubfolder.RESTAURANTS,
@@ -66,7 +69,7 @@ private val subfolderByFileFolder: Map<Int, PoiSubfolder> =
         90 to PoiSubfolder.BANKS_AND_ATMS,
         100 to PoiSubfolder.POST_AND_PHONES,
         110 to PoiSubfolder.CAR_SERVICES_AND_TAXIS,
-        120 to PoiSubfolder.BUS_AND_TRAIN_STOPS,
+        120 to PoiSubfolder.PUBLIC_TRANSPORT,
         130 to PoiSubfolder.OTHER_SHOPS,
         140 to PoiSubfolder.OTHER_SHOPS,
         150 to PoiSubfolder.ATTRACTIONS,
@@ -80,9 +83,20 @@ private val subfolderByFileFolder: Map<Int, PoiSubfolder> =
         220 to PoiSubfolder.SCHOOLS_AND_OFFICES,
         230 to PoiSubfolder.SCHOOLS_AND_OFFICES,
         240 to PoiSubfolder.FUEL_AND_REST_AREAS,
-        250 to PoiSubfolder.OLD_SITES_AND_MINES,
+        250 to PoiSubfolder.MILITARY_AREAS,
         260 to PoiSubfolder.TOWNS_AND_VILLAGES,
     )
+
+/**
+ * Differs whenever the list or its rules change, so that sorted files an app saved before are sorted again.
+ * Built from texts and numbers only, whose hash codes are the same in every run.
+ */
+val oamPoiListFingerprint: Int =
+    listOf(
+        PoiSubfolder.entries.map { it.id to it.fileNames.toList() },
+        LEFT_OUT_NAMES,
+        subfolderByFileFolder.mapValues { (_, subfolder) -> subfolder.id },
+    ).hashCode()
 
 /**
  * Sorts [categories] into the shared folders, or returns null when this is not an OpenAndroMaps file.

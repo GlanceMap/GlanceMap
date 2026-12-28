@@ -25,11 +25,11 @@ class OamPoiFoldersTest {
     }
 
     @Test
-    fun theListHasNineFoldersAndFiftyOneSubfoldersWithoutRepeats() {
+    fun theListHasNineFoldersAndFiftyTwoSubfoldersWithoutRepeats() {
         val approved = PoiSubfolder.entries - PoiSubfolder.OTHER_PLACES
 
         assertEquals(9, PoiFolder.entries.size)
-        assertEquals(51, approved.size)
+        assertEquals(52, approved.size)
         assertEquals(PoiSubfolder.entries.size, PoiSubfolder.entries.distinctBy { it.title }.size)
         assertEquals(PoiFolder.entries.toList(), approved.map { it.folder }.distinct())
         assertEquals(PoiSubfolder.entries.sortedBy { it.folder }, PoiSubfolder.entries.toList())
@@ -39,7 +39,7 @@ class OamPoiFoldersTest {
     fun everyNameOfTheFilesBelongsToOneSubfolder() {
         val names = PoiSubfolder.entries.flatMap { it.fileNames.toList() }
 
-        assertEquals(179, names.size)
+        assertEquals(283, names.size)
         assertEquals(names.size, names.distinctBy { it.lowercase() }.size)
         val sorted = sort(file("010: Cycling / Radfahren" to names))!!
         assertEquals(names.size, sorted.subfolderOfCategory.size)
@@ -81,11 +81,35 @@ class OamPoiFoldersTest {
     }
 
     @Test
+    fun namesWithCommasOrInTheMilitaryFolderGoToTheirOwnSubfolder() {
+        val categories =
+            file(
+                "080: Emergency / Notfälle" to listOf("Lifeguard Place, Tower, Station, Base / Rettungsschwimmer"),
+                "120: Transport Public / Verkehr" to listOf("Ferry Terminal / Fähre", "Tram Stop / Tram"),
+                "250: Military / Militär" to listOf("Mil.Dangerous Areas / Gefahrenzone", "Bunkers / Bunker"),
+            )
+
+        val sorted = sort(categories)!!
+
+        assertEquals(
+            mapOf(
+                PoiSubfolder.PUBLIC_TRANSPORT to setOf(4, 5),
+                PoiSubfolder.OLD_SITES_AND_MINES to setOf(8),
+                PoiSubfolder.EMERGENCY to setOf(2),
+                PoiSubfolder.MILITARY_AREAS to setOf(7),
+            ),
+            sorted.members,
+        )
+        assertEquals(emptyList<String>(), sorted.unknownNames)
+    }
+
+    @Test
     fun aNewNameIsSortedByItsFolderInTheFileAndLogged() {
         val categories =
             file(
                 "130: Shops / Geschäfte" to listOf("Books / Bücher", "Cheese Cellars / Käse"),
                 "210: Sport / Sport" to listOf("Curling / Curling", "cheese cellars / Käse"),
+                "250: Military / Militär" to listOf("Radar Sites / Radar"),
                 "990: Something / Etwas" to listOf("Portals / Portale"),
             )
 
@@ -94,11 +118,13 @@ class OamPoiFoldersTest {
         // The same new name under a second folder follows the first one, so it does not repeat.
         assertEquals(setOf(2, 3, 6), sorted.members[PoiSubfolder.OTHER_SHOPS])
         assertEquals(setOf(5), sorted.members[PoiSubfolder.SPORTS_GROUNDS])
-        assertEquals(setOf(8), sorted.members[PoiSubfolder.OTHER_PLACES])
+        assertEquals(setOf(8), sorted.members[PoiSubfolder.MILITARY_AREAS])
+        assertEquals(setOf(10), sorted.members[PoiSubfolder.OTHER_PLACES])
         assertEquals(
             listOf(
                 "Cheese Cellars / Käse < 130: Shops / Geschäfte -> Other shops",
                 "Curling / Curling < 210: Sport / Sport -> Sports grounds",
+                "Radar Sites / Radar < 250: Military / Militär -> Military areas",
                 "Portals / Portale < 990: Something / Etwas -> Other places",
             ),
             sorted.unknownNames,
@@ -115,22 +141,24 @@ class OamPoiFoldersTest {
 
         val sorted = oamPoiFolders(categories, setOf(1, 2, 50, 51, 77))!!
 
-        assertEquals(setOf(1, 2, 50), sorted.members[PoiSubfolder.BUS_AND_TRAIN_STOPS])
+        assertEquals(setOf(1, 2, 50), sorted.members[PoiSubfolder.PUBLIC_TRANSPORT])
         assertEquals(setOf(51, 77), sorted.members[PoiSubfolder.OTHER_PLACES])
     }
 
     @Test
-    fun notesForMapEditorsAreLeftOut() {
+    fun notesForMapEditorsAndMotorwayExitsAreLeftOut() {
         val categories =
             file(
                 "200: Natural / Natur" to listOf("Peaks / Gipfel"),
+                "240: Highway Facilities / Autobahn" to listOf("Motorway Junctions / Autobahn Kreuzungen"),
                 "300: MappersInformation / MappersInformation" to listOf("noexit yes / noexit yes"),
             )
 
         val sorted = sort(categories)!!
 
         assertEquals(mapOf(PoiSubfolder.PEAKS to setOf(2)), sorted.members)
-        assertEquals(setOf(4), sorted.leftOut)
+        assertEquals(setOf(4, 6), sorted.leftOut)
+        assertTrue(isLeftOutOamPoiName("motorway junctions / Autobahn Kreuzungen"))
         assertEquals(emptyList<String>(), sorted.unknownNames)
     }
 

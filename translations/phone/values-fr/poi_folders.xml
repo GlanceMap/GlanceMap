@@ -30,7 +30,7 @@
     <string name="poi_kind_outdoor_and_sports_shops">Magasins de sport</string>
     <string name="poi_kind_other_shops">Autres magasins</string>
     <string name="poi_kind_parking">Parkings</string>
-    <string name="poi_kind_bus_and_train_stops">Arrêts de bus et gares</string>
+    <string name="poi_kind_public_transport">Transports en commun</string>
     <string name="poi_kind_bikes">Vélos</string>
     <string name="poi_kind_fuel_and_rest_areas">Carburant et aires</string>
     <string name="poi_kind_car_services_and_taxis">Services auto et taxis</string>
@@ -45,7 +45,7 @@
     <string name="poi_kind_fountains_and_mills">Fontaines et moulins</string>
     <string name="poi_kind_climbing">Escalade</string>
     <string name="poi_kind_swimming">Baignade</string>
-    <string name="poi_kind_paddling">Canoë et kayak</string>
+    <string name="poi_kind_boating_and_water_sports">Bateaux et sports nautiques</string>
     <string name="poi_kind_free_flying">Vol libre</string>
     <string name="poi_kind_sports_grounds">Terrains de sport</string>
     <string name="poi_kind_parks_and_playgrounds">Parcs et aires de jeux</string>
@@ -60,5 +60,6 @@
     <string name="poi_kind_schools_and_offices">Écoles et administrations</string>
     <string name="poi_kind_towns_and_villages">Villes et villages</string>
     <string name="poi_kind_radio_masts">Pylônes radio</string>
+    <string name="poi_kind_military_areas">Zones militaires</string>
     <string name="poi_kind_other_places">Autres lieux</string>
 </resources>

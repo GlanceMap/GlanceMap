@@ -3,14 +3,17 @@ package com.glancemap.glancemapwearos.data.repository
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
 import com.glancemap.glancemapwearos.core.maps.geoBoundsOrNull
 import com.glancemap.trailcore.poi.PoiPlaceCounts
+import com.glancemap.trailcore.poi.oamPoiListFingerprint
 import java.io.DataInputStream
 import java.io.DataOutputStream
 
 private const val MAX_COLLECTION_ITEMS = 16_384
 
 internal object PoiCategoryMetadataCodec : PoiMetadataCodec<PoiCategoryMetadata> {
-    /** 2: the shared folders of OpenAndroMaps files, and the place counts. */
-    override val version = 2
+    /** Raise it when the layout below changes. A change of the shared folder list counts by itself. */
+    private const val LAYOUT = 2
+
+    override val version = 31 * LAYOUT + oamPoiListFingerprint
 
     override fun read(input: DataInputStream): PoiCategoryMetadata {
         val categories =

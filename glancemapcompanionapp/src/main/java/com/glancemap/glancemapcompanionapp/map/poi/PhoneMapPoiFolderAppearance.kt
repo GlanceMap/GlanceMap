@@ -58,8 +58,8 @@ internal val phoneMapPoiFolderAppearances: Map<Int, PhoneMapPoiFolderAppearance>
             PhoneMapPoiFolderAppearance(R.string.poi_kind_outdoor_and_sports_shops, PhoneMapPoiIcon.SHOP),
         PoiSubfolder.OTHER_SHOPS.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_other_shops, PhoneMapPoiIcon.SHOP),
         PoiSubfolder.PARKING.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_parking, PhoneMapPoiIcon.PARKING),
-        PoiSubfolder.BUS_AND_TRAIN_STOPS.id to
-            PhoneMapPoiFolderAppearance(R.string.poi_kind_bus_and_train_stops, PhoneMapPoiIcon.TRANSPORT),
+        PoiSubfolder.PUBLIC_TRANSPORT.id to
+            PhoneMapPoiFolderAppearance(R.string.poi_kind_public_transport, PhoneMapPoiIcon.TRANSPORT),
         PoiSubfolder.BIKES.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_bikes, PhoneMapPoiIcon.BIKE),
         PoiSubfolder.FUEL_AND_REST_AREAS.id to
             PhoneMapPoiFolderAppearance(R.string.poi_kind_fuel_and_rest_areas, PhoneMapPoiIcon.SHOP),
@@ -85,7 +85,8 @@ internal val phoneMapPoiFolderAppearances: Map<Int, PhoneMapPoiFolderAppearance>
             PhoneMapPoiFolderAppearance(R.string.poi_kind_fountains_and_mills, PhoneMapPoiIcon.WATER),
         PoiSubfolder.CLIMBING.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_climbing, PhoneMapPoiIcon.CLIMBING),
         PoiSubfolder.SWIMMING.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_swimming, PhoneMapPoiIcon.WATER),
-        PoiSubfolder.PADDLING.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_paddling, PhoneMapPoiIcon.WATER),
+        PoiSubfolder.BOATING_AND_WATER_SPORTS.id to
+            PhoneMapPoiFolderAppearance(R.string.poi_kind_boating_and_water_sports, PhoneMapPoiIcon.WATER),
         PoiSubfolder.FREE_FLYING.id to PhoneMapPoiFolderAppearance(R.string.poi_kind_free_flying, PhoneMapPoiIcon.PEAK),
         PoiSubfolder.SPORTS_GROUNDS.id to
             PhoneMapPoiFolderAppearance(R.string.poi_kind_sports_grounds, PhoneMapPoiIcon.VIEWPOINT),
@@ -110,6 +111,8 @@ internal val phoneMapPoiFolderAppearances: Map<Int, PhoneMapPoiFolderAppearance>
             PhoneMapPoiFolderAppearance(R.string.poi_kind_towns_and_villages, PhoneMapPoiIcon.BUILDING),
         PoiSubfolder.RADIO_MASTS.id to
             PhoneMapPoiFolderAppearance(R.string.poi_kind_radio_masts, PhoneMapPoiIcon.GENERIC),
+        PoiSubfolder.MILITARY_AREAS.id to
+            PhoneMapPoiFolderAppearance(R.string.poi_kind_military_areas, PhoneMapPoiIcon.DANGER),
         PoiSubfolder.OTHER_PLACES.id to
             PhoneMapPoiFolderAppearance(R.string.poi_kind_other_places, PhoneMapPoiIcon.GENERIC),
     )

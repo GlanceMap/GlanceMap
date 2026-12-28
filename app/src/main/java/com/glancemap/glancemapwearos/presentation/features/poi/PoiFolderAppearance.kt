@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Wc
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,8 +91,8 @@ internal val poiFolderAppearances: Map<Int, PoiFolderAppearance> =
             PoiFolderAppearance(R.string.poi_kind_other_shops, Icons.Default.Storefront, PoiType.SHOP),
         PoiSubfolder.PARKING.id to
             PoiFolderAppearance(R.string.poi_kind_parking, Icons.Default.LocalParking, PoiType.PARKING),
-        PoiSubfolder.BUS_AND_TRAIN_STOPS.id to
-            PoiFolderAppearance(R.string.poi_kind_bus_and_train_stops, Icons.Default.DirectionsBus, PoiType.TRANSPORT),
+        PoiSubfolder.PUBLIC_TRANSPORT.id to
+            PoiFolderAppearance(R.string.poi_kind_public_transport, Icons.Default.DirectionsBus, PoiType.TRANSPORT),
         PoiSubfolder.BIKES.id to
             PoiFolderAppearance(R.string.poi_kind_bikes, Icons.AutoMirrored.Filled.DirectionsBike, PoiType.BIKE),
         PoiSubfolder.FUEL_AND_REST_AREAS.id to
@@ -128,8 +129,8 @@ internal val poiFolderAppearances: Map<Int, PoiFolderAppearance> =
             PoiFolderAppearance(R.string.poi_kind_climbing, Icons.Default.Terrain, PoiType.BIKE),
         PoiSubfolder.SWIMMING.id to
             PoiFolderAppearance(R.string.poi_kind_swimming, Icons.Default.WaterDrop, PoiType.BIKE),
-        PoiSubfolder.PADDLING.id to
-            PoiFolderAppearance(R.string.poi_kind_paddling, Icons.Default.WaterDrop, PoiType.BIKE),
+        PoiSubfolder.BOATING_AND_WATER_SPORTS.id to
+            PoiFolderAppearance(R.string.poi_kind_boating_and_water_sports, Icons.Default.WaterDrop, PoiType.BIKE),
         PoiSubfolder.FREE_FLYING.id to
             PoiFolderAppearance(R.string.poi_kind_free_flying, Icons.Default.Landscape, PoiType.BIKE),
         PoiSubfolder.SPORTS_GROUNDS.id to
@@ -161,6 +162,8 @@ internal val poiFolderAppearances: Map<Int, PoiFolderAppearance> =
             PoiFolderAppearance(R.string.poi_kind_towns_and_villages, Icons.Default.LocationCity, PoiType.GENERIC),
         PoiSubfolder.RADIO_MASTS.id to
             PoiFolderAppearance(R.string.poi_kind_radio_masts, Icons.Default.Sensors, PoiType.GENERIC),
+        PoiSubfolder.MILITARY_AREAS.id to
+            PoiFolderAppearance(R.string.poi_kind_military_areas, Icons.Default.Warning, PoiType.GENERIC),
         PoiSubfolder.OTHER_PLACES.id to
             PoiFolderAppearance(R.string.poi_kind_other_places, Icons.Default.LocationOn, PoiType.GENERIC),
     )
