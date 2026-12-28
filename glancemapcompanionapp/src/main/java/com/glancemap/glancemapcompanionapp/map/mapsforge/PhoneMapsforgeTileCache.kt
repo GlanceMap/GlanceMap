@@ -211,12 +211,19 @@ internal class PhoneMapsforgeTileCache(
 
     override fun getImmediately(key: Job): TileBitmap? = get(key)
 
-    /** Only render workers store tiles through this entry point; level promotions bypass it. */
+    /**
+     * Only render workers store tiles through this entry point; level promotions bypass it. A tile whose map could
+     * not be read is blank: it stays in memory so an open map does not draw it over and over, but is never saved.
+     */
     override fun put(
         key: Job,
         bitmap: TileBitmap,
     ) {
-        super.put(key, bitmap)
+        if (bucket?.takeReadFailure?.invoke() != true) {
+            super.put(key, bitmap)
+        } else if (!destroyed.get()) {
+            firstLevelTileCache.put(key, bitmap)
+        }
         renderedTilesStored.incrementAndGet()
     }
 

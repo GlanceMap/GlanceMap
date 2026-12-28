@@ -78,6 +78,39 @@ class PhoneMapsforgeDiskTileFallbackTest {
     }
 
     @Test
+    fun aTileWhoseMapCouldNotBeReadStaysInMemoryAndIsNotSaved() {
+        val dir = temporaryFolder.newFolder("bucket")
+        val job = Job(Tile(5, 7, 12, 512), false)
+        var readFailed = true
+        val cache =
+            PhoneMapsforgeTileCache(
+                InMemoryTileCache(4),
+                FileSystemTileCache(10, dir, null, true),
+                bucket =
+                    PhoneMapsforgePersistentBucket(
+                        reader = FakeReader(emptyMap()),
+                        onReleased = {},
+                        takeReadFailure = { readFailed },
+                    ),
+            )
+
+        cache.put(job, FakeBitmap())
+        assertTrue(cache.containsKey(job))
+        assertFalse(phoneMapsforgeDiskTileFile(dir, job).exists())
+
+        readFailed = false
+        cache.put(job, FakeBitmap())
+        assertTrue(phoneMapsforgeDiskTileFile(dir, job).isFile)
+
+        cache.destroy()
+        readFailed = true
+        val lateJob = Job(Tile(6, 7, 12, 512), false)
+        cache.put(lateJob, FakeBitmap())
+        assertFalse(cache.containsKey(lateJob))
+        assertFalse(phoneMapsforgeDiskTileFile(dir, lateJob).exists())
+    }
+
+    @Test
     fun withoutAReaderTheCacheBehavesAsBeforeAndCountsRenderedTiles() {
         val job = Job(Tile(1, 2, 12, 512), false)
         val cache = PhoneMapsforgeTileCache(InMemoryTileCache(4), InMemoryTileCache(4))

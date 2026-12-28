@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.mapsforge
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -137,15 +138,33 @@ class PhoneMapOutlineZoomTest {
         assertFalse(missing.exists())
     }
 
+    @Test
+    fun aReadCutOffByAnInterruptedThreadOrAClosedMapIsReportedOnce() {
+        val map = PhoneMapsforgeTileMapFile(mapFile(0 to "natural=nosea"))
+        val tile = Tile(0, 0, 0, TILE_SIZE_PX)
+        assertEquals(1, map.readMapData(tile)?.ways?.size)
+        assertFalse(map.takeReadFailure())
+
+        Thread.currentThread().interrupt()
+        val interruptedRead = map.readMapData(tile)
+        Thread.interrupted()
+        assertNull(interruptedRead)
+        assertTrue(map.takeReadFailure())
+        assertFalse(map.takeReadFailure())
+
+        map.close()
+        assertNull(map.readMapData(tile))
+        assertTrue(map.takeReadFailure())
+    }
+
     /** Tags of the shapes Mapsforge reads for the tile over them, as the tile renderer asks for them. */
     private fun tagsDrawnAt(
         file: File,
         zoom: Int,
         withOutline: Boolean = true,
     ): List<String> {
-        val map = MapFile(file)
+        val map = if (withOutline) PhoneMapsforgeTileMapFile(file) else MapFile(file)
         try {
-            if (withOutline) map.setMapCallback(PhoneMapOutlineZoom(file))
             val level = zoom.toByte()
             val tile =
                 Tile(

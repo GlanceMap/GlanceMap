@@ -318,7 +318,14 @@ A saved tile is never redrawn because of its date: Mapsforge 0.30.0 compares it 
 map file, but only queues a stale tile that the cache no longer holds. A change to what
 tiles show therefore needs another cache name, or the old tiles removed.
 
-Before this, buckets were non-persistent: Mapsforge deleted them on every layer
+A tile is only saved when its map data could be read. Closing the map, or interrupting a
+render thread when a layer is removed, makes the read return nothing; Mapsforge still draws
+that tile, blank, and stores it. `PhoneMapsforgeTileMapFile` reports the failed read and
+`PhoneMapsforgeTileCache` then keeps the tile in memory only, so the next opening draws it
+again. Blank tiles saved before this stay until their bucket is removed or the app version
+changes: nothing tells them apart from a tile that is empty on the map.
+
+Buckets were first non-persistent: Mapsforge deleted them on every layer
 destroy, so every surface creation was a cold render. Phone captures from November 2026
 showed 36 of 36 first-visible-tile events as `cold_render` and none as `warm_cache`,
 including reopenings of the same cache id seconds apart. The time from first draw to
@@ -358,7 +365,7 @@ active".
 The map stays visible at every zoom level the app allows, smaller and smaller. A Mapsforge
 file can announce level 0 in its header while its shapes start later (level 4 in the
 Freizeitkarte map of Andorra), so tiles further out were blank and the map disappeared.
-`PhoneMapOutlineZoom` is set as the map file's `MapCallback`: a tile below the outline level
+`PhoneMapOutlineZoom` is the `MapCallback` of `PhoneMapsforgeTileMapFile`: a tile below the outline level
 is read at the outline level instead. The theme still sees the tile's real zoom.
 
 - **Outline level.** The first level with land or sea (`Parameters.POLYGON_EXCEPTIONS`:

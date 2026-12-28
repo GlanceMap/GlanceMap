@@ -299,9 +299,7 @@ internal class PhoneMapsforgeRenderer(
     ): PhoneMapsforgeBaseResources {
         trace.begin(PhoneOfflineMapRendererStage.MAPFILE_OPEN)
         check(isPhoneOfflineMapCandidate(map.file)) { "Selected map is unavailable." }
-        val mapFile = MapFile(map.file)
-        val outline = PhoneMapOutlineZoom(map.file)
-        mapFile.setMapCallback(outline)
+        val mapFile = PhoneMapsforgeTileMapFile(map.file)
         var cache: TileCache? = null
         try {
             trace.begin(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
@@ -315,7 +313,7 @@ internal class PhoneMapsforgeRenderer(
                             appVersionCode = BuildConfig.VERSION_CODE,
                         ),
                 )
-            cache = createTileCache(cacheId, tileSizePx, outline::outlineZoom)
+            cache = createTileCache(cacheId, tileSizePx, mapFile)
             trace.begin(PhoneOfflineMapRendererStage.THEME_CREATE)
             val theme =
                 PhoneOfflineThemeCatalog.renderTheme(
@@ -481,7 +479,7 @@ internal class PhoneMapsforgeRenderer(
     internal fun createTileCache(
         cacheId: String,
         tileSizePx: Int = mapView.model.displayModel.tileSize,
-        outlineZoom: () -> Byte? = { null },
+        mapFile: PhoneMapsforgeTileMapFile? = null,
     ): TileCache {
         val bytesPerPixel =
             if (AndroidGraphicFactory.INSTANCE.nonTransparentBitmapConfig == Bitmap.Config.RGB_565) 2 else 4
@@ -495,7 +493,8 @@ internal class PhoneMapsforgeRenderer(
         val appContext = context.applicationContext
         val cacheRoots = listOfNotNull(appContext.externalCacheDir, appContext.cacheDir)
         // Persistent buckets let a recreated surface reuse rendered tiles instead of re-rendering them.
-        val (cache, bucketDir) = openRetainedTwoLevelTileCache(appContext, cacheId, config, cacheRoots, outlineZoom)
+        val (cache, bucketDir) =
+            openRetainedTwoLevelTileCache(appContext, cacheId, config, cacheRoots) { mapFile?.outline?.outlineZoom() }
         var memoryPressure: PhoneMapsforgeTileCacheMemoryPressure? = null
         val drawableCache =
             PhoneMapsforgeTileCache(
@@ -511,6 +510,7 @@ internal class PhoneMapsforgeRenderer(
                             memoryPressure?.unregister()
                             PhoneMapsforgeTileCacheRetention.release(cacheId)
                         },
+                        takeReadFailure = { mapFile?.takeReadFailure() == true },
                     ),
             )
         memoryPressure =

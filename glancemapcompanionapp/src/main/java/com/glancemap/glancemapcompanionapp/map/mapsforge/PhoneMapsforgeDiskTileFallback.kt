@@ -50,6 +50,8 @@ internal data class PhoneMapsforgePersistentBucket(
     val onReleased: () -> Unit,
     val fallbackWindowMs: Long = PHONE_MAP_DISK_INDEX_FALLBACK_MS,
     val clockMs: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
+    /** Whether the tile being stored is blank because its map could not be read; see [PhoneMapsforgeTileMapFile]. */
+    val takeReadFailure: () -> Boolean = { false },
 )
 
 /** Counters for one opened tile cache, exported only through debug capture. */
