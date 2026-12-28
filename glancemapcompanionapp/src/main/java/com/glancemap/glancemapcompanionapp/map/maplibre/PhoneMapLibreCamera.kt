@@ -13,6 +13,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.pow
 
@@ -70,8 +71,23 @@ internal fun PhoneMapCameraCommand.cameraPosition(
     return builder.build()
 }
 
-// MapLibre's replacement moves padding into camera updates; this keeps the validated immediate inset.
-@Suppress("DEPRECATION")
+/**
+ * The camera with the newest padding, to build the next camera move from. MapLibre keeps a padding that was just set
+ * aside until the next move, while `cameraPosition` can still carry the old one until a frame is drawn. A move built
+ * from that puts the old centre back and drops the new padding.
+ */
+@Suppress("DEPRECATION") // Reads the same padding applyPhoneMapMarkerAnchor sets.
+internal fun MapLibreMap.cameraPositionWithNewestPadding(): CameraPosition =
+    CameraPosition
+        .Builder(cameraPosition)
+        .padding(padding.map(Int::toDouble).toDoubleArray())
+        .build()
+
+/**
+ * Centres the map in what the panel and the marker anchor leave visible. While following the location the map moves
+ * there at once; otherwise, a running camera animation must not be cut short, so the next camera move does it.
+ */
+@Suppress("DEPRECATION") // The replacement is a camera move, which would cut a running animation short.
 internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor): Boolean {
     phoneMapLastMarkerAnchor = anchor
     val rendererHeightPx = height.toInt()
@@ -90,14 +106,15 @@ internal fun MapLibreMap.applyPhoneMapMarkerAnchor(anchor: PhoneMapMarkerAnchor)
         } else {
             0
         }
-    val currentPadding = padding
-    val paddingNeedsUpdate =
-        currentPadding[0] != leftPadding ||
-            currentPadding[1] != topPadding ||
-            currentPadding[2] != rightPadding ||
-            currentPadding[3] != bottomPadding
+    val wanted = intArrayOf(leftPadding, topPadding, rightPadding, bottomPadding)
+    // MapLibre stores the padding in dp, so reading it back can be a pixel off.
+    val paddingNeedsUpdate = padding.zip(wanted).any { (current, next) -> abs(current - next) > 1 }
     if (paddingNeedsUpdate) {
         setPadding(leftPadding, topPadding, rightPadding, bottomPadding)
+        phoneMapPaddingWaits = !phoneMapFollowsLocation
+        if (phoneMapFollowsLocation) {
+            moveCamera(CameraUpdateFactory.newCameraPosition(cameraPositionWithNewestPadding()))
+        }
     }
     return paddingNeedsUpdate
 }

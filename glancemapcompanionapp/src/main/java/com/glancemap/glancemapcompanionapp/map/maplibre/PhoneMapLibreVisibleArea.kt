@@ -10,6 +10,8 @@ import java.util.WeakHashMap
 private val bottomInsets = WeakHashMap<MapLibreMap, Int>()
 private val sideInsets = WeakHashMap<MapLibreMap, PhoneMapSideInsets>()
 private val markerAnchors = WeakHashMap<MapLibreMap, PhoneMapMarkerAnchor>()
+private val followingMaps = WeakHashMap<MapLibreMap, Boolean>()
+private val waitingPaddings = WeakHashMap<MapLibreMap, Boolean>()
 
 /** Bottom part of this full-height map covered by the docked tool panel (see [PhoneMapVisibleArea]). */
 internal var MapLibreMap.phoneMapVisibleBottomInsetPx: Int
@@ -30,4 +32,18 @@ internal var MapLibreMap.phoneMapLastMarkerAnchor: PhoneMapMarkerAnchor?
     get() = markerAnchors[this]
     set(value) {
         if (value == null) markerAnchors.remove(this) else markerAnchors[this] = value
+    }
+
+/** Whether this map follows the location, so a new padding must re-centre it at once. */
+internal var MapLibreMap.phoneMapFollowsLocation: Boolean
+    get() = followingMaps[this] == true
+    set(value) {
+        followingMaps[this] = value
+    }
+
+/** A padding was set that no camera move of ours has shown yet. */
+internal var MapLibreMap.phoneMapPaddingWaits: Boolean
+    get() = waitingPaddings[this] == true
+    set(value) {
+        waitingPaddings[this] = value
     }

@@ -68,6 +68,11 @@ map looks exactly as if it had been resized to the visible area:
   inset equal to a half-screen panel's width; the lower marker's top padding is computed from the
   visible height. The gesture focal point (always in follow mode, only during a pinch while
   browsing) derives from that padding. The live-metrics centre and GPX fitting use the visible area.
+- MapLibre only shows a new padding with the next camera move, and a move that carries a padding of its own
+  drops it. So every camera built from the current one starts from `cameraPositionWithNewestPadding`, never from
+  `cameraPosition`, which keeps the old padding until a frame is drawn: in heading-up mode a compass turn right after a
+  panel closed used to put the marker back at the open panel's centre. In follow mode `applyPhoneMapMarkerAnchor` moves
+  the camera at once; while browsing the padding waits, so that a running camera animation is not cut short.
 - Base and comparison renderers share the same visible area.
 
 ## Visible-centre camera commands

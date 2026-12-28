@@ -74,6 +74,7 @@ internal fun synchronizeOnlineMapPresentation(
     LaunchedEffect(runtime.map, runtime.generation.renderer, mapMode, mapSettings.markerAnchor) {
         runtime.map?.let { activeMap ->
             activeMap.applyPhoneMapMarkerAnchor(mapSettings.markerAnchor)
+            activeMap.phoneMapFollowsLocation = mapMode.follow == PhoneMapFollowMode.FOLLOW_LOCATION
             activeMap.applyPhoneMapGestureSettings(mapMode)
             if (
                 mapMode.holdsBearing &&
@@ -85,7 +86,7 @@ internal fun synchronizeOnlineMapPresentation(
                 activeMap.moveCamera(
                     CameraUpdateFactory.newCameraPosition(
                         CameraPosition
-                            .Builder(activeMap.cameraPosition)
+                            .Builder(activeMap.cameraPositionWithNewestPadding())
                             .bearing(compassPresentation.mapBearingDegrees.toDouble())
                             .build(),
                     ),
@@ -272,7 +273,7 @@ private fun MapLibreMap.applyCompassCamera(
     onCameraInput: () -> Unit,
 ) {
     if (follow == PhoneMapFollowMode.FREE) return
-    val current = cameraPosition
+    val current = cameraPositionWithNewestPadding()
     val next =
         CameraPosition
             .Builder(current)
@@ -289,7 +290,9 @@ private fun MapLibreMap.applyCompassCamera(
             currentDegrees = current.bearing.toFloat(),
             targetDegrees = next.bearing.toFloat(),
         )
-    if (targetChanged || zoomChanged || bearingChanged) {
+    val cameraChanged = targetChanged || zoomChanged || bearingChanged
+    if (cameraChanged || phoneMapPaddingWaits) {
+        phoneMapPaddingWaits = false
         onCameraInput()
         moveCamera(CameraUpdateFactory.newCameraPosition(next))
     }

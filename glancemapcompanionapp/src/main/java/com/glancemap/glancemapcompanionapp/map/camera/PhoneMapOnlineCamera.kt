@@ -20,6 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
 import com.glancemap.glancemapcompanionapp.map.maplibre.applyPhoneMapMarkerAnchor
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraPosition
+import com.glancemap.glancemapcompanionapp.map.maplibre.cameraPositionWithNewestPadding
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
 import com.glancemap.glancemapcompanionapp.map.maplibre.commandTarget
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleBottomInsetPx
@@ -300,7 +301,7 @@ internal fun SynchronizeOnlineMapControls(
     val currentOnCameraInput by rememberUpdatedState(onCameraInput)
     LaunchedEffect(runtime.map, runtime.mapView, runtime.generation.renderer, command, mapSettings) {
         val activeMap = runtime.map ?: return@LaunchedEffect
-        val camera = activeMap.cameraPosition
+        val camera = activeMap.cameraPositionWithNewestPadding()
         val requestedTarget = command?.target
         val target =
             if (requestedTarget == null) {
@@ -341,7 +342,7 @@ internal fun SynchronizeOnlineMapControls(
         val update =
             CameraUpdateFactory.newCameraPosition(
                 pendingCommand.cameraPosition(
-                    current = activeMap.cameraPosition,
+                    current = activeMap.cameraPositionWithNewestPadding(),
                     target = activeMap.commandTarget(pendingCommand, target, requestedZoom, runtime.mapView),
                     zoom = requestedZoom,
                 ),
@@ -362,8 +363,11 @@ internal fun DriveOnlineZoomHold(
     LaunchedEffect(runtime.map, zoomHold) {
         val activeMap = runtime.map ?: return@LaunchedEffect
         zoomHold?.drive(onStart = { currentOnCameraInput() }) { levels ->
-            val zoom = (activeMap.cameraPosition.zoom + levels).coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
-            activeMap.moveCamera(CameraUpdateFactory.zoomTo(zoom))
+            val camera = activeMap.cameraPositionWithNewestPadding()
+            val zoom = (camera.zoom + levels).coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
+            activeMap.moveCamera(
+                CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(camera).zoom(zoom).build()),
+            )
         }
     }
 }
