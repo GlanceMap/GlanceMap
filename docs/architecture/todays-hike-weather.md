@@ -298,7 +298,7 @@ guidance card, and watch progress is on its own screen.
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-With no activity open, the header says so and the panel offers four buttons, in this order: **Open route from Library**
+With no activity open, the header says so and the panel offers four full-width rows of the same size, in this order: **Open route from Library**
 (the GPX picker), **Create a new route** (the route builder, as New > Route), **Trip Plan** (its trip list) and
 **Find trails** (its Activity tab) (`PhoneHikeEmptyState.kt`, `PhoneHikeEmptyActions`).
 

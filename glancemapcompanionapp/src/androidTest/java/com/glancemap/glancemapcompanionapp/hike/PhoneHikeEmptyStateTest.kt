@@ -38,8 +38,10 @@ class PhoneHikeEmptyStateTest {
                 R.string.trails_title,
             ).map { compose.onNodeWithText(context.getString(it)) }
 
-        val tops = buttons.map { it.getUnclippedBoundsInRoot().top }
+        val bounds = buttons.map { it.getUnclippedBoundsInRoot() }
+        val tops = bounds.map { it.top }
         assertEquals(tops.sorted(), tops)
+        assertEquals("every action has the same width", 1, bounds.map { it.left to it.right }.distinct().size)
         buttons.forEach { it.performClick() }
         compose.runOnIdle { assertEquals(listOf("library", "create", "trip", "trails"), chosen) }
     }
