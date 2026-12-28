@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDownloadDiagnostics
 import com.glancemap.glancemapcompanionapp.library.OFFLINE_DATA_CHECK_PARALLELISM
 import com.glancemap.glancemapcompanionapp.library.PhoneOfflineDataCheckCache
 import com.glancemap.glancemapcompanionapp.map.storage.installPhoneDemFile
+import com.glancemap.trailcore.dem.MapterhornSharedTiles
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
@@ -40,6 +41,8 @@ internal data class PhoneOfflineDemBuild(
     val target: File,
     val temporary: File,
     val standardTarget: File? = null,
+    /** Keeps the Mapterhorn tiles that the run's next areas need too. */
+    val shared: MapterhornSharedTiles? = null,
 )
 
 /**
@@ -118,6 +121,8 @@ internal class PhoneOfflineBundleDemDownloader(
                         if (outcome.isUnavailable()) onTileUnavailable(tileId, status, run.available())
                     }.first
             }
+        // The last build leaves none; this removes what an interrupted run left when there was nothing more to build.
+        sharedTiles(elevationDirectory(), run.source).clear()
         val unavailable = outcomes.filterValues { it.isUnavailable() }.keys.toList()
         unavailableTiles.updateDem(request.source, unavailable.filterNot(run::isAvailable), run.available())
         val result =
@@ -163,7 +168,7 @@ internal class PhoneOfflineBundleDemDownloader(
         val detail = "${target.name} (${run.nextFetchNumber()}/${run.fetchCount})"
         onProgress(PhoneOfflineBundleProgress(phase = PhoneOfflineBundlePhase.DOWNLOADING_DEM, detail = detail))
         return try {
-            downloadFileToTarget(tileId, run.source, target) { progress -> onProgress(progress.copy(detail = detail)) }
+            downloadFileToTarget(run, tileId, target) { progress -> onProgress(progress.copy(detail = detail)) }
             run.markAvailable(tileId)
             PhoneOfflineDemTileOutcome.DOWNLOADED to HttpURLConnection.HTTP_OK
         } catch (error: PhoneOfflineHttpException) {
@@ -185,16 +190,19 @@ internal class PhoneOfflineBundleDemDownloader(
     }
 
     private suspend fun downloadFileToTarget(
+        run: PhoneOfflineDemRun,
         tileId: String,
-        source: PhoneOfflineDemSource,
         target: File,
         onProgress: (PhoneOfflineBundleProgress) -> Unit,
     ) {
         target.parentFile?.mkdirs()
         // Downloaded Mapterhorn tiles are kept and resumed, even when the completed file is being replaced.
         val temporary = File(target.parentFile, ".${target.name}.part")
-        val standardTarget = tileFile(PhoneOfflineDemSource.STANDARD, tileId).takeIf { source.writesStandardToo }
-        transfer.build(PhoneOfflineDemBuild(tileId, source, target, temporary, standardTarget), onProgress)
+        val standardTarget = tileFile(PhoneOfflineDemSource.STANDARD, tileId).takeIf { run.source.writesStandardToo }
+        val shared = sharedTiles(elevationDirectory(), run.source, run.nextBuilds(tileId))
+        // A forced download fetches its tiles anew instead of taking those kept from other areas.
+        if (run.isForced(tileId)) shared.clear()
+        transfer.build(PhoneOfflineDemBuild(tileId, run.source, target, temporary, standardTarget, shared), onProgress)
         if (!isUsable(temporary, target.name)) {
             temporary.delete()
             downloadFailure(PhoneOfflineBundleFailure.STORAGE)
@@ -211,6 +219,12 @@ internal class PhoneOfflineBundleDemDownloader(
     ): File = phoneOfflineDemFile(elevationDirectory(), source, tileId)
 }
 
+private fun sharedTiles(
+    elevationRoot: File,
+    source: PhoneOfflineDemSource,
+    nextAreas: List<String> = emptyList(),
+) = MapterhornSharedTiles(File(elevationRoot, source.id), SHARED_TILES, nextAreas)
+
 /** What one download run decided about each tile, from what the run already checked. */
 private class PhoneOfflineDemRun(
     request: PhoneOfflineDemRequest,
@@ -226,6 +240,14 @@ private class PhoneOfflineDemRun(
     fun reuses(tileId: String): Boolean = tileId !in forced && tileId in usable
 
     fun skips(tileId: String): Boolean = tileId !in forced && tileId !in usable && tileId in skipped
+
+    fun isForced(tileId: String): Boolean = tileId in forced
+
+    /** The areas after [tileId] that this run builds from tiles it may share. */
+    fun nextBuilds(tileId: String): List<String> {
+        val later = tileIds.drop(tileIds.indexOf(tileId) + 1)
+        return later.filterNot { reuses(it) || skips(it) || isForced(it) }
+    }
 
     fun isAvailable(tileId: String): Boolean = tileId in usable
 
@@ -244,6 +266,7 @@ private fun PhoneOfflineDemTileOutcome.isUnavailable(): Boolean =
         PhoneOfflineDemTileOutcome.REUSED, PhoneOfflineDemTileOutcome.DOWNLOADED -> false
     }
 
+private const val SHARED_TILES = "bundle"
 private const val PERCENT = 100
 private const val NANOS_PER_MILLI = 1_000_000L
 

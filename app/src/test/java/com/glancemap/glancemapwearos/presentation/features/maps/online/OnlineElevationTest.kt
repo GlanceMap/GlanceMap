@@ -97,6 +97,50 @@ class OnlineElevationTest {
             assertEquals(OnlineElevationStatus.Idle, elevation.status.value)
         }
 
+    @Test
+    fun keepsTheEdgesForTheAreasAroundAndDropsThemAfterFiveMinutes() =
+        runTest(UnconfinedTestDispatcher()) {
+            val elevation = createElevation()
+            elevation.showChamonix()
+            advanceTimeBy(1_500)
+            val south = listOf("N44E005", "N44E006", "N44E007")
+            val north = listOf("N46E005", "N46E006", "N46E007")
+            assertEquals(south + listOf("N45E005", "N45E007") + north, areas.nextAreas)
+            advanceTimeBy(4 * 60_000)
+            assertEquals(0, areas.dropped)
+
+            // The map moves on while the edges are still there, and the wait starts again.
+            elevation.onViewChanged(BoundingBox(45.90, 7.10, 45.95, 7.20), LatLong(45.92, 7.15))
+            advanceTimeBy(4 * 60_000)
+            assertEquals(listOf("N45E006", "N45E007"), areas.fetched)
+            assertEquals(0, areas.dropped)
+
+            advanceTimeBy(2 * 60_000)
+            assertEquals(1, areas.dropped)
+        }
+
+    @Test
+    fun theRestOfTheViewIsAmongTheNextAreas() =
+        runTest(UnconfinedTestDispatcher()) {
+            // Four areas in a row: the first is not around the last.
+            createElevation().onViewChanged(BoundingBox(45.1, 5.1, 45.9, 8.9), LatLong(45.5, 5.5))
+            advanceTimeBy(1_500)
+
+            assertEquals(listOf("N45E005", "N45E006", "N45E007", "N45E008"), areas.fetched)
+            assertTrue(areas.nextAreas.containsAll(areas.fetched.dropLast(1)))
+            assertFalse(areas.fetched.last() in areas.nextAreas)
+        }
+
+    @Test
+    fun aSessionThatNeedsNoElevationRemovesWhatAnEarlierOneLeft() =
+        runTest(UnconfinedTestDispatcher()) {
+            needed.value = false
+            createElevation()
+            advanceTimeBy(6 * 60_000)
+
+            assertEquals(1, areas.dropped)
+        }
+
     private fun OnlineElevation.showChamonix() {
         onViewChanged(BoundingBox(45.90, 6.85, 45.95, 6.90), LatLong(45.92, 6.87))
     }
@@ -108,6 +152,8 @@ class OnlineElevationTest {
 
     private class FakeAreas : ElevationAreas {
         val fetched = mutableListOf<String>()
+        var nextAreas = emptyList<String>()
+        var dropped = 0
         var failure: IOException? = null
         private val settled = mutableSetOf<String>()
 
@@ -119,12 +165,18 @@ class OnlineElevationTest {
         override suspend fun fetch(
             area: String,
             source: DemSource,
+            nextAreas: List<String>,
             onProgress: (Int) -> Unit,
         ) {
             fetched += area
+            this.nextAreas = nextAreas
             val error = failure
             if (error == null || error is FileNotFoundException) settled += area
             error?.let { throw it }
+        }
+
+        override suspend fun dropSharedTiles() {
+            dropped++
         }
     }
 }

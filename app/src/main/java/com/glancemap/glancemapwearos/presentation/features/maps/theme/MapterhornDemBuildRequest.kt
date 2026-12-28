@@ -4,9 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.service.diagnostics.DemDownloadDiagnostics
+import com.glancemap.glancemapwearos.presentation.features.maps.resolveDemFile
 import com.glancemap.trailcore.dem.MAPTERHORN_TILE_SIZE
 import com.glancemap.trailcore.dem.MapterhornHgtPlan
 import com.glancemap.trailcore.dem.MapterhornHgtStaging
+import com.glancemap.trailcore.dem.MapterhornSharedTiles
 import com.glancemap.trailcore.dem.terrariumHeights
 import java.io.File
 import java.io.FileNotFoundException
@@ -21,14 +23,33 @@ internal data class MapterhornDemBuildRequest(
     val target: File,
     val demRoot: File,
     val userAgent: String,
+    /** Keeps the tiles that areas still to come need too; null when this area is built on its own. */
+    val shared: MapterhornSharedTiles? = null,
     /** Turns a downloaded WebP tile into 512 × 512 heights; replaced in tests. */
     val decode: (File) -> FloatArray? = ::decodeWatchMapterhornHeights,
 )
 
+/** True when an elevation area is on the watch, or the server has said that there is no land in it. */
+internal fun isDemAreaSettled(
+    demRoot: File,
+    tileId: String,
+): Boolean = resolveDemFile(listOf(demRoot), tileId) != null || isDemTileMarkedUnavailable(demRoot, tileId)
+
+/**
+ * The tiles that [job] keeps between two areas, for those of [nextAreas] that are not settled yet. Map downloads, the
+ * elevation download for one map and online elevation can run at the same time, so each has its own [job] name.
+ */
+internal fun sharedMapterhornTiles(
+    demRoot: File,
+    job: String,
+    nextAreas: Collection<String> = emptyList(),
+): MapterhornSharedTiles = MapterhornSharedTiles(demRoot, job, nextAreas.filterNot { isDemAreaSettled(demRoot, it) })
+
 /**
  * Builds one elevation file from Mapterhorn on the watch: each covering tile (about 12 for Standard, 60 for Detailed)
  * is downloaded into a staging folder beside the target, resuming a partial one, and kept, so a retry continues
- * where it stopped. The tiles are then resampled into the HGT file row by row, holding one row of tiles in memory.
+ * where it stopped. Tiles that the area before it left in [MapterhornDemBuildRequest.shared] are not asked for again.
+ * The tiles are then resampled into the HGT file row by row, holding one row of tiles in memory.
  *
  * When the area has no data (every tile 404, or sea only), the old `.hgt.missing` marker is written and a
  * [FileNotFoundException] thrown, exactly as when the old servers answered 404. [onProgress] reports finished tiles.
@@ -44,7 +65,7 @@ internal fun buildMapterhornDemFile(
     val plan =
         MapterhornHgtPlan.of(request.tileId, request.source.resolution)
             ?: throw FileNotFoundException("HTTP 404 for Mapterhorn ${request.tileId}: not a 1° tile")
-    val staging = MapterhornHgtStaging(request.target, plan)
+    val staging = MapterhornHgtStaging(request.target, plan, request.shared)
     staging.prepare()
     val pending = staging.pending()
     var done = (plan.tiles.size - pending.size).toLong()
@@ -102,9 +123,17 @@ private fun installBuiltDem(
     runCatching { validateDemTileFile(request.target) }.onFailure { request.target.delete() }.getOrThrow()
 }
 
-/** Removes the staged Mapterhorn tiles of an elevation file whose download is given up or forced again. */
-internal fun discardMapterhornDemStaging(target: File) {
+/**
+ * Removes what is kept of an elevation file whose download is given up or forced again: its partial file, its staged
+ * tiles, and the tiles other areas left in [shared], since a forced download must fetch every tile anew.
+ */
+internal fun discardMapterhornDemStaging(
+    target: File,
+    shared: MapterhornSharedTiles,
+) {
+    File(target.parentFile, ".${target.name}.part").delete()
     MapterhornHgtStaging.stagingDirectoryFor(target).deleteRecursively()
+    shared.clear()
 }
 
 /** Heights of a downloaded Mapterhorn WebP tile, or null when it is not a readable 512 × 512 image. */

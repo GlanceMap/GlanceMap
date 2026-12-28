@@ -236,10 +236,11 @@ still required before treating the restored inline path or this assist as effect
 ## Manual partial-file cleanup
 
 Settings → Clear partial files counts and deletes hidden `.part` files at the existing transfer,
-map/POI/GPX, routing, DEM and theme staging roots, plus completed `.map.zip`/`.poi.zip` archives
+map/POI/GPX, routing, DEM (Standard and Detailed) and theme staging roots, the Mapterhorn tiles staged in hidden
+`.tiles` folders for an unfinished elevation file or kept for its neighbour, plus completed `.map.zip`/`.poi.zip` archives
 directly inside private `oam_downloads`. These archives are retained after interrupted bundle installs;
 clearing them forces the next attempt to download again. Installed files and arbitrary ZIPs outside
-that staging directory are excluded. Automatic seven-day cleanup remains hidden-`.part` only.
+that staging directory are excluded. Automatic seven-day cleanup covers hidden `.part` files and staged tiles only.
 
 Bundle operations, standalone DEM jobs and registered phone transfer jobs protect cleanup until
 their worker jobs, including cancellation cleanup/children, complete. Cleanup skips in-use files

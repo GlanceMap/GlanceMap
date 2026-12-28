@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
+import com.glancemap.trailcore.dem.isStagedMapterhornFile
 import java.io.File
 
 /**
@@ -42,6 +43,7 @@ internal fun phoneOfflineFileStamps(roots: List<File>): Map<String, String> =
                 .walkTopDown()
                 .maxDepth(MAX_DEPTH)
                 .filter { file -> file.isFile && !file.name.startsWith(".") && !file.name.isPartialDownload() }
+                .filterNot(::isStagedMapterhornFile)
                 .toList()
         }.associate { file -> file.absolutePath to "${file.length()}:${file.lastModified()}" }
 

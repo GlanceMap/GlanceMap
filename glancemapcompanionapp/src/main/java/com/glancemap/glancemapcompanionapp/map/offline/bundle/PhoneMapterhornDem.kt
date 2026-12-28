@@ -23,7 +23,8 @@ private const val NANOS_PER_MILLI = 1_000_000L
 
 /**
  * Builds one elevation file from Mapterhorn: downloads the tiles covering the 1° tile into a staging folder beside
- * [target] (a finished tile is never fetched again, a partial one resumes), then resamples them into [temporary] in
+ * [target] (a finished tile is never fetched again, a partial one resumes, and those that the area before it left in
+ * [PhoneOfflineDemBuild.shared] are taken over), then resamples them into [temporary] in
  * the same format and under the same name the old dem3 and Skadi files had.
  *
  * Fine stores the downloaded zoom-12 tiles themselves (see [installFineDem]).
@@ -39,7 +40,7 @@ internal suspend fun PhoneOfflineBundleHttpClient.buildMapterhornDem(
     val plan =
         MapterhornHgtPlan.of(request.tileId, request.source.resolution, request.source.mapterhornZoom)
             ?: throw PhoneOfflineHttpException(HttpURLConnection.HTTP_NOT_FOUND, request.tileId)
-    val staging = MapterhornHgtStaging(request.target, plan)
+    val staging = MapterhornHgtStaging(request.target, plan, request.shared)
     withContext(Dispatchers.IO) { staging.prepare() }
     val pending = staging.pending()
     var done = plan.tiles.size - pending.size

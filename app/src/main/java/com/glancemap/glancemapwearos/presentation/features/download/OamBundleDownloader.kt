@@ -35,6 +35,7 @@ import com.glancemap.glancemapwearos.data.repository.PoiRepository
 import com.glancemap.glancemapwearos.data.repository.internal.AtomicStreamWriter
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.createMissingDemMarker
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.discardMapterhornDemStaging
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.sharedMapterhornTiles
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.validateDemTileFile
 import com.glancemap.trailcore.download.isNewerThan
 import kotlinx.coroutines.Dispatchers
@@ -681,6 +682,7 @@ class OamBundleDownloader(
                                 downloadDemTile(
                                     areaId = area.id,
                                     tileId = safeTileId,
+                                    nextTileIds = requiredTiles.drop(tileIndex + 1),
                                     source = selection.demSource,
                                     forceDownload = forceDownload,
                                     onProgress = { progress ->
@@ -1123,6 +1125,7 @@ class OamBundleDownloader(
     private suspend fun downloadDemTile(
         areaId: String,
         tileId: String,
+        nextTileIds: List<String>,
         source: DemSource,
         forceDownload: Boolean,
         onProgress: (OamDownloadProgress) -> Unit,
@@ -1159,7 +1162,7 @@ class OamBundleDownloader(
                 val detail = context.resources.getString(R.string.download_dem, safeTileId)
                 val file =
                     buildOamMapterhornDem(
-                        OamMapterhornDemRequest(safeTileId, source, targetFile, demRoot, detail),
+                        OamMapterhornDemRequest(safeTileId, source, targetFile, demRoot, detail, nextTileIds),
                         activeConnections,
                         onProgress,
                     )
@@ -1231,12 +1234,8 @@ class OamBundleDownloader(
         tileId: String,
         source: DemSource,
     ) {
-        val targetFile = demTileTargetFile(tileId, source)
-        File(
-            targetFile.parentFile ?: Dem3CoverageUtils.demRootDir(context, source),
-            ".${targetFile.name}.part",
-        ).delete()
-        discardMapterhornDemStaging(targetFile)
+        val shared = sharedMapterhornTiles(Dem3CoverageUtils.demRootDir(context, source), OAM_SHARED_TILES)
+        discardMapterhornDemStaging(demTileTargetFile(tileId, source), shared)
     }
 
     private fun demTileTargetFile(

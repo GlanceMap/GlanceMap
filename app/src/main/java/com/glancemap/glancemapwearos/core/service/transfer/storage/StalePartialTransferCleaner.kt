@@ -2,13 +2,13 @@ package com.glancemap.glancemapwearos.core.service.transfer.storage
 
 import android.content.Context
 import android.util.Log
+import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.routing.routingSegmentsDir
 import java.io.File
 import java.util.concurrent.TimeUnit
 
 internal object StalePartialTransferCleaner {
     private const val TAG = "StalePartialCleaner"
-    private const val DEM_DIR_NAME = "dem3"
     private val STALE_AGE_MS = TimeUnit.DAYS.toMillis(7)
 
     fun scan(context: Context): PartialFilesSummary {
@@ -77,10 +77,7 @@ internal object StalePartialTransferCleaner {
                 add(bundleDownloads)
                 add(routingSegmentsDir(context))
                 add(File(context.filesDir, "mapsforge-themes/.transfers"))
-                add(
-                    context.getExternalFilesDir(DEM_DIR_NAME)
-                        ?: File(context.getDir("maps", Context.MODE_PRIVATE), DEM_DIR_NAME),
-                )
+                addAll(DemSource.entries.map { it.rootDir(context) })
             }
 
         return findPartialCleanupFiles(roots, bundleDownloads, includeBundleArchives)

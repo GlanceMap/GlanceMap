@@ -155,4 +155,215 @@ class MapterhornHgtStagingTest {
         assertTrue(staging.allNotFound())
         assertTrue(staging.pending().isEmpty())
     }
+
+    @Test
+    fun neighbouringAreasDownloadTheirCommonTilesOnceAndGetTheSameElevation() {
+        val run = Run("run", listOf("N45E002", "N45E003"))
+        val alone = Run("alone", listOf("N45E003"))
+
+        run.build("N45E002")
+        // Only the five tiles of the shared column wait for the area to come.
+        assertEquals(5, run.sharedFiles().size)
+        run.build("N45E003")
+        alone.build("N45E003")
+
+        assertEquals(35, run.requested.size)
+        assertEquals(35, run.requested.toSet().size)
+        assertEquals(20, alone.requested.size)
+        assertArrayEquals(alone.elevationOf("N45E003"), run.elevationOf("N45E003"))
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun aRunOfTenAreasAsksForEachTileOnceAndLeavesNothing() {
+        val areas = (45..46).flatMap { latitude -> (2..6).map { HgtTileId(latitude, it).name } }
+        val run = Run("ten", areas, convert = false)
+
+        areas.forEach { area ->
+            run.build(area)
+            // Never more than the edges of the areas still to come.
+            assertTrue(run.sharedFiles().size <= 17)
+        }
+
+        val plans = areas.map { run.staging(it).plan }
+        assertEquals(190, plans.sumOf { it.tiles.size })
+        assertEquals(135, run.requested.size)
+        assertEquals(135, run.requested.toSet().size)
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun anInterruptedRunResumesWithTheTilesItShared() {
+        val areas = listOf("N45E002", "N45E003", "N46E002")
+        val run = Run("interrupted", areas, convert = false)
+        run.build("N45E002")
+        val second = run.staging("N45E003")
+        second.prepare()
+        val pending = second.pending()
+        assertEquals(15, pending.size)
+        pending.take(4).forEach { run.download(second, it) }
+        second.partFile(pending[4]).writeBytes(byteArrayOf(1))
+        val waiting = run.sharedFiles()
+        assertTrue(waiting.isNotEmpty())
+
+        // The app starts again: nothing but the files is known.
+        val resumed = Run("interrupted", areas, convert = false)
+        assertEquals(waiting, resumed.sharedFiles())
+        resumed.build("N45E003")
+        assertEquals(pending.drop(4), resumed.requested)
+        resumed.build("N46E002")
+
+        val all = run.requested + resumed.requested
+        assertEquals(all.size, all.toSet().size)
+        assertTrue(resumed.leftovers().isEmpty())
+    }
+
+    @Test
+    fun anUnreadableSharedTileIsDownloadedAgainAndNotHandedOn() {
+        val run = Run("unreadable", listOf("N45E002", "N45E003", "N46E003"))
+        run.build("N45E002")
+        // Waiting for both: the north-west corner tile of N45E003.
+        val second = run.staging("N45E003").plan
+        val corner = second.tiles.first()
+        val cornerName = run.staging("N45E003").tileFile(corner).name
+        val shared = run.sharedFiles().single { it.name == cornerName }
+        shared.writeText("damaged")
+        run.requested.clear()
+
+        assertTrue(runCatching { run.build("N45E003") }.exceptionOrNull() is IOException)
+
+        assertEquals(listOf(corner), run.staging("N45E003").pending())
+        assertFalse(shared.exists())
+        run.requested.clear()
+        run.build("N45E003")
+        assertEquals(listOf(corner), run.requested)
+        assertEquals("10-${corner.x}-${corner.y}", shared.readText())
+        run.build("N46E003")
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun aClearedFolderMeansFreshTiles() {
+        val run = Run("forced", listOf("N45E002", "N45E003"), convert = false)
+        run.build("N45E002")
+        run.requested.clear()
+
+        run.shared().clear()
+        run.build("N45E003")
+
+        assertEquals(run.staging("N45E003").plan.tiles, run.requested)
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun tilesTheServerDoesNotHaveAreAskedForOnce() {
+        val run = Run("sea", listOf("N40W030", "N40W029"), convert = false, serverHasTiles = false)
+
+        run.build("N40W030")
+        assertTrue(run.sharedFiles().isNotEmpty())
+        assertTrue(run.sharedFiles().all { it.extension == "404" })
+        run.build("N40W029")
+
+        assertEquals(run.requested.size, run.requested.toSet().size)
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun aSharedTileCountsMoreThanAnOldNoteThatThereWasNone() {
+        val run = Run("note", listOf("N45E002", "N45E003"), convert = false)
+        run.build("N45E002")
+        val tile = run.sharedFiles().first()
+        File(tile.parentFile, "${tile.nameWithoutExtension}.404").createNewFile()
+
+        val second = run.staging("N45E003")
+        second.prepare()
+
+        assertTrue(File(second.directory, tile.name).isFile)
+        assertFalse(File(second.directory, "${tile.nameWithoutExtension}.404").exists())
+        run.build("N45E003")
+        assertTrue(run.leftovers().isEmpty())
+    }
+
+    @Test
+    fun jobsRunningTogetherKeepTheirTilesApart() {
+        val root = folder.newFolder("jobs")
+        val bundle = Run("bundle", listOf("N45E002", "N45E003"), convert = false, root = root)
+        val online = Run("online", listOf("N46E006"), convert = false, root = root)
+        bundle.build("N45E002")
+        val waiting = bundle.sharedFiles()
+
+        online.build("N46E006")
+        online.shared().clear()
+
+        assertEquals(waiting, bundle.sharedFiles())
+        bundle.build("N45E003")
+        assertEquals(35, bundle.requested.size)
+    }
+
+    @Test
+    fun stagedFilesAreRecognisedInBothKindsOfFolder() {
+        val target = File(folder.root, "N45/N45E006.hgt.zip")
+        val staging = MapterhornHgtStaging(target, MapterhornHgtPlan(HgtTileId(45, 6), HgtResolution.STANDARD))
+        val name = staging.tileFile(staging.plan.tiles.first())
+
+        assertTrue(isStagedMapterhornFile(name))
+        assertTrue(isStagedMapterhornFile(File(MapterhornSharedTiles(folder.root, "online").directory, name.name)))
+        assertFalse(isStagedMapterhornFile(target))
+    }
+
+    /** Builds areas one after the other as the apps do, from tiles whose content and heights follow their number. */
+    private inner class Run(
+        private val job: String,
+        private val areas: List<String>,
+        private val convert: Boolean = true,
+        private val serverHasTiles: Boolean = true,
+        private val root: File = File(folder.root, job),
+    ) {
+        val requested = mutableListOf<MapterhornTileId>()
+
+        fun shared(area: String? = null) = MapterhornSharedTiles(root, job, areas.drop(areas.indexOf(area) + 1))
+
+        fun sharedFiles(): List<File> {
+            val files = shared().directory.listFiles() ?: return emptyList()
+            return files.sorted()
+        }
+
+        fun staging(area: String): MapterhornHgtStaging {
+            val plan = MapterhornHgtPlan.of(area, HgtResolution.STANDARD)!!
+            return MapterhornHgtStaging(File(root, "${area.take(3)}/$area.hgt.zip"), plan, shared(area))
+        }
+
+        fun build(area: String) {
+            val staging = staging(area)
+            staging.prepare()
+            staging.pending().forEach { download(staging, it) }
+            if (convert) staging.convert(staging.target, decode = ::decode)
+            staging.clear()
+        }
+
+        fun download(
+            staging: MapterhornHgtStaging,
+            id: MapterhornTileId,
+        ) {
+            requested += id
+            if (!serverHasTiles) return staging.markNotFound(id)
+            staging.partFile(id).writeText("${id.zoom}-${id.x}-${id.y}")
+            staging.complete(id)
+        }
+
+        fun elevationOf(area: String): ByteArray {
+            val built = ZipFile(staging(area).target)
+            return built.use { zip -> zip.getInputStream(zip.entries().nextElement()).readBytes() }
+        }
+
+        /** Staged tiles and folders that a finished run should not leave. */
+        fun leftovers(): List<File> = root.walkTopDown().filter { it.name.endsWith(".tiles") }.toList()
+
+        private fun decode(file: File): FloatArray? {
+            val parts = file.readText().split("-")
+            if (parts.size != 3) return null
+            val (_, x, y) = parts
+            return FloatArray(MAPTERHORN_TILE_SIZE * MAPTERHORN_TILE_SIZE) { x.toInt() + y.toInt() + it % 97f }
+        }
+    }
 }

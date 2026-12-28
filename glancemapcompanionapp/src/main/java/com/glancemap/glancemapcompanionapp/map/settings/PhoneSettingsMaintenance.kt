@@ -46,6 +46,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrat
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageMigrationState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.titleResource
+import com.glancemap.trailcore.dem.isStagedMapterhornFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -106,7 +107,8 @@ internal fun clearPhoneCaches(context: Context): Long =
         if (entry.deleteRecursively()) bytes else 0L
     }
 
-internal fun isPhonePartialFileName(name: String): Boolean = name.endsWith(".part")
+/** A partial download or import, or a Mapterhorn tile kept for an elevation file that was never finished. */
+internal fun isPhonePartialFile(file: File): Boolean = file.name.endsWith(".part") || isStagedMapterhornFile(file)
 
 internal fun phonePartialFiles(
     context: Context,
@@ -115,7 +117,7 @@ internal fun phonePartialFiles(
     val storage = PhoneOfflineStorage(context)
     return listOf(storage.activeRoot(), storage.bundleDownloadDirectory())
         .distinctBy { it.absolutePath }
-        .flatMap { root -> root.walkTopDown().filter { it.isFile && isPhonePartialFileName(it.name) }.toList() }
+        .flatMap { root -> root.walkTopDown().filter { it.isFile && isPhonePartialFile(it) }.toList() }
         .filter { nowMillis - it.lastModified() >= PHONE_PARTIAL_FILE_MIN_AGE_MILLIS }
 }
 

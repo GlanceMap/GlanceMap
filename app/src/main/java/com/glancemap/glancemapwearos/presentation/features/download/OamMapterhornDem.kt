@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.presentation.features.download
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.MapterhornDemBuildRequest
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.buildMapterhornDemFile
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.sharedMapterhornTiles
 import com.glancemap.trailcore.dem.MapterhornHgtStaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -11,6 +12,8 @@ import java.io.File
 import java.net.HttpURLConnection
 import kotlin.coroutines.coroutineContext
 
+/** Names the folder of the tiles that the areas of a bundle share. */
+internal const val OAM_SHARED_TILES = "bundle"
 private const val OAM_DEM_USER_AGENT = "GlanceMap-WearOS-DEM-Downloader/1.0"
 
 /** One bundle elevation file to build from Mapterhorn, with the progress label the bundle shows for it. */
@@ -20,6 +23,8 @@ internal data class OamMapterhornDemRequest(
     val target: File,
     val demRoot: File,
     val progressDetail: String,
+    /** The bundle's areas after this one, which may need some of the same tiles. */
+    val nextTileIds: List<String>,
 )
 
 /**
@@ -46,6 +51,7 @@ internal suspend fun buildOamMapterhornDem(
                         target = request.target,
                         demRoot = request.demRoot,
                         userAgent = OAM_DEM_USER_AGENT,
+                        shared = sharedMapterhornTiles(request.demRoot, OAM_SHARED_TILES, request.nextTileIds),
                     ),
                 onConnectionOpened = { connection ->
                     current?.let(activeConnections::remove)

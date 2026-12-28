@@ -100,16 +100,111 @@ class MapterhornDemBuildTest {
         assertTrue(File(request.target.parentFile, "N45E006.hgt.missing").isFile)
     }
 
-    private fun request(): MapterhornDemBuildRequest {
-        val root = folder.newFolder("dem3")
-        return MapterhornDemBuildRequest(
-            tileId = "N45E006",
+    @Test
+    fun theNextAreaReusesTheTilesOfTheCommonEdge() {
+        buildSharing("N45E006", next = listOf("N45E007"))
+        val kept = sharedFolder.list().orEmpty()
+        assertTrue(kept.isNotEmpty())
+
+        buildSharing("N45E007", next = emptyList())
+
+        assertEquals(requested.size, requested.toSet().size)
+        assertEquals(tilesOf("N45E006").size + tilesOf("N45E007").size - kept.size, requested.size)
+        assertNothingStaged()
+    }
+
+    @Test
+    fun tilesAreNotKeptForAreasAlreadyThereOrWithoutLand() {
+        File(root, "N45").mkdirs()
+        File(root, "N45/N45E007.hgt.zip").writeText("built earlier")
+        File(root, "N45/N45E005.hgt.missing").createNewFile()
+
+        buildSharing("N45E006", next = listOf("N45E005", "N45E007"))
+
+        assertNothingStaged()
+    }
+
+    @Test
+    fun anInterruptedNeighbourResumesWithTheSharedTiles() {
+        buildSharing("N45E006", next = listOf("N45E007"))
+        requested.clear()
+        val stop = IOException("connection reset")
+
+        val failure =
+            runCatching {
+                buildSharing("N45E007", next = emptyList()) { url ->
+                    if (requested.size == 3) throw stop
+                    serve(url)
+                }
+            }.exceptionOrNull()
+        assertEquals(stop, failure)
+        buildSharing("N45E007", next = emptyList())
+
+        val column = tilesOf("N45E006").toSet()
+        assertEquals(tilesOf("N45E007").filterNot { it in column }, requested)
+        assertNothingStaged()
+    }
+
+    @Test
+    fun aForcedAreaFetchesEveryTileAnew() {
+        buildSharing("N45E006", next = listOf("N45E007"))
+        requested.clear()
+
+        discardMapterhornDemStaging(target("N45E007"), sharedMapterhornTiles(root, JOB))
+        buildSharing("N45E007", next = emptyList())
+
+        assertEquals(tilesOf("N45E007"), requested)
+        assertNothingStaged()
+    }
+
+    @Test
+    fun anUnreadableSharedTileIsFetchedAgain() {
+        buildSharing("N45E006", next = listOf("N45E007"))
+        val damaged = sharedFolder.listFiles()!!.minOf { it }.apply { writeText("damaged") }
+        requested.clear()
+
+        assertTrue(runCatching { buildSharing("N45E007", next = emptyList()) }.exceptionOrNull() is IOException)
+        requested.clear()
+        buildSharing("N45E007", next = emptyList())
+
+        val (zoom, x, y) = damaged.nameWithoutExtension.split("-")
+        assertEquals(listOf("https://tiles.mapterhorn.com/$zoom/$x/$y.webp"), requested)
+        assertNothingStaged()
+    }
+
+    private val root: File by lazy { folder.newFolder("dem3") }
+    private val sharedFolder: File get() = File(root, ".$JOB.tiles")
+
+    private fun target(area: String) = File(File(root, area.take(3)).apply { mkdirs() }, "$area.hgt.zip")
+
+    private fun tilesOf(area: String) = MapterhornHgtPlan.of(area, HgtResolution.STANDARD)!!.tiles.map { it.url() }
+
+    private fun buildSharing(
+        area: String,
+        next: List<String>,
+        openConnection: (URL) -> HttpURLConnection = ::serve,
+    ) {
+        val request =
+            request(area).copy(
+                shared = sharedMapterhornTiles(root, JOB, next),
+                decode = { file -> if (file.readText() == "damaged") null else flat(1500f) },
+            )
+        buildMapterhornDemFile(request, openConnection = openConnection)
+        validateDemTileFile(request.target)
+    }
+
+    private fun assertNothingStaged() {
+        assertEquals(emptyList<File>(), root.walkTopDown().filter { it.name.startsWith(".") }.toList())
+    }
+
+    private fun request(area: String = "N45E006") =
+        MapterhornDemBuildRequest(
+            tileId = area,
             source = DemSource.MAPSFORGE_DEM3,
-            target = File(File(root, "N45").apply { mkdirs() }, "N45E006.hgt.zip"),
+            target = target(area),
             demRoot = root,
             userAgent = "GlanceMap-test",
         )
-    }
 
     private fun serve(
         url: URL,
@@ -141,4 +236,8 @@ class MapterhornDemBuildTest {
     }
 
     private fun MapterhornDemBuildRequest.decoding(height: Float) = copy(decode = { flat(height) })
+
+    private companion object {
+        const val JOB = "test"
+    }
 }

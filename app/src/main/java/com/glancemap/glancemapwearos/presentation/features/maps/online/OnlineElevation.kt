@@ -11,10 +11,12 @@ import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemeRepository
 import com.glancemap.glancemapwearos.presentation.features.maps.demTileId
-import com.glancemap.glancemapwearos.presentation.features.maps.resolveDemFile
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.MapterhornDemBuildRequest
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.buildMapterhornDemFile
-import com.glancemap.glancemapwearos.presentation.features.maps.theme.isDemTileMarkedUnavailable
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.isDemAreaSettled
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.sharedMapterhornTiles
+import com.glancemap.trailcore.dem.HgtTileId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -42,6 +44,8 @@ import kotlin.math.floor
 private const val MAX_AREAS_IN_VIEW = 4
 private const val VIEW_SETTLE_MS = 1_000L
 private const val RETRY_MS = 60_000L
+private const val SHARED_TILES_KEPT_MS = 5 * 60_000L
+private const val SHARED_TILES = "online"
 private const val MIN_FREE_BYTES = 100L * 1024L * 1024L
 private const val ELEVATION_USER_AGENT = "WatchOnlineMapTrial/1 (Wear OS)"
 
@@ -60,6 +64,13 @@ internal fun elevationAreasInView(
         .map { (row, column) -> demTileId(row, column) }
 }
 
+/** The eight areas around [area], where the map can move next. */
+internal fun elevationAreasAround(area: String): List<String> {
+    val center = HgtTileId.parse(area) ?: return emptyList()
+    val around = (-1..1).flatMap { row -> (-1..1).map { column -> row to column } } - (0 to 0)
+    return around.map { (row, column) -> demTileId(center.southLatitude + row, center.westLongitude + column) }
+}
+
 /** Where elevation areas are kept; replaced in tests. */
 internal interface ElevationAreas {
     /** True when the area is on the watch, or the server has said that there is no land in it. */
@@ -68,12 +79,19 @@ internal interface ElevationAreas {
         source: DemSource,
     ): Boolean
 
-    /** Fetches one area. Throws [FileNotFoundException] when it has no land, another [IOException] when it failed. */
+    /**
+     * Fetches one area, and keeps the tiles that [nextAreas] need too until [dropSharedTiles]. Throws
+     * [FileNotFoundException] when it has no land, another [IOException] when it failed.
+     */
     suspend fun fetch(
         area: String,
         source: DemSource,
+        nextAreas: List<String>,
         onProgress: (Int) -> Unit,
     )
+
+    /** Deletes the tiles kept for a next area. */
+    suspend fun dropSharedTiles()
 }
 
 internal sealed interface OnlineElevationStatus {
@@ -89,6 +107,9 @@ internal sealed interface OnlineElevationStatus {
 /**
  * Fetches the elevation of the areas in view while [needed] is true, one area at a time, and keeps it with the
  * elevation downloaded for map files. Hill shading, slope, live elevation and 3D then read it like any other.
+ *
+ * The tiles along the edges of the latest area are kept for [SHARED_TILES_KEPT_MS] after the view is complete, so
+ * that moving the map on to a neighbouring area does not download them again.
  */
 internal class OnlineElevation(
     private val areas: ElevationAreas,
@@ -128,20 +149,25 @@ internal class OnlineElevation(
         _centerReady.value = view.isEmpty() || areas.isSettled(view.first(), source)
         while (view.any { !areas.isSettled(it, source) }) {
             delay(VIEW_SETTLE_MS)
-            val complete = view.filterNot { areas.isSettled(it, source) }.all { fetch(it, source) }
+            val complete = view.filterNot { areas.isSettled(it, source) }.all { fetch(it, view, source) }
             _status.value = if (complete) OnlineElevationStatus.Idle else OnlineElevationStatus.Failed
             if (!complete) delay(RETRY_MS)
         }
+        // Also reached when nothing is needed, which removes what an earlier session left.
+        delay(SHARED_TILES_KEPT_MS)
+        areas.dropSharedTiles()
     }
 
     /** False when the area could not be fetched for now. */
     private suspend fun fetch(
         area: String,
+        view: List<String>,
         source: DemSource,
     ): Boolean {
         _status.value = OnlineElevationStatus.Loading(percent = 0)
+        val nextAreas = (view + elevationAreasAround(area)).distinct() - area
         try {
-            areas.fetch(area, source) { _status.value = OnlineElevationStatus.Loading(it) }
+            areas.fetch(area, source, nextAreas) { _status.value = OnlineElevationStatus.Loading(it) }
         } catch (_: FileNotFoundException) {
             // Only sea here, and marked as such: nothing to draw, and nothing to ask for again.
         } catch (_: IOException) {
@@ -197,15 +223,17 @@ internal class StoredElevationAreas(
     override suspend fun isSettled(
         area: String,
         source: DemSource,
-    ): Boolean =
+    ): Boolean = withContext(Dispatchers.IO) { isDemAreaSettled(source.rootDir(context), area) }
+
+    override suspend fun dropSharedTiles() =
         withContext(Dispatchers.IO) {
-            val root = source.rootDir(context)
-            resolveDemFile(listOf(root), area) != null || isDemTileMarkedUnavailable(root, area)
+            DemSource.entries.forEach { sharedMapterhornTiles(it.rootDir(context), SHARED_TILES).clear() }
         }
 
     override suspend fun fetch(
         area: String,
         source: DemSource,
+        nextAreas: List<String>,
         onProgress: (Int) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val job = currentCoroutineContext()
@@ -223,11 +251,16 @@ internal class StoredElevationAreas(
                         target = File(folder, source.localFileName(area)),
                         demRoot = root,
                         userAgent = ELEVATION_USER_AGENT,
+                        shared = sharedMapterhornTiles(root, SHARED_TILES, nextAreas),
                     ),
                 onProgress = { done, total -> onProgress((done * 100 / (total ?: 1L).coerceAtLeast(1L)).toInt()) },
                 ensureActive = { job.ensureActive() },
             )
             result = "ok"
+        } catch (error: CancellationException) {
+            // The map moved on; the tiles already here are used when this area is needed again.
+            result = "cancelled"
+            throw error
         } catch (error: IOException) {
             result = error.javaClass.simpleName
             throw error

@@ -199,6 +199,26 @@ the bundle HTTP client (same retries, `.part` resume and cancel) and logs `event
 answers 404 is treated as void; a 1° tile with no land (sea only) or no tile at all is remembered as not offered,
 like a 404 used to be.
 
+Neighbouring 1° tiles need the same Mapterhorn tiles along their common edge. `MapterhornSharedTiles` keeps those
+between two builds, for the phone and the watch, so each is downloaded once per run. They wait in one hidden
+`.<job>.tiles/` folder in the source's root (on the phone `.bundle.tiles/`):
+
+- A build moves the tiles it needs from there into its own staging folder. Only after its elevation file is
+  converted, so with every tile decoded, does `staging.clear()` hand on those that a tile still to be built in this run
+  needs, and delete the rest. A Mapterhorn tile is therefore only ever in one place, an unreadable one is deleted
+  and never handed on, and the last build of a run leaves nothing. The folder holds at most the edges of the 1° tiles
+  still to come.
+- Notes of tiles the server does not have (`.404`) are shared the same way.
+- A stopped run leaves the folder for the next attempt, like the staging folders. On the phone the next finished
+  elevation download of that source empties it. "Clear partial files" counts and deletes staged and shared tiles too.
+- A forced 1° tile empties the folder first, so it takes no kept tile, and none is kept for it. Updating several
+  1° tiles by force therefore still downloads their common edges twice.
+- The phone builds one 1° tile at a time. On the watch a map download, the elevation download for one map and online
+  elevation can run together, so each has its own folder (`bundle`, `map`, `online`).
+
+Ten 1° tiles in a 2 × 5 block (N45–N46, E002–E006) take 135 requests instead of 190 for Standard, 493 instead of
+594 for Detailed and 1,972 instead of 2,170 for Fine.
+
 Each built file carries a marker, the ZIP archive comment or the gzip header comment
 `glancemap-dem source=mapterhorn version=1 zoom=N`. Files downloaded earlier from Mapsforge DEM3 or Mapzen/AWS Skadi
 have no marker and keep working.

@@ -23,6 +23,8 @@ class PhoneOfflineBundleFileChangesTest {
         PhoneOfflineBundleFileChanges.begin(roots)
         // Partial downloads and hidden files come and go without changing what is installed.
         roots[3].resolve("mapsforge_dem3/N45/.N45E007.hgt.zip.part").writeText("partial")
+        val kept = roots[3].resolve("mapsforge_dem3/.bundle.tiles/10-529-364.webp")
+        kept.apply { parentFile?.mkdirs() }.writeText("kept for the next area")
 
         assertFalse(PhoneOfflineBundleFileChanges.finish(roots))
     }

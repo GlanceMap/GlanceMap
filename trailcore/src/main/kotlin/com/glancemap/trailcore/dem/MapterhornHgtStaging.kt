@@ -9,11 +9,13 @@ import java.io.IOException
  *
  * A 1° tile needs about 12 (Standard) to 60 (Detailed) Mapterhorn requests. Each finished request is kept, so an
  * interrupted download resumes with the tiles still missing; a tile the server does not have is remembered with an
- * empty `.404` file. The folder is removed once the elevation file is installed or given up.
+ * empty `.404` file. The folder is removed once the elevation file is installed or given up; tiles that a neighbouring
+ * area needs too are first handed to [shared].
  */
 class MapterhornHgtStaging(
     val target: File,
     val plan: MapterhornHgtPlan,
+    private val shared: MapterhornSharedTiles? = null,
 ) {
     val directory: File = stagingDirectoryFor(target)
 
@@ -27,8 +29,10 @@ class MapterhornHgtStaging(
     /** Tiles still to download (neither stored nor known missing), in plan order. */
     fun pending(): List<MapterhornTileId> = plan.tiles.filterNot { tileFile(it).isFile || notFoundFile(it).isFile }
 
+    /** Creates the folder and moves in the tiles that areas finished before this one left for it. */
     fun prepare() {
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create ${directory.name}")
+        shared?.giveTo(this)
     }
 
     fun markNotFound(id: MapterhornTileId) {
@@ -75,11 +79,19 @@ class MapterhornHgtStaging(
             .use(converter::write)
     }
 
+    /** Removes the folder once its tiles are converted, after handing on those that the areas still to come need. */
     fun clear() {
+        shared?.keepFrom(this)
         directory.deleteRecursively()
     }
 
     companion object {
         fun stagingDirectoryFor(target: File): File = File(target.parentFile, ".${target.name}.tiles")
     }
+}
+
+/** True for a file in a [MapterhornHgtStaging] or [MapterhornSharedTiles] folder: part of an unfinished build. */
+fun isStagedMapterhornFile(file: File): Boolean {
+    val folder = file.parentFile?.name.orEmpty()
+    return folder.startsWith(".") && folder.endsWith(".tiles")
 }
