@@ -43,6 +43,19 @@ internal class PhoneMapPoiFarCategoryPreferences(
             .apply()
     }
 
+    /** Drops the saved answers for [categoryIds], so they follow their defaults again. */
+    fun forget(
+        fileName: String,
+        categoryIds: Set<Int>,
+    ) {
+        val entries = categoryIds.map { categoryEntry(File(fileName).name, it) }.toSet()
+        val editor = preferences.edit()
+        listOf(KEY_FAR_ON, KEY_FAR_OFF).forEach { key ->
+            editor.putStringSet(key, preferences.getStringSet(key, emptySet()).orEmpty() - entries)
+        }
+        editor.apply()
+    }
+
     fun rename(
         oldFileName: String,
         newFileName: String,

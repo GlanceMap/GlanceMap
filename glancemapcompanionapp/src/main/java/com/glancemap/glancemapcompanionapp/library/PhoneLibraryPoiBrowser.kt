@@ -31,6 +31,7 @@ import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiIcon
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiCategoryIcon
+import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiCategoryLabel
 import com.glancemap.glancemapcompanionapp.map.poi.stillListedIn
 import com.glancemap.glancemapcompanionapp.map.poi.withoutRemoved
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelActions
@@ -172,11 +173,11 @@ private fun LibraryPoiHeader(
         buildList {
             var current = source.categories.firstOrNull { it.id == categoryId }
             while (current != null) {
-                add(0, current.name)
+                add(0, current)
                 val parentId = current.parentId
                 current = source.categories.firstOrNull { it.id == parentId }
             }
-        }
+        }.map { phoneMapPoiCategoryLabel(it) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("library-poi-back")) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.library_folder_parent))
@@ -216,7 +217,8 @@ private fun LibraryPoiCategoryRow(
     val toggle = source.visibilityState(category.id)
     val count = source.visibilityCount(category.id)
     val hasChildren = source.childCategories(category.id).isNotEmpty()
-    val description = stringResource(R.string.library_show_on_map, category.name)
+    val label = phoneMapPoiCategoryLabel(category)
+    val description = stringResource(R.string.library_show_on_map, label)
     Card(
         onClick = onOpen,
         colors = libraryRowColors(),
@@ -245,7 +247,7 @@ private fun LibraryPoiCategoryRow(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            val icon = phoneMapPoiCategoryIcon(category.name)
+            val icon = phoneMapPoiCategoryIcon(category)
             if (hasChildren && icon == PhoneMapPoiIcon.GENERIC) {
                 Icon(
                     Icons.Filled.Folder,
@@ -258,7 +260,7 @@ private fun LibraryPoiCategoryRow(
             }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(category.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                 Text(
                     stringResource(R.string.library_folder_count, count.shown, count.total),
                     style = MaterialTheme.typography.bodySmall,
@@ -281,8 +283,8 @@ private fun LibraryPoiFarToggle(
     actions: PhoneLibraryActions,
 ) {
     val tree = source.categoryTree(category.id)
-    val far = source.farCategoryIds.containsAll(tree)
-    val description = stringResource(R.string.library_poi_show_from_far, category.name)
+    val far = source.farCategoryIds.containsAll(source.placeCategories(category.id))
+    val description = stringResource(R.string.library_poi_show_from_far, phoneMapPoiCategoryLabel(category))
     IconToggleButton(
         checked = far,
         onCheckedChange = { actions.onPoiCategoriesFar(source.fileName, tree, it) },

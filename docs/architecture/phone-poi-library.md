@@ -31,11 +31,56 @@ The POI settings can disable this list-row action independently of the POI visib
 
 Each file keeps its existing on/off switch. Categories can also be hidden per
 file; they are stored with the hidden files as `file#categoryId` entries and
-follow renames and deletes. The map's viewport query excludes POIs filed under a
-hidden category in SQL, so hidden categories never use up the per-file viewport
-limit. Showing a category also shows its file. Counts read `shown/total`, summed
-from each category's direct POI count, so a POI filed under several categories
-is counted in each.
+follow renames and deletes. Showing a category also shows its file.
+
+A POI is on the map while at least one of its categories is on; one filed under no
+category always shows. `viewportPoiSql` matches this in SQL
+(`EXISTS … category NOT IN (hidden)`), so hidden categories never use up the per-file
+viewport limit. Its inner query settles which POIs to show from the index alone, and only
+those rows' data is read.
+
+Counts read `shown/total` and count different POIs: one filed under several categories
+counts once in each folder and once in the total. They come from `PoiPlaceCounts`, which
+holds the number of POIs for each combination of categories, read in one scan
+(`PoiPlaceCounts.FILE_SQL`) and kept with the file's other contents, so opening or switching a
+folder counts nothing again. A folder that is off reads 0, even when some of its POIs show
+through another folder; in its list those POIs' own switches are on, since they are on the
+map. A folder's own state follows only the categories that hold POIs.
+
+## Folders of OpenAndroMaps files
+
+OpenAndroMaps files list each kind of place once per activity: "Drinking water" is under
+Cycling, Hiking, Camping and more, with the same places. Shown as they are, the Andorra file
+has 29 folders and 243 sub-folders, 43 of them repeated. Both apps show the 9 folders and 51
+sub-folders of `PoiFolder` and `PoiSubfolder` in `trailcore` instead (`PoiFolders.kt`), where
+every kind has one place. That list is the only copy; each app has its own translated labels
+and icons for its ids (`PhoneMapPoiFolderAppearance.kt`, `poi_folders.xml`, and the watch's
+`PoiCategoryLabels.kt`).
+
+`oamPoiFolders` (`OamPoiFolders.kt`) sorts a file:
+
+- An OpenAndroMaps file is recognised by its numbered folders ("010: Cycling / Radfahren"),
+  which must be most of its top level, with at least one name of the list inside. All other
+  files (My creation, GPX waypoints, Refuges.info, the OpenStreetMap import) keep their own
+  folders.
+- A name is matched by its English part, before " / ", without regard to case or spacing.
+- A name that is not in the list goes by the number of its folder in the file: a new kind
+  under "130: Shops" goes to Other shops. When that says nothing either, it goes to an extra
+  sub-folder, Other places, which is otherwise never shown. Each unknown name is written to the
+  debug capture (`event=unknown_poi_kinds`) so it can be added.
+- "noexit yes" (notes for map editors) is left out: not shown, not counted, and not added to the
+  phone's place search when a file is indexed.
+- Folders and sub-folders without places are not listed. The order is that of the list, not
+  alphabetical.
+
+The ids of the shared folders are negative and never change, so a saved choice means the same in
+every file. The file's own ids are positive, and a query always uses those:
+`PoiSqliteCategory.fileCategoryIds` holds the ones a shared folder stands for.
+
+Choices saved before this list existed are carried over once per file, when the file is next read
+(`PhoneMapPoiCarriedChoices.kt`). A sub-folder starts on when any folder it replaces was on, and
+shows from far away when any of them did. The hidden file switch and the POIs switched one by one
+are not touched.
 
 Single POIs can be switched off too. They are stored as `file#poiId` entries
 (the id from `poi_index`), follow renames and deletes like categories, and the
@@ -79,7 +124,7 @@ applies them to the loaded source list. A read still running is neither waited f
 the choices saved when it lands, not those it started with.
 A full re-read of the sources, which an import, a download, opening the Library or a new map screen still
 starts, opens only new or changed files: `PhoneMapPoiFileContentsCache` keeps each file's readability, POI
-count and categories while its path, size and modified time stay the same. They are also saved for the next start
+count, folders and place counts while its path, size and modified time stay the same. They are also saved for the next start
 of the app (`PhoneRebuildableCacheFile`): the saved copy has a checksum and belongs to one installed version, so after
 an update or damage the files are simply read again. A file that did not open, or changed in the last few seconds, is
 not saved. The user's
@@ -98,7 +143,7 @@ the map flag's badge and "Checkpoint n"; a row opens it in the Activity, and the
 it on the route open there.
 Next to Checkpoints, a GPX waypoints chip lists only the `*__waypoints.poi`
 files. List rows use the same coloured badge as the map marker for the POI's
-icon; category rows use the icon their name maps to.
+icon; category rows use the icon their name maps to, or the one set for a shared folder.
 
 Marker and badge icons come from the phone-only `PhoneMapPoiIcon`, which splits
 the shared trailcore `PoiType` without changing it for the watch: a Refuges.info
@@ -132,7 +177,10 @@ U+2028 because POI tag data separates tags with line breaks
 (`PoiFullDescriptionTag.kt`). The phone's POI card shows that tag and falls back to
 the one-line description for files imported before it existed. The waypoint's
 `<link>` is kept as `website`. Re-importing a file
-replaces it and resets its switches, because its ids may have changed.
+replaces it, shows it and resets its switches, because its ids may have changed
+(`fileImportedAgain`). The shared folders of an OpenAndroMaps file mean the same in every file, so
+their switches stay. A newer OpenAndroMaps download over an installed one keeps all switches but
+the POIs switched one by one: the new file numbers its places anew.
 
 POI settings › POI sources can also link a storage folder, like the map and GPX
 folders (`PhonePoiFolderSource`, `MapToolPoiFolderSettings.kt`). It is an import
@@ -164,8 +212,8 @@ map and the 3D WorldWind view, none of which has its own POI zoom gate) works in
 - zoom 10 and closer: every shown POI, up to 180 markers, as before;
 - zoom 7 to just under 10: only POIs in categories shown from far away plus POIs switched on one by one,
   at most 60 markers. Hidden files and categories, and POIs hidden one by one, stay hidden. The far
-  categories are matched in SQL (`AND EXISTS … poi_category_map … category IN (…)`), and a file with no far
-  category and no POI switched on one by one is not opened;
+  categories that are on are matched in SQL (`AND EXISTS … poi_category_map … category IN (…)`), and a file with
+  no far category and no POI switched on one by one is not opened;
 - below zoom 7: none.
 
 `PhoneMapPoiViewportRefresher` decides when that query runs. A map that follows the location moves up to ten
@@ -186,7 +234,9 @@ sub-categories. A category with no saved choice is far by default when its name,
 hut, refuge, shelter or summit (`isDefaultFarPoiCategoryName`): the OpenStreetMap import's "Alpine Huts"
 and "Peaks", Refuges.info's "cabane non gardée", "refuge gardé" and "sommet", Mapsforge tags such as
 `wilderness_hut` and `peak`, and common translations such as "Rifugio", "Berghütte" or "Gipfel". Gîtes,
-mountain buildings and water points are not. The choice is stored both ways, as `file#categoryId` entries in
+mountain buildings and water points are not. Of the shared folders of OpenAndroMaps files, Alpine huts,
+Wilderness huts, Shelters and Peaks are far by default, by id rather than by name, as "Huts and camping" also holds
+hotels and campsites. The choice is stored both ways, as `file#categoryId` entries in
 `far_categories_on` and `far_categories_off` beside the hidden categories, so it follows renames and deletes
 and Reset to defaults returns to the defaults by name. `PhoneMapPoiSource.farCategoryIds` holds the resolved
 set; `PhoneMapPoiFarCategoryControl` saves a change and has the view model re-apply it and re-query.

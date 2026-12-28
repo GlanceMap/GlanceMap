@@ -2,49 +2,64 @@ package com.glancemap.glancemapcompanionapp.refuges
 
 import android.database.sqlite.SQLiteDatabase
 import android.os.CancellationSignal
+import com.glancemap.trailcore.poi.PoiFileCategory
+import com.glancemap.trailcore.poi.PoiPlaceCounts
 import java.io.File
 
-/** One row of a Mapsforge POI file's category tree with the POIs filed directly under it. */
+/**
+ * One folder the Library lists for a POI file, with the POIs filed directly under it. It is a row of the
+ * file's category tree, or one of the shared folders of an OpenAndroMaps file, which then stands for the
+ * several categories in [fileCategoryIds].
+ */
 internal data class PoiSqliteCategory(
     val id: Int,
     val name: String,
     val parentId: Int?,
     val directCount: Int,
+    val fileCategoryIds: Set<Int> = setOf(id),
 )
 
-/**
- * Reads the category tree. A single unnamed-looking `root` category, as GlanceMap and Mapsforge writers add,
- * is dropped so its children become the top level.
- */
-internal fun readPoiSqliteCategories(file: File): List<PoiSqliteCategory> {
+/** A POI file's own category tree and how many POIs are filed under each combination of its categories. */
+internal class PoiSqliteFiling(
+    val categories: List<PoiFileCategory>,
+    val places: PoiPlaceCounts,
+)
+
+internal fun readPoiSqliteFiling(file: File): PoiSqliteFiling {
     val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-    val categories =
-        try {
-            val counts = mutableMapOf<Int, Int>()
-            database.rawQuery("SELECT category, COUNT(*) FROM poi_category_map GROUP BY category", null).use { cursor ->
-                while (cursor.moveToNext()) counts[cursor.getInt(0)] = cursor.getInt(1)
+    return try {
+        val places =
+            database.rawQuery(PoiPlaceCounts.FILE_SQL, null).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(PoiPlaceCounts.categoryIds(cursor.getString(0).orEmpty()) to cursor.getInt(1))
+                    }
+                }
             }
+        val categories =
             database.rawQuery("SELECT id, name, parent FROM poi_categories ORDER BY id", null).use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
-                        val id = cursor.getInt(0)
                         add(
-                            PoiSqliteCategory(
-                                id = id,
+                            PoiFileCategory(
+                                id = cursor.getInt(0),
                                 name = cursor.getString(1).orEmpty().ifBlank { "Other" },
                                 parentId = if (cursor.isNull(2)) null else cursor.getInt(2),
-                                directCount = counts[id] ?: 0,
                             ),
                         )
                     }
                 }
             }
-        } finally {
-            database.close()
-        }
-    return withoutSyntheticRoot(categories)
+        PoiSqliteFiling(categories, PoiPlaceCounts.of(places))
+    } finally {
+        database.close()
+    }
 }
 
+/**
+ * A single unnamed-looking `root` category, as GlanceMap and Mapsforge writers add, is dropped so its children
+ * become the top level.
+ */
 internal fun withoutSyntheticRoot(categories: List<PoiSqliteCategory>): List<PoiSqliteCategory> {
     val roots = categories.filter { it.parentId == null }
     val root = roots.singleOrNull()?.takeIf { it.name.equals("root", ignoreCase = true) } ?: return categories

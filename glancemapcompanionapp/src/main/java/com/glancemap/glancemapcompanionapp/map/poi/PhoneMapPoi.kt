@@ -8,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.decodePoiFullDescription
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.poi.PoiDetails
+import com.glancemap.trailcore.poi.PoiPlaceCounts
 import com.glancemap.trailcore.poi.PoiSemantics
 import com.glancemap.trailcore.poi.PoiType
 
@@ -27,6 +28,8 @@ internal data class PhoneMapPoi(
     val notes: PhoneMapPoiNotes? = null,
     /** The climbing or free flying category the place was filed under, which its card names first. */
     val activity: PhoneMapPoiActivity? = null,
+    /** The Library folders the place is filed under; only known in the Library's lists. */
+    val categoryIds: Set<Int>? = null,
 )
 
 /** A canonical companion POI database that the current viewport reader can use. */
@@ -37,6 +40,10 @@ internal data class PhoneMapPoiSource(
     val poiCount: Int? = null,
     val categories: List<PoiSqliteCategory> = emptyList(),
     val disabledCategoryIds: Set<Int> = emptySet(),
+    /** POIs for each combination of [categories], so one filed under several is counted once. */
+    val places: PoiPlaceCounts = categories.directPlaces(),
+    /** The file's own categories that never show, whatever is switched on. */
+    val leftOutCategoryIds: Set<Int> = emptySet(),
     /** POIs hidden one by one inside shown categories, with the categories each is filed under. */
     val hiddenPois: Map<Long, Set<Int>> = emptyMap(),
     /** POIs shown one by one inside hidden categories, with the categories each is filed under. */

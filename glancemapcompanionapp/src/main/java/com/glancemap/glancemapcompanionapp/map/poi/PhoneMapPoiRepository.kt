@@ -10,8 +10,8 @@ import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategoryFilter
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.isReadablePoiSqliteFile
-import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategoryPoints
+import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteFiling
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqlitePoiCategories
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
@@ -127,6 +127,7 @@ internal class PhoneMapPoiRepository(
                         // Only new or changed files are opened again; the others keep what was read last time.
                         contentsCache
                             .contents(file, timing::reused) { readPoiFileContents(it, timing) }
+                            .also(PhoneMapPoiFileContents::logUnknownCategories)
                             .toSource(file, disabledSourceFileNames, disabledCategoryIds, oneByOne, timing)
                     }
                 }.also {
@@ -167,7 +168,11 @@ internal class PhoneMapPoiRepository(
     ): List<PhoneMapPoi> =
         withContext(Dispatchers.IO) {
             val file = managedPoiFile(fileName)
-            readPoiSqliteCategoryPoints(file, categoryIds, limit).mapNotNull { it.toPhoneMapPoi(file.name) }
+            val points = readPoiSqliteCategoryPoints(file, categoryIds, limit)
+            val filed = readPoiSqlitePoiCategories(file, points.mapNotNullTo(mutableSetOf()) { it.sourceId })
+            points.mapNotNull { point ->
+                point.toPhoneMapPoi(file.name)?.copy(categoryIds = filed[point.sourceId].orEmpty())
+            }
         }
 
     override suspend fun renameSource(
@@ -286,10 +291,9 @@ private fun readSourceViewport(
     return (shownInside + others).take(limit)
 }
 
-/** The given POIs with the categories each is filed under, so the Library can count them. */
-private fun filedPois(
+/** The given POIs with the listed folders each is filed under, so the Library can count them. */
+private fun PhoneMapPoiFileContents.filedPois(
     file: File,
-    isReadable: Boolean,
     ids: Set<Long>,
 ): Map<Long, Set<Int>> {
     val filed =
@@ -298,7 +302,7 @@ private fun filedPois(
         } else {
             emptyMap()
         }
-    return ids.associateWith { filed[it].orEmpty() }
+    return ids.associateWith { categories.listedIdsOf(filed[it].orEmpty()) }
 }
 
 /** The parts of [file] that do not depend on the user's choices, and are kept while the file is unchanged. */
@@ -307,18 +311,9 @@ private fun readPoiFileContents(
     timing: PhoneMapPoiSourceReadTiming,
 ): PhoneMapPoiFileContents {
     val isReadable = timing.validate { isPhoneMapPoiFileValid(file) }
-    return PhoneMapPoiFileContents(
-        isReadable = isReadable,
-        poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) },
-        categories =
-            timing.categories {
-                if (isReadable) {
-                    runCatching { readPoiSqliteCategories(file) }.getOrDefault(emptyList())
-                } else {
-                    emptyList()
-                }
-            },
-    )
+    val poiCount = timing.count { file.takeIf { isReadable }?.let(::readPoiPointCount) }
+    val filing = timing.categories { if (isReadable) runCatching { readPoiSqliteFiling(file) }.getOrNull() else null }
+    return filing?.toFileContents(poiCount) ?: PhoneMapPoiFileContents(isReadable, poiCount, emptyList())
 }
 
 /** [file]'s source with the user's current choices; the POIs switched one by one are always read again. */
@@ -336,8 +331,10 @@ private fun PhoneMapPoiFileContents.toSource(
         poiCount = poiCount,
         categories = categories,
         disabledCategoryIds = disabledCategoryIds[file.name].orEmpty(),
-        hiddenPois = timing.filed { filedPois(file, isReadable, oneByOne.hidden[file.name].orEmpty()) },
-        shownPois = timing.filed { filedPois(file, isReadable, oneByOne.shown[file.name].orEmpty()) },
+        places = places,
+        leftOutCategoryIds = leftOutCategoryIds,
+        hiddenPois = timing.filed { filedPois(file, oneByOne.hidden[file.name].orEmpty()) },
+        shownPois = timing.filed { filedPois(file, oneByOne.shown[file.name].orEmpty()) },
     )
 
 private fun readPoiPointCount(file: File): Int? =

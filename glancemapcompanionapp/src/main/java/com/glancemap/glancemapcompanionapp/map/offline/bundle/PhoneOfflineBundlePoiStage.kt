@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
 import android.content.Context
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSourceVisibilityPreferences
+import com.glancemap.glancemapcompanionapp.map.poi.forgetPoisSwitchedOneByOne
 import com.glancemap.glancemapcompanionapp.map.poi.isPhoneMapPoiFileValid
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPoiStorageDirectory
 import com.glancemap.glancemapcompanionapp.refuges.BBox
@@ -88,14 +90,20 @@ internal class PhoneOfflineBundlePoiStage(
             PhoneOfflineBundlePoiPlan.DOWNLOAD_OPEN_ANDRO_MAPS -> {
                 val area = request.selection.area
                 failureContext.set(phoneOfflineRemoteFileName(area.poiZipUrl), "")
-                archiveInstaller.downloadAndInstallPoi(
-                    url = area.poiZipUrl,
-                    areaId = area.id,
-                    replaceExisting = request.replaceExisting,
-                    expectedArchiveSize = request.expectedArchiveSize,
-                    onResponseMetadata = onResponseMetadata,
-                    onProgress = onProgress,
-                )
+                archiveInstaller
+                    .downloadAndInstallPoi(
+                        url = area.poiZipUrl,
+                        areaId = area.id,
+                        replaceExisting = request.replaceExisting,
+                        expectedArchiveSize = request.expectedArchiveSize,
+                        onResponseMetadata = onResponseMetadata,
+                        onProgress = onProgress,
+                    ).also { installed ->
+                        if (!installed.reusedExisting) {
+                            PhoneMapPoiSourceVisibilityPreferences(applicationContext)
+                                .forgetPoisSwitchedOneByOne(installed.fileName)
+                        }
+                    }
             }
             PhoneOfflineBundlePoiPlan.BUILD_FROM_OSM -> buildFromOsm(request, failureContext, onProgress)
         }

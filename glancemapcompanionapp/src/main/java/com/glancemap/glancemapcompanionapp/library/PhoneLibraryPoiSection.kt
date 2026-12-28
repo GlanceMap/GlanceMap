@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapUserPoiStore
+import com.glancemap.glancemapcompanionapp.map.poi.usesSharedFolders
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 
 /** The watch's POI sections: places made by the user, waypoints linked from GPX, then imported files. */
@@ -49,9 +50,10 @@ internal fun phoneLibraryPoiSections(
 internal val PhoneMapPoiSource.isUserPlaces: Boolean
     get() = section() == PhoneLibraryPoiSection.MY_CREATION
 
+/** The shared folders keep the order of their list; a file's own categories go by name. */
 internal fun PhoneMapPoiSource.childCategories(parentId: Int?): List<PoiSqliteCategory> {
     val children = categories.filter { it.parentId == parentId }
-    return children.sortedBy { it.name.lowercase() }
+    return if (usesSharedFolders) children else children.sortedBy { it.name.lowercase() }
 }
 
 /** A category and every category below it. */

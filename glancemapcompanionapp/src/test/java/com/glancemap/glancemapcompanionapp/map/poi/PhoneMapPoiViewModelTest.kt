@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.poi
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.poi.PoiSubfolder
 import com.glancemap.trailcore.poi.PoiType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -296,6 +297,71 @@ class PhoneMapPoiViewModelTest {
         }
 
     @Test
+    fun sharedFoldersAreQueriedAsTheFilesOwnCategoriesAndOldChoicesCarryOver() =
+        runTest(dispatcher) {
+            val file = OamPoiFixture.FILE
+            val water = PoiSubfolder.DRINKING_WATER.id
+            files.fileNames.clear()
+            files.fileNames += file
+            files.contents = OamPoiFixture.contents
+            // Saved by a version that listed the file's own folders.
+            visibility.setCategoriesEnabled(
+                file,
+                setOf(OamPoiFixture.CYCLING_WATER, OamPoiFixture.HIKING_WATER, OamPoiFixture.HIKING_SPRINGS),
+                false,
+            )
+            val viewModel = viewModel()
+            viewModel.onViewportChanged(viewport)
+            advanceUntilIdle()
+
+            assertEquals(mapOf(file to setOf(water)), visibility.disabledCategoryIds())
+            assertEquals(
+                setOf(water),
+                viewModel.uiState.value.sources
+                    .single()
+                    .disabledCategoryIds,
+            )
+            val filter = files.queriedFilters.last()
+            assertEquals(
+                setOf(OamPoiFixture.CYCLING_WATER, OamPoiFixture.HIKING_WATER, OamPoiFixture.NOTES),
+                filter.disabledCategoryIds[file],
+            )
+            assertEquals(setOf(OamPoiFixture.HIKING_HUTS, OamPoiFixture.CAMPING_HUTS), filter.farCategoryIds[file])
+        }
+
+    @Test
+    fun aPlaceInTwoFoldersIsSwitchedAgainstBothOfThem() =
+        runTest(dispatcher) {
+            val file = OamPoiFixture.FILE
+            val water = PoiSubfolder.DRINKING_WATER.id
+            val springs = PoiSubfolder.SPRINGS.id
+            files.fileNames.clear()
+            files.fileNames += file
+            files.contents = OamPoiFixture.contents
+            files.poiFiledUnder = setOf(OamPoiFixture.HIKING_WATER, OamPoiFixture.HIKING_SPRINGS)
+            val tap = PhoneMapPoi("$file#7", file, GeoPoint(45.5, 6.5), PoiType.WATER, null, null)
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            // Its other folder still shows it, so taking it off the map hides it on its own.
+            viewModel.setCategoriesVisible(file, setOf(water), false)
+            viewModel.setSinglePoiVisible(tap, false)
+            assertEquals(mapOf(file to setOf(7L)), visibility.hiddenPoiIds())
+
+            // Hiding a folder it is in does not bring it back; hiding the last one leaves nothing to remember.
+            viewModel.setCategoriesVisible(file, setOf(water), false)
+            assertEquals(mapOf(file to setOf(7L)), visibility.hiddenPoiIds())
+            viewModel.setCategoriesVisible(file, setOf(springs), false)
+            assertEquals(emptyMap<String, Set<Long>>(), visibility.hiddenPoiIds())
+
+            viewModel.setSinglePoiVisible(tap, true)
+            assertEquals(mapOf(file to setOf(7L)), visibility.shownPoiIds())
+            val listed = viewModel.categoryPois(file, setOf(water)).single()
+            assertEquals(setOf(water, springs), listed.categoryIds)
+            assertEquals(setOf(OamPoiFixture.CYCLING_WATER, OamPoiFixture.HIKING_WATER), files.listedCategoryIds)
+        }
+
+    @Test
     fun theQueryDiagnosticSaysWhetherItRanAtFarZoom() {
         val line =
             phoneMapPoiQueryDiagnosticLine(
@@ -334,6 +400,9 @@ class PhoneMapPoiViewModelTest {
         val queriedSources = mutableListOf<Set<String>?>()
         val queriedFilters = mutableListOf<PhoneMapPoiViewportFilter>()
         var categories = emptyList<PoiSqliteCategory>()
+        var contents: PhoneMapPoiFileContents? = null
+        var poiFiledUnder = emptySet<Int>()
+        var listedCategoryIds = emptySet<Int>()
 
         override suspend fun queryViewport(
             viewport: PhoneMapViewport,
@@ -363,7 +432,9 @@ class PhoneMapPoiViewModelTest {
                     disabledCategoryIds = disabledCategoryIds[name].orEmpty(),
                     hiddenPois = oneByOne.hidden[name].orEmpty().associateWith { emptySet() },
                     shownPois = oneByOne.shown[name].orEmpty().associateWith { emptySet() },
-                    categories = categories,
+                    categories = contents?.categories ?: categories,
+                    places = contents?.places ?: categories.directPlaces(),
+                    leftOutCategoryIds = contents?.leftOutCategoryIds.orEmpty(),
                 )
             }
         }
@@ -383,13 +454,17 @@ class PhoneMapPoiViewModelTest {
         override suspend fun poiCategoryIds(
             fileName: String,
             poiId: Long,
-        ): Set<Int> = emptySet()
+        ): Set<Int> = poiFiledUnder
 
         override suspend fun categoryPois(
             fileName: String,
             categoryIds: Set<Int>,
             limit: Int,
-        ): List<PhoneMapPoi> = emptyList()
+        ): List<PhoneMapPoi> {
+            listedCategoryIds = categoryIds
+            val place = PhoneMapPoi("$fileName#7", fileName, GeoPoint(45.5, 6.5), PoiType.WATER, null, null)
+            return listOf(place.copy(categoryIds = poiFiledUnder))
+        }
 
         override suspend fun renameSource(
             fileName: String,

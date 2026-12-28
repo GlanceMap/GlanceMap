@@ -30,6 +30,12 @@ unchanged from the watch, which keeps typealiases in its recording package and i
 the phone uses it for its Bluetooth strap
 (see [recording sensor pipeline](recording-sensor-pipeline.md#phone-heart-rate-strap)).
 
+`com.glancemap.trailcore.poi` holds what a POI is (`PoiSemantics`) and the folders both apps show for
+OpenAndroMaps `.poi` files: the list itself (`PoiFolder`, `PoiSubfolder`), the sorting of a file's own
+categories into it (`oamPoiFolders`), and `PoiPlaceCounts`, which counts different places over any set of
+categories. The rules are in
+[phone POI library](phone-poi-library.md#folders-of-openandromaps-files). Labels and icons stay in the apps.
+
 `com.glancemap.trailcore.oam` holds the OpenAndroMaps bundle catalog (`OamDownloadCatalog`) and,
 since change 12, its coverage lookup (`OamDownloadAreaCoverage.kt`): bundled, simplified OAM clip
 polygons and `OamDownloadCatalog.areasForLocation`, which returns at most three areas whose polygon

@@ -1,12 +1,16 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.ui.state.ToggleableState
+import com.glancemap.glancemapcompanionapp.map.poi.OamPoiFixture
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
 import com.glancemap.glancemapcompanionapp.map.poi.storedId
+import com.glancemap.glancemapcompanionapp.map.poi.withCategoriesVisible
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.refuges.withoutSyntheticRoot
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.poi.PoiFolder
+import com.glancemap.trailcore.poi.PoiSubfolder
 import com.glancemap.trailcore.poi.PoiType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -115,7 +119,8 @@ class PhoneLibraryPoiBrowserTest {
 
     @Test
     fun hidingEveryPoiOfACategoryTurnsItOff() {
-        val single = source.copy(categories = categories + PoiSqliteCategory(15, "Springs", null, 1))
+        val single =
+            PhoneMapPoiSource("alps.poi", true, categories = categories + PoiSqliteCategory(15, "Springs", null, 1))
         assertEquals(ToggleableState.Off, single.copy(hiddenPois = mapOf(3L to setOf(15))).visibilityState(15))
         val uncategorised =
             PhoneMapPoiSource("gpx__waypoints.poi", true, poiCount = 3, hiddenPois = mapOf(1L to emptySet()))
@@ -182,6 +187,70 @@ class PhoneLibraryPoiBrowserTest {
         assertTrue(source.listsPois(13))
         val places = source.copy(categories = listOf(PoiSqliteCategory(2, "Saved places", null, 12)))
         assertTrue(places.listsPois(null))
+    }
+
+    @Test
+    fun aPlaceInTwoFoldersCountsOnceInEachAndOnceInTheTotal() {
+        val oam = OamPoiFixture.source
+        val water = PoiSubfolder.DRINKING_WATER.id
+        val springs = PoiSubfolder.SPRINGS.id
+        val huts = PoiSubfolder.ALPINE_HUTS.id
+
+        assertEquals(PhoneLibraryFolderVisibilityCount(26, 26), oam.visibilityCount(null))
+        assertEquals(PhoneLibraryFolderVisibilityCount(17, 17), oam.visibilityCount(PoiFolder.WATER.id))
+        assertEquals(PhoneLibraryFolderVisibilityCount(13, 13), oam.visibilityCount(water))
+        assertEquals(PhoneLibraryFolderVisibilityCount(6, 6), oam.visibilityCount(springs))
+        assertEquals(PhoneLibraryFolderVisibilityCount(4, 4), oam.visibilityCount(huts))
+
+        // Only one sub-folder on: all of its places show, also those that are in a hidden one too.
+        val onlyWater = oam.copy(disabledCategoryIds = oam.categories.map { it.id }.toSet() - water)
+        assertEquals(PhoneLibraryFolderVisibilityCount(13, 26), onlyWater.visibilityCount(null))
+        assertEquals(PhoneLibraryFolderVisibilityCount(13, 13), onlyWater.visibilityCount(water))
+        assertEquals(ToggleableState.On, onlyWater.visibilityState(water))
+        assertEquals(PhoneLibraryFolderVisibilityCount(0, 4), onlyWater.visibilityCount(huts))
+        assertEquals(ToggleableState.Off, onlyWater.visibilityState(huts))
+    }
+
+    @Test
+    fun aFolderIsOnAgainOnceEveryOneOfItsSubfoldersIs() {
+        val oam = OamPoiFixture.source
+        val waterFolder = PoiFolder.WATER.id
+        val allOff = oam.withCategoriesVisible(oam.categoryTree(waterFolder), false)
+        assertEquals(ToggleableState.Off, allOff.visibilityState(waterFolder))
+
+        val one = allOff.withCategoriesVisible(setOf(PoiSubfolder.SPRINGS.id), true)
+        assertEquals(ToggleableState.Indeterminate, one.visibilityState(waterFolder))
+        val both = one.withCategoriesVisible(setOf(PoiSubfolder.DRINKING_WATER.id), true)
+        assertEquals(ToggleableState.On, both.visibilityState(waterFolder))
+        assertTrue(both.listedScopeShown(waterFolder))
+    }
+
+    @Test
+    fun aListedPlaceShowsAsOnWhenAnotherOfItsFoldersIs() {
+        val water = PoiSubfolder.DRINKING_WATER.id
+        val springs = PoiSubfolder.SPRINGS.id
+        val waterOff = OamPoiFixture.source.copy(disabledCategoryIds = setOf(water))
+        val file = OamPoiFixture.FILE
+        val tap = PhoneMapPoi("$file#1", file, GeoPoint(42.5, 1.5), PoiType.WATER, null, null)
+
+        assertFalse(waterOff.isPoiShown(tap.copy(categoryIds = setOf(water)), water))
+        assertTrue(waterOff.isPoiShown(tap.copy(categoryIds = setOf(water, springs)), water))
+        val hiddenOnItsOwn = waterOff.copy(hiddenPois = mapOf(1L to setOf(water, springs)))
+        assertFalse(hiddenOnItsOwn.isPoiShown(tap.copy(categoryIds = setOf(water, springs)), water))
+        // It takes one place off the springs, and none off the water that was off anyway.
+        assertEquals(PhoneLibraryFolderVisibilityCount(5, 6), hiddenOnItsOwn.visibilityCount(springs))
+        assertEquals(PhoneLibraryFolderVisibilityCount(0, 13), hiddenOnItsOwn.visibilityCount(water))
+    }
+
+    @Test
+    fun sharedFoldersKeepTheirOrderAndOwnCategoriesGoByName() {
+        val oam = OamPoiFixture.source
+
+        assertEquals(
+            listOf(PoiFolder.WATER.id, PoiFolder.HUTS.id, PoiFolder.FOOD.id),
+            oam.childCategories(null).map { it.id },
+        )
+        assertEquals(listOf("Huts", "Mountain", "Water"), source.childCategories(null).map { it.name })
     }
 
     @Test

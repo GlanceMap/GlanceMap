@@ -84,9 +84,11 @@ class PhoneMapPoiFileContentsCacheTest {
         val category = PoiSqliteCategory(id = 3, name = "Fontaine d’eau", parentId = 1, directCount = 2)
         val root = PoiSqliteCategory(id = 1, name = "root", parentId = null, directCount = 0)
         val contents = PhoneMapPoiFileContents(isReadable = true, poiCount = 2, categories = listOf(root, category))
+        val region = settledFile("region.osm.poi", "abc")
         savedCache().run {
             contents(unchanged) { contents }
             contents(changed) { contents }
+            contents(region) { OamPoiFixture.contents }
             save()
         }
 
@@ -94,6 +96,7 @@ class PhoneMapPoiFileContentsCacheTest {
         val next = savedCache()
 
         assertEquals(contents, next.contents(unchanged, read = ::read))
+        assertEquals(OamPoiFixture.contents, next.contents(region, read = ::read))
         assertEquals(4, next.contents(changed, read = ::read).poiCount)
         assertEquals(listOf("jura.poi"), reads)
     }

@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
+import com.glancemap.trailcore.poi.PoiFolder
+import com.glancemap.trailcore.poi.PoiSubfolder
 import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.min
@@ -36,7 +38,10 @@ internal fun PhoneMapPoiZoomBand.resultLimit(requested: Int): Int =
         PhoneMapPoiZoomBand.NEAR -> requested
     }
 
-/** What the map's viewport query reads, by file; [farCategoryIds] only matters at far zoom. */
+/**
+ * What the map's viewport query reads, by file; [farCategoryIds] only matters at far zoom. The ids are those in
+ * the file, not of the shared folders the Library lists.
+ */
 internal data class PhoneMapPoiViewportFilter(
     /** `null` reads every file. */
     val enabledSourceFileNames: Set<String>? = null,
@@ -72,14 +77,16 @@ internal fun PhoneMapPoiViewportFilter.sourceFilter(
         PhoneMapPoiZoomBand.NEAR -> PhoneMapPoiSourceFilter(excluded, hidden, shown)
         PhoneMapPoiZoomBand.FAR -> {
             val far = farCategoryIds[fileName].orEmpty() - excluded
-            if (far.isEmpty() && shown.isEmpty()) null else PhoneMapPoiSourceFilter(excluded, hidden, shown, far)
+            // The far categories left are all switched on, so there is nothing more to leave out.
+            if (far.isEmpty() && shown.isEmpty()) null else PhoneMapPoiSourceFilter(emptySet(), hidden, shown, far)
         }
     }
 }
 
 /**
  * The categories of a file shown from far away: the user's choice where there is one, otherwise huts,
- * refuges, shelters and summits by name, also for sub-categories of such a category.
+ * refuges, shelters and summits by name, also for sub-categories of such a category. The shared folders have a
+ * fixed list instead, as "Huts and camping" is also the parent of campsites and hotels.
  */
 internal fun phoneMapPoiFarCategoryIds(
     categories: List<PoiSqliteCategory>,
@@ -93,8 +100,13 @@ internal fun phoneMapPoiFarCategoryIds(
         defaults.getOrPut(category.id) {
             // Seeded before the walk up, so a malformed parent loop ends instead of recursing.
             defaults[category.id] = false
-            isDefaultFarPoiCategoryName(category.name) ||
-                category.parentId?.let(byId::get)?.let(::isDefaultFar) == true
+            val subfolder = PoiSubfolder.ofId(category.id)
+            when {
+                subfolder != null -> subfolder in FAR_SUBFOLDERS
+                PoiFolder.ofId(category.id) != null -> false
+                isDefaultFarPoiCategoryName(category.name) -> true
+                else -> category.parentId?.let(byId::get)?.let(::isDefaultFar) == true
+            }
         }
     return categories
         .filter { it.id in forcedOn || (it.id !in forcedOff && isDefaultFar(it)) }
@@ -120,6 +132,9 @@ private fun normalizedCategoryWords(name: String): List<String> =
         .lowercase(Locale.ROOT)
         .split(NON_LETTERS)
         .filter(String::isNotBlank)
+
+private val FAR_SUBFOLDERS =
+    setOf(PoiSubfolder.ALPINE_HUTS, PoiSubfolder.WILDERNESS_HUTS, PoiSubfolder.SHELTERS, PoiSubfolder.PEAKS)
 
 private val COMBINING_MARKS = Regex("\\p{Mn}+")
 private val NON_LETTERS = Regex("[^\\p{L}]+")

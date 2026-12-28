@@ -272,7 +272,10 @@ internal object PoiSqliteCodec {
     )
 }
 
-/** Which categories a viewport read leaves out, and, when not empty, the only ones it reads. */
+/**
+ * Which categories are hidden, and, when not empty, the only ones a viewport read looks for. A POI that is also
+ * filed under a category that is not hidden still shows.
+ */
 internal data class PoiSqliteCategoryFilter(
     val excluded: Set<Int> = emptySet(),
     val required: Set<Int> = emptySet(),
@@ -474,7 +477,10 @@ private val ALL_POI_SQL =
     ORDER BY pi.id
     """.trimIndent()
 
-/** The viewport POI query; `%s` takes an extra `AND …` clause. */
+/**
+ * The viewport POI query; `%s` takes an extra `AND …` clause. The inner query settles which POIs to show from the
+ * index alone, so the data of the others is never read.
+ */
 internal val VIEWPORT_POI_SQL =
     """
     SELECT
@@ -490,18 +496,23 @@ internal val VIEWPORT_POI_SQL =
             ORDER BY pc.id
             LIMIT 1
         ) AS category_name
-    FROM poi_index pi
+    FROM (
+        SELECT pi.id, pi.lat, pi.lon
+        FROM poi_index pi
+        WHERE pi.lat BETWEEN ? AND ?
+          AND pi.lon BETWEEN ? AND ?
+        %s
+        ORDER BY pi.id
+        LIMIT ?
+    ) pi
     JOIN poi_data pd ON pd.id = pi.id
-    WHERE pi.lat BETWEEN ? AND ?
-      AND pi.lon BETWEEN ? AND ?
-    %s
     ORDER BY pi.id
-    LIMIT ?
     """.trimIndent()
 
 /**
- * Hidden categories are excluded in SQL, so they never use up the per-source viewport limit; required
- * categories are matched in SQL too, through the `(id, category)` key, so far zoom reads no other POI.
+ * Hidden categories are matched in SQL, so they never use up the per-source viewport limit. A POI filed under
+ * several categories shows while at least one of them is not hidden, and one filed under none always shows.
+ * Required categories are matched in SQL too, through the `(id, category)` key, so far zoom reads no other POI.
  */
 internal fun viewportPoiSql(
     excludedCategoryCount: Int,
@@ -512,8 +523,9 @@ internal fun viewportPoiSql(
             ""
         } else {
             val placeholders = List(excludedCategoryCount) { "?" }.joinToString(", ")
-            "AND NOT EXISTS (SELECT 1 FROM poi_category_map hidden " +
-                "WHERE hidden.id = pi.id AND hidden.category IN ($placeholders))"
+            "AND (EXISTS (SELECT 1 FROM poi_category_map shown " +
+                "WHERE shown.id = pi.id AND shown.category NOT IN ($placeholders)) " +
+                "OR NOT EXISTS (SELECT 1 FROM poi_category_map filed WHERE filed.id = pi.id))"
         }
     val requirement =
         if (requiredCategoryCount == 0) {

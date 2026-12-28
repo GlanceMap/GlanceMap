@@ -25,13 +25,13 @@ internal interface PhoneMapPoiFiles {
         oneByOne: PhoneMapPoiOneByOne = PhoneMapPoiOneByOne(),
     ): PhoneMapPoiSource?
 
-    /** The categories one POI is filed under, to count it once it is switched on its own. */
+    /** The file's own categories one POI is filed under, to count it once it is switched on its own. */
     suspend fun poiCategoryIds(
         fileName: String,
         poiId: Long,
     ): Set<Int>
 
-    /** POIs in a category and its sub-categories, for the Library's category list. */
+    /** POIs filed under any of the file's own [categoryIds], for the Library's category list. */
     suspend fun categoryPois(
         fileName: String,
         categoryIds: Set<Int>,

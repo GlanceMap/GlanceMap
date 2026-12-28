@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.search.normalizePhoneMapSearch
 import com.glancemap.glancemapcompanionapp.map.search.phoneMapPoiSearchExpression
 import com.glancemap.glancemapcompanionapp.refuges.visitPoiSqlitePoints
 import com.glancemap.trailcore.poi.PoiSemantics
+import com.glancemap.trailcore.poi.isLeftOutOamPoiName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -85,7 +86,10 @@ internal class PhoneMapPoiNameIndex(
                 .use { insert ->
                     visitPoiSqlitePoints(source, cancellation) { point ->
                         val location = PhoneMapCoordinate(point.lat, point.lon)
-                        val label = PoiSemantics.displayName(point.tags)
+                        val label =
+                            PoiSemantics
+                                .displayName(point.tags)
+                                .takeUnless { isLeftOutOamPoiName(point.categoryName) }
                         if (point.sourceId != null && label != null && location.isValidSearchPoint()) {
                             val names =
                                 point.tags

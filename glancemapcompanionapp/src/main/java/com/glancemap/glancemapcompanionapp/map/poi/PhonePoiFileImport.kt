@@ -129,7 +129,7 @@ private suspend fun phonePoiImportByKind(
                 PhonePoiFileImportResult(imported.fileName, imported.pointCount)
             }
         }
-    PhoneMapPoiSourceVisibilityPreferences(context).remove(result.fileName)
+    PhoneMapPoiSourceVisibilityPreferences(context).fileImportedAgain(result.fileName)
     return result
 }
 

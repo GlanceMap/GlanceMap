@@ -8,16 +8,25 @@ import com.glancemap.glancemapcompanionapp.map.storage.readText
 import com.glancemap.glancemapcompanionapp.map.storage.writeNullable
 import com.glancemap.glancemapcompanionapp.map.storage.writeText
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
+import com.glancemap.trailcore.poi.PoiPlaceCounts
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
-/** What a POI file holds whatever the user switched on or off: whether it opens, its POI count and its categories. */
+/**
+ * What a POI file holds whatever the user switched on or off: whether it opens, its POI count, the folders the
+ * Library lists and how many POIs are filed under each combination of them.
+ */
 internal data class PhoneMapPoiFileContents(
     val isReadable: Boolean,
     val poiCount: Int?,
     val categories: List<PoiSqliteCategory>,
+    val places: PoiPlaceCounts = categories.directPlaces(),
+    /** The file's own categories that never show, whatever is switched on. */
+    val leftOutCategoryIds: Set<Int> = emptySet(),
+    /** Names the shared folder list does not know, for the debug capture. */
+    val unknownCategoryNames: List<String> = emptyList(),
 )
 
 /**
@@ -115,7 +124,21 @@ internal class PhoneMapPoiFileContentsCache(
             writeText(category.name)
             writeNullable(category.parentId, DataOutputStream::writeInt)
             writeInt(category.directCount)
+            writeIds(category.fileCategoryIds)
         }
+        writeInt(entry.contents.places.byCategories.size)
+        entry.contents.places.byCategories.forEach { (categoryIds, places) ->
+            writeIds(categoryIds)
+            writeInt(places)
+        }
+        writeIds(entry.contents.leftOutCategoryIds)
+        writeInt(entry.contents.unknownCategoryNames.size)
+        entry.contents.unknownCategoryNames.forEach { writeText(it) }
+    }
+
+    private fun DataOutputStream.writeIds(ids: Set<Int>) {
+        writeInt(ids.size)
+        ids.forEach(::writeInt)
     }
 
     private fun readEntries(input: DataInputStream): Map<String, Entry> =
@@ -129,6 +152,9 @@ internal class PhoneMapPoiFileContentsCache(
                             isReadable = true,
                             poiCount = input.readInt(),
                             categories = List(input.readInt()) { input.readCategory() },
+                            places = input.readPlaces(),
+                            leftOutCategoryIds = input.readIds(),
+                            unknownCategoryNames = List(input.readInt()) { input.readText() },
                         ),
                     isLasting = true,
                 )
@@ -140,6 +166,7 @@ internal class PhoneMapPoiFileContentsCache(
             name = readText(),
             parentId = readNullable(DataInputStream::readInt),
             directCount = readInt(),
+            fileCategoryIds = readIds(),
         )
 
     companion object {
@@ -159,4 +186,11 @@ internal class PhoneMapPoiFileContentsCache(
                 ).also { shared = it }
             }
     }
+}
+
+private fun DataInputStream.readIds(): Set<Int> = List(readInt()) { readInt() }.toSet()
+
+private fun DataInputStream.readPlaces(): PoiPlaceCounts {
+    val rows = List(readInt()) { readIds() to readInt() }
+    return PoiPlaceCounts(rows.toMap())
 }

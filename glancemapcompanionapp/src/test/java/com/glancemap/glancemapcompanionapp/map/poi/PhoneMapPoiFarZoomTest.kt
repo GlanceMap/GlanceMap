@@ -3,6 +3,8 @@ package com.glancemap.glancemapcompanionapp.map.poi
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.refuges.viewportPoiSql
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
+import com.glancemap.trailcore.poi.PoiFolder
+import com.glancemap.trailcore.poi.PoiSubfolder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -97,8 +99,9 @@ class PhoneMapPoiFarZoomTest {
             filter.sourceFilter("alps.poi", PhoneMapPoiZoomBand.NEAR),
         )
         // A hidden category stays hidden even when shown from far away; a POI hidden one by one stays hidden.
+        // A place that is also in a hidden category still shows through the far one, so only that one is matched.
         assertEquals(
-            PhoneMapPoiSourceFilter(setOf(3), setOf(10L), emptySet(), requiredCategoryIds = setOf(1)),
+            PhoneMapPoiSourceFilter(emptySet(), setOf(10L), emptySet(), requiredCategoryIds = setOf(1)),
             filter.sourceFilter("alps.poi", PhoneMapPoiZoomBand.FAR),
         )
         // A file with no far category still shows the POIs switched on one by one, and nothing else.
@@ -117,13 +120,31 @@ class PhoneMapPoiFarZoomTest {
     fun farCategoriesAreMatchedInSqlBesideTheHiddenOnes() {
         val sql = viewportPoiSql(excludedCategoryCount = 1, requiredCategoryCount = 2)
 
-        assertTrue(sql.contains("NOT EXISTS (SELECT 1 FROM poi_category_map hidden"))
+        assertTrue(sql.contains("shown.id = pi.id AND shown.category NOT IN (?)"))
         assertTrue(
             sql.contains(
                 "AND EXISTS (SELECT 1 FROM poi_category_map far WHERE far.id = pi.id AND far.category IN (?, ?))",
             ),
         )
         assertFalse(viewportPoiSql(0).contains("far.category"))
+        assertFalse(viewportPoiSql(0).contains("poi_category_map shown"))
+    }
+
+    @Test
+    fun ofTheSharedFoldersOnlyHutsSheltersAndPeaksAreFarByDefault() {
+        val categories =
+            PoiFolder.entries.map { PoiSqliteCategory(it.id, it.title, null, 0, emptySet()) } +
+                PoiSubfolder.entries.map { PoiSqliteCategory(it.id, it.title, it.folder.id, 1) }
+        val far =
+            setOf(PoiSubfolder.ALPINE_HUTS, PoiSubfolder.WILDERNESS_HUTS, PoiSubfolder.SHELTERS, PoiSubfolder.PEAKS)
+                .map { it.id }
+                .toSet()
+
+        // "Huts and camping" is named after huts too, but hotels and campsites do not follow it.
+        assertEquals(far, phoneMapPoiFarCategoryIds(categories, emptySet(), emptySet()))
+        val water = PoiSubfolder.DRINKING_WATER.id
+        val peaks = PoiSubfolder.PEAKS.id
+        assertEquals(far + water - peaks, phoneMapPoiFarCategoryIds(categories, setOf(water), setOf(peaks)))
     }
 
     @Test
