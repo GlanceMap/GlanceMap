@@ -1,9 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.library.LibraryRouteStats
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummary
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibrarySummaryKey
 import com.glancemap.glancemapcompanionapp.library.canSendToWatch
 import com.glancemap.glancemapcompanionapp.library.libraryRouteStats
+import com.glancemap.glancemapcompanionapp.library.summaryKey
+import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapStage
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlin.math.roundToInt
@@ -77,6 +81,34 @@ internal data class PhoneMapGpxTrackCardActions(
     /** The Show on map switch turned off (false) or back on (true); the card stays open either way. */
     val onShownOnMap: (Boolean) -> Unit,
 )
+
+/**
+ * The Library row behind a tapped track's map GPX id: the saved route, whose figures are known at once, else the GPX
+ * folder file, whose figures are still to be read.
+ */
+internal fun phoneMapGpxLibraryItem(
+    itemId: String?,
+    items: List<PhoneMapGpxItem>,
+    libraryRoute: (String) -> RouteLibraryRoute?,
+): PhoneLibraryItem? =
+    itemId?.let { id ->
+        libraryRoute(id)?.let { PhoneLibraryItem.Gpx(it) }
+            ?: items.firstOrNull { it.id == id }?.let { PhoneLibraryItem.FolderGpx(it) }
+    }
+
+/** The figures last read for the card, and the GPX folder file ([key]) they belong to. */
+internal data class PhoneMapGpxFolderFigures(
+    val key: PhoneLibrarySummaryKey,
+    val summary: PhoneLibraryGpxSummary?,
+)
+
+/** Fills in a folder file's [figures] only when they are its own, not those of the track tapped before it. */
+internal fun PhoneLibraryItem.withFolderFigures(figures: PhoneMapGpxFolderFigures?): PhoneLibraryItem =
+    if (this is PhoneLibraryItem.FolderGpx && figures != null && figures.key == summaryKey()) {
+        copy(summary = figures.summary)
+    } else {
+        this
+    }
 
 /** [libraryItem] is the Library row of a Library track, as the Library builds it; ignored for a trip stage. */
 internal fun phoneMapGpxTrackCardModel(

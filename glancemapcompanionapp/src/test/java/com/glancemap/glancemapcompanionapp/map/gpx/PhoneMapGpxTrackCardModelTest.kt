@@ -1,11 +1,15 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummary
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.libraryRouteStats
+import com.glancemap.glancemapcompanionapp.library.summaryKey
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapStage
 import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.TrailWindow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,6 +118,53 @@ class PhoneMapGpxTrackCardModelTest {
         assertEquals(312, model.elevationMeters)
         assertTrue(model.showSendToWatch)
     }
+
+    @Test
+    fun theFirstTapOnASavedRouteShowsItsLibraryFiguresAtOnce() {
+        val drawn = listOf(folderGpx("ridge"), folderGpx("lake"))
+        // Before any tap there is no route, and nothing read since.
+        assertNull(phoneMapGpxLibraryItem(null, drawn, ::savedRoute))
+
+        val item = itemFor("ridge", drawn, figures = null)
+        val model = phoneMapGpxTrackCardModel(selection(PhoneMapGpxTrackSource.Library("ridge")), item, true)
+
+        assertEquals(PhoneLibraryItem.Gpx(route), item)
+        assertEquals(PhoneLibraryItem.Gpx(route).libraryRouteStats(), model.stats)
+        assertEquals(12_300.0, model.stats?.distanceMeters)
+        assertEquals(15_000.0, model.stats?.durationSeconds)
+        assertTrue(model.showSendToWatch)
+    }
+
+    @Test
+    fun switchingTracksNeverKeepsTheFormerTracksRouteOrFigures() {
+        val drawn = listOf(folderGpx("ridge"), folderGpx("lake"), folderGpx("wood"))
+        val lakeKey = requireNotNull(PhoneLibraryItem.FolderGpx(drawn[1]).summaryKey())
+        val lakeFigures = PhoneMapGpxFolderFigures(lakeKey, PhoneLibraryGpxSummary(4_000.0, 90.0, 80.0, 3_600.0, true))
+
+        // A folder file has no figures until its own are read.
+        assertNull(itemFor("lake", drawn, figures = null)?.libraryRouteStats())
+        assertEquals(4_000.0, itemFor("lake", drawn, lakeFigures)?.libraryRouteStats()?.distanceMeters)
+
+        // Another folder file, while the lake's figures are still the last ones read.
+        val wood = itemFor("wood", drawn, lakeFigures)
+        assertEquals("gpx/wood", wood?.key)
+        assertNull(wood?.libraryRouteStats())
+
+        // A saved route, then the lake again.
+        assertEquals(PhoneLibraryItem.Gpx(route), itemFor("ridge", drawn, lakeFigures))
+        assertEquals("gpx/lake", itemFor("lake", drawn, lakeFigures)?.key)
+    }
+
+    /** The item the card shows, opens and sends for a tap on [id], with the [figures] read last. */
+    private fun itemFor(
+        id: String,
+        drawn: List<PhoneMapGpxItem>,
+        figures: PhoneMapGpxFolderFigures?,
+    ) = phoneMapGpxLibraryItem(id, drawn, ::savedRoute)?.withFolderFigures(figures)
+
+    private fun savedRoute(id: String) = route.takeIf { it.id == id }
+
+    private fun folderGpx(id: String) = PhoneMapGpxItem(id, id, PhoneMapGpxTrack(id, line.map { TrailPoint(it) }), true)
 
     @Test
     fun theElevationChipIsLeftOutWhereTheTrackHasNoElevation() {

@@ -16,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummaryStore
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.summaryKey
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxFolderFigures
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
@@ -24,7 +25,9 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackCard
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackCardActions
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackSource
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackTapState
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxLibraryItem
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxTrackCardModel
+import com.glancemap.glancemapcompanionapp.map.gpx.withFolderFigures
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
@@ -155,20 +158,19 @@ private fun GpxTrackHitTestEffect(
     }
 }
 
-/** The Library row of a Library track, as the Library builds it, with a folder file's figures once read. */
+/**
+ * The Library row of a Library track, as the Library builds it, with a folder file's figures once read. The row is
+ * looked up on every composition, never kept: this runs before the first tap and stays when the tapped track changes.
+ */
 @Composable
 private fun rememberGpxLibraryItem(
     itemId: String?,
     inputs: PhoneMapGpxTrackCardInputs,
 ): PhoneLibraryItem? {
-    val item =
-        itemId?.let { id ->
-            inputs.host.libraryRoute(id)?.let { PhoneLibraryItem.Gpx(it) }
-                ?: inputs.items.firstOrNull { it.id == id }?.let { PhoneLibraryItem.FolderGpx(it) }
-        }
-    val summarized by produceState(item, item, inputs.gpxSettings, inputs.generalSettings) {
-        val folder = item as? PhoneLibraryItem.FolderGpx
-        val key = folder?.summaryKey()
+    val item = phoneMapGpxLibraryItem(itemId, inputs.items, inputs.host.libraryRoute)
+    val folder = item as? PhoneLibraryItem.FolderGpx
+    val key = folder?.summaryKey()
+    val figures by produceState<PhoneMapGpxFolderFigures?>(null, key, inputs.gpxSettings, inputs.generalSettings) {
         if (folder != null && key != null) {
             val summaries =
                 withContext(Dispatchers.IO) {
@@ -178,10 +180,10 @@ private fun rememberGpxLibraryItem(
                         inputs.generalSettings,
                     )
                 }
-            value = folder.copy(summary = summaries[folder.key])
+            value = PhoneMapGpxFolderFigures(key, summaries[folder.key])
         }
     }
-    return summarized
+    return item?.withFolderFigures(figures)
 }
 
 /** Open, send and hide for the tapped track, by the Library's paths or the trip day's. */
