@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -98,6 +100,22 @@ internal fun stayNotificationsAllowed(context: Context): Boolean =
             ?.importance != NotificationManager.IMPORTANCE_NONE
 
 /**
+ * After repeated refusals Android answers a request with a refusal at once, without showing anything.
+ * It then also stops saying that the app should explain itself, as it does after a first refusal.
+ */
+internal fun notificationRequestNoLongerShown(
+    granted: Boolean,
+    explanationWanted: Boolean,
+): Boolean = !granted && !explanationWanted
+
+/** Whether only the watch settings can allow the Stay notification, because a request would show nothing. */
+internal fun notificationsNeedSettings(
+    permissionGiven: Boolean,
+    requestNoLongerShown: Boolean,
+    explanationWanted: Boolean,
+): Boolean = permissionGiven || (requestNoLongerShown && !explanationWanted)
+
+/**
  * Remembers whether the Stay notification is allowed, checked again each time the app resumes
  * because it can be changed in the watch settings.
  */
@@ -107,7 +125,15 @@ internal fun rememberNotificationPermissionState(
     refreshKey: Any? = Unit,
     onPermissionResult: (Boolean) -> Unit = {},
 ): NotificationPermissionState {
+    val activity = LocalActivity.current
+    val requestPreferences =
+        remember(context) { context.getSharedPreferences(STAY_PERMISSION_PREFS, Context.MODE_PRIVATE) }
     var notificationsAllowed by remember(context) { mutableStateOf(stayNotificationsAllowed(context)) }
+
+    fun explanationWanted(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            activity != null &&
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
 
     LifecycleResumeEffect(context, refreshKey) {
         notificationsAllowed = stayNotificationsAllowed(context)
@@ -120,17 +146,26 @@ internal fun rememberNotificationPermissionState(
     }
 
     val permissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onResult() }
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val noLongerShown = notificationRequestNoLongerShown(granted, explanationWanted())
+            requestPreferences.edit().putBoolean(STAY_REQUEST_NO_LONGER_SHOWN, noLongerShown).apply()
+            onResult()
+        }
     val settingsLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { onResult() }
 
     return NotificationPermissionState(
         notificationsAllowed = notificationsAllowed,
         launchPermissionRequest = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission(context)) {
+            val needsSettings =
+                notificationsNeedSettings(
+                    permissionGiven = hasNotificationPermission(context),
+                    requestNoLongerShown = requestPreferences.getBoolean(STAY_REQUEST_NO_LONGER_SHOWN, false),
+                    explanationWanted = explanationWanted(),
+                )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !needsSettings) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                // Permission given but blocked in the watch settings: only the user can undo that there.
                 settingsLauncher.launch(
                     Intent(
                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -197,5 +232,7 @@ internal fun rememberRecordingStartWithActivityPermission(
     }
 }
 
+private const val STAY_PERMISSION_PREFS = "stay_permission_prefs"
+private const val STAY_REQUEST_NO_LONGER_SHOWN = "notification_request_no_longer_shown"
 private const val RECORDING_PERMISSION_PREFS = "recording_permission_prefs"
 private const val RECORDING_ACTIVITY_PERMISSION_REQUESTED = "activity_recognition_requested"

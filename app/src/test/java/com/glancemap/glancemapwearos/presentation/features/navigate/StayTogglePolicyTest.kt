@@ -53,6 +53,27 @@ class StayTogglePolicyTest {
         assertEquals(1, enableFlowRuns)
     }
 
+    @Test
+    fun aTapOpensTheSettingsOnceAndroidStopsShowingTheRequest() {
+        // First refusal: Android wants an explanation and still shows the request.
+        val afterFirstRefusal = notificationRequestNoLongerShown(granted = false, explanationWanted = true)
+        assertFalse(notificationsNeedSettings(false, afterFirstRefusal, explanationWanted = true))
+
+        // Second refusal: the request would show nothing.
+        val afterSecondRefusal = notificationRequestNoLongerShown(granted = false, explanationWanted = false)
+        assertTrue(notificationsNeedSettings(false, afterSecondRefusal, explanationWanted = false))
+
+        // Android shows the request again, for example after a change in the watch settings.
+        assertFalse(notificationsNeedSettings(false, afterSecondRefusal, explanationWanted = true))
+    }
+
+    @Test
+    fun aTapAsksTheSystemWhenItNeverDidAndOpensTheSettingsWhenOnlyTheyCanHelp() {
+        assertFalse(notificationsNeedSettings(false, requestNoLongerShown = false, explanationWanted = false))
+        assertTrue(notificationsNeedSettings(true, requestNoLongerShown = false, explanationWanted = false))
+        assertFalse(notificationRequestNoLongerShown(granted = true, explanationWanted = false))
+    }
+
     private fun stayFlow(
         prompt: NavigateStayPromptState,
         onRequest: () -> Unit = {},
