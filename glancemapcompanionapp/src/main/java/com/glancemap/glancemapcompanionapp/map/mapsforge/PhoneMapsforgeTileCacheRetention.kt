@@ -225,12 +225,19 @@ internal fun openRetainedTwoLevelTileCache(
     cacheId: String,
     config: PhoneMapsforgeTileCacheConfig,
     cacheRoots: List<File>,
+    outlineZoom: () -> Byte?,
 ): Pair<TwoLevelTileCache, File> {
     PhoneMapsforgeTileCacheRetention.acquire(cacheId)
     var opened = false
     val cache =
         try {
-            createPersistentTwoLevelTileCache(appContext, cacheId, config).also { opened = true }
+            // Before opening, because Mapsforge indexes the saved tiles as soon as the bucket is open.
+            val (existingBuckets, newBuckets) = cacheRoots.map { File(it, cacheId) }.partition(File::isDirectory)
+            existingBuckets.forEach { deletePhoneMapTilesWithoutOutline(it, outlineZoom) }
+            createPersistentTwoLevelTileCache(appContext, cacheId, config).also {
+                opened = true
+                newBuckets.forEach(::markPhoneMapTilesWithOutline)
+            }
         } finally {
             if (!opened) PhoneMapsforgeTileCacheRetention.release(cacheId)
         }

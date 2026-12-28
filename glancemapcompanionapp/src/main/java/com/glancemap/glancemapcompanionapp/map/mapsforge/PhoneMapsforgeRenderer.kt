@@ -300,6 +300,8 @@ internal class PhoneMapsforgeRenderer(
         trace.begin(PhoneOfflineMapRendererStage.MAPFILE_OPEN)
         check(isPhoneOfflineMapCandidate(map.file)) { "Selected map is unavailable." }
         val mapFile = MapFile(map.file)
+        val outline = PhoneMapOutlineZoom(map.file)
+        mapFile.setMapCallback(outline)
         var cache: TileCache? = null
         try {
             trace.begin(PhoneOfflineMapRendererStage.TILE_CACHE_CREATE)
@@ -313,7 +315,7 @@ internal class PhoneMapsforgeRenderer(
                             appVersionCode = BuildConfig.VERSION_CODE,
                         ),
                 )
-            cache = createTileCache(cacheId, tileSizePx)
+            cache = createTileCache(cacheId, tileSizePx, outline::outlineZoom)
             trace.begin(PhoneOfflineMapRendererStage.THEME_CREATE)
             val theme =
                 PhoneOfflineThemeCatalog.renderTheme(
@@ -479,6 +481,7 @@ internal class PhoneMapsforgeRenderer(
     internal fun createTileCache(
         cacheId: String,
         tileSizePx: Int = mapView.model.displayModel.tileSize,
+        outlineZoom: () -> Byte? = { null },
     ): TileCache {
         val bytesPerPixel =
             if (AndroidGraphicFactory.INSTANCE.nonTransparentBitmapConfig == Bitmap.Config.RGB_565) 2 else 4
@@ -492,7 +495,7 @@ internal class PhoneMapsforgeRenderer(
         val appContext = context.applicationContext
         val cacheRoots = listOfNotNull(appContext.externalCacheDir, appContext.cacheDir)
         // Persistent buckets let a recreated surface reuse rendered tiles instead of re-rendering them.
-        val (cache, bucketDir) = openRetainedTwoLevelTileCache(appContext, cacheId, config, cacheRoots)
+        val (cache, bucketDir) = openRetainedTwoLevelTileCache(appContext, cacheId, config, cacheRoots, outlineZoom)
         var memoryPressure: PhoneMapsforgeTileCacheMemoryPressure? = null
         val drawableCache =
             PhoneMapsforgeTileCache(

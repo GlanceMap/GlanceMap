@@ -314,7 +314,9 @@ external theme revision, plus the tile pixel size and app version code, so a den
 change or an update to a bundled theme never reuses differently styled pixels. A
 recreated map surface, a returning screen or a restarted process for the same
 map and theme reads the existing tiles instead of re-rendering the viewport.
-Mapsforge still re-renders a cached tile when the map file data is newer than that tile.
+A saved tile is never redrawn because of its date: Mapsforge 0.30.0 compares it with the
+map file, but only queues a stale tile that the cache no longer holds. A change to what
+tiles show therefore needs another cache name, or the old tiles removed.
 
 Before this, buckets were non-persistent: Mapsforge deleted them on every layer
 destroy, so every surface creation was a cold render. Phone captures from November 2026
@@ -350,6 +352,35 @@ Debug captures record, per renderer:
 The runtime report adds "Tile cache persistent", "Tiles rendered into cache", "Tiles
 reused from disk during index", "Disk tile read failures" and "Disk index fallback
 active".
+
+### Zoomed far out
+
+The map stays visible at every zoom level the app allows, smaller and smaller. A Mapsforge
+file can announce level 0 in its header while its shapes start later (level 4 in the
+Freizeitkarte map of Andorra), so tiles further out were blank and the map disappeared.
+`PhoneMapOutlineZoom` is set as the map file's `MapCallback`: a tile below the outline level
+is read at the outline level instead. The theme still sees the tile's real zoom.
+
+- **Outline level.** The first level with land or sea (`Parameters.POLYGON_EXCEPTIONS`:
+  `natural=sea`, `natural=nosea` and the Freizeitkarte equivalents). Other shapes can start
+  earlier without being drawn by the theme, so they only count in a map without land or sea
+  tags. If land starts after other shapes, the levels between also gain the land.
+- **Unchanged levels.** The outline level and every later one are read as asked, and so is a
+  map whose outline is at its first level.
+- **Limit.** Levels 0 to 7 are searched (`PHONE_MAP_OUTLINE_ZOOM_MAX`). A map with nothing
+  there stays blank when zoomed out: reading more detailed levels for a tile that covers the
+  whole map would cost too much time and memory.
+- **Cost.** Nothing at opening. The first tile below level 7 searches on a render thread, in
+  its own `MapFile`, and the result is kept until the map or theme is opened again. A tile
+  further out reads at most the whole map at its outline level, as a screen showing the whole
+  map at that level already does. A debug capture logs `map_outline_zoom zoom searchMs`; no
+  phone timing has been measured yet.
+- **Tiles saved before.** The cache name only changes with the app version, so an existing
+  bucket could still hold the blank tiles. Its first opening removes the levels below the
+  outline and leaves a `.far_out_outline` marker; other tiles are kept. That opening searches
+  the level right away, on the I/O dispatcher, if the bucket holds levels 0 to 6.
+
+The 3D view and the watch open their maps separately and do not have this.
 
 ### Tiles per screen and render order
 
