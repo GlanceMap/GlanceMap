@@ -35,3 +35,6 @@ internal fun nextFirstRunStepAfterNotifications(
 internal fun firstRunMayEnableStay(
     notificationsGranted: Boolean,
 ): Boolean = notificationsGranted
+
+/** Once setup has explained Stay, the first tap on the eye must not explain it again. */
+internal fun firstRunStepExplainsStay(step: FirstRunStep): Boolean = step == FirstRunStep.STAY

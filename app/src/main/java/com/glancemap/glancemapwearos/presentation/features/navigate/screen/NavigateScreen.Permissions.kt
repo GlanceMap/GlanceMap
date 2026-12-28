@@ -2,20 +2,26 @@
 package com.glancemap.glancemapwearos.presentation.features.navigate
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.location.config.CHANNEL_ID
 
 /**
  * A composable that remembers the state of location permissions.
@@ -77,64 +83,70 @@ internal fun hasForegroundLocationPermission(context: Context): Boolean {
     return fineGranted || coarseGranted
 }
 
+internal fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+
+/** True when the Stay notification can be shown: permission given, app and channel not blocked. */
+internal fun stayNotificationsAllowed(context: Context): Boolean =
+    hasNotificationPermission(context) &&
+        NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        context
+            .getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(CHANNEL_ID)
+            ?.importance != NotificationManager.IMPORTANCE_NONE
+
 /**
- * A composable that remembers the state of notification permissions.
+ * Remembers whether the Stay notification is allowed, checked again each time the app resumes
+ * because it can be changed in the watch settings.
  */
 @Composable
-fun rememberNotificationPermissionState(
+internal fun rememberNotificationPermissionState(
     context: Context,
     refreshKey: Any? = Unit,
     onPermissionResult: (Boolean) -> Unit = {},
 ): NotificationPermissionState {
-    // Notification permission is only required on API 33+
-    val isPermissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    var notificationsAllowed by remember(context) { mutableStateOf(stayNotificationsAllowed(context)) }
 
-    var hasNotificationPermission by remember {
-        mutableStateOf(
-            if (isPermissionRequired) {
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            },
-        )
+    LifecycleResumeEffect(context, refreshKey) {
+        notificationsAllowed = stayNotificationsAllowed(context)
+        onPauseOrDispose { }
     }
 
-    LaunchedEffect(context, refreshKey) {
-        hasNotificationPermission =
-            !isPermissionRequired ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    fun onResult() {
+        notificationsAllowed = stayNotificationsAllowed(context)
+        onPermissionResult(notificationsAllowed)
     }
 
     val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
-            onResult = { isGranted ->
-                hasNotificationPermission = isGranted
-                onPermissionResult(isGranted)
-            },
-        )
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onResult() }
+    val settingsLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { onResult() }
 
     return NotificationPermissionState(
-        hasNotificationPermission = hasNotificationPermission,
-        isPermissionRequired = isPermissionRequired,
+        notificationsAllowed = notificationsAllowed,
         launchPermissionRequest = {
-            if (isPermissionRequired) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission(context)) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                // Permission given but blocked in the watch settings: only the user can undo that there.
+                settingsLauncher.launch(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", context.packageName, null),
+                    ),
+                )
             }
         },
     )
 }
 
 /**
- * State holder for notification permission.
+ * State holder for the notifications Stay needs.
  */
-data class NotificationPermissionState(
-    val hasNotificationPermission: Boolean,
-    val isPermissionRequired: Boolean,
+internal data class NotificationPermissionState(
+    val notificationsAllowed: Boolean,
     val launchPermissionRequest: () -> Unit,
 )
 

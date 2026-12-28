@@ -3,7 +3,6 @@
 package com.glancemap.glancemapwearos.presentation
 
 import android.Manifest
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -41,8 +39,9 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.R
-import com.glancemap.glancemapwearos.core.service.location.config.CHANNEL_ID
 import com.glancemap.glancemapwearos.presentation.features.navigate.LocationViewModel
+import com.glancemap.glancemapwearos.presentation.features.navigate.hasNotificationPermission
+import com.glancemap.glancemapwearos.presentation.features.navigate.stayNotificationsAllowed
 import com.glancemap.glancemapwearos.presentation.features.settings.SettingsViewModel
 import com.glancemap.glancemapwearos.presentation.ui.WearInfoDialog
 import com.glancemap.glancemapwearos.presentation.ui.WearInfoText
@@ -104,8 +103,6 @@ internal fun FirstRunSetup(
     if (!state.active) return
     val context = LocalContext.current
     val lifecycle = ProcessLifecycleOwner.get().lifecycle
-    val notificationManager = remember(context) { NotificationManagerCompat.from(context) }
-    val platformNotificationManager = remember(context) { context.getSystemService(NotificationManager::class.java) }
     val scope = rememberCoroutineScope()
     var permissionPending by remember { mutableStateOf(false) }
     var preparing by remember { mutableStateOf(true) }
@@ -116,16 +113,7 @@ internal fun FirstRunSetup(
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun hasNotificationPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-
-    fun hasNotifications(): Boolean =
-        hasNotificationPermission() &&
-            notificationManager.areNotificationsEnabled() &&
-            platformNotificationManager.getNotificationChannel(CHANNEL_ID)?.importance !=
-            NotificationManager.IMPORTANCE_NONE
+    fun hasNotifications(): Boolean = stayNotificationsAllowed(context)
 
     fun enableStay() {
         if (preparing) return
@@ -192,6 +180,10 @@ internal fun FirstRunSetup(
     LaunchedEffect(state) {
         if (state.step == FirstRunStep.WELCOME) settings.setKeepAppOpen(false).join()
         preparing = false
+    }
+
+    LaunchedEffect(state.step) {
+        if (firstRunStepExplainsStay(state.step)) settings.setKeepAppOpenTipShown(true)
     }
 
     fun finish(openMaps: Boolean) {
@@ -275,7 +267,8 @@ internal fun FirstRunSetup(
                             if (hasNotifications()) {
                                 enableStay()
                             } else if (
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission()
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                !hasNotificationPermission(context)
                             ) {
                                 permissionPending = true
                                 notificationsRequest.launch(Manifest.permission.POST_NOTIFICATIONS)

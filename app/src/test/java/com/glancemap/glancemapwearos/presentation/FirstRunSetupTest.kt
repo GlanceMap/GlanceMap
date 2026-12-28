@@ -40,4 +40,9 @@ class FirstRunSetupTest {
             firstRunStepWhenStayCannotStart(notificationsGranted = false),
         )
     }
+
+    @Test
+    fun onlyTheStayStepCountsAsTheStayExplanation() {
+        assertEquals(listOf(FirstRunStep.STAY), FirstRunStep.entries.filter(::firstRunStepExplainsStay))
+    }
 }

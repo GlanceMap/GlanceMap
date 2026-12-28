@@ -29,10 +29,16 @@ internal fun stayToggleAction(
     tipShown: Boolean,
 ): StayToggleAction =
     when {
-        !tipShown -> StayToggleAction.SHOW_INFO
         enabled -> StayToggleAction.TURN_OFF
+        !tipShown -> StayToggleAction.SHOW_INFO
         else -> StayToggleAction.TURN_ON
     }
+
+/** Stay is only a notification while the screen is off, so it does nothing while they are not allowed. */
+internal fun stayShownAsOn(
+    storedOn: Boolean,
+    notificationsAllowed: Boolean,
+): Boolean = storedOn && notificationsAllowed
 
 internal data class NavigateScreenActions(
     val triggerHaptic: () -> Unit,
@@ -77,10 +83,7 @@ internal fun rememberNavigateScreenActions(
             return
         }
 
-        if (
-            notificationPermissionState.isPermissionRequired &&
-            !notificationPermissionState.hasNotificationPermission
-        ) {
+        if (!notificationPermissionState.notificationsAllowed) {
             notificationPermissionState.launchPermissionRequest()
             return
         }
@@ -95,7 +98,7 @@ internal fun rememberNavigateScreenActions(
         when (stayToggleAction(keepAppOpen, keepAppOpenTipShown)) {
             StayToggleAction.SHOW_INFO -> {
                 setShowKeepAppOpenInfoDialog(true)
-                setPendingKeepAppOpen(!keepAppOpen)
+                setPendingKeepAppOpen(true)
                 settingsViewModel.setKeepAppOpenTipShown(true)
             }
             StayToggleAction.TURN_OFF -> {

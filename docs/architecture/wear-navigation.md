@@ -55,6 +55,8 @@ screen leaves the already saved GPX in place.
 
 When foreground location permission is missing, continuing first-run setup or choosing Later on the navigation screen enables the existing GPS-off mode. The user can turn GPS back on from the home menu. If location permission is missing, the home menu explains the permission and requests it before enabling GPS.
 
+The Stay eye shows Stay as on only while its notification is allowed (permission given, app and channel not blocked), rechecked on resume; the saved setting itself is not changed by this. Turning Stay on for the first time explains it once, unless first-run setup already did; turning it off never shows an explanation. When notifications are not allowed, a tap leads to that explanation and one system request, or to the app's system settings when they are blocked there. Asking saves Stay as off until notifications are allowed, so a refusal leaves it off. Nothing is requested without a tap.
+
 Map focus mode is retained by the Navigate destination's `NavigateViewModel`, so returning from the menu restores the focused map. Full-screen recording and guidance dashboards temporarily take visual precedence without clearing map focus; the mode ends only when the user explicitly exits it.
 
 Optional full-screen auto-mode is off by default. While the interactive map is in normal mode, it enters map focus after the configured idle delay (1–20 seconds, default 5). Touch and rotary interaction restart the delay; the countdown is suspended while a touch is held, the map is not interactive, or a dashboard or map workflow is open. Exiting map focus starts a fresh countdown. The setting does not keep the screen awake.

@@ -15,6 +15,7 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.StayNotifica
 import com.glancemap.glancemapwearos.presentation.features.navigate.rememberLocationPermissionState
 import com.glancemap.glancemapwearos.presentation.features.navigate.rememberNotificationPermissionState
 import com.glancemap.glancemapwearos.presentation.features.navigate.stayNotificationAction
+import com.glancemap.glancemapwearos.presentation.features.navigate.stayShownAsOn
 import com.glancemap.glancemapwearos.presentation.features.settings.SettingsViewModel
 
 /**
@@ -68,11 +69,11 @@ internal class NavigateStayPromptState(
  * The toggle itself stays in `rememberNavigateScreenActions`, which calls back into this owner.
  */
 internal class NavigateStayFlowState(
+    /** Whether Stay works now, not only whether it is saved as on. */
     val keepAppOpen: Boolean,
     val keepAppOpenTipShown: Boolean,
     val locationPermissionState: LocationPermissionState,
     private val notificationPermissionState: NotificationPermissionState,
-    private val settingsViewModel: SettingsViewModel,
     private val prompt: NavigateStayPromptState,
 ) {
     /** Notification permission state whose launch goes through the Stay explanation first. */
@@ -99,13 +100,9 @@ internal class NavigateStayFlowState(
 
     fun onContinueKeepAppOpen(continueKeepAppOpenEnableFlow: () -> Unit) {
         prompt.showKeepAppOpenInfoDialog = false
-        if (prompt.pendingKeepAppOpen) {
-            prompt.stayJustExplained = true
-            continueKeepAppOpenEnableFlow()
-            if (!prompt.pendingKeepAppOpen) prompt.stayJustExplained = false
-        } else {
-            settingsViewModel.setKeepAppOpen(false)
-        }
+        prompt.stayJustExplained = true
+        continueKeepAppOpenEnableFlow()
+        if (!prompt.pendingKeepAppOpen) prompt.stayJustExplained = false
     }
 
     fun onDismissKeepAppOpen() {
@@ -135,7 +132,7 @@ internal fun rememberNavigateStayFlowState(
     val keepAppOpenTipShown by settingsViewModel.keepAppOpenTipShown.collectAsState()
     val prompt = rememberSaveable(saver = NavigateStayPromptState.Saver) { NavigateStayPromptState() }
 
-    val notificationPermissionState =
+    val systemNotificationState =
         rememberNotificationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
             prompt.stayJustExplained = false
             if (granted && prompt.pendingKeepAppOpen) {
@@ -146,13 +143,20 @@ internal fun rememberNavigateStayFlowState(
             }
         }
 
+    // Stay saved as on but not allowed is saved as off once the system is asked, as in first-run setup:
+    // a refusal leaves it off, and allowing it is then a real change that posts the notification.
+    val notificationPermissionState =
+        systemNotificationState.copy(
+            launchPermissionRequest = {
+                settingsViewModel.setKeepAppOpen(false)
+                systemNotificationState.launchPermissionRequest()
+            },
+        )
+
     val locationPermissionState =
         rememberLocationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
             if (granted && prompt.pendingKeepAppOpen) {
-                if (
-                    notificationPermissionState.isPermissionRequired &&
-                    !notificationPermissionState.hasNotificationPermission
-                ) {
+                if (!notificationPermissionState.notificationsAllowed) {
                     prompt.requestStayNotificationPermission(notificationPermissionState.launchPermissionRequest)
                 } else {
                     settingsViewModel.setKeepAppOpen(true)
@@ -166,11 +170,10 @@ internal fun rememberNavigateStayFlowState(
         }
 
     return NavigateStayFlowState(
-        keepAppOpen = keepAppOpen,
+        keepAppOpen = stayShownAsOn(keepAppOpen, notificationPermissionState.notificationsAllowed),
         keepAppOpenTipShown = keepAppOpenTipShown,
         locationPermissionState = locationPermissionState,
         notificationPermissionState = notificationPermissionState,
-        settingsViewModel = settingsViewModel,
         prompt = prompt,
     )
 }
