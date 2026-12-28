@@ -79,6 +79,12 @@ walking-time projection. A checkpoint's arrival is before its own stop; a stop b
 occupies time at the same route position. The profile is a planned timeline, including while live
 guidance is active. Existing live checkpoint estimates remain separate.
 
+The line and the altitudes on the graph are the route file's own heights, not smoothed; only climb and descent go
+through the user's elevation filter. `ElevationLineScale` keeps half a line of room under the lowest height, and
+`elevationLineStroke` rounds the corners, so the line rests on the bottom edge at any zoom and never crosses it. The
+cursor, stops, live position and freezing line use the same scale, and so does the trip overview profile. A route
+calculated by BRouter can show a short dip at a bridge, because its elevation data gives the river or the bank.
+
 The graph's horizontal axis is distance along the route (`PhoneHikeGraphAxis`), so the terrain has the same shape
 for a hike and a ride; what happens in time (forecast hours, rain bars, sky tints, night, sunset, the freezing line,
 the cursor's planned time) is placed at the distance the plan reaches at that time, and a stop takes no width. The

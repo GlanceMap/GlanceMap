@@ -244,16 +244,21 @@ private fun DrawScope.drawGraph(
     val plotBottom = size.height - 20.dp.toPx()
     val minimum = shape.elevations.minOrNull() ?: 0.0
     val maximum = shape.elevations.maxOrNull() ?: minimum
-    val span = (maximum - minimum).coerceAtLeast(1.0)
+    val heights =
+        ElevationLineScale(
+            lowest = minimum,
+            highest = maximum.coerceAtLeast(minimum + 1.0),
+            top = profileTop,
+            bottom = plotBottom,
+            lineWidth = PROFILE_STROKE.toPx(),
+        )
     val frame =
         PhoneHikeChartFrame(
             horizontal = inset..(size.width - inset),
             top = plotTop,
             bottom = plotBottom,
             xAt = { meters -> inset + (size.width - 2 * inset) * window.fractionOf(meters).toFloat() },
-            elevationY = { elevation ->
-                profileTop + (plotBottom - profileTop) * (1.0 - (elevation - minimum) / span).toFloat()
-            },
+            elevationY = heights::y,
             elevationRange = minimum.takeIf { shape.elevations.isNotEmpty() }?.rangeTo(maximum),
         ).apply { x = { seconds -> xAt(view.axis.metersAt(seconds)) } }
     clipRect(left = frame.left, right = frame.right) {
@@ -315,7 +320,7 @@ private fun DrawScope.drawProfile(
                 close()
             }
         drawPath(fill, color.copy(alpha = .22f))
-        drawPath(line, color, style = Stroke(2.5.dp.toPx()))
+        drawPath(line, color, style = elevationLineStroke(PROFILE_STROKE.toPx()))
     }
 }
 
@@ -477,6 +482,7 @@ private val HOUR_BASELINE = 10.dp
 private val ICON_CENTER = 23.dp
 private val TEMPERATURE_BASELINE = 46.dp
 private val PLOT_TOP = 50.dp
+private val PROFILE_STROKE = 2.5.dp
 
 /** The fit button sits bottom left, above the distance axis (20 dp) and the lowest altitude label. */
 private val FIT_START = PHONE_HIKE_GRAPH_INSET_DP.dp

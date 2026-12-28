@@ -37,6 +37,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.ElevationLineScale
+import com.glancemap.glancemapcompanionapp.hike.elevationLineStroke
 
 /** Lays the hiking days end to end in day order; days off take no distance. */
 internal fun List<TripOverviewStage>.tripProfile(): List<TripOverviewProfileStage> {
@@ -216,14 +218,21 @@ internal class TripProfileScale(
 ) {
     private val elevations = profile.flatMap { stage -> stage.points.mapNotNull { it.second } }
     private val low = elevations.minOrNull() ?: 0.0
-    private val span = ((elevations.maxOrNull() ?: 0.0) - low).takeIf { it > 0.0 } ?: 1.0
     private val width = scope.size.width
-    private val top = with(scope) { (SELECTED_MARKER_RADIUS + HIGH_POINT_LABEL_SPACE).toPx() }
-    private val chartHeight = scope.size.height - top - 2f
+    private val heights =
+        with(scope) {
+            ElevationLineScale(
+                lowest = low,
+                highest = elevations.maxOrNull() ?: low,
+                top = (SELECTED_MARKER_RADIUS + HIGH_POINT_LABEL_SPACE).toPx(),
+                bottom = size.height - 2f,
+                lineWidth = PROFILE_STROKE.toPx(),
+            )
+        }
 
     fun x(tripMeters: Double) = (window.fractionOf(tripMeters) * width).toFloat()
 
-    fun y(elevation: Double?) = top + chartHeight * (1f - (((elevation ?: low) - low) / span).toFloat())
+    fun y(elevation: Double?) = heights.y(elevation ?: low)
 }
 
 private fun DrawScope.drawTripProfile(
@@ -252,7 +261,7 @@ private fun DrawScope.drawTripProfile(
                 path.lineTo(scale.x(distance), scale.y(elevation))
             }
         }
-        drawPath(path, color, style = Stroke(width = PROFILE_STROKE.toPx()))
+        drawPath(path, color, style = elevationLineStroke(PROFILE_STROKE.toPx()))
     }
     // Night stops: the end of every hiking day but the last, as a moon, drawn last so they sit on top of the
     // lines. The trip's finish keeps a plain ring. A night being dragged is drawn where it would land instead.
