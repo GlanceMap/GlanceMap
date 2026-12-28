@@ -27,7 +27,7 @@ class PoiMetadataDiskStoreTest {
     fun `corrupt truncated and oversized records are discarded without changing the source`() {
         val file = temporaryFolder.newFile("source.poi").apply { writeText("source data") }
         val directory = temporaryFolder.newFolder()
-        val store = PoiMetadataDiskStore(directory, PoiPointCountMetadataCodec)
+        val store = PoiMetadataDiskStore(directory, WholeNumberCodec)
         val signature = signature(file)
         val mutations: List<(ByteArray) -> ByteArray> =
             listOf(
@@ -55,7 +55,7 @@ class PoiMetadataDiskStoreTest {
     fun `unknown schema with valid checksum still triggers a miss`() {
         val file = temporaryFolder.newFile("version.poi")
         val directory = temporaryFolder.newFolder()
-        val store = PoiMetadataDiskStore(directory, PoiPointCountMetadataCodec)
+        val store = PoiMetadataDiskStore(directory, WholeNumberCodec)
         val signature = signature(file)
         store.write(file, emptySet(), signature, 8)
         val record = directory.listFiles().orEmpty().single()
@@ -69,10 +69,22 @@ class PoiMetadataDiskStoreTest {
     }
 
     @Test
+    fun `a codec with a newer version reads older records again`() {
+        val file = temporaryFolder.newFile("raised.poi")
+        val directory = temporaryFolder.newFolder()
+        val raised =
+            object : PoiMetadataCodec<Int> by WholeNumberCodec {
+                override val version = 2
+            }
+        PoiMetadataDiskStore(directory, WholeNumberCodec).write(file, emptySet(), signature(file), 8)
+        assertNull(PoiMetadataDiskStore(directory, raised).read(file, emptySet(), signature(file)))
+    }
+
+    @Test
     fun `missing file identity disables persistence`() {
         val file = temporaryFolder.newFile("identity.poi")
         val directory = temporaryFolder.newFolder()
-        val store = PoiMetadataDiskStore(directory, PoiPointCountMetadataCodec)
+        val store = PoiMetadataDiskStore(directory, WholeNumberCodec)
         val signature = signature(file).copy(fileKey = null)
         store.write(file, emptySet(), signature, 8)
         assertTrue(directory.listFiles().orEmpty().isEmpty())
@@ -84,7 +96,7 @@ class PoiMetadataDiskStoreTest {
         val file = temporaryFolder.newFile("failure.poi")
         val directory = temporaryFolder.newFolder()
         val signature = signature(file)
-        val store = PoiMetadataDiskStore(directory, PoiPointCountMetadataCodec)
+        val store = PoiMetadataDiskStore(directory, WholeNumberCodec)
         store.write(file, emptySet(), signature, 8)
         val failingCodec =
             object : PoiMetadataCodec<Int> {

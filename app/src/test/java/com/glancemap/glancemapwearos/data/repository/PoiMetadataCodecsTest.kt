@@ -1,6 +1,7 @@
 package com.glancemap.glancemapwearos.data.repository
 
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
+import com.glancemap.trailcore.poi.PoiPlaceCounts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -20,7 +21,7 @@ class PoiMetadataCodecsTest {
     }
 
     @Test
-    fun `category hierarchy synthetic aliases and exact order survive encoding`() {
+    fun `category hierarchy aliases place counts and exact order survive encoding`() {
         val metadata =
             PoiCategoryMetadata(
                 listOf(
@@ -28,7 +29,9 @@ class PoiMetadataCodecsTest {
                     PoiCategory(9, "Café 水 🚰", -12, 1, false),
                     PoiCategory(3, "Third", -12, 1, false),
                 ),
-                mapOf(-12 to setOf(9, 3, 27), 9 to setOf(9, 27)),
+                mapOf(-12 to emptySet(), 9 to setOf(9, 27)),
+                PoiPlaceCounts(mapOf(setOf(9) to 0, setOf(3, 9) to Int.MAX_VALUE)),
+                listOf("Käsekeller < 130: Shops"),
             )
         assertEquals(metadata, roundTrip(PoiCategoryMetadataCodec, metadata))
         val empty = PoiCategoryMetadata(emptyList(), emptyMap())
@@ -36,12 +39,9 @@ class PoiMetadataCodecsTest {
     }
 
     @Test
-    fun `bounds and unique point counts retain exact values including absent coverage`() {
+    fun `bounds retain exact values including absent coverage`() {
         listOf(null, GeoBounds(-12.5, 47.2, -80.1, 17.3)).forEach {
             assertEquals(it, roundTrip(PoiCoverageMetadataCodec, it))
-        }
-        listOf(0, 17, Int.MAX_VALUE).forEach {
-            assertEquals(it, roundTrip(PoiPointCountMetadataCodec, it))
         }
     }
 

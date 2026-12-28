@@ -54,8 +54,8 @@ Cycling, Hiking, Camping and more, with the same places. Shown as they are, the 
 has 29 folders and 243 sub-folders, 43 of them repeated. Both apps show the 9 folders and 51
 sub-folders of `PoiFolder` and `PoiSubfolder` in `trailcore` instead (`PoiFolders.kt`), where
 every kind has one place. That list is the only copy; each app has its own translated labels
-and icons for its ids (`PhoneMapPoiFolderAppearance.kt`, `poi_folders.xml`, and the watch's
-`PoiCategoryLabels.kt`).
+(`poi_folders.xml`) and icons (`PhoneMapPoiFolderAppearance.kt`, on the watch
+`PoiFolderAppearance.kt`) for its ids.
 
 `oamPoiFolders` (`OamPoiFolders.kt`) sorts a file:
 
@@ -81,6 +81,22 @@ Choices saved before this list existed are carried over once per file, when the 
 (`PhoneMapPoiCarriedChoices.kt`). A sub-folder starts on when any folder it replaces was on, and
 shows from far away when any of them did. The hidden file switch and the POIs switched one by one
 are not touched.
+
+### On the watch
+
+`PoiCategoryMetadata.kt` lists the shared folders for an OpenAndroMaps file. Any other file keeps its
+own categories, same-named ones merged, inside the app's six groups (`SyntheticTopGroup`). In both,
+`PoiCategoryMetadata.aliases` holds the file's own categories behind each row, for the queries, and
+`places` the counts, so ticking or opening a folder counts nothing in the file. Both are kept in
+memory and in `cache/poi-metadata/categories`; raise `PoiCategoryMetadataCodec.version` when they
+change.
+
+The watch stores what is ticked, not what is hidden, per file name in `enabled_categories_*`. A group
+or shared folder holds no POIs itself: `PoiCategoryTree` ticks it while something inside is ticked,
+and it brings nothing else on the map. A file's own category with others inside keeps its own tick,
+as it can hold POIs too. Ticks from before the shared folders are converted when the file is next
+listed (`listedCategoryIds`), and a newer file with the same name keeps them. A kind that only the
+newer file has starts off.
 
 Single POIs can be switched off too. They are stored as `file#poiId` entries
 (the id from `poi_index`), follow renames and deletes like categories, and the

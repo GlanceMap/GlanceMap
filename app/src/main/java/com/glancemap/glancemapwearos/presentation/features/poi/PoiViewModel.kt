@@ -8,6 +8,7 @@ import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.data.repository.PoiCategory
+import com.glancemap.glancemapwearos.data.repository.PoiCategoryTree
 import com.glancemap.glancemapwearos.data.repository.PoiPointDetails
 import com.glancemap.glancemapwearos.data.repository.PoiRepository
 import com.glancemap.glancemapwearos.data.repository.PoiType
@@ -47,7 +48,10 @@ data class PoiCategoryUiState(
     val depth: Int,
     val hasChildren: Boolean,
     val enabled: Boolean,
-)
+) {
+    /** A folder the app added around a file's categories; it holds no places itself. */
+    val isAppFolder: Boolean get() = id < 0 && hasChildren
+}
 
 data class PoiFileUiState(
     val name: String,
@@ -360,23 +364,13 @@ class PoiViewModel(
                 return@launch
             }
             val file = _poiFiles.value.firstOrNull { it.path == path } ?: return@launch
-            val descendants = descendantCategoryIds(file, categoryId)
-            val ancestors = ancestorCategoryIds(file, categoryId)
-            val currentEnabled =
+            val ticked =
                 file.categories
                     .asSequence()
                     .filter { it.enabled }
                     .map { it.id }
-                    .toMutableSet()
-
-            if (enabled) {
-                currentEnabled.add(categoryId)
-                currentEnabled.addAll(descendants)
-                currentEnabled.addAll(ancestors)
-            } else {
-                currentEnabled.remove(categoryId)
-                descendants.forEach { currentEnabled.remove(it) }
-            }
+                    .toSet()
+            val currentEnabled = file.categoryTree().tickedAfter(ticked, categoryId, enabled)
 
             poiRepository.setEnabledCategories(path, currentEnabled)
 
@@ -545,7 +539,7 @@ class PoiViewModel(
                     val scopedCategoryIds =
                         buildSet {
                             add(categoryId)
-                            addAll(descendantCategoryIds(file, categoryId))
+                            addAll(file.categoryTree().descendantsOf(categoryId))
                         }
                     val totalPoiCount = poiRepository.countPoiPoints(path, scopedCategoryIds)
                     val enabledIds =
@@ -1187,41 +1181,9 @@ class PoiViewModel(
 
     private fun isUserPoiPath(path: String): Boolean = path == USER_POI_SOURCE_PATH
 
-    private fun descendantCategoryIds(
-        file: PoiFileUiState,
-        categoryId: Int,
-    ): Set<Int> {
-        val childrenByParent = file.categories.groupBy { it.parentId }
-        val result = mutableSetOf<Int>()
-
-        fun walk(parent: Int) {
-            childrenByParent[parent].orEmpty().forEach { child ->
-                if (result.add(child.id)) {
-                    walk(child.id)
-                }
-            }
-        }
-        walk(categoryId)
-        return result
-    }
-
-    private fun ancestorCategoryIds(
-        file: PoiFileUiState,
-        categoryId: Int,
-    ): Set<Int> {
-        val byId = file.categories.associateBy { it.id }
-        val result = mutableSetOf<Int>()
-        var current = byId[categoryId]
-        val guard = mutableSetOf<Int>()
-        while (true) {
-            val parentId = current?.parentId ?: break
-            if (!guard.add(parentId)) break
-            if (byId[parentId] != null) {
-                result.add(parentId)
-            }
-            current = byId[parentId]
-        }
-        return result
+    private fun PoiFileUiState.categoryTree(): PoiCategoryTree {
+        val parentIds = categories.associate { it.id to it.parentId }
+        return PoiCategoryTree(parentIds)
     }
 
     private fun PoiCategory.toUiState(enabled: Boolean): PoiCategoryUiState =

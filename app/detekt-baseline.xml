@@ -1051,8 +1051,6 @@
     <ID>ReturnCount:OfflineStartCentering.kt$private fun resolveActiveGpxCenter(activeGpxDetails: List&lt;GpxTrackDetails&gt;): LatLong?</ID>
     <ID>ReturnCount:PoiRepositoryCategories.kt$fun directCountFor(categoryId: Int): Int</ID>
     <ID>ReturnCount:PoiRepositoryCategories.kt$fun resolveCanonical(id: Int?): Int?</ID>
-    <ID>ReturnCount:PoiRepositoryCategories.kt$internal fun applySyntheticTopLevelGrouping( categories: List&lt;RawPoiCategory&gt;, ): Pair&lt;List&lt;RawPoiCategory&gt;, Map&lt;Int, Set&lt;Int&gt;&gt;&gt;</ID>
-    <ID>ReturnCount:PoiRepositoryCategories.kt$internal fun expandCategoryIdsWithAliasMap( categoryIds: Set&lt;Int&gt;, aliasMap: Map&lt;Int, Set&lt;Int&gt;&gt;, ): Set&lt;Int&gt;</ID>
     <ID>ReturnCount:PoiRepositoryCategories.kt$internal fun keepCategoriesWithPoiData( raw: List&lt;RawPoiCategory&gt;, usedCategoryIds: Set&lt;Int&gt;, ): List&lt;RawPoiCategory&gt;</ID>
     <ID>ReturnCount:PoiRepositoryCategories.kt$internal fun topGroupForCategoryName(categoryName: String): SyntheticTopGroup</ID>
     <ID>ReturnCount:PoiRepositoryPointParsing.kt$internal fun buildPoiPointDetails( tags: Map&lt;String, String&gt;, categoryName: String, ): PoiPointDetails?</ID>

@@ -39,9 +39,13 @@ class PoiViewModelFlowTest {
 
     private val water = PoiCategory(id = 1, name = "Water", parentId = null, depth = 0, hasChildren = false)
     private val huts = PoiCategory(id = 2, name = "Huts", parentId = null, depth = 0, hasChildren = false)
+    private val waterGroup = PoiCategory(id = -100, name = "Water", parentId = null, depth = 0, hasChildren = true)
+    private val springs = PoiCategory(id = 3, name = "Springs", parentId = -100, depth = 1, hasChildren = false)
+    private val fountains = PoiCategory(id = 4, name = "Fountains", parentId = -100, depth = 1, hasChildren = false)
     private lateinit var repository: InMemoryPoiRepository
     private lateinit var viewModel: PoiViewModel
     private lateinit var alpsPath: String
+    private lateinit var valleyPath: String
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @Before
@@ -49,7 +53,15 @@ class PoiViewModelFlowTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val alps = folder.newFile("alps.poi")
         alpsPath = alps.absolutePath
-        repository = InMemoryPoiRepository(listOf(FakePoiFile(alps, mapOf(water to 12, huts to 3))))
+        val valley = folder.newFile("valley.poi")
+        valleyPath = valley.absolutePath
+        repository =
+            InMemoryPoiRepository(
+                listOf(
+                    FakePoiFile(alps, mapOf(water to 12, huts to 3)),
+                    FakePoiFile(valley, mapOf(waterGroup to 0, springs to 4, fountains to 6)),
+                ),
+            )
         val context = TestAndroidContext(folder.newFolder("watch"))
         viewModel =
             PoiViewModel(
@@ -76,6 +88,8 @@ class PoiViewModelFlowTest {
     }
 
     private fun alps(): PoiFileUiState? = viewModel.poiFiles.value.firstOrNull { it.path == alpsPath }
+
+    private fun valley(): PoiFileUiState? = viewModel.poiFiles.value.firstOrNull { it.path == valleyPath }
 
     private suspend fun awaitCondition(condition: () -> Boolean) =
         withContext(Dispatchers.Default) {
@@ -117,6 +131,29 @@ class PoiViewModelFlowTest {
             viewModel.setCategoryEnabled(alpsPath, water.id, enabled = false)
             awaitCondition { alps()?.enabledPoiCount == 3 }
             assertEquals(setOf(huts.id), repository.getEnabledCategories(alpsPath, setOf(1, 2)))
+            shutdown()
+        }
+
+    @Test
+    fun switchingOneFolderOfAGroupOnShowsOnlyThatFolder() =
+        runTest {
+            fun ticked() = checkNotNull(valley()).categories.filter { it.enabled }.map { it.id }
+            awaitCondition { valley()?.totalPoiCount == 10 }
+            viewModel.setAllCategories(valleyPath, enabled = false)
+            awaitCondition { valley()?.enabledPoiCount == 0 }
+
+            viewModel.setCategoryEnabled(valleyPath, springs.id, enabled = true)
+            awaitCondition { valley()?.enabledPoiCount == 4 }
+            assertEquals(listOf(waterGroup.id, springs.id), ticked())
+            viewModel.loadCategoryCount(valleyPath, waterGroup.id)
+            val key = PoiCategoryPreviewKey(valleyPath, waterGroup.id)
+            awaitCondition { viewModel.categoryCounts.value[key]?.isLoaded == true }
+            assertEquals(4, viewModel.categoryCounts.value[key]?.enabledPoiCount)
+            assertEquals(10, viewModel.categoryCounts.value[key]?.totalPoiCount)
+
+            viewModel.setCategoryEnabled(valleyPath, springs.id, enabled = false)
+            awaitCondition { valley()?.enabledPoiCount == 0 }
+            assertEquals(emptyList<Int>(), ticked())
             shutdown()
         }
 
