@@ -244,6 +244,7 @@ internal class PhoneOfflineMapsforgeView(
             }
 
             override fun onViewDetachedFromWindow(view: View) {
+                hasHadWindowFocus = false
                 twoFingerTapDetector.reset()
                 rotationDetector.cancelPhoneMapRotation()
                 longPressDetector.cancelPhoneMapLongPress()
@@ -267,6 +268,9 @@ internal class PhoneOfflineMapsforgeView(
     /** Map scale when the second finger went down, to tell a pinch from a two-finger measure press. */
     private var scaleAtTwoFingerDown: Double? = null
     private var renderReadyReported = false
+
+    /** Kept while a sheet, menu or dialog over the map holds the window's focus. */
+    private var hasHadWindowFocus = false
     private var applyingProgrammaticRotation = false
     private var disposed = false
     private var renderActive = true
@@ -982,13 +986,15 @@ internal class PhoneOfflineMapsforgeView(
         }
     }
 
-    private fun currentReadiness(): PhoneMapViewRenderReadiness =
-        PhoneMapViewRenderReadiness(
+    private fun currentReadiness(): PhoneMapViewRenderReadiness {
+        if (renderActive && mapView.hasWindowFocus()) hasHadWindowFocus = true
+        return PhoneMapViewRenderReadiness(
             attachedToWindow = mapView.isAttachedToWindow,
             width = mapView.width,
             height = mapView.height,
-            hasWindowFocus = renderActive && mapView.hasWindowFocus(),
+            hasHadWindowFocus = renderActive && hasHadWindowFocus,
         )
+    }
 }
 
 private fun MapView.currentCameraInside(bounds: BoundingBox?): Boolean? = bounds?.contains(model.mapViewPosition.center)

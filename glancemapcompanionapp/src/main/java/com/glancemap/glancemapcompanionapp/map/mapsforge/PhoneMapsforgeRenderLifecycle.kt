@@ -5,15 +5,19 @@ import com.glancemap.glancemapcompanionapp.map.compass.phoneMapBearingNeedsSync
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeConfig
 
-/** The exact Mapsforge readiness boundary used by the proven Wear renderer lifecycle. */
+/**
+ * When the MapView can own Mapsforge layers. The first work waits for the window's focus, as in the proven Wear
+ * renderer lifecycle. After that a sheet, menu or dialog may hold the focus: the map is still on screen behind it,
+ * so a theme picked in the Layers sheet shows at once.
+ */
 internal data class PhoneMapViewRenderReadiness(
     val attachedToWindow: Boolean,
     val width: Int,
     val height: Int,
-    val hasWindowFocus: Boolean,
+    val hasHadWindowFocus: Boolean,
 ) {
     val isReady: Boolean
-        get() = attachedToWindow && width > 0 && height > 0 && hasWindowFocus
+        get() = attachedToWindow && width > 0 && height > 0 && hasHadWindowFocus
 }
 
 /**

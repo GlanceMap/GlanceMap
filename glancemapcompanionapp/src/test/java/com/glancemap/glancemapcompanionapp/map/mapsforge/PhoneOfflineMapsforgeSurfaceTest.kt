@@ -53,7 +53,7 @@ class PhoneOfflineMapsforgeSurfaceTest {
         val gate = PhoneMapsforgeRenderWorkGate()
         gate.requestWork()
         val scheduled = requireNotNull(gate.scheduleIfReady(ready()))
-        val notReady = ready().copy(hasWindowFocus = false)
+        val notReady = ready().copy(hasHadWindowFocus = false)
 
         assertFalse(gate.consumeIfCurrent(scheduled, notReady))
         assertTrue(gate.hasPendingWork())
@@ -74,7 +74,7 @@ class PhoneOfflineMapsforgeSurfaceTest {
         gate.requestWork()
         val current = requireNotNull(gate.scheduleIfReady(ready()))
 
-        assertFalse(gate.consumeIfCurrent(stale, ready().copy(hasWindowFocus = false)))
+        assertFalse(gate.consumeIfCurrent(stale, ready().copy(hasHadWindowFocus = false)))
         assertNull(gate.scheduleIfReady(ready()))
         assertTrue(gate.consumeIfCurrent(current, ready()))
     }

@@ -302,7 +302,8 @@ credited; an online base keeps running because it follows the location.
 Theme settings are hidden by default. An offline map's row shows a one-line theme summary
 and a **Theme** button that opens a bottom sheet with theme and style chips. Like the map
 picker, the sheet opens at half height and goes full screen only when its handle is dragged up. Overlay groups, each in the order the theme's creator gave its settings (on the watch too), and presets sit under **Advanced theme settings** in that
-sheet. Base and comparison themes stay independent.
+sheet. Base and comparison themes stay independent. A chosen theme or style shows on the map behind the open sheet:
+only the map's first drawing waits for its window to have the focus (`PhoneMapViewRenderReadiness`).
 
 ## Saved preferences
 

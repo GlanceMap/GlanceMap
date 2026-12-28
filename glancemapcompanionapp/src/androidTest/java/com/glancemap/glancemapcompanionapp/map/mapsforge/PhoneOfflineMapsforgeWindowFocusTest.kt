@@ -10,9 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineMap
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +25,7 @@ class PhoneOfflineMapsforgeWindowFocusTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun pendingRendererWorkRetriesWhenDialogReturnsWindowFocus() {
+    fun aChangeShowsWhileADialogHoldsTheWindowFocus() {
         val activity = composeRule.activity
         val decorView = activity.window.decorView
         val directory = Files.createTempDirectory(activity.cacheDir.toPath(), "phone-mapsforge-focus-").toFile()
@@ -66,15 +64,9 @@ class PhoneOfflineMapsforgeWindowFocusTest {
                 assertFalse(decorView.hasWindowFocus())
                 state.value = state.value.copy(map = PhoneOfflineMap(secondMap))
             }
-            composeRule.waitForIdle()
-            composeRule.runOnIdle {
-                assertEquals(initialAttempts, attempts.get())
-                requireNotNull(dialog).dismiss()
-            }
-
             composeRule.waitUntil(timeoutMillis = 5_000) { attempts.get() > initialAttempts }
             composeRule.runOnIdle {
-                assertTrue(decorView.hasWindowFocus())
+                assertFalse(decorView.hasWindowFocus())
             }
         } finally {
             composeRule.runOnUiThread { dialog?.dismiss() }
