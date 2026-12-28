@@ -1057,7 +1057,6 @@ internal fun CompanionMapScreen(
             currentLocation = routeBuilderScreen.currentLocation,
         )
     }
-    val onOpenRouteToolsSettings = { mapUiState = mapUiState.openFeatureSettings(MapTool.GPX) }
     val routeToolsActions =
         PhoneRouteToolsActions(
             onChooseToolKind = routeToolsViewModel::chooseToolKind,
@@ -1067,7 +1066,7 @@ internal fun CompanionMapScreen(
             onCoordinatesChanged = routeToolsViewModel::updateCoordinates,
             onResetMapPoints = routeToolsViewModel::resetMapPoints,
             onCreate = { routeToolsViewModel.create(mapLocation) },
-            onOpenSettings = onOpenRouteToolsSettings,
+            onOpenSettings = { mapUiState = mapUiState.openFeatureSettings(MapTool.GPX) },
             onPlanAcrossDays =
                 onPlanAcrossDays?.let { openPlanner ->
                     {
@@ -1711,6 +1710,7 @@ internal fun CompanionMapScreen(
                     onAddPoi = onAddPoi,
                     onGuardedBounds = mapTapGuard::updateGuardedBounds,
                     onOpenGpxTools = onOpenRouteTools,
+                    newRoute = navigation.newRoute,
                     onBack = onToolPanelBack,
                     onOpenMenu = onOpenMenu,
                     general = generalSettingsSlot,

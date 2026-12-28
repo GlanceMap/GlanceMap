@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapNewDismissArea
+import com.glancemap.glancemapcompanionapp.map.MapNewRouteActions
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PHONE_MAP_FULL_HEIGHT_RENDERER_ENABLED
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
@@ -107,6 +108,8 @@ internal data class MapToolScaffoldActions(
     /** Record in the New menu opens this card; without it, Record starts at once. */
     val recordingStart: PhoneRecordingStartCardInputs? = null,
     val onOpenRecordingStart: () -> Unit = {},
+    /** Route in the New menu offers these in a pop-up; without it, Route starts [onOpenGpxTools] at once. */
+    val newRoute: MapNewRouteActions? = null,
 )
 
 @Composable

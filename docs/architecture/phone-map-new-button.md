@@ -26,8 +26,14 @@ bar. With nothing to reopen, and at the start while no panel is open, a grip sho
   auto-paused, saving) in the recording colours and opens the recording panel instead. It never closes
   a recording panel that is already open.
 - **POI** opens the POI creation form.
-- **Route** starts the route builder on the map (see `phone-route-builder.md`). It returns to an unfinished
-  route if there is one.
+- **Route** opens a pop-up in the middle of the screen (`MapNewRouteDialog.kt`) with three rows, in the look of the
+  empty Activity panel (`PhoneActionRow`). ×, Back or a touch outside closes it.
+  - **Create a new route** starts the route builder on the map (see `phone-route-builder.md`). It returns to an
+    unfinished route if there is one.
+  - **Import GPX from storage** opens the phone's file picker. The Activity panel then opens and shows the import and
+    any error; the imported route gets its own tab there.
+  - **Open route from Library** opens the Library's GPX picker. A picked GPX opens in its own Activity tab, and the
+    Activity panel opens with it. Closing the picker without a choice leaves the map as it was.
 
 In a wide window (600 dp or more: an unfolded foldable, a tablet, most phones in landscape) the bar and its
 panels are the portrait ones, kept to the end half of the window (`MapToolHalfScreen.kt`). The bar sits at the
@@ -48,7 +54,7 @@ portrait panel docks the bar at the top or a tall split panel leaves too little 
 a tile, Back, the New button or any touch on the map or a panel closes it. A dismiss area above the map
 and panels takes that touch, so it does nothing else: it places no point, hides no toolbar, moves no map.
 
-The recording start action is remembered in `MapToolLauncher`, outside the strip. Its
-first use asks for permissions, and the result must still arrive after the strip has closed.
+The recording start action and the Route pop-up are remembered in `MapToolLauncher`, outside the strip. The first
+recording asks for permissions and an import opens the file picker, and both answers arrive after the strip has closed.
 
 Measure and the other display toggles stay in Layers.

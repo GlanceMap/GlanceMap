@@ -30,6 +30,8 @@ internal data class PhoneMapScaffoldActionInputs(
     /** The screen's general settings and how it saves them, for the Record card's Hike / Bike switch. */
     val general: MutableState<PhoneGeneralSettings>? = null,
     val saveGeneral: (PhoneGeneralSettings) -> PhoneGeneralSettings = { it },
+    /** What the app does for New > Route besides drawing; null starts drawing at once. */
+    val newRoute: PhoneMapNewRouteHost? = null,
 )
 
 internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapToolScaffoldActions =
@@ -75,4 +77,22 @@ internal fun phoneMapScaffoldActions(inputs: PhoneMapScaffoldActionInputs): MapT
                 )
             },
         onOpenRecordingStart = { inputs.ui.value = inputs.ui.value.copy(recordingStartOpen = true) },
+        newRoute = inputs.newRoute?.let { mapNewRouteActions(inputs, it) },
     )
+
+/** An imported or picked GPX is read in the Activity panel, which also shows a running import and its errors. */
+private fun mapNewRouteActions(
+    inputs: PhoneMapScaffoldActionInputs,
+    host: PhoneMapNewRouteHost,
+): MapNewRouteActions {
+    val showActivity = { inputs.ui.value = inputs.ui.value.openToolPage(MapTool.HIKE, featureSettings = false) }
+    return MapNewRouteActions(
+        onCreate = inputs.onOpenGpxTools,
+        onImport = { uri ->
+            showActivity()
+            host.onImport(uri)
+        },
+        onOpenLibrary = { host.onOpenLibrary(showActivity) },
+        importing = host.importing,
+    )
+}

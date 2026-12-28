@@ -117,13 +117,14 @@ internal fun MapNewBarItem(
 }
 
 /**
- * Equal tiles stacked on the New button's side: record, add a POI, build a route. Each one closes the strip.
+ * Equal tiles stacked on the New button's side: record, add a POI, get a route. Each one closes the strip.
  */
 @Composable
 internal fun MapNewActionStrip(
     panel: MapToolPanelState,
     actions: MapToolScaffoldActions,
     startRecording: () -> Unit,
+    startRoute: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val recording by PhoneRecordingSessionStore.state.collectAsStateWithLifecycle()
@@ -156,7 +157,7 @@ internal fun MapNewActionStrip(
                 choose(actions.onAddPoi)
             }
             MapNewTileCard(MapNewTile(R.string.map_tool_shortcut_route, Icons.Filled.Route)) {
-                choose(actions.onOpenGpxTools)
+                choose(startRoute)
             }
         }
     }

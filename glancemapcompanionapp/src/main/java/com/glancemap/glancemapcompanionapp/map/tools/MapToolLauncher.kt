@@ -14,7 +14,10 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.MapNewActionStrip
 import com.glancemap.glancemapcompanionapp.map.MapNewBarItem
+import com.glancemap.glancemapcompanionapp.map.MapNewRouteDialog
 import com.glancemap.glancemapcompanionapp.map.recording.rememberPhoneRecordingStartAction
 import kotlin.math.roundToInt
 
@@ -49,6 +53,15 @@ internal fun MapToolLauncher(
     val iconsOnly = rememberMapToolBarIconsOnly()
     // Remembered outside the strip: its permission request must outlive the strip closing.
     val startRecording = rememberPhoneRecordingStartAction()
+    var choosingRoute by rememberSaveable { mutableStateOf(false) }
+    val startRoute: () -> Unit = {
+        if (actions.newRoute == null) {
+            actions.onOpenGpxTools()
+        } else {
+            choosingRoute = true
+        }
+    }
+    actions.newRoute?.let { MapNewRouteDialog(choosingRoute, it) { choosingRoute = false } }
     val newStripAlignment = rememberMapNewStripAlignment()
     // Weighted so the bar keeps its height and a strip with too little room scrolls.
     val newActions: @Composable ColumnScope.() -> Unit = {
@@ -57,6 +70,7 @@ internal fun MapToolLauncher(
                 presentation.panel,
                 actions,
                 startRecording,
+                startRoute,
                 Modifier.align(newStripAlignment).weight(1f, fill = false),
             )
         }

@@ -65,12 +65,17 @@ class RouteLibraryViewModel internal constructor(
         }
     }
 
-    fun importRoute(uri: android.net.Uri) = importLibraryGpx(uri, isRecording = false)
+    /** [onImported] gets the new Library route, and is not called when the import fails. */
+    fun importRoute(
+        uri: android.net.Uri,
+        onImported: (RouteLibraryRoute) -> Unit = {},
+    ) = importLibraryGpx(uri, isRecording = false, onImported = onImported)
 
     fun importLibraryGpx(
         uri: android.net.Uri,
         isRecording: Boolean,
         sourceExportId: String? = null,
+        onImported: (RouteLibraryRoute) -> Unit = {},
     ) {
         CompanionJourneyDiagnostics.routeImportStarted()
         viewModelScope.launch {
@@ -93,6 +98,7 @@ class RouteLibraryViewModel internal constructor(
                         )
                     }.copy(isImporting = false),
             )
+            result.getOrNull()?.selectedRoute?.let(onImported)
         }
     }
 

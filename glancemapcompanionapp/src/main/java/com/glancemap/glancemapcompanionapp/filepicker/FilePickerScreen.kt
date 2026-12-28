@@ -67,6 +67,7 @@ import com.glancemap.glancemapcompanionapp.livehike.WatchRecRequestEffect
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingScreen
 import com.glancemap.glancemapcompanionapp.map.CompanionMapScreen
 import com.glancemap.glancemapcompanionapp.map.MapNavigationActions
+import com.glancemap.glancemapcompanionapp.map.PhoneMapNewRouteHost
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSource
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceMessage
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
@@ -742,7 +743,7 @@ internal fun FilePickerScreen(
                                         ),
                                     emptyActions =
                                         PhoneHikeEmptyActions(
-                                            onOpenRoute = { gpxPicker.show = true },
+                                            onOpenRoute = { gpxPicker.open() },
                                             onCreateRoute = onCreateRoute,
                                             onTripPlan = {
                                                 tripPlanShowList = true
@@ -770,6 +771,16 @@ internal fun FilePickerScreen(
                                         { routeId: String -> sendHikeRouteToWatch(PhoneHikeWatchTarget(routeId, null)) }
                                             .takeIf { watchEnabled },
                                     gpxTrack = mapGpxTrackHost,
+                                    newRoute =
+                                        PhoneMapNewRouteHost(
+                                            onImport = { uri ->
+                                                routeLibraryViewModel.importRoute(uri) { route ->
+                                                    hikeController.openNewTab(PhoneLibraryItem.Gpx(route))
+                                                }
+                                            },
+                                            onOpenLibrary = gpxPicker::open,
+                                            importing = routeLibraryUiState.isImporting,
+                                        ),
                                 ),
                         )
                     }

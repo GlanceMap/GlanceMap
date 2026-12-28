@@ -16,4 +16,6 @@ internal data class MapNavigationActions(
     val onSendRoute: ((routeId: String) -> Unit)? = null,
     /** The Library, watch and Trip tab behind a tapped GPX track's card. */
     val gpxTrack: PhoneMapGpxTrackHost = PhoneMapGpxTrackHost(),
+    /** Importing a GPX or opening one from the Library, for New > Route. */
+    val newRoute: PhoneMapNewRouteHost? = null,
 )

@@ -4,7 +4,7 @@ package com.glancemap.glancemapcompanionapp.hike
 internal class PhoneHikeEmptyActions(
     /** Opens the Library's GPX picker. */
     val onOpenRoute: () -> Unit = {},
-    /** Opens the route builder, as New > Route does. */
+    /** Opens the route builder, as New > Route > Create a new route does. */
     val onCreateRoute: () -> Unit = {},
     val onTripPlan: () -> Unit = {},
 )

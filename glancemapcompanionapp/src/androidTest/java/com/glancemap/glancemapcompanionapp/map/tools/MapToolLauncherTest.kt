@@ -27,6 +27,7 @@ import com.glancemap.glancemapcompanionapp.layout.CompanionWidthClass
 import com.glancemap.glancemapcompanionapp.layout.LocalCompanionLayoutContext
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryHeader
+import com.glancemap.glancemapcompanionapp.map.MapNewRouteActions
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
@@ -48,6 +49,7 @@ class MapToolLauncherTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
     private val ui = mutableStateOf(PhoneMapUiState())
     private val opened = mutableListOf<String>()
+    private var newRoute: MapNewRouteActions? = null
     private var mapTaps = 0
     private var visibleArea: PhoneMapVisibleArea? = null
     private var barEndCover: Dp = 0.dp
@@ -217,6 +219,44 @@ class MapToolLauncherTest {
         pressBack()
         composeRule.onNodeWithText("Hike content").assertDoesNotExist()
         composeRule.onNodeWithTag("map").assertIsDisplayed()
+    }
+
+    @Test
+    fun newRouteOffersThreeWaysInAPopUp() {
+        newRoute =
+            MapNewRouteActions(
+                onCreate = { opened += "create" },
+                onImport = {},
+                onOpenLibrary = { opened += "library" },
+            )
+        setContent()
+        val popUp = composeRule.onNodeWithTag("map-new-route")
+        val openPopUp = {
+            click(R.string.map_tool_launcher_label)
+            click(R.string.map_tool_shortcut_route)
+            composeRule.onNodeWithTag("map-new-strip").assertDoesNotExist()
+            popUp.assertIsDisplayed()
+        }
+        openPopUp()
+        val rows =
+            listOf(
+                R.string.hike_empty_create_route,
+                R.string.library_import_from_storage,
+                R.string.hike_empty_open_route,
+            ).map { composeRule.onNodeWithText(label(it)).assertIsDisplayed().getUnclippedBoundsInRoot() }
+        assertEquals("every row has the same width", 1, rows.map { it.left to it.right }.distinct().size)
+        assertEquals("the rows keep their order", rows.map { it.top }.sorted(), rows.map { it.top })
+        composeRule.onNodeWithContentDescription(label(R.string.common_action_close)).performClick()
+        popUp.assertDoesNotExist()
+        composeRule.runOnIdle { assertTrue(opened.isEmpty()) }
+
+        openPopUp()
+        click(R.string.hike_empty_create_route)
+        popUp.assertDoesNotExist()
+        openPopUp()
+        click(R.string.hike_empty_open_route)
+        popUp.assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(listOf("create", "library"), opened) }
     }
 
     @Test
@@ -419,6 +459,7 @@ class MapToolLauncherTest {
                             onClose = { ui.value = ui.value.closeTool() },
                             onReopen = { ui.value = ui.value.reopenLastTool() },
                             onFeatureSettings = {},
+                            newRoute = newRoute,
                         ),
                     mapContent = {
                         visibleArea = LocalPhoneMapVisibleArea.current

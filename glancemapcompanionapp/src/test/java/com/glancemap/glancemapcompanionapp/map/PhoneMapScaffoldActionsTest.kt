@@ -48,12 +48,23 @@ class PhoneMapScaffoldActionsTest {
         assertTrue(f.saved.isEmpty())
     }
 
+    @Test
+    fun theLibraryPickerOpensTheActivityPanelOnlyAfterAPick() {
+        val f = Fixture()
+        requireNotNull(f.actions.newRoute).onOpenLibrary()
+        assertEquals(MapToolPanelMode.CLOSED, f.ui.value.toolPanel.mode)
+        f.libraryPicks.single()()
+        assertEquals(MapTool.HIKE, f.ui.value.toolPanel.activeTool)
+        assertEquals(MapToolPanelMode.SPLIT, f.ui.value.toolPanel.mode)
+    }
+
     private class Fixture(
         settingsPage: Boolean = false,
     ) {
         val ui = mutableStateOf(PhoneMapUiState())
         val saved = mutableListOf<MapToolPanelState>()
         val menuStates = mutableListOf<MapToolPanelMode>()
+        val libraryPicks = mutableListOf<() -> Unit>()
         val actions =
             phoneMapScaffoldActions(
                 PhoneMapScaffoldActionInputs(
@@ -65,6 +76,7 @@ class PhoneMapScaffoldActionsTest {
                     onOpenGpxTools = {},
                     onBack = {},
                     onOpenMenu = { menuStates.add(ui.value.toolPanel.mode) },
+                    newRoute = PhoneMapNewRouteHost(onImport = {}, onOpenLibrary = libraryPicks::add),
                 ),
             )
     }

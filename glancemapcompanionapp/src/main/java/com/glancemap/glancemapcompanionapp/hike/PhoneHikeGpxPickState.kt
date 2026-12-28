@@ -17,12 +17,27 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxViewModel
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryViewModel
 
-/** The Library GPX picker the Hike panel header opens for a new tab. */
+/** The Library GPX picker that the Activity panel and New > Route open for a new tab. */
 @Stable
 internal class PhoneHikeGpxPickState(
     showState: MutableState<Boolean>,
 ) {
     var show by showState
+        private set
+    private var onPicked: () -> Unit = {}
+
+    /** Shows the picker. [onPicked] runs once a GPX is picked, and not when the picker is closed without one. */
+    fun open(onPicked: () -> Unit = {}) {
+        this.onPicked = onPicked
+        show = true
+    }
+
+    fun close(picked: Boolean) {
+        show = false
+        val after = onPicked
+        onPicked = {}
+        if (picked) after()
+    }
 }
 
 @Composable
@@ -43,7 +58,7 @@ internal fun PhoneHikeHeaderAction(
     PhoneHikeTabRow(
         hikeController,
         PhoneHikeTabActions(
-            onOpenNewTab = { picker.show = true },
+            onOpenNewTab = { picker.open() },
             onImport = onImport,
             importing = importing,
             onFindTrails = hikeController::openTrails,
@@ -69,9 +84,9 @@ internal fun PhoneHikeGpxPickerHost(
             onPick = { item ->
                 (item as? PhoneLibraryItem.Gpx)?.route?.id?.let(routeLibraryViewModel::selectRoute)
                 hikeController.openNewTab(item)
-                picker.show = false
+                picker.close(picked = true)
             },
-            onDismiss = { picker.show = false },
+            onDismiss = { picker.close(picked = false) },
         )
     }
 }

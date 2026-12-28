@@ -299,7 +299,7 @@ another route is guided or being prepared, whose guidance card then shows its ow
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
 With no activity open, the header says so and the panel offers four full-width rows of the same size, in this order: **Open route from Library**
-(the GPX picker), **Create a new route** (the route builder, as New > Route), **Trip Plan** (its trip list) and
+(the GPX picker), **Create a new route** (the route builder, as New > Route > Create a new route), **Trip Plan** (its trip list) and
 **Find trails** (its Activity tab) (`PhoneHikeEmptyState.kt`, `PhoneHikeEmptyActions`).
 
 **Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
