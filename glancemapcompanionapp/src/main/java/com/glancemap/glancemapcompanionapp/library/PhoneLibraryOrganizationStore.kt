@@ -2,6 +2,11 @@ package com.glancemap.glancemapcompanionapp.library
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import kotlinx.coroutines.channels.awaitClose
@@ -79,4 +84,13 @@ internal class PhoneLibraryOrganizationStore(
     private companion object {
         val writeLock = Mutex()
     }
+}
+
+/** The saved organization, kept up to date with the Library's changes; the default one until it is read. */
+@Composable
+internal fun rememberPhoneLibraryOrganization(): PhoneLibraryOrganization {
+    val context = LocalContext.current
+    val store = remember(context) { PhoneLibraryOrganizationStore(context.applicationContext) }
+    val organization by store.changes.collectAsStateWithLifecycle(PhoneLibraryOrganization())
+    return organization
 }

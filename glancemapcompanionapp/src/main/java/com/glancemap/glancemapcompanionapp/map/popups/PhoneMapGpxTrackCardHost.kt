@@ -9,16 +9,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeOpened
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeUiState
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikeViewModel
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummaryStore
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.summaryKey
-import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxFolderFigures
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxReadFigures
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTapTargets
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackCard
@@ -27,8 +29,9 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackSource
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackTapState
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxLibraryItem
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxTrackCardModel
-import com.glancemap.glancemapcompanionapp.map.gpx.withFolderFigures
+import com.glancemap.glancemapcompanionapp.map.gpx.withReadFigures
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
@@ -37,6 +40,7 @@ import com.glancemap.glancemapcompanionapp.routes.TripPlanDay
 import com.glancemap.trailcore.geo.GeoPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** What the GPX track card sends to the watch, by the same path as the Library or a trip day sheet. */
 internal sealed interface PhoneMapGpxWatchSend {
@@ -67,6 +71,8 @@ internal data class PhoneMapGpxTrackCardInputs(
     val tripStages: Map<String, TripOverviewMapStage>,
     val gpxSettings: PhoneMapGpxSettings,
     val generalSettings: PhoneGeneralSettings,
+    /** Each route's Hike | Bike in the Library, which paces its estimated time. */
+    val organization: PhoneLibraryOrganization,
     /** The Library's map visibility for GPX ids. */
     val setVisible: (Set<String>, Boolean) -> Unit,
     val host: PhoneMapGpxTrackHost,
@@ -159,31 +165,32 @@ private fun GpxTrackHitTestEffect(
 }
 
 /**
- * The Library row of a Library track, as the Library builds it, with a folder file's figures once read. The row is
- * looked up on every composition, never kept: this runs before the first tap and stays when the tapped track changes.
+ * The Library row of a Library track, as the Library builds it, with the figures that had to be read once they are.
+ * The row is looked up on every composition, never kept: this runs before the first tap and stays when the tapped
+ * track changes.
  */
 @Composable
 private fun rememberGpxLibraryItem(
     itemId: String?,
     inputs: PhoneMapGpxTrackCardInputs,
 ): PhoneLibraryItem? {
+    val context = LocalContext.current
     val item = phoneMapGpxLibraryItem(itemId, inputs.items, inputs.host.libraryRoute)
-    val folder = item as? PhoneLibraryItem.FolderGpx
-    val key = folder?.summaryKey()
-    val figures by produceState<PhoneMapGpxFolderFigures?>(null, key, inputs.gpxSettings, inputs.generalSettings) {
-        if (folder != null && key != null) {
-            val summaries =
+    val key = item?.summaryKey(inputs.organization, inputs.generalSettings)
+    val figures by produceState<PhoneMapGpxReadFigures?>(null, key, inputs.gpxSettings, inputs.generalSettings) {
+        if (item != null && key != null) {
+            val summary =
                 withContext(Dispatchers.IO) {
-                    PhoneLibraryGpxSummaryStore.shared.summaries(
-                        listOf(key to folder),
+                    PhoneLibraryGpxSummaryStore.shared.summary(
+                        key to item,
                         inputs.gpxSettings,
                         inputs.generalSettings,
-                    )
+                    ) { route -> File(PhoneOfflineStorage(context).routesDirectory(), route.storedFileName) }
                 }
-            value = PhoneMapGpxFolderFigures(key, summaries[folder.key])
+            value = PhoneMapGpxReadFigures(key, summary)
         }
     }
-    return item?.withFolderFigures(figures)
+    return item?.withReadFigures(key, figures)
 }
 
 /** Open, send and hide for the tapped track, by the Library's paths or the trip day's. */

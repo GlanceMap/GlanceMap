@@ -32,7 +32,7 @@ internal fun rememberPhoneLibraryGpxSummaries(
     // Small keys keep comparisons cheap however long the tracks are, and ignore map visibility.
     val summarySources =
         sourceItems.mapNotNull { item ->
-            item.summaryKey(item.estimateActivity(organization, generalSettings))?.let { key -> key to item }
+            item.summaryKey(organization, generalSettings)?.let { key -> key to item }
         }
     val summaryKeys = summarySources.map { (key, _) -> key }
     val store = PhoneLibraryGpxSummaryStore.shared
@@ -59,18 +59,25 @@ internal fun rememberPhoneLibraryGpxSummaries(
     }
     val items =
         remember(sourceItems, summaries) {
-            sourceItems.map { item ->
-                val summary = summaries[item.key]
-                when (item) {
-                    is PhoneLibraryItem.FolderGpx -> item.copy(summary = summary)
-                    is PhoneLibraryItem.ReceivedGpx -> item.copy(summary = summary)
-                    is PhoneLibraryItem.Gpx -> item.copy(activityEstimateSeconds = summary?.durationSeconds)
-                    else -> item
-                }
-            }
+            sourceItems.map { item -> item.withSummary(summaries[item.key]) }
         }
     return items
 }
+
+/** The item with the figures read for it; a saved route only takes the estimate in its other activity. */
+internal fun PhoneLibraryItem.withSummary(summary: PhoneLibraryGpxSummary?): PhoneLibraryItem =
+    when (this) {
+        is PhoneLibraryItem.FolderGpx -> copy(summary = summary)
+        is PhoneLibraryItem.ReceivedGpx -> copy(summary = summary)
+        is PhoneLibraryItem.Gpx -> copy(activityEstimateSeconds = summary?.durationSeconds)
+        else -> this
+    }
+
+/** What must be read to show the item's figures in its own Hike | Bike; null when its saved ones are enough. */
+internal fun PhoneLibraryItem.summaryKey(
+    organization: PhoneLibraryOrganization,
+    generalSettings: PhoneGeneralSettings,
+): PhoneLibrarySummaryKey? = summaryKey(estimateActivity(organization, generalSettings))
 
 /**
  * The pacing of a planned GPX's estimate: its Hike | Bike, like the activity screen re-times a route with

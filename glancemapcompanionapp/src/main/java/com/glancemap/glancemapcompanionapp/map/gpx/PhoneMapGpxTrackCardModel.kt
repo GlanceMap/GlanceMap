@@ -6,7 +6,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibrarySummaryKey
 import com.glancemap.glancemapcompanionapp.library.canSendToWatch
 import com.glancemap.glancemapcompanionapp.library.libraryRouteStats
-import com.glancemap.glancemapcompanionapp.library.summaryKey
+import com.glancemap.glancemapcompanionapp.library.withSummary
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapStage
 import com.glancemap.trailcore.geo.GeoPoint
@@ -83,8 +83,8 @@ internal data class PhoneMapGpxTrackCardActions(
 )
 
 /**
- * The Library row behind a tapped track's map GPX id: the saved route, whose figures are known at once, else the GPX
- * folder file, whose figures are still to be read.
+ * The Library row behind a tapped track's map GPX id: the saved route, with the figures it was saved with, else the
+ * GPX folder file, whose figures are still to be read.
  */
 internal fun phoneMapGpxLibraryItem(
     itemId: String?,
@@ -96,19 +96,20 @@ internal fun phoneMapGpxLibraryItem(
             ?: items.firstOrNull { it.id == id }?.let { PhoneLibraryItem.FolderGpx(it) }
     }
 
-/** The figures last read for the card, and the GPX folder file ([key]) they belong to. */
-internal data class PhoneMapGpxFolderFigures(
+/** The figures last read for the card, and the track and Hike | Bike ([key]) they belong to. */
+internal data class PhoneMapGpxReadFigures(
     val key: PhoneLibrarySummaryKey,
     val summary: PhoneLibraryGpxSummary?,
 )
 
-/** Fills in a folder file's [figures] only when they are its own, not those of the track tapped before it. */
-internal fun PhoneLibraryItem.withFolderFigures(figures: PhoneMapGpxFolderFigures?): PhoneLibraryItem =
-    if (this is PhoneLibraryItem.FolderGpx && figures != null && figures.key == summaryKey()) {
-        copy(summary = figures.summary)
-    } else {
-        this
-    }
+/**
+ * Fills in [figures] as the Library does, only when they are the ones this item needs ([key]), not those of the
+ * track tapped before it or of its other activity.
+ */
+internal fun PhoneLibraryItem.withReadFigures(
+    key: PhoneLibrarySummaryKey?,
+    figures: PhoneMapGpxReadFigures?,
+): PhoneLibraryItem = if (figures != null && figures.key == key) withSummary(figures.summary) else this
 
 /** [libraryItem] is the Library row of a Library track, as the Library builds it; ignored for a trip stage. */
 internal fun phoneMapGpxTrackCardModel(

@@ -1,9 +1,14 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxSummary
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.libraryRouteStats
 import com.glancemap.glancemapcompanionapp.library.summaryKey
+import com.glancemap.glancemapcompanionapp.library.withSummary
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
 import com.glancemap.glancemapcompanionapp.routes.TripOverviewMapStage
@@ -138,8 +143,8 @@ class PhoneMapGpxTrackCardModelTest {
     @Test
     fun switchingTracksNeverKeepsTheFormerTracksRouteOrFigures() {
         val drawn = listOf(folderGpx("ridge"), folderGpx("lake"), folderGpx("wood"))
-        val lakeKey = requireNotNull(PhoneLibraryItem.FolderGpx(drawn[1]).summaryKey())
-        val lakeFigures = PhoneMapGpxFolderFigures(lakeKey, PhoneLibraryGpxSummary(4_000.0, 90.0, 80.0, 3_600.0, true))
+        val lakeKey = requireNotNull(PhoneLibraryItem.FolderGpx(drawn[1]).summaryKey(PhoneLibraryOrganization(), hike))
+        val lakeFigures = PhoneMapGpxReadFigures(lakeKey, PhoneLibraryGpxSummary(4_000.0, 90.0, 80.0, 3_600.0, true))
 
         // A folder file has no figures until its own are read.
         assertNull(itemFor("lake", drawn, figures = null)?.libraryRouteStats())
@@ -155,12 +160,38 @@ class PhoneMapGpxTrackCardModelTest {
         assertEquals("gpx/lake", itemFor("lake", drawn, lakeFigures)?.key)
     }
 
+    @Test
+    fun aSavedRouteShowsTheTimeOfItsOwnActivityAsTheLibraryDoes() {
+        val drawn = listOf(folderGpx("ridge"))
+        val saved = PhoneLibraryItem.Gpx(route)
+        val biking = PhoneLibraryOrganization().classify(saved, PhoneLibraryActivity.BIKE)
+        // Saved with hike pacing: only its Bike time has to be read.
+        assertNull(saved.summaryKey(PhoneLibraryOrganization(), hike))
+        val bikeKey = requireNotNull(saved.summaryKey(biking, hike))
+        val bikeSummary = PhoneLibraryGpxSummary(12_310.0, 850.0, 625.0, 5_400.0, true)
+        val figures = PhoneMapGpxReadFigures(bikeKey, bikeSummary)
+
+        val stats = itemFor("ridge", drawn, figures, biking)?.libraryRouteStats()
+
+        assertEquals(saved.withSummary(bikeSummary).libraryRouteStats(), stats)
+        assertEquals(5_400.0, stats?.durationSeconds)
+        assertEquals(12_300.0, stats?.distanceMeters)
+        // Until it is read, and once back on Hike, the saved time shows.
+        assertEquals(15_000.0, itemFor("ridge", drawn, null, biking)?.libraryRouteStats()?.durationSeconds)
+        assertEquals(15_000.0, itemFor("ridge", drawn, figures)?.libraryRouteStats()?.durationSeconds)
+    }
+
+    private val hike = PhoneGeneralSettings(activityProfile = PhoneActivityProfile.HIKE)
+
     /** The item the card shows, opens and sends for a tap on [id], with the [figures] read last. */
     private fun itemFor(
         id: String,
         drawn: List<PhoneMapGpxItem>,
-        figures: PhoneMapGpxFolderFigures?,
-    ) = phoneMapGpxLibraryItem(id, drawn, ::savedRoute)?.withFolderFigures(figures)
+        figures: PhoneMapGpxReadFigures?,
+        organization: PhoneLibraryOrganization = PhoneLibraryOrganization(),
+    ) = phoneMapGpxLibraryItem(id, drawn, ::savedRoute)?.let { item ->
+        item.withReadFigures(item.summaryKey(organization, hike), figures)
+    }
 
     private fun savedRoute(id: String) = route.takeIf { it.id == id }
 

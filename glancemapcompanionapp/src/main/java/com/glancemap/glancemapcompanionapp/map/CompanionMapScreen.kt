@@ -139,8 +139,7 @@ internal fun CompanionMapScreen(
     val initialGpxCustomization = remember(gpxCustomizationPreferences) { gpxCustomizationPreferences.load() }
     val gpxCustomizationSlot = gpxCustomizationPreferences.changes.collectAsStateWithLifecycle(initialGpxCustomization)
     val gpxCustomization by gpxCustomizationSlot
-    val libraryOrganizationStore = remember(context) { PhoneLibraryOrganizationStore(context.applicationContext) }
-    val libraryOrganization by libraryOrganizationStore.changes.collectAsStateWithLifecycle(PhoneLibraryOrganization())
+    val libraryOrganization = rememberPhoneLibraryOrganization()
     val compassSensorSource = remember(context) { PhoneCompassSensorSource(context.applicationContext) }
     val sensorCapabilities = remember(context) { resolvePhoneSensorCapabilities(context.applicationContext) }
     val preferences = rememberPhoneMapPreferences(context)
@@ -2096,6 +2095,7 @@ internal fun CompanionMapScreen(
                                     tripStages = tripLayer?.stages.orEmpty(),
                                     gpxSettings = gpxSettings,
                                     generalSettings = generalSettings,
+                                    organization = libraryOrganization,
                                     setVisible = gpxViewModel::setVisible,
                                     host = navigation.gpxTrack,
                                 ),

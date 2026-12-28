@@ -45,6 +45,34 @@ internal class PhoneLibraryGpxSummaryStore {
         generalSettings: PhoneGeneralSettings,
         routeFile: (RouteLibraryRoute) -> File? = { null },
     ): Map<String, PhoneLibraryGpxSummary?> =
+        withCache(gpxSettings, generalSettings) { settings ->
+            calculatePhoneLibrarySummaries(inputs, cache, settings, routeFile)
+        }
+
+    /**
+     * The summary of one item, for its card on the map. Unlike [summaries], which forgets what the Library no
+     * longer lists, this keeps every other entry, so the next Library visit reads nothing again.
+     */
+    suspend fun summary(
+        input: Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>,
+        gpxSettings: PhoneMapGpxSettings,
+        generalSettings: PhoneGeneralSettings,
+        routeFile: (RouteLibraryRoute) -> File? = { null },
+    ): PhoneLibraryGpxSummary? =
+        withCache(gpxSettings, generalSettings) { settings ->
+            val (key, _) = input
+            val own = cache.filterKeys { it == key }.toMutableMap()
+            calculatePhoneLibrarySummaries(listOf(input), own, settings, routeFile)
+            cache += own
+            own[key]
+        }
+
+    /** Runs [calculate] alone on the cache, emptied first when the settings changed, and publishes the result. */
+    private suspend fun <T> withCache(
+        gpxSettings: PhoneMapGpxSettings,
+        generalSettings: PhoneGeneralSettings,
+        calculate: suspend (PhoneLibrarySummarySettings) -> T,
+    ): T =
         mutex.withLock {
             val settings = gpxSettings to generalSettings
             if (cacheSettings != settings) {
@@ -52,8 +80,7 @@ internal class PhoneLibraryGpxSummaryStore {
                 cacheSettings = settings
             }
             try {
-                val summarySettings = PhoneLibrarySummarySettings(gpxSettings, generalSettings)
-                calculatePhoneLibrarySummaries(inputs, cache, summarySettings, routeFile)
+                calculate(PhoneLibrarySummarySettings(gpxSettings, generalSettings))
             } finally {
                 snapshot = Snapshot(settings, cache.toMap())
             }

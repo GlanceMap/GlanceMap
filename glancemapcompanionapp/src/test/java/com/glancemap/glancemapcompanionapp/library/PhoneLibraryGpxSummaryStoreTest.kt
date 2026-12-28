@@ -52,6 +52,25 @@ class PhoneLibraryGpxSummaryStoreTest {
             }
         }
 
+    @Test
+    fun aMapCardReadsItsOwnItemAndKeepsTheLibrarysSummaries() =
+        runBlocking {
+            val store = PhoneLibraryGpxSummaryStore()
+            val listed = routeFile()
+            val tapped = routeFile()
+            val library = inputs(listed)
+            val card = inputs(tapped).single()
+            val first = store.summaries(library, gpxSettings, generalSettings)
+            assertNotNull(store.summary(card, gpxSettings, generalSettings))
+
+            // Neither file can be read again: both summaries have to come from the store.
+            listed.delete()
+            tapped.delete()
+            assertNotNull(store.summary(card, gpxSettings, generalSettings))
+            val key = library.single().second.key
+            assertSame(first[key], store.summaries(library, gpxSettings, generalSettings)[key])
+        }
+
     private fun routeFile(): File =
         Files.createTempFile("route", ".gpx").toFile().apply {
             writeText("<gpx><rte><rtept lat=\"47\" lon=\"11\"/><rtept lat=\"47.01\" lon=\"11\"/></rte></gpx>")
