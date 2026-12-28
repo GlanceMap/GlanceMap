@@ -900,7 +900,7 @@ internal fun rememberNavigateLocationUiState(
                     lastAcceptedLocationFixElapsedMs =
                         fixElapsedMs.takeIf { it > 0L } ?: receivedAtElapsedMs
                     navigateViewModel.onAcceptedLocationUpdate(
-                        latLong = lastRenderedMarkerLatLong ?: displayLatLong,
+                        latLong = lastRenderedMarkerLatLong.takeUnless { motionUpdate.relocated } ?: displayLatLong,
                         fixElapsedRealtimeMs =
                             fixElapsedMs.takeIf { it > 0L } ?: receivedAtElapsedMs,
                         accuracyM = loc.accuracy,

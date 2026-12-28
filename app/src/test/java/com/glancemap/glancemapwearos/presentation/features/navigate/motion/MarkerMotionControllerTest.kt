@@ -983,6 +983,172 @@ class MarkerMotionControllerTest {
     }
 
     @Test
+    fun firstLookAfterLongDriveGoesStraightToSecondAgreeingFix() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val stop = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(stop, atMs = 100_000L, speedMps = 0.4f))
+        controller.wakeOnRetainedAnchor(nowElapsedMs = 1_870_000L)
+        val firstPlace = moveLatLong(stop, bearing = 70f, distanceMeters = 33_000f)
+        val secondPlace = moveLatLong(firstPlace, bearing = 70f, distanceMeters = 60f)
+
+        val first = controller.onGpsFix(watchFix(firstPlace, atMs = 1_880_000L, speedMps = 20f))
+        val repeated =
+            controller.onGpsFix(
+                watchFix(firstPlace, atMs = 1_880_000L, speedMps = 20f, receivedAtMs = 1_880_050L),
+            )
+        val second = controller.onGpsFix(watchFix(secondPlace, atMs = 1_883_000L, speedMps = 20f))
+
+        assertFalse(first.fixAccepted)
+        assertFalse(repeated.fixAccepted)
+        assertTrue(distanceMeters(repeated.displayedLatLong, stop) < 0.5f)
+        assertTrue(second.fixAccepted)
+        assertTrue(second.relocated)
+        assertTrue(distanceMeters(second.displayedLatLong, secondPlace) < 0.5f)
+        assertEquals("relocation", MarkerMotionTelemetry.latestSnapshot().reason)
+        assertFalse(controller.hasPendingVisualCorrection(nowElapsedMs = 1_883_000L))
+        assertEquals(0, MarkerMotionTelemetry.summary().clampedCorrections)
+        val oneSecondLater = controller.predictAt(1_884_000L)
+        assertEquals(20f, distanceMeters(secondPlace, oneSecondLater), 2f)
+        assertTrue(distanceMeters(firstPlace, oneSecondLater) > 75f)
+    }
+
+    @Test
+    fun firstLookAfterLongDriveAlsoWorksInSlowTraffic() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val stop = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(stop, atMs = 100_000L, speedMps = 0.4f))
+        val firstPlace = moveLatLong(stop, bearing = 70f, distanceMeters = 28_600f)
+        val secondPlace = moveLatLong(firstPlace, bearing = 70f, distanceMeters = 9f)
+
+        controller.onGpsFix(watchFix(firstPlace, atMs = 1_647_000L, speedMps = 3f))
+        val second = controller.onGpsFix(watchFix(secondPlace, atMs = 1_650_000L, speedMps = 0f))
+
+        assertTrue(second.relocated)
+        assertTrue(distanceMeters(second.displayedLatLong, secondPlace) < 0.5f)
+    }
+
+    @Test
+    fun continuousDrivingKeepsUpAfterEachShortLook() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val journey = Journey(start = LatLong(10.0, 20.0), startedAtMs = 100_000L, speedMps = 28f)
+
+        controller.onGpsFix(journey.fixAt(100_000L))
+        // The wake anchor keeps the position but not the speed, so 28 m/s looks implausible again.
+        listOf(130_000L, 175_000L).forEach { lookAtMs ->
+            controller.wakeOnRetainedAnchor(nowElapsedMs = lookAtMs)
+            assertFalse(controller.onGpsFix(journey.fixAt(lookAtMs)).fixAccepted)
+            assertTrue(controller.onGpsFix(journey.fixAt(lookAtMs + 3_000L)).relocated)
+            assertTrue(controller.maxErrorMeters(journey, fromMs = lookAtMs + 3_000L, fixes = 6) < 10f)
+        }
+    }
+
+    @Test
+    fun trainLeavingAStationCatchesUpAndKeepsUpAtHighSpeed() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val station = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(station, atMs = 60_000L, speedMps = 0f))
+        val journey =
+            Journey(
+                start = moveLatLong(station, bearing = 90f, distanceMeters = 700f),
+                startedAtMs = 100_000L,
+                speedMps = 36f,
+            )
+
+        assertFalse(controller.onGpsFix(journey.fixAt(100_000L)).fixAccepted)
+        assertTrue(controller.onGpsFix(journey.fixAt(103_000L)).relocated)
+        assertTrue(controller.maxErrorMeters(journey, fromMs = 103_000L, fixes = 20) < 10f)
+        assertEquals(1, MarkerMotionTelemetry.summary().outlierDrops)
+    }
+
+    @Test
+    fun relocationWhileScreenIsOffMovesTheRetainedAnchor() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val stop = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(stop, atMs = 100_000L, speedMps = 0f))
+        val journey =
+            Journey(
+                start = moveLatLong(stop, bearing = 90f, distanceMeters = 900f),
+                startedAtMs = 140_000L,
+                speedMps = 30f,
+            )
+
+        controller.onGpsFix(journey.fixAt(140_000L).copy(isMarkerVisible = false))
+        val second = controller.onGpsFix(journey.fixAt(160_000L).copy(isMarkerVisible = false))
+
+        assertTrue(second.relocated)
+        val retained = controller.retainedAnchorSeed ?: error("Expected retained visual anchor")
+        assertTrue(distanceMeters(retained.latLong, journey.positionAt(160_000L)) < 0.5f)
+    }
+
+    @Test
+    fun singleWildJumpThatReturnsIsIgnoredEvenAfterALongGap() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val base = LatLong(10.0, 20.0)
+        val wild = moveLatLong(base, bearing = 45f, distanceMeters = 9_000f)
+        controller.onGpsFix(watchFix(base, atMs = 100_000L, speedMps = 1f))
+
+        // Twice, so that the first wild fix cannot confirm the second one.
+        listOf(400_000L, 406_000L).forEach { wildAtMs ->
+            val jumped = controller.onGpsFix(watchFix(wild, atMs = wildAtMs, speedMps = 25f))
+            val returned = controller.onGpsFix(watchFix(base, atMs = wildAtMs + 3_000L, speedMps = 1f))
+
+            assertFalse(jumped.fixAccepted)
+            assertTrue(distanceMeters(jumped.displayedLatLong, base) < 5f)
+            assertTrue(returned.fixAccepted)
+            assertFalse(returned.relocated)
+            assertTrue(distanceMeters(returned.displayedLatLong, base) < 5f)
+        }
+    }
+
+    @Test
+    fun wildJumpsThatDisagreeAreAllIgnored() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val base = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(base, atMs = 100_000L, speedMps = 1f))
+
+        listOf(0f, 120f, 240f, 60f, 180f, 300f).forEachIndexed { index, bearing ->
+            val wild = moveLatLong(base, bearing = bearing, distanceMeters = 6_000f)
+            val update = controller.onGpsFix(watchFix(wild, atMs = 400_000L + index * 3_000L, speedMps = 25f))
+
+            assertFalse(update.fixAccepted)
+            assertTrue(distanceMeters(update.displayedLatLong, base) < 0.5f)
+        }
+        assertEquals(6, MarkerMotionTelemetry.summary().outlierDrops)
+    }
+
+    @Test
+    fun agreeingWildFixesAtWalkingSpeedDoNotMoveAWalker() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val base = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(base, atMs = 100_000L, speedMps = 1.2f))
+
+        listOf(103_000L, 106_000L, 109_000L).forEach { atMs ->
+            val wild = moveLatLong(base, bearing = 45f, distanceMeters = 200f)
+            val update = controller.onGpsFix(watchFix(wild, atMs = atMs, speedMps = 1.2f))
+
+            assertFalse(update.fixAccepted)
+            assertTrue(distanceMeters(update.displayedLatLong, base) < 0.5f)
+        }
+    }
+
+    @Test
+    fun rejectedFixOlderThanAMinuteCannotConfirmANewOne() {
+        val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
+        val base = LatLong(10.0, 20.0)
+        controller.onGpsFix(watchFix(base, atMs = 100_000L, speedMps = 1f))
+        val journey =
+            Journey(
+                start = moveLatLong(base, bearing = 90f, distanceMeters = 9_000f),
+                startedAtMs = 400_000L,
+                speedMps = 25f,
+            )
+
+        assertFalse(controller.onGpsFix(journey.fixAt(400_000L)).fixAccepted)
+        assertFalse(controller.onGpsFix(journey.fixAt(460_000L)).fixAccepted)
+        assertTrue(controller.onGpsFix(journey.fixAt(463_000L)).relocated)
+    }
+
+    @Test
     fun clampsLargeCorrectionDuringNormalInteractiveWalking() {
         MarkerMotionTelemetry.clear()
         val controller = MarkerMotionController(predictionFreshnessMaxAgeMs = 4_500L, maxAcceptedFixAgeMs = 6_000L)
@@ -1445,6 +1611,72 @@ class MarkerMotionControllerTest {
         assertTrue(distanceMeters(settled, farTarget) > 15f)
         assertEquals(1, MarkerMotionTelemetry.summary().clampedCorrections)
     }
+}
+
+/** An invented straight eastward journey at constant speed. */
+private class Journey(
+    private val start: LatLong,
+    private val startedAtMs: Long,
+    private val speedMps: Float,
+) {
+    fun positionAt(atMs: Long): LatLong {
+        val travelledM = speedMps * (atMs - startedAtMs) / 1_000f
+        return moveLatLong(start, bearing = 90f, distanceMeters = travelledM)
+    }
+
+    fun fixAt(atMs: Long): MarkerMotionGpsFix = watchFix(positionAt(atMs), atMs = atMs, speedMps = speedMps)
+}
+
+private fun watchFix(
+    latLong: LatLong,
+    atMs: Long,
+    speedMps: Float,
+    receivedAtMs: Long = atMs,
+): MarkerMotionGpsFix =
+    MarkerMotionGpsFix(
+        latLong = latLong,
+        nowElapsedMs = receivedAtMs,
+        reading =
+            MarkerMotionReading(
+                fixElapsedMs = atMs,
+                accuracyM = 125f,
+                speedMps = speedMps,
+                bearingDeg = 90f,
+                speedAccuracyMps = 25f,
+            ),
+        sourceMode = LocationSourceMode.WATCH_GPS,
+    )
+
+/** What the Navigate screen does when the watch wakes and only the last marker is left. */
+private fun MarkerMotionController.wakeOnRetainedAnchor(nowElapsedMs: Long) {
+    val retained = retainedAnchorSeed ?: error("Expected retained visual anchor")
+    reset(reason = "interactive_start", nowElapsedMs = nowElapsedMs)
+    seedAnchor(seed = retained, nowElapsedMs = nowElapsedMs)
+    requireFreshFixForPrediction()
+}
+
+private fun MarkerMotionController.predictAt(nowElapsedMs: Long): LatLong =
+    predict(
+        nowElapsedMs = nowElapsedMs,
+        serviceFreshnessMaxAgeMs = 6_000L,
+        watchGpsDegraded = false,
+    ) ?: error("Expected a marker position")
+
+/** Feeds a fix every 3 s and renders every 100 ms, returning the largest distance to the real position. */
+private fun MarkerMotionController.maxErrorMeters(
+    journey: Journey,
+    fromMs: Long,
+    fixes: Int,
+): Float {
+    var maxErrorM = 0f
+    repeat(fixes) { index ->
+        val fixAtMs = fromMs + index * 3_000L
+        if (index > 0) assertTrue(onGpsFix(journey.fixAt(fixAtMs)).fixAccepted)
+        for (tickAtMs in fixAtMs until fixAtMs + 3_000L step 100L) {
+            maxErrorM = maxOf(maxErrorM, distanceMeters(predictAt(tickAtMs), journey.positionAt(tickAtMs)))
+        }
+    }
+    return maxErrorM
 }
 
 @Suppress("LongParameterList")

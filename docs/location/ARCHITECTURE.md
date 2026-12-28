@@ -24,6 +24,7 @@ This module owns:
 4. `LocationCallbackProcessor` validates source + acceptance policy and forwards accepted fixes.
 5. `LocationEngine` updates signal state, activity state, and output filtering.
 6. Service publishes `currentLocation` and signal snapshots.
+7. On the Navigate screen, `MarkerMotionController` decides how the position marker follows `currentLocation`. Its `MarkerJumpGate` ignores single wild jumps but follows a relocation that a second position confirms (car, bus, train); see "Watch Marker Jump Rule" in `THRESHOLDS.md`. Recording does not use it.
 
 ## Service Package Ownership
 

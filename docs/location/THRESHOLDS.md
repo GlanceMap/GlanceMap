@@ -8,6 +8,7 @@ Source constants files:
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/service/SelfHealFailoverCoordinator.kt`
 - `app/src/main/java/com/glancemap/glancemapwearos/core/service/location/processing/LocationCandidateProcessor.kt`
 - `trailcore/src/main/kotlin/com/glancemap/trailcore/recording/RecordingFixQualityFilter.kt` (shared with the phone)
+- `app/src/main/java/com/glancemap/glancemapwearos/presentation/features/navigate/motion/MarkerJumpGate.kt` (watch position marker only)
 
 ## How To Use This File
 
@@ -44,6 +45,18 @@ Source constants files:
 | `RECORDING_NO_FIX_BACKOFF_AFTER_MS` / `_GPS_INTERVAL_MS` | `300000 ms` / `30000 ms` | Screen-off recording on watch GPS with no accepted fix for 5 min requests at least 30 s until a fix or screen-on (No GPS signal saver, default on) | First point after walking back outside can come up to about a minute plus time-to-fix late with the screen off | OnePlus drew ~35 mA searching indoors at 1 s; the saving is not yet measured |
 | `RECORDING_WATCH_GPS_STRONG_FIX_MIN_SATELLITES` / `_SPACING_ACCURACY_M` | `25` / `8 m` | A placeholder-accuracy watch-GPS fix (OnePlus 125 m) from at least 25 used satellites uses 8 m instead of the assumed 18 m for the recording point-spacing radius only (`0.35 × accuracy`, hike 2.8 m instead of 6.3 m) | Denser saved track while walking (about every 2 s instead of 4–5 s on the OnePlus at 1 s). Based on two OnePlus rides with a phone reference (median 2.6–2.8 m, 90% within 6.8–9.8 m). 2026-12-13 walk with a phone reference: points saved 1 s apart measured +0.4% distance against the phone (screen-on glances; screen-off 1 s walk not compared) | Keeps the GNSS status callback registered during recording on watch GPS; not measured |
 | `AUTO_FUSED_RECOVERY_PROBE_COOLDOWN_MS` | `45000 ms` | Cooldown between periodic recovery probes | Avoids rapid repeated source probes | Reduces battery waste from churn |
+
+## Watch Marker Jump Rule
+
+Source: `app/src/main/java/com/glancemap/glancemapwearos/presentation/features/navigate/motion/MarkerJumpGate.kt`, used by `MarkerMotionController`. It decides only where the position marker, and the map that follows it, are drawn. Recording does not use it.
+
+- Jump test (unchanged): a position is questioned when it is more than `max(24 m, both accuracies + 10 m)` from the last accepted one and the average speed between them exceeds `max(MAX_OUTLIER_SPEED_MPS = 14 m/s, last speed × 2.5 + 5 m/s)`. Positions less than `OUTLIER_MIN_WINDOW_MS = 1 s` apart are not tested.
+- Second opinion: a questioned position is not shown but kept as pending. The next one, at least 1 s later, confirms it when the same jump test between the two passes, using the faster of their reported speeds. One wild position, or several that disagree, are never shown. The same position delivered twice does not count.
+- `MAX_JUDGING_FIX_AGE_MS = 60 s`: once the last accepted position is this old, two agreeing positions are enough, also in slow traffic. Below it, both must also report at least `MAX_OUTLIER_SPEED_MPS` (14 m/s, 50 km/h), so an agreeing group of wild positions does not move a walker. A pending position of this age no longer confirms either.
+- After a confirmed relocation the marker restarts at the new position, as for a first fix: no slide, no correction clamp, and speed and bearing come from the two agreeing positions. It is logged as `reason=relocation`; dropped positions now log `rawSpeed`.
+- Context: OnePlus OPWWE251, watch GPS, car journey of 2026-12-25. After a stop, 14 of 14 positions over 43 minutes were rejected (28.6 to 54.6 km, 18 to 21 m/s on average) because only accepted positions moved the reference. In earlier walking and cycling captures the wild jumps were 50 to 211 m within 8 s, some delivered twice. After 60 s a jump is questioned only beyond 840 m.
+- Expected effect: in a car or train the marker reaches the real position on the second usable position, normally about 3 s after the first at a 3 s interval. No change to GPS requests. Covered by JVM tests with invented journeys; a real drive still has to confirm it.
+- Limits: on a wake where the reported accuracy is above 35 m (always the case for the OnePlus 125 m placeholder), positions are still held for the first 6 s. Positions without a usable speed can confirm a relocation only when they are close together, so a fast journey on such positions can still freeze.
 
 ## Companion Live Tracking Refinement
 
