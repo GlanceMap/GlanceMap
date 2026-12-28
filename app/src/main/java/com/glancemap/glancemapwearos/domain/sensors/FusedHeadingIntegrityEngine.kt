@@ -107,6 +107,8 @@ internal data class FusedHeadingIntegrityConfig(
     val strongConservativeErrorDeg: Float = 45f,
     val witnessSuppressionMinimumSamples: Int = 3,
     val witnessSuppressionMinimumDurationMs: Long = 200L,
+    val sustainedTurnMinimumDeg: Float = 20f,
+    val sustainedTurnToleranceDeg: Float = 12f,
     val verifiedFusedCorrectionRateDegPerSec: Float = 720f,
     val unverifiedFusedCorrectionRateDegPerSec: Float = 180f,
     val unverifiedFusedFastTurnCorrectionRateDegPerSec: Float = 360f,
@@ -140,8 +142,13 @@ private data class AbsoluteHeadingEvidence(
     val strongAbsoluteConfidence: Boolean,
     val disagreementDeg: Float?,
     val residualDeg: Float?,
+    val sustainedCoherentTurn: Boolean,
     val atElapsedMs: Long,
-)
+) {
+    /** The witness itself disagrees; an absolute-only step past the threshold does not count. */
+    val independentlyContradicted: Boolean
+        get() = disagreementDeg != null && hardDisagreement
+}
 
 /**
  * Validates one absolute Google Fused heading against a magnetometer-independent relative turn.
@@ -165,6 +172,7 @@ internal class FusedHeadingIntegrityEngine(
     private var latestRelativeHeadingDeg: Float? = null
     private var latestRelativeAtElapsedMs = 0L
     private val relativeWitnessValidator = RelativeHeadingWitnessValidator(config)
+    private val coherentTurnTracker = CoherentTurnTracker(config)
     private var relativeHeadingAtLastAbsoluteDeg: Float? = null
     private var relativeAtLastAbsoluteElapsedMs = 0L
     private var trackingResidualAnchorDeg: Float? = null
@@ -221,6 +229,7 @@ internal class FusedHeadingIntegrityEngine(
         relativeAtLastAbsoluteElapsedMs = 0L
         trackingResidualAnchorDeg = null
         relativeWitnessValidator.reset()
+        coherentTurnTracker.reset()
         recoveryActive = false
         quarantineActive = false
         heldOutput = false
@@ -344,10 +353,11 @@ internal class FusedHeadingIntegrityEngine(
         }
 
         val evidence = collectAbsoluteHeadingEvidence(sample)
-        val witnessWasSuppressed = relativeWitnessValidator.suppressed
-        relativeWitnessValidator.update(evidence)
-        if (!witnessWasSuppressed && relativeWitnessValidator.suppressed) {
+        if (relativeWitnessValidator.update(evidence)) {
             beginUnresolvedIndependentDisagreement()
+        }
+        if (state == CompassTrackingState.ACQUIRING && evidence.independentlyContradicted) {
+            restartAcquisitionResiduals(evidence)
         }
         val returnedToQuarantineAnchor = returnsToQuarantineAnchor(evidence)
         val correction =
@@ -417,6 +427,13 @@ internal class FusedHeadingIntegrityEngine(
         }
 
         val fieldAcceptable = magneticFieldAcceptable()
+        val sustainedCoherentTurn =
+            if (fieldAcceptable) {
+                coherentTurnTracker.observe(absoluteHeadingDeg, movement.relativeHeadingDeg)
+            } else {
+                coherentTurnTracker.reset()
+                false
+            }
         val absoluteConfidence = resolveAbsoluteConfidence(sample)
         val strongAbsoluteConfidence = absoluteConfidence.strong
         val disagreementEnterDeg = disagreementEnterThresholdDeg(strongAbsoluteConfidence)
@@ -443,6 +460,7 @@ internal class FusedHeadingIntegrityEngine(
             strongAbsoluteConfidence = strongAbsoluteConfidence,
             disagreementDeg = disagreementDeg,
             residualDeg = movement.residualDeg,
+            sustainedCoherentTurn = sustainedCoherentTurn,
             atElapsedMs = atElapsedMs,
         )
     }
@@ -549,6 +567,15 @@ internal class FusedHeadingIntegrityEngine(
                 }
             }
         }
+
+    /**
+     * A provider jump that the witness contradicts ends the evidence before it. The full acquisition
+     * window starts again here, instead of waiting for false startup headings to leave the history.
+     */
+    private fun restartAcquisitionResiduals(evidence: AbsoluteHeadingEvidence) {
+        residualWindow.clear()
+        evidence.residualDeg?.let { residualWindow.addLast(TimedCircularValue(evidence.atElapsedMs, it)) }
+    }
 
     private fun completeAcquisition(): Float {
         trackingResidualAnchorDeg = residualWindow.lastOrNull()?.valueDeg
@@ -657,12 +684,15 @@ internal class FusedHeadingIntegrityEngine(
         return 0f
     }
 
-    private fun hasCorroboratedCorrection(evidence: AbsoluteHeadingEvidence): Boolean =
-        evidence.absoluteStepDeg != null &&
-            abs(evidence.absoluteStepDeg) >= CORROBORATED_STEP_MIN_DEG &&
-            isMeaningfulRelativeHeadingStep(evidence.relativeStepDeg) &&
-            evidence.stepDisagreementDeg != null &&
-            !evidence.hardDisagreement
+    private fun hasCorroboratedCorrection(evidence: AbsoluteHeadingEvidence): Boolean {
+        val corroboratedStep =
+            evidence.absoluteStepDeg != null &&
+                abs(evidence.absoluteStepDeg) >= CORROBORATED_STEP_MIN_DEG &&
+                isMeaningfulRelativeHeadingStep(evidence.relativeStepDeg)
+        return evidence.stepDisagreementDeg != null &&
+            !evidence.hardDisagreement &&
+            (corroboratedStep || evidence.sustainedCoherentTurn)
+    }
 
     private fun beginUnresolvedIndependentDisagreement() {
         // The suppression threshold establishes a material independent contradiction. Start the
@@ -868,7 +898,6 @@ internal class FusedHeadingIntegrityEngine(
         // The absolute-only disagreement threshold is not an independent contradiction: a
         // plausible turn can cross it between low-power samples. Keep actual witness conflicts
         // blocking, and require nonzero motion before counting a same-direction step.
-        val independentContradiction = evidence.disagreementDeg != null && evidence.hardDisagreement
         val eligible =
             !hasRelativeEvidence(evidence.atElapsedMs) &&
                 stepDeg != null &&
@@ -876,7 +905,7 @@ internal class FusedHeadingIntegrityEngine(
                 abs(stepDeg) < config.unverifiedHeadingJumpHoldDeg &&
                 rateDegPerSec != null &&
                 rateDegPerSec <= config.unverifiedHeadingJumpMaximumRateDegPerSec &&
-                !independentContradiction
+                !evidence.independentlyContradicted
         if (!eligible) {
             resetUnverifiedAcquisitionMotion()
             return false
@@ -1104,17 +1133,16 @@ private class RelativeHeadingWitnessValidator(
         supportsHighRate = false
     }
 
-    fun update(evidence: AbsoluteHeadingEvidence) {
-        when {
-            suppressed -> markSuppressed()
-            evidence.stepDisagreementDeg == null -> clearTurnValidation()
-            !evidence.hardDisagreement -> markAgreement()
-            else -> recordDisagreement(evidence.atElapsedMs)
+    /**
+     * Returns true when a material contradiction has just been established. A new one also counts
+     * while the witness is still suppressed by an earlier one.
+     */
+    fun update(evidence: AbsoluteHeadingEvidence): Boolean {
+        if (evidence.stepDisagreementDeg != null && evidence.hardDisagreement) {
+            return recordDisagreement(evidence.atElapsedMs)
         }
-    }
-
-    private fun markSuppressed() {
-        supportsHighRate = false
+        if (evidence.stepDisagreementDeg == null || suppressed) clearTurnValidation() else markAgreement()
+        return false
     }
 
     fun rebaseline() {
@@ -1137,7 +1165,7 @@ private class RelativeHeadingWitnessValidator(
         firstDisagreementAtElapsedMs = 0L
     }
 
-    private fun recordDisagreement(atElapsedMs: Long) {
+    private fun recordDisagreement(atElapsedMs: Long): Boolean {
         supportsHighRate = false
         disagreementSamples += 1
         if (firstDisagreementAtElapsedMs <= 0L) {
@@ -1147,10 +1175,50 @@ private class RelativeHeadingWitnessValidator(
             (atElapsedMs - firstDisagreementAtElapsedMs).coerceAtLeast(0L)
         val hasEnoughSamples = disagreementSamples >= config.witnessSuppressionMinimumSamples
         val hasEnoughDuration = disagreementDurationMs >= config.witnessSuppressionMinimumDurationMs
-        if (hasEnoughSamples && hasEnoughDuration) {
+        val established = hasEnoughSamples && hasEnoughDuration
+        if (established) {
             suppressed = true
-            markSuppressed()
+            clearTurnValidation()
         }
+        return established
+    }
+}
+
+/**
+ * Adds up one turn that the provider and the witness make together.
+ *
+ * A slow turn moves less than [CORROBORATED_STEP_MIN_DEG] between samples, so no single pair can
+ * corroborate it. Both sources must cover the whole turn; any contradiction starts it again.
+ */
+private class CoherentTurnTracker(
+    private val config: FusedHeadingIntegrityConfig,
+) {
+    private var startAbsoluteDeg: Float? = null
+    private var startRelativeDeg: Float? = null
+
+    fun reset() {
+        startAbsoluteDeg = null
+        startRelativeDeg = null
+    }
+
+    fun observe(
+        absoluteHeadingDeg: Float,
+        relativeHeadingDeg: Float?,
+    ): Boolean {
+        val absoluteTurnDeg = startAbsoluteDeg?.let { shortestAngleDiffDeg(absoluteHeadingDeg, it) }
+        val relativeTurnDeg =
+            startRelativeDeg?.let { start -> relativeHeadingDeg?.let { shortestAngleDiffDeg(it, start) } }
+        val coherent =
+            absoluteTurnDeg != null &&
+                relativeTurnDeg != null &&
+                abs(shortestAngleDiffDeg(absoluteTurnDeg, relativeTurnDeg)) <= config.sustainedTurnToleranceDeg
+        if (!coherent) {
+            startAbsoluteDeg = absoluteHeadingDeg.takeIf { relativeHeadingDeg != null }
+            startRelativeDeg = relativeHeadingDeg
+        }
+        return coherent &&
+            abs(absoluteTurnDeg) >= config.sustainedTurnMinimumDeg &&
+            abs(relativeTurnDeg) >= config.sustainedTurnMinimumDeg
     }
 }
 

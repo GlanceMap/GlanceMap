@@ -45,6 +45,9 @@ Source constants file:
 | `SENSOR_HEADING_SAMPLE_STALE_MS` | `1500 ms` | Mark SensorManager output stale when its source measurement is too old | Prevents silent fallback output from driving map rotation | Negligible polling cost |
 | `SENSOR_HEADING_FRESHNESS_POLL_MS` | `250 ms` | Poll active fallback freshness between sensor callbacks | Bounds stale-state detection latency without waiting for another event | Small fixed coroutine wakeup while active |
 | `COMPASS_DEEP_TRACE_DECISION_EVENT_CAPACITY` | `2048 events` | Bound ordered provider/integrity/render diagnostics retained per trace session | Preserves recent causal evidence without unbounded memory growth | Memory use is capped and trace is opt-in |
+| `MOTION_REFERENCE_LINE_CAPACITY` | `300 lines` | Bound the gyroscope comparison kept per trace session, about 5 minutes of active compass | None, diagnostics only | Memory use is capped and trace is opt-in |
+| `sustainedTurnMinimumDeg` | `20 deg` | Coherent turn, of both provider and relative witness, that corroborates a held jump when single steps are below 1 deg | Releases a held jump on a slow turn; small arm movement does not | Neutral |
+| `sustainedTurnToleranceDeg` | `12 deg` | Maximum difference between both turns before the measurement restarts | Prevents a frozen or drifting provider from corroborating itself | Neutral |
 | `MAG_FIELD_MIN_VALID_UT` | `15 uT` | Lower bound for plausible magnetic field | Detects abnormal environment | Neutral |
 | `MAG_FIELD_MAX_VALID_UT` | `85 uT` | Upper bound for plausible magnetic field | Detects interference/saturation | Neutral |
 | `MAG_FIELD_SPIKE_THRESHOLD_UT` | `18 uT` | Spike detector for sudden interference | Captures abrupt disturbances | Neutral |

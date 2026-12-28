@@ -151,13 +151,25 @@ This module owns:
   duration plus the existing sample-retention slack. It retains the minimum sample count at lower
   sensor rates. Acquisition without that evidence, tracking, and recovery keep the longer history;
   faster corroborated acquisition does not shorten magnetic or disagreement recovery.
+- A provider jump that the relative witness contradicts during acquisition discards the witness
+  evidence before it. The full startup duration and minimum sample count then start again. Google
+  Fused can begin a request with one or more false headings; they delay acquisition only by their own
+  duration, not until they leave the retained history. They remain held and are never rendered over
+  a seeded heading.
 - A contradictory fused jump is quarantined at the existing confidence-dependent disagreement
   threshold. Strong provider confidence cannot override independent contradictory motion. Repeating
   the same suspect sample or entering magnetic degradation does not release its preserved anchor;
   the degraded path uses the same jump guard as tracking. Bounded degraded motion remains available
   when no suspect jump is held. A meaningful relative correction must corroborate the provider before
-  a held heading can move. A corrected provider may also clear quarantine by returning near the
-  preserved pre-quarantine heading while the watch is stationary; quarantine is never trusted.
+  a held heading can move. Either one clear step between two samples or a slower turn that both
+  sources complete together counts. The slower turn is measured from the last contradiction, must be
+  long enough that a provider which did not follow it would itself count as contradictory, and does
+  not accumulate while the magnetic field is unacceptable. A corrected provider may also clear
+  quarantine by returning near the preserved pre-quarantine heading while the watch is stationary;
+  quarantine is never trusted.
+- Every newly established contradiction starts its own unresolved episode, also while an earlier one
+  is still unresolved. A second jump is therefore released by the same corroboration as the first,
+  instead of being compared indefinitely with the residual accepted before it.
 - The optional Compass Deep Trace stores a bounded ordered decision-event ring. It records provider
   timing, integrity decisions, held output, render provenance, and explicit user reports while the
   trace is active. Consecutive unchanged render records are coalesced. The first quarantine or
@@ -253,7 +265,7 @@ Witness suppression caused by disagreement with the disturbed absolute source do
 invalidate physical relative motion; freshness, projection, frame continuity, and plausible-step
 checks remain mandatory. This is temporary estimated orientation, never proof of north accuracy.
 
-Deep Trace schema 5 records the actual relative sample/time/generation/frame used by each coasting
+Since schema 5, Deep Trace records the actual relative sample/time/generation/frame used by each coasting
 render, cone suppression, and mode transitions. Capture remains opt-in and bounded.
 Episode-start diagnostics identify whether an absolute anchor was accepted. Motion-hold transitions
 distinguish expired drift budget from unavailable relative motion.
@@ -265,6 +277,21 @@ sample ages, and pair skew. These snapshots share the existing bounded line and 
 Calibration snapshots reject old registration generations and duplicate/out-of-order measurements.
 Missing or malformed uncalibrated samples remain unavailable; they never mix
 into calibrated field statistics or drive production heading, trust, severity, or recovery.
+
+### Motion reference in the trace
+
+Schema 6 adds `motion_reference` lines (`CompassMotionReferenceTrace`). At about 25 points per second they put three
+sources side by side: Google's heading, the game-rotation witness, and the turn of the raw gyroscope around each
+watch axis, with the accelerometer vector and field strength. Turns are totals since the trace began. A gyroscope
+pause over 200 ms is counted in `gyroGaps` and never filled in. The lines use sensors the trace already registers and
+their own bounded buffer, so other trace lines are kept as long as before. They are diagnostics only: the gyroscope
+does not reach the engine, the map, or the motion backup.
+
+Reason: on the OnePlus OPWWE251, the game rotation vector can turn by itself, mostly in the first seconds after a
+sensor start. In 27 flat five-second trace windows from September to December 2026, its net turn differed from the raw
+gyroscope by a median of 12 degrees and by more than 20 degrees in 9 windows. Google's heading differed by a median of
+1 degree and by more than 20 degrees in 2. In replays the engine still settled at the same time in calm starts, so
+the witness rules are unchanged. During a magnetic hold the map can follow such a drift. No other watch was measured.
 
 ## Ownership
 
