@@ -395,7 +395,11 @@ class MapToolLauncherTest {
 
     private fun bounds(tag: String) = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
-    private fun pressBack() = composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    /** Waits for the last tap to be drawn first: until then the panel does not take Back, and Back leaves the screen. */
+    private fun pressBack() {
+        composeRule.waitForIdle()
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    }
 
     private fun label(resource: Int): String = composeRule.activity.getString(resource)
 
