@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.haversineDistanceMeters
@@ -36,13 +37,31 @@ internal data class PhoneMapGpxSettings(
     val trackOpacityPercent: Int = DEFAULT_PHONE_GPX_TRACK_OPACITY_PERCENT,
     val directionArrowsEnabled: Boolean = DEFAULT_PHONE_GPX_DIRECTION_ARROWS_ENABLED,
     val inspectionEnabled: Boolean = DEFAULT_PHONE_GPX_INSPECTION_ENABLED,
+    /** Hiking speed on the flat. */
     val flatSpeedMetersPerSecond: Float = DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
+    /** Cycling speed on the flat. */
+    val bikeFlatSpeedMetersPerSecond: Float = DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND,
     val advancedEtaEnabled: Boolean = DEFAULT_PHONE_GPX_ADVANCED_ETA_ENABLED,
     val staminaAdjustmentEnabled: Boolean = DEFAULT_PHONE_GPX_STAMINA_ADJUSTMENT_ENABLED,
     val uphillVerticalMetersPerHour: Float = DEFAULT_PHONE_GPX_UPHILL_VERTICAL_METERS_PER_HOUR,
     val downhillVerticalMetersPerHour: Float = DEFAULT_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
     val elevationFilter: RecordingElevationProfileConfig = RecordingElevationProfileConfig(),
 ) {
+    fun flatSpeed(activity: PhoneActivityProfile): Float {
+        val bike = activity == PhoneActivityProfile.BIKE
+        return if (bike) bikeFlatSpeedMetersPerSecond else flatSpeedMetersPerSecond
+    }
+
+    fun withFlatSpeed(
+        activity: PhoneActivityProfile,
+        metersPerSecond: Float,
+    ): PhoneMapGpxSettings =
+        if (activity == PhoneActivityProfile.BIKE) {
+            copy(bikeFlatSpeedMetersPerSecond = metersPerSecond)
+        } else {
+            copy(flatSpeedMetersPerSecond = metersPerSecond)
+        }
+
     fun normalized(): PhoneMapGpxSettings =
         copy(
             trackWidth = trackWidth.coerceIn(MIN_PHONE_GPX_TRACK_WIDTH, MAX_PHONE_GPX_TRACK_WIDTH),
@@ -53,6 +72,11 @@ internal data class PhoneMapGpxSettings(
                 ),
             flatSpeedMetersPerSecond =
                 flatSpeedMetersPerSecond.coerceIn(
+                    MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
+                    MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
+                ),
+            bikeFlatSpeedMetersPerSecond =
+                bikeFlatSpeedMetersPerSecond.coerceIn(
                     MIN_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
                     MAX_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
                 ),
@@ -72,12 +96,14 @@ internal data class PhoneMapGpxSettings(
 
 /** Small local preference store for phone-only GPX appearance settings. */
 internal class PhoneMapGpxSettingsPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PHONE_GPX_SETTINGS_PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PHONE_GPX_SETTINGS_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
 
     fun load(): PhoneMapGpxSettings {
+        val (hikeSpeed, bikeSpeed) = loadFlatSpeeds()
         val settings =
             PhoneMapGpxSettings(
                 trackColorArgb =
@@ -102,11 +128,8 @@ internal class PhoneMapGpxSettingsPreferences(
                         KEY_INSPECTION_ENABLED,
                         DEFAULT_PHONE_GPX_INSPECTION_ENABLED,
                     ),
-                flatSpeedMetersPerSecond =
-                    preferences.getFloat(
-                        KEY_FLAT_SPEED_METERS_PER_SECOND,
-                        DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND,
-                    ),
+                flatSpeedMetersPerSecond = hikeSpeed,
+                bikeFlatSpeedMetersPerSecond = bikeSpeed,
                 advancedEtaEnabled =
                     preferences.getBoolean(
                         KEY_ADVANCED_ETA_ENABLED,
@@ -148,6 +171,7 @@ internal class PhoneMapGpxSettingsPreferences(
                 .putBoolean(KEY_DIRECTION_ARROWS_ENABLED, normalized.directionArrowsEnabled)
                 .putBoolean(KEY_INSPECTION_ENABLED, normalized.inspectionEnabled)
                 .putFloat(KEY_FLAT_SPEED_METERS_PER_SECOND, normalized.flatSpeedMetersPerSecond)
+                .putFloat(KEY_BIKE_FLAT_SPEED_METERS_PER_SECOND, normalized.bikeFlatSpeedMetersPerSecond)
                 .putBoolean(KEY_ADVANCED_ETA_ENABLED, normalized.advancedEtaEnabled)
                 .putBoolean(KEY_STAMINA_ADJUSTMENT_ENABLED, normalized.staminaAdjustmentEnabled)
                 .putFloat(KEY_UPHILL_VERTICAL_METERS_PER_HOUR, normalized.uphillVerticalMetersPerHour)
@@ -160,6 +184,19 @@ internal class PhoneMapGpxSettingsPreferences(
         editor.apply()
         PhoneGpxElevationFilter.apply(normalized)
         return normalized
+    }
+
+    /** The hiking and cycling speeds. One speed used to pace both; one too fast to walk was meant for cycling. */
+    private fun loadFlatSpeeds(): Pair<Float, Float> {
+        val hikeDefault = DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
+        val bikeDefault = DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND
+        val saved = preferences.getFloat(KEY_FLAT_SPEED_METERS_PER_SECOND, hikeDefault)
+        return when {
+            preferences.contains(KEY_BIKE_FLAT_SPEED_METERS_PER_SECOND) ->
+                saved to preferences.getFloat(KEY_BIKE_FLAT_SPEED_METERS_PER_SECOND, bikeDefault)
+            saved > FASTEST_SHARED_HIKING_SPEED_METERS_PER_SECOND -> hikeDefault to saved
+            else -> saved to bikeDefault
+        }
     }
 
     private fun loadElevationFilter(): RecordingElevationProfileConfig {
@@ -185,6 +222,8 @@ internal class PhoneMapGpxSettingsPreferences(
         const val KEY_DIRECTION_ARROWS_ENABLED = "direction_arrows_enabled"
         const val KEY_INSPECTION_ENABLED = "inspection_enabled"
         const val KEY_FLAT_SPEED_METERS_PER_SECOND = "flat_speed_meters_per_second"
+        const val KEY_BIKE_FLAT_SPEED_METERS_PER_SECOND = "bike_flat_speed_meters_per_second"
+        const val FASTEST_SHARED_HIKING_SPEED_METERS_PER_SECOND = 10f / 3.6f
         const val KEY_ADVANCED_ETA_ENABLED = "advanced_eta_enabled"
         const val KEY_STAMINA_ADJUSTMENT_ENABLED = "stamina_adjustment_enabled"
         const val KEY_UPHILL_VERTICAL_METERS_PER_HOUR = "uphill_vertical_meters_per_hour"
@@ -233,20 +272,20 @@ internal fun PhoneMapGpxSettings.toTrailPacingConfig(
             .zipWithNext()
             .filterNot { (_, to) -> to.startsNewSegment }
             .sumOf { (from, to) -> haversineDistanceMeters(from.location, to.location) }
-    val profileFlatSpeed =
-        if (
-            generalSettings.activityProfile == PhoneActivityProfile.BIKE &&
-            flatSpeedMetersPerSecond == DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
-        ) {
-            DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND
-        } else {
-            flatSpeedMetersPerSecond
-        }
+    return toTrailPacingConfig(routeDistanceMeters, generalSettings.activityProfile)
+}
+
+/** The same for a route known only by its length. */
+internal fun PhoneMapGpxSettings.toTrailPacingConfig(
+    routeDistanceMeters: Double,
+    activity: PhoneActivityProfile,
+): TrailPacingConfig {
+    val flatSpeed = flatSpeed(activity).toDouble()
     val adjustedFlatSpeed =
         if (staminaAdjustmentEnabled) {
-            phoneStaminaAdjustedFlatSpeed(profileFlatSpeed.toDouble(), routeDistanceMeters)
+            phoneStaminaAdjustedFlatSpeed(flatSpeed, routeDistanceMeters)
         } else {
-            profileFlatSpeed.toDouble()
+            flatSpeed
         }
     return TrailPacingConfig(
         flatSpeedMetersPerSecond = adjustedFlatSpeed,

@@ -11,10 +11,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.climbAndDescent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -32,12 +30,10 @@ internal fun rememberPhoneLibraryGpxSummaries(
     // Small keys keep comparisons cheap however long the tracks are, and ignore map visibility.
     val summarySources =
         sourceItems.mapNotNull { item ->
-            item.summaryKey(organization, generalSettings)?.let { key -> key to item }
+            item.summaryKey(organization)?.let { key -> key to item }
         }
     val summaryKeys = summarySources.map { (key, _) -> key }
     val store = PhoneLibraryGpxSummaryStore.shared
-    val context = LocalContext.current
-    val storage = remember(context) { PhoneOfflineStorage(context) }
     // Summaries from an earlier visit show at once, so going back to the Library re-reads nothing.
     val known = remember { store.known(summaryKeys, gpxSettings, generalSettings) }
     val summaries by produceState(
@@ -52,46 +48,30 @@ internal fun rememberPhoneLibraryGpxSummaries(
         // One update, so a distance or ascent sort reorders once instead of per file.
         value =
             withContext(Dispatchers.IO) {
-                store.summaries(summarySources, gpxSettings, generalSettings) { route ->
-                    File(storage.routesDirectory(), route.storedFileName)
-                }
+                store.summaries(summarySources, gpxSettings, generalSettings)
             }
     }
     val items =
-        remember(sourceItems, summaries) {
-            sourceItems.map { item -> item.withSummary(summaries[item.key]) }
+        remember(sourceItems, summaries, organization, gpxSettings) {
+            sourceItems.map { item ->
+                item.withSummary(summaries[item.key]).withSavedRouteEstimate(organization, gpxSettings)
+            }
         }
     return items
 }
 
-/** The item with the figures read for it; a saved route only takes the estimate in its other activity. */
+/** The item with the figures read for it; a saved route has its own (see [withSavedRouteEstimate]). */
 internal fun PhoneLibraryItem.withSummary(summary: PhoneLibraryGpxSummary?): PhoneLibraryItem =
     when (this) {
         is PhoneLibraryItem.FolderGpx -> copy(summary = summary)
         is PhoneLibraryItem.ReceivedGpx -> copy(summary = summary)
-        is PhoneLibraryItem.Gpx -> copy(activityEstimateSeconds = summary?.durationSeconds)
         else -> this
     }
 
 /** What must be read to show the item's figures in its own Hike | Bike; null when its saved ones are enough. */
-internal fun PhoneLibraryItem.summaryKey(
-    organization: PhoneLibraryOrganization,
-    generalSettings: PhoneGeneralSettings,
-): PhoneLibrarySummaryKey? = summaryKey(estimateActivity(organization, generalSettings))
-
-/**
- * The pacing of a planned GPX's estimate: its Hike | Bike, like the activity screen re-times a route with
- * hike or bike pacing. A saved route keeps the estimate it was saved with while that is the settings' activity,
- * so it is only re-read when Bike or Hike differs from it.
- */
-internal fun PhoneLibraryItem.estimateActivity(
-    organization: PhoneLibraryOrganization,
-    generalSettings: PhoneGeneralSettings,
-): PhoneActivityProfile? {
-    val chosen = if (filter == PhoneLibraryFilter.GPX) organization.entry(this).activity else null
-    val activity = chosen?.pacing()
-    val savedEstimate = this is PhoneLibraryItem.Gpx && activity == generalSettings.activityProfile
-    return activity.takeUnless { savedEstimate }
+internal fun PhoneLibraryItem.summaryKey(organization: PhoneLibraryOrganization): PhoneLibrarySummaryKey? {
+    val activity = estimateActivity(organization)
+    return summaryKey(activity)
 }
 
 /**
@@ -105,7 +85,7 @@ internal data class PhoneLibrarySummaryKey(
     val activity: PhoneActivityProfile? = null,
 )
 
-/** A saved route has a key only for an [activity] its saved estimate was not made with. */
+/** Null for a saved route, whose saved totals are enough, and for what is not a route. */
 internal fun PhoneLibraryItem.summaryKey(activity: PhoneActivityProfile? = null): PhoneLibrarySummaryKey? =
     when (this) {
         is PhoneLibraryItem.FolderGpx -> {
@@ -114,9 +94,6 @@ internal fun PhoneLibraryItem.summaryKey(activity: PhoneActivityProfile? = null)
             PhoneLibrarySummaryKey(key, "${points.size}:$ends:${item.activityStatistics.hashCode()}", activity)
         }
         is PhoneLibraryItem.ReceivedGpx -> PhoneLibrarySummaryKey(key, exportId, activity)
-        is PhoneLibraryItem.Gpx ->
-            PhoneLibrarySummaryKey(key, "${route.storedFileName}:${route.summary.hashCode()}", activity)
-                .takeIf { activity != null && !route.isRecording }
         else -> null
     }
 
@@ -130,7 +107,6 @@ internal suspend fun calculatePhoneLibrarySummaries(
     inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
     cache: MutableMap<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>,
     settings: PhoneLibrarySummarySettings,
-    routeFile: (RouteLibraryRoute) -> File? = { null },
     onSummary: suspend (String, PhoneLibraryGpxSummary?) -> Unit = { _, _ -> },
 ): Map<String, PhoneLibraryGpxSummary?> {
     cache.keys.retainAll(inputs.mapTo(HashSet()) { (key, _) -> key })
@@ -147,7 +123,6 @@ internal suspend fun calculatePhoneLibrarySummaries(
                             source.item.activityStatistics,
                         )
                     is PhoneLibraryItem.ReceivedGpx -> parseOrNull(source.file)
-                    is PhoneLibraryItem.Gpx -> routeFile(source.route)?.let(::parseOrNull)
                     else -> null
                 }
             val general = settings.general

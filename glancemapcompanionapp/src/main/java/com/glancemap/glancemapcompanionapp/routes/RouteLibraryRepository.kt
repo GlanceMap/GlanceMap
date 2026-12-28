@@ -131,11 +131,7 @@ class RouteLibraryRepository(
             restoreRoutesSetAsideByStorageMove(routesDirectory, index.routes.map(RouteLibraryRoute::storedFileName))
             val routes = index.routes.filter { route -> File(routesDirectory, route.storedFileName).isFile }
             val selectedRouteId = index.selectedRouteId?.takeIf { id -> routes.any { it.id == id } }
-            RouteLibraryUiState(
-                routes = routes.sortedByDescending(RouteLibraryRoute::importedAtMillis),
-                selectedRouteId = selectedRouteId,
-                isLoading = false,
-            )
+            publishedState(routes.sortedByDescending(RouteLibraryRoute::importedAtMillis), selectedRouteId)
         }
 
     override suspend fun importRoute(
@@ -263,7 +259,7 @@ class RouteLibraryRepository(
                 }
             if (existing != null) {
                 writeIndex(index.copy(selectedRouteId = existing.id))
-                return@withLock RouteLibraryUiState(index.routes, existing.id, isLoading = false)
+                return@withLock publishedState(index.routes, existing.id)
             }
             routesDirectory.mkdirs()
             val id = replace?.routeId ?: UUID.randomUUID().toString()
@@ -349,11 +345,7 @@ class RouteLibraryRepository(
             val selectedRouteId = routeId.takeIf { id -> index.routes.any { it.id == id } }
             val next = index.copy(selectedRouteId = selectedRouteId)
             writeIndex(next)
-            RouteLibraryUiState(
-                routes = next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis),
-                selectedRouteId = selectedRouteId,
-                isLoading = false,
-            )
+            publishedState(next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis), selectedRouteId)
         }
 
     override suspend fun renameRoute(
@@ -379,11 +371,7 @@ class RouteLibraryRepository(
                         },
                 )
             writeIndex(next)
-            RouteLibraryUiState(
-                routes = next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis),
-                selectedRouteId = next.selectedRouteId,
-                isLoading = false,
-            )
+            publishedState(next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis), next.selectedRouteId)
         }
 
     override suspend fun deleteRoute(routeId: String): RouteLibraryUiState =
@@ -402,11 +390,7 @@ class RouteLibraryRepository(
                     selectedRouteId = index.selectedRouteId.takeUnless { it == routeId },
                 )
             writeIndex(next)
-            RouteLibraryUiState(
-                routes = next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis),
-                selectedRouteId = next.selectedRouteId,
-                isLoading = false,
-            )
+            publishedState(next.routes.sortedByDescending(RouteLibraryRoute::importedAtMillis), next.selectedRouteId)
         }
 
     override fun contentUriFor(routeId: String): Uri? {
@@ -629,12 +613,18 @@ class RouteLibraryRepository(
             waypointCount = parsed.waypoints.size,
             elevationCount = parsed.points.count { point -> point.elevationMeters != null },
         )
-        return RouteLibraryUiState(
-            routes = next.routes,
-            selectedRouteId = next.selectedRouteId,
-            isLoading = false,
-        )
+        return publishedState(next.routes, next.selectedRouteId)
     }
+
+    /** Planned times follow the present speed settings, not the ones each route was saved with. */
+    private fun publishedState(
+        routes: List<RouteLibraryRoute>,
+        selectedRouteId: String?,
+    ) = RouteLibraryUiState(
+        routes = routes.timedWith(gpxSettingsPreferences.load(), generalSettingsPreferences.load().activityProfile),
+        selectedRouteId = selectedRouteId,
+        isLoading = false,
+    )
 
     private fun displayNameFor(uri: Uri): String {
         val documentName =

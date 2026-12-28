@@ -15,7 +15,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.file.Files
+import kotlin.math.roundToInt
 
 /** Hike | Bike in the GPX details re-times the estimate, as the activity screen does. */
 class PhoneLibraryGpxActivityEstimateTest {
@@ -32,8 +32,8 @@ class PhoneLibraryGpxActivityEstimateTest {
             val hiking = PhoneLibraryOrganization().classify(item, PhoneLibraryActivity.HIKE)
             val biking = hiking.classify(item, PhoneLibraryActivity.BIKE)
 
-            val hikeKey = requireNotNull(item.summaryKey(item.estimateActivity(hiking, hikeSettings)))
-            val bikeKey = requireNotNull(item.summaryKey(item.estimateActivity(biking, hikeSettings)))
+            val hikeKey = requireNotNull(item.summaryKey(item.estimateActivity(hiking)))
+            val bikeKey = requireNotNull(item.summaryKey(item.estimateActivity(biking)))
             assertNotEquals(hikeKey, bikeKey)
 
             val cache = mutableMapOf<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>()
@@ -45,43 +45,33 @@ class PhoneLibraryGpxActivityEstimateTest {
         }
 
     @Test
-    fun aSavedRouteIsOnlyReReadWhenItsActivityIsNotTheSavedEstimates() =
-        runBlocking {
-            val file = Files.createTempFile("route", ".gpx").toFile()
-            try {
-                file.writeText(
-                    "<gpx><rte><rtept lat=\"47\" lon=\"11\"/><rtept lat=\"47.02\" lon=\"11\"/></rte></gpx>",
-                )
-                val route =
-                    RouteLibraryRoute(
-                        "route",
-                        "Forest loop",
-                        file.name,
-                        1L,
-                        RouteLibrarySummary(2200.0, 0.0, 0.0, 1800.0, 0, 2200.0, 0.0),
-                    )
-                val item = PhoneLibraryItem.Gpx(route)
-                val hiking = PhoneLibraryOrganization().classify(item, PhoneLibraryActivity.HIKE)
-                assertNull(item.summaryKey(item.estimateActivity(hiking, hikeSettings)))
-
-                val biking = hiking.classify(item, PhoneLibraryActivity.BIKE)
-                val key = requireNotNull(item.summaryKey(item.estimateActivity(biking, hikeSettings)))
-                assertEquals(PhoneActivityProfile.BIKE, key.activity)
-                val summaries =
-                    calculatePhoneLibrarySummaries(
-                        listOf(key to item),
-                        mutableMapOf(),
-                        settings,
-                        routeFile = { file },
-                    )
-                val bikeSeconds = requireNotNull(summaries.getValue(item.key)?.durationSeconds)
-                val shown = item.copy(activityEstimateSeconds = bikeSeconds).libraryRouteStats()
-                assertEquals(bikeSeconds, requireNotNull(shown?.durationSeconds), 0.001)
-                assertTrue(bikeSeconds < route.summary.estimatedDurationSeconds)
-            } finally {
-                file.delete()
-            }
+    fun aSavedRouteFollowsItsActivityAndTheSpeedsWithoutBeingReadAgain() {
+        // Saved with a time from other speed settings, which must no longer show.
+        val route =
+            RouteLibraryRoute(
+                "route",
+                "To the lake",
+                "route.gpx",
+                1L,
+                RouteLibrarySummary(14_290.0, 159.0, 311.0, 3_000.0, 0, 2_200.0, 0.0),
+            )
+        val item = PhoneLibraryItem.Gpx(route)
+        val hiking = PhoneLibraryOrganization().classify(item, PhoneLibraryActivity.HIKE)
+        val biking = hiking.classify(item, PhoneLibraryActivity.BIKE)
+        assertNull(item.summaryKey(hiking))
+        assertNull(item.summaryKey(biking))
+        val minutes = { choice: PhoneLibraryOrganization, speeds: PhoneMapGpxSettings ->
+            val stats = requireNotNull(item.withSavedRouteEstimate(choice, speeds).libraryRouteStats())
+            (requireNotNull(stats.durationSeconds) / 60.0).roundToInt()
         }
+
+        assertEquals(261, minutes(hiking, gpxSettings))
+        assertEquals(73, minutes(biking, gpxSettings))
+
+        val fastBike = gpxSettings.copy(bikeFlatSpeedMetersPerSecond = 25f / 3.6f)
+        assertEquals(261, minutes(hiking, fastBike))
+        assertEquals(50, minutes(biking, fastBike))
+    }
 
     @Test
     fun aRecordingKeepsItsRecordedTime() {
@@ -96,6 +86,7 @@ class PhoneLibraryGpxActivityEstimateTest {
             )
         val item = PhoneLibraryItem.Gpx(route)
         val biking = PhoneLibraryOrganization().classify(item, PhoneLibraryActivity.BIKE)
-        assertNull(item.summaryKey(item.estimateActivity(biking, hikeSettings)))
+        assertNull(item.summaryKey(biking))
+        assertEquals(item, item.withSavedRouteEstimate(biking, gpxSettings))
     }
 }

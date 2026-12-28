@@ -1,6 +1,11 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR
@@ -16,6 +21,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BACKPACK_WEIGH
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BIKE_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_USER_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 
 private const val MPS_TO_KMPH = 3.6f
@@ -43,6 +49,7 @@ internal fun phoneFlatSpeedSpec(isMetric: Boolean): PhoneNumberSpec {
     )
 }
 
+/** The speed on the flat. Hike | Bike only picks which of the two speeds is shown and edited. */
 @Composable
 internal fun PhoneFlatSpeedSetting(
     settings: PhoneMapGpxSettings,
@@ -51,12 +58,17 @@ internal fun PhoneFlatSpeedSetting(
 ) {
     val spec = phoneFlatSpeedSpec(isMetric)
     val factor = phoneFlatSpeedFactor(isMetric)
-    PhoneNumberSetting(
-        label = stringResource(R.string.map_tools_gpx_flat_speed),
-        value = (settings.flatSpeedMetersPerSecond * factor).coerceIn(spec.range),
-        spec = spec,
-        onChange = { shown -> onSettingsChanged(settings.copy(flatSpeedMetersPerSecond = shown / factor)) },
-    )
+    var activity by rememberSaveable { mutableStateOf(PhoneActivityProfile.HIKE) }
+    PhoneActivityProfileSwitch(activity, tagPrefix = "flat-speed", onSelect = { activity = it })
+    // A new field per activity, so a number still being typed for one is never saved for the other.
+    key(activity) {
+        PhoneNumberSetting(
+            label = stringResource(R.string.map_tools_gpx_flat_speed),
+            value = (settings.flatSpeed(activity) * factor).coerceIn(spec.range),
+            spec = spec,
+            onChange = { shown -> onSettingsChanged(settings.withFlatSpeed(activity, shown / factor)) },
+        )
+    }
 }
 
 /** Climbing and descending rates are stored in vertical metres per hour and shown in metres or feet. */

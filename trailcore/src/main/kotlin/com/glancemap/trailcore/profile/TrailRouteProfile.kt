@@ -122,11 +122,10 @@ fun buildTrailRouteProfile(
         cumulativeDescent[index + 1] = cumulativeDescent[index] + descentMeters
         cumulativeDuration[index + 1] =
             cumulativeDuration[index] +
-            estimateSegmentDurationSeconds(
+            pacing.durationSeconds(
                 distanceMeters = distanceMeters,
                 ascentMeters = ascentMeters,
                 descentMeters = descentMeters,
-                pacing = pacing,
             )
     }
 
@@ -192,25 +191,25 @@ fun TrailRouteProfile.windowBetweenDistances(
     )
 }
 
-private fun estimateSegmentDurationSeconds(
+/** The time for a stretch with these totals. It only adds up, so a route's totals give the sum of its segments. */
+fun TrailPacingConfig.durationSeconds(
     distanceMeters: Double,
     ascentMeters: Double,
     descentMeters: Double,
-    pacing: TrailPacingConfig,
 ): Double {
-    val horizontalSeconds = distanceMeters.coerceAtLeast(0.0) / pacing.flatSpeedMetersPerSecond
+    val horizontalSeconds = distanceMeters.coerceAtLeast(0.0) / flatSpeedMetersPerSecond
     val uphillSeconds =
-        if (pacing.uphillVerticalMetersPerHour <= 0.0) {
+        if (uphillVerticalMetersPerHour <= 0.0) {
             0.0
         } else {
-            ascentMeters.coerceAtLeast(0.0) / pacing.uphillVerticalMetersPerHour * 3600.0
+            ascentMeters.coerceAtLeast(0.0) / uphillVerticalMetersPerHour * 3600.0
         }
     val downhillSeconds =
-        if (pacing.downhillVerticalMetersPerHour <= 0.0) {
+        if (downhillVerticalMetersPerHour <= 0.0) {
             0.0
         } else {
             // Downhill pacing is opt-in; the default remains the original flat + uphill model.
-            descentMeters.coerceAtLeast(0.0) / pacing.downhillVerticalMetersPerHour * 3600.0
+            descentMeters.coerceAtLeast(0.0) / downhillVerticalMetersPerHour * 3600.0
         }
     return horizontalSeconds + uphillSeconds + downhillSeconds
 }

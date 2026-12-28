@@ -274,7 +274,8 @@ class PhoneGuidanceTest {
     fun etaSettingsMapToTheSharedWatchCalculationInputs() {
         val gpxSettings =
             PhoneMapGpxSettings(
-                flatSpeedMetersPerSecond = 2.4f,
+                flatSpeedMetersPerSecond = 1.1f,
+                bikeFlatSpeedMetersPerSecond = 2.4f,
                 advancedEtaEnabled = true,
                 staminaAdjustmentEnabled = true,
                 uphillVerticalMetersPerHour = 420f,
@@ -285,6 +286,8 @@ class PhoneGuidanceTest {
         val config = phoneGuidanceEtaConfig(gpxSettings, general, PhoneActivityProfile.BIKE)
 
         assertEquals(2.4, config.flatSpeedMps, 0.0001)
+        val hike = phoneGuidanceEtaConfig(gpxSettings, general, PhoneActivityProfile.HIKE)
+        assertEquals(1.1, hike.flatSpeedMps, 0.0001)
         assertTrue(config.advancedVerticalRateEnabled)
         assertTrue(config.staminaAdjustmentEnabled)
         assertEquals("BIKE", config.activityProfile)

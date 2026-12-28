@@ -5,22 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsBike
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +33,7 @@ import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardStyle
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapFloatingCard
 import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 
 /**
@@ -73,7 +68,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
             onDismiss = inputs.onDismiss,
             compact = true,
         )
-        RecordingProfileSwitch(profile, switchProfile)
+        PhoneActivityProfileSwitch(profile, tagPrefix = "recording-start", onSelect = switchProfile)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
                 onClick = onOpenSettings,
@@ -100,29 +95,6 @@ internal fun BoxScope.PhoneRecordingStartCard(
     }
 }
 
-@Composable
-private fun RecordingProfileSwitch(
-    profile: PhoneActivityProfile,
-    switchProfile: (PhoneActivityProfile) -> Unit,
-) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        PhoneActivityProfile.entries.forEachIndexed { index, option ->
-            val hike = option == PhoneActivityProfile.HIKE
-            SegmentedButton(
-                selected = option == profile,
-                onClick = { if (option != profile) switchProfile(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, PhoneActivityProfile.entries.size),
-                icon = {
-                    Icon(if (hike) WALK_ICON else BIKE_ICON, null, Modifier.size(18.dp))
-                },
-                modifier = Modifier.testTag("recording-start-${option.storageValue}"),
-            ) {
-                Text(stringResource(if (hike) R.string.phone_rec_profile_hike else R.string.phone_rec_profile_bike))
-            }
-        }
-    }
-}
-
 /**
  * Switches the activity before a recording starts, as the REC header does: the general setting, then the GPS
  * preset that goes with it.
@@ -142,6 +114,3 @@ internal fun rememberPhoneRecordingProfileSwitch(
         )
     }
 }
-
-private val WALK_ICON = Icons.AutoMirrored.Filled.DirectionsWalk
-private val BIKE_ICON = Icons.AutoMirrored.Filled.DirectionsBike

@@ -34,7 +34,7 @@ internal sealed interface PhoneLibraryItem {
 
     data class Gpx(
         val route: RouteLibraryRoute,
-        /** The estimate for its Hike | Bike when the saved one is for the other activity; null shows the saved one. */
+        /** Its time in its own Hike | Bike (see [withSavedRouteEstimate]); null shows the one the list came with. */
         val activityEstimateSeconds: Double? = null,
     ) : PhoneLibraryItem {
         override val key = "gpx/${route.id}"

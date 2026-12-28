@@ -2,10 +2,8 @@ package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
-import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.io.File
 
 /**
  * Keeps the Library's GPX summaries for the life of the process, so going back to the Library does not
@@ -35,18 +33,14 @@ internal class PhoneLibraryGpxSummaryStore {
         return keys.filter(current.summaries::containsKey).associate { it.itemKey to current.summaries[it] }
     }
 
-    /**
-     * Summaries for [inputs], calculating only the ones not already known under these settings. [routeFile] finds
-     * a saved route's GPX, read only for an estimate in the other activity.
-     */
+    /** Summaries for [inputs], calculating only the ones not already known under these settings. */
     suspend fun summaries(
         inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
         gpxSettings: PhoneMapGpxSettings,
         generalSettings: PhoneGeneralSettings,
-        routeFile: (RouteLibraryRoute) -> File? = { null },
     ): Map<String, PhoneLibraryGpxSummary?> =
         withCache(gpxSettings, generalSettings) { settings ->
-            calculatePhoneLibrarySummaries(inputs, cache, settings, routeFile)
+            calculatePhoneLibrarySummaries(inputs, cache, settings)
         }
 
     /**
@@ -57,12 +51,11 @@ internal class PhoneLibraryGpxSummaryStore {
         input: Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>,
         gpxSettings: PhoneMapGpxSettings,
         generalSettings: PhoneGeneralSettings,
-        routeFile: (RouteLibraryRoute) -> File? = { null },
     ): PhoneLibraryGpxSummary? =
         withCache(gpxSettings, generalSettings) { settings ->
             val (key, _) = input
             val own = cache.filterKeys { it == key }.toMutableMap()
-            calculatePhoneLibrarySummaries(listOf(input), own, settings, routeFile)
+            calculatePhoneLibrarySummaries(listOf(input), own, settings)
             cache += own
             own[key]
         }

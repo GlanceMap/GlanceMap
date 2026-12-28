@@ -1,8 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.guidance
 
 import android.content.Context
-import com.glancemap.glancemapcompanionapp.map.gpx.DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND
-import com.glancemap.glancemapcompanionapp.map.gpx.DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxElevationFilter
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
@@ -389,17 +387,9 @@ internal fun phoneGuidanceEtaConfig(
     gpx: PhoneMapGpxSettings,
     general: PhoneGeneralSettings,
     activityProfile: PhoneActivityProfile = general.activityProfile,
-): TrailGuidanceEtaConfig {
-    val flatSpeed =
-        if (activityProfile == PhoneActivityProfile.BIKE &&
-            gpx.flatSpeedMetersPerSecond == DEFAULT_PHONE_GPX_FLAT_SPEED_METERS_PER_SECOND
-        ) {
-            DEFAULT_PHONE_BIKE_GPX_FLAT_SPEED_METERS_PER_SECOND
-        } else {
-            gpx.flatSpeedMetersPerSecond
-        }
-    return TrailGuidanceEtaConfig(
-        flatSpeedMps = flatSpeed.toDouble(),
+): TrailGuidanceEtaConfig =
+    TrailGuidanceEtaConfig(
+        flatSpeedMps = gpx.flatSpeed(activityProfile).toDouble(),
         advancedVerticalRateEnabled = gpx.advancedEtaEnabled,
         staminaAdjustmentEnabled = gpx.staminaAdjustmentEnabled,
         activityProfile = activityProfile.storageValue,
@@ -409,7 +399,6 @@ internal fun phoneGuidanceEtaConfig(
         uphillVerticalMetersPerHour = gpx.uphillVerticalMetersPerHour.toDouble(),
         downhillVerticalMetersPerHour = gpx.downhillVerticalMetersPerHour.toDouble(),
     )
-}
 
 internal class PhoneGuidanceDraftStore(
     context: Context,

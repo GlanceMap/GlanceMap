@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
@@ -134,5 +135,41 @@ class PhoneMapGpxSettingsTest {
                 ).flatSpeedMetersPerSecond,
             0.0001,
         )
+    }
+
+    @Test
+    fun hikeAndBikeEachKeepTheirOwnSpeed() {
+        val settings =
+            PhoneMapGpxSettings()
+                .withFlatSpeed(PhoneActivityProfile.BIKE, 7f)
+                .withFlatSpeed(PhoneActivityProfile.HIKE, 1.2f)
+
+        assertEquals(1.2f, settings.flatSpeed(PhoneActivityProfile.HIKE), 0f)
+        assertEquals(7f, settings.flatSpeed(PhoneActivityProfile.BIKE), 0f)
+
+        val preferences = PhoneMapGpxSettingsPreferences(InMemorySharedPreferences())
+        preferences.save(settings)
+        assertEquals(settings, preferences.load())
+    }
+
+    @Test
+    fun theOneSpeedOfOlderVersionsGoesToTheActivityItFits() {
+        // One speed used to pace both activities: 25 km/h can only have been meant for cycling.
+        val cyclist = settingsSavedWithOneSpeed(25f / 3.6f)
+        assertEquals(3.5f / 3.6f, cyclist.flatSpeedMetersPerSecond, 0f)
+        assertEquals(25f / 3.6f, cyclist.bikeFlatSpeedMetersPerSecond, 0f)
+
+        val hiker = settingsSavedWithOneSpeed(4.2f / 3.6f)
+        assertEquals(4.2f / 3.6f, hiker.flatSpeedMetersPerSecond, 0f)
+        assertEquals(15f / 3.6f, hiker.bikeFlatSpeedMetersPerSecond, 0f)
+    }
+
+    /** Loads twice, as the first load saves the two speeds and must not be split again. */
+    private fun settingsSavedWithOneSpeed(metersPerSecond: Float): PhoneMapGpxSettings {
+        val stored = InMemorySharedPreferences()
+        stored.edit().putFloat("flat_speed_meters_per_second", metersPerSecond).apply()
+        val first = PhoneMapGpxSettingsPreferences(stored).load()
+        assertEquals(first, PhoneMapGpxSettingsPreferences(stored).load())
+        return first
     }
 }

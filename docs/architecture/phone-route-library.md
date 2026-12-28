@@ -151,12 +151,16 @@ received from the watch; none for a folder GPX), then Send to watch, Open in Act
 already the main action), Route appearance and Edit route two to a row, each only where it applies. A recording adds
 its full statistics under a divider, so it can be used like any other GPX.
 
-The summary's estimate follows the Hike | Bike switch at once, with the same rule the activity screen uses to
-re-time a route (`phoneGuidanceEtaConfig`): Bike uses the bike flat speed while the flat speed is left at its
-default; the Library's estimation model is otherwise unchanged. A folder GPX and a GPX received from the watch are
-summarised with their own Hike | Bike (`estimateActivity`, part of `PhoneLibrarySummaryKey`); a saved route keeps the
-estimate stored with it while its Hike | Bike is the settings' activity, and its GPX is read again only for the
-other one (`PhoneLibraryItem.Gpx.activityEstimateSeconds`). A recording always shows its recorded time.
+The summary's estimate follows the Hike | Bike switch at once. Hiking and cycling each have their own speed on the
+flat (`PhoneMapGpxSettings.flatSpeed`, 3.5 and 15 km/h by default), which the activity screen uses too
+(`phoneGuidanceEtaConfig`). Hike | Bike above the speed in GPX settings only picks which one is edited. The one speed
+of older versions goes to cycling when it is above 10 km/h, else to hiking. The Library adds the climbing time to the
+flat time; the activity screen times each stretch by its slope, so the two can differ.
+
+A folder GPX and a GPX received from the watch are summarised with their own Hike | Bike (`estimateActivity`, part of
+`PhoneLibrarySummaryKey`). A saved route is timed from its saved distance, ascent and descent with the present speeds
+(`withSavedRouteEstimate`), so its GPX is not read again. The time stored in the route index is not shown: the
+repository replaces it whenever it publishes the list (`timedWith`). A recording always shows its recorded time.
 
 Edit route (`editLibraryGpx`) closes the dialog and the Library and opens Route tools on the map on Modify route with
 this GPX already chosen (`PhoneRouteEditRequest`, taken once by `PhoneRouteBuilderEffects` as Route tools opens, then
