@@ -209,7 +209,7 @@ class CompassDeepTraceAggregationTest {
         )
 
         assertTrue(output.contains("Compass Deep Trace"))
-        assertTrue(output.contains("schemaVersion=5"))
+        assertTrue(output.contains("schemaVersion=6"))
         assertTrue(output.contains("aggregateWindowCount=2"))
         assertTrue(output.contains("lastStopReason=manual"))
         assertEquals(1, output.lines().count { it.startsWith("window index=") })

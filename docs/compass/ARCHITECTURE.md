@@ -265,7 +265,7 @@ Witness suppression caused by disagreement with the disturbed absolute source do
 invalidate physical relative motion; freshness, projection, frame continuity, and plausible-step
 checks remain mandatory. This is temporary estimated orientation, never proof of north accuracy.
 
-Deep Trace schema 5 records the actual relative sample/time/generation/frame used by each coasting
+Since schema 5, Deep Trace records the actual relative sample/time/generation/frame used by each coasting
 render, cone suppression, and mode transitions. Capture remains opt-in and bounded.
 Episode-start diagnostics identify whether an absolute anchor was accepted. Motion-hold transitions
 distinguish expired drift budget from unavailable relative motion.
@@ -277,6 +277,21 @@ sample ages, and pair skew. These snapshots share the existing bounded line and 
 Calibration snapshots reject old registration generations and duplicate/out-of-order measurements.
 Missing or malformed uncalibrated samples remain unavailable; they never mix
 into calibrated field statistics or drive production heading, trust, severity, or recovery.
+
+### Motion reference in the trace
+
+Schema 6 adds `motion_reference` lines (`CompassMotionReferenceTrace`). At about 25 points per second they put three
+sources side by side: Google's heading, the game-rotation witness, and the turn of the raw gyroscope around each
+watch axis, with the accelerometer vector and field strength. Turns are totals since the trace began. A gyroscope
+pause over 200 ms is counted in `gyroGaps` and never filled in. The lines use sensors the trace already registers and
+their own bounded buffer, so other trace lines are kept as long as before. They are diagnostics only: the gyroscope
+does not reach the engine, the map, or the motion backup.
+
+Reason: on the OnePlus OPWWE251, the game rotation vector can turn by itself, mostly in the first seconds after a
+sensor start. In 27 flat five-second trace windows from September to December 2026, its net turn differed from the raw
+gyroscope by a median of 12 degrees and by more than 20 degrees in 9 windows. Google's heading differed by a median of
+1 degree and by more than 20 degrees in 2. In replays the engine still settled at the same time in calm starts, so
+the witness rules are unchanged. During a magnetic hold the map can follow such a drift. No other watch was measured.
 
 ## Ownership
 

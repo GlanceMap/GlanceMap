@@ -85,6 +85,7 @@ Wait until the first file has arrived, then repeat setup steps 3 to 5.
 | Longer hold after it | `rotation_settle stage=release`: `wakeHoldDurationMs`, `wakeReleaseReason` | Those wakes are held longer, or end in `settle_timeout` more often | Hold times are the same with and without the false value |
 | Slow turn cannot release | `incident_pre` events from Part B, replayed through both engine versions with a simulated jump | Without the fix the hold survives the slow turn; with it the slow turn ends it | Both versions behave the same |
 | Real held jump | `integrity` lines with `reason=absolute_relative_disagreement`, `quarantine=true` and `magnetic=good`, and the `magnetic_motion` stages, from Part C | Without the fix the slow turn leaves it held; with it the cone comes back | The cone returns after a slow turn without the fix, or stays hidden with it |
+| Drifting motion reference | `motion_reference` lines (trace schema 6 or newer), for each wake and both turns of Part B | The game-rotation turn differs from the gyroscope turn by more than 20° while Google's agrees with it | All three turns agree in all 15 wakes |
 
 One day without the false value is not enough to reject it: an earlier capture had none in 14 starts,
 while others had it in many. If Part C never produces a held jump, the second finding rests on the Part B
