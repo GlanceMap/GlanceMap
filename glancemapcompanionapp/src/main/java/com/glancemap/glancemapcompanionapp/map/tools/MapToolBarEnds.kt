@@ -50,7 +50,7 @@ internal fun MapToolBarResizeGrip(
                 .testTag("map-tool-resize-handle"),
         contentAlignment = Alignment.Center,
     ) {
-        MapToolBarGripMark(arrowUp = tapGrows, dotRows = if (tapGrows) 3 else 2)
+        MapToolBarGripMark(arrowUp = tapGrows, dotRows = mapToolGripDotRows(opensFull = tapGrows))
     }
 }
 
@@ -78,9 +78,15 @@ internal fun MapToolBarCloseGrip(
     }
 }
 
-/** The bar's end grip once a panel was closed: tap opens that panel again. The arrow turns up in its place. */
+/**
+ * The bar's end grip once a panel was closed: tap opens that panel again. The arrow turns up in its place, under six
+ * dots when the panel comes back at full size ([opensFull]) and four when it comes back at the custom size.
+ */
 @Composable
-internal fun MapToolBarReopenGrip(onReopen: () -> Unit) {
+internal fun MapToolBarReopenGrip(
+    opensFull: Boolean,
+    onReopen: () -> Unit,
+) {
     val description = stringResource(R.string.map_tool_action_reopen_content_description)
     Box(
         modifier =
@@ -90,7 +96,7 @@ internal fun MapToolBarReopenGrip(onReopen: () -> Unit) {
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        MapToolBarGripMark(arrowUp = true, arrowBelow = true)
+        MapToolBarGripMark(arrowUp = true, arrowBelow = true, dotRows = mapToolGripDotRows(opensFull))
     }
 }
 
@@ -108,17 +114,23 @@ internal fun mapToolBarEndGripSlot(
             { MapToolBarCloseGrip(dockedResize, actions.onClose) }
         }
         !state.isOpen && state.lastClosed != null -> {
-            { MapToolBarReopenGrip(actions.onReopen) }
+            { MapToolBarReopenGrip(state.reopensFull, actions.onReopen) }
         }
         else -> null
     }
+
+/** On both grips the dots tell the size a tap leads to: three rows of two for full, two rows for the custom size. */
+private fun mapToolGripDotRows(opensFull: Boolean): Int = if (opensFull) FULL_SIZE_DOT_ROWS else CUSTOM_SIZE_DOT_ROWS
+
+private const val FULL_SIZE_DOT_ROWS = 3
+private const val CUSTOM_SIZE_DOT_ROWS = 2
 
 /** Grip dots ([dotRows] rows of two), with an optional arrow above them or, with [arrowBelow], under them. */
 @Composable
 internal fun MapToolBarGripMark(
     arrowUp: Boolean? = null,
     arrowBelow: Boolean = false,
-    dotRows: Int = 3,
+    dotRows: Int = FULL_SIZE_DOT_ROWS,
 ) {
     val arrow: @Composable () -> Unit = {
         if (arrowUp != null) {
