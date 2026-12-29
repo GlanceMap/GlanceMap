@@ -6,7 +6,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -30,12 +32,10 @@ internal fun PhoneActivityProfileSwitch(
                 selected = option == profile,
                 onClick = { if (option != profile) onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PhoneActivityProfile.entries.size),
+                colors = phoneActivitySwitchColors(),
                 icon = {
-                    // A tick on the chosen side, as on the Library's switch: the tint alone is faint on a dialog.
-                    SegmentedButtonDefaults.Icon(option == profile) {
-                        val icon = Icons.AutoMirrored.Filled.run { if (hike) DirectionsWalk else DirectionsBike }
-                        Icon(icon, null, Modifier.size(SegmentedButtonDefaults.IconSize))
-                    }
+                    val icon = Icons.AutoMirrored.Filled.run { if (hike) DirectionsWalk else DirectionsBike }
+                    Icon(icon, null, Modifier.size(SegmentedButtonDefaults.IconSize))
                 },
                 modifier = Modifier.testTag("$tagPrefix-${option.storageValue}"),
             ) {
@@ -43,4 +43,15 @@ internal fun PhoneActivityProfileSwitch(
             }
         }
     }
+}
+
+/** The chosen side of a Hike | Bike in strong green, like the open Library tab, so both sides can keep their icon. */
+@Composable
+internal fun phoneActivitySwitchColors(): SegmentedButtonColors {
+    val colors = MaterialTheme.colorScheme
+    return SegmentedButtonDefaults.colors(
+        activeContainerColor = colors.primary,
+        activeContentColor = colors.onPrimary,
+        activeBorderColor = colors.primary,
+    )
 }

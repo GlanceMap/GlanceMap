@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.map.settings.phoneActivitySwitchColors
 
 @Composable
 internal fun LibraryCreateFolderDialog(
@@ -158,14 +159,13 @@ internal fun LibraryActivitySetting(
                 onClick = { actions.onActivity(item, activity) },
                 enabled = actions.enabled,
                 shape = SegmentedButtonDefaults.itemShape(index, PhoneLibraryActivity.entries.size),
+                colors = phoneActivitySwitchColors(),
                 icon = {
-                    SegmentedButtonDefaults.Icon(current == activity) {
-                        Icon(
-                            activity.icon(),
-                            contentDescription = null,
-                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                        )
-                    }
+                    Icon(
+                        activity.icon(),
+                        contentDescription = null,
+                        modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                    )
                 },
                 modifier = Modifier.testTag("library-classify-${activity.name}"),
             ) { Text(stringResource(activity.label)) }
