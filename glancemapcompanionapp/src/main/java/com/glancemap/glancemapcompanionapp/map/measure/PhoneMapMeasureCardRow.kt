@@ -71,7 +71,7 @@ internal fun PhoneMapMeasureCardRow(
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) { MeasureColumns(content, styles, columns) }
         }
@@ -173,4 +173,4 @@ private fun LabelledValue(
 }
 
 private val MIN_COLUMN_GAP = 7.dp
-private val LETTER_GAP = 5.dp
+private val LETTER_GAP = 4.dp

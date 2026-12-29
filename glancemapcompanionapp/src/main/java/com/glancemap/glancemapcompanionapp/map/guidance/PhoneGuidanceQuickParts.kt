@@ -179,7 +179,7 @@ internal fun PhoneGuidanceElevationProgress(
         Triple("▼", guidance.remainingDescentMeters, session.cumulativeDescentMeters.lastOrNull()),
     ).forEach { (symbol, remaining, total) ->
         val fraction = phoneGuidanceElevationFraction(remaining, total) ?: return@forEach
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 "$symbol ${formatGuidanceDistance(context, remaining, metric)}",
                 style = MaterialTheme.typography.labelSmall,

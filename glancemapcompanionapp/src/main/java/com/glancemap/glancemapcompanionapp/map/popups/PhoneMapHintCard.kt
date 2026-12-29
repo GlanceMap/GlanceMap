@@ -44,7 +44,7 @@ internal fun PhoneMapHintHeader(
         ) { icon() }
         Text(
             text = stringResource(title),
-            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
         )
@@ -77,7 +77,7 @@ internal fun PhoneMapHintRow(
                         append(effectText)
                     }
                 },
-            modifier = Modifier.padding(start = 10.dp),
+            modifier = Modifier.padding(start = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
         )
     }

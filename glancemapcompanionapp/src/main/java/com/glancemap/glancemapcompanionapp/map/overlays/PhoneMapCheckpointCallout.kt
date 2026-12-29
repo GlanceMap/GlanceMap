@@ -169,7 +169,7 @@ private fun PhoneMapCheckpointCalloutContent(
                     modifier = Modifier.size(18.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(
                     text = callout.name,
                     style = MaterialTheme.typography.titleSmall,
@@ -224,7 +224,7 @@ private fun CheckpointAheadTiles(
         } else {
             "—"
         }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             CheckpointTile(
                 stringResource(R.string.map_checkpoint_distance),

@@ -109,7 +109,7 @@ private fun PhoneRecordingDashboardTile(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Column(
-            Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -138,7 +138,7 @@ private fun PhoneRecordingDashboardDots(
     val description = stringResource(R.string.phone_rec_dashboard_page, current + 1, count)
     Row(
         Modifier.fillMaxWidth().semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         repeat(count) { index ->
             Box(

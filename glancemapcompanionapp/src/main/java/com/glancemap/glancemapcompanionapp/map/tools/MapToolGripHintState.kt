@@ -97,7 +97,7 @@ private fun GripHintCard(onDismiss: () -> Unit) {
         shadowElevation = 6.dp,
     ) {
         Column(
-            modifier = Modifier.padding(start = 14.dp, top = 8.dp, end = 10.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             GripDragRow(onDismiss)
@@ -131,14 +131,14 @@ private fun GripDragRow(onDismiss: () -> Unit) {
         ) {
             Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MapToolBarGripMark(dotRows = 3)
                     Icon(Icons.Filled.UnfoldMore, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
-            Column(Modifier.padding(horizontal = 10.dp)) {
+            Column(Modifier.padding(horizontal = 8.dp)) {
                 Text(
                     stringResource(R.string.map_tool_grip_hint_drag),
                     style = MaterialTheme.typography.bodyMedium,

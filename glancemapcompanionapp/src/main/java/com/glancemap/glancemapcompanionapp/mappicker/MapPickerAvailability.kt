@@ -44,7 +44,7 @@ internal fun NativeMapPickerUnavailableDialog(
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(16.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(

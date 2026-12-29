@@ -158,7 +158,7 @@ private fun PhoneMapPoiSourceLink(
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
     ) {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(4.dp))
         Text(stringResource(R.string.map_popup_poi_source_link, host))
     }
 }

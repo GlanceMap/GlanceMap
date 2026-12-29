@@ -139,8 +139,8 @@ internal fun MapNewActionStrip(
         shadowElevation = 3.dp,
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             MapNewTileCard(recordingTile(recording.session)) {
                 choose {
@@ -223,7 +223,7 @@ private fun MapNewTileCard(
         contentColor = tile.contentColor.orElse(colors.onSurface),
     ) {
         Column(
-            modifier = Modifier.heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 6.dp),
+            modifier = Modifier.heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

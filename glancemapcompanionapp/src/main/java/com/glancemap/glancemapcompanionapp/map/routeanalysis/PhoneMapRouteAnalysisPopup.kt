@@ -76,7 +76,7 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = Modifier.phoneMapResultCardPlacement().testTag("map-result-card"),
-        style = PhoneMapCardStyle(verticalSpacing = 2, contentPadding = 10),
+        style = PhoneMapCardStyle(verticalSpacing = 2, contentPadding = 12),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -93,7 +93,7 @@ internal fun BoxScope.PhoneMapRouteAnalysisPopup(
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             )
             PointBPill(hasPointB = analysis.pointB != null, actions = actions)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             PhoneMapPopupCloseButton(actions.onDismiss, stringResource(R.string.common_action_close), size = 32)
         }
         SectionsTable(sections, phoneMapRouteAnalysisHighlightIndex(sections), isMetric)
@@ -105,7 +105,7 @@ private fun PointBPill(
     hasPointB: Boolean,
     actions: PhoneMapRouteAnalysisCardActions,
 ) {
-    val padding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+    val padding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
     val modifier = Modifier.height(28.dp)
     if (hasPointB) {
         val description = stringResource(R.string.map_route_analyzer_remove_point_b)

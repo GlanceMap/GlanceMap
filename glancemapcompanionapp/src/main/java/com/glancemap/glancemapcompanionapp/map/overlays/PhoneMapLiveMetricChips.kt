@@ -115,7 +115,7 @@ private fun PhoneMapLiveMetricChip(
         shadowElevation = 4.dp,
     ) {
         Row(
-            modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

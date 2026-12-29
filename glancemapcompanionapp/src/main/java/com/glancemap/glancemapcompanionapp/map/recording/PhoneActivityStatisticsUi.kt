@@ -41,7 +41,7 @@ internal fun PhoneActivityMetricTiles(metrics: List<PhoneActivityMetric>) {
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(metric.label), style = MaterialTheme.typography.labelMedium)
                             Text(metric.value, style = MaterialTheme.typography.bodyLarge)
                         }

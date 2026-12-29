@@ -64,7 +64,7 @@ internal fun PhoneMapSearchPanel(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
             PhoneMapSearchHeader(state, actions.onOnlineChanged) {
                 keyboard?.hide()
                 actions.onDismiss()
@@ -90,7 +90,7 @@ internal fun PhoneMapSearchPanel(
                         Modifier
                             .fillMaxWidth()
                             .clickable(role = Role.Button) { uriHandler.openUri(sourceUrl) }
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         }
@@ -105,7 +105,7 @@ private fun PhoneMapSearchHeader(
     onDismiss: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -134,7 +134,7 @@ private fun PhoneMapOnlineSearchChip(
                 .heightIn(min = 32.dp)
                 .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             if (online) Icons.Filled.Public else Icons.Filled.CloudOff,
@@ -158,7 +158,7 @@ private fun PhoneMapSearchResults(
     onSelected: (PhoneMapSearchResult) -> Unit,
 ) {
     if (results.isEmpty()) return
-    LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 280.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(max = 280.dp)) {
         itemsIndexed(results, key = { _, result -> result.id }) { index, result ->
             if (index > 0) HorizontalDivider(modifier = Modifier.padding(start = 60.dp, end = 16.dp))
             PhoneMapSearchResultRow(result, center, isMetric) { onSelected(result) }

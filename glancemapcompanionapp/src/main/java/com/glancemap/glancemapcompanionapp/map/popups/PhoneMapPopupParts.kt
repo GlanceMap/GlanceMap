@@ -60,7 +60,7 @@ internal fun PhoneMapCardHeader(
             size = if (compact) COMPACT_HEADER_TILE_SIZE else HEADER_TILE_SIZE,
         )
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = if (compact) 10.dp else 12.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = if (compact) 8.dp else 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
@@ -128,8 +128,8 @@ internal fun PhoneMapPopupStatChips(stats: List<PhoneMapPopupStat>) {
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.secondaryContainer)
                         .semantics(mergeDescendants = true) {}
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -225,7 +225,7 @@ internal fun PhoneMapPlaceActionRow(
 ) {
     if (actions.isEmpty() && primary == null) return
     // Equal pills; a label too long for one line wraps to a second and every pill grows to match.
-    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         actions.forEach { action ->
             OutlinedButton(
                 onClick = action.onClick,
@@ -280,6 +280,6 @@ private fun Modifier.placeActionSemantics(action: PhoneMapPopupAction): Modifier
     return semantics { contentDescription = description }
 }
 
-private val PLACE_ACTION_PADDING = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+private val PLACE_ACTION_PADDING = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
 private const val HEADER_TILE_SIZE = 44
 private const val COMPACT_HEADER_TILE_SIZE = 32

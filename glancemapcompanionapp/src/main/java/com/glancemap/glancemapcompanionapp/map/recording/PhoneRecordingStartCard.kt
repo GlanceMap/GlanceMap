@@ -59,7 +59,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = Modifier.phoneMapResultCardPlacement().testTag("recording-start-card"),
-        style = PhoneMapCardStyle(verticalSpacing = 10, contentPadding = 12),
+        style = PhoneMapCardStyle(verticalSpacing = 12, contentPadding = 12),
     ) {
         PhoneMapCardHeader(
             icon = Icons.Filled.FiberManualRecord,
@@ -75,7 +75,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
                 modifier = Modifier.height(44.dp).testTag("recording-start-settings"),
             ) {
                 Icon(Icons.Filled.Settings, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.map_tool_settings_title))
             }
             Button(
@@ -88,7 +88,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
                 modifier = Modifier.weight(1f).height(44.dp).testTag("recording-start-button"),
             ) {
                 Icon(Icons.Filled.FiberManualRecord, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.phone_rec_start))
             }
         }

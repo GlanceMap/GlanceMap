@@ -83,7 +83,7 @@ internal fun PhoneRecordingQuickControl(
         border = BorderStroke(1.dp, colors.onSurface.copy(alpha = CHIP_BORDER_ALPHA)),
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 48.dp).padding(start = 4.dp, end = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp).padding(start = 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PhoneRecordingPauseButton(paused) {
@@ -100,7 +100,7 @@ internal fun PhoneRecordingQuickControl(
                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(start = 6.dp).testTag("phone-recording-time"),
+                modifier = Modifier.padding(start = 4.dp).testTag("phone-recording-time"),
             )
         }
     }

@@ -94,7 +94,7 @@ internal fun BoxScope.PhoneMapMeasureCard(
                 PhoneMapPopupCloseButton(onClear, stringResource(R.string.map_popup_clear))
             }
             if (drawingOpen) {
-                HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 PhoneMapMeasureDrawing(texts)
             }
             // Only a sign that there is more: the whole card takes the tap and names it for screen readers.

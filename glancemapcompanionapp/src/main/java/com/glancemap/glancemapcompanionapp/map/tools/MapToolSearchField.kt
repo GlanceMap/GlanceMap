@@ -50,7 +50,7 @@ internal fun MapToolSearchField(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 40.dp),
     ) {
         Row(
-            modifier = Modifier.padding(start = 14.dp, end = 4.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

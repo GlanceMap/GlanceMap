@@ -90,7 +90,7 @@ internal fun PhoneGuidancePanel() {
     if (ui.message == PhoneGuidanceMessage.IDLE && ui.session == null && ui.pendingDecision == null) return
     Card(Modifier.fillMaxWidth().testTag("phone-guidance-panel")) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(stringResource(R.string.phone_guidance_title), style = MaterialTheme.typography.titleSmall)
@@ -376,7 +376,7 @@ internal fun PhoneGuidanceQuickControl(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -385,7 +385,7 @@ internal fun PhoneGuidanceQuickControl(
                         .clickable(role = Role.Button) { onExpandedChange(!expanded) }
                         .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(guidanceTurnIcon(guidance), contentDescription = null, modifier = Modifier.size(28.dp))
                 Column(modifier = Modifier.weight(1f)) {

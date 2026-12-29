@@ -65,7 +65,7 @@ internal fun LiveRouteActionRow(
         PhoneMapStartPointRow(startPoint, startPoint.control(gpsAvailable = true))
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         startPoint?.let { LiveRouteStartSource(it) }
         LiveRouteActivityButton(state, enabled = !calculating)
         LiveRouteLockButton(state, enabled = !calculating)

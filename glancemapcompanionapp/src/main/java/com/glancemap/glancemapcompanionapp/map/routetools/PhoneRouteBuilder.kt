@@ -140,7 +140,7 @@ private fun RouteBuilderStatus(
         summary != null ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 phoneRouteStats(summary, isMetric).forEach { PhoneMapPopupStatColumn(it, Modifier.weight(1f)) }
             }
@@ -167,7 +167,7 @@ internal fun RouteBuilderText(
         modifier =
             modifier
                 .padding(horizontal = 12.dp)
-                .padding(bottom = 6.dp)
+                .padding(bottom = 4.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
@@ -255,7 +255,7 @@ private fun RouteBuilderSaveButton(
     Button(
         onClick = onSave,
         enabled = state.canSaveFromMap(),
-        contentPadding = PaddingValues(horizontal = 14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = Modifier.heightIn(min = 48.dp).testTag("route-builder-save"),
     ) {
         if (state.isRouting) {
@@ -263,7 +263,7 @@ private fun RouteBuilderSaveButton(
         } else {
             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Text(
             stringResource(if (state.isRouting) R.string.route_builder_saving else R.string.route_builder_save),
             maxLines = 1,
@@ -305,7 +305,7 @@ internal fun BoxScope.PhoneRouteSavedCard(
                 .phoneMapResultCardPlacement()
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("route-saved-card"),
-        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 16),
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 12, cornerRadius = 16),
     ) {
         PhoneMapCardHeader(
             icon = Icons.Filled.Check,

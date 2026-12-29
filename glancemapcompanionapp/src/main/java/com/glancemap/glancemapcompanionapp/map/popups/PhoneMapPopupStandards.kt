@@ -87,7 +87,7 @@ internal fun BoxScope.PhoneMapPlaceCard(
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = placement,
-        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 14),
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 12, cornerRadius = 14),
     ) {
         val details = listOfNotNull(eyebrow, subtitle) + stats.map { "${it.label} ${it.value}" }
         PhoneMapCardHeader(
@@ -125,7 +125,7 @@ internal fun BoxScope.PhoneMapPromptCard(
         when (position) {
             PhoneMapPromptPosition.TOP_COMPACT -> 4
             PhoneMapPromptPosition.TOP_FULL_WIDTH -> 8
-            PhoneMapPromptPosition.BOTTOM -> 14
+            PhoneMapPromptPosition.BOTTOM -> 12
         }
     val padding =
         when (position) {
@@ -197,7 +197,7 @@ internal fun BoxScope.PhoneMapResultCard(
     compact: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val style = if (compact) PhoneMapCardStyle(verticalSpacing = 6, contentPadding = 10) else PhoneMapCardStyle()
+    val style = if (compact) PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 12) else PhoneMapCardStyle()
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = modifier.phoneMapResultCardPlacement().testTag("map-result-card"),
@@ -216,7 +216,7 @@ internal fun BoxScope.PhoneMapResultCard(
             } else {
                 Row(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
                 ) {
                     stats.forEach { stat -> PhoneMapPopupStatColumn(stat, Modifier.weight(1f)) }
                 }
@@ -269,7 +269,7 @@ private fun Modifier.phoneMapBottomCardPlacement(): Modifier =
 /** Edge to edge with a small inset, just below the menu, search and compass row. */
 internal fun Modifier.phoneMapPlaceCardPlacement(): Modifier =
     statusBarsPadding()
-        .padding(start = 6.dp, end = 6.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
+        .padding(start = 8.dp, end = 8.dp, top = PHONE_MAP_TOP_CONTROLS_CLEARANCE)
 
 private fun Modifier.phoneMapTopCardPlacement(): Modifier =
     statusBarsPadding()
@@ -316,7 +316,7 @@ internal fun BoxScope.PhoneMapFloatingCard(
 
 /** Spacing and corner size of a floating card, in dp. */
 internal data class PhoneMapCardStyle(
-    val verticalSpacing: Int = 14,
+    val verticalSpacing: Int = 12,
     val contentPadding: Int = 16,
     val cornerRadius: Int = 20,
 )

@@ -135,7 +135,7 @@ private fun FileList(
                 }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(Modifier.size(12.dp).background(color, CircleShape))
                 Text(

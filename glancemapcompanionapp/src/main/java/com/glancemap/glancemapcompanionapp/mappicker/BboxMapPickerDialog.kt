@@ -195,7 +195,7 @@ private fun BboxMapPickerSurface(
                 actions = actions,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             BboxMapPickerFooter(
                 selectedBbox = state.selectedBbox,
                 sizeStatus = state.sizeStatus,
@@ -270,7 +270,7 @@ private fun BboxMapPickerMap(
                 modifier =
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(5.dp),
+                        .padding(8.dp),
             )
             MapPickerZoomControls(
                 onZoomIn = { pickerView?.zoomIn() },
@@ -278,7 +278,7 @@ private fun BboxMapPickerMap(
                 modifier =
                     Modifier
                         .align(Alignment.TopEnd)
-                        .padding(5.dp),
+                        .padding(8.dp),
             )
         }
     }

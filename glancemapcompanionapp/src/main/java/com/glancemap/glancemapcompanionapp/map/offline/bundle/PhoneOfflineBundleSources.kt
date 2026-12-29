@@ -102,7 +102,7 @@ private fun PhoneOfflineBundleWebsiteLink(source: ExternalDownloadSource) {
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button) { runCatching { uriHandler.openUri(source.url) } }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
     ) {
         Text(
             text = source.label,

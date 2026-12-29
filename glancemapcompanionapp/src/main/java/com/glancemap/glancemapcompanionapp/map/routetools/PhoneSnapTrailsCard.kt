@@ -160,7 +160,7 @@ private fun SnapTrailsPreview(
 ) {
     Text(state.title, style = MaterialTheme.typography.bodyMedium)
     state.summary?.let { summary ->
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             phoneRouteStats(summary, isMetric).forEach { PhoneMapPopupStatColumn(it, Modifier.weight(1f)) }
         }
     }

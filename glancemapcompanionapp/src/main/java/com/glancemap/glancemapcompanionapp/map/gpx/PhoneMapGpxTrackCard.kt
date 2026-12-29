@@ -73,7 +73,7 @@ internal fun BoxScope.PhoneMapGpxTrackCard(
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = Modifier.phoneMapPlaceCardPlacement().testTag("map-gpx-track-card"),
-        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 14),
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 12, cornerRadius = 14),
     ) {
         GpxTrackCardHeader(model, actions.onDismiss)
         GpxTrackCardFigures(model, isMetric)
@@ -95,7 +95,7 @@ private fun GpxTrackCardHeader(
                 .clip(RoundedCornerShape(2.dp))
                 .background(Color(model.colorArgb)),
         )
-        Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = model.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -204,8 +204,8 @@ private fun GpxTrackCardPointChip(
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.secondaryContainer)
                 .semantics(mergeDescendants = true) {}
-                .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
@@ -225,7 +225,7 @@ private fun GpxTrackCardActionRow(
     shownOnMap: Boolean,
     actions: PhoneMapGpxTrackCardActions,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Button(
             onClick = actions.onOpenInActivity,
             contentPadding = PaddingValues(horizontal = 8.dp),
@@ -244,7 +244,7 @@ private fun GpxTrackCardActionRow(
             val description = stringResource(R.string.transfer_title_send_to_watch)
             FilledTonalButton(
                 onClick = actions.onSendToWatch,
-                contentPadding = PaddingValues(horizontal = 10.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp),
                 modifier =
                     Modifier
                         .height(ACTION_HEIGHT)

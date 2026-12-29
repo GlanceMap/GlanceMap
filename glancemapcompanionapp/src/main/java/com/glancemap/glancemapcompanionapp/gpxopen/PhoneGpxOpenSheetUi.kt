@@ -120,7 +120,7 @@ internal fun PhoneGpxOpenBottomSheet(
 @Composable
 private fun LoadingContent() {
     Column(
-        Modifier.fillMaxWidth().padding(32.dp),
+        Modifier.fillMaxWidth().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -183,7 +183,7 @@ private fun ColumnScope.ReadyContent(
                     .testTag("gpx-open-look"),
         ) {
             Icon(Icons.Filled.Visibility, contentDescription = null, Modifier.size(18.dp))
-            GpxOpenButtonLabel(stringResource(R.string.gpx_open_look), Modifier.padding(start = 6.dp))
+            GpxOpenButtonLabel(stringResource(R.string.gpx_open_look), Modifier.padding(start = 8.dp))
         }
         Button(
             onClick = { actions.onConfirm(plan) },

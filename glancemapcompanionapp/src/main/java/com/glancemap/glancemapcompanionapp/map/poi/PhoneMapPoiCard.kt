@@ -52,11 +52,11 @@ internal fun BoxScope.PhoneMapPoiPlaceCard(
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = Modifier.phoneMapPlaceCardPlacement().then(expansionModifier).testTag("map-place-card"),
-        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 10, cornerRadius = 14),
+        style = PhoneMapCardStyle(verticalSpacing = 8, contentPadding = 12, cornerRadius = 14),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PhoneMapPoiCardBadge(poi.icon)
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(
                     texts.title,
                     style = MaterialTheme.typography.titleMedium,

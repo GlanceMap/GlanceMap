@@ -70,7 +70,7 @@ internal fun PhoneDashboardLayoutTiles(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (metrics in 1..MAX_PHONE_DASHBOARD_ROW_METRICS) {
             PhoneDashboardLayoutTile(metrics, metrics == count, Modifier.weight(1f)) { onSelect(metrics) }
         }

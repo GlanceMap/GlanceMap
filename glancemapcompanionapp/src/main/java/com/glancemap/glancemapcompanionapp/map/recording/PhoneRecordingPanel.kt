@@ -69,7 +69,7 @@ internal fun PhoneRecordingPanel(general: MapToolsGeneralState) {
     val nowMillis = rememberPhoneRecordingNow(recording.session)
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         phoneRecordingPanelStatus(recording)?.let { status ->
             Text(stringResource(status), modifier = Modifier.testTag("recording-status"))

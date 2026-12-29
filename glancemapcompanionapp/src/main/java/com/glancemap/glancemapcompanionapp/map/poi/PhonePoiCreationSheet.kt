@@ -124,7 +124,7 @@ private fun PhonePoiCreationCard(
     ) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }
