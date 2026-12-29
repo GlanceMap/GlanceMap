@@ -57,6 +57,7 @@ class SettingsRepositoryImpl private constructor(
 ) : SettingsRepository,
     MapZoomGestureSettings by MapZoomGestureSettingsStore(context.dataStore) {
     override val onlineMaps: OnlineMapSettings = OnlineMapSettingsStore(context.dataStore)
+    override val compassHint: CompassHintSettings = CompassHintSettingsStore(context.dataStore)
 
     private val markerStyleCachePrefs by lazy {
         context.getSharedPreferences(CACHE_PREFS_NAME, Context.MODE_PRIVATE)
@@ -1405,9 +1406,7 @@ class SettingsRepositoryImpl private constructor(
     }
 
     override val compassConeAccuracyColorsEnabled: Flow<Boolean> =
-        context.dataStore.data.map {
-            it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] ?: true
-        }
+        context.dataStore.data.map { it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] ?: true }
 
     override suspend fun setCompassConeAccuracyColorsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] = enabled }

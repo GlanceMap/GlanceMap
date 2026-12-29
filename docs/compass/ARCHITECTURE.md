@@ -260,7 +260,8 @@ Historical unresolved-disagreement metadata still qualifies provider trust, but 
 navigation backup after the actual hold releases. Cached samples and current jump holds cannot
 establish recovery.
 An already hidden cone returns only when the visible heading is within five degrees of that target.
-There is no additional uncertainty message. Existing north-up and panning behavior is preserved.
+There is no additional uncertainty message, apart from the [calibration hint](#calibration-hint) for an uncalibrated
+sensor. Existing north-up and panning behavior is preserved.
 Witness suppression caused by disagreement with the disturbed absolute source does not itself
 invalidate physical relative motion; freshness, projection, frame continuity, and plausible-step
 checks remain mandatory. This is temporary estimated orientation, never proof of north accuracy.
@@ -278,6 +279,26 @@ Calibration snapshots reject old registration generations and duplicate/out-of-o
 Missing or malformed uncalibrated samples remain unavailable; they never mix
 into calibrated field statistics or drive production heading, trust, severity, or recovery.
 
+### Calibration hint
+
+Google Fused uses the watch's magnetic sensor. While that sensor is uncalibrated, Google's heading can be far off, and
+only moving the wrist through many directions makes the watch's own system calibrate it. In the capture of 2026-12-29
+(OPWWE251) the sensor reported about 2,030 uT and accuracy 0 for 83 seconds. Turning at walking pace did not help. A
+wrist movement did within seconds, and Google's heading then moved by about 120 degrees against the gyroscope.
+
+`MagneticCalibrationTracker` reads the accuracy and field strength of the magnetic samples that the integrity monitor
+already receives, and publishes `UNKNOWN`, `UNCALIBRATED` or `CALIBRATED`. It registers no sensor and has no path to the
+engine, trust, the cone or the map. It starts again at `UNKNOWN` with every sensor registration, and stays there while
+the SensorManager compass runs.
+
+- `NavigateCompassCalibrationHint` opens `CompassCalibrationDialog` over the map when the state is `UNCALIBRATED`, in
+  compass mode only, never over another prompt, workflow or turn-by-turn guidance, and at most once in 24 hours.
+  It also shows during a recording. "Never show again" and the switch in the compass settings turn it off.
+- The dialog shows the movement and a countdown. Success comes only from `CALIBRATED`; without it the dialog says so.
+- Recalibrate in the compass settings opens the same dialog. The sensor may be calibrated already, so the movement
+  then takes at least six seconds. Heading, seed and integrity state are never reset by either.
+- The SensorManager compass keeps its own `CompassRecalibrationDialog` and alerts.
+
 ### Motion reference in the trace
 
 Schema 6 adds `motion_reference` lines (`CompassMotionReferenceTrace`). At about 25 points per second they put three
@@ -287,11 +308,11 @@ pause over 200 ms is counted in `gyroGaps` and never filled in. The lines use se
 their own bounded buffer, so other trace lines are kept as long as before. They are diagnostics only: the gyroscope
 does not reach the engine, the map, or the motion backup.
 
-Reason: on the OnePlus OPWWE251, the game rotation vector can turn by itself, mostly in the first seconds after a
-sensor start. In 27 flat five-second trace windows from September to December 2026, its net turn differed from the raw
+Reason: on the OnePlus OPWWE251, the game rotation vector turns without the watch in the first seconds after a sensor
+start, and swings towards the magnetic heading: its median distance to Google fell from 83 to 13 degrees in 10 seconds. In 27 flat five-second trace windows from September to December 2026, its net turn differed from the raw
 gyroscope by a median of 12 degrees and by more than 20 degrees in 9 windows. Google's heading differed by a median of
 1 degree and by more than 20 degrees in 2. In replays the engine still settled at the same time in calm starts, so
-the witness rules are unchanged. During a magnetic hold the map can follow such a drift. No other watch was measured.
+the witness rules are unchanged. During a magnetic hold the map can follow such a turn. No other watch was measured.
 
 ## Ownership
 
@@ -308,6 +329,10 @@ the witness rules are unchanged. During a magnetic hold the map can follow such 
 
 - `CompassSettingsScreen.kt` and `CompassRecalibrationDialog.kt`
   - User-facing compass configuration and recalibration trigger.
+
+- `MagneticCalibrationTracker.kt`, `NavigateCompassCalibrationHint.kt`, `CompassCalibrationDialog.kt` and
+  `CompassCalibrationPhase.kt`
+  - Calibration state of the magnetic sensor under Google Fused, the hint on the map and the guided movement.
 
 - `CompassHeadingSourceMode.kt` and `NorthReferenceMode.kt`
   - Configuration enums shared by settings, runtime, and diagnostics.

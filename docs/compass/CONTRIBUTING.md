@@ -32,6 +32,8 @@ Sanity check on watch:
 - heading source mode switch (`AUTO`, `TYPE_HEADING`, `ROTATION_VECTOR`, `MAGNETOMETER`),
 - north reference switch (`TRUE`, `MAGNETIC`),
 - recalibration trigger behavior.
+- with Google Fused and an uncalibrated magnetic sensor: the hint appears once, ends in success after the movement,
+  stays away for a day, and stays off after "Never show again";
 - moving acquisition and stationary wake, including a wake during wrist tilt;
 - magnetic interference, magnetic-feed loss, and degraded recovery;
 - during a sustained magnetic hold, the cone hides while the location dot remains and fresh
@@ -61,7 +63,7 @@ Sanity check on watch:
   - `NavigateCompassEffects.kt`
 
 - User settings and recalibration entry points:
-  - `CompassSettingsScreen.kt`, `CompassRecalibrationDialog.kt`
+  - `CompassSettingsScreen.kt`, `CompassRecalibrationDialog.kt`, `CompassCalibrationDialog.kt`
 
 - ViewModel bridge:
   - `CompassViewModel.kt`

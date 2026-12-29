@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.glancemap.glancemapwearos.data.repository.CompassHintSettings
 import com.glancemap.glancemapwearos.data.repository.MapFocusControl
 import com.glancemap.glancemapwearos.data.repository.OnlineMapSettings
 import com.glancemap.glancemapwearos.data.repository.RecordingProgressVibrationSettings
@@ -1328,6 +1329,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.setBackButtonExitsNavigation(enabled)
         }
+
+    internal val compassHint: CompassHintSettings get() = settingsRepository.compassHint
+
+    fun setCompassCalibrationHintEnabled(enabled: Boolean) = viewModelScope.launch { compassHint.setEnabled(enabled) }
+
+    fun onCompassCalibrationHintShown(atMs: Long) = viewModelScope.launch { compassHint.setShown(atMs) }
 
     internal val onlineMaps: OnlineMapSettings get() = settingsRepository.onlineMaps
 

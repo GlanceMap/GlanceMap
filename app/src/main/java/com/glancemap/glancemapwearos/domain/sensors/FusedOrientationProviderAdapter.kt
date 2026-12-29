@@ -39,7 +39,7 @@ internal class FusedOrientationProviderAdapter(
     private val fusedOrientationClient by lazy(LazyThreadSafetyMode.NONE) {
         LocationServices.getFusedOrientationProviderClient(appContext)
     }
-    private val integritySensorMonitor = FusedOrientationIntegritySensorMonitor(appContext)
+    val integritySensorMonitor = FusedOrientationIntegritySensorMonitor(appContext)
     private val headingIntegrityEngine =
         FusedHeadingIntegrityEngine(
             relativeSensorAvailable = integritySensorMonitor.relativeSensorAvailable,

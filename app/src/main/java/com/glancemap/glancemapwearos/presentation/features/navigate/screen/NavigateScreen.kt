@@ -1260,13 +1260,11 @@ internal fun NavigateScreen(
 
         val missingMapPromptLocation =
             uiState.lastKnownLocation.takeIf { gpsSignalSnapshot.lastFixFresh && gpsFixFreshForAccuracyCircle }
-        val canShowMissingMapPrompt =
+        val isMapFreeForPrompt =
             !firstRunSetupActive &&
                 isScreenResumed &&
                 screenState.isInteractive &&
                 !offlineMode &&
-                !traceRecordingState.active &&
-                !traceRecordingState.saving &&
                 turnByTurnGuidanceSession == null &&
                 !showCalibrationDialog &&
                 hillshadeTerrainUnavailableEvent == null &&
@@ -1285,6 +1283,20 @@ internal fun NavigateScreen(
                 !showPoiCoordinateEntryDialog &&
                 !showCreatedPoiRenameDialog &&
                 !createdPoiCreateInProgress
+        val compassHintVisibility = remember { mutableStateOf(false) }
+        val showMissingMapPrompt =
+            !isOnlineMapSelection(shownMapPath) &&
+                shouldShowMissingMapPrompt(
+                    location = missingMapPromptLocation,
+                    installedBounds = installedMapBounds,
+                    disabled = missingMapPromptDisabled || onlineOutsideMap,
+                    dismissed = missingMapPromptDismissed,
+                    canShow =
+                        isMapFreeForPrompt &&
+                            !traceRecordingState.active &&
+                            !traceRecordingState.saving &&
+                            !compassHintVisibility.value,
+                )
         LaunchedEffect(recenterTarget, installedMapBounds) {
             recenterTarget?.let(mapViewModel.mapChooser::onUserLocation)
         }
@@ -1293,15 +1305,7 @@ internal fun NavigateScreen(
         OnlineMapCredit(visibleMapPath)
         OnlineElevationEffect(mapViewModel.onlineElevation, visibleMapPath, mapView, terrainRuntime)
         MissingMapPrompt(
-            visible =
-                !isOnlineMapSelection(shownMapPath) &&
-                    shouldShowMissingMapPrompt(
-                        location = missingMapPromptLocation,
-                        installedBounds = installedMapBounds,
-                        disabled = missingMapPromptDisabled || onlineOutsideMap,
-                        dismissed = missingMapPromptDismissed,
-                        canShow = canShowMissingMapPrompt,
-                    ),
+            visible = showMissingMapPrompt,
             onDownload = {
                 missingMapPromptLocation?.let { location ->
                     mapViewModel.dismissMissingMapPrompt()
@@ -1310,6 +1314,13 @@ internal fun NavigateScreen(
             },
             onDismiss = { mapViewModel.dismissMissingMapPrompt() },
             onNeverShowAgain = { mapViewModel.dismissMissingMapPrompt(neverShowAgain = true) },
+        )
+        NavigateCompassCalibrationHint(
+            compassViewModel = compassViewModel,
+            settingsViewModel = settingsViewModel,
+            visibility = compassHintVisibility,
+            canShow = isMapFreeForPrompt && effectiveNavMode == NavMode.COMPASS_FOLLOW && !showMissingMapPrompt,
+            isScreenActive = isScreenResumed && screenState.isInteractive,
         )
 
         LaunchedEffect(isScreenResumed) {

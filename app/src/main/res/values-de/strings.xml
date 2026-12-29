@@ -2032,6 +2032,13 @@
     <string name="navigation_missing_map_download">"Paket laden"</string>
     <string name="navigation_missing_map_not_now">"Jetzt nicht"</string>
     <string name="navigation_missing_map_never_again">"Nie wieder anzeigen"</string>
+    <string name="compass_calibration_move_title">"Handgelenk bewegen"</string>
+    <string name="compass_calibration_move_message">"Zeichne eine 8 in die Luft, um den Kompass zu kalibrieren."</string>
+    <string name="compass_calibration_success_title">"Kompass kalibriert"</string>
+    <string name="compass_calibration_not_yet_title">"Noch nicht kalibriert"</string>
+    <string name="compass_calibration_not_yet_message">"Halte Abstand zu Metall und versuche es erneut."</string>
+    <string name="settings_calibration_hint">"Kalibrierhinweis"</string>
+    <string name="settings_calibration_hint_detail">"Höchstens einmal am Tag"</string>
     <string name="settings_fullscreen_mode">"Vollbildmodus"</string>
     <string name="settings_fullscreen_auto_mode">Automatikmodus</string>
     <string name="settings_fullscreen_auto_delay">Verzögerung: %1$ss</string>

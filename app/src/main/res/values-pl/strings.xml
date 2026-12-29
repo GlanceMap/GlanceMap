@@ -2148,6 +2148,13 @@
     <string name="navigation_missing_map_download">"Pobierz pakiet"</string>
     <string name="navigation_missing_map_not_now">"Nie teraz"</string>
     <string name="navigation_missing_map_never_again">"Nie pokazuj ponownie"</string>
+    <string name="compass_calibration_move_title">"Porusz nadgarstkiem"</string>
+    <string name="compass_calibration_move_message">"Narysuj w powietrzu ósemkę, aby skalibrować kompas."</string>
+    <string name="compass_calibration_success_title">"Kompas skalibrowany"</string>
+    <string name="compass_calibration_not_yet_title">"Jeszcze nie skalibrowano"</string>
+    <string name="compass_calibration_not_yet_message">"Odsuń się od metalu i spróbuj ponownie."</string>
+    <string name="settings_calibration_hint">"Przypomnienie o kalibracji"</string>
+    <string name="settings_calibration_hint_detail">"Najwyżej raz dziennie"</string>
     <string name="settings_fullscreen_mode">"Pełny ekran"</string>
     <string name="settings_fullscreen_auto_mode">Tryb automatyczny</string>
     <string name="settings_fullscreen_auto_delay">Opóźnienie: %1$ss</string>
