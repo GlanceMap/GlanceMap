@@ -71,7 +71,7 @@ private fun PhoneActionRowSurface(
             modifier =
                 Modifier
                     .heightIn(min = if (compact) 36.dp else 48.dp)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

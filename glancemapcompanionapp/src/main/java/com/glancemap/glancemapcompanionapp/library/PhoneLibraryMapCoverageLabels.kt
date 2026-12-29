@@ -107,7 +107,7 @@ private fun LibraryMapCoverageLabel(
             count.available > 0 -> MaterialTheme.colorScheme.tertiary
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = color)
         Text(
             libraryMapCoverageText(label, count.required, count.available, count.unavailable),

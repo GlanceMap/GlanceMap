@@ -214,7 +214,7 @@ private fun StopRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StopBadge(stop, number, compare)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -254,7 +254,7 @@ private fun StopOutlook(stop: PhoneHikeRouteWeatherStop) {
         Icon(phoneHikeConditionIcon(it), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
     }
     outlook.temperatureCelsius?.let {
-        Text(weatherTemperature(it), Modifier.padding(start = 3.dp), style = MaterialTheme.typography.labelLarge)
+        Text(weatherTemperature(it), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelLarge)
     }
 }
 

@@ -43,7 +43,7 @@ internal fun LibrarySnapToTrailsButton(
         modifier = Modifier.fillMaxWidth().testTag("library-details-snap-trails"),
     ) {
         Icon(Icons.Filled.Route, contentDescription = null, Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.library_snap_to_trails))
     }
 }

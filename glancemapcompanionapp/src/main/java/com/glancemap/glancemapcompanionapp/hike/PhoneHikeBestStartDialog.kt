@@ -142,7 +142,7 @@ private fun OptionRow(
     onClick: () -> Unit,
 ) {
     val start = option.start.atZone(zone)
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp)) {
         Text(
             "${start.format(optionDay)} · ${start.format(PhoneClockFormat.time)}–" +
                 option.finish.atZone(zone).format(PhoneClockFormat.time),

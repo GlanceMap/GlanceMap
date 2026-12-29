@@ -107,7 +107,7 @@ private fun PhoneHikeCursorLine(
             Modifier.size(22.dp),
             tint = if (forecast == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             PositionText(cursor.positionLabel, cursor.daylightLeft?.let { daylightPart(it) })
             if (forecast == null) {

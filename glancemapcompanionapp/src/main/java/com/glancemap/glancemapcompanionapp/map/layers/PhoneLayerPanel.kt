@@ -259,7 +259,7 @@ private fun LayerMapSlot(
                             .clickable(
                                 onClickLabel = stringResource(R.string.map_layer_picker_change),
                                 onClick = callbacks.onOpenPicker,
-                            ).padding(horizontal = 12.dp, vertical = 10.dp)
+                            ).padding(12.dp)
                             .testTag("layer-${role.tag}-slot"),
                 ) {
                     if (selected is PhoneMapComparisonLayer.Online) {
@@ -291,7 +291,7 @@ private fun LayerThemeButton(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    VerticalDivider(Modifier.padding(vertical = 10.dp), color = colors.outlineVariant)
+    VerticalDivider(Modifier.padding(vertical = 12.dp), color = colors.outlineVariant)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -339,7 +339,7 @@ private fun LayerMapSlotText(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = if (noMap) 0.dp else 6.dp),
+                    modifier = Modifier.padding(start = if (noMap) 0.dp else 8.dp),
                 )
             }
         }
@@ -358,7 +358,7 @@ internal fun LayerMapKindTag(offline: Boolean) {
         Text(
             stringResource(if (offline) R.string.map_layer_group_offline else R.string.map_layer_group_online),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }

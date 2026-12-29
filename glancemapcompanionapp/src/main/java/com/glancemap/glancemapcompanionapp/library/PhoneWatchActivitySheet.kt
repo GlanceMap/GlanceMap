@@ -72,7 +72,7 @@ internal fun WatchActivitySheetContent(sync: PhoneLibraryWatchSync) {
         // The list takes what the sheet has left, so the auto-import toggle and the buttons are never cut off.
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             watchActivityRows(rows, state.listedAtMillis, selected) { sha, on ->
                 selected = if (on) selected + sha else selected - sha
@@ -187,7 +187,7 @@ private fun LazyListScope.watchActivityRows(
                     stringResource(label),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
             items(group, key = { it.entry.sha256 }) { row ->
@@ -217,7 +217,7 @@ private fun WatchActivityCard(
     ) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             WatchActivityRowLead(row.status, selected, onSelect)
-            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
                     watchActivityTitle(row.entry),
                     style = MaterialTheme.typography.titleSmall,

@@ -137,7 +137,7 @@ internal fun LibraryBrowserList(
         Modifier.fillMaxSize().testTag("library-list"),
         state = listState,
         contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         libraryBrowserHeaderEntries(state, mapState, mapActions, actions, browser.copy(searchFocus = searchFocus))
         if (state.filter == PhoneLibraryFilter.MAPS) {

@@ -72,7 +72,7 @@ private val dateTimeLabel: DateTimeFormatter get() = PhoneClockFormat.withDate("
 
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         content()
     }
 }
@@ -213,7 +213,7 @@ private fun DateChips(
     onPickDate: () -> Unit,
 ) {
     val tomorrow = today.plusDays(1).toString()
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DayChip(false, onNow, Modifier.weight(1f).testTag("hike-departure-now")) {
             Text(stringResource(R.string.hike_now), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -368,7 +368,7 @@ internal fun PhoneHikeCheckpointDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     name,
                     { name = it },

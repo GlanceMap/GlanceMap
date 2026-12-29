@@ -72,8 +72,8 @@ internal fun PhoneHikeWeatherAlertsCard(
                 .testTag("hike-weather-alerts"),
     ) {
         Column(
-            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { AlertLine(alerts.first(), AlertWording(zone, walk, distance)) }
@@ -214,7 +214,7 @@ private fun AlertLine(
         }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(4.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

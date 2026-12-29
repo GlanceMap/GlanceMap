@@ -119,7 +119,7 @@ internal fun LayerMapPickerSheet(
                 .halfHeightSheetScroll(sheetState, rememberScrollState())
                 .padding(bottom = 24.dp)
                 .testTag("layer-map-picker"),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (choices.isNotEmpty()) {
@@ -179,11 +179,11 @@ private fun LayerPickerGroupHeader(group: LayerPickerTab) {
     Row(
         modifier =
             Modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .semantics { heading() }
                 .testTag("layer-picker-group-${group.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             if (offline) Icons.Filled.OfflinePin else Icons.Filled.Cloud,

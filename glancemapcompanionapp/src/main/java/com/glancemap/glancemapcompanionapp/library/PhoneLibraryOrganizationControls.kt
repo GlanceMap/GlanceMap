@@ -61,7 +61,7 @@ internal fun LibraryGpxGrouping(
 ) {
     Row(
         Modifier.horizontalScroll(rememberLibraryChipScroll("gpx")),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         phoneLibraryGpxChips(tripsAvailable).forEach { chip ->
             val selected = browse.isSelected(chip)

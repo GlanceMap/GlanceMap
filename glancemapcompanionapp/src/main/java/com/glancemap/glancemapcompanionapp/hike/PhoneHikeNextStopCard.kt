@@ -92,11 +92,11 @@ internal fun YouRow(
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth().testTag("hike-stops-you"),
     ) {
-        Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.MyLocation, null, Modifier.size(18.dp))
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(if (fresh) R.string.hike_stops_you else R.string.hike_stops_you_last_fix),

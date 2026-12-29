@@ -93,7 +93,7 @@ internal fun LibraryOnWatchChip(
         modifier = Modifier.testTag("library-on-watch-filter").semantics { contentDescription = description },
     ) {
         Row(
-            modifier = Modifier.height(32.dp).padding(start = 8.dp, end = 10.dp),
+            modifier = Modifier.height(32.dp).padding(start = 8.dp, end = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

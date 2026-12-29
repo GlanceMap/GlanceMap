@@ -110,7 +110,7 @@ internal fun PhoneHikeStartHandle(
                     label,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
             // Inside the track at its two ends, drawn over the pill; a drag that starts on them still slides.

@@ -87,7 +87,7 @@ internal fun <K> LayerTileEditor(
     row: PhoneLayerTileEditor<K>,
     onDone: () -> Unit,
 ) {
-    Column(Modifier.testTag("${row.tag}-editor"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.testTag("${row.tag}-editor"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.map_layer_shortcuts_edit_hint),

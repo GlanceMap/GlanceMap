@@ -217,7 +217,7 @@ private fun CheckpointRow(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
                     checkpoint.name,
                     style = MaterialTheme.typography.titleSmall,

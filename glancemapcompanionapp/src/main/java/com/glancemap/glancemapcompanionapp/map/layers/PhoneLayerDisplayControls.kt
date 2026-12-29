@@ -58,7 +58,7 @@ import com.glancemap.glancemapcompanionapp.map.tools.icon
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
 
 internal const val LAYER_SHORTCUT_COLUMNS = 4
-internal val layerShortcutSpacing = 6.dp
+internal val layerShortcutSpacing = 8.dp
 internal val layerShortcutShape = RoundedCornerShape(12.dp)
 
 /** What one shortcut looks like and does for the current map; it is greyed where it cannot apply. */

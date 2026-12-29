@@ -182,7 +182,7 @@ private fun LibraryGpxActionGrid(buttons: List<LibraryGpxAction>) {
                         modifier = Modifier.weight(1f).testTag(button.tag),
                     ) {
                         Icon(button.icon, contentDescription = null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(button.label),
                             style = MaterialTheme.typography.labelMedium,
@@ -206,4 +206,4 @@ private fun LibraryRecordedStatistics(item: PhoneLibraryItem) {
     }
 }
 
-private val LIBRARY_ACTION_PADDING = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+private val LIBRARY_ACTION_PADDING = PaddingValues(horizontal = 8.dp, vertical = 8.dp)

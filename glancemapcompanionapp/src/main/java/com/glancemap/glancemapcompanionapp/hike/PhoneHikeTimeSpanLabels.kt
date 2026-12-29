@@ -80,7 +80,7 @@ internal fun PhoneHikeTimeSpan(
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .wrapContentHeight(Alignment.CenterVertically)
-                    .padding(horizontal = 6.dp)
+                    .padding(horizontal = 8.dp)
                     .testTag("hike-duration")
                     .semantics { contentDescription = durationDescription },
         )
@@ -116,7 +116,7 @@ private fun SpanTime(
         modifier =
             Modifier
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(8.dp)
                 .testTag(tag)
                 .clearAndSetSemantics { contentDescription = description },
     )

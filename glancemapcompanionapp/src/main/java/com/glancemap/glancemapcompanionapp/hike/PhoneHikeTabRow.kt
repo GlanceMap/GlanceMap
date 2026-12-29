@@ -104,7 +104,7 @@ internal fun PhoneHikeTabRow(
             LazyRow(
                 state = list,
                 modifier = Modifier.weight(1f).testTag("hike-tabs"),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 specialTabs(data, controller)
                 items(ids, key = { it }) { id ->

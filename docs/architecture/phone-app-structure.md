@@ -221,6 +221,23 @@ the map does not follow dark mode.
 The launch window and system bars follow dark mode through `Theme.GlanceMap` in `values`, `values-v27` and
 `values-night`; `window_background` must match the theme's background.
 
+## Spacing
+
+Paddings and gaps between parts use six sizes:
+
+| Size | Use |
+|---|---|
+| 2 dp | A title and the small text under it |
+| 4 dp | Parts that belong together, such as a small icon (16 dp or less) and its text |
+| 8 dp | Rows of a list, chips and buttons side by side, an icon and its text in a button or row |
+| 12 dp | Inside cards, and the left and right margin of the main panels |
+| 16 dp | Dialogs, sheets and full pages |
+| 24 dp | Between large sections, and the end of a sheet |
+
+Library, Layers and Activity follow this; other screens still mix in 6, 10 and 14 dp and are changed one screen at a
+time, with pictures before and after. Sizes that keep content clear of map buttons, the size of a drawn part (an icon,
+a track, a tick) and distances inside a graph are not part of this scale.
+
 ## Settings controls
 
 - A number whose exact value matters (speeds, vertical rates, weights, resting energy) uses

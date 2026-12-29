@@ -99,7 +99,7 @@ internal fun PhoneHikeWorkspace(
     val today by remember(zone) { derivedStateOf { Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate() } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (ui.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         ui.message?.let {
@@ -472,7 +472,7 @@ private fun PhoneHikeScheduleIssueBanner(
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth().testTag("hike-schedule-issue"),
     ) {
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
             Text(issueText(issue), style = MaterialTheme.typography.bodySmall)
             Row {
                 TextButton(onClick = { onDay(LocalDate.now()) }) { Text(stringResource(R.string.hike_today)) }

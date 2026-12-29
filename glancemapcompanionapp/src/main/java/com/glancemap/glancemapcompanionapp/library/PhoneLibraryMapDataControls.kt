@@ -208,7 +208,7 @@ private fun MapDataBadge(
         modifier = Modifier.testTag(badge.tag).semantics { contentDescription = description },
     ) {
         Row(
-            Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {

@@ -87,7 +87,7 @@ internal fun PhoneHikeTripDayBar(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onOverview, modifier = Modifier.weight(1f).testTag("hike-trip-overview")) {
             Icon(Icons.Default.EditCalendar, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.hike_trip_all_days), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         done?.let {

@@ -132,7 +132,7 @@ private fun LibraryOnlineMapCard(
                     modifier =
                         Modifier
                             .align(Alignment.TopEnd)
-                            .padding(6.dp)
+                            .padding(8.dp)
                             .size(22.dp)
                             .background(colors.primary, CircleShape)
                             .padding(3.dp),

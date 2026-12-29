@@ -35,7 +35,7 @@ internal fun PhoneHikeEmptyState(
         )
     Column(
         Modifier.padding(top = 8.dp).testTag("hike-empty-actions"),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
     ) {
         rows.forEach { (label, icon, onClick) -> PhoneActionRow(label, icon, compact = compact, onClick = onClick) }
     }
