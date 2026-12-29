@@ -33,6 +33,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.controls.labelResource
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.labelResource
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.storage.labelResource
 
 @Composable
@@ -57,6 +58,10 @@ internal fun PhoneRouteToolsPanel(
             canModify = state.editableRoutes.any(PhoneMapGpxItem::isEditable),
             onSelected = actions.onChooseToolKind,
         )
+        // A route to extend brings its own choice, shown on the map card that follows.
+        if (state.mode != PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION) {
+            PhoneRouteActivityChoice(state, onActivity = actions.onActivity)
+        }
         when (state.mode) {
             PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION -> RouteToolsExtend(state, actions)
             PhoneRouteCreationMode.COORDINATES -> RouteToolsCoordinates(state, currentLocationAvailable, actions)
@@ -362,6 +367,7 @@ private fun PhoneRouteToolsUiState.isReadyForModification(): Boolean =
 internal data class PhoneRouteToolsActions(
     val onChooseToolKind: (PhoneRouteToolKind) -> Unit,
     val onOnlineRouting: (Boolean) -> Unit,
+    val onActivity: (PhoneActivityProfile) -> Unit,
     val onSelectModificationMode: (PhoneRouteModificationMode) -> Unit,
     val onSelectRoute: (String) -> Unit,
     val onCoordinatesChanged: (String, String) -> Unit,

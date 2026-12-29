@@ -238,8 +238,9 @@ The launch window and system bars follow dark mode through `Theme.GlanceMap` in 
   (`GENERAL_SEARCH`, `MapToolSettingsSearchPage.kt`) at full height, so the keyboard does not cover it. A result
   opens the page its setting is on, also in the Route, POI and Map settings, and Back returns to the results
   (`openedFromSearch` in `MapToolPanelState`). `MapToolSettingsSearchIndex.kt` and `MapToolSettingsSearchContentIndex.kt` list what can be found, by the
-  labels the pages show, so it follows the app's language. A new setting or page needs its entry there, with
-  its activity if it shows for hike or bike only; `MapToolSettingsSearchIndexTest` checks pages and labels.
+  labels the pages show, so it follows the app's language. Settings shown for hike or bike only are always listed:
+  their page has a Hike | Bike switch. A new setting or page needs its entry there; `MapToolSettingsSearchIndexTest`
+  checks pages and labels.
   A new settings file must also be added to that test's list.
 - Every settings page, General settings included (not the map legend or the search), has an "i" in its header, just left
   of the cross, or at the header's end when the cross is on the toolbar (`MapToolSettingsHelp.kt`). It opens

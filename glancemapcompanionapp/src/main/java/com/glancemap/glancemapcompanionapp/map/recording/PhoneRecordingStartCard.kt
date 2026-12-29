@@ -55,7 +55,7 @@ internal fun BoxScope.PhoneRecordingStartCard(
             if (!granted) Toast.makeText(context, R.string.phone_rec_status_permission, Toast.LENGTH_LONG).show()
         }
     val switchProfile = rememberPhoneRecordingProfileSwitch(inputs.settings, inputs.onSettingsChanged)
-    val profile = inputs.settings().activityProfile
+    val profile = inputs.settings().recordingActivity
     PhoneMapFloatingCard(
         alignment = Alignment.TopCenter,
         modifier = Modifier.phoneMapResultCardPlacement().testTag("recording-start-card"),
@@ -96,8 +96,8 @@ internal fun BoxScope.PhoneRecordingStartCard(
 }
 
 /**
- * Switches the activity before a recording starts, as the REC header does: the general setting, then the GPS
- * preset that goes with it.
+ * Switches the activity before a recording starts, as the REC header does, and remembers it for the next one,
+ * with the GPS preset that goes with it.
  */
 @Composable
 internal fun rememberPhoneRecordingProfileSwitch(
@@ -108,7 +108,7 @@ internal fun rememberPhoneRecordingProfileSwitch(
     val preferences = remember(context) { PhoneRecordingSettingsPreferences(context) }
     val recordingSettings by PhoneRecordingSettingsState.state.collectAsStateWithLifecycle()
     return { next ->
-        onSettingsChanged(settings().copy(activityProfile = next))
+        onSettingsChanged(settings().copy(recordingActivity = next))
         PhoneRecordingSettingsState.publish(
             preferences.applyGpsPreset(recordingSettings, next, recordingSettings.gpsUsageProfile),
         )

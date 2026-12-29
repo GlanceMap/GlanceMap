@@ -36,6 +36,4 @@
     <string name="map_start_point_picked">Partenza: punto scelto</string>
     <string name="map_start_point_use_gps">Usa GPS</string>
     <string name="map_live_route_start_over">Ricomincia</string>
-    <string name="map_start_point_source_point">Punto</string>
-    <string name="map_start_point_source_gps">GPS</string>
 </resources>

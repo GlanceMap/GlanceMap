@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 
 /** Hike | Bike on one row. It only reports a tap on the other one; what the choice means is up to the caller. */
@@ -32,8 +31,11 @@ internal fun PhoneActivityProfileSwitch(
                 onClick = { if (option != profile) onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PhoneActivityProfile.entries.size),
                 icon = {
-                    val icon = Icons.AutoMirrored.Filled.run { if (hike) DirectionsWalk else DirectionsBike }
-                    Icon(icon, null, Modifier.size(18.dp))
+                    // A tick on the chosen side, as on the Library's switch: the tint alone is faint on a dialog.
+                    SegmentedButtonDefaults.Icon(option == profile) {
+                        val icon = Icons.AutoMirrored.Filled.run { if (hike) DirectionsWalk else DirectionsBike }
+                        Icon(icon, null, Modifier.size(SegmentedButtonDefaults.IconSize))
+                    }
                 },
                 modifier = Modifier.testTag("$tagPrefix-${option.storageValue}"),
             ) {

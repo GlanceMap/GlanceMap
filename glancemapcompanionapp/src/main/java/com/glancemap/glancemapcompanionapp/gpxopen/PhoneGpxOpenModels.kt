@@ -25,9 +25,16 @@ internal data class PhoneGpxOpenFile(
     val defaultActivity: PhoneLibraryActivity,
     /** The Library route with exactly this content, if there is one. */
     val existing: RouteLibraryRoute?,
+    /** The planned time of each Hike | Bike, worked out as the Library does once the route is saved. */
+    val estimatedSeconds: Map<PhoneLibraryActivity, Double> = emptyMap(),
 ) {
     val hasTrack: Boolean
         get() = points.isNotEmpty()
+
+    fun estimatedSeconds(choices: PhoneGpxOpenChoices): Double? {
+        val activity = choices.activity ?: defaultActivity
+        return estimatedSeconds[activity] ?: analysis?.estimatedDurationSeconds
+    }
 }
 
 internal data class PhoneGpxOpenChoices(

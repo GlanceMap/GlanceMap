@@ -2119,7 +2119,6 @@
 
     <string name="map_tools_poi_visibility_count">%1$d / %2$d carpetas activadas · %3$d POI</string>
 
-    <string name="map_tools_settings_activity_profile">Actividad</string>
 
 
     <string name="map_tools_settings_backpack_weight">Peso de la mochila</string>
@@ -2173,7 +2172,7 @@
 
     <string name="map_tools_settings_maintenance_measuring">Midiendo…</string>
 
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · pesos e idioma</string>
+    <string name="map_tools_settings_profile_summary">%1$s · pesos e idioma</string>
 
     <string name="map_tools_settings_recording_summary">Pausa automática, vibración, altitud y sensores</string>
 
@@ -2855,7 +2854,6 @@
 
     <string name="phone_rec_sensor_step_counter">Contador de pasos</string>
 
-    <string name="phone_rec_settings_activity">Actividad</string>
 
 
 

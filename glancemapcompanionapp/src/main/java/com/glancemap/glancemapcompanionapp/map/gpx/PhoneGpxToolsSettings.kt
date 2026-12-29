@@ -8,12 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapsToggle
@@ -148,6 +150,16 @@ internal class PhoneGpxToolPreferences(
             .apply()
     }
 
+    /** The Hike | Bike last chosen for a new route; null until one was chosen. */
+    fun lastRouteActivity(): PhoneActivityProfile? {
+        val saved = preferences.getString(KEY_ROUTE_ACTIVITY, null)
+        return saved?.let(PhoneActivityProfile::fromStorageValue)
+    }
+
+    fun saveLastRouteActivity(activity: PhoneActivityProfile) {
+        preferences.edit().putString(KEY_ROUTE_ACTIVITY, activity.storageValue).apply()
+    }
+
     private fun presetKey(profile: PhoneActivityProfile): String =
         when (profile) {
             PhoneActivityProfile.BIKE -> KEY_BIKE_PRESET
@@ -155,6 +167,7 @@ internal class PhoneGpxToolPreferences(
         }
 
     private companion object {
+        const val KEY_ROUTE_ACTIVITY = "route_activity"
         const val KEY_HIKE_PRESET = "hike_preset"
         const val KEY_BIKE_PRESET = "bike_preset"
         const val KEY_USE_ELEVATION = "use_elevation"
@@ -169,17 +182,29 @@ internal class PhoneGpxToolPreferences(
 
 internal const val PHONE_ROUTE_TOOLS_PREFERENCES_NAME = "phone_route_tools"
 
-/** Route settings > GPX creation, in the watch's order; hike routing details sit in their own folder. */
+/** What a new route starts as: the last choice, or until there is one the Hike | Bike Record starts with. */
+internal fun phoneNewRouteActivity(
+    routes: PhoneGpxToolPreferences,
+    general: PhoneGeneralSettingsPreferences,
+): PhoneActivityProfile = routes.lastRouteActivity() ?: general.load().recordingActivity
+
+/**
+ * Route settings > GPX creation, in the watch's order; hike routing details sit in their own folder. Hike | Bike
+ * only picks which of the two sets is shown and edited, starting on the one new routes use.
+ */
 @Composable
 internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGpxToolPreferences(context) }
-    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
+    var profile by rememberSaveable {
+        mutableStateOf(phoneNewRouteActivity(preferences, PhoneGeneralSettingsPreferences(context)))
+    }
     var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
     val onChange: (PhoneGpxToolOptions) -> Unit = {
         options = it
         preferences.save(profile, it)
     }
+    PhoneActivityProfileSwitch(profile, tagPrefix = "route-creation", onSelect = { profile = it })
     val styles = phoneGpxToolStyles(profile).map { (preset, label) -> preset to stringResource(label) }
     MapToolsMapSettingPicker(
         label = stringResource(R.string.phone_route_type),
@@ -214,16 +239,15 @@ internal fun PhoneGpxToolsSettings(onOpenAdvanced: () -> Unit) {
     }
 }
 
-/** GPX creation > Advanced hike routing. */
+/** GPX creation > Advanced hike routing, reached from the Hike side only. */
 @Composable
 internal fun PhoneGpxAdvancedRoutingSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { PhoneGpxToolPreferences(context) }
-    val profile = remember(context) { PhoneGeneralSettingsPreferences(context).load().activityProfile }
-    var options by remember(profile) { mutableStateOf(preferences.load(profile)) }
+    var options by remember(preferences) { mutableStateOf(preferences.load(PhoneActivityProfile.HIKE)) }
     PhoneGpxAdvancedHikeSettings(options) {
         options = it
-        preferences.save(profile, it)
+        preferences.save(PhoneActivityProfile.HIKE, it)
     }
 }
 

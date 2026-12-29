@@ -8,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceSessionStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceUiState
 import com.glancemap.glancemapcompanionapp.map.guidance.buildPhoneGuidanceSession
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibrarySummary
@@ -53,6 +54,9 @@ class PhoneHikeViewModelTest {
     private val lake = route.copy(id = "lake", displayName = "Lake", storedFileName = "lake.gpx")
     private val points = listOf(TrailPoint(GeoPoint(45.0, 6.0)), TrailPoint(GeoPoint(45.01, 6.0)))
     private var guidanceDraft: PhoneGuidanceRouteDraft? = null
+
+    /** What the Library says about every GPX. */
+    private var libraryActivity = PhoneActivityProfile.HIKE
     private val viewModels = mutableListOf<PhoneHikeViewModel>()
     private val routeReads = mutableListOf<Pair<String, TripPlanDay?>>()
     private val forecastRequests = mutableListOf<WeatherForecastLocation>()
@@ -99,6 +103,29 @@ class PhoneHikeViewModelTest {
         assertNull(state.data.activeId)
         assertFalse(state.loading)
         assertNull(state.message)
+    }
+
+    @Test
+    fun aRouteIsPacedWithItsLibraryChoiceUntilItsOwnSwitchHereIsUsed() {
+        val viewModel = tracked(dependencies())
+        val activity = {
+            viewModel.state.value.model
+                ?.route
+                ?.etaConfig
+                ?.activityProfile
+        }
+        libraryActivity = PhoneActivityProfile.BIKE
+        viewModel.open(route)
+        assertEquals("BIKE", activity())
+
+        // Changed in the Library and opened again.
+        libraryActivity = PhoneActivityProfile.HIKE
+        viewModel.open(route)
+        assertEquals("HIKE", activity())
+
+        viewModel.setActivity(PhoneActivityProfile.BIKE)
+        viewModel.open(route)
+        assertEquals("BIKE", activity())
     }
 
     @Test
@@ -361,6 +388,7 @@ class PhoneHikeViewModelTest {
                         points
                     },
                     loadGuidanceDraft = { guidanceDraft },
+                    activityOf = { libraryActivity },
                 ),
             defaults =
                 PhoneHikeDefaults(

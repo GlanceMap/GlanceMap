@@ -386,7 +386,7 @@ internal fun persistGuidanceProgressSafely(
 internal fun phoneGuidanceEtaConfig(
     gpx: PhoneMapGpxSettings,
     general: PhoneGeneralSettings,
-    activityProfile: PhoneActivityProfile = general.activityProfile,
+    activityProfile: PhoneActivityProfile,
 ): TrailGuidanceEtaConfig =
     TrailGuidanceEtaConfig(
         flatSpeedMps = gpx.flatSpeed(activityProfile).toDouble(),

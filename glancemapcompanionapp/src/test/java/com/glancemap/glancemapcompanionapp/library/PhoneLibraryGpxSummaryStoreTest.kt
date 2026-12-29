@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -13,7 +12,6 @@ import java.nio.file.Files
 
 class PhoneLibraryGpxSummaryStoreTest {
     private val gpxSettings = PhoneMapGpxSettings()
-    private val generalSettings = PhoneGeneralSettings()
 
     @Test
     fun goingBackToTheLibraryReadsNoGpxAgain() =
@@ -21,14 +19,14 @@ class PhoneLibraryGpxSummaryStoreTest {
             val store = PhoneLibraryGpxSummaryStore()
             val file = routeFile()
             val inputs = inputs(file)
-            val first = store.summaries(inputs, gpxSettings, generalSettings)
+            val first = store.summaries(inputs, gpxSettings)
             val key = inputs.single().second.key
             assertNotNull(first[key])
 
             // A later visit: the file is no longer readable, so any re-read would lose its summary.
             file.delete()
-            assertSame(first[key], store.known(inputs.map { it.first }, gpxSettings, generalSettings)[key])
-            assertSame(first[key], store.summaries(inputs, gpxSettings, generalSettings)[key])
+            assertSame(first[key], store.known(inputs.map { it.first }, gpxSettings)[key])
+            assertSame(first[key], store.summaries(inputs, gpxSettings)[key])
         }
 
     @Test
@@ -38,14 +36,14 @@ class PhoneLibraryGpxSummaryStoreTest {
             val old = routeFile()
             val new = routeFile()
             try {
-                store.summaries(inputs(old), gpxSettings, generalSettings)
+                store.summaries(inputs(old), gpxSettings)
                 val both = inputs(old, new)
-                val summaries = store.summaries(both, gpxSettings, generalSettings)
+                val summaries = store.summaries(both, gpxSettings)
                 assertEquals(both.map { it.second.key }.toSet(), summaries.keys)
                 assertTrue(summaries.values.all { it != null })
 
                 val otherSettings = gpxSettings.copy(advancedEtaEnabled = !gpxSettings.advancedEtaEnabled)
-                assertTrue(store.known(both.map { it.first }, otherSettings, generalSettings).isEmpty())
+                assertTrue(store.known(both.map { it.first }, otherSettings).isEmpty())
             } finally {
                 old.delete()
                 new.delete()
@@ -60,15 +58,15 @@ class PhoneLibraryGpxSummaryStoreTest {
             val tapped = routeFile()
             val library = inputs(listed)
             val card = inputs(tapped).single()
-            val first = store.summaries(library, gpxSettings, generalSettings)
-            assertNotNull(store.summary(card, gpxSettings, generalSettings))
+            val first = store.summaries(library, gpxSettings)
+            assertNotNull(store.summary(card, gpxSettings))
 
             // Neither file can be read again: both summaries have to come from the store.
             listed.delete()
             tapped.delete()
-            assertNotNull(store.summary(card, gpxSettings, generalSettings))
+            assertNotNull(store.summary(card, gpxSettings))
             val key = library.single().second.key
-            assertSame(first[key], store.summaries(library, gpxSettings, generalSettings)[key])
+            assertSame(first[key], store.summaries(library, gpxSettings)[key])
         }
 
     private fun routeFile(): File =

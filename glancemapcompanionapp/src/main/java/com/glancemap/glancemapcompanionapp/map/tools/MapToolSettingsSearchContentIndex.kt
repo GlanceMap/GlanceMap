@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection as Section
 
 // The Maps, GPX and POI settings in the settings search; see settingsSearchIndex.
@@ -129,7 +128,7 @@ private fun routeCreationSettingsEntries(): List<MapToolSettingsSearchEntry> =
                 searchSetting(R.string.phone_route_type),
                 searchSetting(R.string.phone_route_online_title),
                 searchSetting(R.string.phone_route_flatter),
-                searchSetting(R.string.phone_route_forest, activity = PhoneActivityProfile.HIKE),
+                searchSetting(R.string.phone_route_forest),
                 searchSetting(R.string.phone_route_ferries),
                 searchSetting(R.string.phone_route_live_online_fallback),
             ),
@@ -144,7 +143,6 @@ private fun routeCreationSettingsEntries(): List<MapToolSettingsSearchEntry> =
                     searchSetting(R.string.phone_route_max_difficulty),
                     searchSetting(R.string.phone_route_preferred_difficulty),
                 ),
-            activity = PhoneActivityProfile.HIKE,
         )
 
 internal fun poiSettingsEntries(): List<MapToolSettingsSearchEntry> =

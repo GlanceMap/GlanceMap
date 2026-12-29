@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.library.routeActivity
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
@@ -16,9 +19,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -102,6 +107,8 @@ internal fun phoneMapGpxLoadDiagnosticLine(
 @Suppress("TooManyFunctions") // Loading, visibility and reset share the same GPX state.
 internal class PhoneMapGpxViewModel(
     deps: PhoneMapGpxDependencies,
+    /** The Library's Hike | Bike choices, now and after each change. */
+    organizationChanges: Flow<PhoneLibraryOrganization> = emptyFlow(),
 ) : ViewModel() {
     private val routeMapBytes = deps.routeMapBytes
     private val openFolderFile = deps.openFolderFile
@@ -118,6 +125,19 @@ internal class PhoneMapGpxViewModel(
     private var loadJob: Job? = null
     private var loadGeneration = 0L
     private var currentSelectionId: String? = null
+    private var organization = PhoneLibraryOrganization()
+
+    init {
+        viewModelScope.launch {
+            organizationChanges.collect { next ->
+                organization = next
+                _uiState.value = _uiState.value.run { copy(items = items.withRouteActivities()) }
+            }
+        }
+    }
+
+    /** Each track with the Hike | Bike its Library row shows. */
+    private fun List<PhoneMapGpxItem>.withRouteActivities() = map { it.copy(activity = it.routeActivity(organization)) }
 
     val loadedSources: Pair<List<PhoneMapGpxSource>, List<PhoneGpxFolderFile>>?
         get() = if (_uiState.value.isLoading) null else routeSources to folderSources
@@ -213,7 +233,7 @@ internal class PhoneMapGpxViewModel(
                 loaded = loaded.items,
                 initiallyEnabledId = enabledState.newSelection(initiallyEnabledId),
                 savedEnabledIds = enabledState.enabledIds,
-            )
+            ).withRouteActivities()
         enabledState =
             enabledState
                 .withItems(items, appliedSelectionId = initiallyEnabledId)
@@ -365,7 +385,13 @@ internal class PhoneMapGpxViewModel(
 
         val Factory =
             viewModelFactory {
-                initializer { PhoneMapGpxViewModel(phoneMapGpxDependencies(checkNotNull(this[APPLICATION_KEY]))) }
+                initializer {
+                    val application = checkNotNull(this[APPLICATION_KEY])
+                    PhoneMapGpxViewModel(
+                        phoneMapGpxDependencies(application),
+                        PhoneLibraryOrganizationStore(application).changes,
+                    )
+                }
             }
     }
 }

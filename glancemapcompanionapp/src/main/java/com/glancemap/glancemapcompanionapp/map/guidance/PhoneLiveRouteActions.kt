@@ -33,20 +33,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.hike.other
+import com.glancemap.glancemapcompanionapp.hike.phoneActivityIcon
+import com.glancemap.glancemapcompanionapp.hike.phoneActivityLabel
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 
 /**
- * The one row of live-route controls under the stats: start source, lock, start over and save. While the
- * next route is found, the start-over arrow spins in place of a status line and lock and save are off, so
- * the card keeps one height in every state.
+ * The one row of live-route controls under the stats: start source, Hike | Bike, lock, start over and save.
+ * While the next route is found, the start-over arrow spins in place of a status line and the others are off,
+ * so the card keeps one height in every state.
  */
 @Composable
 internal fun LiveRouteActionRow(
@@ -62,6 +66,7 @@ internal fun LiveRouteActionRow(
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         startPoint?.let { LiveRouteStartSource(it) }
+        LiveRouteActivityButton(state, enabled = !calculating)
         LiveRouteLockButton(state, enabled = !calculating)
         LiveRouteStartOverButton(
             calculating = calculating,
@@ -92,13 +97,15 @@ internal fun LiveRouteActionRow(
 /** One side of the Point | GPS start switch. */
 private data class LiveRouteStartSegment(
     val selected: Boolean,
-    @param:StringRes val label: Int,
     @param:StringRes val description: Int,
     val icon: ImageVector,
     val onClick: () -> Unit,
 )
 
-/** Point or GPS as the route's start: Point picks a new point on the map, GPS goes back to the fix. */
+/**
+ * Point or GPS as the route's start: Point picks a new point on the map, GPS goes back to the fix. Icons only, so
+ * Save keeps its words on a 360 dp wide phone.
+ */
 @Composable
 private fun LiveRouteStartSource(startPoint: PhoneMapPickedStartState) {
     val picked = startPoint.point != null
@@ -106,33 +113,50 @@ private fun LiveRouteStartSource(startPoint: PhoneMapPickedStartState) {
         listOf(
             LiveRouteStartSegment(
                 selected = picked,
-                label = R.string.map_start_point_source_point,
                 description = R.string.map_start_point_pick,
                 icon = Icons.Filled.Place,
                 onClick = startPoint::startPicking,
             ),
             LiveRouteStartSegment(
                 selected = !picked,
-                label = R.string.map_start_point_source_gps,
                 description = R.string.map_start_point_use_gps,
                 icon = Icons.Filled.MyLocation,
                 onClick = startPoint::useGps,
             ),
         )
-    SingleChoiceSegmentedButtonRow(Modifier.height(ACTION_HEIGHT)) {
+    SingleChoiceSegmentedButtonRow(Modifier.size(START_SOURCE_WIDTH, ACTION_HEIGHT)) {
         segments.forEachIndexed { index, segment ->
             val spoken = stringResource(segment.description)
             SegmentedButton(
                 selected = segment.selected,
                 onClick = segment.onClick,
                 shape = SegmentedButtonDefaults.itemShape(index, segments.size),
-                contentPadding = PaddingValues(horizontal = 8.dp),
-                icon = { Icon(segment.icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                contentPadding = PaddingValues(),
+                icon = {},
                 modifier = Modifier.semantics { contentDescription = spoken },
             ) {
-                Text(stringResource(segment.label), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Icon(segment.icon, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
+    }
+}
+
+/** Shows whether the route is for a hike or a ride; a tap finds it again for the other. */
+@Composable
+private fun LiveRouteActivityButton(
+    state: PhoneLiveRouteUi,
+    enabled: Boolean,
+) {
+    val onActivity = state.onActivity
+    val other = state.activity.other
+    OutlinedIconButton(
+        onClick = { onActivity?.invoke(other) },
+        enabled = enabled && onActivity != null,
+        modifier = Modifier.size(ACTION_HEIGHT).testTag("live-route-activity"),
+    ) {
+        val names = listOf(state.activity, other).map { stringResource(phoneActivityLabel(it)) }
+        val description = stringResource(R.string.hike_activity_switch, names.first(), names.last())
+        Icon(phoneActivityIcon(state.activity), description, Modifier.size(18.dp))
     }
 }
 
@@ -185,5 +209,6 @@ private fun LiveRouteStartOverButton(
 }
 
 private val ACTION_HEIGHT = 36.dp
+private val START_SOURCE_WIDTH = 88.dp
 private const val FULL_TURN_DEGREES = 360f
 private const val SPIN_MILLIS = 1_000

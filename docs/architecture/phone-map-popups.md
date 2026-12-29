@@ -332,11 +332,13 @@ and pointer coordinates to BRouter, without asking again. Turning the setting of
 back. Other local routing errors stay local.
 
 The active route is drawn through the map's GPX overlay. The result card shows distance,
-ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings.
+ascent, descent, and estimated time in one row. Estimated time uses the phone pacing settings for the card's hike or ride.
 Once a route exists, the card has exactly two rows, the stats and one row of controls
 (`PhoneLiveRouteActions.kt`), so it keeps one height while routes are found. The controls are a Point | GPS
-start switch, a lock icon, a start-over icon and Save route. While the next route is found, the
-start-over arrow spins as the loading sign and lock and save are off; there is no status line. Locking
+start switch (icons only, so Save fits on a 360 dp wide phone), a Hike / Bike icon, a lock icon, a start-over icon and Save route. The Hike / Bike icon finds the
+route again as Balanced hike or Touring bike and times it so; it starts on the last new route's choice, is off
+while the route is locked, and the saved route keeps it. While the next route is found, the
+start-over arrow spins as the loading sign and the hike / bike icon, lock and save are off; there is no status line. Locking
 holds the exact preview and pauses new calculations while the user pans, zooms or recenters. Unlocking
 resumes routing to the pointer. Start over drops the lock and any picked start, so routing restarts from
 GPS to the pointer. Turning Live Routing off clears the lock. The card does not flag a gap between the

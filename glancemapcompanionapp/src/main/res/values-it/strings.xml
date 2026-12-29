@@ -2059,7 +2059,6 @@
 
     <string name="map_tools_poi_visibility_count">%1$d / %2$d cartelle attive · %3$d POI</string>
 
-    <string name="map_tools_settings_activity_profile">Attività</string>
 
 
     <string name="map_tools_settings_backpack_weight">Peso dello zaino</string>
@@ -2113,7 +2112,7 @@
 
     <string name="map_tools_settings_maintenance_measuring">Misurazione…</string>
 
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · pesi e lingua</string>
+    <string name="map_tools_settings_profile_summary">%1$s · pesi e lingua</string>
 
     <string name="map_tools_settings_recording_summary">Pausa automatica, vibrazione, altitudine e sensori</string>
 
@@ -2781,7 +2780,6 @@
 
     <string name="phone_rec_sensor_step_counter">Contapassi</string>
 
-    <string name="phone_rec_settings_activity">Attività</string>
 
 
 

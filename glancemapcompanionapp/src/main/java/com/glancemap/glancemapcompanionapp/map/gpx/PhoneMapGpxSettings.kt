@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 import android.content.Context
 import android.content.SharedPreferences
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPacingConfig
 import com.glancemap.trailcore.profile.TrailPoint
@@ -265,14 +264,14 @@ internal const val MAX_PHONE_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR = 3_000f
 /** Converts the phone controls to the shared profile model used by Route Library and trip planning. */
 internal fun PhoneMapGpxSettings.toTrailPacingConfig(
     points: List<TrailPoint>,
-    generalSettings: PhoneGeneralSettings = PhoneGeneralSettings(),
+    activity: PhoneActivityProfile,
 ): TrailPacingConfig {
     val routeDistanceMeters =
         points
             .zipWithNext()
             .filterNot { (_, to) -> to.startsNewSegment }
             .sumOf { (from, to) -> haversineDistanceMeters(from.location, to.location) }
-    return toTrailPacingConfig(routeDistanceMeters, generalSettings.activityProfile)
+    return toTrailPacingConfig(routeDistanceMeters, activity)
 }
 
 /** The same for a route known only by its length. */

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsMapSettingPicker
@@ -57,7 +58,8 @@ internal fun PhoneRecordingDashboardSettings(general: MapToolsGeneralState) {
     var addingRow by rememberSaveable(profile) { mutableStateOf(false) }
     val save: (List<List<String>>) -> Unit = { preferences.save(profile, it) }
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        PhoneDashboardActivityAndShowPickers(profile, showMode, { profile = it }, preferences::saveShowMode)
+        PhoneActivityProfileSwitch(profile, tagPrefix = "rec-dashboard", onSelect = { profile = it })
+        PhoneDashboardShowPicker(showMode, preferences::saveShowMode)
         PhoneReorderableColumn(
             count = pages.size,
             onMove = { from, to ->
@@ -115,20 +117,10 @@ private data class PhoneDashboardEditedRow(
 }
 
 @Composable
-private fun PhoneDashboardActivityAndShowPickers(
-    profile: PhoneActivityProfile,
+private fun PhoneDashboardShowPicker(
     showMode: PhoneDashboardShowMode,
-    onProfileChanged: (PhoneActivityProfile) -> Unit,
     onShowModeChanged: (PhoneDashboardShowMode) -> Unit,
 ) {
-    val hike = stringResource(R.string.map_tools_settings_activity_hike)
-    val bike = stringResource(R.string.map_tools_settings_activity_bike)
-    MapToolsMapSettingPicker(
-        label = stringResource(R.string.phone_rec_settings_activity),
-        selectedLabel = if (profile == PhoneActivityProfile.BIKE) bike else hike,
-        options = listOf(PhoneActivityProfile.HIKE to hike, PhoneActivityProfile.BIKE to bike),
-        onSelect = onProfileChanged,
-    )
     val all = stringResource(R.string.phone_rec_dashboard_all)
     val one = stringResource(R.string.phone_rec_dashboard_one)
     MapToolsMapSettingPicker(

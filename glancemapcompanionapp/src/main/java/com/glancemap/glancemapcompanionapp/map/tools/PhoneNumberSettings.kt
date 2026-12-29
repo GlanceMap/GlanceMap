@@ -109,18 +109,19 @@ internal fun PhoneVerticalRateSettings(
 }
 
 /**
- * Body, carried and bike weights, shared by the User profile and the Record panel. The carried weight is
- * "Backpack" for hiking and "Luggage" for cycling, as on the watch; the bike weight shows only for cycling.
- * [profile] is the recording's own while one is active.
+ * User profile's body, carried and bike weights. Hike | Bike only picks which of them are shown and edited: the
+ * carried weight is "Backpack" for hiking and "Luggage" for cycling, as on the watch, and the bike weight shows
+ * only for cycling.
  */
 @Composable
 internal fun PhoneWeightSettings(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
-    profile: PhoneActivityProfile = settings.activityProfile,
 ) {
-    val bike = profile == PhoneActivityProfile.BIKE
+    var activity by rememberSaveable { mutableStateOf(settings.recordingActivity) }
+    val bike = activity == PhoneActivityProfile.BIKE
     val factor = phoneWeightFactor(settings.isMetric)
+    PhoneActivityProfileSwitch(activity, tagPrefix = "profile-weights", onSelect = { activity = it })
     PhoneNumberSetting(
         label = stringResource(R.string.map_tools_settings_body_weight),
         value = settings.userWeightKg * factor,

@@ -2119,7 +2119,6 @@
 
     <string name="map_tools_poi_visibility_count">Włączone foldery: %1$d / %2$d · POI: %3$d</string>
 
-    <string name="map_tools_settings_activity_profile">Aktywność</string>
 
 
     <string name="map_tools_settings_backpack_weight">Waga plecaka</string>
@@ -2173,7 +2172,7 @@
 
     <string name="map_tools_settings_maintenance_measuring">Pomiar…</string>
 
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · wagi i język</string>
+    <string name="map_tools_settings_profile_summary">%1$s · wagi i język</string>
 
     <string name="map_tools_settings_recording_summary">Autopauza, wibracje, wysokość i czujniki</string>
 
@@ -2855,7 +2854,6 @@
 
     <string name="phone_rec_sensor_step_counter">Licznik kroków</string>
 
-    <string name="phone_rec_settings_activity">Aktywność</string>
 
 
 

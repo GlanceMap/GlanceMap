@@ -10,7 +10,6 @@ import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.glancemapcompanionapp.routes.climbAndDescent
@@ -24,7 +23,6 @@ import kotlin.coroutines.coroutineContext
 internal fun rememberPhoneLibraryGpxSummaries(
     sourceItems: List<PhoneLibraryItem>,
     gpxSettings: PhoneMapGpxSettings,
-    generalSettings: PhoneGeneralSettings,
     organization: PhoneLibraryOrganization = PhoneLibraryOrganization(),
 ): List<PhoneLibraryItem> {
     // Small keys keep comparisons cheap however long the tracks are, and ignore map visibility.
@@ -35,12 +33,11 @@ internal fun rememberPhoneLibraryGpxSummaries(
     val summaryKeys = summarySources.map { (key, _) -> key }
     val store = PhoneLibraryGpxSummaryStore.shared
     // Summaries from an earlier visit show at once, so going back to the Library re-reads nothing.
-    val known = remember { store.known(summaryKeys, gpxSettings, generalSettings) }
+    val known = remember { store.known(summaryKeys, gpxSettings) }
     val summaries by produceState(
         initialValue = known,
         summaryKeys,
         gpxSettings,
-        generalSettings,
     ) {
         // Keep the summaries already shown while recalculating, so rows do not flash their fallback.
         val shownKeys = summaryKeys.mapTo(HashSet(), PhoneLibrarySummaryKey::itemKey)
@@ -48,7 +45,7 @@ internal fun rememberPhoneLibraryGpxSummaries(
         // One update, so a distance or ascent sort reorders once instead of per file.
         value =
             withContext(Dispatchers.IO) {
-                store.summaries(summarySources, gpxSettings, generalSettings)
+                store.summaries(summarySources, gpxSettings)
             }
     }
     val items =
@@ -81,7 +78,7 @@ internal fun PhoneLibraryItem.summaryKey(organization: PhoneLibraryOrganization)
 internal data class PhoneLibrarySummaryKey(
     val itemKey: String,
     val fingerprint: String,
-    /** Hike or bike pacing for the estimate; null follows the general settings. */
+    /** Hike or bike pacing for the estimate; null counts as a hike. */
     val activity: PhoneActivityProfile? = null,
 )
 
@@ -97,16 +94,10 @@ internal fun PhoneLibraryItem.summaryKey(activity: PhoneActivityProfile? = null)
         else -> null
     }
 
-/** The settings every Library GPX summary is calculated with. */
-internal data class PhoneLibrarySummarySettings(
-    val gpx: PhoneMapGpxSettings,
-    val general: PhoneGeneralSettings,
-)
-
 internal suspend fun calculatePhoneLibrarySummaries(
     inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
     cache: MutableMap<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>,
-    settings: PhoneLibrarySummarySettings,
+    settings: PhoneMapGpxSettings,
     onSummary: suspend (String, PhoneLibraryGpxSummary?) -> Unit = { _, _ -> },
 ): Map<String, PhoneLibraryGpxSummary?> {
     cache.keys.retainAll(inputs.mapTo(HashSet()) { (key, _) -> key })
@@ -125,12 +116,8 @@ internal suspend fun calculatePhoneLibrarySummaries(
                     is PhoneLibraryItem.ReceivedGpx -> parseOrNull(source.file)
                     else -> null
                 }
-            val general = settings.general
-            val pacing = key.activity?.let { general.copy(activityProfile = it) } ?: general
-            cache[key] =
-                parsed?.let {
-                    phoneLibraryGpxSummary(it, settings.gpx, pacing)
-                }
+            val activity = key.activity ?: PhoneActivityProfile.HIKE
+            cache[key] = parsed?.let { phoneLibraryGpxSummary(it, settings, activity) }
         }
         onSummary(key.itemKey, cache[key])
     }

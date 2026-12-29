@@ -62,7 +62,6 @@ internal fun PhoneLibraryActions.withSnapToTrails(
                         activity = entry.activity ?: item.defaultActivity(),
                         folderId = entry.folderId,
                         gpxSettings = mapState.gpx.settings,
-                        generalSettings = mapState.general.settings,
                     ),
                 )
             }

@@ -1,6 +1,5 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 
 internal data class PhoneMapGpxElevationSample(
@@ -28,13 +27,12 @@ internal data class PhoneMapGpxAnalysis(
 internal fun buildPhoneMapGpxAnalysis(
     item: PhoneMapGpxItem,
     settings: PhoneMapGpxSettings,
-    generalSettings: PhoneGeneralSettings,
     maxSamples: Int = MAX_PHONE_MAP_GPX_ANALYSIS_SAMPLES,
 ): PhoneMapGpxAnalysis {
     require(maxSamples > 0) { "The elevation profile sample limit must be positive." }
 
     val points = item.track.points
-    val pacing = settings.toTrailPacingConfig(points, generalSettings)
+    val pacing = settings.toTrailPacingConfig(points, item.activity)
     val profile = buildTrailRouteProfile(points, pacing)
     var segmentIndex = 0
     val rawSamples =

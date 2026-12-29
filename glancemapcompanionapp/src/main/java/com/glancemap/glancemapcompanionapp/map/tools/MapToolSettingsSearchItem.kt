@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import com.glancemap.glancemapcompanionapp.map.search.normalizePhoneMapSearch
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 
 /** An entry in the app's language, ready to match and show. */
 internal data class MapToolSettingsSearchItem(
@@ -53,12 +52,6 @@ internal fun settingsSearchLabel(
     val valueStart = text.indexOf(if (activity == null) "%" else "%2")
     val name = if (valueStart < 0) text else text.take(valueStart).trimEnd { it == ':' || it.isWhitespace() }
     return if (activity == null) name else name.format(activity)
-}
-
-/** The entries the pages show for [activity]. */
-internal fun settingsSearchEntries(activity: PhoneActivityProfile): List<MapToolSettingsSearchEntry> {
-    val shown = setOf(null, activity)
-    return settingsSearchIndex.filter { it.activity in shown }
 }
 
 private fun settingsSearchKey(text: String): String = normalizePhoneMapSearch(text).replace('ł', 'l')

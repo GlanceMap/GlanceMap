@@ -312,8 +312,8 @@ route files.
   left out. Until then such a day can sit between linked stages without breaking their link; giving it a GPX of
   its own ends the link.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
-  over the day's GPX section, timed by the same pacing estimate as the day's walking time and
-  using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
+  over the day's GPX section, as the route's own Hike | Bike in the Library, timed by the same pacing estimate as
+  the day's walking time and using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
   baseline at the model's 1 MET resting rate, or the resting energy per day the hiker set in the
   phone profile (General settings, under body and pack weight). The day sheet shows that total per
   hiker in the Food header; tapping it shows "hiking + resting". The trip total adds each routed

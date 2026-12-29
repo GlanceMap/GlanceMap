@@ -15,7 +15,7 @@ internal fun phoneRecordingTrackStatistics(
     cache: PhoneRecordingStatisticsCache? = null,
 ): RecordedActivityStatistics {
     val points = recording.points
-    val profile = if (recording.session.isActive) recording.activityProfile else settings.activityProfile
+    val profile = if (recording.session.isActive) recording.activityProfile else settings.recordingActivity
     val geometry = (cache ?: PhoneRecordingStatisticsCache()).geometry(recording)
     val segmentLengths = geometry.segmentLengths
     val cumulativeDistances = geometry.cumulativeDistances

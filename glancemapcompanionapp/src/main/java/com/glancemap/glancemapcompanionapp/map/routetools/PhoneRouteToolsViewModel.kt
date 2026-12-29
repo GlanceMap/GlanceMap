@@ -14,7 +14,7 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.poi.PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS
 import com.glancemap.glancemapcompanionapp.map.poi.parsePhonePoiAxis
 import com.glancemap.glancemapcompanionapp.map.poi.undoLastMapPoint
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
@@ -75,6 +75,8 @@ internal data class PhoneRouteToolsUiState(
     val selectedRouteId: String? = null,
     val isRouting: Boolean = false,
     val draft: PhoneRouteDraft? = null,
+    /** This route's own Hike | Bike: it picks [options], times the route and is saved with it. */
+    val activity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
     val options: PhoneRouteOptions = PhoneRouteOptions(),
     val onlineRouting: Boolean = true,
     val message: String? = null,
@@ -95,14 +97,14 @@ internal class PhoneRouteToolsViewModel(
     private val _uiState = MutableStateFlow(PhoneRouteToolsUiState())
     val uiState: StateFlow<PhoneRouteToolsUiState> = _uiState.asStateFlow()
     private var gpxSettings = PhoneMapGpxSettings()
-    private var pacingSettings = PhoneGeneralSettings()
     private val draftRouter =
         PhoneRouteDraftRouter(
             scope = viewModelScope,
             route = ::routeLeg,
             summarize = { points ->
+                val activity = _uiState.value.activity
                 withContext(Dispatchers.Default) {
-                    buildPhoneRoutedRouteSelectionPreview(points, gpxSettings, pacingSettings)
+                    buildPhoneRoutedRouteSelectionPreview(points, gpxSettings, activity)
                 }
             },
             errorMessage = { error ->
@@ -149,6 +151,7 @@ internal class PhoneRouteToolsViewModel(
         editableRoutes: List<PhoneMapGpxItem>,
     ) {
         draftRouter.clear()
+        val activity = preferences.loadActivity(generalSettings)
         _uiState.value =
             PhoneRouteToolsUiState(
                 isOpen = true,
@@ -160,7 +163,8 @@ internal class PhoneRouteToolsViewModel(
                     },
                 mode = mode,
                 editableRoutes = editableRoutes,
-                options = preferences.loadOptions(generalSettings.load().activityProfile),
+                activity = activity,
+                options = preferences.loadOptions(activity),
                 onlineRouting = generalSettings.isOnlineRoutingEnabled(),
             )
     }
@@ -190,7 +194,7 @@ internal class PhoneRouteToolsViewModel(
     private fun reloadSavedOptions() {
         val state = _uiState.value
         if (!state.isOpen || state.isRouting) return
-        val options = preferences.loadOptions(generalSettings.load().activityProfile)
+        val options = preferences.loadOptions(state.activity)
         val online = generalSettings.isOnlineRoutingEnabled()
         if (options == state.options && online == state.onlineRouting) return
         _uiState.value = state.copy(options = options, onlineRouting = online, message = null)
@@ -204,20 +208,25 @@ internal class PhoneRouteToolsViewModel(
         refreshDraft()
     }
 
-    /** Pace settings change the estimated time, and the activity profile changes the routing styles. */
-    fun updatePacing(
-        settings: PhoneMapGpxSettings,
-        general: PhoneGeneralSettings,
-    ) {
-        val profileChanged = general.activityProfile != pacingSettings.activityProfile
+    /** Pace settings change the estimated time. */
+    fun updatePacing(settings: PhoneMapGpxSettings) {
         gpxSettings = settings
-        pacingSettings = general
         val state = _uiState.value
-        if (!state.isOpen || state.isRouting) return
-        if (profileChanged) {
-            _uiState.value = state.copy(options = preferences.loadOptions(general.activityProfile))
-        }
+        if (state.isOpen && !state.isRouting) refreshDraft()
+    }
+
+    /** Hike | Bike for this route, which is routed and timed again; the next new route starts on it too. */
+    fun chooseActivity(activity: PhoneActivityProfile) {
+        val state = _uiState.value
+        if (!state.isOpen || state.isRouting || state.activity == activity) return
+        _uiState.value = state.withActivity(activity)
+        preferences.saveActivity(activity)
         refreshDraft()
+    }
+
+    private fun PhoneRouteToolsUiState.withActivity(activity: PhoneActivityProfile): PhoneRouteToolsUiState {
+        val options = preferences.loadOptions(activity)
+        return copy(activity = activity, options = options, message = null)
     }
 
     fun retryDraft() = refreshDraft()
@@ -283,21 +292,20 @@ internal class PhoneRouteToolsViewModel(
     fun selectRoute(routeId: String) {
         val state = _uiState.value
         if (state.isRouting) return
-        if (state.editableRoutes.any { route -> route.id == routeId && route.isEditable }) {
-            _uiState.value =
-                if (state.selectedRouteId == routeId) {
-                    state.copy(message = null)
-                } else {
-                    state.copy(
-                        selectedRouteId = routeId,
-                        pointA = null,
-                        pointB = null,
-                        destination = null,
-                        message = null,
-                    )
-                }
-            refreshDraft()
-        }
+        val route = state.editableRoutes.firstOrNull { it.id == routeId && it.isEditable } ?: return
+        _uiState.value =
+            if (state.selectedRouteId == routeId) {
+                state.copy(message = null)
+            } else {
+                // Its own Hike | Bike comes with it; the last choice for new routes stays as it was.
+                state.withActivity(route.activity).copy(
+                    selectedRouteId = routeId,
+                    pointA = null,
+                    pointB = null,
+                    destination = null,
+                )
+            }
+        refreshDraft()
     }
 
     @Suppress(
@@ -613,7 +621,7 @@ internal class PhoneRouteToolsViewModel(
                         text(R.string.route_tools_choose_a_route_type_first),
                     )
             }
-        return deps.saveGeneratedRoute(generated)
+        return deps.saveGeneratedRoute(generated, state.activity)
     }
 
     private fun newRouteOutput(points: List<TrailPoint>): BRouterRouteOutput {
@@ -856,8 +864,8 @@ internal class PhoneRouteToolsViewModel(
 internal class PhoneRouteToolsDependencies(
     /** Routes one request with BRouter, online or from the offline segments. */
     val createRoute: suspend (BRouterRouteRequest) -> BRouterRouteOutput,
-    /** Saves a finished route into the route library. */
-    val saveGeneratedRoute: suspend (BRouterRouteOutput) -> RouteLibraryUiState,
+    /** Saves a finished route into the route library, under its Hike | Bike. */
+    val saveGeneratedRoute: suspend (BRouterRouteOutput, PhoneActivityProfile) -> RouteLibraryUiState,
     val settings: PhoneRouteToolsSettings,
     val texts: PhoneRouteToolsTexts,
     val io: CoroutineDispatcher = Dispatchers.IO,

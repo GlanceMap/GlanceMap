@@ -20,6 +20,4 @@
     <string name="map_start_point_cancel">Cancel</string>
     <string name="map_start_point_picked">Start: picked point</string>
     <string name="map_start_point_use_gps">Use GPS</string>
-    <string name="map_start_point_source_point">Point</string>
-    <string name="map_start_point_source_gps">GPS</string>
 </resources>

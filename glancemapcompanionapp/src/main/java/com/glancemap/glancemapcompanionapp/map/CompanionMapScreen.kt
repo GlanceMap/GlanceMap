@@ -675,7 +675,6 @@ internal fun CompanionMapScreen(
                 target = { liveMapPosition?.target.takeIf { mapUiState.mapMode.isDetachedFromLocation } },
                 routingDataVersion = routingDataVersion,
                 gpx = gpxSettings,
-                general = generalSettings,
             ),
         )
     val gpxOverlayState =
@@ -1061,6 +1060,7 @@ internal fun CompanionMapScreen(
         PhoneRouteToolsActions(
             onChooseToolKind = routeToolsViewModel::chooseToolKind,
             onOnlineRouting = routeToolsViewModel::setOnlineRouting,
+            onActivity = routeToolsViewModel::chooseActivity,
             onSelectModificationMode = routeToolsViewModel::chooseModificationMode,
             onSelectRoute = routeToolsViewModel::selectRoute,
             onCoordinatesChanged = routeToolsViewModel::updateCoordinates,
@@ -2094,7 +2094,6 @@ internal fun CompanionMapScreen(
                                     items = gpxUiState.items,
                                     tripStages = tripLayer?.stages.orEmpty(),
                                     gpxSettings = gpxSettings,
-                                    generalSettings = generalSettings,
                                     organization = libraryOrganization,
                                     setVisible = gpxViewModel::setVisible,
                                     host = navigation.gpxTrack,

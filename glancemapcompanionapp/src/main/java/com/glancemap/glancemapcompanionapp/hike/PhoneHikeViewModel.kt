@@ -25,7 +25,6 @@ import com.glancemap.glancemapcompanionapp.weather.*
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.guidance.TrailGuidanceEtaConfig
 import com.glancemap.trailcore.guidance.reverseTrailPoints
-import com.glancemap.trailcore.profile.TrailPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -101,13 +100,7 @@ internal class PhoneHikeViewModel(
                 guarded {
                     val draft = withContext(deps.dispatchers.io) { deps.routes.loadGuidanceDraft() }
                     val config =
-                        draft?.etaConfig
-                            ?: defaultDraft(
-                                session.trackId,
-                                session.trackTitle,
-                                canonical,
-                                session.routeOffsetMeters,
-                            ).etaConfig
+                        draft?.etaConfig ?: etaConfigFor(PhoneGuidanceSessionStore.state.value.activityProfile)
                     installRoute(
                         PhoneHikeRoute(
                             id,
@@ -225,7 +218,7 @@ internal class PhoneHikeViewModel(
         }
     }
 
-    /** Reads the GPX of [item], or only [day]'s section of it, as a guidance draft. Call on IO. */
+    /** Reads the GPX of [item], or only [day]'s section, as a guidance draft in its own Hike | Bike. Call on IO. */
     private suspend fun loadDraft(
         item: PhoneLibraryItem,
         day: TripPlanDay?,
@@ -242,8 +235,15 @@ internal class PhoneHikeViewModel(
                 else -> error("Unsupported route")
             }
         require(points.size >= 2)
-        val title = if (day == null) item.title else day.name ?: item.title
-        return defaultDraft(item.key, title, points, day?.startDistanceMeters ?: 0.0)
+        val activity = deps.routes.activityOf(item)
+        return PhoneGuidanceRouteDraft(
+            trackId = item.key,
+            trackTitle = if (day == null) item.title else day.name ?: item.title,
+            points = points,
+            routeOffsetMeters = day?.startDistanceMeters ?: 0.0,
+            activityProfile = activity.storageValue,
+            etaConfig = etaConfigFor(activity),
+        )
     }
 
     private fun etaConfigFor(profile: PhoneActivityProfile): TrailGuidanceEtaConfig {
@@ -268,23 +268,6 @@ internal class PhoneHikeViewModel(
                 mutableState.value = state.value.copy(model = models[route.id])
             }
         }
-    }
-
-    private fun defaultDraft(
-        trackId: String,
-        title: String,
-        points: List<TrailPoint>,
-        offset: Double,
-    ): PhoneGuidanceRouteDraft {
-        val general = deps.defaults.loadGeneralSettings()
-        return PhoneGuidanceRouteDraft(
-            trackId,
-            title,
-            points,
-            offset,
-            general.activityProfile.storageValue,
-            phoneGuidanceEtaConfig(deps.defaults.loadGpxSettings(), general),
-        )
     }
 
     private suspend fun installRoute(

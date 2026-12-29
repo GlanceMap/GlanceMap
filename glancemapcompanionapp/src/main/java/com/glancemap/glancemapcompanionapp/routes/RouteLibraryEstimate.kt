@@ -17,10 +17,11 @@ internal fun RouteLibrarySummary.estimateSeconds(
 /** Replaces the times routes were saved with, which the speed settings may have changed since. */
 internal fun List<RouteLibraryRoute>.timedWith(
     settings: PhoneMapGpxSettings,
-    activity: PhoneActivityProfile,
+    /** Each route's own Hike | Bike. */
+    activityOf: (RouteLibraryRoute) -> PhoneActivityProfile,
 ): List<RouteLibraryRoute> =
     map { route ->
         if (route.isRecording) return@map route
-        val seconds = route.summary.estimateSeconds(settings, activity)
+        val seconds = route.summary.estimateSeconds(settings, activityOf(route))
         route.copy(summary = route.summary.copy(estimatedDurationSeconds = seconds))
     }

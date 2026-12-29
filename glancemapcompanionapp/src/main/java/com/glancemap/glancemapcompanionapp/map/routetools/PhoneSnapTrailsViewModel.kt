@@ -9,8 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
+import com.glancemap.glancemapcompanionapp.library.pacing
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRoutePreset
@@ -45,7 +45,6 @@ internal data class PhoneSnapTrailsRequest(
     val activity: PhoneLibraryActivity,
     val folderId: String?,
     val gpxSettings: PhoneMapGpxSettings,
-    val generalSettings: PhoneGeneralSettings,
 )
 
 /** A snapped route to write as a new Library route beside the recording. */
@@ -170,7 +169,7 @@ internal class PhoneSnapTrailsViewModel(
             }
             val summary =
                 withContext(deps.compute) {
-                    buildPhoneRoutedRouteSelectionPreview(result.points, request.gpxSettings, request.generalSettings)
+                    buildPhoneRoutedRouteSelectionPreview(result.points, request.gpxSettings, request.activity.pacing())
                 }
             val title = phoneSnappedRouteTitle(request.source.name, deps.text(R.string.snap_trails_route_name))
             mutableState.value = PhoneSnapTrailsUiState.Preview(request, title, recorded, result, summary)

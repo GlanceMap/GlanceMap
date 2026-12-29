@@ -3765,7 +3765,6 @@
 
 
 
-    <string name="map_tools_settings_activity_profile">Aktivität</string>
 
 
 
@@ -3867,7 +3866,7 @@
 
 
 
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · Gewichte und Sprache</string>
+    <string name="map_tools_settings_profile_summary">%1$s · Gewichte und Sprache</string>
 
 
 
@@ -5227,7 +5226,6 @@
 
 
 
-    <string name="phone_rec_settings_activity">Aktivität</string>
 
 
 

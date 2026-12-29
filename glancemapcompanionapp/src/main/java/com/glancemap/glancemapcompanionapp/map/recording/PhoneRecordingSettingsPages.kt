@@ -1,12 +1,17 @@
 package com.glancemap.glancemapcompanionapp.map.recording
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceGpsTimingSettings
 import com.glancemap.glancemapcompanionapp.map.layers.summary
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelColumn
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsGeneralState
@@ -23,7 +28,7 @@ internal fun PhoneRecordingGeneralSettings(
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        PhoneRecordingAutoPauseSetting(controls, context)
+        PhoneRecordingPerActivity(controls) { PhoneRecordingAutoPauseSetting(it, context) }
         MapToolsMapsToggle(
             label = stringResource(R.string.phone_rec_with_guidance),
             checked = controls.settings.startWithGuidance,
@@ -50,6 +55,20 @@ internal fun PhoneRecordingGeneralSettings(
     }
 }
 
+/**
+ * Hike | Bike over a [setting] each activity keeps for itself. It only picks which one is edited, starting on the
+ * activity Record uses; Record's own switch is in the Record panel and card.
+ */
+@Composable
+private fun PhoneRecordingPerActivity(
+    controls: PhoneRecordingSettingsControls,
+    setting: @Composable (PhoneRecordingSettingsControls) -> Unit,
+) {
+    var profile by rememberSaveable(controls.profile) { mutableStateOf(controls.profile) }
+    PhoneActivityProfileSwitch(profile, tagPrefix = "rec-settings", onSelect = { profile = it })
+    setting(controls.copy(profile = profile))
+}
+
 /** REC settings > Source: where elevation comes from, a Bluetooth heart-rate strap, and the phone's sensors. */
 @Composable
 internal fun PhoneRecordingSourceSettings(general: MapToolsGeneralState) {
@@ -68,7 +87,7 @@ internal fun PhoneRecordingAdvancedSettings(general: MapToolsGeneralState) {
     val context = LocalContext.current
     val controls = rememberPhoneRecordingSettingsControls(general)
     MapToolPanelColumn(verticalSpacing = 8.dp) {
-        PhoneRecordingSmoothingSetting(controls, context)
+        PhoneRecordingPerActivity(controls) { PhoneRecordingSmoothingSetting(it, context) }
         PhoneRecordingProgressSettings(controls, context)
     }
 }

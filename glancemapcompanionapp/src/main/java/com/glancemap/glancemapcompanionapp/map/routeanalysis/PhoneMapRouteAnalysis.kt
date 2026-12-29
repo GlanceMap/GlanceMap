@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.phoneMapDistanceMeters
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.trailcore.profile.TrailPacingConfig
 import com.glancemap.trailcore.profile.TrailPoint
@@ -46,6 +47,8 @@ internal data class PhoneMapRouteAnalysis(
     /** The settings the legs were computed with; the card's colour mark and your position's sections use them. */
     val settings: PhoneMapGpxSettings = PhoneMapGpxSettings(),
     val generalSettings: PhoneGeneralSettings = PhoneGeneralSettings(),
+    /** The track's own Hike | Bike. */
+    val activity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
 )
 
 internal fun findClosestPhoneMapRoutePosition(
@@ -79,7 +82,7 @@ internal fun buildPhoneMapRouteAnalysis(
         "Route analysis points must belong to the same GPX track."
     }
     val points = pointA.item.track.points
-    val pacing = settings.toTrailPacingConfig(points, generalSettings)
+    val pacing = settings.toTrailPacingConfig(points, pointA.item.activity)
     val profile = buildTrailRouteProfile(points, pacing)
     val scalarA = profile.scalarAt(pointA.position)
     val scalarB = pointB?.let { profile.scalarAt(it.position) }
@@ -96,6 +99,7 @@ internal fun buildPhoneMapRouteAnalysis(
         bToEnd = scalarB?.let(profile::legToEnd),
         settings = settings,
         generalSettings = generalSettings,
+        activity = pointA.item.activity,
     )
 }
 

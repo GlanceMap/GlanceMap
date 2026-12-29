@@ -8,13 +8,16 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
 import com.glancemap.glancemapcompanionapp.diagnostics.timedPhoneAction
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -43,6 +46,7 @@ class RouteLibraryViewModel internal constructor(
     init {
         refresh()
         viewModelScope.launch { RouteLibraryUpdates.changes.collect { refresh() } }
+        viewModelScope.launch { deps.activityChanges.collect { refresh() } }
     }
 
     fun refresh() {
@@ -170,7 +174,11 @@ class RouteLibraryViewModel internal constructor(
                 initializer {
                     val application = checkNotNull(this[APPLICATION_KEY])
                     RouteLibraryViewModel(
-                        RouteLibraryDependencies(RouteLibraryRepository(application), application::getString),
+                        RouteLibraryDependencies(
+                            repository = RouteLibraryRepository(application),
+                            text = application::getString,
+                            activityChanges = PhoneLibraryOrganizationStore(application).activityChanges,
+                        ),
                     )
                 }
             }
@@ -183,4 +191,6 @@ internal class RouteLibraryDependencies(
     /** A string resource, as the app shows it. */
     val text: (Int) -> String,
     val io: CoroutineDispatcher = Dispatchers.IO,
+    /** A route's Hike | Bike changed in the Library, so the times are worked out again. */
+    val activityChanges: Flow<Unit> = emptyFlow(),
 )

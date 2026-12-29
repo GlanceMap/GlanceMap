@@ -1,13 +1,27 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.estimateSeconds
 
-/** The pacing of a planned GPX's estimate: its Hike | Bike, whatever the settings' own activity is. */
+/** The Hike | Bike a GPX is timed and followed with: the one chosen in the Library, else its own, else Hike. */
+internal fun PhoneLibraryItem.routeActivity(organization: PhoneLibraryOrganization): PhoneActivityProfile {
+    if (this is PhoneLibraryItem.FolderGpx) return item.routeActivity(organization)
+    val chosen = organization.entries[organizationKey()]?.activity
+    return (chosen ?: defaultActivity()).pacing()
+}
+
+/** The same for a GPX on the map, which the Library may list as a saved route or as a file of the GPX folder. */
+internal fun PhoneMapGpxItem.routeActivity(organization: PhoneLibraryOrganization): PhoneActivityProfile {
+    val chosen = organization.entries[libraryKey]?.activity ?: sortFacts?.defaultActivity
+    return chosen?.pacing() ?: PhoneActivityProfile.HIKE
+}
+
+/** The pacing of a planned GPX's estimate; null for what is not a GPX. */
 internal fun PhoneLibraryItem.estimateActivity(organization: PhoneLibraryOrganization): PhoneActivityProfile? {
     if (filter != PhoneLibraryFilter.GPX) return null
-    return organization.entry(this).activity?.pacing()
+    return routeActivity(organization)
 }
 
 /**

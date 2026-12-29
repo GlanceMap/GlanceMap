@@ -162,7 +162,7 @@ private fun ColumnScope.ReadyContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ReadyHeader(sheet, actions.onDismiss)
-        PhoneGpxOpenOverview(sheet.files, state.display)
+        PhoneGpxOpenOverview(sheet.files, state.choices, state.display)
         LibraryCard(sheet.files, state, actions)
         if (state.watch.isKnown) WatchCard(state, actions)
     }

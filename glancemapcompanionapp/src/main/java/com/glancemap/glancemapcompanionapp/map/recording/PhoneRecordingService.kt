@@ -486,7 +486,7 @@ internal class PhoneRecordingService :
             return
         }
         if (restoreDraft(startForegroundIfActive = false)) return
-        profile = generalSettingsPreferences.load().activityProfile
+        profile = generalSettingsPreferences.load().recordingActivity
         val savedSettings = settingsPreferences.load()
         settings = savedSettings.withGpsPreset(profile, savedSettings.gpsUsageProfile)
         recordingId = UUID.randomUUID().toString()
@@ -551,7 +551,7 @@ internal class PhoneRecordingService :
         }
         screenIsOn = getSystemService(PowerManager::class.java)?.isInteractive == true
         settings = draft.settings.normalized()
-        val configuredProfile = generalSettingsPreferences.load().activityProfile
+        val configuredProfile = generalSettingsPreferences.load().recordingActivity
         profile = PhoneActivityProfile.fromStorageValue(draft.activityProfile ?: configuredProfile.storageValue)
         recordingId = safeRecordingId(draft.recordingId)
         captureMetadata = draft.captureMetadata

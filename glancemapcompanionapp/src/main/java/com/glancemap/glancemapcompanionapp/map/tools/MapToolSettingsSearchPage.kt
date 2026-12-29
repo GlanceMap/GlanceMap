@@ -40,7 +40,10 @@ internal fun MapToolSettingsSearchButton(onClick: () -> Unit) {
     }
 }
 
-/** General settings > search: type a setting's name, tap it to open the page it is on. */
+/**
+ * General settings > search: type a setting's name, tap it to open the page it is on. [activity], Record's own,
+ * is the one named in "Auto-pause for hike"; that page has a switch for the other.
+ */
 @Composable
 internal fun MapToolSettingsSearchPage(
     activity: PhoneActivityProfile,
@@ -91,7 +94,7 @@ private fun settingsSearchItems(
     activity: PhoneActivityProfile,
 ): List<MapToolSettingsSearchItem> {
     val activityName = profileLabel(context, activity)
-    return settingsSearchEntries(activity).map { entry ->
+    return settingsSearchIndex.map { entry ->
         val trail = entry.page.titleTrail().let { if (entry.isPage) it.dropLast(1) else it }
         MapToolSettingsSearchItem(
             entry = entry,

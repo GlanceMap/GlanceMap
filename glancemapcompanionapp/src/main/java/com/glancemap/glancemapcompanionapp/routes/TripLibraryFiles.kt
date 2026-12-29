@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqlitePoint
@@ -169,12 +170,15 @@ internal fun tripPoiKey(fileName: String): String = "poi/$fileName"
 internal fun PhoneLibraryOrganization.withTripEntries(
     keys: List<String>,
     folderId: String,
+    /** The Hike | Bike of new files that have none yet, by key. */
+    activities: Map<String, PhoneLibraryActivity> = emptyMap(),
 ): PhoneLibraryOrganization =
     copy(
         entries =
             entries +
                 keys.map { key ->
                     val entry = entries[key] ?: PhoneLibraryEntryOrganization()
-                    key to entry.copy(folderId = folderId, folderChosen = true)
+                    val activity = entry.activity ?: activities[key]
+                    key to entry.copy(folderId = folderId, folderChosen = true, activity = activity)
                 },
     )

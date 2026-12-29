@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolOptions
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.defaultPhoneHikeRouting
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
@@ -14,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPref
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryUiState
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRouteOutput
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 import com.glancemap.trailcore.routing.BRouterRouteRequest
@@ -41,6 +44,7 @@ class PhoneRouteToolsViewModelTest {
     private val generalPreferences = InMemorySharedPreferences()
     private val requests = mutableListOf<BRouterRouteRequest>()
     private val saved = mutableListOf<BRouterRouteOutput>()
+    private val savedActivities = mutableListOf<PhoneActivityProfile>()
     private val location = PhoneMapLocation(45.0, 6.0, accuracyMeters = 5f, fixElapsedRealtimeMillis = 0L)
 
     @Before
@@ -66,8 +70,9 @@ class PhoneRouteToolsViewModelTest {
                     requests += request
                     BRouterRouteOutput("route.gpx", "Route", ByteArray(0), emptyList())
                 },
-                saveGeneratedRoute = { output ->
+                saveGeneratedRoute = { output, activity ->
                     saved += output
+                    savedActivities += activity
                     RouteLibraryUiState(isLoading = false)
                 },
                 settings =
@@ -131,6 +136,70 @@ class PhoneRouteToolsViewModelTest {
             PhoneGeneralSettingsPreferences(generalPreferences) { true }.setOnlineRoutingEnabled(false)
             assertFalse(model.uiState.value.onlineRouting)
         }
+
+    @Test
+    fun aRideIsRoutedAgainSavedAsOneAndRememberedForTheNextRoute() =
+        runTest(dispatcher) {
+            val gpxTools = PhoneGpxToolPreferences(routePreferences)
+            gpxTools.save(PhoneActivityProfile.BIKE, PhoneGpxToolOptions(BRouterRoutePreset.BIKE_MTB))
+            val model = model()
+            model.chooseMode(PhoneRouteCreationMode.MULTI_POINT_CHAIN)
+            assertEquals(PhoneActivityProfile.HIKE, model.uiState.value.activity)
+            model.selectMapPoint(GeoPoint(45.0, 6.0))
+            model.selectMapPoint(GeoPoint(45.01, 6.01))
+            advanceUntilIdle()
+
+            model.chooseActivity(PhoneActivityProfile.BIKE)
+            advanceUntilIdle()
+            assertEquals(BRouterRoutePreset.BIKE_MTB, model.uiState.value.options.preset)
+            assertEquals(BRouterRoutePreset.BIKE_MTB, requests.last().preset)
+            // The hike route type stays as it was.
+            assertEquals(BRouterRoutePreset.BALANCED_HIKE, gpxTools.load(PhoneActivityProfile.HIKE).preset)
+
+            model.chooseMode(PhoneRouteCreationMode.COORDINATES)
+            model.updateCoordinates("45.5", "6.5")
+            model.create(location)
+            advanceUntilIdle()
+            assertEquals(listOf(PhoneActivityProfile.BIKE), savedActivities)
+
+            viewModels.clear()
+            val next = model()
+            next.openBuilder(emptyList())
+            assertEquals(PhoneActivityProfile.BIKE, next.uiState.value.activity)
+        }
+
+    @Test
+    fun aFirstNewRouteStartsOnTheActivityTheAppWasUsedWithBefore() {
+        val general = PhoneGeneralSettingsPreferences(generalPreferences) { true }
+        general.save(general.load().copy(recordingActivity = PhoneActivityProfile.BIKE))
+        val model = model()
+
+        model.openBuilder(emptyList())
+        assertEquals(PhoneActivityProfile.BIKE, model.uiState.value.activity)
+
+        // From the first choice on, Record's own switch no longer changes it.
+        model.chooseActivity(PhoneActivityProfile.HIKE)
+        model.openBuilder(emptyList())
+        assertEquals(PhoneActivityProfile.HIKE, model.uiState.value.activity)
+    }
+
+    @Test
+    fun aRouteToChangeBringsItsOwnActivity() {
+        val points = listOf(TrailPoint(GeoPoint(45.0, 6.0)), TrailPoint(GeoPoint(45.01, 6.01)))
+        val hike = PhoneMapGpxItem("hike", "Hike", PhoneMapGpxTrack("hike", points), enabled = true)
+        val track = PhoneMapGpxTrack("ride", points)
+        val ride = PhoneMapGpxItem("ride", "Ride", track, enabled = true, activity = PhoneActivityProfile.BIKE)
+        val model = model()
+        model.openBuilder(listOf(hike, ride))
+        model.chooseMode(PhoneRouteCreationMode.EXTEND_ROUTE_TO_DESTINATION)
+
+        model.selectRoute("ride")
+        assertEquals(PhoneActivityProfile.BIKE, model.uiState.value.activity)
+        model.selectRoute("hike")
+        assertEquals(PhoneActivityProfile.HIKE, model.uiState.value.activity)
+        // Changing a ride is not a choice for the next new route.
+        assertEquals(null, PhoneGpxToolPreferences(routePreferences).lastRouteActivity())
+    }
 
     @Test
     fun onlineRoutingChoiceIsSaved() {

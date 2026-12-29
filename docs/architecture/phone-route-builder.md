@@ -18,13 +18,19 @@ connects it to the map screen, and `PhoneRouteToolsViewModel` owns the state.
   keeps a constant size on both renderers.
 - **Modes:** multi-point, to a destination, A to B and extend use the same card and buttons. Extend first
   chooses its GPX in the Route tools panel, which then closes. Coordinates and the modify tools stay in that panel.
-- The last mode that starts on the map is remembered (`PhoneRouteToolsPreferences`).
+- **Hike | Bike:** the switch under the card's title, with the route type it uses from Settings > Route creation in
+  small text below it (`PhoneRouteActivityChoice`). A change routes and times the draft again, and the route is saved
+  in the Library with it. The panel shows the same switch for Coordinates and the modify tools. A route picked to
+  extend or modify brings its own choice.
+- The last mode that starts on the map and the last Hike | Bike of a new route are remembered
+  (`PhoneRouteToolsPreferences`).
 - Deleting, closing, Back and changing mode ask first once there are two points.
 
 ## Routing choices
 
 Settings > Route creation is the one place for them: route type, online routing, flatter routes, forest paths,
-ferries, the live routing fallback and the advanced hike tuning. They live in the `phone_route_tools` store
+ferries, the live routing fallback and the advanced hike tuning. Hike | Bike at its top only picks which of the two
+sets is shown and edited; forest paths and the advanced tuning are for hikes only. They live in the `phone_route_tools` store
 (`PhoneGpxToolPreferences`) and, for online routing, in the general settings. The builder only reads them
 (`PhoneRouteToolsPreferences.loadOptions`), so it can never save a style over the one chosen there.
 

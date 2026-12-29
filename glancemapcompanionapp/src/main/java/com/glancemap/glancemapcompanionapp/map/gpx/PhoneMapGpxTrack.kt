@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.gpx
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryRouteSortFacts
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingUiState
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.RecordedActivityStatistics
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
@@ -36,6 +37,8 @@ internal data class PhoneMapGpxItem(
     val activityStatistics: RecordedActivityStatistics? = null,
     /** Lets an unmoved route take its preset folder's appearance; null keeps the saved placement only. */
     val sortFacts: PhoneLibraryRouteSortFacts? = null,
+    /** Its own Hike | Bike in the Library, which paces its times. */
+    val activity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
 ) {
     init {
         require(id.isNotBlank())

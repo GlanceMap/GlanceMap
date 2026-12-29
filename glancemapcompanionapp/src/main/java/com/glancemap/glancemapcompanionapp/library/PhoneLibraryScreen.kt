@@ -58,7 +58,6 @@ internal fun PhoneLibraryScreen(
                     rememberPhoneLibraryGpxSummaries(
                         sourceItems,
                         mapState.gpx.settings,
-                        mapState.general.settings,
                         local.organization,
                     ),
                 filter = filter,

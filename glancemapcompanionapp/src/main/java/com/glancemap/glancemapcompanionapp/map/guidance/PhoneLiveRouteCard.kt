@@ -133,7 +133,7 @@ private fun rememberLiveRouteSaveAction(
                         val result =
                             withContext(Dispatchers.IO) {
                                 runCatching {
-                                    RouteLibraryRepository(context).saveGeneratedRoute(output)
+                                    RouteLibraryRepository(context).saveGeneratedRoute(output, preview.activity)
                                     RouteLibraryUpdates.notifyChanged()
                                 }
                             }

@@ -4,7 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.restingKcal
 import com.glancemap.trailcore.recording.estimatePlannedCalories
 
-/** Runs the shared recording calorie model over this day's planned GPX section. */
+/** Runs the shared recording calorie model over this day's planned GPX section, as the route's own Hike | Bike. */
 internal fun RouteLibraryRouteDetails.tripDayEnergy(
     day: TripPlanDay,
     general: PhoneGeneralSettings,
@@ -17,7 +17,7 @@ internal fun RouteLibraryRouteDetails.tripDayEnergy(
             userWeightKg = general.userWeightKg,
             backpackWeightKg = general.backpackWeightKg,
             bikeWeightKg = general.bikeWeightKg,
-            activityProfile = general.activityProfile.storageValue,
+            activityProfile = activityProfile,
         )
     return TripDayEnergy(
         activityKcal = activity.grossKcal,

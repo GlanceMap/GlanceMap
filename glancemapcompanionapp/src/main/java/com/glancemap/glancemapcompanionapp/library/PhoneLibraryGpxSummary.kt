@@ -3,7 +3,6 @@ package com.glancemap.glancemapcompanionapp.library
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
 
@@ -18,10 +17,10 @@ internal data class PhoneLibraryGpxSummary(
 internal fun phoneLibraryGpxSummary(
     parsed: ParsedCompanionRoute,
     settings: PhoneMapGpxSettings,
-    generalSettings: PhoneGeneralSettings,
+    activity: PhoneActivityProfile,
 ): PhoneLibraryGpxSummary {
     val points = parsed.points
-    val profile = buildTrailRouteProfile(points, settings.toTrailPacingConfig(points, generalSettings))
+    val profile = buildTrailRouteProfile(points, settings.toTrailPacingConfig(points, activity))
     val hasElevation =
         points.zipWithNext().any { (from, to) ->
             !to.startsNewSegment && from.elevationMeters != null && to.elevationMeters != null
@@ -47,4 +46,11 @@ internal fun PhoneLibraryActivity.pacing(): PhoneActivityProfile =
     when (this) {
         PhoneLibraryActivity.HIKE -> PhoneActivityProfile.HIKE
         PhoneLibraryActivity.BIKE -> PhoneActivityProfile.BIKE
+    }
+
+/** The Library Hike | Bike a route made with this pacing is saved under. */
+internal fun PhoneActivityProfile.libraryActivity(): PhoneLibraryActivity =
+    when (this) {
+        PhoneActivityProfile.HIKE -> PhoneLibraryActivity.HIKE
+        PhoneActivityProfile.BIKE -> PhoneLibraryActivity.BIKE
     }

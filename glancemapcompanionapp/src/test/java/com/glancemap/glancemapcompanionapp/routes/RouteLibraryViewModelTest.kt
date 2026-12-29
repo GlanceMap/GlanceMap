@@ -4,6 +4,7 @@ import android.net.Uri
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -19,6 +20,7 @@ class RouteLibraryViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val lake = route("lake-loop", importedAtMillis = 2L)
     private val ridge = route("ridge", importedAtMillis = 1L)
+    private val activityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val library = FakeRouteLibrary(RouteLibraryUiState(listOf(lake, ridge), selectedRouteId = "ridge"))
 
     @Before
@@ -75,8 +77,21 @@ class RouteLibraryViewModelTest {
         assertEquals("Route gone", state.message)
     }
 
+    @Test
+    fun aRouteSetToBikeInTheLibraryIsReadAgainWithItsNewTime() {
+        val viewModel = viewModel()
+        val ride = lake.copy(summary = lake.summary.copy(estimatedDurationSeconds = 60.0))
+        library.state = library.state.copy(routes = listOf(ride, ridge))
+
+        activityChanges.tryEmit(Unit)
+
+        val shown = viewModel.uiState.value
+        assertEquals(ride, shown.routes.first())
+    }
+
     private fun viewModel(): RouteLibraryViewModel {
-        val deps = RouteLibraryDependencies(library, text = { id -> "text:$id" }, io = dispatcher)
+        val text = { id: Int -> "text:$id" }
+        val deps = RouteLibraryDependencies(library, text, io = dispatcher, activityChanges = activityChanges)
         return RouteLibraryViewModel(deps)
     }
 
@@ -92,7 +107,7 @@ class RouteLibraryViewModelTest {
     )
 
     private class FakeRouteLibrary(
-        private var state: RouteLibraryUiState,
+        var state: RouteLibraryUiState,
     ) : RouteLibrarySource {
         var loadFailure: Throwable? = null
         var selectFailure: Throwable? = null

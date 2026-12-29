@@ -4,10 +4,12 @@ On the phone's offline (Mapsforge) map, a plain tap on a named feature drawn by 
 map, such as a peak, pass, hut, lake, trail or road, opens the place card (see `phone-map-popups.md`) with its name,
 type and, when the map file has it, elevation. Points can be added as a hike checkpoint
 from the card. The card can also prefill the POI creation form, or create a route from the
-current location and start phone turn-by-turn guidance. It uses the configured online or
-offline BRouter source and activity profile, reports routing failures with download guidance,
-and asks before replacing an active guidance session. The existing session continues until
-the new route has been created successfully. Online (MapLibre raster) maps are not covered: their tiles carry no data.
+current location and start phone turn-by-turn guidance. Navigate first opens a small dialog
+(`PhoneMapNavigationDialog`) with the place's name and Hike | Bike, starting on the last new
+route's choice; while guidance runs, the same dialog asks whether to replace it. The route uses
+the configured online or offline BRouter source and Balanced hike or Touring bike, is saved in
+the Library with that choice, and reports routing failures with download guidance. The existing
+session continues until the new route has been created successfully. Online (MapLibre raster) maps are not covered: their tiles carry no data.
 Display settings has a "Tap offline map features for details" switch, on by default
 (`PhoneMapSettings.offlineFeatureTapEnabled`). Turned off, `PhoneOfflineMapsforgeView` publishes no feature query,
 so a tap does everything else it did (closing a card, tools, toolbar toggle) but opens no place card.

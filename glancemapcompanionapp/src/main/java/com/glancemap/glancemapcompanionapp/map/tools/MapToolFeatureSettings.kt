@@ -64,7 +64,7 @@ internal fun MapToolFeatureSettingsContent(
         return
     }
     if (section == MapToolFeatureSettingsSection.GENERAL_SEARCH) {
-        MapToolSettingsSearchPage(state.general.settings.activityProfile, actions)
+        MapToolSettingsSearchPage(state.general.settings.recordingActivity, actions)
         return
     }
     when (tool) {

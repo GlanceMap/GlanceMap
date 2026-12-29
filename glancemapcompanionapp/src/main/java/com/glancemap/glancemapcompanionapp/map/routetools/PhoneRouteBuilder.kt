@@ -59,6 +59,7 @@ import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPlaceActionRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupStatColumn
 import com.glancemap.glancemapcompanionapp.map.popups.phoneMapResultCardPlacement
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.LocalMapToolPanelEndInset
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 import com.glancemap.glancemapcompanionapp.map.tools.mapToolBarClearance
@@ -98,6 +99,7 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             }
             RouteBuilderIcon(Icons.Filled.Close, R.string.common_action_close, actions.onClose, !state.isRouting)
         }
+        PhoneRouteActivityChoice(state, Modifier.padding(horizontal = 12.dp), actions.onActivity)
         RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions)
     }
 }
@@ -357,6 +359,7 @@ internal data class PhoneRouteBuilderActions(
     val onDelete: () -> Unit,
     val onClose: () -> Unit,
     val onChooseMode: (PhoneRouteCreationMode) -> Unit,
+    val onActivity: (PhoneActivityProfile) -> Unit,
     val onPlanAcrossDays: (() -> Unit)?,
     /** Settings > GPX creation, in the bottom panel beside the route. */
     val onOpenSettings: () -> Unit,

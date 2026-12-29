@@ -14,9 +14,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.brouter.PhoneBRouterRoutePlanner
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxToolPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxOverlay
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
+import com.glancemap.glancemapcompanionapp.map.gpx.phoneNewRouteActivity
 import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
 import com.glancemap.glancemapcompanionapp.map.layers.summary
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
@@ -24,7 +26,6 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteSelectionPreview
 import com.glancemap.glancemapcompanionapp.map.routetools.buildPhoneRoutedRouteSelectionPreview
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.geo.haversineDistanceMeters
@@ -56,7 +57,6 @@ internal data class PhoneLiveRouteInputs(
     val target: () -> PhoneMapCoordinate?,
     val routingDataVersion: Long,
     val gpx: PhoneMapGpxSettings,
-    val general: PhoneGeneralSettings,
 )
 
 internal data class PhoneLiveRoutePreview(
@@ -64,6 +64,8 @@ internal data class PhoneLiveRoutePreview(
     val summary: PhoneRouteSelectionPreview,
     val targetGapMeters: Double,
     val overlay: PhoneMapGpxOverlay,
+    /** The Hike | Bike it was routed and timed for, and is saved under. */
+    val activity: PhoneActivityProfile,
 )
 
 internal data class PhoneLiveRouteCalculation(
@@ -84,6 +86,9 @@ internal data class PhoneLiveRouteUi(
     val isCalculating: Boolean = false,
     /** The last route, kept on the card while the next one is found so the card keeps its place and size. */
     val previousPreview: PhoneLiveRoutePreview? = null,
+    val activity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
+    /** Null while the route is locked: it stays the one it was found as. */
+    val onActivity: ((PhoneActivityProfile) -> Unit)? = null,
 )
 
 internal data class PhoneLiveRouteLock(
@@ -94,6 +99,9 @@ internal data class PhoneLiveRouteLock(
     fun activeRequest(request: BRouterRouteRequest?): BRouterRouteRequest? = request.takeIf { preview == null }
 
     fun displayedPreview(current: PhoneLiveRoutePreview?): PhoneLiveRoutePreview? = preview ?: current
+
+    /** [choice] while nothing is locked: a locked route keeps the Hike | Bike it was found as. */
+    fun <T> unlessLocked(choice: T): T? = choice.takeIf { preview == null }
 }
 
 @Composable
@@ -102,24 +110,26 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
     val context = LocalContext.current.applicationContext
     val planner = remember(context) { PhoneBRouterRoutePlanner(context) }
     val active = inputs.enabled && inputs.visible
-    WarmUpPhoneLiveRoute(planner, active, inputs.general.liveRoutePreset())
+    val choice = remember(context, active) { PhoneLiveRouteActivity(PhoneGpxToolPreferences(context), context) }
+    val activity = choice.activity
+    WarmUpPhoneLiveRoute(planner, active, activity.placeRoutePreset())
     if (!active) return null
     // Read each time the preview opens, so a change in GPX creation settings applies to the next preview.
     val fallback = remember(context) { PhoneLiveRouteOnlineFallback(PhoneGeneralSettingsPreferences(context)) }
     val onlineFallbackEnabled = fallback.enabled
-    val request = inputs.routeRequest()
+    val request = inputs.routeRequest(activity)
     val currentRequest by rememberUpdatedState(lock.activeRequest(request))
-    var calculation by remember(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
+    var calculation by remember(planner, inputs.routingDataVersion, inputs.gpx, activity, onlineFallbackEnabled) {
         mutableStateOf<PhoneLiveRouteCalculation?>(null)
     }
-    var lastRoute by remember(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
+    var lastRoute by remember(planner, inputs.routingDataVersion, inputs.gpx, activity, onlineFallbackEnabled) {
         mutableStateOf<PhoneLiveRoutePreview?>(null)
     }
-    LaunchedEffect(planner, inputs.routingDataVersion, inputs.gpx, inputs.general, onlineFallbackEnabled) {
+    LaunchedEffect(planner, inputs.routingDataVersion, inputs.gpx, activity, onlineFallbackEnabled) {
         collectPhoneLiveRoutePreviews(
             snapshotFlow { currentRequest },
             route = { routeRequest ->
-                calculatePhoneLiveRoutePreview(context, planner, routeRequest, inputs, fallback.active)
+                calculatePhoneLiveRoutePreview(context, planner, routeRequest, inputs.gpx to activity, fallback.active)
             },
             onCalculation = { result ->
                 calculation = result
@@ -151,6 +161,8 @@ internal fun rememberPhoneLiveRoute(inputs: PhoneLiveRouteInputs): PhoneLiveRout
         toggleLock = preview?.let { route -> { lock = lock.toggle(route) } },
         isCalculating = isCalculating,
         previousPreview = lastRoute.takeIf { isCalculating },
+        activity = preview?.activity ?: activity,
+        onActivity = lock.unlessLocked(choice::choose),
     )
 }
 
@@ -177,6 +189,21 @@ internal class PhoneLiveRouteOnlineFallback(
     }
 }
 
+/** The card's Hike | Bike, read each time the preview opens: the last choice for a new route. */
+@Stable
+private class PhoneLiveRouteActivity(
+    private val preferences: PhoneGpxToolPreferences,
+    context: Context,
+) {
+    var activity by mutableStateOf(phoneNewRouteActivity(preferences, PhoneGeneralSettingsPreferences(context)))
+        private set
+
+    fun choose(next: PhoneActivityProfile) {
+        preferences.saveLastRouteActivity(next)
+        activity = next
+    }
+}
+
 /**
  * The route to keep on the card: a new calculation starting (null) keeps the last route, a finished
  * one replaces it, and an error clears it so the card never shows figures of a route that failed.
@@ -189,7 +216,7 @@ private suspend fun calculatePhoneLiveRoutePreview(
     context: Context,
     planner: PhoneBRouterRoutePlanner,
     request: BRouterRouteRequest,
-    inputs: PhoneLiveRouteInputs,
+    pacing: Pair<PhoneMapGpxSettings, PhoneActivityProfile>,
     onlineFallbackEnabled: Boolean,
 ): PhoneLiveRoutePreview =
     withContext(Dispatchers.Default) {
@@ -205,7 +232,7 @@ private suspend fun calculatePhoneLiveRoutePreview(
                         null
                     },
             )
-        buildPhoneLiveRoutePreview(output, request, inputs.gpx, inputs.general)
+        buildPhoneLiveRoutePreview(output, request, pacing.first, pacing.second)
     }
 
 internal suspend fun routePhoneLivePreviewOfflineFirst(
@@ -252,19 +279,20 @@ internal fun buildPhoneLiveRoutePreview(
     output: BRouterRouteOutput,
     request: BRouterRouteRequest,
     gpx: PhoneMapGpxSettings,
-    general: PhoneGeneralSettings,
+    activity: PhoneActivityProfile,
 ): PhoneLiveRoutePreview {
-    val summary = requireNotNull(buildPhoneRoutedRouteSelectionPreview(output.points, gpx, general))
+    val summary = requireNotNull(buildPhoneRoutedRouteSelectionPreview(output.points, gpx, activity))
     val track = PhoneMapGpxTrack("live-route-preview", output.points)
     return PhoneLiveRoutePreview(
         output = output,
         summary = summary,
         targetGapMeters = haversineDistanceMeters(output.points.last().location, request.destination),
         overlay = PhoneMapGpxOverlay(track.id, output.title, track.toRouteSegments(), settings = gpx),
+        activity = activity,
     )
 }
 
-private fun PhoneLiveRouteInputs.routeRequest(): BRouterRouteRequest? {
+private fun PhoneLiveRouteInputs.routeRequest(activity: PhoneActivityProfile): BRouterRouteRequest? {
     val fix = location
     val pointer = target()
     if (fix == null || pointer == null) return null
@@ -273,12 +301,13 @@ private fun PhoneLiveRouteInputs.routeRequest(): BRouterRouteRequest? {
     return BRouterRouteRequest(
         origin = origin,
         destination = destination,
-        preset = general.liveRoutePreset(),
+        preset = activity.placeRoutePreset(),
     ).takeIf { haversineDistanceMeters(origin, destination) >= LIVE_ROUTE_ORIGIN_CHANGE_METERS }
 }
 
-private fun PhoneGeneralSettings.liveRoutePreset(): BRouterRoutePreset =
-    if (activityProfile == PhoneActivityProfile.BIKE) {
+/** The route type of a quick route to a place: live routing and "Navigate to this place". */
+internal fun PhoneActivityProfile.placeRoutePreset(): BRouterRoutePreset =
+    if (this == PhoneActivityProfile.BIKE) {
         BRouterRoutePreset.BIKE_TOURING
     } else {
         BRouterRoutePreset.BALANCED_HIKE

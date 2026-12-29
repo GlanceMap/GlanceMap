@@ -2,11 +2,15 @@ package com.glancemap.glancemapcompanionapp.hike
 
 import android.app.Application
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.library.routeActivity
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceDraftStore
 import com.glancemap.glancemapcompanionapp.map.guidance.PhoneGuidanceRouteDraft
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingService
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
@@ -39,6 +43,8 @@ internal class PhoneHikeRouteSource(
     /** The points of a library route's GPX, or only of [TripPlanDay]'s section of it. Called on IO. */
     val readLibraryRoutePoints: suspend (routeId: String, day: TripPlanDay?) -> List<TrailPoint>,
     val loadGuidanceDraft: () -> PhoneGuidanceRouteDraft?,
+    /** A GPX's own Hike | Bike from the Library. Called on IO. */
+    val activityOf: (PhoneLibraryItem) -> PhoneActivityProfile,
 )
 
 /** The settings a new route is paced with, and the names new breaks and checkpoints start with. */
@@ -70,6 +76,7 @@ internal fun phoneHikeDependencies(application: Application): PhoneHikeDependenc
                         ?.points ?: error("Missing route")
                 },
                 loadGuidanceDraft = { PhoneGuidanceDraftStore(application).loadRoute() },
+                activityOf = { it.routeActivity(PhoneLibraryOrganizationStore(application).loadOrDefault()) },
             ),
         defaults =
             PhoneHikeDefaults(

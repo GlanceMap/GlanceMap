@@ -30,7 +30,6 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrackTapState
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxLibraryItem
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneMapGpxTrackCardModel
 import com.glancemap.glancemapcompanionapp.map.gpx.withReadFigures
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRoute
@@ -68,7 +67,6 @@ internal data class PhoneMapGpxTrackCardInputs(
     val items: List<PhoneMapGpxItem>,
     val tripStages: Map<String, TripOverviewMapStage>,
     val gpxSettings: PhoneMapGpxSettings,
-    val generalSettings: PhoneGeneralSettings,
     /** Each route's Hike | Bike in the Library, which paces its estimated time. */
     val organization: PhoneLibraryOrganization,
     /** The Library's map visibility for GPX ids. */
@@ -174,15 +172,11 @@ private fun rememberGpxLibraryItem(
 ): PhoneLibraryItem? {
     val item = phoneMapGpxLibraryItem(itemId, inputs.items, inputs.host.libraryRoute)
     val key = item?.summaryKey(inputs.organization)
-    val figures by produceState<PhoneMapGpxReadFigures?>(null, key, inputs.gpxSettings, inputs.generalSettings) {
+    val figures by produceState<PhoneMapGpxReadFigures?>(null, key, inputs.gpxSettings) {
         if (item != null && key != null) {
             val summary =
                 withContext(Dispatchers.IO) {
-                    PhoneLibraryGpxSummaryStore.shared.summary(
-                        key to item,
-                        inputs.gpxSettings,
-                        inputs.generalSettings,
-                    )
+                    PhoneLibraryGpxSummaryStore.shared.summary(key to item, inputs.gpxSettings)
                 }
             value = PhoneMapGpxReadFigures(key, summary)
         }

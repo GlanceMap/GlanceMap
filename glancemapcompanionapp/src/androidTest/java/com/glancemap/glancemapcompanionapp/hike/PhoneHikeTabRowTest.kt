@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecast
 import com.glancemap.glancemapcompanionapp.weather.WeatherForecastLocation
@@ -92,6 +93,7 @@ class PhoneHikeTabRowTest {
                     loadLibraryRoutes = { emptyList() },
                     readLibraryRoutePoints = { _, _ -> emptyList() },
                     loadGuidanceDraft = { null },
+                    activityOf = { PhoneActivityProfile.HIKE },
                 ),
             defaults =
                 PhoneHikeDefaults(

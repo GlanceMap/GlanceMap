@@ -20,7 +20,7 @@ import com.glancemap.glancemapcompanionapp.map.routetools.mapRouteCreationPoints
 import com.glancemap.glancemapcompanionapp.map.routetools.phoneRoutePanelAction
 import com.glancemap.glancemapcompanionapp.map.routetools.rememberedRouteMode
 import com.glancemap.glancemapcompanionapp.map.routetools.returningToStart
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals
@@ -313,7 +313,7 @@ class PhoneMapPointSelectionTest {
             buildPhoneRoutedRouteSelectionPreview(
                 points = points,
                 settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = speed),
-                generalSettings = PhoneGeneralSettings(),
+                activity = PhoneActivityProfile.HIKE,
             ),
         )
 }

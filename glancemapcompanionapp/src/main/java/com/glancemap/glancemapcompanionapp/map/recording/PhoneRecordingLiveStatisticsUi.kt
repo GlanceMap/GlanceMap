@@ -64,7 +64,7 @@ internal fun PhoneRecordingLiveStatisticsGrid(
                     setOf(R.string.activity_average_power, R.string.activity_max_power, R.string.activity_max_cadence)
             }
         }
-    val profile = if (recording.session.isActive) recording.activityProfile else settings.activityProfile
+    val profile = if (recording.session.isActive) recording.activityProfile else settings.recordingActivity
     val currentMetrics =
         remember(recording.pointsRevision, recording.points, settings.isMetric, configuration) {
             phoneRecordingCurrentMetrics(context, recording, settings.isMetric)

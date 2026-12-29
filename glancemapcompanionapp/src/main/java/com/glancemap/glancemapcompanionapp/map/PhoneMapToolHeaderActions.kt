@@ -139,7 +139,7 @@ internal fun PhoneRecordingHeaderActions(
     val active = recording.session.isActive
     val paused = recording.session.phase == RecordingSessionPhase.PAUSED
     val busy = recording.session.phase == RecordingSessionPhase.SAVING
-    val profile = if (active) recording.activityProfile else settings.activityProfile
+    val profile = if (active) recording.activityProfile else settings.recordingActivity
     val hiking = profile == PhoneActivityProfile.HIKE
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // On a narrow phone the status needs the room more than an activity that can no longer change.

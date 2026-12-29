@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -12,13 +11,13 @@ import kotlinx.coroutines.sync.withLock
  */
 internal class PhoneLibraryGpxSummaryStore {
     private class Snapshot(
-        val settings: Pair<PhoneMapGpxSettings, PhoneGeneralSettings>,
+        val settings: PhoneMapGpxSettings,
         val summaries: Map<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>,
     )
 
     private val mutex = Mutex()
     private val cache = mutableMapOf<PhoneLibrarySummaryKey, PhoneLibraryGpxSummary?>()
-    private var cacheSettings: Pair<PhoneMapGpxSettings, PhoneGeneralSettings>? = null
+    private var cacheSettings: PhoneMapGpxSettings? = null
 
     @Volatile
     private var snapshot: Snapshot? = null
@@ -27,9 +26,8 @@ internal class PhoneLibraryGpxSummaryStore {
     fun known(
         keys: List<PhoneLibrarySummaryKey>,
         gpxSettings: PhoneMapGpxSettings,
-        generalSettings: PhoneGeneralSettings,
     ): Map<String, PhoneLibraryGpxSummary?> {
-        val current = snapshot?.takeIf { it.settings == gpxSettings to generalSettings } ?: return emptyMap()
+        val current = snapshot?.takeIf { it.settings == gpxSettings } ?: return emptyMap()
         return keys.filter(current.summaries::containsKey).associate { it.itemKey to current.summaries[it] }
     }
 
@@ -37,10 +35,9 @@ internal class PhoneLibraryGpxSummaryStore {
     suspend fun summaries(
         inputs: List<Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>>,
         gpxSettings: PhoneMapGpxSettings,
-        generalSettings: PhoneGeneralSettings,
     ): Map<String, PhoneLibraryGpxSummary?> =
-        withCache(gpxSettings, generalSettings) { settings ->
-            calculatePhoneLibrarySummaries(inputs, cache, settings)
+        withCache(gpxSettings) {
+            calculatePhoneLibrarySummaries(inputs, cache, gpxSettings)
         }
 
     /**
@@ -50,12 +47,11 @@ internal class PhoneLibraryGpxSummaryStore {
     suspend fun summary(
         input: Pair<PhoneLibrarySummaryKey, PhoneLibraryItem>,
         gpxSettings: PhoneMapGpxSettings,
-        generalSettings: PhoneGeneralSettings,
     ): PhoneLibraryGpxSummary? =
-        withCache(gpxSettings, generalSettings) { settings ->
+        withCache(gpxSettings) {
             val (key, _) = input
             val own = cache.filterKeys { it == key }.toMutableMap()
-            calculatePhoneLibrarySummaries(listOf(input), own, settings)
+            calculatePhoneLibrarySummaries(listOf(input), own, gpxSettings)
             cache += own
             own[key]
         }
@@ -63,19 +59,17 @@ internal class PhoneLibraryGpxSummaryStore {
     /** Runs [calculate] alone on the cache, emptied first when the settings changed, and publishes the result. */
     private suspend fun <T> withCache(
         gpxSettings: PhoneMapGpxSettings,
-        generalSettings: PhoneGeneralSettings,
-        calculate: suspend (PhoneLibrarySummarySettings) -> T,
+        calculate: suspend () -> T,
     ): T =
         mutex.withLock {
-            val settings = gpxSettings to generalSettings
-            if (cacheSettings != settings) {
+            if (cacheSettings != gpxSettings) {
                 cache.clear()
-                cacheSettings = settings
+                cacheSettings = gpxSettings
             }
             try {
-                calculate(PhoneLibrarySummarySettings(gpxSettings, generalSettings))
+                calculate()
             } finally {
-                snapshot = Snapshot(settings, cache.toMap())
+                snapshot = Snapshot(gpxSettings, cache.toMap())
             }
         }
 

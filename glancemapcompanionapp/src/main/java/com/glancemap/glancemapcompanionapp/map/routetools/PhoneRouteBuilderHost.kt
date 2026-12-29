@@ -87,6 +87,7 @@ internal class PhoneRouteBuilderController(
                     if (mode.startsInPanel()) screen.onOpenPanel()
                 }
             },
+            onActivity = viewModel::chooseActivity,
             onPlanAcrossDays = screen.onPlanAcrossDays?.let { onPlan -> { confirmDiscard(onPlan) } },
             onOpenSettings = screen.onOpenSettings,
             onReturnToStart = viewModel::returnToStart,
@@ -108,8 +109,8 @@ internal fun PhoneRouteBuilderEffects(
     val currentScreen by rememberUpdatedState(screen)
     val currentOnClosePanel by rememberUpdatedState(onClosePanel)
     val currentOnLeft by rememberUpdatedState(onLeft)
-    LaunchedEffect(screen.gpxSettings, screen.generalSettings) {
-        viewModel.updatePacing(screen.gpxSettings, screen.generalSettings)
+    LaunchedEffect(screen.gpxSettings) {
+        viewModel.updatePacing(screen.gpxSettings)
     }
     LaunchedEffect(screen.gpxItems, screen.state.isOpen) {
         viewModel.updateEditableRoutes(screen.gpxItems)

@@ -10,8 +10,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.gson.Gson
 import com.google.gson.JsonParseException
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -46,6 +49,14 @@ internal class PhoneLibraryOrganizationStore(
         }
     }
 
+    /** For readers that only follow it: the default one when the saved one cannot be read. */
+    fun loadOrDefault(): PhoneLibraryOrganization =
+        try {
+            load()
+        } catch (_: IOException) {
+            PhoneLibraryOrganization().localized()
+        }
+
     fun save(organization: PhoneLibraryOrganization) {
         val validated = validatePhoneLibraryOrganization(organization)
         if (!preferences.edit().putString("organization", gson.toJson(validated)).commit()) {
@@ -68,18 +79,19 @@ internal class PhoneLibraryOrganizationStore(
 
     val changes =
         callbackFlow {
-            fun publish() {
-                try {
-                    trySend(load())
-                } catch (_: IOException) {
-                    trySend(PhoneLibraryOrganization().localized())
-                }
-            }
-            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> publish() }
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(loadOrDefault()) }
             preferences.registerOnSharedPreferenceChangeListener(listener)
-            publish()
+            trySend(loadOrDefault())
             awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
+
+    /** One event each time a GPX's Hike | Bike changed, so its times must be worked out again. */
+    val activityChanges: Flow<Unit> =
+        changes
+            .map { it.entries.mapNotNull { (key, entry) -> entry.activity?.let { choice -> key to choice } }.toSet() }
+            .distinctUntilChanged()
+            .drop(1)
+            .map { }
 
     private companion object {
         val writeLock = Mutex()

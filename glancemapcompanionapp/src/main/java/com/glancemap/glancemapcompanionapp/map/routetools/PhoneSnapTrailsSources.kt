@@ -9,6 +9,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.library.pacing
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
@@ -92,7 +93,7 @@ private fun readRecording(
 /** A recording carries the watch's or phone's activity statistics, or a time on its points. */
 internal fun ParsedCompanionRoute.isRecording(): Boolean = activityStatistics != null || points.any { it.hasTimestamp }
 
-/** A new Library route, selected, then filed in the recording's folder with its Hike/Bike type. */
+/** A new Library route with the recording's Hike/Bike type, selected, then filed in its folder. */
 private suspend fun saveSnappedRoute(
     application: Application,
     repository: RouteLibraryRepository,
@@ -105,13 +106,13 @@ private suspend fun saveSnappedRoute(
             gpxBytes = save.gpxBytes,
             points = save.points,
         )
-    val saved = withContext(Dispatchers.IO) { repository.saveGeneratedRoute(output) }
+    val saved = withContext(Dispatchers.IO) { repository.saveGeneratedRoute(output, save.activity.pacing()) }
     val route = checkNotNull(saved.selectedRoute) { "The snapped route was not saved." }
     val item = PhoneLibraryItem.Gpx(route)
     withContext(Dispatchers.IO) {
         PhoneLibraryOrganizationStore(application).update { current ->
             val folder = save.folderId?.takeIf { current.folder(it) != null }
-            current.move(item, folder).classify(item, save.activity)
+            current.move(item, folder)
         }
     }
     RouteLibraryUpdates.notifyChanged()

@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.tools
 
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,14 +47,12 @@ class MapToolSettingsSearchIndexTest {
     }
 
     @Test
-    fun settingsOfTheOtherActivityAreLeftOut() {
-        val hike = settingsSearchEntries(PhoneActivityProfile.HIKE).map { it.label }
-        val bike = settingsSearchEntries(PhoneActivityProfile.BIKE).map { it.label }
-        assertTrue(R.string.map_tools_settings_backpack_weight in hike)
-        assertFalse(R.string.map_tools_settings_bike_weight in hike)
-        assertTrue(R.string.map_tools_settings_bike_weight in bike)
-        assertFalse(R.string.phone_route_max_difficulty in bike)
-        assertFalse(R.string.phone_route_advanced_hike in bike)
+    fun hikeAndBikeSettingsAreBothFoundBecauseTheirPagesHaveASwitch() {
+        val found = settingsSearchIndex.map { it.label }
+        assertTrue(R.string.map_tools_settings_backpack_weight in found)
+        assertTrue(R.string.map_tools_settings_bike_weight in found)
+        assertTrue(R.string.phone_route_max_difficulty in found)
+        assertTrue(R.string.phone_route_advanced_hike in found)
     }
 
     @Test

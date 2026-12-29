@@ -411,7 +411,6 @@
     <string name="phone_rec_profile_hike">Hike</string>
     <string name="phone_rec_profile_bike">Bike</string>
     <string name="phone_rec_settings_title">Recording settings</string>
-    <string name="phone_rec_settings_activity">Activity</string>
     <string name="phone_rec_gps_preset">GPS profile: %1$s</string>
     <string name="phone_rec_screen_on_interval">GPS fix, screen on</string>
     <string name="phone_rec_screen_off_interval">GPS fix, screen off</string>
@@ -693,7 +692,7 @@
     <string name="map_tools_settings_data_title">Data &amp; offline</string>
     <string name="map_tools_settings_general_heading">General</string>
     <string name="map_tools_settings_library_heading">Routes, POIs &amp; maps</string>
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · weights and language</string>
+    <string name="map_tools_settings_profile_summary">%1$s · weights and language</string>
     <string name="map_tools_settings_recording_summary">Auto-pause, vibration, elevation and sensors</string>
     <string name="map_tools_settings_gps_title">GPS settings</string>
     <string name="map_tools_settings_gps_summary">GPS preset, fix intervals and track smoothing</string>
@@ -747,7 +746,6 @@
     <string name="map_tools_settings_time_format_12">12-hour</string>
     <string name="map_tools_settings_units_metric">Metric</string>
     <string name="map_tools_settings_units_imperial">Imperial</string>
-    <string name="map_tools_settings_activity_profile">Activity</string>
     <string name="map_tools_settings_activity_hike">Hike</string>
     <string name="map_tools_settings_activity_bike">Bike</string>
     <string name="map_tools_settings_body_weight">Body weight</string>

@@ -30,8 +30,8 @@ internal fun PhoneHikeActivitySwitch(
     pace: String,
     onActivity: (PhoneActivityProfile) -> Unit,
 ) {
-    val other = if (activity == PhoneActivityProfile.BIKE) PhoneActivityProfile.HIKE else PhoneActivityProfile.BIKE
-    val name = stringResource(activityLabel(activity))
+    val other = activity.other
+    val name = stringResource(phoneActivityLabel(activity))
     val current = if (pace.isEmpty()) name else stringResource(R.string.hike_activity_with_pace, name, pace)
     IconButton(
         onClick = { onActivity(other) },
@@ -40,8 +40,8 @@ internal fun PhoneHikeActivitySwitch(
         // The small chevron says the icon is a choice, not a status.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                activityIcon(activity),
-                stringResource(R.string.hike_activity_switch, current, stringResource(activityLabel(other))),
+                phoneActivityIcon(activity),
+                stringResource(R.string.hike_activity_switch, current, stringResource(phoneActivityLabel(other))),
                 Modifier.size(22.dp),
             )
             Icon(Icons.Default.ArrowDropDown, null, Modifier.size(16.dp))
@@ -49,12 +49,16 @@ internal fun PhoneHikeActivitySwitch(
     }
 }
 
-private fun activityIcon(profile: PhoneActivityProfile): ImageVector {
+/** The activity one tap switches to. */
+internal val PhoneActivityProfile.other: PhoneActivityProfile
+    get() = if (this == PhoneActivityProfile.BIKE) PhoneActivityProfile.HIKE else PhoneActivityProfile.BIKE
+
+internal fun phoneActivityIcon(profile: PhoneActivityProfile): ImageVector {
     val bike = profile == PhoneActivityProfile.BIKE
     return if (bike) Icons.AutoMirrored.Filled.DirectionsBike else Icons.Default.Hiking
 }
 
-private fun activityLabel(profile: PhoneActivityProfile): Int {
+internal fun phoneActivityLabel(profile: PhoneActivityProfile): Int {
     val bike = profile == PhoneActivityProfile.BIKE
     return if (bike) R.string.hike_activity_bike else R.string.hike_activity_hike
 }

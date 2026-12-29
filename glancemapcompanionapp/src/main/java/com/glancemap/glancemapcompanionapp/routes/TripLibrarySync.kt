@@ -174,7 +174,8 @@ internal class TripLibrarySync(
         val link = progress.link
         val folderId = link.routeFolderId ?: return
         val wanted = tripLibraryWantedDays(days, names)
-        val libraryNames = routes.load().routes.associate { it.id to it.displayName }
+        val library = routes.load().routes.associateBy(RouteLibraryRoute::id)
+        val libraryNames = library.mapValues { (_, route) -> route.displayName }
         val changes = tripLibraryDayChanges(wanted, link.days, libraryNames)
         val written = link.days.filterKeys { id -> wanted.any { it.day.id == id } }.toMutableMap()
         changes.delete.forEach { routes.deleteRoute(it) }
@@ -196,7 +197,8 @@ internal class TripLibrarySync(
         created.forEach { (want, id) -> written[want.day.id] = TripLibraryDayFile(id, want.contentKey) }
         val filed = created.mapTo(LinkedHashSet()) { it.second } + refiled
         if (filed.isNotEmpty()) {
-            organizations.update { it.withTripEntries(filed.map(::tripRouteKey), folderId) }
+            val sources = created.associate { (want, id) -> tripRouteKey(id) to library[want.day.routeId] }
+            organizations.update { it.withTripEntries(filed.map(::tripRouteKey), folderId, it.activitiesOf(sources)) }
         }
         val changed =
             filed.isNotEmpty() ||

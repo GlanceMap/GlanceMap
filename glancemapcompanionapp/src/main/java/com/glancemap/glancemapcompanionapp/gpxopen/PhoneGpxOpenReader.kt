@@ -3,16 +3,18 @@ package com.glancemap.glancemapcompanionapp.gpxopen
 import android.content.Context
 import android.net.Uri
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
+import com.glancemap.glancemapcompanionapp.library.pacing
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.buildPhoneMapGpxAnalysis
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
 import com.glancemap.glancemapcompanionapp.refuges.GpxWaypointPoiImporter
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.RouteLibraryRepository
 import com.glancemap.glancemapcompanionapp.transfer.resolveGpxFileName
+import com.glancemap.trailcore.profile.durationSeconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,6 +47,13 @@ internal class PhoneGpxOpenReader(
         if (parsed.points.isEmpty() && poiCount == 0) return null
         val fileName = resolveGpxFileName(context, uri, text)
         val displayName = phoneGpxDisplayNameFromFileName(fileName)
+        val settings = PhoneMapGpxSettingsPreferences(context).load()
+        val analysis =
+            parsed.points.takeIf { it.isNotEmpty() }?.let { points ->
+                val track = PhoneMapGpxTrack(OPENED_TRACK_ID, points)
+                val item = PhoneMapGpxItem(OPENED_TRACK_ID, displayName, track, enabled = false)
+                buildPhoneMapGpxAnalysis(item, settings)
+            }
         return PhoneGpxOpenFile(
             uri = uri,
             fileName = fileName,
@@ -52,20 +61,16 @@ internal class PhoneGpxOpenReader(
             points = parsed.points,
             waypoints = parsed.waypoints,
             poiCount = poiCount,
-            analysis =
-                parsed.points.takeIf { it.isNotEmpty() }?.let { points ->
-                    buildPhoneMapGpxAnalysis(
-                        item =
-                            PhoneMapGpxItem(
-                                id = OPENED_TRACK_ID,
-                                displayName = displayName,
-                                track = PhoneMapGpxTrack(OPENED_TRACK_ID, points),
-                                enabled = false,
-                            ),
-                        settings = PhoneMapGpxSettingsPreferences(context).load(),
-                        generalSettings = PhoneGeneralSettingsPreferences(context).load(),
-                    )
-                },
+            analysis = analysis,
+            estimatedSeconds =
+                analysis
+                    ?.run {
+                        PhoneLibraryActivity.entries.associateWith { activity ->
+                            settings
+                                .toTrailPacingConfig(totalDistanceMeters, activity.pacing())
+                                .durationSeconds(totalDistanceMeters, totalAscentMeters, totalDescentMeters)
+                        }
+                    }.orEmpty(),
             defaultActivity =
                 if (parsed.activityStatistics?.activityProfile.equals("BIKE", ignoreCase = true)) {
                     PhoneLibraryActivity.BIKE

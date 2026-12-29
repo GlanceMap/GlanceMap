@@ -52,6 +52,7 @@ import kotlin.math.cos
 @Composable
 internal fun PhoneGpxOpenOverview(
     files: List<PhoneGpxOpenFile>,
+    choices: PhoneGpxOpenChoices,
     display: PhoneGpxOpenDisplay,
 ) {
     val single = files.singleOrNull()
@@ -59,7 +60,8 @@ internal fun PhoneGpxOpenOverview(
     if (single != null && analysis != null) {
         Row(Modifier.height(112.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TrackShapes(files, display, Modifier.width(132.dp).fillMaxHeight())
-            OverviewStats(single, analysis, display, Modifier.weight(1f).fillMaxHeight())
+            val seconds = single.estimatedSeconds(choices)
+            OverviewStats(single, analysis, seconds, display, Modifier.weight(1f).fillMaxHeight())
         }
         ElevationProfile(analysis, display)
     } else {
@@ -72,6 +74,7 @@ internal fun PhoneGpxOpenOverview(
 private fun OverviewStats(
     file: PhoneGpxOpenFile,
     analysis: PhoneMapGpxAnalysis,
+    estimatedSeconds: Double?,
     display: PhoneGpxOpenDisplay,
     modifier: Modifier,
 ) {
@@ -87,7 +90,7 @@ private fun OverviewStats(
                 ),
                 PhoneMapPopupStat(
                     stringResource(R.string.gpx_open_time),
-                    "~" + format.duration(analysis.estimatedDurationSeconds),
+                    "~" + format.duration(estimatedSeconds),
                 ),
             ),
             listOf(

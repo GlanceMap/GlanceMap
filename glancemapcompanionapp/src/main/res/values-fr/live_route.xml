@@ -21,6 +21,4 @@
     <string name="map_start_point_picked">Départ : point choisi</string>
     <string name="map_start_point_use_gps">Utiliser le GPS</string>
     <string name="map_live_route_start_over">Recommencer</string>
-    <string name="map_start_point_source_point">Point</string>
-    <string name="map_start_point_source_gps">GPS</string>
 </resources>

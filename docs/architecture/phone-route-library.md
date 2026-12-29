@@ -71,6 +71,30 @@ trace's green (`PHONE_RECORDING_TRACK_COLOR_ARGB`), above the other tracks, what
 general colour, colour mode and opacity. Its width and arrows follow the general
 settings. Once saved it takes its folder's appearance.
 
+## Hike or Bike
+
+There is no app-wide hike or bike mode on the phone (the watch keeps its own). Each route has its own choice, the
+Hike | Bike in its Library details (`PhoneLibraryEntryOrganization.activity`). Without a choice a recording counts as
+the activity it was recorded with and any other GPX as a hike. `routeActivity` is the one place that decides this,
+and everything about the route uses it: its Library and map card times, route analysis, the Activity, phone guidance
+started on it, and a trip day's times and calories. The route list and the open trip are read again when a choice
+changes (`PhoneLibraryOrganizationStore.activityChanges`); an Activity tab already open keeps its pace until the route
+is opened again. The Hike / Bike switch in the Activity's header is a choice for that plan only and wins there.
+
+Where a choice starts, and what it changes:
+
+| Place | Starts on | Changes |
+| --- | --- | --- |
+| User profile, weights | Record's last choice | only which weights are shown |
+| New route, live routing, Navigate to this place | the last new route's choice (`PhoneGpxToolPreferences.lastRouteActivity`) | the route type, the time, and the choice the route is saved with |
+| Route tools on an existing route (Extend, Modify) | that route's own | that new route only |
+| Record card and panel | Record's last choice (`PhoneGeneralSettings.recordingActivity`) | the recording's GPS preset, auto-pause, smoothing and dashboard |
+| Route creation, GPX speed, Recording and dashboard settings | the choice in use there | only which set is edited |
+
+The first two fall back to Record's last choice until one was made; it is stored under the old mode's key
+(`activity_profile`), so an update starts where the old mode was. Day files a trip writes start with the choice of the
+route they are cut from (`activitiesOf`), and a trip's own copy of a day keeps that day's (`withActivityOf`).
+
 The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
 Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded
 activity, made in the app), so a route sorted into a preset automatically takes that

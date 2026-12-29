@@ -20,8 +20,8 @@ private data class PhoneLibraryGuidanceRoute(
 )
 
 /**
- * Reads a Library item's track for guidance. A GPX that is the selected trip day's route starts where that
- * day starts. Runs on the IO dispatcher.
+ * Reads a Library item's track for guidance, paced with its own Hike | Bike. A GPX that is the selected trip
+ * day's route starts where that day starts. Runs on the IO dispatcher.
  */
 internal suspend fun phoneLibraryGuidanceDraft(
     item: PhoneLibraryItem,
@@ -36,13 +36,14 @@ internal suspend fun phoneLibraryGuidanceDraft(
     }
     val general = PhoneGeneralSettingsPreferences(context).load()
     val gpx = PhoneMapGpxSettingsPreferences(context).load()
+    val activity = item.routeActivity(PhoneLibraryOrganizationStore(context).loadOrDefault())
     return PhoneGuidanceRouteDraft(
         trackId = item.key,
         trackTitle = route.title,
         points = route.points,
         routeOffsetMeters = route.offsetMeters,
-        activityProfile = general.activityProfile.storageValue,
-        etaConfig = phoneGuidanceEtaConfig(gpx, general),
+        activityProfile = activity.storageValue,
+        etaConfig = phoneGuidanceEtaConfig(gpx, general, activity),
     )
 }
 

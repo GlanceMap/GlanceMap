@@ -1504,7 +1504,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_settings_data_title">Données &amp; hors ligne</string>
     <string name="map_tools_settings_general_heading">Général</string>
     <string name="map_tools_settings_library_heading">Itinéraires, POI &amp; cartes</string>
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · poids et langue</string>
+    <string name="map_tools_settings_profile_summary">%1$s · poids et langue</string>
     <string name="map_tools_settings_recording_summary">Pause automatique, vibrations, altitude et capteurs</string>
     <string name="map_tools_settings_gps_title">GPS</string>
     <string name="map_tools_settings_gps_summary">Profil GPS, intervalles de position et lissage des traces</string>
@@ -1552,7 +1552,6 @@ Pourquoi cela serait utile :
     <string name="map_tools_settings_time_format_system">Système (%1$s)</string>
     <string name="map_tools_settings_time_format_24">24 heures</string>
     <string name="map_tools_settings_time_format_12">12 heures</string>
-    <string name="map_tools_settings_activity_profile">Profil d’activité</string>
     <string name="map_tools_settings_body_weight">Poids</string>
     <string name="map_tools_settings_backpack_weight">Poids du sac à dos</string>
     <string name="map_tools_settings_resting_kcal">Énergie au repos</string>
@@ -1576,7 +1575,6 @@ Pourquoi cela serait utile :
     <string name="phone_rec_status_saved">Enregistrement sauvegardé dans la bibliothèque.</string>
     <string name="phone_rec_status_permission">L’autorisation d’accéder à la position est nécessaire pour enregistrer.</string>
     <string name="phone_rec_settings_title">Paramètres d’enregistrement</string>
-    <string name="phone_rec_settings_activity">Activité</string>
     <string name="phone_rec_gps_preset">Profil GPS : %1$s</string>
     <string name="phone_rec_screen_on_interval">Position GPS, écran allumé</string>
     <string name="phone_rec_screen_off_interval">Position GPS, écran éteint</string>

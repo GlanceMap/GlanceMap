@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.library
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
@@ -26,7 +26,7 @@ class PhoneLibraryGpxSummaryTest {
                         "<trkpt lat=\"47.01\" lon=\"11\"/></trkseg></trk></gpx>"
                 ).byteInputStream(),
             )
-        val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneGeneralSettings())
+        val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneActivityProfile.HIKE)
         assertTrue(summary.distanceMeters > 1000.0)
         assertNull(summary.ascentMeters)
         assertNull(summary.descentMeters)
@@ -56,7 +56,7 @@ class PhoneLibraryGpxSummaryTest {
                     calculatePhoneLibrarySummaries(
                         items.map { requireNotNull(it.summaryKey()) to it },
                         cache,
-                        PhoneLibrarySummarySettings(PhoneMapGpxSettings(), PhoneGeneralSettings()),
+                        PhoneMapGpxSettings(),
                         onSummary = { key, _ ->
                             if (key == items[0].key) assertFalse(cache.containsKey(items[1].summaryKey()))
                             published.add(key)
@@ -95,7 +95,7 @@ class PhoneLibraryGpxSummaryTest {
                         "</trkseg></trk></gpx>"
                 ).byteInputStream(),
             )
-        val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneGeneralSettings())
+        val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneActivityProfile.HIKE)
         assertEquals(20.0, requireNotNull(summary.ascentMeters), 0.01)
         assertNull(summary.durationSeconds)
     }

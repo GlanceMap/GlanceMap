@@ -1,6 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import org.junit.Assert.assertEquals
@@ -19,7 +19,7 @@ class PhoneMapGpxAnalysisTest {
                 )
             }
         val item = PhoneMapGpxItem("route", "Route", PhoneMapGpxTrack("route", points), enabled = true)
-        val analysis = buildPhoneMapGpxAnalysis(item, PhoneMapGpxSettings(), PhoneGeneralSettings(), maxSamples = 4)
+        val analysis = buildPhoneMapGpxAnalysis(item, PhoneMapGpxSettings(), maxSamples = 4)
 
         assertEquals(listOf(false, false, true, false), analysis.samples.map { it.startsNewSegment })
     }
@@ -46,13 +46,11 @@ class PhoneMapGpxAnalysisTest {
             buildPhoneMapGpxAnalysis(
                 item = item,
                 settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = 1f),
-                generalSettings = PhoneGeneralSettings(),
             )
         val fast =
             buildPhoneMapGpxAnalysis(
                 item = item,
                 settings = PhoneMapGpxSettings(flatSpeedMetersPerSecond = 2f),
-                generalSettings = PhoneGeneralSettings(),
             )
 
         assertEquals(3, slow.pointCount)
@@ -62,6 +60,17 @@ class PhoneMapGpxAnalysisTest {
         assertEquals(100.0, slow.minElevationMeters!!, 0.001)
         assertEquals(200.0, slow.maxElevationMeters!!, 0.001)
         assertTrue(fast.estimatedDurationSeconds < slow.estimatedDurationSeconds)
+    }
+
+    @Test
+    fun aBikeRouteIsTimedAsARide() {
+        val points = listOf(TrailPoint(GeoPoint(46.0, 6.0)), TrailPoint(GeoPoint(46.0, 6.1)))
+        val hike = PhoneMapGpxItem("route", "Route", PhoneMapGpxTrack("route", points), enabled = true)
+        val seconds = { item: PhoneMapGpxItem ->
+            buildPhoneMapGpxAnalysis(item, PhoneMapGpxSettings()).estimatedDurationSeconds
+        }
+
+        assertTrue(seconds(hike.copy(activity = PhoneActivityProfile.BIKE)) < seconds(hike) / 4)
     }
 
     @Test
@@ -85,7 +94,6 @@ class PhoneMapGpxAnalysisTest {
             buildPhoneMapGpxAnalysis(
                 item = item,
                 settings = PhoneMapGpxSettings(),
-                generalSettings = PhoneGeneralSettings(),
                 maxSamples = 4,
             )
 

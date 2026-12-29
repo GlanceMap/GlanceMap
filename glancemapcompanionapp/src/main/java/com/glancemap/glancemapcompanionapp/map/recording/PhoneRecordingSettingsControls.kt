@@ -70,7 +70,7 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
     LaunchedEffect(context) {
         val loaded = preferences.load()
         PhoneRecordingSettingsState.publish(
-            loaded.withGpsPreset(general.settings.activityProfile, loaded.gpsUsageProfile),
+            loaded.withGpsPreset(general.settings.recordingActivity, loaded.gpsUsageProfile),
         )
         // Existing active service/draft is restored; opening this panel never starts a new recording.
         requestPhoneRecordingRestoreIfPending(context)
@@ -81,7 +81,7 @@ internal fun rememberPhoneRecordingSettingsControls(general: MapToolsGeneralStat
         settings = settings,
         preferences = preferences,
         active = active,
-        profile = if (active) recording.activityProfile else general.settings.activityProfile,
+        profile = if (active) recording.activityProfile else general.settings.recordingActivity,
         isMetric = general.settings.isMetric,
     )
 }

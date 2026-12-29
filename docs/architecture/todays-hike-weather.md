@@ -138,7 +138,8 @@ by up to half the strip, ±4 hours; holding the finger at either end keeps it mo
 (`PhoneHikeStartJog`): 15 minutes every half second at first, then 30, then an hour, with a light haptic tick at each
 hour and the start and arrival label following. Sliding back off the end stops it and the slide goes on 1:1; the
 whole shift stays within a day either way. The pace
-follows a per-plan Hike/Bike choice, kept with the plan. "Arrive by" works the start back from the planned
+follows the route's own Hike | Bike in the Library, or the switch in the header once it was used: a per-plan
+choice, kept with the plan. "Arrive by" works the start back from the planned
 duration and saves it as the start. Tapping the departure or arrival time opens one untitled time dialog
 (`PhoneHikeScheduleDialog`): a Start at / Arrive by segmented control, Now, Today, Tomorrow and a calendar
 button in one row, the hour and minute fields, a line with the picked day and the computed other time, and a

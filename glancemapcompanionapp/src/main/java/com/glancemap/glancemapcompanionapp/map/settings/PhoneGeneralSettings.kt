@@ -25,7 +25,8 @@ internal enum class PhoneActivityProfile(
 /** Phone-side general settings shared by map, routing, and future activity calculations. */
 internal data class PhoneGeneralSettings(
     val isMetric: Boolean = true,
-    val activityProfile: PhoneActivityProfile = PhoneActivityProfile.HIKE,
+    /** The Hike | Bike Record starts with: its last choice. Routes and settings pages have their own. */
+    val recordingActivity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
     val userWeightKg: Float = DEFAULT_PHONE_USER_WEIGHT_KG,
     val backpackWeightKg: Float = DEFAULT_PHONE_BACKPACK_WEIGHT_KG,
     val bikeWeightKg: Float = DEFAULT_PHONE_BIKE_WEIGHT_KG,
@@ -60,7 +61,7 @@ internal class PhoneGeneralSettingsPreferences(
     fun load(): PhoneGeneralSettings =
         PhoneGeneralSettings(
             isMetric = preferences.getBoolean(KEY_IS_METRIC, true),
-            activityProfile =
+            recordingActivity =
                 PhoneActivityProfile.fromStorageValue(
                     preferences.getString(KEY_ACTIVITY_PROFILE, PhoneActivityProfile.HIKE.storageValue),
                 ),
@@ -120,7 +121,7 @@ internal class PhoneGeneralSettingsPreferences(
         preferences
             .edit()
             .putBoolean(KEY_IS_METRIC, normalized.isMetric)
-            .putString(KEY_ACTIVITY_PROFILE, normalized.activityProfile.storageValue)
+            .putString(KEY_ACTIVITY_PROFILE, normalized.recordingActivity.storageValue)
             .putFloat(KEY_USER_WEIGHT_KG, normalized.userWeightKg)
             .putFloat(KEY_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg)
             .putFloat(KEY_BIKE_WEIGHT_KG, normalized.bikeWeightKg)

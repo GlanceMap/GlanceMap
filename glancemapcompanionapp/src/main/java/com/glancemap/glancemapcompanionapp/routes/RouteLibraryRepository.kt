@@ -7,10 +7,16 @@ import android.util.AtomicFile
 import androidx.core.content.FileProvider
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.diagnostics.CompanionJourneyDiagnostics
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryRouteSortFacts
+import com.glancemap.glancemapcompanionapp.library.libraryActivity
+import com.glancemap.glancemapcompanionapp.library.pacing
+import com.glancemap.glancemapcompanionapp.library.routeActivity
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.gpx.phoneGpxDisplayNameFromFileName
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPacingConfig
@@ -25,6 +31,7 @@ import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 /**
@@ -89,6 +96,8 @@ data class RouteLibraryRouteDetails(
     val profile: TrailRouteProfile,
     val waypoints: List<RouteLibraryWaypoint>,
     val pacing: TrailPacingConfig = TrailPacingConfig(),
+    /** The route's own Hike | Bike, which [pacing] is for, as [PhoneActivityProfile] stores it. */
+    val activityProfile: String = PhoneActivityProfile.HIKE.storageValue,
 )
 
 data class RouteLibraryWaypoint(
@@ -123,7 +132,7 @@ class RouteLibraryRepository(
     private val indexFile: File
         get() = File(routesDirectory, INDEX_FILE_NAME)
     private val gpxSettingsPreferences = PhoneMapGpxSettingsPreferences(appContext)
-    private val generalSettingsPreferences = PhoneGeneralSettingsPreferences(appContext)
+    private val organizations = PhoneLibraryOrganizationStore(appContext)
 
     override suspend fun load(): RouteLibraryUiState =
         mutex.withLock {
@@ -233,9 +242,21 @@ class RouteLibraryRepository(
                 }
             }
 
-    suspend fun saveGeneratedRoute(
+    /** Saves a route made in the app under its Hike | Bike, which times it from then on. */
+    internal suspend fun saveGeneratedRoute(
         output: BRouterRouteOutput,
-    ): RouteLibraryUiState = saveGpxRoute(output.title, output.gpxBytes, createdInApp = true)
+        activity: PhoneActivityProfile,
+    ): RouteLibraryUiState {
+        val saved = saveGpxRoute(output.title, output.gpxBytes, createdInApp = true)
+        val route = saved.selectedRoute ?: return saved
+        return try {
+            organizations.update { it.classify(PhoneLibraryItem.Gpx(route), activity.libraryActivity()) }
+            publishedState(saved.routes, saved.selectedRouteId)
+        } catch (_: IOException) {
+            // The route itself is saved; it counts as a hike until its choice is made in the Library.
+            saved
+        }
+    }
 
     /**
      * Shared GPX import/index flow for generated and discovered routes. [replace] saves under a fixed id: a new
@@ -410,10 +431,7 @@ class RouteLibraryRepository(
             val profile =
                 buildTrailRouteProfile(
                     parsedRoute.points,
-                    gpxSettingsPreferences.load().toTrailPacingConfig(
-                        parsedRoute.points,
-                        generalSettingsPreferences.load(),
-                    ),
+                    gpxSettingsPreferences.load().toTrailPacingConfig(parsedRoute.points, activityOf(route)),
                 )
             if (day.isWholeRoute(profile.totalDistanceMeters)) {
                 return@withLock contentUriForFile(sourceFile)
@@ -455,16 +473,14 @@ class RouteLibraryRepository(
             val file = File(routesDirectory, route.storedFileName)
             if (!file.isFile) return@withLock null
             val parsed = file.inputStream().use(CompanionGpxRouteParser::parse)
-            val pacing =
-                gpxSettingsPreferences.load().toTrailPacingConfig(
-                    parsed.points,
-                    generalSettingsPreferences.load(),
-                )
+            val activity = activityOf(route)
+            val pacing = gpxSettingsPreferences.load().toTrailPacingConfig(parsed.points, activity)
             val profile = buildTrailRouteProfile(parsed.points, pacing)
             RouteLibraryRouteDetails(
                 route = route,
                 profile = profile,
                 pacing = pacing,
+                activityProfile = activity.storageValue,
                 waypoints =
                     parsed.waypoints
                         .mapNotNull { waypoint ->
@@ -565,14 +581,11 @@ class RouteLibraryRepository(
         select: Boolean = true,
     ): RouteLibraryUiState {
         val id = destination.nameWithoutExtension
-        val profile =
-            buildTrailRouteProfile(
-                parsed.points,
-                gpxSettingsPreferences.load().toTrailPacingConfig(
-                    parsed.points,
-                    generalSettingsPreferences.load(),
-                ),
-            )
+        val activityProfile = parsed.activityStatistics?.activityProfile.orEmpty()
+        // Shown times are worked out again from the totals, with the route's choice in the Library.
+        val activity = PhoneLibraryRouteSortFacts(isRecording, activityProfile).defaultActivity.pacing()
+        val pacing = gpxSettingsPreferences.load().toTrailPacingConfig(parsed.points, activity)
+        val profile = buildTrailRouteProfile(parsed.points, pacing)
         val firstThirtyMinutes =
             profile.windowFromDistance(
                 startDistanceMeters = 0.0,
@@ -599,7 +612,7 @@ class RouteLibraryRepository(
                 isRecording = isRecording,
                 sourceExportId = sourceExportId,
                 publishedTrailId = publishedTrailId,
-                activityProfile = parsed.activityStatistics?.activityProfile.orEmpty(),
+                activityProfile = activityProfile,
             )
         val previous = readIndex()
         val next =
@@ -616,15 +629,21 @@ class RouteLibraryRepository(
         return publishedState(next.routes, next.selectedRouteId)
     }
 
-    /** Planned times follow the present speed settings, not the ones each route was saved with. */
+    private fun activityOf(route: RouteLibraryRoute): PhoneActivityProfile {
+        val organization = organizations.loadOrDefault()
+        return PhoneLibraryItem.Gpx(route).routeActivity(organization)
+    }
+
+    /** Planned times follow the present speed settings and each route's Hike | Bike, not the ones it was saved with. */
     private fun publishedState(
         routes: List<RouteLibraryRoute>,
         selectedRouteId: String?,
-    ) = RouteLibraryUiState(
-        routes = routes.timedWith(gpxSettingsPreferences.load(), generalSettingsPreferences.load().activityProfile),
-        selectedRouteId = selectedRouteId,
-        isLoading = false,
-    )
+    ): RouteLibraryUiState {
+        val organization = organizations.loadOrDefault()
+        val timed =
+            routes.timedWith(gpxSettingsPreferences.load()) { PhoneLibraryItem.Gpx(it).routeActivity(organization) }
+        return RouteLibraryUiState(routes = timed, selectedRouteId = selectedRouteId, isLoading = false)
+    }
 
     private fun displayNameFor(uri: Uri): String {
         val documentName =

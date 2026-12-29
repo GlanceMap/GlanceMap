@@ -55,7 +55,6 @@ import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGpsGenera
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.settings.mapToolsSettingsMaintenance
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorageLocation
@@ -465,13 +464,6 @@ internal fun mapToolsSettingsPanel(
                     summary =
                         stringResource(
                             R.string.map_tools_settings_profile_summary,
-                            stringResource(
-                                if (state.settings.activityProfile == PhoneActivityProfile.BIKE) {
-                                    R.string.map_tools_settings_activity_bike
-                                } else {
-                                    R.string.map_tools_settings_activity_hike
-                                },
-                            ),
                             stringResource(state.settings.unitsLabelResource()),
                         ),
                     onClick = {
@@ -579,17 +571,6 @@ private fun MapToolsActivitySettings(
     settings: PhoneGeneralSettings,
     onSettingsChanged: (PhoneGeneralSettings) -> Unit,
 ) {
-    val activityOptions =
-        listOf(
-            PhoneActivityProfile.HIKE to stringResource(R.string.map_tools_settings_activity_hike),
-            PhoneActivityProfile.BIKE to stringResource(R.string.map_tools_settings_activity_bike),
-        )
-    MapToolsMapSettingPicker(
-        label = stringResource(R.string.map_tools_settings_activity_profile),
-        selectedLabel = activityOptions.first { it.first == settings.activityProfile }.second,
-        options = activityOptions,
-        onSelect = { profile -> onSettingsChanged(settings.copy(activityProfile = profile)) },
-    )
     PhoneWeightSettings(settings, onSettingsChanged)
     PhoneRestingEnergySetting(settings, onSettingsChanged)
     MapToolsMapSettingPicker(

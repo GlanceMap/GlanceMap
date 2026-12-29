@@ -1,8 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -21,6 +26,7 @@ class PhoneMapGpxViewModelTest {
     private val routeSource = PhoneMapGpxSource(id = "lake", displayName = "lake.gpx")
     private val folderFile =
         PhoneGpxFolderFile(id = "folder-1", displayName = "ridge.gpx", documentUri = "content://ridge")
+    private val organization = MutableStateFlow(PhoneLibraryOrganization())
     private val routeFailures = mutableMapOf<String, Exception>()
     private val routeReads = mutableListOf<String>()
     private val folderReads = mutableListOf<String>()
@@ -207,6 +213,28 @@ class PhoneMapGpxViewModelTest {
         assertEquals(listOf("bad-index", "no-access"), routeReads)
     }
 
+    @Test
+    fun eachTrackCarriesItsLibraryActivityAndFollowsAChange() {
+        val viewModel = viewModel()
+        organization.value = organization.value.withActivity(routeSource.libraryKey, PhoneLibraryActivity.BIKE)
+        viewModel.synchronize(listOf(routeSource), listOf(folderFile), initiallyEnabledId = null)
+        val activities = {
+            viewModel.uiState.value.items
+                .map { it.activity }
+        }
+        assertEquals(listOf(PhoneActivityProfile.BIKE, PhoneActivityProfile.HIKE), activities())
+
+        organization.value = organization.value.withActivity("gpx/folder-1", PhoneLibraryActivity.BIKE)
+        assertEquals(listOf(PhoneActivityProfile.BIKE, PhoneActivityProfile.BIKE), activities())
+        organization.value = PhoneLibraryOrganization()
+        assertEquals(listOf(PhoneActivityProfile.HIKE, PhoneActivityProfile.HIKE), activities())
+    }
+
+    private fun PhoneLibraryOrganization.withActivity(
+        key: String,
+        activity: PhoneLibraryActivity,
+    ) = copy(entries = entries + (key to PhoneLibraryEntryOrganization(activity = activity)))
+
     private fun viewModel() =
         PhoneMapGpxViewModel(
             PhoneMapGpxDependencies(
@@ -227,6 +255,7 @@ class PhoneMapGpxViewModelTest {
                 enabledPreferences = PhoneMapGpxEnabledPreferences(preferences),
                 io = dispatcher,
             ),
+            organizationChanges = organization,
         )
 
     private fun gpx(latitude: Double): ByteArray =

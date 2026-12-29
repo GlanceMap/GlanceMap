@@ -71,13 +71,14 @@ internal class PhoneMapRouteAnalysisLocator private constructor(
                                 title = analysis.displayName,
                                 points = points,
                                 routeOffsetMeters = 0.0,
-                                etaConfig = phoneGuidanceEtaConfig(analysis.settings, analysis.generalSettings),
+                                etaConfig =
+                                    analysis.run { phoneGuidanceEtaConfig(settings, generalSettings, activity) },
                             ),
                         ),
                     profile =
                         buildTrailRouteProfile(
                             points,
-                            analysis.settings.toTrailPacingConfig(points, analysis.generalSettings),
+                            analysis.settings.toTrailPacingConfig(points, analysis.activity),
                         ),
                 )
             } catch (_: IllegalArgumentException) {

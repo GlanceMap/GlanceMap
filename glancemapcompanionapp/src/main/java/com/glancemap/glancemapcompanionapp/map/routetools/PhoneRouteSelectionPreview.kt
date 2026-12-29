@@ -10,7 +10,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxTrack
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.gpx.toRouteSegments
 import com.glancemap.glancemapcompanionapp.map.gpx.toTrailPacingConfig
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.buildTrailRouteProfile
@@ -102,7 +102,7 @@ internal fun PhoneRouteToolsUiState.extendedRoutePoints(): List<TrailPoint> =
 internal fun buildPhoneRoutedRouteSelectionPreview(
     points: List<TrailPoint>,
     settings: PhoneMapGpxSettings,
-    generalSettings: PhoneGeneralSettings,
+    activity: PhoneActivityProfile,
 ): PhoneRouteSelectionPreview? =
     buildPhoneTrackSelectionPreview(
         trailPoints =
@@ -112,20 +112,20 @@ internal fun buildPhoneRoutedRouteSelectionPreview(
                 points.map { it.copy(elevationMeters = null) }
             },
         settings = settings,
-        generalSettings = generalSettings,
+        activity = activity,
     )
 
 private fun buildPhoneTrackSelectionPreview(
     trailPoints: List<TrailPoint>,
     settings: PhoneMapGpxSettings,
-    generalSettings: PhoneGeneralSettings,
+    activity: PhoneActivityProfile,
 ): PhoneRouteSelectionPreview? {
     if (trailPoints.size < 2) return null
     val elevationAvailableForEveryPoint = trailPoints.all { it.elevationMeters != null }
     val profile =
         buildTrailRouteProfile(
             trailPoints,
-            settings.toTrailPacingConfig(trailPoints, generalSettings),
+            settings.toTrailPacingConfig(trailPoints, activity),
         )
     return PhoneRouteSelectionPreview(
         distanceMeters = profile.totalDistanceMeters,

@@ -28,9 +28,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -61,6 +63,7 @@ class TripPlanViewModel internal constructor(
 
     init {
         refresh()
+        viewModelScope.launch { deps.routes.activityChanges.collect { refresh() } }
     }
 
     fun refresh() {
@@ -769,6 +772,8 @@ internal class TripPlanRoutes(
     val library: RouteLibraryRepository,
     /** See [tripInputRouteId]: a day GPX another trip wrote is copied first. */
     val planInput: suspend (String) -> String = { it },
+    /** A route's Hike | Bike changed in the Library: its days' times and calories are worked out again. */
+    val activityChanges: Flow<Unit> = emptyFlow(),
 )
 
 /** The trip plan's messages. */
@@ -782,7 +787,12 @@ internal fun tripPlanDependencies(application: Application): TripPlanDependencie
     val routes = RouteLibraryRepository(application)
     return TripPlanDependencies(
         tripPlans = TripPlanRepository(application),
-        routes = TripPlanRoutes(routes, tripInputRoute(application, routes)),
+        routes =
+            TripPlanRoutes(
+                library = routes,
+                planInput = tripInputRoute(application, routes),
+                activityChanges = PhoneLibraryOrganizationStore(application).activityChanges,
+            ),
         weather =
             WeatherForecastRepository(
                 provider = OpenMeteoWeatherForecastProvider(),
@@ -813,11 +823,15 @@ private fun tripInputRoute(
         // Unreadable links also stop the trip sync, so no day file is rewritten or deleted meanwhile.
         val links = runCatching { TripLibraryLinkStore(application).load() }.getOrDefault(emptyMap())
         val dayFiles = links.values.flatMapTo(HashSet()) { link -> link.days.values.map { it.routeId } }
-        routes.tripInputRouteId(routeId, dayFiles) { route ->
-            val organization = PhoneLibraryOrganizationStore(application).load()
-            val folder = organization.entries[tripRouteKey(route.id)]?.folderId?.let(organization::folder)
-            listOfNotNull(folder?.name, route.displayName).joinToString(" – ")
-        }
+        val organizations = PhoneLibraryOrganizationStore(application)
+        val inputId =
+            routes.tripInputRouteId(routeId, dayFiles) { route ->
+                val organization = organizations.load()
+                val folder = organization.entries[tripRouteKey(route.id)]?.folderId?.let(organization::folder)
+                listOfNotNull(folder?.name, route.displayName).joinToString(" – ")
+            }
+        if (inputId != routeId) organizations.update { it.withActivityOf(tripRouteKey(routeId), tripRouteKey(inputId)) }
+        inputId
     }
 
 /** Weather requests one trip plan runs at once, across all its days. */

@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.tools
 
 import androidx.annotation.StringRes
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolFeatureSettingsSection as Section
 
 /** A settings page reached from General settings: its own sections, or the Maps, GPX and POI settings. */
@@ -18,8 +17,6 @@ internal data class MapToolSettingsSearchEntry(
     @param:StringRes val label: Int,
     /** Other words that find it: its options, the rows it unfolds, or a page's summary. */
     val related: List<Int> = emptyList(),
-    /** Set when the page shows it for this activity only. */
-    val activity: PhoneActivityProfile? = null,
     /** The label's first placeholder is the activity, as in "Auto-pause for hike". */
     val namesActivity: Boolean = false,
     val isPage: Boolean = false,
@@ -37,20 +34,18 @@ internal val settingsSearchIndex: List<MapToolSettingsSearchEntry> by lazy {
 internal fun searchSetting(
     @StringRes label: Int,
     related: List<Int> = emptyList(),
-    activity: PhoneActivityProfile? = null,
     namesActivity: Boolean = false,
-) = MapToolSettingsSearchEntry(MapToolSettingsPage(MapTool.SETTINGS), label, related, activity, namesActivity)
+) = MapToolSettingsSearchEntry(MapToolSettingsPage(MapTool.SETTINGS), label, related, namesActivity)
 
-/** The page itself, then its settings. [activity] limits the whole page. */
+/** The page itself, then its settings. */
 internal fun searchPage(
     page: MapToolSettingsPage,
     summary: List<Int>,
     settings: List<MapToolSettingsSearchEntry> = emptyList(),
-    activity: PhoneActivityProfile? = null,
 ): List<MapToolSettingsSearchEntry> {
     val title = page.section.titleResource(page.tool)
-    val own = MapToolSettingsSearchEntry(page, title, summary, activity, isPage = true)
-    return listOf(own) + settings.map { it.copy(page = page, activity = it.activity ?: activity) }
+    val own = MapToolSettingsSearchEntry(page, title, summary, isPage = true)
+    return listOf(own) + settings.map { it.copy(page = page) }
 }
 
 private fun general(section: Section) = MapToolSettingsPage(MapTool.SETTINGS, section)
@@ -61,14 +56,10 @@ private fun generalSettingsEntries(): List<MapToolSettingsSearchEntry> =
         summary = emptyList(),
         settings =
             listOf(
-                searchSetting(
-                    R.string.map_tools_settings_activity_profile,
-                    listOf(R.string.map_tools_settings_activity_hike, R.string.map_tools_settings_activity_bike),
-                ),
                 searchSetting(R.string.map_tools_settings_body_weight),
-                searchSetting(R.string.map_tools_settings_backpack_weight, activity = PhoneActivityProfile.HIKE),
-                searchSetting(R.string.map_tools_settings_luggage_weight, activity = PhoneActivityProfile.BIKE),
-                searchSetting(R.string.map_tools_settings_bike_weight, activity = PhoneActivityProfile.BIKE),
+                searchSetting(R.string.map_tools_settings_backpack_weight),
+                searchSetting(R.string.map_tools_settings_luggage_weight),
+                searchSetting(R.string.map_tools_settings_bike_weight),
                 searchSetting(
                     R.string.map_tools_settings_resting_kcal,
                     listOf(R.string.map_tools_settings_resting_kcal_unit),

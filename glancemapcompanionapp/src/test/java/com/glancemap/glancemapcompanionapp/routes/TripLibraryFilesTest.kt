@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryEntryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryFilter
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
@@ -53,6 +54,29 @@ class TripLibraryFilesTest {
             )
         assertEquals(PhoneLibraryPresetFolder.MY_CREATION.id, PhoneLibraryOrganization().entry(dayFile).folderId)
         assertEquals("routes", organization.entry(dayFile).folderId)
+    }
+
+    @Test
+    fun aNewDayFileStartsWithTheActivityOfTheRouteItIsCutFrom() {
+        val summary = RouteLibrarySummary(1000.0, 100.0, 80.0, 1000.0, 0, 1000.0, 100.0)
+        val full = RouteLibraryRoute("full", "Tour", "full.gpx", 1L, summary)
+        val hike = full.copy(id = "hike")
+        val chosen = organization.classify(PhoneLibraryItem.Gpx(full), PhoneLibraryActivity.BIKE)
+        val sources = mapOf(tripRouteKey("day-3") to full, tripRouteKey("day-4") to hike, tripRouteKey("day-5") to null)
+
+        val activities = chosen.activitiesOf(sources)
+        assertEquals(mapOf(tripRouteKey("day-3") to PhoneLibraryActivity.BIKE), activities)
+        val filed = chosen.withTripEntries(sources.keys.toList(), "routes", activities)
+        assertEquals(PhoneLibraryActivity.BIKE, filed.entries.getValue(tripRouteKey("day-3")).activity)
+        assertNull(filed.entries.getValue(tripRouteKey("day-4")).activity)
+
+        // A choice made on the day file itself is never replaced.
+        val own = filed.classify(PhoneLibraryItem.Gpx(full.copy(id = "day-3")), PhoneLibraryActivity.HIKE)
+        val again = own.withTripEntries(listOf(tripRouteKey("day-3")), "routes", activities)
+        assertEquals(PhoneLibraryActivity.HIKE, again.entries.getValue(tripRouteKey("day-3")).activity)
+        // A trip's own copy of a day keeps that day's choice.
+        val copied = filed.withActivityOf(tripRouteKey("day-3"), tripRouteKey("copy"))
+        assertEquals(PhoneLibraryActivity.BIKE, copied.entries.getValue(tripRouteKey("copy")).activity)
     }
 
     @Test

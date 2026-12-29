@@ -73,7 +73,7 @@ class PhoneRecordingLiveStatisticsTest {
     @Test
     fun idleStatisticsUseTheSelectedProfile() {
         val state = PhoneRecordingUiState()
-        val settings = PhoneGeneralSettings(activityProfile = PhoneActivityProfile.BIKE)
+        val settings = PhoneGeneralSettings(recordingActivity = PhoneActivityProfile.BIKE)
         val track = phoneRecordingTrackStatistics(state, settings)
         val statistics = phoneRecordingLiveStatistics(state, track, 1_000L)
         assertEquals(PhoneActivityProfile.BIKE.storageValue, statistics.activityProfile)

@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
@@ -116,9 +115,10 @@ class PhoneMapGpxSettingsTest {
                 downhillVerticalMetersPerHour = 1_800f,
             )
 
-        val profile = buildTrailRouteProfile(points, settings.toTrailPacingConfig(points))
+        val pacing = settings.toTrailPacingConfig(points, PhoneActivityProfile.HIKE)
+        val profile = buildTrailRouteProfile(points, pacing)
 
-        assertEquals(1_800.0, settings.toTrailPacingConfig(points).downhillVerticalMetersPerHour, 0.0)
+        assertEquals(1_800.0, pacing.downhillVerticalMetersPerHour, 0.0)
         assertTrue(profile.estimatedDurationSeconds > profile.totalDistanceMeters / 10.0)
     }
 
@@ -131,7 +131,7 @@ class PhoneMapGpxSettingsTest {
             settings
                 .toTrailPacingConfig(
                     points = emptyList(),
-                    generalSettings = PhoneGeneralSettings(activityProfile = PhoneActivityProfile.BIKE),
+                    activity = PhoneActivityProfile.BIKE,
                 ).flatSpeedMetersPerSecond,
             0.0001,
         )

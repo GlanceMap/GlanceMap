@@ -19,7 +19,7 @@ class PhoneGeneralSettingsTest {
     @Test
     fun profileAndWeightsUseWatchCompatibleDefaultsAndBounds() {
         val defaults = PhoneGeneralSettings()
-        assertEquals(PhoneActivityProfile.HIKE, defaults.activityProfile)
+        assertEquals(PhoneActivityProfile.HIKE, defaults.recordingActivity)
         assertEquals(75f, defaults.userWeightKg, 0f)
         assertEquals(0f, defaults.backpackWeightKg, 0f)
         assertEquals(12f, defaults.bikeWeightKg, 0f)

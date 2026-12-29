@@ -3,7 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.guidance
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.layers.summary
-import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettings
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelMode
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolPanelState
@@ -11,6 +11,7 @@ import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterMissingRoutingDataException
 import com.glancemap.trailcore.routing.BRouterRouteOutput
+import com.glancemap.trailcore.routing.BRouterRoutePreset
 import com.glancemap.trailcore.routing.BRouterRouteRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -189,11 +190,24 @@ class PhoneLiveRouteTest {
     fun `preview retains the generated GPX and measures the gap to the snapped end`() {
         val request = request(48.05)
         val output = output(request, end = GeoPoint(48.04, 7.0))
-        val preview = buildPhoneLiveRoutePreview(output, request, PhoneMapGpxSettings(), PhoneGeneralSettings())
+        val preview = buildPhoneLiveRoutePreview(output, request, PhoneMapGpxSettings(), PhoneActivityProfile.HIKE)
 
         assertTrue(preview.output === output)
         assertEquals(1_112.0, preview.targetGapMeters, 2.0)
         assertTrue(preview.summary.distanceMeters < 4_500)
+    }
+
+    @Test
+    fun `a ride is routed and timed as one and says so when it is saved`() {
+        val request = request(48.05).copy(preset = PhoneActivityProfile.BIKE.placeRoutePreset())
+        val settings = PhoneMapGpxSettings()
+        val ride = buildPhoneLiveRoutePreview(output(request), request, settings, PhoneActivityProfile.BIKE)
+        val hike = buildPhoneLiveRoutePreview(output(request), request, settings, PhoneActivityProfile.HIKE)
+
+        assertEquals(BRouterRoutePreset.BIKE_TOURING, request.preset)
+        assertEquals(BRouterRoutePreset.BALANCED_HIKE, PhoneActivityProfile.HIKE.placeRoutePreset())
+        assertEquals(PhoneActivityProfile.BIKE, ride.activity)
+        assertTrue(ride.summary.estimatedDurationSeconds < hike.summary.estimatedDurationSeconds)
     }
 
     @Test
@@ -219,7 +233,7 @@ class PhoneLiveRouteTest {
             output(request),
             request,
             PhoneMapGpxSettings(),
-            PhoneGeneralSettings(),
+            PhoneActivityProfile.HIKE,
         )
 
     private fun output(
