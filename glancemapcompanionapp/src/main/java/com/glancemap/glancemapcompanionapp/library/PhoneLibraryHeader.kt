@@ -1,7 +1,9 @@
 package com.glancemap.glancemapcompanionapp.library
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -75,7 +77,7 @@ internal fun PhoneLibraryHeader(
     }
 }
 
-/** Equal-width segmented tabs; the selected thumb slides between segments and stays centred. */
+/** Equal-width segmented tabs in a light outline; the green selected thumb slides between them and stays centred. */
 @Composable
 private fun PhoneLibraryTabs(
     selected: PhoneLibraryFilter,
@@ -104,7 +106,7 @@ private fun PhoneLibraryTabs(
             Modifier
                 .fillMaxWidth()
                 .height(40.dp)
-                .background(colors.surfaceVariant, CircleShape)
+                .border(1.dp, colors.outlineVariant, CircleShape)
                 .padding(trackPadding),
         ) {
             Box(
@@ -112,7 +114,7 @@ private fun PhoneLibraryTabs(
                     .offset(x = thumbOffset)
                     .width(segmentWidth)
                     .fillMaxHeight()
-                    .background(colors.surface, CircleShape),
+                    .background(colors.primary, CircleShape),
             )
         }
         Row(Modifier.fillMaxSize().padding(horizontal = trackPadding)) {
@@ -130,6 +132,11 @@ private fun RowScope.PhoneLibraryTab(
     onSelect: (PhoneLibraryFilter) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    // Changes along with the sliding thumb, so the name stays readable on the way.
+    val textColor by animateColorAsState(
+        if (active) colors.onPrimary else colors.onSurfaceVariant,
+        label = "libraryTabText",
+    )
     Box(
         modifier =
             Modifier
@@ -147,7 +154,7 @@ private fun RowScope.PhoneLibraryTab(
     ) {
         Text(
             stringResource(filter.label),
-            color = if (active) colors.onSurface else colors.onSurfaceVariant,
+            color = textColor,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
