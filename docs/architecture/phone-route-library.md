@@ -119,7 +119,7 @@ follow saved placement only: their facts hold just the recorded activity.
 
 When a route's arrows are on (general Route settings or its folder's appearance; trip
 stages follow the general setting, while the GPX open sheet and trip overview draw none),
-the map draws white chevrons with a thin dark outline centred on the coloured line, so
+the map draws black chevrons with a thin light outline centred on the coloured line, so
 they read on every track colour. They are drawn in screen space, not as map geometry
 (`map/gpx/PhoneGpxDirectionArrows.kt`), so they keep the same size at every zoom:
 

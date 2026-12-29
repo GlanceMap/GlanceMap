@@ -6,7 +6,7 @@ import kotlin.math.sqrt
  * The parts of [this] route that carry direction arrows: every drawn run except the gaps, or none when
  * arrows are off.
  *
- * GPX direction arrows are white chevrons of a fixed on-screen size, drawn inside the coloured track
+ * GPX direction arrows are black chevrons of a fixed on-screen size, drawn inside the coloured track
  * like road arrows. They are placed by screen distance, so their density stays the same at every
  * zoom, and run along the whole track. Online the map's symbol layer places them; offline
  * [forEachPhoneGpxArrow] walks the projected track.

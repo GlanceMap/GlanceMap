@@ -9,8 +9,8 @@ import android.util.DisplayMetrics
 import kotlin.math.roundToInt
 
 /**
- * Draws GPX direction chevrons: a white open "V" pointing along the track with a thin dark outline,
- * so it reads on every track colour, yellow included. Offline arrows are drawn straight onto the map
+ * Draws GPX direction chevrons: a black open "V" pointing along the track with a thin light outline,
+ * so it reads on every track colour, dark ones included. Offline arrows are drawn straight onto the map
  * frame; online ones use [createPhoneGpxArrowIconBitmap]. Reuses one path and two paints.
  */
 internal class PhoneGpxArrowPainter(
@@ -18,7 +18,7 @@ internal class PhoneGpxArrowPainter(
 ) {
     private val path = Path()
     private val outlinePaint = strokePaint(OUTLINE_COLOR)
-    private val fillPaint = strokePaint(Color.WHITE)
+    private val fillPaint = strokePaint(Color.BLACK)
     private var halfDepth = 0f
     private var halfSpan = 0f
     private var stroke = 0f
@@ -99,5 +99,5 @@ internal fun createPhoneGpxArrowIconBitmap(density: Float): Bitmap {
 internal fun phoneGpxArrowAlpha(opacityPercent: Int): Int = FULL_ALPHA * opacityPercent.coerceIn(0, 100) / 100
 
 private const val OUTLINE_DP = 0.75f
-private const val OUTLINE_COLOR = 0x8C000000.toInt()
+private const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
 private const val FULL_ALPHA = 255
