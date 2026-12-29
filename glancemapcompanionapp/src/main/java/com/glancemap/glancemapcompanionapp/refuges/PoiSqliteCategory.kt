@@ -23,16 +23,39 @@ internal data class PoiSqliteCategory(
 internal class PoiSqliteFiling(
     val categories: List<PoiFileCategory>,
     val places: PoiPlaceCounts,
+    val filedIds: PoiSqliteFiledIds? = null,
 )
+
+/**
+ * The ids of the POIs filed under each combination of a file's categories, or null for a combination with more than
+ * [MAXIMUM_FILED_IDS]. A folder with few POIs is then listed without searching the file for them, while the first
+ * POIs of a large folder are found soon anyway.
+ */
+internal class PoiSqliteFiledIds(
+    val byCategories: Map<Set<Int>, LongArray?>,
+) {
+    /** Every POI filed under one of [categoryIds], in id order, or null when some of them are not known. */
+    fun idsIn(categoryIds: Set<Int>): List<Long>? {
+        val filed = byCategories.filterKeys { it.any(categoryIds::contains) }.values
+        val known = filed.filterNotNull()
+        return if (known.size == filed.size) known.flatMap(LongArray::asList).sorted() else null
+    }
+}
 
 internal fun readPoiSqliteFiling(file: File): PoiSqliteFiling {
     val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
     return try {
+        val filedIds = mutableMapOf<Set<Int>, LongArray?>()
         val places =
-            database.rawQuery(PoiPlaceCounts.FILE_SQL, null).use { cursor ->
+            database.rawQuery(FILING_SQL, null).use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
-                        add(PoiPlaceCounts.categoryIds(cursor.getString(0).orEmpty()) to cursor.getInt(1))
+                        val filedUnder = PoiPlaceCounts.categoryIds(cursor.getString(0).orEmpty())
+                        add(filedUnder to cursor.getInt(1))
+                        val ids = if (cursor.isNull(2)) null else poiIds(cursor.getString(2))
+                        // The same categories in another order are the same combination.
+                        filedIds[filedUnder] =
+                            if (filedUnder in filedIds) ids?.let { filedIds[filedUnder]?.plus(it) } else ids
                     }
                 }
             }
@@ -50,11 +73,20 @@ internal fun readPoiSqliteFiling(file: File): PoiSqliteFiling {
                     }
                 }
             }
-        PoiSqliteFiling(categories, PoiPlaceCounts.of(places))
+        PoiSqliteFiling(categories, PoiPlaceCounts.of(places), PoiSqliteFiledIds(filedIds))
     } finally {
         database.close()
     }
 }
+
+private const val MAXIMUM_FILED_IDS = 1_000
+
+private fun poiIds(joined: String): LongArray = joined.split(',').map(String::toLong).toLongArray()
+
+/** The counts of [PoiPlaceCounts.FILE_SQL] in the same single scan, with the ids of the small combinations. */
+private const val FILING_SQL =
+    "SELECT filed_under, COUNT(*), CASE WHEN COUNT(*) <= $MAXIMUM_FILED_IDS THEN GROUP_CONCAT(id) END FROM " +
+        "(SELECT id, GROUP_CONCAT(category) AS filed_under FROM poi_category_map GROUP BY id) GROUP BY filed_under"
 
 /**
  * A single unnamed-looking `root` category, as GlanceMap and Mapsforge writers add, is dropped so its children
@@ -68,37 +100,49 @@ internal fun withoutSyntheticRoot(categories: List<PoiSqliteCategory>): List<Poi
         .map { if (it.parentId == root.id) it.copy(parentId = null) else it }
 }
 
-/** POIs filed under any of the given categories, for the Library's category list. */
+/**
+ * The first POIs filed under any of the given categories, for the Library's category list. Only the key of the
+ * category table is read until there are enough, not each place of the file with its categories.
+ */
 internal fun readPoiSqliteCategoryPoints(
     file: File,
     categoryIds: Set<Int>,
     limit: Int,
+    cancellation: CancellationSignal? = null,
 ): List<PoiSqlitePoint> {
     if (categoryIds.isEmpty() || limit <= 0 || !file.isFile) return emptyList()
-    val ids = categoryIds.sorted()
-    val placeholders = List(ids.size) { "?" }.joinToString(", ")
-    val sql =
-        """
-        SELECT
-            pi.id,
-            pi.lat,
-            pi.lon,
-            pd.data,
-            (
-                SELECT pc.name
-                FROM poi_category_map pcm2
-                JOIN poi_categories pc ON pc.id = pcm2.category
-                WHERE pcm2.id = pi.id
-                ORDER BY pc.id
-                LIMIT 1
-            ) AS category_name
-        FROM poi_index pi
-        JOIN poi_data pd ON pd.id = pi.id
-        WHERE EXISTS (SELECT 1 FROM poi_category_map m WHERE m.id = pi.id AND m.category IN ($placeholders))
-        ORDER BY pi.id
-        LIMIT ?
-        """.trimIndent()
-    return readPoiSqlitePoints(file, sql, (ids.map(Int::toString) + limit.toString()).toTypedArray())
+    val placeholders = List(categoryIds.size) { "?" }.joinToString(", ")
+    val filed = "SELECT DISTINCT id FROM poi_category_map WHERE category IN ($placeholders) ORDER BY id LIMIT ?"
+    val limits = List(2) { limit.toString() }
+    return readPoiSqlitePoints(
+        file = file,
+        sql = FIRST_POIS_SQL.format("WHERE pi.id IN ($filed)"),
+        selectionArgs = (categoryIds.sorted().map(Int::toString) + limits).toTypedArray(),
+        cancellation = cancellation,
+    )
+}
+
+/** The first of the given POIs by id; those missing from the file are left out. */
+internal fun readPoiSqlitePointsByIds(
+    file: File,
+    poiIds: Collection<Long>,
+    limit: Int,
+    cancellation: CancellationSignal? = null,
+): List<PoiSqlitePoint> {
+    val points = mutableListOf<PoiSqlitePoint>()
+    if (!file.isFile) return points
+    for (chunk in poiIds.sorted().chunked(POI_ID_QUERY_CHUNK)) {
+        if (points.size >= limit) break
+        val placeholders = List(chunk.size) { "?" }.joinToString(", ")
+        points +=
+            readPoiSqlitePoints(
+                file = file,
+                sql = FIRST_POIS_SQL.format("WHERE pi.id IN ($placeholders)"),
+                selectionArgs = (chunk.map(Long::toString) + (limit - points.size).toString()).toTypedArray(),
+                cancellation = cancellation,
+            )
+    }
+    return points
 }
 
 /** The categories each given POI is filed under; POIs missing from the file are left out. */
@@ -151,7 +195,7 @@ internal fun readPoiSqliteViewportByIds(
             val placeholders = List(chunk.size) { "?" }.joinToString(", ")
             readPoiSqlitePoints(
                 file = file,
-                sql = VIEWPORT_POI_SQL.format("AND pi.id IN ($placeholders)"),
+                sql = FIRST_POIS_SQL.format("$POI_IN_BOUNDS_SQL AND pi.id IN ($placeholders)"),
                 selectionArgs = (bounds + chunk.map(Long::toString) + limit.toString()).toTypedArray(),
                 cancellation = cancellation,
             )

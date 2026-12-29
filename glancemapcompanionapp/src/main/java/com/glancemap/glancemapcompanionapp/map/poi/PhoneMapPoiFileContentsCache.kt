@@ -8,6 +8,7 @@ import com.glancemap.glancemapcompanionapp.map.storage.readText
 import com.glancemap.glancemapcompanionapp.map.storage.writeNullable
 import com.glancemap.glancemapcompanionapp.map.storage.writeText
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteFiledIds
 import com.glancemap.trailcore.poi.PoiPlaceCounts
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -27,6 +28,8 @@ internal data class PhoneMapPoiFileContents(
     val leftOutCategoryIds: Set<Int> = emptySet(),
     /** Names the shared folder list does not know, for the debug capture. */
     val unknownCategoryNames: List<String> = emptyList(),
+    /** The POIs of the file's small folders, by the file's own categories; null when they were not read. */
+    val filedIds: PoiSqliteFiledIds? = null,
 )
 
 /**
@@ -45,7 +48,12 @@ internal class PhoneMapPoiFileContentsCache(
         val contents: PhoneMapPoiFileContents,
         /** Whether the next start may use it too: it was read in full, some time after the file was last written. */
         val isLasting: Boolean,
-    )
+    ) {
+        fun isOf(
+            length: Long,
+            lastModified: Long,
+        ): Boolean = this.length == length && this.lastModified == lastModified
+    }
 
     private val entries by lazy { ConcurrentHashMap(saved?.load(::readEntries).orEmpty()) }
 
@@ -61,7 +69,7 @@ internal class PhoneMapPoiFileContentsCache(
         val length = file.length()
         val lastModified = file.lastModified()
         val kept = entries[file.absolutePath]
-        if (kept != null && kept.length == length && kept.lastModified == lastModified) {
+        if (kept != null && kept.isOf(length, lastModified)) {
             onReuse()
             return kept.contents
         }
@@ -70,6 +78,12 @@ internal class PhoneMapPoiFileContentsCache(
             entries[file.absolutePath] = Entry(length, lastModified, contents, isSettled && contents.isComplete())
             hasUnsavedChange = true
         }
+    }
+
+    /** [file]'s contents when they are kept and it is unchanged; never reads it. */
+    fun kept(file: File): PhoneMapPoiFileContents? {
+        val entry = entries[file.absolutePath]
+        return entry?.takeIf { it.isOf(file.length(), file.lastModified()) }?.contents
     }
 
     /** Reads [file] again whatever its size and time, for a caller that knows it just changed. */
@@ -134,11 +148,7 @@ internal class PhoneMapPoiFileContentsCache(
         writeIds(entry.contents.leftOutCategoryIds)
         writeInt(entry.contents.unknownCategoryNames.size)
         entry.contents.unknownCategoryNames.forEach { writeText(it) }
-    }
-
-    private fun DataOutputStream.writeIds(ids: Set<Int>) {
-        writeInt(ids.size)
-        ids.forEach(::writeInt)
+        writeNullable(entry.contents.filedIds) { writeFiledIds(it) }
     }
 
     private fun readEntries(input: DataInputStream): Map<String, Entry> =
@@ -155,6 +165,7 @@ internal class PhoneMapPoiFileContentsCache(
                             places = input.readPlaces(),
                             leftOutCategoryIds = input.readIds(),
                             unknownCategoryNames = List(input.readInt()) { input.readText() },
+                            filedIds = input.readNullable { readFiledIds() },
                         ),
                     isLasting = true,
                 )
@@ -188,9 +199,30 @@ internal class PhoneMapPoiFileContentsCache(
     }
 }
 
+private fun DataOutputStream.writeFiledIds(filedIds: PoiSqliteFiledIds) {
+    writeInt(filedIds.byCategories.size)
+    filedIds.byCategories.forEach { (categoryIds, poiIds) ->
+        writeIds(categoryIds)
+        writeNullable(poiIds) { ids ->
+            writeInt(ids.size)
+            ids.forEach(::writeLong)
+        }
+    }
+}
+
+private fun DataOutputStream.writeIds(ids: Set<Int>) {
+    writeInt(ids.size)
+    ids.forEach(::writeInt)
+}
+
 private fun DataInputStream.readIds(): Set<Int> = List(readInt()) { readInt() }.toSet()
 
 private fun DataInputStream.readPlaces(): PoiPlaceCounts {
     val rows = List(readInt()) { readIds() to readInt() }
     return PoiPlaceCounts(rows.toMap())
+}
+
+private fun DataInputStream.readFiledIds(): PoiSqliteFiledIds {
+    val rows = List(readInt()) { readIds() to readNullable { LongArray(readInt()) { readLong() } } }
+    return PoiSqliteFiledIds(rows.toMap())
 }

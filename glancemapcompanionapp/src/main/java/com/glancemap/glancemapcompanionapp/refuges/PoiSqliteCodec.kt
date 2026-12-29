@@ -282,7 +282,7 @@ internal data class PoiSqliteCategoryFilter(
 )
 
 /**
- * Reads only the indexed map viewport so phone map refreshes do not scan whole POI files. A non-empty
+ * Reads only the POIs of the map viewport, the first [limit] by id. A non-empty
  * [PoiSqliteCategoryFilter.required] reads only POIs filed under one of them, as the far-zoom map does.
  */
 internal fun readPoiSqliteViewport(
@@ -478,10 +478,10 @@ private val ALL_POI_SQL =
     """.trimIndent()
 
 /**
- * The viewport POI query; `%s` takes an extra `AND …` clause. The inner query settles which POIs to show from the
- * index alone, so the data of the others is never read.
+ * Reads the first POIs by id; `%s` takes the clause that says which. The inner query settles that without the POIs'
+ * data, so the data of the others is never read.
  */
-internal val VIEWPORT_POI_SQL =
+internal val FIRST_POIS_SQL =
     """
     SELECT
         pi.id,
@@ -499,20 +499,36 @@ internal val VIEWPORT_POI_SQL =
     FROM (
         SELECT pi.id, pi.lat, pi.lon
         FROM poi_index pi
-        WHERE pi.lat BETWEEN ? AND ?
-          AND pi.lon BETWEEN ? AND ?
         %s
         ORDER BY pi.id
         LIMIT ?
     ) pi
-    JOIN poi_data pd ON pd.id = pi.id
+    CROSS JOIN poi_data pd ON pd.id = pi.id
     ORDER BY pi.id
     """.trimIndent()
+
+/** Leaves SQLite free to pick an index, for a search that already names its places by id. */
+internal const val POI_IN_BOUNDS_SQL = "WHERE pi.lat BETWEEN ? AND ? AND pi.lon BETWEEN ? AND ?"
+
+/**
+ * Walks the places in id order and stops at the limit. A zoomed-out map shows much of the file, so the first places
+ * that fit come soon, while an index would first collect every place of a wide band and look each one up.
+ */
+private const val POI_WALK_IN_BOUNDS_SQL = "NOT INDEXED $POI_IN_BOUNDS_SQL"
+
+/**
+ * Crosses the latitude and longitude indexes, which hold the ids. With one index alone, SQLite looked up every place
+ * of the band across the whole file, one scattered read each: seconds on an SD card, even with nothing to show.
+ */
+private const val POI_CROSSED_BOUNDS_SQL =
+    "WHERE pi.id IN (SELECT id FROM poi_index WHERE lat BETWEEN ? AND ? " +
+        "INTERSECT SELECT id FROM poi_index WHERE lon BETWEEN ? AND ?)"
 
 /**
  * Hidden categories are matched in SQL, so they never use up the per-source viewport limit. A POI filed under
  * several categories shows while at least one of them is not hidden, and one filed under none always shows.
- * Required categories are matched in SQL too, through the `(id, category)` key, so far zoom reads no other POI.
+ * Required categories, which only the far-zoom map has, are matched in SQL too, through the `(id, category)` key.
+ * Both ways of finding the places give the same POIs in the same order; only the number of reads differs.
  */
 internal fun viewportPoiSql(
     excludedCategoryCount: Int,
@@ -535,7 +551,8 @@ internal fun viewportPoiSql(
             "AND EXISTS (SELECT 1 FROM poi_category_map far " +
                 "WHERE far.id = pi.id AND far.category IN ($placeholders))"
         }
-    return VIEWPORT_POI_SQL.format(listOf(exclusion, requirement).filter(String::isNotEmpty).joinToString("\n"))
+    val bounds = if (requiredCategoryCount == 0) POI_CROSSED_BOUNDS_SQL else POI_WALK_IN_BOUNDS_SQL
+    return FIRST_POIS_SQL.format(listOf(bounds, exclusion, requirement).filter(String::isNotEmpty).joinToString("\n"))
 }
 
 internal class PoiSqliteStreamingWriter(

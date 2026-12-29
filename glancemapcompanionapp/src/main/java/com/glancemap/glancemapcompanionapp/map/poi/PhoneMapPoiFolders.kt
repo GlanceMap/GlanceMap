@@ -27,6 +27,7 @@ internal fun PoiSqliteFiling.toFileContents(poiCount: Int?): PhoneMapPoiFileCont
                     },
                 ),
             places = places,
+            filedIds = filedIds,
         )
 
 private fun PoiSqliteFiling.toSharedFolders(
@@ -56,6 +57,7 @@ private fun PoiSqliteFiling.toSharedFolders(
         places = listed,
         leftOutCategoryIds = folders.leftOut,
         unknownCategoryNames = folders.unknownNames,
+        filedIds = filedIds,
     )
 }
 

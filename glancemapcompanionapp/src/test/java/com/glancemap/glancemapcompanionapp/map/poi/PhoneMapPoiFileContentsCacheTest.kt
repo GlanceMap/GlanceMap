@@ -2,8 +2,10 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneRebuildableCacheFile
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
+import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteFiledIds
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.nio.file.Files
 
@@ -99,6 +101,30 @@ class PhoneMapPoiFileContentsCacheTest {
         assertEquals(OamPoiFixture.contents, next.contents(region, read = ::read))
         assertEquals(4, next.contents(changed, read = ::read).poiCount)
         assertEquals(listOf("jura.poi"), reads)
+    }
+
+    @Test
+    fun theNextStartStillKnowsThePoisOfSmallFolders() {
+        val file = settledFile("alps.poi", "abc")
+        val category = PoiSqliteCategory(id = 4, name = "Huts", parentId = null, directCount = 3)
+        val filedIds =
+            PoiSqliteFiledIds(mapOf(setOf(2, 4) to longArrayOf(9, 5), setOf(4) to longArrayOf(7), setOf(6) to null))
+        savedCache().run {
+            assertNull(kept(file))
+            contents(file) { PhoneMapPoiFileContents(true, 3, listOf(category), filedIds = filedIds) }
+            save()
+        }
+
+        val next = savedCache()
+        val known = checkNotNull(next.kept(file)?.filedIds)
+
+        assertEquals(listOf(5L, 7L, 9L), known.idsIn(setOf(4)))
+        assertEquals(listOf(5L, 9L), known.idsIn(setOf(2)))
+        // One folder is too large to be kept, so the file has to be searched; one the file does not use is empty.
+        assertNull(known.idsIn(setOf(2, 6)))
+        assertEquals(emptyList<Long>(), known.idsIn(setOf(8)))
+        file.appendText("d")
+        assertNull(next.kept(file))
     }
 
     @Test

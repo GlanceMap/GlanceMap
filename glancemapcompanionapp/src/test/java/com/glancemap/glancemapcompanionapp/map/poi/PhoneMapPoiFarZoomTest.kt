@@ -115,6 +115,17 @@ class PhoneMapPoiFarZoomTest {
     }
 
     @Test
+    fun aZoomedOutSearchWalksThePlacesAndACloserOneCrossesTheTwoIndexes() {
+        val far = viewportPoiSql(excludedCategoryCount = 0, requiredCategoryCount = 1)
+        val near = viewportPoiSql(excludedCategoryCount = 1)
+
+        assertTrue(far.contains("FROM poi_index pi\n    NOT INDEXED WHERE pi.lat BETWEEN ? AND ?"))
+        assertFalse(far.contains("INTERSECT"))
+        assertTrue(near.contains("lat BETWEEN ? AND ? INTERSECT SELECT id FROM poi_index WHERE lon BETWEEN ? AND ?"))
+        assertFalse(near.contains("NOT INDEXED"))
+    }
+
+    @Test
     fun farCategoriesAreMatchedInSqlBesideTheHiddenOnes() {
         val sql = viewportPoiSql(excludedCategoryCount = 1, requiredCategoryCount = 2)
 

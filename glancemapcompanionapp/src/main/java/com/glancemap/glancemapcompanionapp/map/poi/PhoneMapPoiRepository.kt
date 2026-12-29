@@ -13,6 +13,7 @@ import com.glancemap.glancemapcompanionapp.refuges.isReadablePoiSqliteFile
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteCategoryPoints
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteFiling
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqlitePoiCategories
+import com.glancemap.glancemapcompanionapp.refuges.readPoiSqlitePointsByIds
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewport
 import com.glancemap.glancemapcompanionapp.refuges.readPoiSqliteViewportByIds
 import kotlinx.coroutines.CancellationException
@@ -168,7 +169,16 @@ internal class PhoneMapPoiRepository(
     ): List<PhoneMapPoi> =
         withContext(Dispatchers.IO) {
             val file = managedPoiFile(fileName)
-            val points = readPoiSqliteCategoryPoints(file, categoryIds, limit)
+            // A small folder's POIs are known since the file was last read; finding them again took a scan of it.
+            val known = contentsCache.kept(file)?.filedIds?.idsIn(categoryIds)
+            val points =
+                withSqliteCancellation { cancellation ->
+                    if (known != null) {
+                        readPoiSqlitePointsByIds(file, known, limit, cancellation)
+                    } else {
+                        readPoiSqliteCategoryPoints(file, categoryIds, limit, cancellation)
+                    }
+                }
             val filed = readPoiSqlitePoiCategories(file, points.mapNotNullTo(mutableSetOf()) { it.sourceId })
             points.mapNotNull { point ->
                 point.toPhoneMapPoi(file.name)?.copy(categoryIds = filed[point.sourceId].orEmpty())

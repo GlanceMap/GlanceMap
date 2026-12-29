@@ -36,13 +36,13 @@ follow renames and deletes. Showing a category also shows its file.
 A POI is on the map while at least one of its categories is on; one filed under no
 category always shows. `viewportPoiSql` matches this in SQL
 (`EXISTS … category NOT IN (hidden)`), so hidden categories never use up the per-file
-viewport limit. Its inner query settles which POIs to show from the index alone, and only
-those rows' data is read.
+viewport limit. Its inner query settles which POIs to show first, and only those rows' data
+is read ("How map searches and folder lists find their places" below).
 
 Counts read `shown/total` and count different POIs: one filed under several categories
 counts once in each folder and once in the total. They come from `PoiPlaceCounts`, which
 holds the number of POIs for each combination of categories, read in one scan
-(`PoiPlaceCounts.FILE_SQL`) and kept with the file's other contents, so opening or switching a
+(`PoiPlaceCounts.FILE_SQL`, with POI ids on the phone) and kept with the file's other contents, so opening or switching a
 folder counts nothing again. A folder that is off reads 0, even when some of its POIs show
 through another folder; in its list those POIs' own switches are on, since they are on the
 map. A folder's own state follows only the categories that hold POIs.
@@ -259,6 +259,61 @@ One switch turns this on or off for every file: Settings > POI > Show huts and p
 (`PhoneMapPoiSettings.showFromFar`, on by default). `PhoneMapPoiViewModel` follows its saved value
 (`PhoneMapPoiSettingsPreferences.showFromFar`) and re-queries on a change; off, a zoomed-out map shows only POIs
 switched on one by one. The Library's category rows have no control for it.
+
+## How map searches and folder lists find their places
+
+A POI file has one index on latitude and one on longitude, and its places are in OpenStreetMap id order, so
+places close to each other on the map are scattered through the file. The search used to let SQLite pick one
+index: it then looked up every place of that whole band, one scattered read each, and the category of each one
+inside the map. On a Galaxy S8 with its files on the SD card that took 4 to 8 s, even with nothing to show.
+`viewportPoiSql` now names the way itself, without a cache or an extra index, and POI files are never changed:
+
+- zoom 10 and closer (no required categories) crosses the two indexes (`INTERSECT`). They hold the ids, so only
+  places inside the map are looked up, in id order;
+- further out (required categories) walks the places in id order (`NOT INDEXED`) and stops at the limit, as a
+  zoomed-out map shows much of the file. With few matches it reads the whole of `poi_index`, about a tenth of
+  the file.
+
+POIs switched on one by one are looked up by id and need neither. All three return the first POIs by id that fit,
+as before.
+
+Opening a folder in the Library lists its first 300 POIs. There is no index on the category, so the list used to
+look up every place of the file with its categories until it had 300; for 481 POIs in a Bavaria file of 1.1 million
+that showed a loading circle for a long time. The scan that counts the folders when a file is read
+(`readPoiSqliteFiling`) now also keeps the ids of each combination of categories with at most 1,000 POIs
+(`PoiSqliteFiledIds`, in `PhoneMapPoiFileContentsCache` with the file's other contents, also between starts). A folder
+made only of those is listed by id. A larger folder is searched for, through the key of the category table alone
+(`readPoiSqliteCategoryPoints`); its first 300 come soon because it is large. Leaving a list stops its search.
+
+`PhoneMapPoiViewportSearchTest` compares searches and lists with the plain query on random ones.
+
+Measured on 2026-12-29 on a test file of 1.48 million places (396 MB), made of 150 shifted copies of the
+OpenAndroMaps Andorra file with its table and index layout, with Android's 2 MB SQLite page cache:
+
+| Search or list | Reads before | Reads after |
+| --- | ---: | ---: |
+| Zoom 11, only huts, shelters and peaks on | 26,597 | 1,472 |
+| Zoom 14, same | 1,405 | 62 |
+| Zoom 9.5, huts, shelters and peaks | 74,721 | 211 |
+| Zoom 9.5, only the rarest hut category | 74,476 | 9,225 |
+| Zoom 8, huts, shelters and peaks | 297,368 | 58 |
+| Folder list, 450 POIs | 62,324 | 1,042 |
+| Folder list, 5,400 POIs | 7,804 | 1,791 |
+
+First and second time in milliseconds on a virtual phone (Pixel 10a) with a file of 1.1 million places (293 MB), each
+way on its own copy of the file after a restart of the phone:
+
+| Search or list | Before, first / again | After, first / again |
+| --- | ---: | ---: |
+| Zoom 9.5, huts, shelters and peaks | 6,934 / 181 | 197 / 27 |
+| Zoom 11, only huts, shelters and peaks on | 3,806 / 87 | 1,066 / 133 |
+| Zoom 14, same | 524 / 8 | 36 / 10 |
+| Folder list, 450 POIs | 16,463 / 1,464 | 2,745 / 34 |
+| Folder list, 5,400 POIs | 1,854 / 221 | 2,926 / 51 |
+
+These are single runs, not repeated. In its one run the first opening of the 5,400 POI folder was slower than before
+(1.9 s, then 2.9 s), although it read less. The gain on a real phone with its files on an SD card is not measured
+yet. A cancelled search stopped within 1 ms, so an earlier search does not hold up the next one.
 
 ## OpenStreetMap import files
 
