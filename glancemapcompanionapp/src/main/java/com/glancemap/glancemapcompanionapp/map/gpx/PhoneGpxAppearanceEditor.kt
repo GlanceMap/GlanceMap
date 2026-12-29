@@ -27,10 +27,11 @@ internal fun PhoneGpxGeneralAppearanceSettings(
 ) {
     var draft by remember(state.settings) { mutableStateOf(state.settings) }
     var chooseScope by remember { mutableStateOf(false) }
-    MapToolsGpxAppearanceSettings(draft) { draft = it }
+    // Above the settings: below them it sat off the screen and was missed.
     Button(onClick = { chooseScope = true }, enabled = draft != state.settings, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.gpx_appearance_apply))
     }
+    MapToolsGpxAppearanceSettings(draft) { draft = it }
     if (chooseScope) {
         AlertDialog(
             onDismissRequest = { chooseScope = false },
