@@ -550,11 +550,11 @@
 
 
 
-    <string name="gpx_appearance_apply_description">Nur geerbte Einstellungen: Eigene Routen und Ordner behalten ihren Stil. Alle Routen: ersetzt ihn, nur bei dem, was du geändert hast.</string>
+    <string name="gpx_appearance_apply_description">Routen und Ordner können einen eigenen Stil haben. Alle Routen: ersetzt auch diesen, nur bei dem, was du geändert hast.</string>
 
 
 
-    <string name="gpx_appearance_apply_inherited">Nur übernommene Einstellungen</string>
+    <string name="gpx_appearance_apply_inherited">Nur Routen ohne eigenen Stil</string>
 
 
 
@@ -562,7 +562,7 @@
 
 
 
-    <string name="gpx_appearance_inheritance_hint">Einstellungen kommen von der Datei, dann von ihren Ordnern, dann von den allgemeinen Einstellungen. Eine Änderung hier gilt nur hier.</string>
+    <string name="gpx_appearance_inheritance_hint">Eine Änderung hier gilt nur hier. Zurücksetzen übernimmt den Stil des übergeordneten Ordners oder den allgemeinen Stil.</string>
 
 
 
@@ -574,23 +574,23 @@
 
 
 
-    <string name="gpx_inherit_arrows">Übernommene Richtungspfeile verwenden</string>
+    <string name="gpx_inherit_arrows">Richtungspfeile zurücksetzen</string>
 
 
 
-    <string name="gpx_inherit_color">Übernommene Farbe verwenden</string>
+    <string name="gpx_inherit_color">Farbe zurücksetzen</string>
 
 
 
-    <string name="gpx_inherit_mode">Übernommenen Farbmodus verwenden</string>
+    <string name="gpx_inherit_mode">Farbmodus zurücksetzen</string>
 
 
 
-    <string name="gpx_inherit_opacity">Übernommene Deckkraft verwenden</string>
+    <string name="gpx_inherit_opacity">Deckkraft zurücksetzen</string>
 
 
 
-    <string name="gpx_inherit_width">Übernommene Breite verwenden</string>
+    <string name="gpx_inherit_width">Breite zurücksetzen</string>
 
 
 

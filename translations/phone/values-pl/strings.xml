@@ -376,27 +376,27 @@
 
     <string name="gpx_appearance_apply_all">Wszystkie trasy</string>
 
-    <string name="gpx_appearance_apply_description">Tylko odziedziczone ustawienia: własne trasy i foldery zachowują styl. Wszystkie trasy: zastępuje go, tylko w tym, co zmienisz.</string>
+    <string name="gpx_appearance_apply_description">Trasy i foldery mogą mieć własny styl. Wszystkie trasy: zastępuje też ten styl, tylko w tym, co zmienisz.</string>
 
-    <string name="gpx_appearance_apply_inherited">Tylko ustawienia dziedziczone</string>
+    <string name="gpx_appearance_apply_inherited">Tylko trasy bez własnego stylu</string>
 
     <string name="gpx_appearance_apply_title">Zastosuj zmiany wyglądu tras</string>
 
-    <string name="gpx_appearance_inheritance_hint">Ustawienia pochodzą z pliku, potem z jego folderów, potem z ustawień ogólnych. Zmiana tutaj działa tylko tutaj.</string>
+    <string name="gpx_appearance_inheritance_hint">Zmiana tutaj działa tylko tutaj. Resetowanie przywraca styl folderu nadrzędnego lub styl ogólny.</string>
 
     <string name="gpx_appearance_opacity">Krycie trasy</string>
 
     <string name="gpx_appearance_width">Szerokość trasy</string>
 
-    <string name="gpx_inherit_arrows">Użyj odziedziczonych strzałek kierunku</string>
+    <string name="gpx_inherit_arrows">Resetuj strzałki kierunku</string>
 
-    <string name="gpx_inherit_color">Użyj odziedziczonego koloru</string>
+    <string name="gpx_inherit_color">Resetuj kolor</string>
 
-    <string name="gpx_inherit_mode">Użyj odziedziczonego trybu kolorów</string>
+    <string name="gpx_inherit_mode">Resetuj tryb kolorów</string>
 
-    <string name="gpx_inherit_opacity">Użyj odziedziczonego krycia</string>
+    <string name="gpx_inherit_opacity">Resetuj krycie</string>
 
-    <string name="gpx_inherit_width">Użyj odziedziczonej szerokości</string>
+    <string name="gpx_inherit_width">Resetuj szerokość</string>
 
     <string name="gpx_notification_added_to_routes">"Dodano do tras"</string>
 

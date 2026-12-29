@@ -376,27 +376,27 @@
 
     <string name="gpx_appearance_apply_all">Todas las rutas</string>
 
-    <string name="gpx_appearance_apply_description">Solo los ajustes heredados: las rutas y carpetas personalizadas conservan su estilo. Todas las rutas: lo reemplaza, solo en lo que has cambiado.</string>
+    <string name="gpx_appearance_apply_description">Las rutas y carpetas pueden tener un estilo propio. Todas las rutas: también lo reemplaza, solo en lo que has cambiado.</string>
 
-    <string name="gpx_appearance_apply_inherited">Solo ajustes heredados</string>
+    <string name="gpx_appearance_apply_inherited">Solo rutas sin estilo propio</string>
 
     <string name="gpx_appearance_apply_title">Aplicar los cambios de aspecto de las rutas</string>
 
-    <string name="gpx_appearance_inheritance_hint">Los ajustes vienen del archivo, luego de sus carpetas y luego de los ajustes generales. Un cambio aquí solo vale aquí.</string>
+    <string name="gpx_appearance_inheritance_hint">Un cambio aquí solo vale aquí. Restablecer toma el estilo de la carpeta superior o el estilo general.</string>
 
     <string name="gpx_appearance_opacity">Opacidad de la ruta</string>
 
     <string name="gpx_appearance_width">Ancho de la ruta</string>
 
-    <string name="gpx_inherit_arrows">Usar flechas de dirección heredadas</string>
+    <string name="gpx_inherit_arrows">Restablecer las flechas de dirección</string>
 
-    <string name="gpx_inherit_color">Usar el color heredado</string>
+    <string name="gpx_inherit_color">Restablecer el color</string>
 
-    <string name="gpx_inherit_mode">Usar el modo de color heredado</string>
+    <string name="gpx_inherit_mode">Restablecer el modo de color</string>
 
-    <string name="gpx_inherit_opacity">Usar la opacidad heredada</string>
+    <string name="gpx_inherit_opacity">Restablecer la opacidad</string>
 
-    <string name="gpx_inherit_width">Usar el ancho heredado</string>
+    <string name="gpx_inherit_width">Restablecer el ancho</string>
 
     <string name="gpx_notification_added_to_routes">"Añadido a Rutas"</string>
 

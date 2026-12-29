@@ -444,27 +444,27 @@
 
     <string name="gpx_appearance_apply_all">Tutti i percorsi</string>
 
-    <string name="gpx_appearance_apply_description">Solo le impostazioni ereditate: percorsi e cartelle personalizzati mantengono il loro stile. Tutti i percorsi: lo sostituisce, solo per ciò che hai cambiato.</string>
+    <string name="gpx_appearance_apply_description">Percorsi e cartelle possono avere uno stile proprio. Tutti i percorsi: sostituisce anche quello, solo per ciò che hai cambiato.</string>
 
-    <string name="gpx_appearance_apply_inherited">Solo impostazioni ereditate</string>
+    <string name="gpx_appearance_apply_inherited">Solo percorsi senza stile proprio</string>
 
     <string name="gpx_appearance_apply_title">Applica le modifiche all’aspetto dei percorsi</string>
 
-    <string name="gpx_appearance_inheritance_hint">Le impostazioni vengono dal file, poi dalle sue cartelle, poi da quelle generali. Una modifica qui vale solo qui.</string>
+    <string name="gpx_appearance_inheritance_hint">Una modifica qui vale solo qui. Reimposta riprende lo stile della cartella superiore o quello generale.</string>
 
     <string name="gpx_appearance_opacity">Opacità del percorso</string>
 
     <string name="gpx_appearance_width">Larghezza del percorso</string>
 
-    <string name="gpx_inherit_arrows">Usa le frecce di direzione ereditate</string>
+    <string name="gpx_inherit_arrows">Reimposta le frecce di direzione</string>
 
-    <string name="gpx_inherit_color">Usa il colore ereditato</string>
+    <string name="gpx_inherit_color">Reimposta il colore</string>
 
-    <string name="gpx_inherit_mode">Usa la modalità colore ereditata</string>
+    <string name="gpx_inherit_mode">Reimposta la modalità colore</string>
 
-    <string name="gpx_inherit_opacity">Usa l’opacità ereditata</string>
+    <string name="gpx_inherit_opacity">Reimposta l’opacità</string>
 
-    <string name="gpx_inherit_width">Usa la larghezza ereditata</string>
+    <string name="gpx_inherit_width">Reimposta la larghezza</string>
 
     <string name="gpx_notification_added_to_routes">Aggiunto a Percorsi</string>
 
