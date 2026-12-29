@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.PhoneCompassSensorSource
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.conditions.MaintainPhoneConditions
 import com.glancemap.glancemapcompanionapp.map.conditions.SynchronizePhoneConditions
+import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapOnlineBuildTelemetry
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestureActions
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapOnlineGestures
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
@@ -128,6 +129,7 @@ internal fun PhoneMapOnlineBaseRenderer(
 ) {
     val common = presentation.common
     MaintainPhoneConditions(visible = presentation.visible)
+    PhoneMapOnlineBuildTelemetry(slots.settings.value)
     PhoneMapOnlineBaseContent(
         inputs = phoneMapOnlineBaseInputs(presentation, slots),
         actions =

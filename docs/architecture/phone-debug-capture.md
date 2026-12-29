@@ -143,8 +143,14 @@ mode is off:
   `slow_by=ui:4,wait:1` counts the slow frames by the stage that took longest: `wait` (the main thread was busy
   with other work when the frame was due), `ui` (touch, animation and Compose recomposition), `layout`
   (measuring, layout and recording the drawing) or `render` (the render thread). MapLibre and the 3D view draw on
-  threads of their own, which none of these stages measure. Behind a full panel that hides the whole map, no
+  threads of their own, which none of these stages measure. `built=turn:40/38,none:70/4` counts the frames, and the
+  slow ones among them, by what the app composed in them (`diagnostics/PhoneFrameBuilds.kt`): `turn` for the whole
+  map screen while two fingers turned the map, `screen` for the whole map screen for another reason, `map` for the
+  online map's part alone, `none` for neither; small parts, such as the scale bar, count as `none`. It is left out
+  when every frame is `none`. Behind a full panel that hides the whole map, no
   `map=moving_…` line is expected while following (see `phone-map-visible-area.md`).
+- `[PhoneFrames] event=map_options live_elevation=… live_distance=… live_route=… north_locked=…`: the options that
+  work on every step of a map move, logged once per capture on an online map and when one changes.
 - `[PhoneFrames] event=frozen_frame screen=… map=… total_ms=… wait_ms=… ui_ms=… layout_ms=… render_ms=…`: each
   frame of 700 ms or more, with the same stages.
 - `[PhoneFrames] event=main_blocked blocked_ms=… thread=… heap_mb=… screen=… map=… calls=…`: the main thread did

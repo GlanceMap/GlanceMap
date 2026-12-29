@@ -16,6 +16,10 @@ internal data class PhoneFrameStages(
     /** The render thread: uploading, issuing and swapping. */
     val renderMs: Double,
 ) {
+    /** The part on the main thread, from the time the frame was due; the render thread works after it. */
+    val mainThreadMs: Double
+        get() = waitMs + uiMs + layoutMs
+
     /** The stage that took longest. */
     val longest: String
         get() = named().maxBy { it.second }.first

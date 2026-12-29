@@ -21,22 +21,33 @@ internal class PhoneFrameStats(
     private val durationsMs = ArrayList<Double>()
     private val slowByStage = LinkedHashMap<String, Int>()
 
+    /** Frames, and slow frames among them, by what the app composed in them. */
+    private val byBuild = LinkedHashMap<String, IntArray>()
+
     val frames: Int get() = durationsMs.size
 
     fun add(
         durationMs: Double,
         stages: PhoneFrameStages? = null,
+        build: String? = null,
     ) {
         if (!durationMs.isFinite() || durationMs < 0.0) return
         durationsMs += durationMs
-        if (stages != null && isSlow(durationMs)) slowByStage.merge(stages.longest, 1, Int::plus)
+        val slow = isSlow(durationMs)
+        if (stages != null && slow) slowByStage.merge(stages.longest, 1, Int::plus)
+        if (build != null) {
+            val counts = byBuild.getOrPut(build) { IntArray(2) }
+            counts[0] += 1
+            if (slow) counts[1] += 1
+        }
     }
 
     private fun isSlow(durationMs: Double) = durationMs > budgetMs * SLOW_FRAME_BUDGETS
 
     /**
      * `frames=… slow=… frozen=… worst_ms=… p90_ms=… budget_ms=…`, then `slow_by=ui:4,wait:1` with the stage that
-     * took longest in each slow frame; null when no frame was drawn.
+     * took longest in each slow frame, and `built=turn:40/38,none:70/4` with the frames and slow frames by what the
+     * app composed in them ([PhoneFrameBuilds]); null when no frame was drawn.
      */
     fun describe(): String? {
         if (durationsMs.isEmpty()) return null
@@ -46,7 +57,7 @@ internal class PhoneFrameStats(
         val p90 = sorted[(ceil(sorted.size * P90).toInt() - 1).coerceIn(sorted.indices)]
         return "frames=${sorted.size} slow=$slow frozen=$frozen worst_ms=${sorted.last().roundToLong()} " +
             "p90_ms=${p90.roundToLong()} budget_ms=${budgetMs.roundToLong()}" +
-            describeSlowStages()
+            describeSlowStages() + describeBuilds()
     }
 
     private fun describeSlowStages(): String =
@@ -54,6 +65,14 @@ internal class PhoneFrameStats(
             ""
         } else {
             slowByStage.entries.joinToString(",", prefix = " slow_by=") { (stage, count) -> "$stage:$count" }
+        }
+
+    /** Left out when nothing was composed, as on a still map. */
+    private fun describeBuilds(): String =
+        if (byBuild.keys.all { it == "none" }) {
+            ""
+        } else {
+            byBuild.entries.joinToString(",", prefix = " built=") { (build, n) -> "$build:${n[0]}/${n[1]}" }
         }
 }
 

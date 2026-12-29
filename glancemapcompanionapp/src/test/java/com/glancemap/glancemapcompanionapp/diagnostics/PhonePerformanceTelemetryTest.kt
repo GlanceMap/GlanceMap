@@ -40,6 +40,55 @@ class PhonePerformanceTelemetryTest {
     }
 
     @Test
+    fun framesAreCountedByWhatWasComposedInThem() {
+        val stats = PhoneFrameStats(budgetMs = 16.7)
+        stats.add(40.0, build = "turn")
+        stats.add(12.0, build = "turn")
+        stats.add(10.0, build = "none")
+
+        assertEquals(
+            "frames=3 slow=1 frozen=0 worst_ms=40 p90_ms=40 budget_ms=17 built=turn:2/1,none:1/0",
+            stats.describe(),
+        )
+    }
+
+    @Test
+    fun aWindowWithNothingComposedLeavesTheBuildsOut() {
+        val stats = PhoneFrameStats(budgetMs = 16.7)
+        stats.add(10.0, build = "none")
+
+        assertEquals("frames=1 slow=0 frozen=0 worst_ms=10 p90_ms=10 budget_ms=17", stats.describe())
+    }
+
+    @Test
+    fun aFrameTakesOnlyWhatWasComposedBeforeItsMainThreadWorkEnded() {
+        val builds = PhoneFrameBuilds()
+        builds.note(PhoneFrameBuild.TURN, atNanos = 10L)
+        builds.note(PhoneFrameBuild.SCREEN, atNanos = 20L)
+        builds.note(PhoneFrameBuild.MAP, atNanos = 21L)
+        // The next frame composed before the first one was reported.
+        builds.note(PhoneFrameBuild.SCREEN, atNanos = 40L)
+        builds.note(PhoneFrameBuild.MAP, atNanos = 60L)
+
+        assertEquals("turn", builds.take(untilNanos = 30L))
+        assertEquals("turn", builds.take(untilNanos = 50L))
+        assertEquals("map", builds.take(untilNanos = 70L))
+        assertEquals("none", builds.take(untilNanos = 90L))
+    }
+
+    @Test
+    fun aTurnCountsOnlyWithTheScreenComposedInItsFrameOrTheNext() {
+        val builds = PhoneFrameBuilds()
+        builds.note(PhoneFrameBuild.TURN, atNanos = 10L)
+
+        assertEquals("none", builds.take(untilNanos = 30L))
+        builds.note(PhoneFrameBuild.SCREEN, atNanos = 40L)
+        assertEquals("turn", builds.take(untilNanos = 50L))
+        builds.note(PhoneFrameBuild.SCREEN, atNanos = 60L)
+        assertEquals("screen", builds.take(untilNanos = 70L))
+    }
+
+    @Test
     fun screenNamesFollowThePanelAndSettingsPage() {
         assertEquals("map", phonePerformanceScreenName(tool = null, mode = "CLOSED", settingsPage = null))
         assertEquals("map", phonePerformanceScreenName(tool = "LIBRARY", mode = "CLOSED", settingsPage = null))

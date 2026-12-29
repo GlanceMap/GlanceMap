@@ -26,7 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.discovery.*
 import com.glancemap.glancemapcompanionapp.gpxopen.*
 import com.glancemap.glancemapcompanionapp.hike.*
@@ -192,7 +191,7 @@ internal fun CompanionMapScreen(
     val activeMapRuntime = if (mapActive) mapRuntime else MapRuntime()
     val activeComparisonMapRuntime = if (mapActive) comparisonMapRuntime else MapRuntime()
     val offlineRendererRefs by PhoneOfflineMapRendererDiagnostics.rendererRefs.collectAsStateWithLifecycle()
-    val phoneDebugCaptureState = PhoneDebugCapture.state.collectAsStateWithLifecycle()
+    val phoneDebugCaptureState = rememberPhoneMapScreenCapture()
     // Log counters change per entry; the map only needs capture lifecycle changes.
     val captureSessionId by remember { derivedStateOf { phoneDebugCaptureState.value.sessionId } }
     val captureActive by remember { derivedStateOf { phoneDebugCaptureState.value.active } }

@@ -154,7 +154,8 @@ internal object PhonePerformanceTelemetry {
             val key = screenAndMap(screen, movingRenderer, vsyncNanos - movingAtNanos)
             val totalMs = totalNanos / NANOS_PER_MS
             val stages = phoneFrameStages(metrics)
-            buckets.getOrPut(key) { PhoneFrameStats(budgetMs) }.add(totalMs, stages)
+            val built = phoneFrameBuilds.take(vsyncNanos + (stages.mainThreadMs * NANOS_PER_MS).roundToLong())
+            buckets.getOrPut(key) { PhoneFrameStats(budgetMs) }.add(totalMs, stages, built)
             if (totalMs >= PHONE_FROZEN_FRAME_MS) {
                 logFrames(sessionId, "event=frozen_frame $key total_ms=${totalMs.roundToLong()} ${stages.describe()}")
             }
@@ -175,6 +176,7 @@ internal object PhonePerformanceTelemetry {
         sessionId = active
         buckets.clear()
         requests = PhoneOnlineRequestStats()
+        phoneFrameBuilds.clear()
         windowStartNanos = nowNanos
         if (removeStopListener == null) removeStopListener = PhoneDebugCapture.addBeforeStopListener(::checkpoint)
         logFrames(

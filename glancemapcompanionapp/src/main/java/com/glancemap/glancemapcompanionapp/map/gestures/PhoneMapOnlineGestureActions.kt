@@ -2,6 +2,8 @@ package com.glancemap.glancemapcompanionapp.map.gestures
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import com.glancemap.glancemapcompanionapp.diagnostics.PhoneFrameBuild
+import com.glancemap.glancemapcompanionapp.diagnostics.notePhoneFrameBuild
 import com.glancemap.glancemapcompanionapp.hike.ActivityPlaybackController
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineUserPan
 import com.glancemap.glancemapcompanionapp.map.camera.ObserveOnlineUserRotation
@@ -30,6 +32,7 @@ internal fun phoneMapOnlineGestureActions(
             ui.value = ui.value.copy(mapMode = ui.value.mapMode.detachFromLocation(bearing))
         },
         onUserRotation = { bearing ->
+            notePhoneFrameBuild(PhoneFrameBuild.TURN)
             ui.value = ui.value.copy(mapMode = ui.value.mapMode.withManualBearing(bearing))
         },
     )
