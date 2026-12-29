@@ -12,6 +12,8 @@ internal data class PhoneLibraryGpxSummary(
     val descentMeters: Double?,
     val durationSeconds: Double?,
     val estimated: Boolean,
+    /** What a recording was recorded as (`gmap:activityProfile`); null for a planned GPX. */
+    val activityProfile: String? = null,
 )
 
 internal fun phoneLibraryGpxSummary(
@@ -38,6 +40,7 @@ internal fun phoneLibraryGpxSummary(
         descentMeters = profile.totalDescentMeters.takeIf { hasElevation },
         durationSeconds = duration?.takeIf { it > 0.0 },
         estimated = recording == null,
+        activityProfile = recording?.activityProfile,
     )
 }
 

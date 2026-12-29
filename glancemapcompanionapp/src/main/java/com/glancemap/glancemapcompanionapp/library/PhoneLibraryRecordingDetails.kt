@@ -32,16 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.routes.climbAndDescent
 
-/**
- * Whether the details show this GPX as a recording. A GPX received from the watch has no [gpxKind]; its own file
- * tells, once its figures are read.
- */
-internal fun PhoneLibraryItem.showsAsRecording(): Boolean =
-    if (this is PhoneLibraryItem.ReceivedGpx) {
-        summary?.estimated == false
-    } else {
-        gpxKind() == PhoneLibraryGpxKind.RECORDING
-    }
+/** Whether the details show this GPX as a recording. */
+internal fun PhoneLibraryItem.showsAsRecording(): Boolean = gpxKind() == PhoneLibraryGpxKind.RECORDING
 
 /** A recording's real time, named as recorded so it never reads like a plan, over its distance and climb. */
 @Composable

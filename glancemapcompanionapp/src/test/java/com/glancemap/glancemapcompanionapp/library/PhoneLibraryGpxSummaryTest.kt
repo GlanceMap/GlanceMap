@@ -95,6 +95,42 @@ class PhoneLibraryGpxSummaryTest {
     }
 
     @Test
+    fun aBikeRecordingReceivedFromTheWatchStartsAsBikeUnderRecordedAndStaysAtTheRoot() {
+        val ride = receivedItem("ride", "<gmap:activityType>recording</gmap:activityType>$BIKE_PROFILE")
+        val hike = receivedItem("hike", "<gmap:activityType>recording</gmap:activityType>")
+        val planned = receivedItem("planned", "")
+        val items = listOf(ride, hike, planned)
+        val organization = PhoneLibraryOrganization().withPresetFolders()
+
+        fun listed(browse: PhoneLibraryBrowseState): List<PhoneLibraryItem> {
+            val category = PhoneLibraryFilter.GPX
+            return browsePhoneLibraryItems(items, category, browse, organization)
+        }
+
+        assertEquals(listOf(ride, hike), listed(PhoneLibraryBrowseState(kind = PhoneLibraryGpxKind.RECORDING)))
+        assertEquals(listOf(ride), listed(PhoneLibraryBrowseState(activity = PhoneLibraryActivity.BIKE)))
+        assertEquals(items, listed(PhoneLibraryBrowseState()))
+        assertEquals(PhoneLibraryActivity.HIKE, organization.entry(hike).activity)
+
+        // The user's correction wins over what the watch recorded.
+        val corrected = organization.classify(ride, PhoneLibraryActivity.HIKE)
+        assertEquals(PhoneLibraryActivity.HIKE, corrected.entry(ride).activity)
+    }
+
+    private fun receivedItem(
+        name: String,
+        extensions: String,
+    ): PhoneLibraryItem {
+        val gpx =
+            "<gpx xmlns:gmap=\"https://glancemap.app/gpx/extensions/1\">" +
+                "<metadata><extensions>$extensions</extensions></metadata>" +
+                "<trk><trkseg><trkpt lat=\"47\" lon=\"11\"/><trkpt lat=\"47.01\" lon=\"11\"/></trkseg></trk></gpx>"
+        val parsed = CompanionGpxRouteParser.parse(gpx.byteInputStream())
+        val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneActivityProfile.HIKE)
+        return PhoneLibraryItem.ReceivedGpx(File("$name.gpx"), 1L, 1L).withSummary(summary)
+    }
+
+    @Test
     fun folderSummaryKeyIgnoresMapVisibilityButFollowsTheTrack() {
         val points = listOf(TrailPoint(GeoPoint(47.0, 11.0)), TrailPoint(GeoPoint(47.01, 11.0)))
         val gpx = PhoneMapGpxItem("tour", "Tour", PhoneMapGpxTrack("tour", points), enabled = false)
@@ -121,5 +157,9 @@ class PhoneLibraryGpxSummaryTest {
         val summary = phoneLibraryGpxSummary(parsed, PhoneMapGpxSettings(), PhoneActivityProfile.HIKE)
         assertEquals(20.0, requireNotNull(summary.ascentMeters), 0.01)
         assertNull(summary.durationSeconds)
+    }
+
+    private companion object {
+        const val BIKE_PROFILE = "<gmap:activityProfile>BIKE</gmap:activityProfile>"
     }
 }

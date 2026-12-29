@@ -199,11 +199,13 @@ internal fun PhoneLibraryItem.defaultActivity(): PhoneLibraryActivity {
     return facts.defaultActivity
 }
 
+/** Null for what is not a GPX, and for one received from the watch unless its figures, once read, say recording. */
 internal fun PhoneLibraryItem.gpxKind(): PhoneLibraryGpxKind? =
     when (this) {
         is PhoneLibraryItem.Gpx -> if (route.isRecording) PhoneLibraryGpxKind.RECORDING else PhoneLibraryGpxKind.ROUTE
         is PhoneLibraryItem.FolderGpx ->
             if (item.isRecording) PhoneLibraryGpxKind.RECORDING else PhoneLibraryGpxKind.ROUTE
+        is PhoneLibraryItem.ReceivedGpx -> PhoneLibraryGpxKind.RECORDING.takeIf { summary?.estimated == false }
         else -> null
     }
 

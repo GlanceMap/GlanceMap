@@ -42,6 +42,9 @@ read, not saved:
 
 A GPX-folder file with GlanceMap's recording data is still a recording (`phoneGpxFolderTrackLoad`): it shows its
 statistics, answers to the Recorded chip and counts as the activity it was recorded with. Only its place is left alone.
+The same goes for a recording received from the watch that could not be imported and is still listed as its own file,
+once its figures are read (`PhoneLibraryGpxSummary`). A received GPX without that data answers to neither
+the Planned nor the Recorded chip.
 
 `saveGeneratedRoute` records `createdInApp = true` and discovered trails record
 `false`. Other saves leave it unset, like routes indexed before the field existed,

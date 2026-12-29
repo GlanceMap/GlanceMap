@@ -95,6 +95,9 @@ internal fun PhoneLibraryItem.routeSortFacts(): PhoneLibraryRouteSortFacts? =
     when (this) {
         is PhoneLibraryItem.Gpx -> route.routeSortFacts()
         is PhoneLibraryItem.FolderGpx -> item.sortFacts ?: PhoneLibraryRouteSortFacts(item.isRecording)
+        // Only its activity: a received file stays at the root, recording or not.
+        is PhoneLibraryItem.ReceivedGpx ->
+            PhoneLibraryRouteSortFacts(isRecording = false, activityProfile = summary?.activityProfile)
         else -> null
     }
 

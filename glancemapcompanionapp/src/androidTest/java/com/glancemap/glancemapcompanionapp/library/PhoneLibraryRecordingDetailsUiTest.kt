@@ -78,6 +78,14 @@ class PhoneLibraryRecordingDetailsUiTest {
         assertStatisticsAndActions()
     }
 
+    @Test
+    fun aBikeRideReceivedFromTheWatchStartsAsBike() {
+        file.writeText(RECORDED_HIKE.replace("HIKE", "BIKE"))
+        show(summarised(PhoneLibraryItem.ReceivedGpx(file, file.length(), file.lastModified())))
+        val line = compose.onNodeWithTag("library-recording-activity")
+        line.assertTextEquals(activityLine(R.string.library_activity_bike))
+    }
+
     private fun assertRecordingThenCorrectToBike(item: PhoneLibraryItem) {
         val recorded = label(R.string.library_route_recorded_time, "1 h 16")
         compose.onNodeWithTag("library-details-recorded-time").assertTextEquals(recorded)
