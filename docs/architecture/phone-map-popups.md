@@ -78,9 +78,10 @@ live routing previews, discovered trails and GPX files only opened for a look ar
   file's own Hike | Bike and the present speeds, as its Library row does (`estimateActivity`,
   `withSavedRouteEstimate`). For a GPX folder file, the card reads only the tapped file
   (`PhoneLibraryGpxSummaryStore.summary`) and keeps the Library's other summaries. A trip day shows its planned section (`TrailWindow`), as the Trip screen does.
-- **Here:** two chips with the live metric chips' icons, the distance along the drawn track to the tapped point
-  ("7.2 km from start"; the jumps between GPX segments are not walked) and the elevation there, interpolated between
-  the track points or, for a trip day, read from its profile. The elevation chip is left out where there is none.
+- **Tapped point:** the same ring that marks it on the map ("Here" for screen readers), then two chips with the live
+  metric chips' icons: the distance along the drawn track to that point ("7.2 km from start"; the jumps between GPX
+  segments are not walked) and the elevation there, interpolated between the track points or, for a trip day, read from
+  its profile. The elevation chip is left out where there is none.
 - **Actions, on one row:** Open in Activity (filled, the remaining width) opens the route in its own Activity tab as
   the Library does (`PhoneHikeViewModel.openNewTab`, or `openTripDay` for a trip day) and opens the Activity panel.
   Send to watch, a short pill with an arrow and a watch ("Send to watch" for screen readers), sends as the Library

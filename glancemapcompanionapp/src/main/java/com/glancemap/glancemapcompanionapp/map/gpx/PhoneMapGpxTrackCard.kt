@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,11 +30,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.library.libraryCompactDuration
 import com.glancemap.glancemapcompanionapp.map.measure.formatPhoneMapMeasuredDistance
+import com.glancemap.glancemapcompanionapp.map.overlays.createPhoneMapDotBitmap
 import com.glancemap.glancemapcompanionapp.map.poi.phoneMapPopupElevation
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapCardStyle
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapFloatingCard
@@ -161,22 +167,29 @@ private fun GpxTrackCardFigure(
     }
 }
 
-/** "Here", then the distance from the start and, where the track has one, the elevation at the tapped point. */
+/** The map's ring, then the distance from the start and, where the track has one, the elevation at the tapped point. */
 @Composable
 private fun GpxTrackCardTappedPoint(
     model: PhoneMapGpxTrackCardModel,
     isMetric: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(R.string.weather_source_here),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        GpxTrackCardRing(model.colorArgb)
         val distance = formatPhoneMapMeasuredDistance(model.distanceFromStartMeters, isMetric)
         GpxTrackCardPointChip(Icons.Filled.Straighten, stringResource(R.string.map_gpx_card_from_start, distance))
         model.elevationMeters?.let { GpxTrackCardPointChip(Icons.Filled.Terrain, phoneMapPopupElevation(it, isMetric)) }
     }
+}
+
+/** The very ring that marks the tapped point on the map, so the row needs no word for it. */
+@Composable
+private fun GpxTrackCardRing(colorArgb: Int) {
+    val density = LocalDensity.current.density
+    val ring =
+        remember(colorArgb, density) {
+            createPhoneMapDotBitmap(Color.White.toArgb(), colorArgb, density).asImageBitmap()
+        }
+    Image(ring, contentDescription = stringResource(R.string.weather_source_here))
 }
 
 /** The live metric chips' icon and colours, in a small pill. */
