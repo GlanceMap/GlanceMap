@@ -79,11 +79,11 @@ private const val AREA_MAX_VIEW_SIDE_METERS = 100_000.0
 /** An area down to this part of the wanted size will do, so a small zoom or a turned phone asks for nothing. */
 private const val AREA_ENOUGH = 0.75
 
-/** The finest weather models step about 2 km, so closer points would only repeat the same cell. */
-private const val GRID_MIN_STEP_METERS = 2_500.0
+/** The finest weather models step 1 to 2 km, so closer points would mostly repeat the same cell. */
+private const val GRID_MIN_STEP_METERS = 1_500.0
 
-/** Open-Meteo counts every point as one call, and allows 600 a minute. */
-internal const val WEATHER_MAP_MAX_POINTS = 144
+/** Open-Meteo counts every point as one call, or two with a chosen model, and allows 600 a minute. */
+internal const val WEATHER_MAP_MAX_POINTS = 256
 
 private const val METERS_PER_DEGREE = 111_320.0
 private const val MAX_LATITUDE = 84.0

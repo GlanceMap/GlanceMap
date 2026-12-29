@@ -34,9 +34,12 @@ once it is over three hours old, about how often the models start afresh.
   walk ahead, as much as the map shows around its middle, from 24 to 100 km a side (`weatherMapSpan`); beyond that the
   points would lie so far apart that showers fall between them. The whole window counts, also what a panel covers, since
   the panel closes again. Areas over the 180° meridian or near a pole are refused.
-- **Points**: evenly spaced, at most 144 (`WEATHER_MAP_MAX_POINTS`) and at least 2.5 km apart, since the finest
-  models step about 2 km. One request to Open-Meteo carries them all, and counts as one call for each point (two with a
-  chosen model, which is asked together with Automatic as elsewhere). The free limits are 600 a minute and 10,000 a day.
+- **Points**: evenly spaced, at most 256 (`WEATHER_MAP_MAX_POINTS`) and at least 1.5 km apart, since the finest
+  models step 1 to 2 km: about 1.6 km apart over 24 km and 6.7 km over 100 km. One request to Open-Meteo carries them
+  all, and counts as one call for each point (two with a chosen model, which is asked together with Automatic as
+  elsewhere). The free limits are 600 a minute and 10,000 a day, so more points would fail with a chosen model.
+  Checked on 29 December 2026 on two rainy half days in the Alps, whole hours: wet or dry differed from a finer grid
+  for about 1 % of the places with points every 2.4 km, 4 % every 5 km and 7 % every 10 km.
 - **Time**: from now to an hour after the arrival, or from an hour before a departure more than six hours away; twelve
   hours with no walk. Quarter hours up to two days ahead and for at most a day, whole hours otherwise. Open-Meteo has real
   quarter-hour data for Central Europe and North America and interpolates hours elsewhere.

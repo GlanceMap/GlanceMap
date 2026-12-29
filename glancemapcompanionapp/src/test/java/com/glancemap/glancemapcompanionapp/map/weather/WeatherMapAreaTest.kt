@@ -82,6 +82,15 @@ class WeatherMapAreaTest {
     }
 
     @Test
+    fun `points lie about 1,6 km apart up close and under 7 km apart over 100 km`() {
+        val near = weatherMapGridOver(areaFor(view = null))
+        val far = weatherMapGridOver(areaFor(WeatherMapSpan(100_000.0, 100_000.0)))
+
+        assertEquals(1_600.0, near.latitudeStep * METERS, 1.0)
+        assertEquals(6_667.0, far.latitudeStep * METERS, 1.0)
+    }
+
+    @Test
     fun `areas over the date line or a pole are not supported`() {
         assertNull(weatherMapAreaAround(requireNotNull(weatherMapBounds(listOf(GeoPoint(0.0, 179.99))))))
         assertNull(weatherMapAreaAround(WeatherMapArea(-17.0, -179.0, -16.0, 179.0)))
