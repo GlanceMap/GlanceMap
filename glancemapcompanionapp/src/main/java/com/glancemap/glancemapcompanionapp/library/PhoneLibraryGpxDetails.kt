@@ -34,9 +34,10 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapTool
 import com.glancemap.glancemapcompanionapp.map.tools.icon
 
 /**
- * The details of any GPX, planned or recorded: the summary line, Hike | Bike, its main action, the other actions two
- * to a row, then, for a recording, its full statistics. A recorded activity can be used like any other GPX; only the
- * statistics differ.
+ * The details of any GPX, planned or recorded: its figures, its activity, its main action, the other actions two to a
+ * row, then, for a recording, its full statistics. A planned route has an estimated time that follows its Hike | Bike
+ * switch. A recording can be used like any other GPX, but shows the time it was recorded with, and its activity is a
+ * small line that only corrects a wrong type.
  */
 @Composable
 internal fun LibraryGpxDetails(
@@ -45,22 +46,37 @@ internal fun LibraryGpxDetails(
     organization: PhoneLibraryOrganization,
     onDismiss: () -> Unit,
 ) {
-    Text(
-        libraryItemSummary(item),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag("library-details-summary"),
-    )
+    val recording = item.showsAsRecording()
+    val recordedStats = if (recording) item.libraryRouteStats() else null
+    if (recordedStats == null) {
+        LibraryDetailsSummary(libraryItemSummary(item))
+    } else {
+        LibraryRecordingSummary(recordedStats)
+    }
     when (item) {
         is PhoneLibraryItem.FolderGpx -> LibraryDetailsNote(R.string.library_folder_gpx_description)
         is PhoneLibraryItem.ReceivedGpx -> LibraryDetailsNote(R.string.library_received_description)
         else -> Unit
     }
-    LibraryActivitySetting(item, organization, actions.organization)
+    if (recording) {
+        LibraryRecordingActivity(item, organization, actions.organization)
+    } else {
+        LibraryActivitySetting(item, organization, actions.organization)
+    }
     LibraryGpxMainAction(item, actions, onDismiss)
     LibraryGpxActionGrid(libraryGpxSecondaryActions(item, actions, onDismiss))
     LibrarySnapToTrailsButton(item, organization, actions, onDismiss)
-    LibraryRecordedStatistics(item)
+    if (recording) LibraryRecordedStatistics(item)
+}
+
+@Composable
+internal fun LibraryDetailsSummary(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("library-details-summary"),
+    )
 }
 
 @Composable
@@ -184,7 +200,6 @@ private fun LibraryGpxActionGrid(buttons: List<LibraryGpxAction>) {
 /** A recording's full statistics under the actions; a planned route has its numbers in the summary line. */
 @Composable
 private fun LibraryRecordedStatistics(item: PhoneLibraryItem) {
-    if (item.gpxKind() != PhoneLibraryGpxKind.RECORDING) return
     HorizontalDivider()
     Column(Modifier.padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LibraryActivityDetails(item)

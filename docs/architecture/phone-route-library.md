@@ -77,7 +77,7 @@ settings. Once saved it takes its folder's appearance.
 ## Hike or Bike
 
 There is no app-wide hike or bike mode on the phone (the watch keeps its own). Each route has its own choice, the
-Hike | Bike in its Library details (`PhoneLibraryEntryOrganization.activity`). Without a choice a recording counts as
+Hike | Bike in its Library details, or a recording's Activity line (`PhoneLibraryEntryOrganization.activity`). Without a choice a recording counts as
 the activity it was recorded with and any other GPX as a hike. `routeActivity` is the one place that decides this,
 and everything about the route uses it: its Library and map card times, route analysis, the Activity, phone guidance
 started on it, and a trip day's times and calories. The route list and the open trip are read again when a choice
@@ -176,11 +176,21 @@ leaves it and turns that filter on.
 
 ## Route menu
 
-Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): the
-summary line, a Hike | Bike switch, the main action (Open in Activity; Import for a GPX
+Every GPX, planned or recorded, opens the same compact details dialog (`LibraryGpxDetails`): its figures, its
+activity, the main action (Open in Activity; Import for a GPX
 received from the watch; none for a folder GPX), then Send to watch, Open in Activity (only where it is not
 already the main action), Route appearance and Edit route two to a row, each only where it applies. A recording adds
 its full statistics under a divider, so it can be used like any other GPX.
+
+The figures and the activity tell the two apart (`showsAsRecording`):
+
+- a planned route has one summary line with its estimated time (~) and the Hike | Bike switch, which changes it;
+- a recording has "Recorded 1 h 16", its real time, above its distance and climb. Instead of the switch, a small
+  "Activity: Hike" line opens a Hike / Bike menu, only to correct a wrong type (`LibraryRecordingActivity`). It saves
+  the same choice as the switch and never changes the recorded time. There is no estimate for doing it again.
+
+A recording is a saved one, a GPX-folder file with GlanceMap's recording data, or a GPX received from the watch whose
+own file has that data. The Library rows do not name the time as recorded; they only leave out the ~.
 
 The summary's estimate follows the Hike | Bike switch at once. Hiking and cycling each have their own speed on the
 flat (`PhoneMapGpxSettings.flatSpeed`, 3.5 and 15 km/h by default), which the activity screen uses too

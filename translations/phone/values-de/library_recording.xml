@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_route_recorded_time">%1$s aufgezeichnet</string>
+    <string name="library_recording_activity">Aktivität: %1$s</string>
+</resources>

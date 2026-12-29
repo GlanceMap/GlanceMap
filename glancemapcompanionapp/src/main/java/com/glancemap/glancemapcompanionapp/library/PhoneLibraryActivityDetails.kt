@@ -57,7 +57,8 @@ internal fun LibraryActivityDetails(item: PhoneLibraryItem) {
     var failed by remember(item.key) { mutableStateOf(false) }
     var statistics by remember(item.key) { mutableStateOf<RecordedActivityStatistics?>(null) }
     LaunchedEffect(item) {
-        loading = true
+        // Correcting Hike | Bike changes the item: the statistics already shown stay while they are read again.
+        loading = statistics == null
         failed = false
         try {
             statistics = withContext(Dispatchers.IO) { loadLibraryActivityStatistics(context, item) }
