@@ -10,6 +10,7 @@ typealias RecordingProgressVibrationSettings = SharedRecordingProgressVibrationS
 
 interface SettingsRepository : MapZoomGestureSettings {
     val onlineMaps: OnlineMapSettings
+    val compassHint: CompassHintSettings
 
     companion object {
         const val TIME_FORMAT_24_HOUR = "24_HOUR"

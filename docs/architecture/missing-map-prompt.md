@@ -14,7 +14,7 @@ publish new bounds. This avoids interpreting initial/temporary empty lists as a
 missing map or using a previous map revision during replacement.
 
 The prompt waits while Navigate is inactive, ambient, offline, recording, guiding,
-or busy with another workflow/dialog. It does not change GPS requests, map
+or busy with another workflow/dialog, the compass calibration hint included. It does not change GPS requests, map
 selection, recording, or routing. A later eligible location update can show it.
 
 "Auto-switch to online" and a shown online map keep the prompt away, because an online map

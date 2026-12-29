@@ -2057,6 +2057,13 @@
     <string name="navigation_missing_map_download">Download bundle</string>
     <string name="navigation_missing_map_not_now">Not now</string>
     <string name="navigation_missing_map_never_again">Never show again</string>
+    <string name="compass_calibration_move_title">Move your wrist</string>
+    <string name="compass_calibration_move_message">Draw an 8 in the air to calibrate the compass.</string>
+    <string name="compass_calibration_success_title">Compass calibrated</string>
+    <string name="compass_calibration_not_yet_title">Not calibrated yet</string>
+    <string name="compass_calibration_not_yet_message">Move away from metal, then try again.</string>
+    <string name="settings_calibration_hint">Calibration hint</string>
+    <string name="settings_calibration_hint_detail">At most once a day</string>
 
     <!-- Full-screen shortcut chips use compact mode labels; accessibility actions give the full description. -->
     <!-- Send to Watch is the unchanged screen title in the companion phone app. -->

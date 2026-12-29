@@ -69,6 +69,20 @@ Google heading uncertainty (which often stays weak even when the map follows cor
 | `MAGNETIC_MOTION_RECOVERY_MAX_STEP_DEG` | `4 deg` | Cap visible reconnection steps |
 | `MAGNETIC_CONE_RESTORE_DELTA_DEG` | `5 deg` | Restore the cone only near the recovered heading |
 
+## Calibration hint
+
+These values decide only when the hint and its result appear. They never affect the heading. The rule gave one hint
+and one success in each of the three captures that contain the sensor's accuracy.
+
+| Constant | Value | Purpose |
+|---|---:|---|
+| `MAX_EARTH_FIELD_UT` | `120 uT` | With accuracy 0, a stronger field means uncalibrated; same value as `magneticHardMaximumUt` |
+| `UNCALIBRATED_HOLD_MS` | `3000 ms` | Ignore short glitches after a sensor start |
+| `CALIBRATED_HOLD_MS` | `1000 ms` | Accuracy 2 or 3 must last before success is shown |
+| `HINT_INTERVAL_MS` | `24 h` | At most one hint a day |
+| `CALIBRATION_MOVE_MS` | `20000 ms` | Countdown for the movement |
+| `SETTINGS_MINIMUM_MOVE_MS` | `6000 ms` | Shortest movement when opened from the settings |
+
 ## Change Template
 
 When adjusting a threshold, add this block to PR description:

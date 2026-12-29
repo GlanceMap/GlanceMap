@@ -53,6 +53,7 @@ internal class FusedOrientationIntegritySensorMonitor(
     private val gameRotationVector =
         sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
     private val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+    val calibration = MagneticCalibrationTracker()
     private var started = false
     private var registrationGeneration = 0L
     private var activeSensorListener: SensorEventListener? = null
@@ -102,6 +103,7 @@ internal class FusedOrientationIntegritySensorMonitor(
         activeSensorListener = null
         gameRotationVectorRegistered = false
         magnetometerRegistered = false
+        calibration.reset()
     }
 
     private fun createSensorListener(
@@ -195,7 +197,9 @@ internal class FusedOrientationIntegritySensorMonitor(
         val y = event.values[1]
         val z = event.values[2]
         if (!x.isFinite() || !y.isFinite() || !z.isFinite()) return
-        callback?.invoke(sqrt(x * x + y * y + z * z), atElapsedMs)
+        val strengthUt = sqrt(x * x + y * y + z * z)
+        calibration.onSample(event.accuracy, strengthUt, atElapsedMs)
+        callback?.invoke(strengthUt, atElapsedMs)
     }
 }
 

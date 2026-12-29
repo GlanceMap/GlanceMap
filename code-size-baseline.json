@@ -3,7 +3,7 @@
   "oversizedFiles": {
     "app/src/main/java/com/glancemap/glancemapwearos/core/service/diagnostics/DiagnosticsExporter.kt": 2614,
     "app/src/main/java/com/glancemap/glancemapwearos/core/service/location/service/LocationService.kt": 1693,
-    "app/src/main/java/com/glancemap/glancemapwearos/data/repository/SettingsRepositoryImpl.kt": 2074,
+    "app/src/main/java/com/glancemap/glancemapwearos/data/repository/SettingsRepositoryImpl.kt": 2073,
     "app/src/main/java/com/glancemap/glancemapwearos/domain/sensors/FusedOrientationProviderAdapter.kt": 1830,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/download/OamBundleDownloader.kt": 1904,
     "app/src/main/java/com/glancemap/glancemapwearos/presentation/features/maps/MapRenderer.kt": 1954,

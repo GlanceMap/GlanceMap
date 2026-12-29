@@ -2090,6 +2090,13 @@
     <string name="navigation_missing_map_download">"Descargar paquete"</string>
     <string name="navigation_missing_map_not_now">"Ahora no"</string>
     <string name="navigation_missing_map_never_again">"No mostrar más"</string>
+    <string name="compass_calibration_move_title">"Mueve la muñeca"</string>
+    <string name="compass_calibration_move_message">"Dibuja un 8 en el aire para calibrar la brújula."</string>
+    <string name="compass_calibration_success_title">"Brújula calibrada"</string>
+    <string name="compass_calibration_not_yet_title">"Aún sin calibrar"</string>
+    <string name="compass_calibration_not_yet_message">"Aléjate del metal e inténtalo de nuevo."</string>
+    <string name="settings_calibration_hint">"Aviso de calibración"</string>
+    <string name="settings_calibration_hint_detail">"Una vez al día como máximo"</string>
     <string name="settings_fullscreen_mode">"Pantalla completa"</string>
     <string name="settings_fullscreen_auto_mode">Modo automático</string>
     <string name="settings_fullscreen_auto_delay">Retardo: %1$ss</string>

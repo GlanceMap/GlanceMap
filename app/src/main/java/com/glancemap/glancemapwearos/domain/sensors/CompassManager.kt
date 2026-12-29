@@ -55,6 +55,10 @@ class CompassManager private constructor(
 
     @Volatile private var pendingStopJob: Job? = null
 
+    /** Unknown whenever Google Fused is not the running compass. */
+    val magneticCalibration: StateFlow<MagneticCalibrationState> =
+        fusedOrientationProvider.integritySensorMonitor.calibration.state
+
     val renderState: StateFlow<CompassRenderState> =
         activeProvider
             .flatMapLatest { provider -> provider.renderState }

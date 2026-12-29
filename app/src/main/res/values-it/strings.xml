@@ -2090,6 +2090,13 @@
     <string name="navigation_missing_map_download">"Scarica pacchetto"</string>
     <string name="navigation_missing_map_not_now">"Non ora"</string>
     <string name="navigation_missing_map_never_again">"Non mostrare più"</string>
+    <string name="compass_calibration_move_title">"Muovi il polso"</string>
+    <string name="compass_calibration_move_message">"Disegna un 8 in aria per calibrare la bussola."</string>
+    <string name="compass_calibration_success_title">"Bussola calibrata"</string>
+    <string name="compass_calibration_not_yet_title">"Non ancora calibrata"</string>
+    <string name="compass_calibration_not_yet_message">"Allontanati dal metallo e riprova."</string>
+    <string name="settings_calibration_hint">"Avviso di calibrazione"</string>
+    <string name="settings_calibration_hint_detail">"Al massimo una volta al giorno"</string>
     <string name="settings_fullscreen_mode">"Schermo intero"</string>
     <string name="settings_fullscreen_auto_mode">Modalità automatica</string>
     <string name="settings_fullscreen_auto_delay">Ritardo: %1$ss</string>

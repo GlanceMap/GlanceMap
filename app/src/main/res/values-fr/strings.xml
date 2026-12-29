@@ -2092,6 +2092,13 @@
     <string name="navigation_missing_map_download">"Télécharger un pack"</string>
     <string name="navigation_missing_map_not_now">"Pas maintenant"</string>
     <string name="navigation_missing_map_never_again">"Ne plus afficher"</string>
+    <string name="compass_calibration_move_title">"Bougez le poignet"</string>
+    <string name="compass_calibration_move_message">"Dessinez un 8 en l\'air pour étalonner la boussole."</string>
+    <string name="compass_calibration_success_title">"Boussole étalonnée"</string>
+    <string name="compass_calibration_not_yet_title">"Pas encore étalonnée"</string>
+    <string name="compass_calibration_not_yet_message">"Éloignez-vous du métal, puis réessayez."</string>
+    <string name="settings_calibration_hint">"Rappel d\'étalonnage"</string>
+    <string name="settings_calibration_hint_detail">"Une fois par jour au plus"</string>
     <string name="settings_fullscreen_mode">"Plein écran"</string>
     <string name="settings_fullscreen_auto_mode">Mode automatique</string>
     <string name="settings_fullscreen_auto_delay">Délai : %1$ss</string>
