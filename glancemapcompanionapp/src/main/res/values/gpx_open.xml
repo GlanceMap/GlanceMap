@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="gpx_open_loading">Reading GPX…</string>
-    <string name="gpx_open_unreadable_title">This GPX can\'t be opened</string>
-    <string name="gpx_open_unreadable_message">The file has no readable track, route or waypoint. Nothing was saved.</string>
+    <string name="gpx_open_unreadable_title">Can\'t open this GPX</string>
+    <string name="gpx_open_unreadable_message">No readable track, route or waypoint. Nothing was saved.</string>
     <plurals name="gpx_open_files_title">
         <item quantity="one">%1$d GPX file</item>
         <item quantity="other">%1$d GPX files</item>
@@ -27,7 +27,7 @@
         <item quantity="one">Save %1$d place as POI</item>
         <item quantity="other">Save %1$d places as POIs</item>
     </plurals>
-    <string name="gpx_open_places_detail">They appear in the POIs tab</string>
+    <string name="gpx_open_places_detail">Shown in the POIs tab</string>
     <string name="gpx_open_in_library">Already in Library</string>
     <string name="gpx_open_in_library_detail">%1$s · saved %2$s</string>
     <string name="gpx_open_show_on_map">Show on map</string>
@@ -38,8 +38,8 @@
         <item quantity="other">Save %1$d waypoints as POIs</item>
     </plurals>
     <string name="gpx_open_watch_ready">%1$s · connected</string>
-    <string name="gpx_open_watch_missing">Your watch isn\'t connected. Save now and send later from the Library.</string>
-    <string name="gpx_open_watch_busy">A transfer is already running.</string>
+    <string name="gpx_open_watch_missing">Watch not connected. Save now, send later from the Library.</string>
+    <string name="gpx_open_watch_busy">A transfer is running.</string>
     <string name="gpx_open_watch_label">Watch</string>
     <string name="gpx_open_look">Just look</string>
     <string name="gpx_open_action_save">Save</string>

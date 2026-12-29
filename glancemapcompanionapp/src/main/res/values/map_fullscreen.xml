@@ -5,7 +5,7 @@
     <string name="map_fullscreen_auto_off">Auto full screen off</string>
     <string name="map_fullscreen_exit">Exit full screen</string>
     <string name="phone_fullscreen_auto_mode">Auto mode</string>
-    <string name="phone_fullscreen_auto_mode_summary">Enters full screen after the map is left untouched.</string>
+    <string name="phone_fullscreen_auto_mode_summary">Full screen when the map is left untouched.</string>
     <string name="phone_fullscreen_auto_delay">Delay: %1$d s</string>
     <string name="phone_fullscreen_search">Show search and scale</string>
 </resources>

@@ -8,15 +8,15 @@
     <string name="route_weather_rain">"Pluie"</string>
     <string name="route_weather_wind">"Vent"</string>
     <string name="route_weather_visibility">"Visibilité"</string>
-    <string name="route_weather_no_hours">"Aucune prévision horaire à venir pour ce jour. Essayez d’actualiser les prévisions."</string>
+    <string name="route_weather_no_hours">"Pas de données horaires pour ce jour. Actualisez les prévisions."</string>
     <string name="route_weather_expanded">"Développé"</string>
     <string name="route_weather_collapsed">"Réduit"</string>
     <string name="weather_choose_location">"Choisir sur la carte"</string>
     <string name="weather_selected_location">"Position sélectionnée"</string>
     <string name="weather_choose_location_hint">"Touchez un point ou recherchez un lieu pour charger sa météo."</string>
     <string name="weather_finding_location">"Recherche de votre position actuelle…"</string>
-    <string name="weather_location_unavailable">"Position indisponible. Autorisez l’accès à la position et réessayez, ou choisissez un point sur la carte."</string>
-    <string name="weather_choose_source">"Choisissez un itinéraire, utilisez votre position actuelle ou sélectionnez un point sur la carte."</string>
+    <string name="weather_location_unavailable">"Position indisponible. Autorisez l’accès ou choisissez sur la carte."</string>
+    <string name="weather_choose_source">"Choisissez un itinéraire, votre position ou un point sur la carte."</string>
     <string name="weather_loading">"Chargement des prévisions…"</string>
     <string name="weather_load">"Charger la météo"</string>
     <string name="weather_ready_to_load">"Charger les prévisions pour cette position."</string>
@@ -41,7 +41,7 @@
     <string name="route_weather_forecast_days">Jours de prévision</string>
     <string name="route_weather_clear_history">Effacer l’historique</string>
     <string name="route_weather_clear_history_title">Effacer l’historique météo ?</string>
-    <string name="route_weather_clear_history_message">Toutes les prévisions enregistrées sur ce téléphone seront supprimées. Il faudra recharger la météo des itinéraires, plans et randonnées pour qu’elle fonctionne hors ligne.</string>
+    <string name="route_weather_clear_history_message">Supprime toutes les prévisions enregistrées sur ce téléphone. Rechargez la météo avant de passer hors ligne.</string>
     <string name="route_weather_clear_history_failed">Impossible d’effacer l’historique météo. Réessayez.</string>
     <string name="route_weather_days">Jours</string>
     <string name="route_weather_next_hours">Prochaines heures</string>
@@ -109,9 +109,9 @@
     <string name="weather_data_by_open_meteo_model">Données météo par Open-Meteo.com · %1$s</string>
     <string name="weather_source_search">"Recherche"</string>
     <string name="weather_search_hint">"Ville ou lieu"</string>
-    <string name="weather_search_online_off">"La recherche en ligne est désactivée. Activez-la dans les réglages pour trouver des lieux."</string>
+    <string name="weather_search_online_off">"La recherche en ligne est désactivée. Activez-la dans les réglages."</string>
     <string name="weather_settings_title">Paramètres météo</string>
     <string name="weather_settings_summary">Modèle de prévision</string>
-    <string name="weather_settings_intro">Les prévisions viennent d’Open-Meteo. Choisissez le modèle adapté à votre région ; Automatique complète les heures ou valeurs manquantes. Les unités suivent votre profil.</string>
+    <string name="weather_settings_intro">Prévisions d’Open-Meteo. Choisissez un modèle ; Automatique comble les manques. Les unités suivent votre profil.</string>
     <string name="weather_settings_freezing_level">Isotherme zéro degré sur les graphiques</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="map_layer_overlay_forecast">Previsioni meteo</string>
-    <string name="map_layer_overlay_forecast_note">Pioggia, neve e temporali all’ora scelta sulla barra. Dopo aver spostato la mappa, aggiorna per la nuova zona. Senza internet compare una previsione salvata.</string>
+    <string name="map_layer_overlay_forecast_note">Pioggia, neve e temporali all’ora della barra. Aggiorna dopo aver spostato la mappa. Offline compare la previsione salvata.</string>
     <string name="weather_map_refresh">Carica nuova previsione</string>
     <string name="weather_map_close">Nascondi meteo</string>
     <string name="weather_map_time">Ora della previsione</string>
@@ -16,8 +16,8 @@
     <string name="weather_map_route_wet">%1$s sul tuo percorso, %2$s–%3$s</string>
     <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, poi ancora più tardi</string>
-    <string name="weather_map_outside_area">Nessuna previsione caricata qui. Aggiorna per caricarla.</string>
-    <string name="weather_map_too_far_ahead">Questo giorno è troppo lontano per una previsione.</string>
-    <string name="weather_map_area_unsupported">Il meteo non può essere mostrato in questa zona.</string>
+    <string name="weather_map_outside_area">Nessuna previsione qui. Aggiorna per caricarla.</string>
+    <string name="weather_map_too_far_ahead">Troppo lontano per una previsione.</string>
+    <string name="weather_map_area_unsupported">Nessun meteo per questa zona.</string>
     <string name="weather_map_updated">Aggiornato: %1$s</string>
 </resources>

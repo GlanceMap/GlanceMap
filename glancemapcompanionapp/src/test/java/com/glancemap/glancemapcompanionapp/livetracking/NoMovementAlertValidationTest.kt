@@ -15,7 +15,7 @@ class NoMovementAlertValidationTest {
 
     @Test
     fun rejectsBlankInvalidAndTooSmallValues() {
-        val expected = "No-movement alert must be at least 10 minutes, or disabled."
+        val expected = "No-movement alert: at least 10 minutes, or off."
 
         assertEquals(expected, validateNoMovementAlertMinutes(::englishCompanionText, ""))
         assertEquals(expected, validateNoMovementAlertMinutes(::englishCompanionText, "invalid"))

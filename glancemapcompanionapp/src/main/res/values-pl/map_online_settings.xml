@@ -2,7 +2,7 @@
 <resources>
     <string name="map_tools_maps_reorder_source">Zmień kolejność: %1$s</string>
 
-    <string name="map_tools_maps_settings_online_summary">Wybierz, które mapy pojawiają się na listach map i warstw. Większość map krajowych jest wyłączona, dopóki ich nie włączysz.</string>
+    <string name="map_tools_maps_settings_online_summary">Wybierz, które mapy są na listach. Większość map krajowych jest na początku wyłączona.</string>
     <string name="map_tools_maps_group_worldwide">Cały świat</string>
 
     <string name="map_tools_maps_settings_online_title">Mapy online</string>

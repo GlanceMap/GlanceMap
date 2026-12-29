@@ -4,7 +4,7 @@
 
     <string name="phone_rec_discard_confirm_title">¿Descartar la grabación?</string>
 
-    <string name="phone_rec_no_track_stop_message">Se han registrado menos de dos puntos GPS. Sigue grabando para obtener una traza o descarta esta grabación.</string>
+    <string name="phone_rec_no_track_stop_message">Menos de dos puntos GPS por ahora. Sigue grabando o descarta.</string>
 
     <string name="phone_rec_stop_title">Guardar grabación</string>
 

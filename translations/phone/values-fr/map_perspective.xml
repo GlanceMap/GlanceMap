@@ -1,4 +1,4 @@
 <resources>
     <string name="map_layer_quick_tilt">"Bâtiments 3D"</string>
-    <string name="map_layer_overlay_buildings_note">Les bâtiments 3D apparaissent dans les localités quand vous zoomez. La carte est inclinée tant que cette option est activée.</string>
+    <string name="map_layer_overlay_buildings_note">Bâtiments 3D dans les localités quand vous zoomez. La carte s’incline.</string>
 </resources>

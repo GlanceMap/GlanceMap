@@ -2,6 +2,6 @@
 <resources>
     <string name="map_layer_quick_tilt">Edifici 3D</string>
 
-    <string name="map_layer_overlay_buildings_note">Gli edifici 3D appaiono nei centri abitati quando ingrandisci. La mappa è inclinata finché l’opzione è attiva.</string>
+    <string name="map_layer_overlay_buildings_note">Edifici 3D nei centri abitati quando ingrandisci. La mappa si inclina.</string>
 
 </resources>

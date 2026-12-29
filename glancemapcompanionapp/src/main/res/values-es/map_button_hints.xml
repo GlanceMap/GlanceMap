@@ -3,12 +3,12 @@
     <string name="map_button_hint_tap">Tocar</string>
     <string name="map_button_hint_hold">Mantener pulsado</string>
     <string name="map_button_hint_center_title">Botón de centrado</string>
-    <string name="map_button_hint_center_tap">centrar el mapa; toca otra vez para cambiar entre norte y rumbo arriba</string>
-    <string name="map_button_hint_center_hold">activar el centrado automático: el mapa vuelve solo a tu posición</string>
+    <string name="map_button_hint_center_tap">centrar el mapa; toca otra vez para norte o rumbo arriba</string>
+    <string name="map_button_hint_center_hold">activar el centrado automático</string>
     <string name="map_button_hint_fullscreen_title">Botón de pantalla completa</string>
     <string name="map_button_hint_fullscreen_tap">salir de la pantalla completa</string>
-    <string name="map_button_hint_fullscreen_hold">activar el modo automático: la pantalla completa se inicia sola</string>
+    <string name="map_button_hint_fullscreen_hold">activar la pantalla completa automática</string>
     <string name="map_button_hint_slide">Deslizar</string>
-    <string name="map_button_hint_magnifier_hold">ver el mapa ampliado en una burbuja sobre el dedo</string>
-    <string name="map_button_hint_magnifier_slide">recorrer el mapa; levanta el dedo para cerrar</string>
+    <string name="map_button_hint_magnifier_hold">ampliar el mapa sobre el dedo</string>
+    <string name="map_button_hint_magnifier_slide">recorrer; levanta el dedo para cerrar</string>
 </resources>

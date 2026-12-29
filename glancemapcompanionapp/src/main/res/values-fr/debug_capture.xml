@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_capture_gps_chip_label">Suivre la puce GPS du téléphone</string>
-    <string name="debug_capture_gps_chip_off">Désactivé. Activez pour noter à quelle fréquence la puce GPS du téléphone se réveille, par exemple quand seule la montre enregistre.</string>
-    <string name="debug_capture_gps_chip_armed">Activé. Commence à la prochaine capture et continue en arrière-plan avec une notification.</string>
+    <string name="debug_capture_gps_chip_off">Désactivé. Note à quelle fréquence la puce GPS du téléphone se réveille, par exemple quand seule la montre enregistre.</string>
+    <string name="debug_capture_gps_chip_armed">Activé. Commence à la prochaine capture et continue en arrière-plan.</string>
     <string name="debug_capture_gps_chip_active">Activé. Noté chaque minute, même écran éteint.</string>
-    <string name="debug_capture_gps_chip_no_permission">Nécessite l’autorisation de localisation pour cette application.</string>
+    <string name="debug_capture_gps_chip_no_permission">Nécessite l’autorisation de localisation.</string>
     <string name="debug_capture_gps_chip_channel">Capture de la puce GPS</string>
     <string name="debug_capture_gps_chip_notification_title">Capture de la puce GPS en cours</string>
-    <string name="debug_capture_gps_chip_notification_text">Note à quelle fréquence la puce GPS du téléphone se réveille. Ouvrez l’application pour l’arrêter.</string>
+    <string name="debug_capture_gps_chip_notification_text">Note les réveils de la puce GPS. Ouvrez l’application pour l’arrêter.</string>
 </resources>

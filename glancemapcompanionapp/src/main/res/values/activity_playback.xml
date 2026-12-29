@@ -6,10 +6,10 @@
     <string name="activity_playback_length_seconds">%1$d s</string>
     <string name="activity_playback_3d">3D</string>
     <string name="activity_playback_estimated">Estimated</string>
-    <string name="activity_playback_reopen">This tab no longer has the recorded times, so they are estimated. Reopen the activity from the Library to play the recorded ones.</string>
-    <string name="activity_playback_gap">No recorded position for this time</string>
+    <string name="activity_playback_reopen">Times are estimated. Reopen the activity from the Library for the recorded ones.</string>
+    <string name="activity_playback_gap">No position recorded then</string>
     <string name="activity_playback_loading_3d">Loading 3D…</string>
-    <string name="activity_playback_no_3d">This map cannot be shown in 3D, so the flyover stays in 2D.</string>
-    <string name="activity_playback_outside_map">This offline map does not cover this track, so the 3D flyover would show nothing.</string>
+    <string name="activity_playback_no_3d">This map has no 3D, so the flyover stays in 2D.</string>
+    <string name="activity_playback_outside_map">This offline map does not cover the track, so 3D would be empty.</string>
     <string name="activity_playback_use_online_map">Use online map</string>
 </resources>

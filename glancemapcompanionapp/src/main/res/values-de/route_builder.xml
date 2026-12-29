@@ -10,7 +10,7 @@
     <string name="route_builder_place_end">"Endpunkt setzen"</string>
     <string name="route_builder_place_destination">"Ziel setzen"</string>
     <string name="route_builder_waiting_for_location">"Warten auf deinen Standort"</string>
-    <string name="route_builder_point_limit">"Eine Route kann bis zu %1$d Punkte haben."</string>
+    <string name="route_builder_point_limit">"Bis zu %1$d Punkte pro Route."</string>
     <string name="route_builder_retry">"Erneut versuchen"</string>
     <string name="route_builder_add_point">"Punkt hier hinzufügen"</string>
     <string name="route_builder_save">"Speichern"</string>
@@ -19,7 +19,7 @@
     <string name="route_builder_return_to_start">"Zurück zum Start"</string>
     <string name="route_builder_reverse">"Richtung umkehren"</string>
     <string name="route_builder_discard_title">"Diese Route verwerfen?"</string>
-    <string name="route_builder_discard_message">"Die gesetzten Punkte werden entfernt."</string>
+    <string name="route_builder_discard_message">"Deine Punkte werden entfernt."</string>
     <string name="route_builder_discard">"Verwerfen"</string>
     <string name="route_builder_new_route_name">"Route %1$s"</string>
     <string name="route_builder_saved">"Route gespeichert"</string>

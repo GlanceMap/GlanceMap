@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_capture_gps_chip_label">Track phone GPS chip</string>
-    <string name="debug_capture_gps_chip_off">Off. Turn on to log how often the phone’s GPS chip wakes, for example while only the watch records.</string>
-    <string name="debug_capture_gps_chip_armed">On. Starts with the next capture and keeps running in the background with a notification.</string>
+    <string name="debug_capture_gps_chip_off">Off. Logs how often the phone’s GPS chip wakes, for example while only the watch records.</string>
+    <string name="debug_capture_gps_chip_armed">On. Starts with the next capture and runs in the background.</string>
     <string name="debug_capture_gps_chip_active">On. Logged every minute, also with the screen off.</string>
-    <string name="debug_capture_gps_chip_no_permission">Needs location permission for this app.</string>
+    <string name="debug_capture_gps_chip_no_permission">Needs location permission.</string>
     <string name="debug_capture_gps_chip_channel">GPS chip capture</string>
     <string name="debug_capture_gps_chip_notification_title">GPS chip capture running</string>
-    <string name="debug_capture_gps_chip_notification_text">Logs how often the phone’s GPS chip wakes. Open the app to stop.</string>
+    <string name="debug_capture_gps_chip_notification_text">Logging GPS chip wake-ups. Open the app to stop.</string>
 </resources>

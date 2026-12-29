@@ -27,7 +27,7 @@
     <string name="route_weather_part_snow">Neve</string>
     <string name="route_weather_part_storm">Temporale</string>
 
-    <string name="route_weather_no_hours">Nessun altro dato orario per questo giorno. Prova ad aggiornare le previsioni.</string>
+    <string name="route_weather_no_hours">Nessun dato orario per questo giorno. Aggiorna le previsioni.</string>
 
     <string name="route_weather_now">Ora</string>
 
@@ -51,7 +51,7 @@
 
     <string name="weather_choose_location_hint">Tocca un punto o cerca un luogo.</string>
 
-    <string name="weather_choose_source">Scegli un percorso, usa la tua posizione attuale oppure seleziona un punto sulla mappa.</string>
+    <string name="weather_choose_source">Scegli un percorso, la tua posizione o un punto sulla mappa.</string>
 
     <string name="weather_finding_location">Ricerca della posizione attuale…</string>
 
@@ -59,7 +59,7 @@
 
     <string name="weather_loading">Caricamento delle previsioni…</string>
 
-    <string name="weather_location_unavailable">Posizione non disponibile. Consenti l\'accesso alla posizione e riprova, oppure scegli sulla mappa.</string>
+    <string name="weather_location_unavailable">Posizione non disponibile. Consenti l’accesso o scegli sulla mappa.</string>
 
     <string name="weather_ready_to_load">Carica le previsioni per questo luogo.</string>
 
@@ -70,14 +70,14 @@
     <string name="weather_source_map">Mappa</string>
     <string name="weather_source_search">Cerca</string>
     <string name="weather_search_hint">Città o luogo</string>
-    <string name="weather_search_online_off">La ricerca online è disattivata. Attivala nelle Impostazioni per trovare luoghi.</string>
+    <string name="weather_search_online_off">La ricerca online è disattivata. Attivala nelle Impostazioni.</string>
 
 
     <string name="route_weather_history">Cronologia</string>
     <string name="route_weather_forecast_days">Giorni di previsione</string>
     <string name="route_weather_clear_history">Cancella cronologia</string>
     <string name="route_weather_clear_history_title">Cancellare la cronologia meteo?</string>
-    <string name="route_weather_clear_history_message">Vengono eliminate tutte le previsioni salvate su questo telefono. Percorsi, piani ed escursioni dovranno ricaricare il meteo prima che funzioni offline.</string>
+    <string name="route_weather_clear_history_message">Elimina tutte le previsioni salvate su questo telefono. Ricarica il meteo prima di andare offline.</string>
     <string name="route_weather_clear_history_failed">Impossibile cancellare la cronologia meteo. Riprova.</string>
     <string name="route_weather_days">Giorni</string>
     <string name="route_weather_next_hours">Prossime ore</string>
@@ -145,6 +145,6 @@
     <string name="weather_data_by_open_meteo_model">Dati meteo di Open-Meteo.com · %1$s</string>
     <string name="weather_settings_title">Impostazioni meteo</string>
     <string name="weather_settings_summary">Modello di previsione</string>
-    <string name="weather_settings_intro">Le previsioni provengono da Open-Meteo. Scegli il modello adatto alla tua zona; Automatico completa ore o valori mancanti. Le unità seguono il tuo profilo.</string>
+    <string name="weather_settings_intro">Previsioni di Open-Meteo. Scegli un modello; Automatico colma i vuoti. Le unità seguono il tuo profilo.</string>
     <string name="weather_settings_freezing_level">Zero termico nei grafici</string>
 </resources>

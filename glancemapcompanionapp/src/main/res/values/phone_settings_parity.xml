@@ -13,7 +13,7 @@
     <string name="phone_rec_dashboard_add_metric">Add metric</string>
     <string name="phone_rec_dashboard_layout">Layout</string>
     <string name="phone_rec_dashboard_new_row">New row</string>
-    <string name="phone_rec_dashboard_new_row_hint">Pick how many metrics the row shows.</string>
+    <string name="phone_rec_dashboard_new_row_hint">Choose how many metrics.</string>
     <string name="phone_rec_dashboard_starts_with">Starts with: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
         <item quantity="one">%1$d metric</item>
@@ -27,7 +27,7 @@
     <string name="phone_guidance_dashboard_slot">Metric %1$d</string>
     <string name="phone_rec_dashboard_move_down">Move down</string>
     <string name="phone_rec_dashboard_move_up">Move up</string>
-    <string name="phone_rec_dashboard_limits">Up to 5 rows of 1 to 4 metrics. Fewer metrics show bigger numbers.</string>
+    <string name="phone_rec_dashboard_limits">Up to 5 rows of 1 to 4 metrics. Fewer means bigger numbers.</string>
     <string name="phone_rec_dashboard_reset">Reset to default</string>
     <string name="phone_rec_dashboard_show">Show</string>
     <string name="phone_rec_dashboard_one">One row at a time</string>
@@ -68,7 +68,7 @@
     <string name="phone_gpx_tools_settings">Route creation</string>
     <string name="phone_gpx_tools_summary">Route creation defaults</string>
     <string name="phone_gpx_advanced_filter">Advanced filter</string>
-    <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent in guidance and hike plans. Most tracks can stay on the defaults.</string>
+    <string name="phone_gpx_advanced_filter_summary">Fine-tune ascent and descent. The defaults suit most routes.</string>
     <string name="phone_gpx_filter_auto_adjust">Auto-adjust per route</string>
     <string name="phone_gpx_filter_smoothing">Smoothing distance: %1$s</string>
     <string name="phone_gpx_filter_noise">Noise threshold: %1$s</string>
@@ -121,14 +121,14 @@
     <string name="phone_map_label_default">Default (100%)</string>
     <string name="phone_map_label_large">Large (150%)</string>
     <string name="phone_map_label_extra_large">Extra large (175%)</string>
-    <string name="phone_fullscreen_controls_help">Choose controls to keep visible. Normal map settings still apply. Tap the full screen button to show everything again.</string>
+    <string name="phone_fullscreen_controls_help">Choose what stays visible. Tap the full screen button to show everything again.</string>
     <string name="phone_fullscreen_menu">Show menu button</string>
     <string name="phone_fullscreen_zoom">Show zoom buttons</string>
     <string name="phone_fullscreen_north">Show north indicator</string>
     <string name="phone_fullscreen_mode_button">Show center/mode button</string>
     <string name="phone_fullscreen_metrics">Show live metrics</string>
     <string name="phone_compass_help_title">Compass help</string>
-    <string name="phone_compass_help">Recommended setup: Google Fused. Quick test: stand still, face a clear landmark, then switch between North-up and Compass. The map should keep the same direction. If it still feels wrong, switch to Android sensors and recalibrate.</string>
+    <string name="phone_compass_help">Recommended: Google Fused. Test: stand still facing a landmark and switch between North-up and Compass. If the map changes direction, use Android sensors and recalibrate.</string>
     <string name="phone_folder_internal_storage">Internal storage</string>
     <string name="phone_folder_sd_card">SD card</string>
     <string name="phone_map_folder_selected_path">Map folder: %1$s</string>
@@ -147,7 +147,7 @@
     <string name="map_tools_settings_luggage_weight_hint">Bags on the bike, added to the backpack</string>
     <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
     <string name="phone_settings_portrait_lock">Lock to portrait</string>
-    <string name="phone_settings_portrait_lock_summary">Keep the app upright when the phone is turned sideways</string>
+    <string name="phone_settings_portrait_lock_summary">Keep the app upright when you turn the phone</string>
     <string name="phone_guidance_advanced_summary">Route start, turn alerts, off-route, screen-off saver</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Ascent and descent filter</string>
     <string name="phone_route_advanced_hike_summary">Marked routes, paths and difficulty</string>
@@ -157,15 +157,15 @@
     <string name="phone_poi_folder_select">Select POI folder</string>
     <string name="phone_poi_folder_rescan">Rescan POI folder</string>
     <string name="phone_poi_folder_clear">Clear POI folder</string>
-    <string name="phone_poi_folder_summary">New and changed .poi and .geojson files in this folder are added to the phone\'s POIs. GPX waypoints come from the GPX folder.</string>
+    <string name="phone_poi_folder_summary">New and changed .poi and .geojson files are added to your POIs. GPX waypoints come from the GPX folder.</string>
     <string name="phone_poi_folder_selected_path">POI folder: %1$s</string>
     <string name="phone_poi_folder_selected">POI folder selected</string>
-    <string name="phone_poi_folder_permission_lost">The POI folder can no longer be read. Select it again.</string>
-    <string name="phone_poi_folder_scan_result">Added or updated: %1$d · Could not be read: %2$d</string>
+    <string name="phone_poi_folder_permission_lost">Can\'t read the POI folder. Select it again.</string>
+    <string name="phone_poi_folder_scan_result">Added or updated: %1$d · Unreadable: %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d POI file</item><item quantity="other">%1$d POI files</item></plurals>
     <string name="phone_sensor_capabilities_summary">%1$d of %2$d available</string>
     <string name="phone_ext_sensors_heading">External sensors</string>
-    <string name="phone_ext_sensors_hint">Link a Bluetooth heart-rate chest strap. It connects while you record and gives the recording its heart rate.</string>
+    <string name="phone_ext_sensors_hint">Link a Bluetooth chest strap to record your heart rate.</string>
     <string name="phone_ext_scan">Scan sensors</string>
     <string name="phone_ext_stop_scan">Stop scan</string>
     <string name="phone_ext_allow_bluetooth">Allow Bluetooth</string>
@@ -185,9 +185,9 @@
     <string name="phone_ext_battery">Battery %1$d%%</string>
     <string name="phone_ext_forget">Forget</string>
     <string name="phone_ext_forget_title">Forget this sensor?</string>
-    <string name="phone_ext_forget_message">%1$s will no longer connect while recording.</string>
+    <string name="phone_ext_forget_message">%1$s won\'t connect while recording.</string>
     <string name="phone_ext_unsupported">%1$s is not supported on the phone yet</string>
-    <string name="phone_ext_unsupported_detail">The phone records heart rate from a Bluetooth chest strap. Run pods and bike sensors work on the watch.</string>
+    <string name="phone_ext_unsupported_detail">The phone supports Bluetooth chest straps. Run pods and bike sensors work on the watch.</string>
     <string name="phone_ext_unnamed_device">Bluetooth device %1$s</string>
     <string name="phone_ext_kind_heart_rate">Heart rate</string>
     <string name="phone_ext_kind_run_pod">Run pod</string>

@@ -85,7 +85,7 @@ class FindTrailsPanelTest {
         compose.onNodeWithTag("trail-filter-choices").assertIsDisplayed()
         compose.onNodeWithContentDescription("Alpine route").performClick()
         compose.onNodeWithContentDescription("Difficulty: Alpine").assertIsDisplayed()
-        compose.onNodeWithText("No trails match your filters").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("No matching trails").performScrollTo().assertIsDisplayed()
 
         compose.onNodeWithText("Clear filters").performScrollTo().performClick()
         compose.onNodeWithText("Lake walk").assertIsDisplayed()
@@ -102,7 +102,7 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("Lake walk").assertExists()
         compose.onNodeWithText("Loop").performClick()
         compose.runOnIdle { assertEquals(true, model.filtering.filters.value.loop) }
-        compose.onNodeWithText("No trails match your filters").assertExists()
+        compose.onNodeWithText("No matching trails").assertExists()
         compose.onNodeWithTag("trail-filter-choices").onChildren()[0].performClick()
         compose.runOnIdle { assertEquals(TrailFilters(), model.filtering.filters.value) }
     }
@@ -118,7 +118,7 @@ class FindTrailsPanelTest {
         compose.runOnIdle {
             assertEquals(setOf(TrailOrigin.OPEN_STREET_MAP), model.filtering.filters.value.sourcesOff)
         }
-        compose.onNodeWithText("No trails match your filters").assertExists()
+        compose.onNodeWithText("No matching trails").assertExists()
         compose.onNodeWithTag("trail-filters-clear").performClick()
         compose.runOnIdle { assertEquals(TrailFilters(), model.filtering.filters.value) }
     }
@@ -175,7 +175,7 @@ class FindTrailsPanelTest {
         compose.onNodeWithText("From").performTextInput("15")
         compose.onNodeWithText("To").performTextInput("7")
         compose.onNodeWithText("OK").performClick()
-        compose.onNodeWithText("“To” has to be a larger number than “From”.").assertIsDisplayed()
+        compose.onNodeWithText("“To” must be larger than “From”.").assertIsDisplayed()
         compose.onNodeWithText("To").performTextReplacement("20.5")
         compose.onNodeWithText("OK").performClick()
         compose.runOnIdle {

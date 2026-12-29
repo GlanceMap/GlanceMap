@@ -59,7 +59,7 @@ zoom 17.
 A green pin (`PhoneMapPointSelectionMarkerKind.SELECTED_PLACE`) marks the identified spot:
 the point itself, the nearest point on a line, or the tap inside an area. By default the pin
 stays after its card closes, by hand or by the POI popup timeout, until the next map tap, a
-POI selection or a map source change. The POI setting "Remove the map pin when its popup
+POI selection or a map source change. The POI setting "Remove the pin when its popup
 closes" (`PhoneMapPoiSettings.tapPinClosesWithPopup`) removes it with the card instead.
 
 The pin is drawn in dp at the device density, twice its drawn height with the tip at its

@@ -2,7 +2,7 @@
 <resources>
     <string name="gpx_open_loading">Odczytywanie GPX…</string>
     <string name="gpx_open_unreadable_title">Nie można otworzyć tego pliku GPX</string>
-    <string name="gpx_open_unreadable_message">Plik nie zawiera czytelnego śladu, trasy ani punktu. Nic nie zostało zapisane.</string>
+    <string name="gpx_open_unreadable_message">Brak czytelnego śladu, trasy lub punktu. Nic nie zapisano.</string>
     <string name="gpx_open_distance">Dystans</string>
     <string name="gpx_open_time">Czas</string>
     <string name="gpx_open_ascent">Podejście</string>
@@ -15,15 +15,15 @@
     <string name="gpx_open_save_shown">Karta Trasy, widoczna na mapie</string>
     <string name="gpx_open_save_hidden">Karta Trasy, ukryta na mapie</string>
     <string name="gpx_open_save_off">Karta Trasy</string>
-    <string name="gpx_open_places_detail">Pojawią się na karcie POI</string>
+    <string name="gpx_open_places_detail">Na karcie POI</string>
     <string name="gpx_open_in_library">Już w bibliotece</string>
     <string name="gpx_open_in_library_detail">%1$s · zapisano %2$s</string>
     <string name="gpx_open_show_on_map">Pokaż na mapie</string>
     <string name="gpx_open_folder">Folder</string>
     <string name="gpx_open_copy">Zapisz drugą kopię</string>
     <string name="gpx_open_watch_ready">%1$s · połączony</string>
-    <string name="gpx_open_watch_missing">Zegarek nie jest połączony. Zapisz teraz i wyślij później z biblioteki.</string>
-    <string name="gpx_open_watch_busy">Trwa już inny transfer.</string>
+    <string name="gpx_open_watch_missing">Zegarek nie jest połączony. Zapisz teraz, wyślij później z biblioteki.</string>
+    <string name="gpx_open_watch_busy">Trwa transfer.</string>
     <string name="gpx_open_watch_label">Zegarek</string>
     <string name="gpx_open_look">Tylko podgląd</string>
     <string name="gpx_open_action_save">Zapisz</string>

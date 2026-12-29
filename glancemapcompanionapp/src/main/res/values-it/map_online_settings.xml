@@ -2,7 +2,7 @@
 <resources>
     <string name="map_tools_maps_reorder_source">Riordina %1$s</string>
 
-    <string name="map_tools_maps_settings_online_summary">Scegli quali mappe appaiono negli elenchi di mappe e livelli. La maggior parte delle mappe nazionali è disattivata finché non le attivi.</string>
+    <string name="map_tools_maps_settings_online_summary">Scegli quali mappe appaiono negli elenchi. La maggior parte di quelle nazionali parte disattivata.</string>
     <string name="map_tools_maps_group_worldwide">Tutto il mondo</string>
 
     <string name="map_tools_maps_settings_online_title">Mappe online</string>

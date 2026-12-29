@@ -166,7 +166,7 @@ to ask the servers for them again; it sends `PhoneOfflineBundleRefreshForces.ret
 
 One download run decompresses each elevation tile at most once, and not at all when the shared check cache
 (`PhoneOfflineDataCheckCache.shared`, the same file the Library uses) already knows it. The run checks the tiles
-first, shown as "Checking files on this phone" with a percentage and no byte count, and the download step works
+first, shown as "Checking files" with a percentage and no byte count, and the download step works
 from that result; a tile the server does not have no longer triggers a check of every tile. A downloaded tile is
 still fully checked as a `.part` file before it replaces anything, and a damaged tile is downloaded again. The
 download logs `event=dem_check` and `event=dem_complete` (counts and duration only: reused, downloaded, known and

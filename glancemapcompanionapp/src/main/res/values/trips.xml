@@ -4,22 +4,19 @@
     <string name="trip_new">New trip</string>
     <string name="trip_edit">Edit trip</string>
     <string name="trip_existing_plan">My first trip</string>
-    <string name="trip_empty">Plan your dates, hiking days and days off. Add routes whenever you are ready.</string>
+    <string name="trip_empty">Plan dates, hiking days and days off. Add routes later.</string>
     <string name="trip_name">Trip name</string>
     <string name="trip_start_date">Start date</string>
     <string name="trip_end_date">End date</string>
     <string name="trip_people">Hikers</string>
     <string name="trip_people_count">Hikers: %1$d</string>
     <string name="trip_name_required">Give this trip a name.</string>
-    <string name="trip_people_invalid">Enter between 1 and 99 hikers.</string>
-    <string name="trip_dates_invalid">Choose an end date on or after the start, within one year.</string>
-    <string name="trip_dates_preserve_days">This range is shorter than your plan. Remove extra days first to keep your planning safe.</string>
+    <string name="trip_dates_invalid">End on or after the start, within one year.</string>
+    <string name="trip_dates_preserve_days">Shorter than your plan. Remove extra days first.</string>
     <string name="trip_hiking_day">Hiking day</string>
     <string name="trip_day_off">Day off</string>
     <string name="trip_add_hike">+ Hiking day</string>
     <string name="trip_add_rest">+ Day off</string>
-    <string name="trip_expanded">Expanded</string>
-    <string name="trip_collapsed">Collapsed</string>
     <string name="trip_choose_route">Choose route</string>
     <string name="trip_import_gpx">Import GPX</string>
     <string name="trip_create_route">Create route</string>
@@ -32,10 +29,10 @@
         <item quantity="one">Load the route of your hike. You can then see it on the map.</item>
         <item quantity="other">One route, split over your %1$d hiking days.</item>
     </plurals>
-    <string name="trip_load_route_replace">This replaces the route of every hiking day and splits the new one across them. Meals, nights and notes stay with their days.</string>
-    <string name="trip_use_route">Use %1$s for %2$s? It is split across the hiking days.</string>
-    <string name="trip_use_route_replace">Use %1$s for %2$s? It replaces the route of every hiking day and is split across them.</string>
-    <string name="trip_route_waiting">Open or create the trip that should use this route.</string>
+    <string name="trip_load_route_replace">Replaces the route of every hiking day. Meals, nights and notes stay.</string>
+    <string name="trip_use_route">Use %1$s for %2$s, split across the hiking days?</string>
+    <string name="trip_use_route_replace">Use %1$s for %2$s? It replaces the route of every hiking day.</string>
+    <string name="trip_route_waiting">Open or create a trip for this route.</string>
     <!-- Small label above a time button, a third of the screen wide: keep it short, about 16 characters. -->
     <string name="trip_daily_start">Start each day</string>
     <string name="trip_days">Days</string>
@@ -44,7 +41,7 @@
     <string name="trip_fewer_hikers">One hiker fewer</string>
     <string name="trip_more_hikers">One hiker more</string>
     <string name="trip_breaks_per_day">Breaks per day</string>
-    <string name="trip_load_gpx_hint">Optional · you can add or draw one later</string>
+    <string name="trip_load_gpx_hint">Optional · add or draw one later</string>
     <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s walking</string>
     <string name="trip_remove_gpx">Remove this route</string>
     <string name="trip_walking_per_day">≈ %1$s walking a day</string>
@@ -76,10 +73,9 @@
     <string name="trip_stage_split_distance_description">Similar distance per hiking day</string>
     <string name="trip_stage_split_elevation_gain_description">Similar uphill climb per hiking day</string>
     <string name="trip_stage_split_selected">Split route by %1$s</string>
-    <string name="trip_stage_split_hint">Use Rebalance remaining days on the trip map to apply this choice to movable stops.</string>
+    <string name="trip_stage_split_hint">To apply it, use Rebalance remaining days on the trip map.</string>
     <string name="trip_route_to_choose">Plan this stage</string>
     <string name="trip_route_missing">Route to choose or replace</string>
-    <string name="trip_meals_per_person">Meals · per person</string>
     <string name="trip_breakfast">Breakfast</string>
     <string name="trip_lunch">Lunch</string>
     <string name="trip_dinner">Dinner</string>
@@ -87,22 +83,18 @@
     <string name="trip_pack">Pack</string>
     <string name="trip_provided">Provided / buy</string>
     <string name="trip_skip">Not needed</string>
-    <string name="trip_to_pack">%1$d to pack</string>
     <string name="trip_bivouac">Bivouac</string>
     <string name="trip_refuge">Refuge</string>
     <string name="trip_campsite">Campsite</string>
     <string name="trip_other_stay">Other lodging</string>
     <string name="trip_no_stay">No overnight stay</string>
-    <string name="trip_booking">Booking</string>
     <string name="trip_booking_not_required">No booking required</string>
     <string name="trip_to_book">To book</string>
     <string name="trip_booked">Booked</string>
     <string name="trip_place_name">Place or refuge name</string>
-    <string name="trip_details_notes">Place, notes &amp; details</string>
     <string name="trip_gpx_segment">Use part of this route</string>
-    <string name="trip_segment_invalid">Choose a valid start and end within this route.</string>
-    <string name="trip_remove_day_message">Remove this day and its planning? Following days move forward by one date. The route stays in your library.</string>
-    <string name="trip_overview">Trip overview</string>
+    <string name="trip_segment_invalid">Choose a start and end within this route.</string>
+    <string name="trip_remove_day_message">Remove this day and its plan? Later days move up one date. The route stays.</string>
     <plurals name="trip_day_count">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
@@ -111,8 +103,6 @@
         <item quantity="one">%1$d hiker</item>
         <item quantity="other">%1$d hikers</item>
     </plurals>
-    <string name="trip_meals_to_carry">Meal portions to carry: %1$d · View breakdown</string>
-    <string name="trip_meal_totals">To pack · Breakfast: %1$d · Lunch: %2$d · Dinner: %3$d\nProvided or bought: %4$d</string>
     <plurals name="trip_routes_missing">
         <item quantity="one">%1$d route missing</item>
         <item quantity="other">%1$d routes missing</item>
@@ -122,11 +112,11 @@
     <string name="trip_forecast_later">Forecast available closer to departure</string>
     <string name="trip_saved_forecast">Saved forecast</string>
     <string name="trip_weather_stay">Stay location</string>
-    <string name="trip_rest_weather_location">Weather uses the previous hiking day’s finish, or a location you choose.</string>
+    <string name="trip_rest_weather_location">Weather for the last finish, or a place you choose.</string>
     <string name="trip_custom_weather_location">Use another weather location</string>
     <string name="trip_latitude">Latitude</string>
     <string name="trip_longitude">Longitude</string>
-    <string name="trip_coordinates_invalid">Enter a valid latitude (−90 to 90) and longitude (−180 to 180).</string>
+    <string name="trip_coordinates_invalid">Latitude −90 to 90, longitude −180 to 180.</string>
     <string name="trip_empty_title">Plan a multi-day trip</string>
     <string name="trip_open_on_map">Open on map</string>
     <string name="trip_edit_details">Edit details</string>
@@ -142,7 +132,7 @@
         <item quantity="one">Delete %1$d trip?</item>
         <item quantity="other">Delete %1$d trips?</item>
     </plurals>
-    <string name="trip_delete_many_message">Their days, meals, nights and notes are removed. Routes stay in your library. This cannot be undone.</string>
+    <string name="trip_delete_many_message">Deletes their days, meals, nights and notes for good. Routes stay in your Library.</string>
     <plurals name="trip_list_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
@@ -155,8 +145,8 @@
     <string name="trip_list_done">%1$d of %2$d done</string>
     <string name="trip_share_day_label">Day %1$d</string>
     <string name="trip_share_night">Night: %1$s</string>
-    <string name="trip_share_files_attached">A GPX file for each hiking day is attached.</string>
-    <string name="trip_share_failed">Couldn’t prepare this plan to share.</string>
+    <string name="trip_share_files_attached">One GPX per hiking day attached.</string>
+    <string name="trip_share_failed">Couldn’t share this plan.</string>
     <string name="trip_library_day">Day %1$d</string>
     <string name="trip_library_day_named">Day %1$d – %2$s</string>
     <string name="trip_library_night">Night %1$d</string>

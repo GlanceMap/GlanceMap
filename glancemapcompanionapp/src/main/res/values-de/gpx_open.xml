@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="gpx_open_loading">GPX wird gelesen…</string>
-    <string name="gpx_open_unreadable_title">Diese GPX-Datei kann nicht geöffnet werden</string>
-    <string name="gpx_open_unreadable_message">Die Datei enthält keinen lesbaren Track, keine Route und keinen Wegpunkt. Es wurde nichts gespeichert.</string>
+    <string name="gpx_open_unreadable_title">Dieses GPX lässt sich nicht öffnen</string>
+    <string name="gpx_open_unreadable_message">Kein lesbarer Track, keine Route, kein Wegpunkt. Nichts wurde gespeichert.</string>
     <string name="gpx_open_distance">Entfernung</string>
     <string name="gpx_open_time">Zeit</string>
     <string name="gpx_open_ascent">Aufstieg</string>
@@ -15,15 +15,15 @@
     <string name="gpx_open_save_shown">Tab „Routen“, auf der Karte angezeigt</string>
     <string name="gpx_open_save_hidden">Tab „Routen“, auf der Karte ausgeblendet</string>
     <string name="gpx_open_save_off">Tab „Routen“</string>
-    <string name="gpx_open_places_detail">Sie erscheinen im Tab „POIs“</string>
+    <string name="gpx_open_places_detail">Im Tab „POIs“ zu sehen</string>
     <string name="gpx_open_in_library">Bereits in der Bibliothek</string>
     <string name="gpx_open_in_library_detail">%1$s · gespeichert %2$s</string>
     <string name="gpx_open_show_on_map">Auf der Karte anzeigen</string>
     <string name="gpx_open_folder">Ordner</string>
     <string name="gpx_open_copy">Eine zweite Kopie speichern</string>
     <string name="gpx_open_watch_ready">%1$s · verbunden</string>
-    <string name="gpx_open_watch_missing">Deine Uhr ist nicht verbunden. Speichere jetzt und sende später aus der Bibliothek.</string>
-    <string name="gpx_open_watch_busy">Es läuft bereits eine Übertragung.</string>
+    <string name="gpx_open_watch_missing">Uhr nicht verbunden. Jetzt speichern, später aus der Bibliothek senden.</string>
+    <string name="gpx_open_watch_busy">Eine Übertragung läuft.</string>
     <string name="gpx_open_watch_label">Uhr</string>
     <string name="gpx_open_look">Nur ansehen</string>
     <string name="gpx_open_action_save">Speichern</string>

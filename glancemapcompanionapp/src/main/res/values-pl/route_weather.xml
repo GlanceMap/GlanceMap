@@ -27,7 +27,7 @@
     <string name="route_weather_part_snow">Śnieg</string>
     <string name="route_weather_part_storm">Burza</string>
 
-    <string name="route_weather_no_hours">Brak kolejnych danych godzinowych na ten dzień. Spróbuj odświeżyć prognozę.</string>
+    <string name="route_weather_no_hours">Brak danych godzinowych na ten dzień. Odśwież prognozę.</string>
 
     <string name="route_weather_now">Teraz</string>
 
@@ -51,7 +51,7 @@
 
     <string name="weather_choose_location_hint">Dotknij punktu lub wyszukaj miejsce.</string>
 
-    <string name="weather_choose_source">Wybierz trasę, użyj bieżącej lokalizacji lub wybierz punkt na mapie.</string>
+    <string name="weather_choose_source">Wybierz trasę, swoją lokalizację lub punkt na mapie.</string>
 
     <string name="weather_finding_location">Ustalanie bieżącej lokalizacji…</string>
 
@@ -59,7 +59,7 @@
 
     <string name="weather_loading">Wczytywanie prognozy…</string>
 
-    <string name="weather_location_unavailable">Lokalizacja niedostępna. Zezwól na dostęp do lokalizacji i spróbuj ponownie lub wybierz punkt na mapie.</string>
+    <string name="weather_location_unavailable">Lokalizacja niedostępna. Zezwól na dostęp lub wybierz na mapie.</string>
 
     <string name="weather_ready_to_load">Wczytaj prognozę dla tej lokalizacji.</string>
 
@@ -70,14 +70,14 @@
     <string name="weather_source_map">Mapa</string>
     <string name="weather_source_search">Szukaj</string>
     <string name="weather_search_hint">Miejscowość lub miejsce</string>
-    <string name="weather_search_online_off">Wyszukiwanie online jest wyłączone. Włącz je w Ustawieniach, aby znaleźć miejsca.</string>
+    <string name="weather_search_online_off">Wyszukiwanie online jest wyłączone. Włącz je w Ustawieniach.</string>
 
 
     <string name="route_weather_history">Historia</string>
     <string name="route_weather_forecast_days">Dni prognozy</string>
     <string name="route_weather_clear_history">Wyczyść historię</string>
     <string name="route_weather_clear_history_title">Wyczyścić historię pogody?</string>
-    <string name="route_weather_clear_history_message">Spowoduje to usunięcie wszystkich prognoz zapisanych na tym telefonie. Dla tras, planów i wędrówek trzeba będzie ponownie wczytać pogodę, zanim zadziała offline.</string>
+    <string name="route_weather_clear_history_message">Usuwa wszystkie prognozy zapisane na tym telefonie. Wczytaj pogodę ponownie, zanim przejdziesz offline.</string>
     <string name="route_weather_clear_history_failed">Nie udało się wyczyścić historii pogody. Spróbuj ponownie.</string>
     <string name="route_weather_days">Dni</string>
     <string name="route_weather_next_hours">Najbliższe godziny</string>
@@ -145,6 +145,6 @@
     <string name="weather_data_by_open_meteo_model">Dane pogodowe: Open-Meteo.com · %1$s</string>
     <string name="weather_settings_title">Ustawienia pogody</string>
     <string name="weather_settings_summary">Model prognozy</string>
-    <string name="weather_settings_intro">Prognozy pochodzą z Open-Meteo. Wybierz model odpowiedni dla Twojego regionu; „Automatycznie” uzupełnia brakujące godziny lub wartości. Jednostki są zgodne z Twoim profilem.</string>
+    <string name="weather_settings_intro">Prognozy z Open-Meteo. Wybierz model; „Automatycznie” uzupełnia braki. Jednostki są zgodne z Twoim profilem.</string>
     <string name="weather_settings_freezing_level">Izoterma zerowa na wykresach</string>
 </resources>

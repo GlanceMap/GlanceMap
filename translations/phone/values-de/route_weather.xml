@@ -45,7 +45,7 @@
 
 
 
-    <string name="route_weather_no_hours">Keine weiteren stündlichen Daten für diesen Tag. Aktualisiere die Vorhersage.</string>
+    <string name="route_weather_no_hours">Keine stündlichen Daten für diesen Tag. Aktualisiere die Vorhersage.</string>
 
 
 
@@ -97,7 +97,7 @@
 
 
 
-    <string name="weather_choose_source">Wähle eine Route, verwende deinen aktuellen Standort oder wähle einen Punkt auf der Karte.</string>
+    <string name="weather_choose_source">Wähle eine Route, deinen Standort oder einen Punkt auf der Karte.</string>
 
 
 
@@ -113,7 +113,7 @@
 
 
 
-    <string name="weather_location_unavailable">Standort nicht verfügbar. Erlaube den Standortzugriff und versuche es erneut, oder wähle auf der Karte.</string>
+    <string name="weather_location_unavailable">Standort nicht verfügbar. Erlaube den Zugriff oder wähle auf der Karte.</string>
 
 
 
@@ -140,7 +140,7 @@
     <string name="route_weather_forecast_days">Vorhersagetage</string>
     <string name="route_weather_clear_history">Verlauf löschen</string>
     <string name="route_weather_clear_history_title">Wetterverlauf löschen?</string>
-    <string name="route_weather_clear_history_message">Dadurch werden alle auf diesem Smartphone gespeicherten Vorhersagen gelöscht. Für Routen, Pläne und Wanderungen muss das Wetter erneut geladen werden, bevor es offline funktioniert.</string>
+    <string name="route_weather_clear_history_message">Löscht alle gespeicherten Vorhersagen auf diesem Handy. Lade das Wetter neu, bevor du offline gehst.</string>
     <string name="route_weather_clear_history_failed">Der Wetterverlauf konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="route_weather_days">Tage</string>
     <string name="route_weather_next_hours">Nächste Stunden</string>
@@ -208,9 +208,9 @@
     <string name="weather_data_by_open_meteo_model">Wetterdaten von Open-Meteo.com · %1$s</string>
     <string name="weather_source_search">Suche</string>
     <string name="weather_search_hint">Ort oder Stadt</string>
-    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein, um Orte zu finden.</string>
+    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein.</string>
     <string name="weather_settings_title">Wettereinstellungen</string>
     <string name="weather_settings_summary">Vorhersagemodell</string>
-    <string name="weather_settings_intro">Vorhersagen kommen von Open-Meteo. Wähle das Modell, das zu deiner Gegend passt; Automatisch ergänzt fehlende Stunden oder Werte. Die Einheiten folgen deinem Benutzerprofil.</string>
+    <string name="weather_settings_intro">Vorhersagen von Open-Meteo. Wähle ein Modell; Automatisch füllt die Lücken. Einheiten wie im Benutzerprofil.</string>
     <string name="weather_settings_freezing_level">Nullgradgrenze in Diagrammen</string>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
     <string name="trip_delete">Elimina il viaggio</string>
 
-    <string name="trip_delete_message">I suoi giorni, pasti, notti e note vengono rimossi. I percorsi restano nella tua Biblioteca. Questa operazione non può essere annullata.</string>
+    <string name="trip_delete_message">Elimina per sempre giorni, pasti, notti e note. I percorsi restano nella tua Biblioteca.</string>
 
     <string name="trip_delete_title">Eliminare %1$s?</string>
 
@@ -12,13 +12,13 @@
 
     <string name="trip_duplicate_default_name">%1$s · Piano B</string>
 
-    <string name="trip_duplicate_gpx_shared">Usa gli stessi percorsi della tua Biblioteca. Il meteo viene ricaricato per la copia.</string>
+    <string name="trip_duplicate_gpx_shared">Usa gli stessi percorsi. Il meteo viene ricaricato.</string>
 
     <string name="trip_duplicate_keep_logistics">Mantieni pasti, notti e prenotazioni</string>
 
     <string name="trip_duplicate_keep_notes">Mantieni note</string>
 
-    <string name="trip_duplicate_message">Crea una copia di %1$s per provare altre tappe o giorni di riposo. L’originale resta invariato.</string>
+    <string name="trip_duplicate_message">Copia %1$s per provare altre tappe o giorni di riposo. L’originale resta.</string>
 
     <string name="trip_duplicate_name">Nome dello scenario</string>
 
@@ -32,19 +32,19 @@
 
     <string name="day_done_day_length">Giorno %1$d: %2$s</string>
 
-    <string name="day_done_location_unavailable">La tua posizione non è disponibile. Consenti l\'accesso alla posizione o scegli il punto sulla mappa.</string>
+    <string name="day_done_location_unavailable">Posizione non disponibile. Consenti l’accesso o scegli il punto sulla mappa.</string>
 
     <string name="day_done_map_hint">Tocca sulla mappa il punto in cui il giorno %1$d è davvero finito.</string>
 
     <string name="day_done_mark">Segna il giorno %1$d come completato</string>
 
-    <string name="day_done_message">Se ti sei fermato prima o dopo la tappa prevista, indica dove ti sei fermato davvero.</string>
+    <string name="day_done_message">Ti sei fermato altrove? Indica dove.</string>
 
     <string name="day_done_my_location">La mia posizione</string>
 
     <string name="day_done_next_day">Il giorno %1$d inizia lì e diventa di %2$s.</string>
 
-    <string name="day_done_not_on_route">Non è stato possibile posizionare quel punto sul percorso di questo giorno. Riprova più vicino al percorso.</string>
+    <string name="day_done_not_on_route">Impossibile posizionarlo sul percorso di questo giorno. Tocca più vicino.</string>
 
     <string name="day_done_off_route">Questo punto è a %1$s dal percorso; viene usato il suo punto più vicino.</string>
 
@@ -62,11 +62,10 @@
 
     <string name="day_done_title">Giorno %1$d completato?</string>
 
-    <string name="day_schedule_arrive">Arrivo</string>
 
     <string name="day_schedule_breaks">Pause</string>
 
-    <string name="day_schedule_breaks_message">Tempo totale di sosta previsto durante il giorno. Viene aggiunto al tempo di cammino per stimare l’arrivo.</string>
+    <string name="day_schedule_breaks_message">Totale delle soste previste nel giorno, aggiunto al tempo di cammino.</string>
 
     <string name="day_schedule_breaks_title">Pause pianificate</string>
 
@@ -77,7 +76,7 @@
     <string name="day_sheet_energy_split">%1$s escursione + %2$s riposo</string>
     <string name="day_sheet_energy_resting_only">Giorno di riposo</string>
     <string name="day_sheet_energy_info_title">Energia per questo giorno</string>
-    <string name="day_sheet_energy_info">Escursione è il consumo della camminata, calcolato da peso corporeo, zaino e ritmo previsto. Riposo copre il resto della giornata, in base al peso corporeo o all\'energia a riposo impostata nel profilo. Il totale è il cibo da pianificare.</string>
+    <string name="day_sheet_energy_info">Escursione: da peso corporeo, zaino e ritmo previsto. Riposo: il resto della giornata, dal peso corporeo o dal profilo. Pianifica il cibo per il totale.</string>
     <string name="day_sheet_meals_tap_hint">Tocca un pasto per alternare Da portare · Incluso · No. Tieni premuto per cancellare.</string>
     <string name="day_sheet_open_activity">Apri in Attività</string>
     <string name="day_sheet_send_to_watch">Invia il giorno all’orologio</string>
@@ -105,7 +104,6 @@
 
     <string name="day_schedule_set">Imposta</string>
 
-    <string name="day_schedule_start">Partenza</string>
 
     <string name="day_schedule_start_title">Ora di partenza del giorno %1$d</string>
 
@@ -140,7 +138,7 @@
 
     <string name="trip_tab_drag_preview">Giorno %1$d: %2$s · Giorno %3$d: %4$s</string>
 
-    <string name="trip_tab_missing">Questo viaggio non esiste più. Chiudi questa scheda e aprine un\'altra dal Piano di viaggio.</string>
+    <string name="trip_tab_missing">Questo viaggio non esiste più. Aprine un altro dal Piano di viaggio.</string>
 
     <string name="trip_tab_night">Notte: %1$s</string>
 
@@ -149,7 +147,7 @@
 
     <string name="trip_tab_other_trip">%1$s è aperto qui, ma un altro viaggio è selezionato nel Piano di viaggio.</string>
 
-    <string name="trip_tab_profile_description">Profilo altimetrico dell’intero viaggio, colorato per giorno. Tocca un giorno per selezionarlo. Trascina il punto di una notte per cambiare dove finisce un giorno.</string>
+    <string name="trip_tab_profile_description">Profilo altimetrico del viaggio, colorato per giorno. Tocca un giorno per selezionarlo. Trascina il punto di una notte per spostare la fine del giorno.</string>
 
 
     <string name="trip_tab_show_trip">Mostra questo viaggio</string>
@@ -193,8 +191,8 @@
 
     <string name="trip_rebalance_confirm">Riequilibra</string>
 
-    <string name="trip_rebalance_message">Ridistribuisce in modo uniforme i giorni non ancora completati. I giorni completati e le notti prenotate restano dove sono. Le altre notti possono spostarsi e verranno segnalate per la verifica.</string>
-    <string name="trip_rebalance_left_out">Giorni senza percorso che non possono essere inclusi: %1$s. Le notti o i giorni completati accanto sono fissi.</string>
+    <string name="trip_rebalance_message">Distribuisce in modo uniforme i giorni rimanenti. I giorni completati e le notti prenotate restano. Le altre notti possono spostarsi e vengono segnalate per la verifica.</string>
+    <string name="trip_rebalance_left_out">Non inclusi, senza percorso: %1$s. Le notti o i giorni completati accanto sono fissi.</string>
 
     <string name="trip_tab_zoom_in">Ingrandisci il profilo</string>
     <string name="trip_tab_zoom_out">Riduci il profilo</string>
@@ -202,12 +200,12 @@
     <string name="trip_day_finish">Concludi la giornata</string>
     <string name="trip_day_finish_description">Concludi il giorno %1$d</string>
     <string name="trip_day_finished">Giorno %1$d fatto</string>
-    <string name="trip_day_finished_description">Giorno %1$d fatto. Tocca per segnarlo come non fatto.</string>
+    <string name="trip_day_finished_description">Giorno %1$d fatto. Tocca per annullare.</string>
     <string name="trip_rebalance_split">Ripartizione per il ribilanciamento</string>
     <string name="trip_rebalance_short">Ribilancia</string>
     <string name="trip_reset_food_nights">Azzera pasti e notti</string>
     <string name="trip_reset_food_nights_title">Azzerare pasti e notti?</string>
-    <string name="trip_reset_food_nights_message">Cancella i pasti e la notte (tipo, prenotazione e luogo) di ogni giorno. Orari di partenza, pause, note, giorni fatti, giorni di riposo, tappe e percorsi restano.</string>
+    <string name="trip_reset_food_nights_message">Cancella pasti e notti (tipo, prenotazione, luogo) di ogni giorno. Tutto il resto rimane.</string>
     <string name="trip_reset_food_nights_confirm">Azzera</string>
     <string name="trip_tile_meals">Pasti</string>
     <string name="trip_tile_nights">Notti</string>

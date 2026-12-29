@@ -16,8 +16,8 @@
     <string name="weather_map_route_wet">%1$s sul tuo percorso, %2$s–%3$s</string>
     <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, poi ancora più tardi</string>
-    <string name="weather_map_outside_area">Nessuna previsione caricata qui. Aggiorna per caricarla.</string>
-    <string name="weather_map_too_far_ahead">Questo giorno è troppo lontano per una previsione.</string>
-    <string name="weather_map_area_unsupported">Il meteo non può essere mostrato in questa zona.</string>
+    <string name="weather_map_outside_area">Nessuna previsione qui. Aggiorna per caricarla.</string>
+    <string name="weather_map_too_far_ahead">Troppo lontano per una previsione.</string>
+    <string name="weather_map_area_unsupported">Nessun meteo per questa zona.</string>
     <string name="weather_map_updated">Aggiornato: %1$s · Open-Meteo.com</string>
 </resources>

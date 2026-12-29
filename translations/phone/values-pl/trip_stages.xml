@@ -7,12 +7,12 @@
 
     <string name="stage_plan_across_days">Zaplanuj na kilka dni</string>
 
-    <string name="stage_review_stay">Zmieniono miejsce przybycia · sprawdź miejsce i rezerwację na tę noc.</string>
+    <string name="stage_review_stay">Zmieniono przybycie · sprawdź miejsce i rezerwację tej nocy.</string>
 
     <string name="stage_reviewed_stay">Miejsce i rezerwacja sprawdzone</string>
 
     <string name="trip_day_off_added_title">Wyprawa jest o jeden dzień dłuższa</string>
-    <string name="trip_day_off_added_message">Ten dzień jest teraz dniem wolnym. Kolejne etapy przesunęły się o jeden dzień, więc sprawdź daty zarezerwowanych noclegów.</string>
+    <string name="trip_day_off_added_message">To teraz dzień wolny. Kolejne etapy przesunęły się o jeden dzień, więc sprawdź zarezerwowane noclegi.</string>
     <string name="trip_remove_day_title">Usunąć dzień %1$d?</string>
     <string name="trip_remove_day_shorter">Wyprawa będzie o jeden dzień krótsza.</string>
     <string name="trip_remove_day_give">Dodaj jego %1$s do dnia %2$d</string>

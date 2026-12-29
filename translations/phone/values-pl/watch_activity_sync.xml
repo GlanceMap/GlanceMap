@@ -9,7 +9,7 @@
     <string name="watch_activity_sync_older">Starsze</string>
     <string name="watch_activity_sync_auto">Automatycznie importuj nowe aktywności</string>
     <string name="watch_activity_sync_auto_detail">Po każdym nagraniu, gdy telefon jest w pobliżu</string>
-    <string name="watch_activity_sync_auto_detail_watches">Z każdego z Twoich zegarków, po każdym nagraniu, gdy telefon jest w pobliżu</string>
+    <string name="watch_activity_sync_auto_detail_watches">Z każdego zegarka, po każdym nagraniu, gdy telefon jest w pobliżu</string>
     <string name="watch_activity_sync_importing">Kopiowanie…</string>
     <string name="watch_activity_sync_added">Dodano do tras</string>
     <string name="watch_activity_sync_not_arrived">Nie dotarło. Zaznacz, aby spróbować ponownie.</string>
@@ -17,9 +17,8 @@
     <string name="watch_activity_sync_no_watch">Zegarek nie jest połączony</string>
     <string name="watch_activity_sync_no_answer">Zegarek nie odpowiedział.</string>
     <string name="watch_activity_sync_last_list">Ostatnia lista z %1$s</string>
-    <string name="watch_activity_sync_retry">Spróbuj ponownie</string>
     <string name="watch_activity_sync_refresh">Odśwież</string>
-    <string name="watch_activity_sync_empty">Wszystko, co nagrano na zegarku, jest już na tym telefonie.</string>
+    <string name="watch_activity_sync_empty">Wszystkie nagrania z zegarka są na tym telefonie.</string>
     <string name="watch_activity_sync_on_watch">Na zegarku</string>
     <string name="watch_file_export_ready">Gotowe: %1$s</string>
     <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d aktywność na zegarku</item><item quantity="few">%1$d aktywności na zegarku</item><item quantity="many">%1$d aktywności na zegarku</item><item quantity="other">%1$d aktywności na zegarku</item></plurals>

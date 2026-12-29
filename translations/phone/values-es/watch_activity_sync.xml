@@ -9,7 +9,7 @@
     <string name="watch_activity_sync_older">Anteriores</string>
     <string name="watch_activity_sync_auto">Importar actividades nuevas automáticamente</string>
     <string name="watch_activity_sync_auto_detail">Después de cada grabación, cuando tu teléfono esté cerca</string>
-    <string name="watch_activity_sync_auto_detail_watches">Desde cada uno de tus relojes, después de cada grabación, cuando tu teléfono esté cerca</string>
+    <string name="watch_activity_sync_auto_detail_watches">Desde cada reloj, después de cada grabación, con el teléfono cerca</string>
     <string name="watch_activity_sync_importing">Copiando…</string>
     <string name="watch_activity_sync_added">Añadida a Rutas</string>
     <string name="watch_activity_sync_not_arrived">No ha llegado. Selecciónala para volver a intentarlo.</string>
@@ -17,9 +17,8 @@
     <string name="watch_activity_sync_no_watch">Reloj no conectado</string>
     <string name="watch_activity_sync_no_answer">Tu reloj no ha respondido.</string>
     <string name="watch_activity_sync_last_list">Última lista de %1$s</string>
-    <string name="watch_activity_sync_retry">Reintentar</string>
     <string name="watch_activity_sync_refresh">Actualizar</string>
-    <string name="watch_activity_sync_empty">Todo lo que has grabado en tu reloj ya está en este teléfono.</string>
+    <string name="watch_activity_sync_empty">Todas las grabaciones del reloj están en este teléfono.</string>
     <string name="watch_activity_sync_on_watch">En el reloj</string>
     <string name="watch_file_export_ready">%1$s listo</string>
     <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d actividad en tu reloj</item><item quantity="many">%1$d actividades en tu reloj</item><item quantity="other">%1$d actividades en tu reloj</item></plurals>

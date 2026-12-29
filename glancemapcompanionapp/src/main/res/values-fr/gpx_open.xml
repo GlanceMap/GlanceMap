@@ -2,7 +2,7 @@
 <resources>
     <string name="gpx_open_loading">Lecture du GPX…</string>
     <string name="gpx_open_unreadable_title">Impossible d’ouvrir ce GPX</string>
-    <string name="gpx_open_unreadable_message">Le fichier ne contient aucune trace, aucun itinéraire ni aucun point lisible. Rien n’a été enregistré.</string>
+    <string name="gpx_open_unreadable_message">Aucune trace, aucun itinéraire ni point lisible. Rien n’a été enregistré.</string>
     <string name="gpx_open_distance">Distance</string>
     <string name="gpx_open_time">Durée</string>
     <string name="gpx_open_ascent">Dénivelé positif</string>
@@ -15,15 +15,15 @@
     <string name="gpx_open_save_shown">Onglet Itinéraires, affiché sur la carte</string>
     <string name="gpx_open_save_hidden">Onglet Itinéraires, masqué sur la carte</string>
     <string name="gpx_open_save_off">Onglet Itinéraires</string>
-    <string name="gpx_open_places_detail">Ils apparaissent dans l’onglet POI</string>
+    <string name="gpx_open_places_detail">Dans l’onglet POI</string>
     <string name="gpx_open_in_library">Déjà dans la bibliothèque</string>
     <string name="gpx_open_in_library_detail">%1$s · enregistré %2$s</string>
     <string name="gpx_open_show_on_map">Afficher sur la carte</string>
     <string name="gpx_open_folder">Dossier</string>
     <string name="gpx_open_copy">Enregistrer une seconde copie</string>
     <string name="gpx_open_watch_ready">%1$s · connectée</string>
-    <string name="gpx_open_watch_missing">Votre montre n’est pas connectée. Enregistrez maintenant et envoyez plus tard depuis la bibliothèque.</string>
-    <string name="gpx_open_watch_busy">Un transfert est déjà en cours.</string>
+    <string name="gpx_open_watch_missing">Montre non connectée. Enregistrez maintenant, envoyez plus tard depuis la bibliothèque.</string>
+    <string name="gpx_open_watch_busy">Un transfert est en cours.</string>
     <string name="gpx_open_watch_label">Montre</string>
     <string name="gpx_open_look">Juste regarder</string>
     <string name="gpx_open_action_save">Enregistrer</string>

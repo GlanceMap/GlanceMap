@@ -2,7 +2,7 @@
 <resources>
     <!-- Overlay tile in the Layers panel; at most about 16 letters. -->
     <string name="map_layer_overlay_forecast">Weather forecast</string>
-    <string name="map_layer_overlay_forecast_note">Rain, snow and storms at the time picked on the bar. After moving the map, refresh for the new area. Without internet, a saved forecast shows.</string>
+    <string name="map_layer_overlay_forecast_note">Rain, snow and storms at the time on the bar. Refresh after moving the map. Offline, the saved forecast shows.</string>
     <string name="weather_map_refresh">Load new forecast</string>
     <string name="weather_map_close">Hide weather</string>
     <string name="weather_map_time">Forecast time</string>
@@ -21,9 +21,9 @@
     <string name="weather_map_wet">%1$s expected, %2$s–%3$s</string>
     <!-- %1$s is one of the sentences above. -->
     <string name="weather_map_more_later">%1$s, more later</string>
-    <string name="weather_map_outside_area">No forecast loaded here. Refresh to load it.</string>
-    <string name="weather_map_too_far_ahead">This day is too far ahead for a forecast.</string>
-    <string name="weather_map_area_unsupported">Weather can\'t be shown in this area.</string>
+    <string name="weather_map_outside_area">No forecast here. Refresh to load it.</string>
+    <string name="weather_map_too_far_ahead">Too far ahead for a forecast.</string>
+    <string name="weather_map_area_unsupported">No weather for this area.</string>
     <!-- %1$s is a time. -->
     <string name="weather_map_updated">Updated %1$s</string>
 </resources>

@@ -110,7 +110,7 @@ class RouteWeatherScreenTest {
         compose.onNodeWithText("Lakeside · 1500 m").assertExists()
         compose.onNodeWithText("Updated", substring = true).assertExists()
         compose.onNodeWithText("Cached", substring = true).assertExists()
-        compose.onNodeWithText("Showing a cached forecast — unable to update.").assertExists()
+        compose.onNodeWithText("Saved forecast, couldn't update.").assertExists()
         compose.onNodeWithContentDescription("Refresh weather").performClick()
         compose.onNodeWithText("Loading forecast…").assertExists()
         compose.onNodeWithTag("weather-current").assertExists()

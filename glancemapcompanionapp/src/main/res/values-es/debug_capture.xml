@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="debug_capture_gps_chip_label">Seguir el chip GPS del teléfono</string>
-    <string name="debug_capture_gps_chip_off">Desactivado. Actívalo para registrar cada cuánto se activa el chip GPS del teléfono, por ejemplo cuando solo graba el reloj.</string>
-    <string name="debug_capture_gps_chip_armed">Activado. Empieza con la próxima captura y sigue en segundo plano con una notificación.</string>
+    <string name="debug_capture_gps_chip_off">Desactivado. Registra cada cuánto se activa el chip GPS del teléfono, por ejemplo cuando solo graba el reloj.</string>
+    <string name="debug_capture_gps_chip_armed">Activado. Empieza con la próxima captura y sigue en segundo plano.</string>
     <string name="debug_capture_gps_chip_active">Activado. Se registra cada minuto, también con la pantalla apagada.</string>
-    <string name="debug_capture_gps_chip_no_permission">Necesita el permiso de ubicación para esta aplicación.</string>
+    <string name="debug_capture_gps_chip_no_permission">Necesita el permiso de ubicación.</string>
     <string name="debug_capture_gps_chip_channel">Captura del chip GPS</string>
     <string name="debug_capture_gps_chip_notification_title">Captura del chip GPS en curso</string>
-    <string name="debug_capture_gps_chip_notification_text">Registra cada cuánto se activa el chip GPS del teléfono. Abre la aplicación para detenerla.</string>
+    <string name="debug_capture_gps_chip_notification_text">Registrando las activaciones del chip GPS. Abre la aplicación para detenerla.</string>
 </resources>

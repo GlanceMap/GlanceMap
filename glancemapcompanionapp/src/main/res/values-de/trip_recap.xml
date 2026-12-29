@@ -4,7 +4,7 @@
 
 
 
-    <string name="trip_delete_message">Tage, Mahlzeiten, Nächte und Notizen werden entfernt. Die Routen bleiben in deiner Bibliothek. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="trip_delete_message">Löscht Tage, Mahlzeiten, Nächte und Notizen endgültig. Die Routen bleiben in deiner Bibliothek.</string>
 
 
 
@@ -24,7 +24,7 @@
 
 
 
-    <string name="trip_duplicate_gpx_shared">Verwendet dieselben Routen aus deiner Bibliothek. Das Wetter wird für die Kopie neu geladen.</string>
+    <string name="trip_duplicate_gpx_shared">Verwendet dieselben Routen. Das Wetter wird neu geladen.</string>
 
 
 
@@ -36,7 +36,7 @@
 
 
 
-    <string name="trip_duplicate_message">Erstelle eine Kopie von %1$s, um andere Etappen oder Ruhetage auszuprobieren. Das Original bleibt unverändert.</string>
+    <string name="trip_duplicate_message">Kopiere %1$s, um andere Etappen oder Ruhetage auszuprobieren. Das Original bleibt.</string>
 
 
 
@@ -64,7 +64,7 @@
 
 
 
-    <string name="day_done_location_unavailable">Dein Standort ist nicht verfügbar. Erlaube den Standortzugriff oder wähle den Punkt auf der Karte.</string>
+    <string name="day_done_location_unavailable">Standort nicht verfügbar. Erlaube den Zugriff oder wähle den Punkt auf der Karte.</string>
 
 
 
@@ -76,7 +76,7 @@
 
 
 
-    <string name="day_done_message">Wenn du vor oder nach dem geplanten Stopp angehalten hast, zeige, wo du wirklich angehalten hast.</string>
+    <string name="day_done_message">Woanders angehalten? Zeige, wo.</string>
 
 
 
@@ -88,7 +88,7 @@
 
 
 
-    <string name="day_done_not_on_route">Dieser Punkt konnte nicht auf der Route dieses Tages platziert werden. Versuche es näher an der Route erneut.</string>
+    <string name="day_done_not_on_route">Nicht auf der Route dieses Tages platzierbar. Tippe näher an die Route.</string>
 
 
 
@@ -124,7 +124,6 @@
 
 
 
-    <string name="day_schedule_arrive">Ankunft</string>
 
 
 
@@ -132,7 +131,7 @@
 
 
 
-    <string name="day_schedule_breaks_message">Gesamtzeit, die du tagsüber für Pausen einplanst. Sie wird für die geschätzte Ankunft zur Gehzeit addiert.</string>
+    <string name="day_schedule_breaks_message">Geplante Pausen des Tages insgesamt, zur Gehzeit addiert.</string>
 
 
 
@@ -149,7 +148,7 @@
     <string name="day_sheet_energy_split">%1$s Wandern + %2$s Ruhe</string>
     <string name="day_sheet_energy_resting_only">Ruhetag</string>
     <string name="day_sheet_energy_info_title">Energie für diesen Tag</string>
-    <string name="day_sheet_energy_info">Wandern ist der Verbrauch beim Gehen, berechnet aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe deckt den Rest des Tages ab, aus dem Körpergewicht oder der in deinem Profil festgelegten Ruheenergie. Die Summe ist das, wofür du Verpflegung planst.</string>
+    <string name="day_sheet_energy_info">Wandern: aus Körpergewicht, Rucksack und geplantem Tempo. Ruhe: der Rest des Tages, aus Körpergewicht oder Profil. Plane Verpflegung für die Summe.</string>
     <string name="day_sheet_meals_tap_hint">Tippe auf eine Mahlzeit, um zwischen Mitnehmen · Inbegriffen · Nein zu wechseln. Lange drücken zum Löschen.</string>
     <string name="day_sheet_open_activity">In Aktivität öffnen</string>
     <string name="day_sheet_send_to_watch">Tag an die Uhr senden</string>
@@ -184,7 +183,6 @@
 
 
 
-    <string name="day_schedule_start">Start</string>
 
 
 
@@ -261,7 +259,7 @@
 
 
 
-    <string name="trip_tab_missing">Diese Tour existiert nicht mehr. Schließe diesen Tab und öffne eine andere über den Tourenplan.</string>
+    <string name="trip_tab_missing">Diese Tour existiert nicht mehr. Öffne eine andere über den Tourenplan.</string>
 
 
 
@@ -280,7 +278,7 @@
 
 
 
-    <string name="trip_tab_profile_description">Höhenprofil der gesamten Tour, nach Tagen eingefärbt. Tippe auf einen Tag, um ihn auszuwählen. Ziehe den Punkt einer Nacht, um zu ändern, wo ein Tag endet.</string>
+    <string name="trip_tab_profile_description">Höhenprofil der Tour, nach Tagen eingefärbt. Tippe auf einen Tag, um ihn auszuwählen. Ziehe den Punkt einer Nacht, um das Tagesende zu verschieben.</string>
 
 
 
@@ -380,8 +378,8 @@
 
 
 
-    <string name="trip_rebalance_message">Verteilt die noch nicht erledigten Tage wieder gleichmäßig. Erledigte Tage und gebuchte Nächte bleiben, wo sie sind. Andere Nächte können sich verschieben und werden zur Überprüfung markiert.</string>
-    <string name="trip_rebalance_left_out">Tage ohne Route, die nicht einbezogen werden können: %1$s. Die Nächte oder erledigten Tage daneben sind fest.</string>
+    <string name="trip_rebalance_message">Verteilt die übrigen Tage gleichmäßig. Erledigte Tage und gebuchte Nächte bleiben. Andere Nächte können sich verschieben und werden zur Überprüfung markiert.</string>
+    <string name="trip_rebalance_left_out">Nicht einbezogen, keine Route: %1$s. Die Nächte oder erledigten Tage daneben sind fest.</string>
 
 
 
@@ -392,12 +390,12 @@
     <string name="trip_day_finish">Tag abschließen</string>
     <string name="trip_day_finish_description">Tag %1$d abschließen</string>
     <string name="trip_day_finished">Tag %1$d erledigt</string>
-    <string name="trip_day_finished_description">Tag %1$d erledigt. Tippen, um ihn wieder als offen zu markieren.</string>
+    <string name="trip_day_finished_description">Tag %1$d erledigt. Tippen zum Rückgängigmachen.</string>
     <string name="trip_rebalance_split">Aufteilung für den Ausgleich</string>
     <string name="trip_rebalance_short">Neu verteilen</string>
     <string name="trip_reset_food_nights">Essen und Nächte zurücksetzen</string>
     <string name="trip_reset_food_nights_title">Essen und Nächte zurücksetzen?</string>
-    <string name="trip_reset_food_nights_message">Löscht die Mahlzeiten und die Nacht (Art, Buchung und Ort) aller Tage. Startzeiten, Pausen, Notizen, erledigte Tage, Ruhetage, Etappenziele und Routen bleiben erhalten.</string>
+    <string name="trip_reset_food_nights_message">Löscht Mahlzeiten und Nächte (Art, Buchung, Ort) aller Tage. Alles andere bleibt.</string>
     <string name="trip_reset_food_nights_confirm">Zurücksetzen</string>
     <string name="trip_tile_meals">Mahlzeiten</string>
     <string name="trip_tile_nights">Nächte</string>

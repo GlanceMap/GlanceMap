@@ -15,7 +15,7 @@
     <string name="activity_average_speed">Średnia prędkość</string>
     <string name="activity_best_pace">Najlepsze tempo</string>
     <string name="activity_descent">Zejście</string>
-    <string name="activity_details_failed">Nie udało się odczytać zapisanych statystyk aktywności. Sprawdź, czy plik GPX jest nadal dostępny.</string>
+    <string name="activity_details_failed">Nie udało się odczytać statystyk. Sprawdź, czy plik GPX nadal istnieje.</string>
     <string name="activity_details_loading">Wczytywanie szczegółów aktywności…</string>
     <string name="activity_max_cadence">Maksymalna kadencja</string>
     <string name="activity_max_hr">Maksymalne tętno</string>

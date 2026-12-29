@@ -4,7 +4,7 @@
 
     <string name="map_layer_picker_map">Mapa</string>
 
-    <string name="map_layer_picker_no_match">Żadna mapa nie pasuje do wyszukiwania.</string>
+    <string name="map_layer_picker_no_match">Brak pasujących map.</string>
 
     <string name="map_layer_picker_no_offline">Nie ma jeszcze map offline. Dodaj je z biblioteki.</string>
 
@@ -21,32 +21,32 @@
     <string name="map_layer_picker_group_online">Online</string>
     <string name="map_layer_no_map">Brak mapy</string>
     <string name="map_layer_no_map_detail">Tylko Twoje trasy, POI i pozycja</string>
-    <string name="map_layer_picker_imagery_date_unknown">"Data zdjęć niedostępna · online"</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Data nieznana · online"</string>
     <string name="map_layer_overlays_title">Nakładki</string>
     <string name="map_layer_overlay_seamarks">Znaki wodne</string>
-    <string name="map_layer_overlay_seamarks_note">Znaki nawigacyjne z OpenSeaMap, ładowane online. Nie używaj do nawigacji.</string>
-    <string name="map_layer_overlay_unavailable_offline">Brak połączenia z internetem. Nakładki są ładowane online.</string>
-    <string name="map_layer_overlay_unavailable_3d">Nakładki nie są wyświetlane w widoku 3D.</string>
+    <string name="map_layer_overlay_seamarks_note">Znaki nawigacyjne z OpenSeaMap. Nie używaj do nawigacji.</string>
+    <string name="map_layer_overlay_unavailable_offline">Nakładki wymagają internetu.</string>
+    <string name="map_layer_overlay_unavailable_3d">Niewidoczne w 3D.</string>
     <string name="map_layer_picker_not_for_navigation">Nie do nawigacji</string>
-    <string name="map_layer_overlay_unavailable_offline_base">Tylko na mapach online. Najpierw wybierz mapę bazową online.</string>
-    <string name="map_layer_overlay_unavailable_radar_area">Tylko nad kontynentalną częścią USA i Europą. Przesuń tam mapę.</string>
-    <string name="map_layer_overlay_unavailable_lightning_area">Tylko nad Europą i Afryką. Przesuń tam mapę.</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Najpierw wybierz mapę bazową online.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Tylko nad kontynentalną częścią USA i Europą.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Tylko nad Europą i Afryką.</string>
     <string name="map_layer_overlay_hiking_routes">Szlaki piesze</string>
-    <string name="map_layer_overlay_hiking_routes_note">Znakowane szlaki piesze z Waymarked Trails, ładowane online.</string>
+    <string name="map_layer_overlay_hiking_routes_note">Znakowane szlaki piesze z Waymarked Trails.</string>
     <string name="map_layer_overlay_winter_routes">Trasy zimowe</string>
-    <string name="map_layer_overlay_winter_routes_note">Trasy skiturowe, rakietowe i biegowe z Waymarked Trails, ładowane online.</string>
+    <string name="map_layer_overlay_winter_routes_note">Trasy skiturowe, rakietowe i biegowe z Waymarked Trails.</string>
     <string name="map_layer_overlay_ski_pistes">Stoki narciarskie</string>
-    <string name="map_layer_overlay_ski_pistes_note">Trasy zjazdowe i wyciągi z OpenSnowMap, ładowane online. Sprawdź zamknięcia na mapie ośrodka.</string>
+    <string name="map_layer_overlay_ski_pistes_note">Trasy zjazdowe i wyciągi z OpenSnowMap.</string>
     <string name="map_layer_overlay_gps_traces">Ślady GPS</string>
-    <string name="map_layer_overlay_gps_traces_note">Publiczne ślady GPS z OpenStreetMap: gdzie ludzie chodzili, nie zawsze ścieżka.</string>
+    <string name="map_layer_overlay_gps_traces_note">Publiczne ślady GPS z OpenStreetMap. Nie zawsze ścieżka.</string>
     <string name="map_layer_overlay_parks">Parki i rezerwaty</string>
-    <string name="map_layer_overlay_parks_note">Parki narodowe i regionalne oraz rezerwaty przyrody, tylko we Francji, Szwajcarii, Bawarii i Norwegii. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
+    <string name="map_layer_overlay_parks_note">Parki i rezerwaty tylko we Francji, Szwajcarii, Bawarii i Norwegii. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
     <string name="map_layer_overlay_quiet_zones">Strefy ciszy</string>
-    <string name="map_layer_overlay_quiet_zones_note">Strefy ciszy dla zwierząt, tylko w Szwajcarii i częściach Tyrolu. Nie wchodź lub trzymaj się szlaków, często tylko zimą; w Tyrolu to zalecenie od 1 grudnia do 15 kwietnia. Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
-    <string name="map_layer_overlay_unavailable_parks_area">Parki są pokazane tylko we Francji, Szwajcarii, Bawarii i Norwegii, nie tutaj. Sprawdź lokalne zasady.</string>
-    <string name="map_layer_overlay_unavailable_quiet_zones_area">Strefy ciszy są pokazane tylko w Szwajcarii i częściach Tyrolu, nie tutaj. Sprawdź lokalne zasady.</string>
-    <string name="map_layer_overlay_slope_note">Nachylenie obliczone z danych wysokościowych, od 15°. Zawsze oceniaj teren samodzielnie.</string>
-    <string name="map_layer_overlay_unavailable_no_elevation">Wymaga danych wysokościowych. Pobierz je z mapą offline lub włącz wysokość online.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Tylko w Szwajcarii i częściach Tyrolu. Nie wchodź lub trzymaj się szlaków, często tylko zimą (Tyrol: zalecane od 1 grudnia do 15 kwietnia). Brak koloru nie oznacza braku zasad: sprawdź lokalne.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Brak tu danych o parkach: tylko Francja, Szwajcaria, Bawaria i Norwegia. Sprawdź lokalne zasady.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Brak tu danych: tylko Szwajcaria i części Tyrolu. Sprawdź lokalne zasady.</string>
+    <string name="map_layer_overlay_slope_note">Nachylenie od 15°, z danych wysokościowych. Zawsze oceniaj teren samodzielnie.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Wymaga danych wysokościowych: pobierz je z mapą lub włącz wysokość online.</string>
 
 
 
@@ -59,30 +59,30 @@
 
 
     <string name="map_layer_overlays_edit">Edytuj nakładki</string>
-    <string name="map_layer_terrain_unavailable_vector_mbtiles">Widok 3D nie jest dostępny dla wektorowych map MBTiles. Użyj mapy offline (OAM), rastrowej lub online.</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">Brak 3D na wektorowych mapach MBTiles. Użyj mapy OAM, rastrowej lub online.</string>
     <string name="map_layer_night_unavailable">Tylko na mapach offline.</string>
-    <string name="map_layer_contours_unavailable">Tylko na mapach MBTiles. Inne mapy mają własne poziomice albo nie mają ich wcale.</string>
-    <string name="map_layer_contours_unavailable_mbtiles">Nie na tej mapie MBTiles. Poziomice wymagają mapy wektorowej w formacie OpenMapTiles.</string>
-    <string name="map_layer_contours_unavailable_no_elevation">Brak danych wysokościowych dla obszaru tej mapy. W Bibliotece otwórz menu mapy i dotknij „Pobierz dane wysokości i routingu”.</string>
+    <string name="map_layer_contours_unavailable">Tylko na mapach MBTiles. Inne mają własne albo żadnych.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Nie na tej mapie. Poziomice wymagają mapy wektorowej OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Brak tu danych wysokościowych. W Bibliotece otwórz menu mapy i dotknij „Pobierz dane wysokości i routingu”.</string>
     <string name="map_layer_hillshade_unavailable">Niedostępne na mapach MBTiles i bez mapy. Na wektorowych mapach MBTiles użyj „Poziomice”.</string>
-    <string name="map_layer_buildings_unavailable">Tylko na mapie online OpenFreeMap i nie obok mapy offline.</string>
+    <string name="map_layer_buildings_unavailable">Tylko na OpenFreeMap</string>
     <string name="map_layer_overlay_names">Nazwy</string>
-    <string name="map_layer_overlay_names_note">Nazwy szczytów z wysokością, przełęczy, miejscowości i jezior z OpenFreeMap, wczytywane online.</string>
-    <string name="map_layer_overlay_unavailable_own_names">Ta mapa pokazuje już własne nazwy. Używaj z mapami satelitarnymi lub innymi mapami obrazowymi.</string>
+    <string name="map_layer_overlay_names_note">Szczyty z wysokością, przełęcze, miejscowości i jeziora z OpenFreeMap.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Ta mapa ma własne nazwy. Używaj na mapach satelitarnych lub obrazowych.</string>
     <string name="map_layer_overlays_more">Jeszcze %1$d</string>
     <string name="map_layer_overlays_more_on">włączone: %1$d</string>
     <string name="map_layer_overlays_less">Mniej</string>
     <string name="map_layer_overlays_hidden_count">Ukryte: %1$d</string>
     <string name="map_layer_quick_magnifier">Lupa</string>
-    <string name="map_layer_magnifier_note">Gdy lupa jest włączona, przytrzymanie mapy powiększa ją zamiast zwykłego działania.</string>
+    <string name="map_layer_magnifier_note">Przytrzymanie powiększa mapę zamiast zwykłego działania.</string>
     <string name="map_layer_tiles_edit">Edytuj skróty i nakładki</string>
     <string name="map_layer_tile_hidden">Ukryto kafelek „%1$s”. Przytrzymaj dowolny kafelek, aby go przywrócić.</string>
-    <string name="map_layer_tile_hidden_still_on">„%1$s” jest nadal w użyciu, więc kafelek zostanie tu, dopóki go nie wyłączysz.</string>
+    <string name="map_layer_tile_hidden_still_on">„%1$s” jest włączone, więc kafelek zostaje, dopóki go nie wyłączysz.</string>
     <string name="map_layer_tile_undo">Cofnij</string>
     <plurals name="map_layer_hidden_tiles_hint">
-        <item quantity="one">Dostępny jest jeszcze %1$d kafelek. Przytrzymaj dowolny kafelek, aby go dodać.</item>
-        <item quantity="few">Dostępne są jeszcze %1$d kafelki. Przytrzymaj dowolny kafelek, aby je dodać.</item>
-        <item quantity="many">Dostępnych jest jeszcze %1$d kafelków. Przytrzymaj dowolny kafelek, aby je dodać.</item>
-        <item quantity="other">Dostępne jest jeszcze %1$d kafelka. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+        <item quantity="one">Jeszcze %1$d kafelek. Przytrzymaj dowolny kafelek, aby go dodać.</item>
+        <item quantity="few">Jeszcze %1$d kafelki. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+        <item quantity="many">Jeszcze %1$d kafelków. Przytrzymaj dowolny kafelek, aby je dodać.</item>
+        <item quantity="other">Jeszcze %1$d kafelka. Przytrzymaj dowolny kafelek, aby je dodać.</item>
     </plurals>
 </resources>

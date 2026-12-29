@@ -15,7 +15,7 @@
     <string name="activity_average_speed">Velocidad media</string>
     <string name="activity_best_pace">Mejor ritmo</string>
     <string name="activity_descent">Descenso</string>
-    <string name="activity_details_failed">No se pudieron leer las estadísticas de la actividad registrada. Comprueba que el archivo GPX siga disponible.</string>
+    <string name="activity_details_failed">No se pudieron leer las estadísticas. Comprueba que el archivo GPX siga ahí.</string>
     <string name="activity_details_loading">Cargando los detalles de la actividad…</string>
     <string name="activity_max_cadence">Cadencia máxima</string>
     <string name="activity_max_hr">Frecuencia cardíaca máxima</string>

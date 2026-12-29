@@ -15,16 +15,16 @@
 
 
 
-    <string name="stage_review_stay">Ankunft geändert · prüfe Ort und Buchung für diese Nacht.</string>
+    <string name="stage_review_stay">Ankunft geändert · Ort und Buchung dieser Nacht prüfen.</string>
 
 
 
-    <string name="stage_reviewed_stay">Ich habe Ort und Buchung geprüft</string>
+    <string name="stage_reviewed_stay">Ort und Buchung geprüft</string>
 
 
 
     <string name="trip_day_off_added_title">Die Tour ist einen Tag länger</string>
-    <string name="trip_day_off_added_message">Dieser Tag ist jetzt ein Ruhetag. Die folgenden Etappen wurden um einen Tag nach hinten verschoben. Prüfe daher die Daten gebuchter Übernachtungen.</string>
+    <string name="trip_day_off_added_message">Dies ist jetzt ein Ruhetag. Spätere Etappen rücken einen Tag nach hinten, prüfe also deine gebuchten Nächte.</string>
     <string name="trip_remove_day_title">Tag %1$d entfernen?</string>
     <string name="trip_remove_day_shorter">Die Tour wird einen Tag kürzer.</string>
     <string name="trip_remove_day_give">Seine %1$s zu Tag %2$d hinzufügen</string>

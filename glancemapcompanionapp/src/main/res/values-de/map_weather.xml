@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="map_layer_overlay_forecast">Wettervorhersage</string>
-    <string name="map_layer_overlay_forecast_note">Regen, Schnee und Gewitter zur Zeit, die du in der Leiste wählst. Nach dem Verschieben der Karte für den neuen Bereich aktualisieren. Ohne Internet erscheint eine gespeicherte Vorhersage.</string>
+    <string name="map_layer_overlay_forecast_note">Regen, Schnee und Gewitter zur Zeit in der Leiste. Nach dem Verschieben der Karte aktualisieren. Offline erscheint die gespeicherte Vorhersage.</string>
     <string name="weather_map_refresh">Neue Vorhersage laden</string>
     <string name="weather_map_close">Wetter ausblenden</string>
     <string name="weather_map_time">Zeit der Vorhersage</string>
@@ -16,8 +16,8 @@
     <string name="weather_map_route_wet">%1$s auf deiner Route, %2$s–%3$s</string>
     <string name="weather_map_wet">%1$s erwartet, %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, später mehr</string>
-    <string name="weather_map_outside_area">Hier ist keine Vorhersage geladen. Zum Laden aktualisieren.</string>
-    <string name="weather_map_too_far_ahead">Für diesen Tag gibt es noch keine Vorhersage.</string>
-    <string name="weather_map_area_unsupported">In diesem Gebiet kann kein Wetter angezeigt werden.</string>
+    <string name="weather_map_outside_area">Hier keine Vorhersage. Zum Laden aktualisieren.</string>
+    <string name="weather_map_too_far_ahead">Zu weit voraus für eine Vorhersage.</string>
+    <string name="weather_map_area_unsupported">Kein Wetter für dieses Gebiet.</string>
     <string name="weather_map_updated">Aktualisiert %1$s</string>
 </resources>

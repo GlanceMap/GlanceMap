@@ -9,7 +9,7 @@
     <string name="watch_activity_sync_older">Plus anciennes</string>
     <string name="watch_activity_sync_auto">Importer automatiquement les nouvelles activités</string>
     <string name="watch_activity_sync_auto_detail">Après chaque enregistrement, lorsque votre téléphone est à proximité</string>
-    <string name="watch_activity_sync_auto_detail_watches">Depuis chacune de vos montres, après chaque enregistrement, lorsque votre téléphone est à proximité</string>
+    <string name="watch_activity_sync_auto_detail_watches">Depuis chaque montre, après chaque enregistrement, quand le téléphone est à proximité</string>
     <string name="watch_activity_sync_importing">Copie…</string>
     <string name="watch_activity_sync_added">Ajoutée aux itinéraires</string>
     <string name="watch_activity_sync_not_arrived">Non reçue. Sélectionnez-la pour réessayer.</string>
@@ -18,9 +18,8 @@
     <string name="watch_activity_sync_no_watch">Montre non connectée</string>
     <string name="watch_activity_sync_no_answer">Votre montre n’a pas répondu.</string>
     <string name="watch_activity_sync_last_list">Dernière liste du %1$s</string>
-    <string name="watch_activity_sync_retry">Réessayer</string>
     <string name="watch_activity_sync_refresh">Actualiser</string>
-    <string name="watch_activity_sync_empty">Tout ce qui a été enregistré sur votre montre est sur ce téléphone.</string>
+    <string name="watch_activity_sync_empty">Tous les enregistrements de la montre sont sur ce téléphone.</string>
     <string name="watch_activity_sync_on_watch">Sur la montre</string>
     <string name="watch_file_export_ready">%1$s prêt</string>
     <plurals name="watch_activity_sync_banner"><item quantity="one">%1$d activité sur votre montre</item><item quantity="many">%1$d activités sur votre montre</item><item quantity="other">%1$d activités sur votre montre</item></plurals>

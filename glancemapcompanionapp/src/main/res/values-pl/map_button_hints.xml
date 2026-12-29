@@ -3,12 +3,12 @@
     <string name="map_button_hint_tap">Dotknij</string>
     <string name="map_button_hint_hold">Przytrzymaj</string>
     <string name="map_button_hint_center_title">Przycisk centrowania</string>
-    <string name="map_button_hint_center_tap">wyśrodkuj mapę; dotknij ponownie, aby przełączyć północ lub kierunek u góry</string>
-    <string name="map_button_hint_center_hold">włącz automatyczne centrowanie: mapa sama wraca do Twojej pozycji</string>
+    <string name="map_button_hint_center_tap">wyśrodkuj mapę; dotknij ponownie: północ lub kierunek u góry</string>
+    <string name="map_button_hint_center_hold">włącz automatyczne centrowanie</string>
     <string name="map_button_hint_fullscreen_title">Przycisk pełnego ekranu</string>
     <string name="map_button_hint_fullscreen_tap">wyjdź z pełnego ekranu</string>
-    <string name="map_button_hint_fullscreen_hold">włącz tryb automatyczny: pełny ekran włącza się sam</string>
+    <string name="map_button_hint_fullscreen_hold">włącz automatyczny pełny ekran</string>
     <string name="map_button_hint_slide">Przesuń</string>
-    <string name="map_button_hint_magnifier_hold">zobacz powiększoną mapę w okrągłym dymku nad palcem</string>
-    <string name="map_button_hint_magnifier_slide">oglądaj mapę; unieś palec, aby zamknąć</string>
+    <string name="map_button_hint_magnifier_hold">powiększ mapę nad palcem</string>
+    <string name="map_button_hint_magnifier_slide">przesuwaj; unieś palec, aby zamknąć</string>
 </resources>

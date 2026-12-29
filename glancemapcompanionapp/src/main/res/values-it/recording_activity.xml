@@ -15,7 +15,7 @@
     <string name="activity_average_speed">Velocità media</string>
     <string name="activity_best_pace">Passo migliore</string>
     <string name="activity_descent">Dislivello negativo</string>
-    <string name="activity_details_failed">Impossibile leggere le statistiche dell’attività registrata. Verifica che il file GPX sia ancora disponibile.</string>
+    <string name="activity_details_failed">Impossibile leggere le statistiche. Verifica che il file GPX esista ancora.</string>
     <string name="activity_details_loading">Caricamento dei dettagli dell’attività…</string>
     <string name="activity_max_cadence">Cadenza massima</string>
     <string name="activity_max_hr">Frequenza cardiaca massima</string>

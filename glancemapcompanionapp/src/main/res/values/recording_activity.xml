@@ -3,7 +3,7 @@
     <string name="activity_details_title">Activity details</string>
     <string name="activity_short_recording">Short recording</string>
     <string name="activity_details_loading">Loading activity details…</string>
-    <string name="activity_details_failed">Could not read the recorded statistics. Check that the GPX file is still available.</string>
+    <string name="activity_details_failed">Couldn\'t read the statistics. Check that the GPX file still exists.</string>
     <string name="activity_distance">Distance</string>
     <string name="activity_steps">Steps</string>
     <string name="activity_total_time">Total time</string>

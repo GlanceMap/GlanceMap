@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hike_profile_description">Planned route elevation and time profile. Adjust to explore the route.</string>
-    <string name="hike_back_pois">Back to POIs</string>
+    <string name="hike_profile_description">Route elevation and time profile. Adjust to explore.</string>
     <string name="hike_checkpoint_near_route">Choose a point on the route.</string>
-    <string name="hike_weather_partial">Some route forecasts are unavailable. Loaded forecasts remain available.</string>
+    <string name="hike_weather_partial">Some forecasts are missing. The others still show.</string>
     <string name="hike_weather_not_loaded">Load route weather to see conditions along the profile.</string>
-    <string name="hike_time_unavailable">Set departure</string>
     <string name="hike_event_rain">Rain</string>
     <string name="hike_event_snow">Snow</string>
     <string name="hike_event_storm">Storm</string>
@@ -18,11 +16,11 @@
     <string name="hike_arrive_days_later">Arrive %1$s, %2$d days later</string>
     <string name="hike_alert_wet_where">%1$s likely %2$s</string>
     <string name="hike_alert_wet_possible_where">%1$s possible %2$s</string>
-    <string name="hike_alert_storms_likely_where">Storms likely %1$s, plan to be off exposed ground</string>
-    <string name="hike_alert_storms_possible_where">Storms possible %1$s, plan to be off exposed ground</string>
-    <string name="hike_alert_ridge_wind_where">Wind %1$s on exposed ridges, hard going %2$s</string>
-    <string name="hike_alert_gusts_where">Gusts up to %1$s, unsteady on exposed ground %2$s</string>
-    <string name="hike_alert_cold_where">Feels as cold as %1$s in the wind %2$s</string>
+    <string name="hike_alert_storms_likely_where">Storms likely %1$s: avoid exposed ground</string>
+    <string name="hike_alert_storms_possible_where">Storms possible %1$s: avoid exposed ground</string>
+    <string name="hike_alert_ridge_wind_where">Wind %1$s on ridges, hard going %2$s</string>
+    <string name="hike_alert_gusts_where">Gusts to %1$s, unsteady on exposed ground %2$s</string>
+    <string name="hike_alert_cold_where">Feels like %1$s in the wind %2$s</string>
     <string name="hike_alert_where_whole_way">the whole way</string>
     <string name="hike_alert_where_until_from_start">until %1$s · start → %2$s</string>
     <string name="hike_alert_where_from_to_finish">from %1$s · %2$s → finish</string>
@@ -38,11 +36,11 @@
         <item quantity="other">%1$d days ahead: 3-hour steps, less reliable</item>
     </plurals>
     <plurals name="hike_forecast_lead_trend">
-        <item quantity="one">%1$d day ahead: a trend only, check again nearer the day</item>
-        <item quantity="other">%1$d days ahead: a trend only, check again nearer the day</item>
+        <item quantity="one">%1$d day ahead: only a trend, check again later</item>
+        <item quantity="other">%1$d days ahead: only a trend, check again later</item>
     </plurals>
     <string name="hike_alert_after_sunset">Finishes after sunset (%1$s)</string>
-    <string name="hike_alert_after_sunset_estimated">Finishes after the estimated sunset (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Finishes after sunset (est. %1$s)</string>
     <string name="hike_feels_like">feels %1$s</string>
     <string name="hike_weather_gust_only">Gusts %1$s</string>
     <string name="hike_weather_visibility">%1$s</string>
@@ -50,7 +48,6 @@
     <string name="hike_bubble_rain">Rain %1$d%%</string>
     <string name="hike_stop_start">Start</string>
     <string name="hike_stop_finish">Finish</string>
-    <string name="hike_break">Break</string>
     <string name="hike_break_default">Break</string>
     <string name="hike_add_break">Add break</string>
     <string name="hike_shift_bubble">Start %1$s · Arrive %2$s</string>
@@ -75,32 +72,31 @@
     <string name="hike_close_all_tabs">Close all tabs</string>
     <string name="hike_no_tabs">No activity open</string>
     <string name="hike_close_active_title">Close the Active activity?</string>
-    <string name="hike_close_active_message">Phone guidance follows the Active activity and will stop. Its plan is kept if you open the route again. Recording and watch guidance continue separately.</string>
-    <string name="hike_close_all_message">Phone guidance follows the Active activity and will stop. All plans are kept if you open the routes again. Recording and watch guidance continue separately.</string>
+    <string name="hike_close_active_message">Phone guidance stops. The plan is kept. Recording and watch guidance continue.</string>
+    <string name="hike_close_all_message">Phone guidance stops. All plans are kept. Recording and watch guidance continue.</string>
     <string name="hike_bubble_rain_amount">Rain %1$d%% · %2$s</string>
-    <string name="hike_alert_low_daylight">Only %1$d min of daylight left at the finish (sunset %2$s)</string>
-    <string name="hike_alert_low_daylight_estimated">Only about %1$d min of daylight left at the finish (estimated sunset %2$s)</string>
+    <string name="hike_alert_low_daylight">Only %1$d min of daylight at the finish (sunset %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Only about %1$d min of daylight at the finish (est. sunset %2$s)</string>
     <string name="hike_start_handle">Start %1$s</string>
-    <string name="hike_start_handle_description">Slide to move the start earlier or later</string>
+    <string name="hike_start_handle_description">Slide to change the start time</string>
     <string name="hike_start_earlier">Start 15 minutes earlier</string>
     <string name="hike_start_later">Start 15 minutes later</string>
     <string name="hike_daylight_left">%1$s daylight left</string>
-    <string name="hike_daylight_left_estimated">About %1$s daylight left, estimated</string>
+    <string name="hike_daylight_left_estimated">About %1$s of daylight left</string>
     <string name="hike_estimated_short">est. %1$s</string>
-    <string name="hike_sunset_estimate">Estimated sunset %1$s, for a flat horizon; terrain can bring darkness earlier</string>
+    <string name="hike_sunset_estimate">Estimated sunset %1$s; mountains can make it dark earlier</string>
     <string name="hike_duration_between">Walking time %1$s</string>
     <string name="hike_refresh_weather">Refresh weather</string>
     <string name="hike_activity_with_pace">%1$s · %2$s</string>
-    <string name="hike_sunset_short">sunset %1$s</string>
-    <string name="hike_issue_past">This start is in the past, so no forecast matches it.</string>
-    <string name="hike_issue_beyond">The forecast only reaches %1$s. Choose an earlier day to see weather.</string>
+    <string name="hike_issue_past">This start is in the past: no forecast.</string>
+    <string name="hike_issue_beyond">The forecast ends %1$s. Choose an earlier day.</string>
     <string name="hike_stops_title">Stops</string>
     <string name="hike_stops_add">Add</string>
     <string name="hike_add_checkpoint_here">Checkpoint at the cursor</string>
     <string name="hike_add_break_here">Break at the cursor</string>
-    <string name="hike_add_cursor_hint">Cursor at %1$s · slide the profile graph to move it</string>
+    <string name="hike_add_cursor_hint">Cursor at %1$s · slide the graph to move it</string>
     <string name="hike_compare_stops">Measure between two stops</string>
-    <string name="hike_compare_hint">Tick two stops to see the distance and walking time between them.</string>
+    <string name="hike_compare_hint">Tick two stops to compare distance and time.</string>
     <string name="hike_share_plan">Share plan</string>
     <string name="hike_share_times">Start %1$s · Arrive %2$s</string>
     <string name="hike_share_stop">%1$s  %2$s</string>
@@ -108,8 +104,8 @@
     <string name="hike_share_sunset_estimated">Estimated sunset %1$s</string>
     <string name="hike_best_start">Find best start</string>
     <string name="hike_best_start_title">Best start times</string>
-    <string name="hike_best_start_intro">Best start of each day from the loaded forecast, ranked by your preferences. Tap one to use it.</string>
-    <string name="hike_best_start_none">The loaded forecast does not cover the next days. Refresh the weather and try again.</string>
+    <string name="hike_best_start_intro">Best start per day, ranked by your preferences. Tap one to use it.</string>
+    <string name="hike_best_start_none">No forecast for the next days. Refresh the weather.</string>
     <string name="hike_best_start_dry">Dry</string>
     <string name="hike_best_start_rain">%1$s rain</string>
     <string name="hike_best_start_gusts">gusts %1$s</string>
@@ -131,7 +127,7 @@
     <string name="hike_trip_all_days">All days</string>
     <string name="hike_best_start_preferences">Preferences</string>
     <string name="hike_best_start_settings_title">Best start</string>
-    <string name="hike_best_start_settings_intro">Find best start keeps the best start of each day inside this window and ranks the days by what matters most to you.</string>
+    <string name="hike_best_start_settings_intro">Finds the best start per day in this window and ranks the days by what matters to you.</string>
     <string name="hike_best_start_earliest">Earliest start</string>
     <string name="hike_best_start_latest">Latest start</string>
     <string name="hike_best_start_sunrise">Sunrise</string>

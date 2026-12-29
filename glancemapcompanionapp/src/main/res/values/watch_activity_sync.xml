@@ -21,7 +21,7 @@
     <string name="watch_activity_sync_older">Older</string>
     <string name="watch_activity_sync_auto">Import new activities automatically</string>
     <string name="watch_activity_sync_auto_detail">After each recording, when your phone is nearby</string>
-    <string name="watch_activity_sync_auto_detail_watches">From each of your watches, after each recording, when your phone is nearby</string>
+    <string name="watch_activity_sync_auto_detail_watches">From each watch, after each recording, when your phone is nearby</string>
     <plurals name="watch_activity_sync_import">
         <item quantity="one">Import %1$d</item>
         <item quantity="other">Import %1$d</item>
@@ -34,9 +34,8 @@
     <string name="watch_activity_sync_no_watch">Watch not connected</string>
     <string name="watch_activity_sync_no_answer">Your watch didn\'t answer.</string>
     <string name="watch_activity_sync_last_list">Last list from %1$s</string>
-    <string name="watch_activity_sync_retry">Try again</string>
     <string name="watch_activity_sync_refresh">Refresh</string>
-    <string name="watch_activity_sync_empty">Everything recorded on your watch is on this phone.</string>
+    <string name="watch_activity_sync_empty">All watch recordings are on this phone.</string>
     <string name="watch_activity_sync_on_watch">On watch</string>
     <string name="watch_file_export_ready">%1$s ready</string>
 </resources>

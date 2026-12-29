@@ -2,7 +2,7 @@
 <resources>
     <string name="map_layer_live_routing">Trasa na żywo</string>
 
-    <string name="map_live_route_aim">Przesuń mapę, aby wybrać cel.</string>
+    <string name="map_live_route_aim">Przesuń mapę do celu.</string>
 
     <string name="map_live_route_calculating">Wyszukiwanie trasy do wskaźnika…</string>
 
@@ -14,7 +14,7 @@
 
     <string name="map_live_route_lock">Zablokuj trasę</string>
 
-    <string name="map_live_route_online_fallback_description">Brak tu danych routingu. Tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter tam, gdzie brakuje danych. Możesz go wyłączyć w ustawieniach Tworzenie tras.</string>
+    <string name="map_live_route_online_fallback_description">Brak tu danych routingu. Tryb awaryjny online wysyła Twoją lokalizację i wskaźnik do BRouter. Wyłączysz go w ustawieniach Tworzenie tras.</string>
 
     <string name="map_live_route_retry_save">Nie udało się zapisać · Ponów</string>
 

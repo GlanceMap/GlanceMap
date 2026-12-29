@@ -5,7 +5,7 @@
 
 
 
-    <string name="library_poi_my_creation_empty_hint">Orte, die du auf der Karte oder über Koordinaten hinzufügst, erscheinen hier.</string>
+    <string name="library_poi_my_creation_empty_hint">Orte, die du hinzufügst, erscheinen hier.</string>
 
 
 
@@ -13,24 +13,24 @@
 
 
 
-    <string name="poi_creation_coordinates_hint">Gib Breite und Länge in Dezimalgrad ein. Minuszeichen und Dezimalkommas werden unterstützt.</string>
+    <string name="poi_creation_coordinates_hint">Dezimalgrad, etwa 45.92 oder -6.87. Auch mit Komma.</string>
 
 
 
-    <string name="poi_creation_file_failed">Diese Datei konnte nicht hinzugefügt werden: %1$s</string>
+    <string name="poi_creation_file_failed">Datei konnte nicht hinzugefügt werden: %1$s</string>
 
 
 
-    <string name="poi_creation_file_imported">%1$s zu deinen POI-Dateien hinzugefügt.</string>
+    <string name="poi_creation_file_imported">%1$s zu deinen POIs hinzugefügt.</string>
 
 
 
-    <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d Ort aus %1$s zu deinen POI-Dateien hinzugefügt.</item><item quantity="other">%2$d Orte aus %1$s zu deinen POI-Dateien hinzugefügt.</item></plurals>
+    <plurals name="poi_creation_file_imported_count"><item quantity="one">%2$d Ort aus %1$s hinzugefügt.</item><item quantity="other">%2$d Orte aus %1$s hinzugefügt.</item></plurals>
     <string name="poi_creation_from_file">Aus einer Datei</string>
 
 
 
-    <string name="poi_creation_from_file_hint">Füge alle Orte aus einer GPX-Datei mit Wegpunkten, einer GeoJSON- oder einer .poi-Datei hinzu, z. B. einem Export von Refuges.info.</string>
+    <string name="poi_creation_from_file_hint">Alle Orte aus einer GPX-, GeoJSON- oder .poi-Datei hinzufügen.</string>
 
 
 
@@ -45,7 +45,7 @@
 
 
 
-    <string name="poi_creation_pick_map_hint">Tippe auf einen Punkt oder positioniere die Markierung in der Mitte.</string>
+    <string name="poi_creation_pick_map_hint">Tippe auf die Karte oder setze die Markierung.</string>
 
 
 

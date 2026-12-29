@@ -2,7 +2,7 @@
 <resources>
     <string name="trip_delete">Usuń wyprawę</string>
 
-    <string name="trip_delete_message">Jej dni, posiłki, noclegi i notatki zostaną usunięte. Trasy pozostaną w bibliotece. Tej operacji nie można cofnąć.</string>
+    <string name="trip_delete_message">Usuwa na stałe jej dni, posiłki, noclegi i notatki. Trasy pozostają w bibliotece.</string>
 
     <string name="trip_delete_title">Usunąć %1$s?</string>
 
@@ -12,13 +12,13 @@
 
     <string name="trip_duplicate_default_name">%1$s · Plan B</string>
 
-    <string name="trip_duplicate_gpx_shared">Używa tych samych tras z biblioteki. Pogoda dla kopii zostanie wczytana ponownie.</string>
+    <string name="trip_duplicate_gpx_shared">Używa tych samych tras. Pogoda wczyta się ponownie.</string>
 
     <string name="trip_duplicate_keep_logistics">Zachowaj posiłki, noclegi i rezerwacje</string>
 
     <string name="trip_duplicate_keep_notes">Zachowaj notatki</string>
 
-    <string name="trip_duplicate_message">Utwórz kopię %1$s, aby wypróbować inne etapy lub dni wolne. Oryginał pozostanie bez zmian.</string>
+    <string name="trip_duplicate_message">Skopiuj %1$s, aby wypróbować inne etapy lub dni wolne. Oryginał pozostanie.</string>
 
     <string name="trip_duplicate_name">Nazwa scenariusza</string>
 
@@ -32,19 +32,19 @@
 
     <string name="day_done_day_length">Dzień %1$d: %2$s</string>
 
-    <string name="day_done_location_unavailable">Twoja lokalizacja jest niedostępna. Zezwól na dostęp do lokalizacji lub wybierz punkt na mapie.</string>
+    <string name="day_done_location_unavailable">Lokalizacja niedostępna. Zezwól na dostęp lub wybierz punkt na mapie.</string>
 
     <string name="day_done_map_hint">Dotknij na mapie miejsca, w którym dzień %1$d naprawdę się zakończył.</string>
 
     <string name="day_done_mark">Oznacz dzień %1$d jako ukończony</string>
 
-    <string name="day_done_message">Jeśli dzień zakończył się przed planowanym postojem lub za nim, wskaż rzeczywiste miejsce.</string>
+    <string name="day_done_message">Postój w innym miejscu? Wskaż gdzie.</string>
 
     <string name="day_done_my_location">Moja lokalizacja</string>
 
     <string name="day_done_next_day">Dzień %1$d zaczyna się tam i będzie mieć %2$s.</string>
 
-    <string name="day_done_not_on_route">Nie udało się umieścić tego punktu na trasie tego dnia. Spróbuj ponownie bliżej niej.</string>
+    <string name="day_done_not_on_route">Nie udało się umieścić na trasie tego dnia. Dotknij bliżej niej.</string>
 
     <string name="day_done_off_route">Ten punkt jest %1$s od trasy; użyto jej najbliższego miejsca.</string>
 
@@ -62,11 +62,10 @@
 
     <string name="day_done_title">Dzień %1$d ukończony?</string>
 
-    <string name="day_schedule_arrive">Przybycie</string>
 
     <string name="day_schedule_breaks">Przerwy</string>
 
-    <string name="day_schedule_breaks_message">Łączny czas planowanych przerw w ciągu dnia. Jest dodawany do czasu marszu przy szacowaniu przybycia.</string>
+    <string name="day_schedule_breaks_message">Łączny czas przerw w ciągu dnia, dodawany do czasu marszu.</string>
 
     <string name="day_schedule_breaks_title">Planowane przerwy</string>
 
@@ -77,7 +76,7 @@
     <string name="day_sheet_energy_split">%1$s wędrówka + %2$s odpoczynek</string>
     <string name="day_sheet_energy_resting_only">Dzień odpoczynku</string>
     <string name="day_sheet_energy_info_title">Energia na ten dzień</string>
-    <string name="day_sheet_energy_info">Wędrówka to energia zużyta na marsz, liczona z masy ciała, plecaka i planowanego tempa. Odpoczynek obejmuje resztę dnia i jest liczony z masy ciała lub energii spoczynkowej ustawionej w profilu. Suma to jedzenie do zaplanowania.</string>
+    <string name="day_sheet_energy_info">Wędrówka: z masy ciała, plecaka i planowanego tempa. Odpoczynek: reszta dnia, z masy ciała lub profilu. Zaplanuj jedzenie na sumę.</string>
     <string name="day_sheet_meals_tap_hint">Dotknij posiłku, aby przełączać: Zabierz · Zapewnione · Nie. Przytrzymaj, aby wyczyścić.</string>
     <string name="day_sheet_open_activity">Otwórz w Aktywności</string>
     <string name="day_sheet_send_to_watch">Wyślij dzień na zegarek</string>
@@ -106,7 +105,6 @@
 
     <string name="day_schedule_set">Ustaw</string>
 
-    <string name="day_schedule_start">Start</string>
 
     <string name="day_schedule_start_title">Godzina startu dnia %1$d</string>
 
@@ -141,7 +139,7 @@
 
     <string name="trip_tab_drag_preview">Dzień %1$d: %2$s · Dzień %3$d: %4$s</string>
 
-    <string name="trip_tab_missing">Ta wyprawa już nie istnieje. Zamknij tę kartę i otwórz inną z planu wyprawy.</string>
+    <string name="trip_tab_missing">Ta wyprawa już nie istnieje. Otwórz inną z planu wyprawy.</string>
 
     <string name="trip_tab_night">Noc: %1$s</string>
 
@@ -150,7 +148,7 @@
 
     <string name="trip_tab_other_trip">%1$s jest tu otwarta, ale w planie wyprawy wybrano inną wyprawę.</string>
 
-    <string name="trip_tab_profile_description">Profil wysokości całej wyprawy, pokolorowany według dni. Dotknij dnia, aby go wybrać. Przeciągnij kropkę noclegu, aby zmienić miejsce zakończenia dnia.</string>
+    <string name="trip_tab_profile_description">Profil wysokości wyprawy, pokolorowany według dni. Dotknij dnia, aby go wybrać. Przeciągnij kropkę noclegu, aby przesunąć koniec dnia.</string>
 
 
     <string name="trip_tab_show_trip">Pokaż tę wyprawę</string>
@@ -194,8 +192,8 @@
 
     <string name="trip_rebalance_confirm">Rozłóż ponownie</string>
 
-    <string name="trip_rebalance_message">Ponownie równomiernie rozkłada dni, które nie są jeszcze ukończone. Ukończone dni i zarezerwowane noclegi pozostają na miejscu. Inne noclegi mogą się przesunąć i zostaną oznaczone do sprawdzenia.</string>
-    <string name="trip_rebalance_left_out">Dni bez trasy, których nie można uwzględnić: %1$s. Sąsiednie noclegi lub ukończone dni są stałe.</string>
+    <string name="trip_rebalance_message">Równomiernie rozkłada pozostałe dni. Ukończone dni i zarezerwowane noclegi zostają. Inne noclegi mogą się przesunąć i są oznaczane do sprawdzenia.</string>
+    <string name="trip_rebalance_left_out">Nieuwzględnione, bez trasy: %1$s. Sąsiednie noclegi lub ukończone dni są stałe.</string>
 
     <string name="trip_tab_zoom_in">Powiększ profil</string>
     <string name="trip_tab_zoom_out">Pomniejsz profil</string>
@@ -203,12 +201,12 @@
     <string name="trip_day_finish">Zakończ dzień</string>
     <string name="trip_day_finish_description">Zakończ dzień %1$d</string>
     <string name="trip_day_finished">Dzień %1$d ukończony</string>
-    <string name="trip_day_finished_description">Dzień %1$d ukończony. Dotknij, aby oznaczyć jako nieukończony.</string>
+    <string name="trip_day_finished_description">Dzień %1$d ukończony. Dotknij, aby cofnąć.</string>
     <string name="trip_rebalance_split">Podział przy wyrównaniu</string>
     <string name="trip_rebalance_short">Rozłóż ponownie</string>
     <string name="trip_reset_food_nights">Wyczyść posiłki i noclegi</string>
     <string name="trip_reset_food_nights_title">Wyczyścić posiłki i noclegi?</string>
-    <string name="trip_reset_food_nights_message">Usuwa posiłki i nocleg (rodzaj, rezerwację i miejsce) każdego dnia. Godziny startu, przerwy, notatki, ukończone dni, dni odpoczynku, postoje i trasy zostają.</string>
+    <string name="trip_reset_food_nights_message">Usuwa posiłki i noclegi (rodzaj, rezerwację, miejsce) każdego dnia. Cała reszta zostaje.</string>
     <string name="trip_reset_food_nights_confirm">Wyczyść</string>
     <string name="trip_tile_meals">Posiłki</string>
     <string name="trip_tile_nights">Noclegi</string>

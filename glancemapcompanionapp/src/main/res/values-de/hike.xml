@@ -25,17 +25,17 @@
 
 
     <string name="hike_alert_after_sunset">Endet nach Sonnenuntergang (%1$s)</string>
-    <string name="hike_alert_after_sunset_estimated">Endet nach dem geschätzten Sonnenuntergang (%1$s)</string>
+    <string name="hike_alert_after_sunset_estimated">Endet nach Sonnenuntergang (ca. %1$s)</string>
 
 
 
     <string name="hike_alert_wet_where">%1$s wahrscheinlich %2$s</string>
     <string name="hike_alert_wet_possible_where">%1$s möglich %2$s</string>
-    <string name="hike_alert_storms_likely_where">Gewitter wahrscheinlich %1$s, dann nicht im freien Gelände sein</string>
-    <string name="hike_alert_storms_possible_where">Gewitter möglich %1$s, dann nicht im freien Gelände sein</string>
-    <string name="hike_alert_ridge_wind_where">Wind %1$s auf freien Graten, mühsames Gehen %2$s</string>
-    <string name="hike_alert_gusts_where">Böen bis zu %1$s, unsicherer Stand im freien Gelände %2$s</string>
-    <string name="hike_alert_cold_where">Fühlt sich im Wind an wie %1$s %2$s</string>
+    <string name="hike_alert_storms_likely_where">Gewitter wahrscheinlich %1$s: freies Gelände meiden</string>
+    <string name="hike_alert_storms_possible_where">Gewitter möglich %1$s: freies Gelände meiden</string>
+    <string name="hike_alert_ridge_wind_where">Wind %1$s auf Graten, mühsames Gehen %2$s</string>
+    <string name="hike_alert_gusts_where">Böen bis %1$s, unsicherer Stand im freien Gelände %2$s</string>
+    <string name="hike_alert_cold_where">Gefühlt %1$s im Wind %2$s</string>
     <string name="hike_alert_where_whole_way">auf der ganzen Strecke</string>
     <string name="hike_alert_where_until_from_start">bis %1$s · Start → %2$s</string>
     <string name="hike_alert_where_from_to_finish">ab %1$s · %2$s → Ziel</string>
@@ -53,7 +53,7 @@
 
 
     <string name="hike_alert_low_daylight">Nur noch %1$d min Tageslicht am Ziel (Sonnenuntergang %2$s)</string>
-    <string name="hike_alert_low_daylight_estimated">Nur noch etwa %1$d min Tageslicht am Ziel (geschätzter Sonnenuntergang %2$s)</string>
+    <string name="hike_alert_low_daylight_estimated">Nur noch etwa %1$d min Tageslicht am Ziel (Sonnenuntergang ca. %2$s)</string>
 
 
 
@@ -62,8 +62,8 @@
         <item quantity="other">%1$d Tage voraus: 3-Stunden-Schritte, weniger verlässlich</item>
     </plurals>
     <plurals name="hike_forecast_lead_trend">
-        <item quantity="one">%1$d Tag voraus: nur ein Trend, näher am Tag erneut prüfen</item>
-        <item quantity="other">%1$d Tage voraus: nur ein Trend, näher am Tag erneut prüfen</item>
+        <item quantity="one">%1$d Tag voraus: nur ein Trend, später erneut prüfen</item>
+        <item quantity="other">%1$d Tage voraus: nur ein Trend, später erneut prüfen</item>
     </plurals>
 
 
@@ -78,7 +78,6 @@
 
 
 
-    <string name="hike_back_pois">Zurück zu den POIs</string>
 
 
 
@@ -98,11 +97,11 @@
 
 
 
-    <string name="hike_best_start_intro">Bester Start jedes Tages laut geladener Vorhersage, nach deinen Vorlieben sortiert. Tippe auf einen, um ihn zu übernehmen.</string>
+    <string name="hike_best_start_intro">Bester Start pro Tag, nach deinen Vorlieben sortiert. Zum Übernehmen tippen.</string>
 
 
 
-    <string name="hike_best_start_none">Die geladene Vorhersage deckt die nächsten Tage nicht ab. Aktualisiere das Wetter und versuche es erneut.</string>
+    <string name="hike_best_start_none">Keine Vorhersage für die nächsten Tage. Aktualisiere das Wetter.</string>
 
 
 
@@ -121,7 +120,6 @@
 
 
 
-    <string name="hike_break">Pause</string>
 
 
 
@@ -144,7 +142,7 @@
 
 
 
-    <string name="hike_close_all_message">Die Zielführung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Alle Pläne bleiben erhalten, wenn du die Routen wieder öffnest. Die Aufzeichnung und die Zielführung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_close_all_message">Die Zielführung auf dem Telefon wird beendet. Alle Pläne bleiben erhalten. Aufzeichnung und Zielführung auf der Uhr laufen weiter.</string>
 
 
 
@@ -152,7 +150,7 @@
 
 
 
-    <string name="hike_close_active_message">Die Zielführung auf dem Telefon folgt der aktuellen Aktivität und wird beendet. Ihr Plan bleibt erhalten, wenn du die Route wieder öffnest. Die Aufzeichnung und die Zielführung auf der Uhr laufen unabhängig weiter.</string>
+    <string name="hike_close_active_message">Die Zielführung auf dem Telefon wird beendet. Der Plan bleibt erhalten. Aufzeichnung und Zielführung auf der Uhr laufen weiter.</string>
 
 
 
@@ -160,7 +158,7 @@
 
 
 
-    <string name="hike_compare_hint">Markiere zwei Stopps, um die Distanz und Gehzeit zwischen ihnen zu sehen.</string>
+    <string name="hike_compare_hint">Markiere zwei Stopps, um Distanz und Zeit zu vergleichen.</string>
 
 
 
@@ -177,9 +175,9 @@
 
 
     <string name="hike_daylight_left">Noch %1$s Tageslicht</string>
-    <string name="hike_daylight_left_estimated">Noch etwa %1$s Tageslicht, geschätzt</string>
+    <string name="hike_daylight_left_estimated">Noch etwa %1$s Tageslicht</string>
     <string name="hike_estimated_short">gesch. %1$s</string>
-    <string name="hike_sunset_estimate">Geschätzter Sonnenuntergang %1$s, bei flachem Horizont; im Gelände kann es früher dunkel werden</string>
+    <string name="hike_sunset_estimate">Sonnenuntergang ca. %1$s; in den Bergen kann es früher dunkel werden</string>
 
 
 
@@ -210,11 +208,11 @@
 
 
 
-    <string name="hike_issue_beyond">Die Vorhersage reicht nur bis %1$s. Wähle einen früheren Tag, um das Wetter zu sehen.</string>
+    <string name="hike_issue_beyond">Die Vorhersage endet %1$s. Wähle einen früheren Tag.</string>
 
 
 
-    <string name="hike_issue_past">Dieser Start liegt in der Vergangenheit, daher gibt es keine passende Vorhersage.</string>
+    <string name="hike_issue_past">Dieser Start liegt in der Vergangenheit: keine Vorhersage.</string>
 
 
 
@@ -253,7 +251,7 @@
 
 
 
-    <string name="hike_profile_description">Höhen- und Zeitprofil der geplanten Route. Verschiebe es, um die Route zu erkunden.</string>
+    <string name="hike_profile_description">Höhen- und Zeitprofil der Route. Zum Erkunden verschieben.</string>
 
 
 
@@ -302,7 +300,7 @@
 
 
 
-    <string name="hike_start_handle_description">Schieben, um den Start vor- oder zurückzuverlegen</string>
+    <string name="hike_start_handle_description">Schieben, um die Startzeit zu ändern</string>
 
 
 
@@ -335,7 +333,6 @@
 
 
 
-    <string name="hike_sunset_short">Sonnenuntergang %1$s</string>
 
 
 
@@ -343,7 +340,6 @@
 
 
 
-    <string name="hike_time_unavailable">Startzeit festlegen</string>
 
 
 
@@ -367,7 +363,7 @@
 
 
 
-    <string name="hike_weather_partial">Einige Routenvorhersagen sind nicht verfügbar. Bereits geladene Vorhersagen bleiben verfügbar.</string>
+    <string name="hike_weather_partial">Einige Vorhersagen fehlen. Die anderen werden angezeigt.</string>
 
 
 
@@ -387,11 +383,11 @@
     <string name="hike_tabs_options">Tab-Optionen</string>
     <string name="hike_activity_switch">%1$s. Zu %2$s wechseln</string>
     <string name="hike_trip_on_map">Route und Checkpoints zeigen</string>
-    <string name="hike_add_cursor_hint">Cursor bei %1$s · Höhenprofil verschieben, um ihn zu bewegen</string>
+    <string name="hike_add_cursor_hint">Cursor bei %1$s · zum Bewegen Profil verschieben</string>
     <string name="hike_trip_all_days">Alle Tage</string>
     <string name="hike_best_start_preferences">Vorlieben</string>
     <string name="hike_best_start_settings_title">Bester Start</string>
-    <string name="hike_best_start_settings_intro">„Bester Start finden“ wählt pro Tag den besten Start in diesem Zeitfenster und sortiert die Tage nach dem, was dir am wichtigsten ist.</string>
+    <string name="hike_best_start_settings_intro">Findet pro Tag den besten Start in diesem Zeitfenster und sortiert die Tage nach dem, was dir wichtig ist.</string>
     <string name="hike_best_start_earliest">Frühester Start</string>
     <string name="hike_best_start_latest">Spätester Start</string>
     <string name="hike_best_start_sunrise">Sonnenaufgang</string>

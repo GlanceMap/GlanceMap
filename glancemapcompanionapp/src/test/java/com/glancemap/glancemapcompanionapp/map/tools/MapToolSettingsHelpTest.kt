@@ -64,6 +64,13 @@ class MapToolSettingsHelpTest {
     }
 
     @Test
+    fun aListLineWithoutASettingNameStaysPlain() {
+        val lines = settingsHelpLines("Best trace: precise.\nCan't be changed while recording.")
+        assertEquals("Can't be changed while recording.", lines[1].text)
+        assertTrue(lines[1].spanStyles.all { it.start == it.end })
+    }
+
+    @Test
     fun aSingleLineStaysPlainEvenWithAColon() {
         val line = settingsHelpLines("Auto-pause is the usual change: it stops the clock.").single()
         assertEquals("Auto-pause is the usual change: it stops the clock.", line.text)
@@ -73,11 +80,17 @@ class MapToolSettingsHelpTest {
     @Test
     fun everyLanguageListsTheSameSettings() {
         val english = helpLists("values")
-        assertEquals(27, english.size)
+        assertEquals(29, english.size)
+        // These lines are about the whole page, so they have no setting name.
+        val withoutName =
+            mapOf("settings_help_source" to 3, "settings_help_weather" to 0, "settings_help_gpx_filter" to 3)
         listOf("values", "values-de", "values-es", "values-fr", "values-it", "values-pl").forEach { folder ->
             val lists = helpLists(folder)
             assertEquals(folder, english.mapValues { it.value.size }, lists.mapValues { it.value.size })
-            lists.forEach { (name, lines) -> assertTrue("$folder $name", lines.all { it.indexOf(':') > 0 }) }
+            lists.forEach { (name, lines) ->
+                val unnamed = lines.indices.filter { lines[it].indexOf(':') <= 0 }
+                assertEquals("$folder $name", listOfNotNull(withoutName[name]), unnamed)
+            }
         }
     }
 

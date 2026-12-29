@@ -2,7 +2,7 @@
 <resources>
     <string name="gpx_open_loading">Lettura del GPX…</string>
     <string name="gpx_open_unreadable_title">Impossibile aprire questo GPX</string>
-    <string name="gpx_open_unreadable_message">Il file non contiene tracce, percorsi o waypoint leggibili. Non è stato salvato nulla.</string>
+    <string name="gpx_open_unreadable_message">Nessuna traccia, percorso o waypoint leggibile. Non è stato salvato nulla.</string>
     <string name="gpx_open_distance">Distanza</string>
     <string name="gpx_open_time">Tempo</string>
     <string name="gpx_open_ascent">Dislivello positivo</string>
@@ -15,15 +15,15 @@
     <string name="gpx_open_save_shown">Scheda Percorsi, visibile sulla mappa</string>
     <string name="gpx_open_save_hidden">Scheda Percorsi, nascosta sulla mappa</string>
     <string name="gpx_open_save_off">Scheda Percorsi</string>
-    <string name="gpx_open_places_detail">Compaiono nella scheda POI</string>
+    <string name="gpx_open_places_detail">Nella scheda POI</string>
     <string name="gpx_open_in_library">Già nella Biblioteca</string>
     <string name="gpx_open_in_library_detail">%1$s · salvato %2$s</string>
     <string name="gpx_open_show_on_map">Mostra sulla mappa</string>
     <string name="gpx_open_folder">Cartella</string>
     <string name="gpx_open_copy">Salva una seconda copia</string>
     <string name="gpx_open_watch_ready">%1$s · connesso</string>
-    <string name="gpx_open_watch_missing">L’orologio non è connesso. Salva ora e invia più tardi dalla Biblioteca.</string>
-    <string name="gpx_open_watch_busy">C’è già un trasferimento in corso.</string>
+    <string name="gpx_open_watch_missing">Orologio non connesso. Salva ora, invia più tardi dalla Biblioteca.</string>
+    <string name="gpx_open_watch_busy">Trasferimento in corso.</string>
     <string name="gpx_open_watch_label">Orologio</string>
     <string name="gpx_open_look">Solo guardare</string>
     <string name="gpx_open_action_save">Salva</string>

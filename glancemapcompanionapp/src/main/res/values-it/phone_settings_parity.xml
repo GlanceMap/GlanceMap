@@ -13,7 +13,7 @@
     <string name="phone_rec_dashboard_add_metric">Aggiungi metrica</string>
     <string name="phone_rec_dashboard_layout">Layout</string>
     <string name="phone_rec_dashboard_new_row">Nuova riga</string>
-    <string name="phone_rec_dashboard_new_row_hint">Scegli quante metriche mostra la riga.</string>
+    <string name="phone_rec_dashboard_new_row_hint">Scegli quante metriche.</string>
     <string name="phone_rec_dashboard_starts_with">Inizia con: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
         <item quantity="one">%1$d metrica</item>
@@ -28,7 +28,7 @@
     <string name="phone_guidance_dashboard_slot">Metrica %1$d</string>
     <string name="phone_rec_dashboard_move_down">Sposta giù</string>
     <string name="phone_rec_dashboard_move_up">Sposta su</string>
-    <string name="phone_rec_dashboard_limits">Fino a 5 righe da 1 a 4 metriche. Meno metriche mostrano numeri più grandi.</string>
+    <string name="phone_rec_dashboard_limits">Fino a 5 righe da 1 a 4 metriche. Meno metriche, numeri più grandi.</string>
     <string name="phone_rec_dashboard_reset">Ripristina predefinito</string>
     <string name="phone_rec_dashboard_show">Mostra</string>
     <string name="phone_rec_dashboard_one">Una riga alla volta</string>
@@ -69,7 +69,7 @@
     <string name="phone_gpx_tools_settings">Creazione percorsi</string>
     <string name="phone_gpx_tools_summary">Impostazioni predefinite per la creazione di percorsi</string>
     <string name="phone_gpx_advanced_filter">Filtro avanzato</string>
-    <string name="phone_gpx_advanced_filter_summary">Regola con precisione dislivello positivo e negativo nella guida e nei piani di escursione. Per la maggior parte delle tracce puoi lasciare i valori predefiniti.</string>
+    <string name="phone_gpx_advanced_filter_summary">Regola salita e discesa. I valori predefiniti vanno bene per la maggior parte dei percorsi.</string>
     <string name="phone_gpx_filter_auto_adjust">Regolazione automatica per percorso</string>
     <string name="phone_gpx_filter_smoothing">Distanza di livellamento: %1$s</string>
     <string name="phone_gpx_filter_noise">Soglia di rumore: %1$s</string>
@@ -122,14 +122,14 @@
     <string name="phone_map_label_default">Predefinita (100%)</string>
     <string name="phone_map_label_large">Grande (150%)</string>
     <string name="phone_map_label_extra_large">Molto grande (175%)</string>
-    <string name="phone_fullscreen_controls_help">Scegli quali controlli restano visibili. Le normali impostazioni della mappa continuano ad applicarsi. Tocca il pulsante schermo intero per mostrare di nuovo tutto.</string>
+    <string name="phone_fullscreen_controls_help">Scegli cosa resta visibile. Tocca il pulsante schermo intero per mostrare di nuovo tutto.</string>
     <string name="phone_fullscreen_menu">Mostra il pulsante menu</string>
     <string name="phone_fullscreen_zoom">Mostra i pulsanti zoom</string>
     <string name="phone_fullscreen_north">Mostra l’indicatore del nord</string>
     <string name="phone_fullscreen_mode_button">Mostra il pulsante centra/modalità</string>
     <string name="phone_fullscreen_metrics">Mostra le metriche dal vivo</string>
     <string name="phone_compass_help_title">Guida della bussola</string>
-    <string name="phone_compass_help">Configurazione consigliata: Google Fused. Test rapido: resta fermo, guarda verso un punto di riferimento ben visibile, poi passa da Nord in alto a Bussola. La mappa dovrebbe mantenere la stessa direzione. Se sembra ancora sbagliata, passa ai sensori Android e ricalibra.</string>
+    <string name="phone_compass_help">Consigliato: Google Fused. Test: resta fermo davanti a un punto di riferimento e passa da Nord in alto a Bussola. Se la mappa cambia direzione, usa i sensori Android e ricalibra.</string>
     <string name="phone_folder_internal_storage">Memoria interna</string>
     <string name="phone_folder_sd_card">Scheda SD</string>
     <string name="phone_map_folder_selected_path">Cartella mappe: %1$s</string>
@@ -152,15 +152,15 @@
     <string name="phone_poi_folder_select">Seleziona cartella POI</string>
     <string name="phone_poi_folder_rescan">Ripeti la scansione della cartella POI</string>
     <string name="phone_poi_folder_clear">Rimuovi cartella POI</string>
-    <string name="phone_poi_folder_summary">I file .poi e .geojson nuovi o modificati in questa cartella vengono aggiunti ai POI del telefono. I waypoint GPX arrivano dalla cartella GPX.</string>
+    <string name="phone_poi_folder_summary">I file .poi e .geojson nuovi o modificati vengono aggiunti ai tuoi POI. I waypoint GPX arrivano dalla cartella GPX.</string>
     <string name="phone_poi_folder_selected_path">Cartella POI: %1$s</string>
     <string name="phone_poi_folder_selected">Cartella POI selezionata</string>
-    <string name="phone_poi_folder_permission_lost">La cartella POI non è più leggibile. Selezionala di nuovo.</string>
+    <string name="phone_poi_folder_permission_lost">Impossibile leggere la cartella POI. Selezionala di nuovo.</string>
     <string name="phone_poi_folder_scan_result">Aggiunti o aggiornati: %1$d · Non leggibili: %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d file POI</item><item quantity="many">%1$d file POI</item><item quantity="other">%1$d file POI</item></plurals>
     <string name="phone_sensor_capabilities_summary">%1$d di %2$d disponibili</string>
     <string name="phone_ext_sensors_heading">Sensori esterni</string>
-    <string name="phone_ext_sensors_hint">Collega una fascia cardio Bluetooth. Si connette durante la registrazione e le fornisce la frequenza cardiaca.</string>
+    <string name="phone_ext_sensors_hint">Collega una fascia cardio Bluetooth per registrare la frequenza cardiaca.</string>
     <string name="phone_ext_scan">Cerca sensori</string>
     <string name="phone_ext_stop_scan">Interrompi ricerca</string>
     <string name="phone_ext_allow_bluetooth">Consenti Bluetooth</string>
@@ -180,9 +180,9 @@
     <string name="phone_ext_battery">Batteria %1$d%%</string>
     <string name="phone_ext_forget">Dimentica</string>
     <string name="phone_ext_forget_title">Dimenticare questo sensore?</string>
-    <string name="phone_ext_forget_message">%1$s non si connetterà più durante la registrazione.</string>
+    <string name="phone_ext_forget_message">%1$s non si connetterà durante la registrazione.</string>
     <string name="phone_ext_unsupported">%1$s non è ancora supportato sul telefono</string>
-    <string name="phone_ext_unsupported_detail">Il telefono registra la frequenza cardiaca da una fascia cardio Bluetooth. I pod da corsa e i sensori bici funzionano sull’orologio.</string>
+    <string name="phone_ext_unsupported_detail">Il telefono supporta le fasce cardio Bluetooth. I pod da corsa e i sensori bici funzionano sull’orologio.</string>
     <string name="phone_ext_unnamed_device">Dispositivo Bluetooth %1$s</string>
     <string name="phone_ext_kind_heart_rate">Frequenza cardiaca</string>
     <string name="phone_ext_kind_run_pod">Pod da corsa</string>

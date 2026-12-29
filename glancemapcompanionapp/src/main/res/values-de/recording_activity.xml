@@ -15,7 +15,7 @@
     <string name="activity_average_speed">Durchschnittsgeschwindigkeit</string>
     <string name="activity_best_pace">Bestes Tempo</string>
     <string name="activity_descent">Abstieg</string>
-    <string name="activity_details_failed">Die gespeicherten Aktivitätsdaten konnten nicht gelesen werden. Prüfe, ob die GPX-Datei noch verfügbar ist.</string>
+    <string name="activity_details_failed">Aktivitätsdaten nicht lesbar. Prüfe, ob die GPX-Datei noch vorhanden ist.</string>
     <string name="activity_details_loading">Aktivitätsdetails werden geladen…</string>
     <string name="activity_max_cadence">Maximale Trittfrequenz</string>
     <string name="activity_max_hr">Maximale Herzfrequenz</string>

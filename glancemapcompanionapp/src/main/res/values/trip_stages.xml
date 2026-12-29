@@ -2,11 +2,11 @@
 <resources>
     <string name="stage_plan_across_days">Plan across days</string>
     <string name="stage_day_date">Day %1$d · %2$s</string>
-    <string name="stage_review_stay">Arrival changed · review the place and booking for this night.</string>
-    <string name="stage_reviewed_stay">I have reviewed this place and booking</string>
+    <string name="stage_review_stay">Arrival changed · check this night\'s place and booking.</string>
+    <string name="stage_reviewed_stay">Place and booking checked</string>
     <string name="stage_change_arrival">Move this night on the map</string>
     <string name="trip_day_off_added_title">Trip is one day longer</string>
-    <string name="trip_day_off_added_message">This day is now a day off. The stages after it moved back one day, so check the dates of any nights you booked.</string>
+    <string name="trip_day_off_added_message">This is now a day off. Later stages moved back one day, so check your booked nights.</string>
     <string name="trip_remove_day_title">Remove Day %1$d?</string>
     <string name="trip_remove_day_shorter">The trip will be one day shorter.</string>
     <string name="trip_remove_day_give">Add its %1$s to Day %2$d</string>

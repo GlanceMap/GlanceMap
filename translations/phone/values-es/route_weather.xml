@@ -27,7 +27,7 @@
     <string name="route_weather_part_snow">Nieve</string>
     <string name="route_weather_part_storm">Tormenta</string>
 
-    <string name="route_weather_no_hours">No hay más datos por horas para este día. Prueba a actualizar la previsión.</string>
+    <string name="route_weather_no_hours">Sin datos por horas para este día. Actualiza la previsión.</string>
 
     <string name="route_weather_now">Ahora</string>
 
@@ -51,7 +51,7 @@
 
     <string name="weather_choose_location_hint">Toca un punto o busca un lugar.</string>
 
-    <string name="weather_choose_source">Elige una ruta, usa tu ubicación actual o selecciona un punto en el mapa.</string>
+    <string name="weather_choose_source">Elige una ruta, tu ubicación o un punto del mapa.</string>
 
     <string name="weather_finding_location">Buscando tu ubicación actual…</string>
 
@@ -59,7 +59,7 @@
 
     <string name="weather_loading">Cargando la previsión…</string>
 
-    <string name="weather_location_unavailable">Ubicación no disponible. Permite el acceso a la ubicación e inténtalo de nuevo, o elige en el mapa.</string>
+    <string name="weather_location_unavailable">Ubicación no disponible. Permite el acceso o elige en el mapa.</string>
 
     <string name="weather_ready_to_load">Carga la previsión de este lugar.</string>
 
@@ -74,7 +74,7 @@
     <string name="route_weather_forecast_days">Días de previsión</string>
     <string name="route_weather_clear_history">Borrar historial</string>
     <string name="route_weather_clear_history_title">¿Borrar el historial del tiempo?</string>
-    <string name="route_weather_clear_history_message">Esto elimina todas las previsiones guardadas en este teléfono. Las rutas, los planes y las excursiones necesitarán volver a cargar el tiempo antes de que funcione sin conexión.</string>
+    <string name="route_weather_clear_history_message">Elimina todas las previsiones guardadas en este teléfono. Vuelve a cargar el tiempo antes de quedarte sin conexión.</string>
     <string name="route_weather_clear_history_failed">No se ha podido borrar el historial del tiempo. Inténtalo de nuevo.</string>
     <string name="route_weather_days">Días</string>
     <string name="route_weather_next_hours">Próximas horas</string>
@@ -142,9 +142,9 @@
     <string name="weather_data_by_open_meteo_model">Datos meteorológicos de Open-Meteo.com · %1$s</string>
     <string name="weather_source_search">Buscar</string>
     <string name="weather_search_hint">Ciudad o lugar</string>
-    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes para encontrar lugares.</string>
+    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes.</string>
     <string name="weather_settings_title">Ajustes del tiempo</string>
     <string name="weather_settings_summary">Modelo de previsión</string>
-    <string name="weather_settings_intro">Las previsiones vienen de Open-Meteo. Elige el modelo que mejor se adapte a tu zona; Automático completa las horas o valores que falten. Las unidades siguen tu perfil.</string>
+    <string name="weather_settings_intro">Previsiones de Open-Meteo. Elige un modelo; Automático completa lo que falte. Las unidades siguen tu perfil.</string>
     <string name="weather_settings_freezing_level">Isoterma cero en los gráficos</string>
 </resources>

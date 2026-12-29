@@ -10,7 +10,7 @@
     <string name="route_builder_place_end">"Placez le point d’arrivée"</string>
     <string name="route_builder_place_destination">"Placez la destination"</string>
     <string name="route_builder_waiting_for_location">"En attente de votre position"</string>
-    <string name="route_builder_point_limit">"Un itinéraire peut contenir jusqu’à %1$d points."</string>
+    <string name="route_builder_point_limit">"Jusqu’à %1$d points par itinéraire."</string>
     <string name="route_builder_retry">"Réessayer"</string>
     <string name="route_builder_add_point">"Ajouter un point ici"</string>
     <string name="route_builder_save">"Enregistrer"</string>
@@ -19,7 +19,7 @@
     <string name="route_builder_return_to_start">"Retour au départ"</string>
     <string name="route_builder_reverse">"Inverser le sens"</string>
     <string name="route_builder_discard_title">"Abandonner cet itinéraire ?"</string>
-    <string name="route_builder_discard_message">"Les points placés seront supprimés."</string>
+    <string name="route_builder_discard_message">"Vos points seront supprimés."</string>
     <string name="route_builder_discard">"Abandonner"</string>
     <string name="route_builder_new_route_name">"Itinéraire %1$s"</string>
     <string name="route_builder_saved">"Itinéraire enregistré"</string>

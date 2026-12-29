@@ -3,12 +3,12 @@
     <string name="map_layer_live_routing">Calcul d’itinéraire en direct</string>
     <string name="map_live_route_close">Désactiver le calcul d’itinéraire en direct</string>
     <string name="map_live_route_title">Itinéraire en direct %1$s</string>
-    <string name="map_live_route_aim">Déplacez la carte pour choisir une destination.</string>
+    <string name="map_live_route_aim">Déplacez la carte vers votre destination.</string>
     <string name="map_live_route_waiting_for_gps">Attente GPS</string>
     <string name="map_live_route_calculating">Recherche d’un itinéraire vers le repère…</string>
     <string name="map_live_route_download_packs">Téléchargez les données d’itinéraire pour cette zone dans la bibliothèque.</string>
     <string name="map_live_route_enable_online_fallback">Activer le calcul en ligne de secours</string>
-    <string name="map_live_route_online_fallback_description">Les données d’itinéraire manquent ici. Le calcul en ligne de secours envoie votre position et le repère à BRouter là où elles manquent. Vous pouvez le désactiver dans les réglages Création d’itinéraires.</string>
+    <string name="map_live_route_online_fallback_description">Pas de données d’itinéraire ici. Le calcul en ligne de secours envoie votre position et le repère à BRouter. Désactivez-le dans les réglages Création d’itinéraires.</string>
     <string name="map_live_route_save">Enregistrer l’itinéraire</string>
     <string name="map_live_route_lock">Verrouiller l’itinéraire</string>
     <string name="map_live_route_unlock">Déverrouiller l’itinéraire</string>

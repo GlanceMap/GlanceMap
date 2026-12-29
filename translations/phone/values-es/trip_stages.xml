@@ -7,12 +7,12 @@
 
     <string name="stage_plan_across_days">Planificar en varios días</string>
 
-    <string name="stage_review_stay">La llegada ha cambiado · revisa el lugar y la reserva de esta noche.</string>
+    <string name="stage_review_stay">Llegada cambiada · revisa el lugar y la reserva de esta noche.</string>
 
-    <string name="stage_reviewed_stay">He revisado este lugar y la reserva</string>
+    <string name="stage_reviewed_stay">Lugar y reserva revisados</string>
 
     <string name="trip_day_off_added_title">El viaje dura un día más</string>
-    <string name="trip_day_off_added_message">Este día ahora es de descanso. Las etapas siguientes se han retrasado un día, así que revisa las fechas de las noches que hayas reservado.</string>
+    <string name="trip_day_off_added_message">Ahora es un día de descanso. Las etapas siguientes se retrasan un día, así que revisa tus noches reservadas.</string>
     <string name="trip_remove_day_title">¿Quitar el día %1$d?</string>
     <string name="trip_remove_day_shorter">El viaje durará un día menos.</string>
     <string name="trip_remove_day_give">Añadir sus %1$s al día %2$d</string>

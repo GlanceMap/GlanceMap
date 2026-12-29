@@ -6,7 +6,7 @@
     <string name="activity_steps">"Pas"</string>
     <string name="activity_max_speed">"Vitesse max"</string>
     <string name="activity_details_loading">"Chargement des détails de l’activité…"</string>
-    <string name="activity_details_failed">"Impossible de lire les statistiques enregistrées. Vérifiez que le fichier GPX est toujours disponible."</string>
+    <string name="activity_details_failed">"Statistiques illisibles. Vérifiez que le fichier GPX existe toujours."</string>
     <string name="activity_total_time">"Durée totale"</string>
     <string name="activity_active_time">"Durée active"</string>
     <string name="activity_ascent">"Dénivelé positif"</string>

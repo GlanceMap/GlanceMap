@@ -13,7 +13,7 @@
     <string name="phone_rec_dashboard_add_metric">Messwert hinzufügen</string>
     <string name="phone_rec_dashboard_layout">Layout</string>
     <string name="phone_rec_dashboard_new_row">Neue Zeile</string>
-    <string name="phone_rec_dashboard_new_row_hint">Wähle, wie viele Messwerte die Zeile zeigt.</string>
+    <string name="phone_rec_dashboard_new_row_hint">Wähle die Anzahl der Messwerte.</string>
     <string name="phone_rec_dashboard_starts_with">Beginnt mit: %1$s</string>
     <plurals name="phone_rec_dashboard_layout_metrics">
         <item quantity="one">%1$d Messwert</item>
@@ -27,7 +27,7 @@
     <string name="phone_guidance_dashboard_slot">Messwert %1$d</string>
     <string name="phone_rec_dashboard_move_down">Nach unten</string>
     <string name="phone_rec_dashboard_move_up">Nach oben</string>
-    <string name="phone_rec_dashboard_limits">Bis zu 5 Zeilen mit 1 bis 4 Messwerten. Weniger Messwerte zeigen größere Zahlen.</string>
+    <string name="phone_rec_dashboard_limits">Bis zu 5 Zeilen mit 1 bis 4 Messwerten. Weniger heißt größere Zahlen.</string>
     <string name="phone_rec_dashboard_reset">Auf Standard zurücksetzen</string>
     <string name="phone_rec_dashboard_show">Anzeigen</string>
     <string name="phone_rec_dashboard_one">Eine Zeile nach der anderen</string>
@@ -68,7 +68,7 @@
     <string name="phone_gpx_tools_settings">Routenerstellung</string>
     <string name="phone_gpx_tools_summary">Standards für die Routenerstellung</string>
     <string name="phone_gpx_advanced_filter">Erweiterter Filter</string>
-    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg in der Zielführung und in Wanderplänen feinabstimmen. Für die meisten Tracks können die Standardwerte bleiben.</string>
+    <string name="phone_gpx_advanced_filter_summary">Aufstieg und Abstieg feinabstimmen. Die Standardwerte passen für die meisten Routen.</string>
     <string name="phone_gpx_filter_auto_adjust">Automatisch pro Route anpassen</string>
     <string name="phone_gpx_filter_smoothing">Glättungsdistanz: %1$s</string>
     <string name="phone_gpx_filter_noise">Rauschschwelle: %1$s</string>
@@ -121,14 +121,14 @@
     <string name="phone_map_label_default">Standard (100 %)</string>
     <string name="phone_map_label_large">Groß (150 %)</string>
     <string name="phone_map_label_extra_large">Sehr groß (175 %)</string>
-    <string name="phone_fullscreen_controls_help">Wähle, welche Bedienelemente sichtbar bleiben. Die normalen Karteneinstellungen gelten weiterhin. Tippe auf die Vollbildtaste, um wieder alles anzuzeigen.</string>
+    <string name="phone_fullscreen_controls_help">Wähle, was sichtbar bleibt. Tippe auf die Vollbildtaste, um wieder alles anzuzeigen.</string>
     <string name="phone_fullscreen_menu">Menü-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_zoom">Zoom-Schaltflächen anzeigen</string>
     <string name="phone_fullscreen_north">Nordanzeige anzeigen</string>
     <string name="phone_fullscreen_mode_button">Zentrier-/Modus-Schaltfläche anzeigen</string>
     <string name="phone_fullscreen_metrics">Live-Messwerte anzeigen</string>
     <string name="phone_compass_help_title">Kompass-Hilfe</string>
-    <string name="phone_compass_help">Empfohlene Einstellung: Google Fused. Schnelltest: Bleib stehen, richte dich auf einen gut sichtbaren Orientierungspunkt aus und wechsle zwischen „Norden oben“ und „Kompass“. Die Karte sollte dieselbe Richtung behalten. Wenn es sich immer noch falsch anfühlt, wechsle zu den Android-Sensoren und kalibriere neu.</string>
+    <string name="phone_compass_help">Empfohlen: Google Fused. Test: Bleib vor einem Orientierungspunkt stehen und wechsle zwischen „Norden oben“ und „Kompass“. Ändert die Karte ihre Richtung, nutze die Android-Sensoren und kalibriere neu.</string>
     <string name="phone_folder_internal_storage">Interner Speicher</string>
     <string name="phone_folder_sd_card">SD-Karte</string>
     <string name="phone_map_folder_selected_path">Kartenordner: %1$s</string>
@@ -139,7 +139,7 @@
     <string name="map_tools_settings_luggage_weight_hint">Taschen am Rad, zählen zum Rucksack dazu</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>
     <string name="phone_settings_portrait_lock">Hochformat sperren</string>
-    <string name="phone_settings_portrait_lock_summary">Die App bleibt aufrecht, wenn das Handy quer gehalten wird</string>
+    <string name="phone_settings_portrait_lock_summary">App bleibt beim Drehen des Handys aufrecht</string>
     <string name="phone_guidance_advanced_summary">Routenstart, Abbiegehinweise, Routenabweichung, Bildschirm-aus-Sparmodus</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filter für Aufstieg und Abstieg</string>
     <string name="phone_route_advanced_hike_summary">Markierte Routen, Pfade und Schwierigkeit</string>
@@ -151,15 +151,15 @@
     <string name="phone_poi_folder_select">POI-Ordner auswählen</string>
     <string name="phone_poi_folder_rescan">POI-Ordner neu scannen</string>
     <string name="phone_poi_folder_clear">POI-Ordner entfernen</string>
-    <string name="phone_poi_folder_summary">Neue und geänderte .poi- und .geojson-Dateien in diesem Ordner werden zu den POIs des Telefons hinzugefügt. GPX-Wegpunkte kommen aus dem GPX-Ordner.</string>
+    <string name="phone_poi_folder_summary">Neue und geänderte .poi- und .geojson-Dateien kommen zu deinen POIs. GPX-Wegpunkte kommen aus dem GPX-Ordner.</string>
     <string name="phone_poi_folder_selected_path">POI-Ordner: %1$s</string>
     <string name="phone_poi_folder_selected">POI-Ordner ausgewählt</string>
-    <string name="phone_poi_folder_permission_lost">Der POI-Ordner kann nicht mehr gelesen werden. Wähle ihn erneut aus.</string>
+    <string name="phone_poi_folder_permission_lost">POI-Ordner nicht lesbar. Wähle ihn erneut aus.</string>
     <string name="phone_poi_folder_scan_result">Hinzugefügt oder aktualisiert: %1$d · Nicht lesbar: %2$d</string>
     <plurals name="phone_folder_poi_file_count"><item quantity="one">%1$d POI-Datei</item><item quantity="other">%1$d POI-Dateien</item></plurals>
     <string name="phone_sensor_capabilities_summary">%1$d von %2$d verfügbar</string>
     <string name="phone_ext_sensors_heading">Externe Sensoren</string>
-    <string name="phone_ext_sensors_hint">Verbinde einen Bluetooth-Herzfrequenz-Brustgurt. Er verbindet sich während der Aufzeichnung und liefert ihr die Herzfrequenz.</string>
+    <string name="phone_ext_sensors_hint">Verbinde einen Bluetooth-Brustgurt, um deine Herzfrequenz aufzuzeichnen.</string>
     <string name="phone_ext_scan">Sensoren suchen</string>
     <string name="phone_ext_stop_scan">Suche beenden</string>
     <string name="phone_ext_allow_bluetooth">Bluetooth erlauben</string>
@@ -179,9 +179,9 @@
     <string name="phone_ext_battery">Akku %1$d%%</string>
     <string name="phone_ext_forget">Entfernen</string>
     <string name="phone_ext_forget_title">Diesen Sensor entfernen?</string>
-    <string name="phone_ext_forget_message">%1$s verbindet sich während der Aufzeichnung nicht mehr.</string>
+    <string name="phone_ext_forget_message">%1$s verbindet sich nicht während der Aufzeichnung.</string>
     <string name="phone_ext_unsupported">%1$s wird auf dem Telefon noch nicht unterstützt</string>
-    <string name="phone_ext_unsupported_detail">Das Telefon zeichnet die Herzfrequenz von einem Bluetooth-Brustgurt auf. Laufsensoren und Radsensoren funktionieren auf der Uhr.</string>
+    <string name="phone_ext_unsupported_detail">Das Telefon unterstützt Bluetooth-Brustgurte. Laufsensoren und Radsensoren funktionieren auf der Uhr.</string>
     <string name="phone_ext_unnamed_device">Bluetooth-Gerät %1$s</string>
     <string name="phone_ext_kind_heart_rate">Herzfrequenz</string>
     <string name="phone_ext_kind_run_pod">Laufsensor</string>
