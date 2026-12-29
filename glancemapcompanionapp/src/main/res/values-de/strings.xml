@@ -12,7 +12,7 @@
     <string name="library_offline_missing">"Fehlt"</string>
     <string name="library_offline_component">"%1$s: %2$s"</string>
     <string name="map_navigation_watch">"Uhr"</string>
-    <string name="map_navigation_hike">"Wandern"</string>
+    <string name="map_navigation_hike">"Aktivität"</string>
     <string name="library_activity_hike">"Wandern"</string>
     <string name="library_activity_bike">"Rad"</string>
     <string name="library_activity_title">"Aktivität"</string>
@@ -741,7 +741,7 @@
 
 
 
-    <string name="hike_no_checkpoints">Noch keine Checkpoints. Füge sie unter „Wandern“ oder über einen POI hinzu.</string>
+    <string name="hike_no_checkpoints">Noch keine Checkpoints. Füge sie unter „Aktivität“ oder über einen POI hinzu.</string>
 
 
 

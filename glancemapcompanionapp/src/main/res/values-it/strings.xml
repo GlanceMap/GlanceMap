@@ -10,7 +10,7 @@
     <string name="library_offline_missing">"Mancante"</string>
     <string name="library_offline_component">"%1$s: %2$s"</string>
     <string name="map_navigation_watch">"Orologio"</string>
-    <string name="map_navigation_hike">"Escursione"</string>
+    <string name="map_navigation_hike">"Attività"</string>
     <string name="library_activity_hike">"Escursione"</string>
     <string name="library_activity_bike">"Bici"</string>
     <string name="library_activity_title">"Attività"</string>
@@ -538,7 +538,7 @@
     <string name="hike_load_weather">Carica il meteo del percorso</string>
 
 
-    <string name="hike_no_checkpoints">Ancora nessun checkpoint. Aggiungili in Escursione o da un POI.</string>
+    <string name="hike_no_checkpoints">Ancora nessun checkpoint. Aggiungili in Attività o da un POI.</string>
 
     <string name="hike_pick_map_hint">Tocca il percorso per posizionare un checkpoint. Dove si sovrappone, scegli prima la sezione sul profilo.</string>
 

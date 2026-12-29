@@ -240,7 +240,7 @@ Pourquoi cela serait utile :
     <string name="library_offline_missing">"Manquant"</string>
     <string name="library_offline_component">"%1$s : %2$s"</string>
     <string name="map_navigation_watch">"Montre"</string>
-    <string name="map_navigation_hike">"Randonnée"</string>
+    <string name="map_navigation_hike">"Activité"</string>
     <string name="library_activity_hike">"Randonnée"</string>
     <string name="library_activity_bike">"Vélo"</string>
     <string name="library_activity_title">"Activité"</string>
@@ -895,7 +895,7 @@ Pourquoi cela serait utile :
     <string name="hike_pick_map_hint">Touchez l’itinéraire pour placer une étape. S’il se chevauche, choisissez d’abord la section sur le profil.</string>
     <string name="hike_checkpoint_route_time">Les horaires suivent l’itinéraire, sans détours.</string>
     <string name="hike_reuse_checkpoint">Utiliser ici</string>
-    <string name="hike_no_checkpoints">Aucune étape pour l’instant. Ajoutez-en dans Randonnée ou depuis un POI.</string>
+    <string name="hike_no_checkpoints">Aucune étape pour l’instant. Ajoutez-en dans Activité ou depuis un POI.</string>
     <string name="hike_time_zone">Fuseau horaire (facultatif)</string>
     <string name="hike_zone_auto">Automatique selon la météo de l’itinéraire</string>
     <string name="hike_zone_help">Laissez vide pour le fuseau horaire de l’itinéraire (heure du téléphone jusqu’au chargement de la météo), ou saisissez-en un, comme Europe/Paris.</string>

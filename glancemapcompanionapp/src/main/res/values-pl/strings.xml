@@ -10,7 +10,7 @@
     <string name="library_offline_missing">"Brak"</string>
     <string name="library_offline_component">"%1$s: %2$s"</string>
     <string name="map_navigation_watch">"Zegarek"</string>
-    <string name="map_navigation_hike">"Pieszo"</string>
+    <string name="map_navigation_hike">"Aktywność"</string>
     <string name="library_activity_hike">"Pieszo"</string>
     <string name="library_activity_bike">"Rower"</string>
     <string name="library_activity_title">"Aktywność"</string>
@@ -468,7 +468,7 @@
     <string name="hike_load_weather">Wczytaj pogodę na trasie</string>
 
 
-    <string name="hike_no_checkpoints">Brak punktów kontrolnych. Dodaj je w zakładce Pieszo lub z poziomu POI.</string>
+    <string name="hike_no_checkpoints">Brak punktów kontrolnych. Dodaj je w zakładce Aktywność lub z poziomu POI.</string>
 
     <string name="hike_pick_map_hint">Dotknij trasy, aby umieścić punkt kontrolny. Gdzie się nakłada, najpierw wybierz odcinek na profilu.</string>
 

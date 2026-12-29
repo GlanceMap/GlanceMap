@@ -10,7 +10,7 @@
     <string name="library_offline_missing">"Falta"</string>
     <string name="library_offline_component">"%1$s: %2$s"</string>
     <string name="map_navigation_watch">"Reloj"</string>
-    <string name="map_navigation_hike">"Senderismo"</string>
+    <string name="map_navigation_hike">"Actividad"</string>
     <string name="library_activity_hike">"Senderismo"</string>
     <string name="library_activity_bike">"Bici"</string>
     <string name="library_activity_title">"Actividad"</string>
@@ -469,7 +469,7 @@
     <string name="hike_load_weather">Cargar el tiempo en la ruta</string>
 
 
-    <string name="hike_no_checkpoints">Aún no hay puntos de control. Añádelos en Senderismo o desde un POI.</string>
+    <string name="hike_no_checkpoints">Aún no hay puntos de control. Añádelos en Actividad o desde un POI.</string>
 
     <string name="hike_pick_map_hint">Toca la ruta para colocar un punto de control. Donde se superpone, elige primero el tramo en el perfil.</string>
 
