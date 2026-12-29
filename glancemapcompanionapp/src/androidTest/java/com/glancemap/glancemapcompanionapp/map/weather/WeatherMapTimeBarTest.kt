@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -48,11 +51,16 @@ class WeatherMapTimeBarTest {
     }
 
     @Test
-    fun snowNamesItsColoursInPlaceOfTheUpdateTime() {
-        show(barState(), shapes(WeatherMapKind.RAIN, WeatherMapKind.SNOW))
+    fun whatFallsShowsItsAmountInPlaceOfTheUpdateTimeAndSnowNamesItsColours() {
+        val rain = WeatherMapCondition(WeatherMapKind.RAIN, 2.4)
+        show(barState().copy(condition = rain), shapes(WeatherMapKind.RAIN, WeatherMapKind.SNOW))
         val resources = compose.activity
         compose.onNodeWithText(resources.getString(R.string.weather_condition_rain)).assertIsDisplayed()
         compose.onNodeWithText(resources.getString(R.string.weather_condition_snow)).assertIsDisplayed()
+        val amount = requireNotNull(rain.amountText())
+        compose.onNodeWithTag("weather-map-amount").assertTextEquals(" · $amount")
+        val spoken = SemanticsMatcher("says $amount") { amount in it.config[SemanticsProperties.StateDescription] }
+        compose.onNodeWithTag("weather-map-slider").assert(spoken)
         compose.onNodeWithTag("weather-map-updated").assertDoesNotExist()
     }
 

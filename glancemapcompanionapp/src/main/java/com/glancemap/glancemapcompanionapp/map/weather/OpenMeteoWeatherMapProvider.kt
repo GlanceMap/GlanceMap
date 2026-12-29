@@ -38,6 +38,9 @@ internal data class WeatherMapRequest(
 internal const val WEATHER_MAP_QUARTER_SECONDS = 900L
 internal const val WEATHER_MAP_HOUR_SECONDS = 3_600L
 
+/** A storm without rain at its point is still drawn, as the lightest shower: in mm per hour. */
+internal const val WEATHER_MAP_STORM_MIN_RATE = 0.5f
+
 internal fun interface WeatherMapProvider {
     suspend fun forecast(request: WeatherMapRequest): WeatherMapForecast
 }
@@ -110,9 +113,6 @@ private val stampFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm", Loca
 private fun stamp(epochSeconds: Long): String = stampFormat.format(Instant.ofEpochSecond(epochSeconds))
 
 internal object OpenMeteoWeatherMapParser {
-    /** A storm without rain at its point is still drawn, as the lightest shower. */
-    private const val STORM_MIN_RATE = 0.5f
-
     /** One forecast from Open-Meteo's list of places, which keeps the order they were asked in. */
     fun parse(
         root: JsonElement,
@@ -144,7 +144,7 @@ internal object OpenMeteoWeatherMapParser {
                 val kind = weatherMapKind(millimeters, place.snowfall.getOrNull(frame), code)
                 val rate = (millimeters * stepsPerHour).toFloat()
                 val at = frame * grid.size + index
-                rates[at] = if (kind == WeatherMapKind.STORM) max(rate, STORM_MIN_RATE) else rate
+                rates[at] = if (kind == WeatherMapKind.STORM) max(rate, WEATHER_MAP_STORM_MIN_RATE) else rate
                 kinds[at] = kind?.ordinal?.toByte() ?: WeatherMapValues.NO_KIND
             }
         }

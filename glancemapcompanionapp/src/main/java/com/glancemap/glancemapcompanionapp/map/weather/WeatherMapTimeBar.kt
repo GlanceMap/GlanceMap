@@ -179,7 +179,8 @@ private fun BarSlider(
     onTimePicked: (Long) -> Unit,
 ) {
     val description = stringResource(R.string.weather_map_time)
-    val spoken = weatherMapPickedText(state, separator = ", ")
+    val picked = weatherMapPickedText(state, separator = ", ")
+    val spoken = listOfNotNull(picked, state.condition?.amountText()).joinToString()
     Slider(
         value = (forecast.frameAt(state.epochSeconds) ?: 0).toFloat(),
         onValueChange = { onTimePicked(forecast.startEpochSeconds + it.roundToInt() * forecast.stepSeconds) },
@@ -196,7 +197,7 @@ private fun BarSlider(
     )
 }
 
-/** The picked time and its weather, against the forecast's age or, where colours need them, their names. */
+/** The picked time and its weather, with how much falls or, when dry, the forecast's age; then the colours' names. */
 @Composable
 private fun BarDetails(
     state: WeatherMapBarState,
@@ -209,22 +210,31 @@ private fun BarDetails(
             .orEmpty()
             .map(WeatherMapShape::kind)
             .distinct()
+            // Blue alone reads as rain; the other colours need a name.
+            .takeIf { kinds -> kinds.any { it != WeatherMapKind.RAIN } }
     val updated = weatherMapUpdatedText(forecast, state)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val amount = state.condition?.amountText()
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = if (amount == null) Arrangement.SpaceBetween else Arrangement.Start,
+    ) {
         Text(
             weatherMapPickedText(state, separator = " · "),
-            modifier = Modifier.testTag("weather-map-picked"),
+            modifier = Modifier.weight(1f, fill = false).testTag("weather-map-picked"),
             style = barTextStyle(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            when {
-                // Blue alone reads as rain; the other colours need a name.
-                kinds.any { it != WeatherMapKind.RAIN } -> kinds.forEach { BarKind(it) }
-                !state.isOld -> BarUpdated(updated, MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        // One or the other, so the bar keeps its height while the slider moves. The amount is never cut.
+        if (amount != null) {
+            Text(" · $amount", Modifier.testTag("weather-map-amount"), style = barTextStyle(), maxLines = 1)
+        } else if (!state.isOld) {
+            BarUpdated(updated, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.padding(start = 8.dp))
         }
+    }
+    if (kinds != null) {
+        // On a line of their own, where all three stay whole.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { kinds.forEach { BarKind(it) } }
     }
     // An old forecast says so on a line of its own, whatever colours are on the map.
     if (state.isOld) BarUpdated(updated, MaterialTheme.colorScheme.error)
@@ -234,10 +244,11 @@ private fun BarDetails(
 private fun BarUpdated(
     text: String,
     color: Color,
+    modifier: Modifier = Modifier,
 ) {
     Text(
         text,
-        modifier = Modifier.testTag("weather-map-updated"),
+        modifier = modifier.testTag("weather-map-updated"),
         color = color,
         style = barTextStyle(),
         maxLines = 1,

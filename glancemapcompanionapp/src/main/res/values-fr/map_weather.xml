@@ -9,7 +9,7 @@
     <string name="weather_map_rain_light">Pluie faible</string>
     <string name="weather_map_rain_heavy">Forte pluie</string>
     <string name="weather_map_snow_light">Neige faible</string>
-    <string name="weather_map_snow_heavy">Fortes chutes de neige</string>
+    <string name="weather_map_snow_heavy">Neige forte</string>
     <string name="weather_map_route_dry">Temps sec sur votre itinéraire</string>
     <string name="weather_map_dry_until">Sec jusqu’à %1$s</string>
     <string name="weather_map_until">%1$s jusqu’à %2$s</string>

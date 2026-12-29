@@ -8,8 +8,8 @@
     <string name="weather_map_dry">Trocken</string>
     <string name="weather_map_rain_light">Leichter Regen</string>
     <string name="weather_map_rain_heavy">Starker Regen</string>
-    <string name="weather_map_snow_light">Leichter Schneefall</string>
-    <string name="weather_map_snow_heavy">Starker Schneefall</string>
+    <string name="weather_map_snow_light">Leichter Schnee</string>
+    <string name="weather_map_snow_heavy">Starker Schnee</string>
     <string name="weather_map_route_dry">Trocken auf deiner Route</string>
     <string name="weather_map_dry_until">Trocken bis %1$s</string>
     <string name="weather_map_until">%1$s bis %2$s</string>

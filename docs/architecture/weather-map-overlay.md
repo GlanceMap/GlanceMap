@@ -75,10 +75,11 @@ The bar looks like the map comparison slider, which it sits above when both are 
 buttons, refresh at its left and close at its right (`WeatherMapTimeBar.kt`; the comparison slider keeps its own code).
 Above the slider is the first weather still ahead on the route ("Rain on your route, 13:40–14:50"), or in the middle of
 the map without a walk. A spell on another day names it once ("Mon 05:00–08:00"), unless it runs into the next. Below
-the slider are the picked time with its weather, and when the forecast was made; with snow or storms on the map their
-colours' names take that place. A forecast over three hours old says its age on a line of its own, in the error colour.
-A docked panel hides none of it. Open-Meteo's credit stands with the map's own credits while the layer is on
-(`weatherMapAttribution`).
+the slider are the picked time with its weather, and then how much falls (`amountText`) or, when dry, when the forecast
+was made. Rain is in mm an hour, snow in cm of fresh snow an hour by Open-Meteo's rule (10 mm of water make 7 cm), or
+both in inches. With snow or storms on the map the colours' names follow on a line of their own, and so does the age of
+a forecast over three hours old, in the error colour. A docked panel hides none of it. Open-Meteo's credit stands with
+the map's own credits while the layer is on (`weatherMapAttribution`).
 
 Times are the plan's, as on the graph, and do not follow a hiker who is early or late. The slider
 moves the areas and a marker to where the hiker plans to be. Moving the graph's cursor moves the map's weather to that
