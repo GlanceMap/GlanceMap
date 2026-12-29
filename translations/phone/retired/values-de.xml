@@ -296,4 +296,10 @@
     <string name="trip_to_pack">%1$d mitzunehmen</string>
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d gespeicherter Tag ist nicht verfügbar, weil seine Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diesen Tag an die Uhr sendest.</item><item quantity="other">%1$d gespeicherte Tage sind nicht verfügbar, weil ihre Route nicht gelesen werden kann. Importiere die passende Route erneut, bevor du diese Tage an die Uhr sendest.</item></plurals>
     <string name="watch_activity_sync_retry">Erneut versuchen</string>
+    <string name="map_start_point_source_point">Punkt</string>
+    <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_layer_quick_weather">Vorhersage</string>
+    <string name="map_layer_weather_title">Wettervorhersage auf der Karte</string>
+    <string name="map_tools_settings_activity_profile">Aktivität</string>
+    <string name="phone_rec_settings_activity">Aktivität</string>
 </resources>

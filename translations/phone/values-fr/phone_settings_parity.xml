@@ -10,7 +10,6 @@
     <string name="phone_rec_dashboard_page">Ligne %1$d sur %2$d</string>
     <string name="phone_rec_dashboard_all">Toutes les lignes</string>
     <string name="phone_rec_dashboard_add">Ajouter une ligne</string>
-    <string name="phone_rec_dashboard_delete">Supprimer cette ligne</string>
     <string name="phone_rec_dashboard_add_metric">Ajouter une mesure</string>
     <string name="phone_rec_dashboard_layout">Disposition</string>
     <string name="phone_rec_dashboard_new_row">Nouvelle ligne</string>
@@ -21,6 +20,7 @@
         <item quantity="many">%1$d mesures</item>
         <item quantity="other">%1$d mesures</item>
     </plurals>
+    <string name="phone_rec_dashboard_delete">Supprimer cette ligne</string>
     <string name="phone_guidance_dashboard_summary">Pages et mesures</string>
     <string name="phone_guidance_dashboard_page">Page %1$d sur %2$d</string>
     <string name="phone_guidance_dashboard_add">Ajouter une page au tableau de bord</string>
@@ -137,6 +137,7 @@
     <string name="phone_rec_source_summary">GPS, altitude et capteurs</string>
     <string name="phone_rec_advanced_summary">Lissage, vibration de progression</string>
     <string name="map_tools_settings_luggage_weight">Poids des bagages</string>
+    <string name="map_tools_settings_luggage_weight_hint">Sacoches sur le vélo, ajoutées au sac à dos</string>
     <string name="phone_settings_advanced_general_summary">Stockage, cache et réinitialisation</string>
     <string name="phone_settings_portrait_lock">Verrouiller en portrait</string>
     <string name="phone_settings_portrait_lock_summary">L’app reste en portrait quand le téléphone est tourné</string>

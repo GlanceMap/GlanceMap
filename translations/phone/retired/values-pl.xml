@@ -304,4 +304,10 @@
     <string name="trip_to_pack">Do zabrania: %1$d</string>
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d zapisany dzień jest niedostępny, ponieważ nie można odczytać jego trasy. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item><item quantity="few">%1$d zapisane dni są niedostępne, ponieważ nie można odczytać ich trasy. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="many">%1$d zapisanych dni jest niedostępnych, ponieważ nie można odczytać ich trasy. Zaimportuj ponownie pasującą trasę, zanim wyślesz te dni na zegarek.</item><item quantity="other">%1$d zapisanego dnia jest niedostępne, ponieważ nie można odczytać trasy. Zaimportuj ponownie pasującą trasę, zanim wyślesz ten dzień na zegarek.</item></plurals>
     <string name="watch_activity_sync_retry">Spróbuj ponownie</string>
+    <string name="map_start_point_source_point">Punkt</string>
+    <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_layer_quick_weather">Prognoza</string>
+    <string name="map_layer_weather_title">Prognoza pogody na mapie</string>
+    <string name="map_tools_settings_activity_profile">Aktywność</string>
+    <string name="phone_rec_settings_activity">Aktywność</string>
 </resources>

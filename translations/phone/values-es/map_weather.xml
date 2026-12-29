@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_quick_weather">Previsión</string>
-    <string name="map_layer_weather_title">Previsión del tiempo en el mapa</string>
+    <string name="map_layer_overlay_forecast">Tiempo previsto</string>
+    <string name="map_layer_overlay_forecast_note">Lluvia, nieve y tormentas a la hora de la barra. Actualiza tras mover el mapa. Sin conexión se muestra la previsión guardada.</string>
     <string name="weather_map_refresh">Cargar nueva previsión</string>
     <string name="weather_map_close">Ocultar el tiempo</string>
     <string name="weather_map_time">Hora de la previsión</string>
@@ -19,5 +19,5 @@
     <string name="weather_map_outside_area">Sin previsión aquí. Actualiza para cargarla.</string>
     <string name="weather_map_too_far_ahead">Demasiado lejos para una previsión.</string>
     <string name="weather_map_area_unsupported">Sin datos del tiempo en esta zona.</string>
-    <string name="weather_map_updated">Actualizado: %1$s · Open-Meteo.com</string>
+    <string name="weather_map_updated">Actualizado: %1$s</string>
 </resources>

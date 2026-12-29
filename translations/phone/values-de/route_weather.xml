@@ -130,6 +130,9 @@
 
 
     <string name="weather_source_map">Karte</string>
+    <string name="weather_source_search">Suche</string>
+    <string name="weather_search_hint">Ort oder Stadt</string>
+    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein.</string>
 
 
 
@@ -206,9 +209,6 @@
     <string name="weather_model_meteoswiss">MeteoSchweiz</string>
     <string name="weather_model_meteoswiss_hint">detailliert in der Schweiz</string>
     <string name="weather_data_by_open_meteo_model">Wetterdaten von Open-Meteo.com · %1$s</string>
-    <string name="weather_source_search">Suche</string>
-    <string name="weather_search_hint">Ort oder Stadt</string>
-    <string name="weather_search_online_off">Die Online-Suche ist aus. Schalte sie in den Einstellungen ein.</string>
     <string name="weather_settings_title">Wettereinstellungen</string>
     <string name="weather_settings_summary">Vorhersagemodell</string>
     <string name="weather_settings_intro">Vorhersagen von Open-Meteo. Wähle ein Modell; Automatisch füllt die Lücken. Einheiten wie im Benutzerprofil.</string>

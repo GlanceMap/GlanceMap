@@ -10,7 +10,6 @@
     <string name="phone_rec_dashboard_page">Wiersz %1$d z %2$d</string>
     <string name="phone_rec_dashboard_all">Wszystkie wiersze</string>
     <string name="phone_rec_dashboard_add">Dodaj wiersz</string>
-    <string name="phone_rec_dashboard_delete">Usuń ten wiersz</string>
     <string name="phone_rec_dashboard_add_metric">Dodaj wskaźnik</string>
     <string name="phone_rec_dashboard_layout">Układ</string>
     <string name="phone_rec_dashboard_new_row">Nowy wiersz</string>
@@ -22,6 +21,7 @@
         <item quantity="many">%1$d wskaźników</item>
         <item quantity="other">%1$d wskaźnika</item>
     </plurals>
+    <string name="phone_rec_dashboard_delete">Usuń ten wiersz</string>
     <string name="phone_guidance_dashboard_summary">Strony i wskaźniki</string>
     <string name="phone_guidance_dashboard_page">Strona %1$d z %2$d</string>
     <string name="phone_guidance_dashboard_add">Dodaj stronę pulpitu</string>
@@ -138,6 +138,7 @@
     <string name="phone_rec_source_summary">GPS, wysokość i czujniki</string>
     <string name="phone_rec_advanced_summary">Wygładzanie, wibracje postępu</string>
     <string name="map_tools_settings_luggage_weight">Waga bagażu</string>
+    <string name="map_tools_settings_luggage_weight_hint">Sakwy na rowerze, doliczane do plecaka</string>
     <string name="phone_settings_advanced_general_summary">Pamięć, pamięć podręczna i resetowanie</string>
     <string name="phone_settings_portrait_lock">Zablokuj pionowo</string>
     <string name="phone_settings_portrait_lock_summary">Aplikacja pozostaje pionowo po obróceniu telefonu</string>

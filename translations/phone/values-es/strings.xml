@@ -10,7 +10,7 @@
     <string name="library_offline_missing">"Falta"</string>
     <string name="library_offline_component">"%1$s: %2$s"</string>
     <string name="map_navigation_watch">"Reloj"</string>
-    <string name="map_navigation_hike">"Senderismo"</string>
+    <string name="map_navigation_hike">"Actividad"</string>
     <string name="library_activity_hike">"Senderismo"</string>
     <string name="library_activity_bike">"Bici"</string>
     <string name="library_activity_title">"Actividad"</string>
@@ -469,7 +469,7 @@
     <string name="hike_load_weather">Cargar el tiempo en la ruta</string>
 
 
-    <string name="hike_no_checkpoints">Aún no hay puntos de control. Añádelos en Senderismo o desde un POI.</string>
+    <string name="hike_no_checkpoints">Aún no hay puntos de control. Añádelos en Actividad o desde un POI.</string>
 
     <string name="hike_pick_map_hint">Toca la ruta para colocar un punto de control. Donde se superpone, elige primero el tramo en el perfil.</string>
 
@@ -730,6 +730,7 @@
     <string name="library_picker_empty">Ninguna ruta coincide. Añade una a tu Biblioteca.</string>
 
     <string name="library_poi_none_here">No hay POI aquí</string>
+    <string name="library_poi_delete_failed">No se pudo eliminar este POI.</string>
 
     <string name="library_poi_section_files">Archivos POI</string>
 
@@ -2044,7 +2045,6 @@
 
     <string name="map_tools_poi_visibility_count">%1$d / %2$d carpetas activadas · %3$d POI</string>
 
-    <string name="map_tools_settings_activity_profile">Actividad</string>
 
 
     <string name="map_tools_settings_backpack_weight">Peso de la mochila</string>
@@ -2098,7 +2098,7 @@
 
     <string name="map_tools_settings_maintenance_measuring">Midiendo…</string>
 
-    <string name="map_tools_settings_profile_summary">%1$s · %2$s · pesos e idioma</string>
+    <string name="map_tools_settings_profile_summary">%1$s · pesos e idioma</string>
 
     <string name="map_tools_settings_recording_summary">Pausa automática, vibración, altitud y sensores</string>
 
@@ -2718,7 +2718,6 @@
 
     <string name="phone_rec_sensor_step_counter">Contador de pasos</string>
 
-    <string name="phone_rec_settings_activity">Actividad</string>
 
 
 
@@ -3531,6 +3530,7 @@
 
     <string name="library_sort_offline_maps_by">Ordenar mapas sin conexión por</string>
     <string name="map_tools_settings_storage_checking_detail">Comprobando los archivos que ya están, para no copiarlos otra vez. Con mapas grandes puede tardar un minuto.</string>
+    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
     <string name="home_debug_capture_battery_only_label">Solo batería</string>
     <string name="home_debug_capture_battery_only_off">Desactivado. Actívalo para medir el consumo de batería.</string>
     <string name="home_debug_capture_battery_only_armed">Activado desde la próxima captura: una muestra por minuto, sin trazas detalladas.</string>
@@ -3564,8 +3564,157 @@
     <string name="hike_stops_column_arrive">Llegada</string>
     <string name="hike_stops_column_distance">Distancia</string>
     <string name="hike_stops_column_climb">Desnivel</string>
-    <string name="map_tools_settings_storage_bytes_checked">%1$s / %2$s comprobados</string>
-    <string name="library_poi_delete_failed">No se pudo eliminar este POI.</string>
+    <string-array name="whats_new_2_0_0_phone">
+        <item>GlanceMap 2.0 convierte la app complementaria en una app de senderismo completa.</item>
+        <item>Mapa con mapas sin conexión, temas, POI y relieve 3D.</item>
+        <item>Planifica rutas sin conexión, con perfil de altitud y el tiempo a lo largo del recorrido.</item>
+        <item>Biblioteca para rutas, POI, mapas y viajes de varios días.</item>
+        <item>Graba rutas en el teléfono, con paneles personalizados.</item>
+        <item>Sigue el reloj en directo durante una ruta.</item>
+        <item>Envía rutas al reloj y recibe sus actividades.</item>
+    </string-array>
+    <string-array name="whats_new_2_0_0_watch">
+        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
+        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
+        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
+        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+    </string-array>
+    <string-array name="whats_new_1_3_0_phone">
+        <item>Nueva pantalla Lo nuevo con el historial de versiones y sugerencias de funciones.</item>
+        <item>Ahora se pueden enviar temas de Mapsforge personalizados al reloj.</item>
+        <item>Comprobaciones de integridad en las transferencias de archivos entre reloj y teléfono.</item>
+        <item>Mejores notificaciones para los archivos y diagnósticos recibidos del reloj.</item>
+    </string-array>
+    <string-array name="whats_new_1_3_0_watch">
+        <item>Se añaden francés, alemán, español, italiano y polaco, con selección de idioma.</item>
+        <item>Se añaden controles de mapa a pantalla completa y un atajo para recentrar automáticamente.</item>
+        <item>Se añaden relieve 3D experimental y un tema de senderismo.</item>
+        <item>Compatibilidad con temas de Mapsforge personalizados enviados desde el teléfono.</item>
+        <item>Mejor continuidad de la grabación, gestión de cortes de GPS y recuperación de sensores.</item>
+        <item>Mejor descarga y extracción de mapas sin conexión.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_3_phone">
+        <item>Mayor precisión GPS de Live Tracking, sobre todo con intervalos de actualización largos.</item>
+        <item>Live Tracking más fiable con red débil o sin red.</item>
+        <item>Mejor recuperación de inicio, pausa, reanudación y parada tras perder la conexión o reiniciar la app o el servicio.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_3_watch">
+        <item>Inicio, dibujo y navegación del mapa más rápidos.</item>
+        <item>Mejor comportamiento de la brújula al activarse y con interferencias magnéticas.</item>
+        <item>Rotación de la brújula y respuesta de la navegación más fluidas.</item>
+        <item>Se mantiene la posición del mapa al volver del menú.</item>
+        <item>Mejor rendimiento de POI, GPX y grabación.</item>
+        <item>Avisos más claros al iniciar, sobre la ubicación y cuando no hay mapa activo.</item>
+        <item>Compatibilidad con relojes Wear OS antiguos con Android 9 y 10.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_2_phone">
+        <item>Live Tracking, arranque del GPS e indicación de señal más fiables.</item>
+        <item>Mejores transferencias entre reloj y teléfono, avisos de progreso y reconexiones.</item>
+        <item>Menos actividad en segundo plano con la pantalla apagada.</item>
+        <item>Mejoras de estabilidad y rendimiento.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_2_watch">
+        <item>Brújula y guía giro a giro más fiables, también tras las pausas.</item>
+        <item>Grabación más fluida y distancia y velocidad más coherentes.</item>
+        <item>Zoom con dos dedos, acciones con pulsación larga en el mapa y progreso de la ruta más claro.</item>
+        <item>Mejor gestión del relieve y perfiles de altitud que muestran tu ubicación.</item>
+        <item>Transferencias entre reloj y teléfono y carga de mapas y GPX más fiables.</item>
+        <item>Mejoras de estabilidad y rendimiento.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_1_phone">
+        <item>Mejor importación de GPX y nombres de las transferencias.</item>
+        <item>Live Tracking más fiable.</item>
+        <item>Mejor transferencia e importación de GPX.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_1_watch">
+        <item>Mejor autonomía durante la navegación y la grabación.</item>
+        <item>La pausa automática ahora está activada de forma predeterminada.</item>
+        <item>Gestión más eficiente del GPS y la brújula.</item>
+        <item>Mejor comportamiento con la pantalla apagada o el reloj inactivo.</item>
+        <item>Grabación de la traza, distancia y altitud más fiables.</item>
+        <item>Mejor recuperación del GPS y paso al GPS del reloj cuando el teléfono se desconecta.</item>
+        <item>Mejor recuperación de la descarga y extracción de mapas sin conexión.</item>
+        <item>Mejoras en el zoom del mapa, la estabilidad del sombreado, la guía giro a giro y los controles giratorios.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_0_phone">
+        <item>Se añaden pausa y reanudación para Live Tracking.</item>
+        <item>Inicio de Live Tracking más fiable.</item>
+        <item>Alertas de falta de movimiento más claras.</item>
+        <item>Corregidos los nombres de archivos GPX con acentos.</item>
+        <item>Mejor configuración inicial.</item>
+    </string-array>
+    <string-array name="whats_new_1_2_0_watch">
+        <item>Se añade la grabación de actividades.</item>
+        <item>Se añade la guía giro a giro.</item>
+        <item>Compatibilidad con sensores externos, como bandas de frecuencia cardíaca y pods Stryd.</item>
+        <item>Se añaden los perfiles de actividad Senderismo y Bici.</item>
+        <item>Mejor comportamiento del GPS durante la grabación y la navegación.</item>
+        <item>Mejor rendimiento y mapa más ágil.</item>
+        <item>Mejor autonomía, sobre todo en grabaciones y navegaciones largas.</item>
+        <item>Mejor diseño de la interfaz.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_3_phone">
+        <item>Se añaden pausa y reanudación para Live Tracking.</item>
+        <item>Inicio de Live Tracking más fiable.</item>
+        <item>Alertas de falta de movimiento más claras.</item>
+        <item>Corregidos los nombres de archivos GPX con acentos.</item>
+        <item>Mejor configuración inicial.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_3_watch">
+        <item>Creación de actividades grabadas directamente desde el reloj.</item>
+        <item>Creación de guía giro a giro directamente desde el reloj.</item>
+        <item>Compatibilidad con sensores externos, como bandas de frecuencia cardíaca y pods Stryd.</item>
+        <item>Se añaden los perfiles de actividad Senderismo y Bici.</item>
+        <item>Mejor comportamiento del GPS durante la grabación y la navegación.</item>
+        <item>Mejor rendimiento y mapa más ágil.</item>
+        <item>Mejor autonomía, sobre todo en grabaciones y navegaciones largas.</item>
+        <item>Mejor diseño de la interfaz.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_2_phone">
+        <item>Pantalla de Live Tracking reorganizada.</item>
+        <item>Guía rápida actualizada.</item>
+        <item>Selector de mapa actualizado para POI y rutas.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_2_watch">
+        <item>Opción de flechas de dirección en las trazas GPX.</item>
+        <item>Compatibilidad con el botón atrás en relojes compatibles.</item>
+        <item>Posición ajustable del marcador de ubicación.</item>
+        <item>Iconos, ajustes y navegación de POI rediseñados.</item>
+        <item>Datos de altitud de mayor calidad.</item>
+        <item>Exportación de trazas GPX del reloj al teléfono.</item>
+        <item>Paquetes de descarga actualizados con POI de Refuges.info y navegación mejorada en los paquetes.</item>
+        <item>Guías rápidas para POI, GPX y mapas, además de mejoras de autonomía, estabilidad y rendimiento.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_0_phone">
+        <item>Nueva pantalla principal.</item>
+        <item>Se añade Live Tracking de Arkluz.</item>
+        <item>Mejoras en el selector de mapa y las teselas para POI y rutas, y corrección de errores de POI.</item>
+    </string-array>
+    <string-array name="whats_new_1_1_0_watch">
+        <item>Corregido el botón de cancelar descarga y otros problemas menores.</item>
+        <item>Descarga directa de paquetes desde el reloj.</item>
+        <item>Nueva pantalla de inicio.</item>
+        <item>Corregidos problemas de marcadores y de creación de POI, con mejor estabilidad general.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5_phone">
+        <item>Selección de zona del mapa y de teselas para POI y rutas.</item>
+        <item>Transferencias por Wi-Fi más estables.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5_watch">
+        <item>Corregidos problemas de brújula en relojes Samsung.</item>
+        <item>Corregidos los niveles de zoom en mapas grandes.</item>
+        <item>Corregidos problemas de caché de temas.</item>
+        <item>Corregido el diseño en pantallas pequeñas.</item>
+        <item>Se añade el tema OS Map.</item>
+        <item>Se añade un atajo al tema de modo nocturno.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4_phone">
+        <item>Nuevas explicaciones sobre mapas y GPX.</item>
+        <item>Corregido el error de desplazamiento de la app complementaria y guía rápida actualizada.</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4_watch">
+        <item>Corregida la descarga de datos de altitud (DEM) en algunas zonas.</item>
+    </string-array>
     <string name="health_connect_title">Health Connect</string>
     <string name="health_connect_connected">Conectado · Toca para gestionar permisos</string>
     <string name="health_connect_disconnected">Conéctate para compartir actividades registradas</string>

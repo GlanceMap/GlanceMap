@@ -300,4 +300,10 @@
     <string name="trip_to_pack">%1$d por llevar</string>
     <plurals name="trip_unavailable_days"><item quantity="one">%1$d día guardado no está disponible porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar ese día al reloj.</item><item quantity="other">%1$d días guardados no están disponibles porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item><item quantity="many">%1$d días guardados no están disponibles porque no se puede leer su ruta. Vuelve a importar la ruta correspondiente antes de enviar esos días al reloj.</item></plurals>
     <string name="watch_activity_sync_retry">Reintentar</string>
+    <string name="map_start_point_source_point">Punto</string>
+    <string name="map_start_point_source_gps">GPS</string>
+    <string name="map_layer_quick_weather">Previsión</string>
+    <string name="map_layer_weather_title">Previsión del tiempo en el mapa</string>
+    <string name="map_tools_settings_activity_profile">Actividad</string>
+    <string name="phone_rec_settings_activity">Actividad</string>
 </resources>

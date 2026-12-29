@@ -51,6 +51,8 @@
     </plurals>
 
     <string name="hike_arrive_chip">Przybycie %1$s</string>
+    <string name="hike_arrive_next_day">Przybycie %1$s następnego dnia</string>
+    <string name="hike_arrive_days_later">Przybycie %1$s, %2$d dni później</string>
 
     <string name="hike_arrive_computed">Przybycie %1$s</string>
 
@@ -239,8 +241,6 @@
         <item quantity="many">%1$d dni</item>
         <item quantity="other">%1$d dnia</item>
     </plurals>
-    <string name="hike_arrive_next_day">Przybycie %1$s następnego dnia</string>
-    <string name="hike_arrive_days_later">Przybycie %1$s, %2$d dni później</string>
     <string name="hike_empty_open_route">Otwórz trasę z Biblioteki</string>
     <string name="hike_empty_create_route">Utwórz nową trasę</string>
 </resources>

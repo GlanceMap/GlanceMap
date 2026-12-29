@@ -196,6 +196,7 @@
 
     <string name="trip_tab_zoom_in">Ampliar el perfil</string>
     <string name="trip_tab_zoom_out">Reducir el perfil</string>
+    <string name="profile_zoom_fit">Mostrar toda la ruta</string>
     <string name="trip_tab_undo">Deshacer</string>
     <string name="trip_day_finish">Terminar el día</string>
     <string name="trip_day_finish_description">Terminar el día %1$d</string>
@@ -228,5 +229,4 @@
         <item quantity="many">%1$d por reservar</item>
         <item quantity="other">%1$d por reservar</item>
     </plurals>
-    <string name="profile_zoom_fit">Mostrar toda la ruta</string>
 </resources>

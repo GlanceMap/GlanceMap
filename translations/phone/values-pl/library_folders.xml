@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="library_preset_activity_hike">Aktywność Pieszo</string>
     <string name="library_preset_activity_bike">Aktywność Rower</string>

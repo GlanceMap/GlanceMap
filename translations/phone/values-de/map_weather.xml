@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_quick_weather">Vorhersage</string>
-    <string name="map_layer_weather_title">Wettervorhersage auf der Karte</string>
+    <string name="map_layer_overlay_forecast">Wettervorhersage</string>
+    <string name="map_layer_overlay_forecast_note">Regen, Schnee und Gewitter zur Zeit in der Leiste. Nach dem Verschieben der Karte aktualisieren. Offline erscheint die gespeicherte Vorhersage.</string>
     <string name="weather_map_refresh">Neue Vorhersage laden</string>
     <string name="weather_map_close">Wetter ausblenden</string>
     <string name="weather_map_time">Zeit der Vorhersage</string>
     <string name="weather_map_dry">Trocken</string>
     <string name="weather_map_rain_light">Leichter Regen</string>
     <string name="weather_map_rain_heavy">Starker Regen</string>
-    <string name="weather_map_snow_light">Leichter Schneefall</string>
-    <string name="weather_map_snow_heavy">Starker Schneefall</string>
+    <string name="weather_map_snow_light">Leichter Schnee</string>
+    <string name="weather_map_snow_heavy">Starker Schnee</string>
     <string name="weather_map_route_dry">Trocken auf deiner Route</string>
     <string name="weather_map_dry_until">Trocken bis %1$s</string>
     <string name="weather_map_until">%1$s bis %2$s</string>
@@ -19,5 +19,5 @@
     <string name="weather_map_outside_area">Hier keine Vorhersage. Zum Laden aktualisieren.</string>
     <string name="weather_map_too_far_ahead">Zu weit voraus für eine Vorhersage.</string>
     <string name="weather_map_area_unsupported">Kein Wetter für dieses Gebiet.</string>
-    <string name="weather_map_updated">Aktualisiert %1$s · Open-Meteo.com</string>
+    <string name="weather_map_updated">Aktualisiert %1$s</string>
 </resources>

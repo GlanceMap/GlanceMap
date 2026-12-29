@@ -10,7 +10,6 @@
     <string name="phone_rec_dashboard_page">Riga %1$d di %2$d</string>
     <string name="phone_rec_dashboard_all">Tutte le righe</string>
     <string name="phone_rec_dashboard_add">Aggiungi riga</string>
-    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_rec_dashboard_add_metric">Aggiungi metrica</string>
     <string name="phone_rec_dashboard_layout">Layout</string>
     <string name="phone_rec_dashboard_new_row">Nuova riga</string>
@@ -21,6 +20,7 @@
         <item quantity="many">%1$d metriche</item>
         <item quantity="other">%1$d metriche</item>
     </plurals>
+    <string name="phone_rec_dashboard_delete">Elimina questa riga</string>
     <string name="phone_guidance_dashboard_summary">Pagine e metriche</string>
     <string name="phone_guidance_dashboard_page">Pagina %1$d di %2$d</string>
     <string name="phone_guidance_dashboard_add">Aggiungi pagina al cruscotto</string>
@@ -137,6 +137,7 @@
     <string name="phone_rec_source_summary">GPS, altitudine e sensori</string>
     <string name="phone_rec_advanced_summary">Livellamento, vibrazione di avanzamento</string>
     <string name="map_tools_settings_luggage_weight">Peso dei bagagli</string>
+    <string name="map_tools_settings_luggage_weight_hint">Borse sulla bici, si sommano allo zaino</string>
     <string name="phone_settings_advanced_general_summary">Memoria, cache e ripristino</string>
     <string name="phone_settings_portrait_lock">Blocca in verticale</string>
     <string name="phone_settings_portrait_lock_summary">L’app resta in verticale quando ruoti il telefono</string>

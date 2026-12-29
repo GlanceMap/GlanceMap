@@ -68,6 +68,9 @@
     <string name="weather_source_here">Aquí</string>
 
     <string name="weather_source_map">Mapa</string>
+    <string name="weather_source_search">Buscar</string>
+    <string name="weather_search_hint">Ciudad o lugar</string>
+    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes.</string>
 
 
     <string name="route_weather_history">Historial</string>
@@ -140,9 +143,6 @@
     <string name="weather_model_meteoswiss">MeteoSwiss</string>
     <string name="weather_model_meteoswiss_hint">detallado en Suiza</string>
     <string name="weather_data_by_open_meteo_model">Datos meteorológicos de Open-Meteo.com · %1$s</string>
-    <string name="weather_source_search">Buscar</string>
-    <string name="weather_search_hint">Ciudad o lugar</string>
-    <string name="weather_search_online_off">La búsqueda en línea está desactivada. Actívala en Ajustes.</string>
     <string name="weather_settings_title">Ajustes del tiempo</string>
     <string name="weather_settings_summary">Modelo de previsión</string>
     <string name="weather_settings_intro">Previsiones de Open-Meteo. Elige un modelo; Automático completa lo que falte. Las unidades siguen tu perfil.</string>
