@@ -185,30 +185,25 @@ internal fun setLibraryFolderVisible(
     targets.filter { it.second != visible }.forEach { (item, _) -> setLibraryItemVisible(item, visible, actions) }
 }
 
-/** Move to folder while selecting; otherwise the Maps tab's import and download. Routes and POIs add from ⋮. */
+/** Move to folder while selecting; otherwise the tab's add buttons. */
 @Composable
 internal fun LibraryBottomBar(
-    state: PhoneLibraryListState,
     actions: PhoneLibraryActions,
     browser: PhoneLibraryBrowserPresentation,
 ) {
     val selection = browser.selection
-    if (!selection.active && state.filter != PhoneLibraryFilter.MAPS) return
+    if (!selection.active) {
+        browser.adding?.let { LibraryAddBar(it) }
+        return
+    }
     LibrarySlimBar {
-        if (selection.active) {
-            LibrarySlimBarAction(
-                Icons.AutoMirrored.Filled.DriveFileMove,
-                stringResource(R.string.library_move_to_folder),
-                enabled = selection.keys.orEmpty().isNotEmpty() && actions.organization.enabled,
-                modifier = Modifier.weight(1f).testTag("library-selection-move"),
-                onClick = selection.onMove,
-            )
-        } else {
-            // The offline data rescan can take a while; adding files does not depend on it.
-            LibraryCategoryAddAction(state.filter, state.isImporting, actions, Modifier.weight(1f))
-            LibrarySlimBarDivider()
-            LibraryDownloadMapButton(actions, !state.isImporting, Modifier.weight(1f))
-        }
+        LibrarySlimBarAction(
+            Icons.AutoMirrored.Filled.DriveFileMove,
+            stringResource(R.string.library_move_to_folder),
+            enabled = selection.keys.orEmpty().isNotEmpty() && actions.organization.enabled,
+            modifier = Modifier.weight(1f).testTag("library-selection-move"),
+            onClick = selection.onMove,
+        )
     }
 }
 

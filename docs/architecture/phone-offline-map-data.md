@@ -311,7 +311,7 @@ on map or POI downloading.
 
 ## Region download entry
 
-The Library Maps tab's Download map button opens the region download dialog directly.
+The Library Maps tab's Download map, in its ⋮ menu and below the list, opens the region download dialog directly.
 The dialog names its catalog under the title ("Maps from OpenAndroMaps", linking to the
 OpenAndroMaps download page). Below the area list, a collapsed "Other map websites"
 section lists the remaining recommended Mapsforge sites, the same list as Send to watch

@@ -5,9 +5,13 @@ folders, and the user moves them with Move to folder. Placement is stored in
 `PhoneLibraryOrganization` (SharedPreferences `phone_library_organization`), keyed by
 `organizationKey()`; route files themselves never move.
 
-The Routes and POIs tabs have no bottom bar: their ⋮ list menu starts with the tab's add action (Add route,
-which opens the file picker, or Add POI and Download POIs) and New folder, in the open folder. The bar shows there only while
-routes are selected, with Move to folder. The Maps tab keeps its bottom bar with Import map and Download map.
+Each tab adds from its ⋮ list menu and from a bar below the list (`LibraryAddEntry`): Add route, which opens the file
+picker, and Create folder; Add POI, Download POIs and Create folder; Import map and Download map. Create folder makes it
+in the open folder. Beside each menu entry is a switch for its button in the bar (`LibraryAddButtonPreferences`,
+SharedPreferences `phone_library_add_buttons`): all are on until switched off, so a new user finds them, and the menu
+stays open on a switch, so the button is seen to come and go. The entries stay in the menu either way. With all of a
+tab's switches off there is no bar. Three buttons stand with their icon above the name, to fit a narrow phone. While
+routes are selected, the bar holds only Move to folder.
 The header keeps the ⋮ button's place before the list publishes its menu, so the tabs do not move when the
 Library opens or comes back from settings.
 

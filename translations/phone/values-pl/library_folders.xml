@@ -4,4 +4,5 @@
     <string name="library_preset_activity_bike">Aktywność Rower</string>
     <string name="library_preset_my_creation">Moje stworzenie</string>
     <string name="library_preset_folder_fixed">Wbudowanych folderów nie można zmieniać nazwy ani usuwać.</string>
+    <string name="library_add_button_shown">Przycisk „%1$s” pod listą</string>
 </resources>

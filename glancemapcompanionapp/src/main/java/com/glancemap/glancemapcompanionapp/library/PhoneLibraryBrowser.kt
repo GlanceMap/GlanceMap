@@ -86,6 +86,8 @@ internal data class PhoneLibraryBrowserPresentation(
     val poiPoints: PhoneLibraryPoiPoints? = null,
     /** The keys of the GPX a paired watch holds; their rows show the watch icon. */
     val onWatchKeys: Set<String> = emptySet(),
+    /** What the tab can add, for its list menu and the buttons below the list. */
+    val adding: LibraryAddButtons? = null,
 )
 
 internal data class PhoneLibraryBrowserActions(
@@ -105,7 +107,7 @@ internal fun LibraryBrowserWithAdd(
 ) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { LibraryBrowserList(state, mapState, mapActions, actions, browser) }
-        if (state.filter != PhoneLibraryFilter.BUNDLES) LibraryBottomBar(state, actions, browser)
+        if (state.filter != PhoneLibraryFilter.BUNDLES) LibraryBottomBar(actions, browser)
     }
 }
 

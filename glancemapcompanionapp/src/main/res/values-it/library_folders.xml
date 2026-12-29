@@ -4,4 +4,5 @@
     <string name="library_preset_activity_bike">Attività Bici</string>
     <string name="library_preset_my_creation">Le mie creazioni</string>
     <string name="library_preset_folder_fixed">Le cartelle predefinite non possono essere rinominate né eliminate.</string>
+    <string name="library_add_button_shown">Pulsante «%1$s» sotto la lista</string>
 </resources>

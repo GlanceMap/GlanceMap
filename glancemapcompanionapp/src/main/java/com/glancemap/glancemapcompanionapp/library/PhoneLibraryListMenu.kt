@@ -148,8 +148,6 @@ internal fun LibraryListMenu(
             action()
         }
     }
-    // Outside the menu, so the file picker and the folder dialog outlast it.
-    val adding = rememberLibraryAddActions(state, actions, browser)
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(40.dp).testTag("library-list-menu")) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.library_list_options))
@@ -166,7 +164,7 @@ internal fun LibraryListMenu(
                         )
                         HorizontalDivider()
                     }
-                    LibraryAddMenuItems(adding, close)
+                    browser.adding?.let { LibraryAddMenuItems(it, close) }
                     // Selection, map visibility and order act on the route list, which Trips replaces.
                     if (!state.tripsShown) {
                         LibrarySelectionMenuItems(state, browser, close)
@@ -174,10 +172,11 @@ internal fun LibraryListMenu(
                     }
                 }
                 PhoneLibraryFilter.POIS -> {
-                    LibraryAddMenuItems(adding, close)
+                    browser.adding?.let { LibraryAddMenuItems(it, close) }
                     LibraryVisibilityMenuItems(state, mapState, mapActions, browser, close)
                 }
-                else ->
+                else -> {
+                    browser.adding?.let { LibraryAddMenuItems(it, close) }
                     LibraryMenuItem(
                         R.string.library_refresh,
                         Icons.Filled.Refresh,
@@ -185,6 +184,7 @@ internal fun LibraryListMenu(
                         enabled = !state.isLoading && !state.isImporting,
                         onClick = close(actions.onRefresh),
                     )
+                }
             }
             if (!state.tripsShown) {
                 HorizontalDivider()

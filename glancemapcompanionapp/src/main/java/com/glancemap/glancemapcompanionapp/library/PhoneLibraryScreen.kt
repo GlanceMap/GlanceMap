@@ -126,6 +126,13 @@ internal fun LibraryPanelContent(
         libraryAddingActions(appearanceActions) {
             browse = PhoneLibraryBrowseState(offlineSection = browse.offlineSection)
         }
+    // Adding a map goes back to the tab's whole list; adding a route or POI leaves the open folder and filters.
+    val adding =
+        rememberLibraryAddButtons(
+            state,
+            if (state.filter == PhoneLibraryFilter.MAPS) addingActions else actions,
+            browse.folderId,
+        )
     val sort = rememberPhoneLibrarySort(state.filter)
     val onMapKeys = if (browse.onMapOnly) phoneLibraryOnMapState(state.items, mapState).shownKeys else emptySet()
     val onWatchKeys = rememberLibraryOnWatchKeys(state, actions)
@@ -195,6 +202,7 @@ internal fun LibraryPanelContent(
             sort = sort.sort,
             onSort = sort.onSort,
             onWatchKeys = onWatchKeys,
+            adding = adding,
         )
     val listState = state.copy(items = visible)
     val folderHost = PhoneLibraryFolderRowHost(state, mapState, mapActions, rowActions)

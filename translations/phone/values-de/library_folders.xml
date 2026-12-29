@@ -4,4 +4,5 @@
     <string name="library_preset_activity_bike">Aktivität Rad</string>
     <string name="library_preset_my_creation">Meine Erstellung</string>
     <string name="library_preset_folder_fixed">Feste Ordner können nicht umbenannt oder gelöscht werden.</string>
+    <string name="library_add_button_shown">Schaltfläche „%1$s“ unter der Liste</string>
 </resources>

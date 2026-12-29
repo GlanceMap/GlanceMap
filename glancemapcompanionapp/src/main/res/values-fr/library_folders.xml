@@ -4,4 +4,5 @@
     <string name="library_preset_activity_bike">Activité Vélo</string>
     <string name="library_preset_my_creation">Ma création</string>
     <string name="library_preset_folder_fixed">Les dossiers intégrés ne peuvent être ni renommés ni supprimés.</string>
+    <string name="library_add_button_shown">Bouton « %1$s » sous la liste</string>
 </resources>

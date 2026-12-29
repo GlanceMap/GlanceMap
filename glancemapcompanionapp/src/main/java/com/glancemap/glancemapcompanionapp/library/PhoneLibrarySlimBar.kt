@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -20,8 +21,10 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -55,7 +58,7 @@ internal fun LibrarySlimBarAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val color = LocalContentColor.current.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }
+    val color = slimBarColor(enabled)
     Row(
         modifier
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -75,6 +78,42 @@ internal fun LibrarySlimBarAction(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** The icon above a smaller label, for three actions side by side on a narrow phone. */
+@Composable
+internal fun LibrarySlimBarStackedAction(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val color = slimBarColor(enabled)
+    Column(
+        modifier
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .fillMaxHeight()
+            .padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = color)
+        Text(
+            label,
+            color = color,
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun slimBarColor(enabled: Boolean): Color {
+    val color = LocalContentColor.current
+    return if (enabled) color else color.copy(alpha = DISABLED_ALPHA)
 }
 
 private const val DISABLED_ALPHA = 0.38f
