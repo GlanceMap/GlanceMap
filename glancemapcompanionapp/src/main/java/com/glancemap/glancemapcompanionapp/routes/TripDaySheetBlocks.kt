@@ -62,7 +62,7 @@ internal fun TripMealTiles(
     onUpdate: ((TripPlanDay) -> TripPlanDayUpdate) -> Unit,
 ) {
     val meals = listOf(R.string.trip_breakfast, R.string.trip_lunch, R.string.trip_dinner)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 pluralStringResource(R.plurals.day_sheet_food, people, people),
@@ -71,7 +71,7 @@ internal fun TripMealTiles(
             )
             TripDayEnergyLink(totalKcal?.takeIf { it > 0.0 }, hikingKcal)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             meals.forEachIndexed { mealIndex, label ->
                 val meal = day.meals[mealIndex]
                 Surface(
@@ -197,7 +197,7 @@ internal fun TripNightTiles(
 ) {
     var editing by remember(day.id) { mutableStateOf(false) }
     val chosen = day.accommodation != TripOvernight.UNPLANNED
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.day_sheet_night),
@@ -267,8 +267,8 @@ private fun TripNightChoice(
     onPick: () -> Unit,
 ) {
     val types = TripOvernight.entries.filterNot { it == TripOvernight.UNPLANNED }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             types.forEach { type ->
                 val selected = day.accommodation == type
                 Surface(
@@ -286,7 +286,7 @@ private fun TripNightChoice(
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                 ) {
-                    Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(type.nightIcon(), null, Modifier.size(20.dp))
                         Text(
                             stringResource(type.shortLabelResource()),
@@ -324,7 +324,7 @@ private fun TripNightPlace(
         modifier = Modifier.fillMaxWidth().testTag("day-sheet-night-name"),
     )
     if (day.accommodation.isBookable()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(TripBooking.TO_BOOK, TripBooking.BOOKED, TripBooking.NOT_REQUIRED).forEach { booking ->
                 FilterChip(
                     selected = (day.booking ?: TripBooking.NOT_REQUIRED) == booking,

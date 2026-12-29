@@ -91,7 +91,7 @@ private fun TripDayDoneChoices(
         actions.onPickOnMap?.let { pick ->
             OutlinedButton(onClick = pick, enabled = !arrival.locating, modifier = Modifier.testTag("day-done-map")) {
                 Icon(Icons.Default.Map, contentDescription = null, Modifier.size(18.dp))
-                Text(stringResource(R.string.day_done_pick_on_map), Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.day_done_pick_on_map), Modifier.padding(start = 8.dp))
             }
         }
         actions.onUseMyLocation?.let { locate ->
@@ -105,7 +105,7 @@ private fun TripDayDoneChoices(
                 } else {
                     Icon(Icons.Default.MyLocation, contentDescription = null, Modifier.size(18.dp))
                 }
-                Text(stringResource(R.string.day_done_my_location), Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.day_done_my_location), Modifier.padding(start = 8.dp))
             }
         }
     }

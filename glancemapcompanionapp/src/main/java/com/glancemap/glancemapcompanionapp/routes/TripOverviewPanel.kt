@@ -69,7 +69,7 @@ internal fun TripOverviewPanel(
                 .padding(horizontal = 12.dp)
                 .padding(bottom = 12.dp)
                 .testTag("trip-trip-panel"),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when {
                 trip == null -> Text(stringResource(R.string.trip_tab_missing))
@@ -192,7 +192,7 @@ private fun TripOverviewDayChips(
     val selectedIndex = stages.indexOfFirst { it.day.id == selectedDayId }
     // A jump, not animateScrollToItem, which can crash inside Compose (see PhoneHikeTabRow).
     LaunchedEffect(selectedIndex) { if (selectedIndex >= 0) list.scrollToItem(selectedIndex) }
-    LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(stages, key = { it.day.id }) { stage ->
             val selected = stage.day.id == selectedDayId
             Card(
@@ -224,7 +224,7 @@ private fun TripOverviewDayChips(
                     ),
             ) {
                 Box(Modifier.fillMaxWidth().height(4.dp).background(Color(stage.colorArgb)))
-                Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                Column(Modifier.padding(8.dp)) {
                     Text(
                         stringResource(
                             if (stage.day.completed) {

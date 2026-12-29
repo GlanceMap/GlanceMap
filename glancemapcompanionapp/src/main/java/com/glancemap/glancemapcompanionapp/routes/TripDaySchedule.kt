@@ -160,7 +160,7 @@ internal fun TripBreaksDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.day_schedule_breaks_message), style = MaterialTheme.typography.bodySmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BREAK_CHOICES_MINUTES.forEach { choice ->
                         FilterChip(
                             selected = minutes == choice,

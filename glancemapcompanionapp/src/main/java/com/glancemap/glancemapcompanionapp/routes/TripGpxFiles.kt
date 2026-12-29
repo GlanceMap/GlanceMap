@@ -112,7 +112,7 @@ internal fun TripGpxFiles(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
-        Column(Modifier.padding(start = 10.dp, bottom = 6.dp)) {
+        Column(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Route, null, Modifier.size(18.dp))
                 Text(
@@ -125,7 +125,7 @@ internal fun TripGpxFiles(
                 }
             }
             TripGpxColumnHeader()
-            Box(Modifier.padding(end = 10.dp)) {
+            Box(Modifier.padding(end = 8.dp)) {
                 PhoneReorderableColumn(
                     count = gpx.routes.size,
                     onMove = { from, to -> gpx.move(from, to, totalDays) },
@@ -243,7 +243,7 @@ private fun TripGpxDayChip(
                     .semantics(mergeDescendants = true) { contentDescription = spoken },
         ) {
             Row(
-                Modifier.padding(vertical = 6.dp),
+                Modifier.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

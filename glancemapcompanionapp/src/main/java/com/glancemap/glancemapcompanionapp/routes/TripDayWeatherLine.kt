@@ -84,7 +84,7 @@ internal fun TripDayWeatherLine(
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(enabled = onLine != null) { onLine?.invoke() }
-            .padding(start = 10.dp)
+            .padding(start = 12.dp)
             .testTag("day-sheet-weather"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -100,7 +100,7 @@ internal fun TripDayWeatherLine(
         )
         shown?.let { FetchedLabel(it) }
         hoursExpanded?.let { HoursChevron(it) }
-        onLoad?.let { load -> RefreshSlot(loading) { load(true) } } ?: Spacer(Modifier.width(10.dp))
+        onLoad?.let { load -> RefreshSlot(loading) { load(true) } } ?: Spacer(Modifier.width(12.dp))
     }
 }
 

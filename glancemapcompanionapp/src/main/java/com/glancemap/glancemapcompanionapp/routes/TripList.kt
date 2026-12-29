@@ -198,7 +198,7 @@ private fun TripRow(
             .combinedClickable(
                 onClick = { if (selected != null) toggle() else actions.onOpen(trip) },
                 onLongClick = { if (selected == null) selection.onChange(setOf(trip.id)) else toggle() },
-            ).padding(vertical = 10.dp)
+            ).padding(vertical = 8.dp)
             .testTag("trip-row-${trip.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -338,7 +338,7 @@ private fun TripRowMenu(
 @Composable
 private fun TripEmptyState(modifier: Modifier) {
     Column(
-        modifier.padding(horizontal = 32.dp),
+        modifier.padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

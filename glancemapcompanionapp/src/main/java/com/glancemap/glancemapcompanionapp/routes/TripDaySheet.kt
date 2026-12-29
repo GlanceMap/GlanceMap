@@ -130,9 +130,9 @@ private fun TripDaySheetContent(
             .padding(horizontal = 16.dp)
             .navigationBarsPadding()
             .padding(bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TripDaySheetHeader(day, routeDay, frame.dayCount, actions)
             // Right under the title: the day type decides what the rest of the sheet shows.
             TripDayTypeChip(day, actions)

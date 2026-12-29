@@ -223,7 +223,7 @@ private fun TripSummaryTileContent(
     tint: Color,
 ) {
     Column(
-        Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+        Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

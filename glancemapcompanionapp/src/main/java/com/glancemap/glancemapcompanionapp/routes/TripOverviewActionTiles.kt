@@ -50,7 +50,7 @@ internal fun TripOverviewActionTiles(
 ) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val tile = Modifier.weight(1f).fillMaxHeight()
         selected?.ui?.let { ui ->
@@ -122,7 +122,7 @@ private fun TripActionTile(
         contentColor = if (primary) colors.onPrimary else colors.onSurface,
     ) {
         Column(
-            Modifier.heightIn(min = 54.dp).padding(horizontal = 2.dp, vertical = 6.dp),
+            Modifier.heightIn(min = 54.dp).padding(horizontal = 2.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {

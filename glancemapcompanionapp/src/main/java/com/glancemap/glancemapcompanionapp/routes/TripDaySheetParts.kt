@@ -43,7 +43,7 @@ internal fun TripSheetBottom(
     hasRoute: Boolean,
     actions: TripDaySheetActions,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         day.notes?.lineSequence()?.firstOrNull(String::isNotBlank)?.let { line ->
             Row(
                 Modifier.fillMaxWidth().clickable(onClick = actions.onDetails).testTag("day-sheet-note"),

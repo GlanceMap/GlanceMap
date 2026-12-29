@@ -79,7 +79,7 @@ internal fun TripDayFinishButton(
             contentDescription = null,
             Modifier.size(18.dp),
         )
-        Text(label, Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     when {
         completed -> FilledTonalButton(onClick = onClick, modifier = described, content = content)

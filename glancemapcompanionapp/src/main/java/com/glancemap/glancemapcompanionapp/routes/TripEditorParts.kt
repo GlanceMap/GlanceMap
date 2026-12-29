@@ -68,9 +68,9 @@ internal fun TripGpxRow(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
-        Row(Modifier.padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Route, null, Modifier.size(18.dp))
-            Column(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Column(Modifier.weight(1f).padding(8.dp)) {
                 Text(
                     route.displayName,
                     style = MaterialTheme.typography.titleSmall,
@@ -106,7 +106,7 @@ internal fun TripDatesRow(
     onPickEnd: () -> Unit,
     onDays: (Int) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
         TripEditorDateField(stringResource(R.string.trip_start_date), start, onPickStart)
         TripEditorDateField(stringResource(R.string.trip_end_date), end, onPickEnd)
         TripStepper(
@@ -199,7 +199,7 @@ internal fun TripSplitChips(
 ) {
     Column {
         Text(label, style = MaterialTheme.typography.labelSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TripStageSplit.entries.forEach { option ->
                 FilterChip(
                     selected = option == split,
@@ -230,7 +230,7 @@ internal fun TripDailyRow(
     onPickStartTime: () -> Unit,
     onPickBreaks: () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
         TripStepper(
             label = stringResource(R.string.trip_people),
             value = people,

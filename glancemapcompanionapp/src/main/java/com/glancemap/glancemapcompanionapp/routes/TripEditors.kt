@@ -102,7 +102,7 @@ internal fun TripEditor(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (trip == null) R.string.trip_new else R.string.trip_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     name,
                     { name = it },

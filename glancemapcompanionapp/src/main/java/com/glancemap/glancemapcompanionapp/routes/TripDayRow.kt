@@ -66,8 +66,8 @@ internal fun TripDayRow(
     ) {
         Column {
             Column(
-                Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 TripDayRowTitle(day, row.weather, today = today)
                 day.rowName(row.routeDay, row.mainRouteId)?.let { name ->
@@ -192,7 +192,7 @@ private fun TripDayRowFooter(
     foodKcal: Double?,
 ) {
     val nightColor = if (day.nightNeedsAttention()) MaterialTheme.colorScheme.error else Color.Unspecified
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         TripMealDots(day)
         Icon(
             Icons.Default.Hotel,
