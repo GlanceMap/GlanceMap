@@ -95,6 +95,23 @@ internal val PhoneMapPoiSource.hiddenFileCategoryIds: Set<Int>
 internal val PhoneMapPoiSource.usesSharedFolders: Boolean
     get() = categories.any { PoiSubfolder.ofId(it.id) != null }
 
+/**
+ * Every folder that holds POIs is switched off and no POI is on by itself, so the file has nothing left to show. POIs
+ * filed under no listed folder always show, so a file that has any is never empty this way.
+ */
+internal val PhoneMapPoiSource.hasEveryFolderOff: Boolean
+    get() {
+        val holdingPlaces = categories.filter { it.directCount > 0 }.map(PoiSqliteCategory::id)
+        return holdingPlaces.isNotEmpty() &&
+            shownPois.isEmpty() &&
+            disabledCategoryIds.containsAll(holdingPlaces) &&
+            places.placesIn(holdingPlaces.toSet()) >= (poiCount ?: 0)
+    }
+
+/** The file's switch as the user sees it: a file with every folder off is off, and the map does not read it. */
+internal val PhoneMapPoiSource.isOnMap: Boolean
+    get() = isEnabled && !hasEveryFolderOff
+
 /** A POI filed under [categoryIds] is on the map through its folders: one that is switched on is enough. */
 internal fun PhoneMapPoiSource.showsAnyOf(categoryIds: Set<Int>): Boolean {
     if (categoryIds.isEmpty()) return true

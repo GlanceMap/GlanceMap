@@ -51,6 +51,7 @@ import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundleContentsRequest
 import com.glancemap.glancemapcompanionapp.map.offline.localizedLabel
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.poi.isOnMap
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingGpsGeneralSettings
 import com.glancemap.glancemapcompanionapp.map.recording.PhoneRecordingPanel
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
@@ -348,7 +349,7 @@ private fun MapToolsPoiPanel(
     onDeleteSource: (PhoneMapPoiSource) -> Unit,
 ) {
     MapToolPanelColumn {
-        val enabledSources = state.sources.filter { source -> source.isReadable && source.isEnabled }
+        val enabledSources = state.sources.filter { source -> source.isReadable && source.isOnMap }
         ListItem(
             headlineContent = { Text(stringResource(R.string.map_tools_poi_global_visibility)) },
             supportingContent = {
@@ -386,7 +387,7 @@ private fun MapToolsPoiPanel(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable(enabled = source.isReadable) {
-                                    onSourceVisibilityChanged(source.fileName, !source.isEnabled)
+                                    onSourceVisibilityChanged(source.fileName, !source.isOnMap)
                                 },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -404,7 +405,7 @@ private fun MapToolsPoiPanel(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Switch(
-                                checked = source.isEnabled,
+                                checked = source.isOnMap,
                                 onCheckedChange = { enabled ->
                                     onSourceVisibilityChanged(source.fileName, enabled)
                                 },

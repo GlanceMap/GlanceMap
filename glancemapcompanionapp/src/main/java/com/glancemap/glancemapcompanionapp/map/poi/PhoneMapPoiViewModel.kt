@@ -170,16 +170,15 @@ internal class PhoneMapPoiViewModel(
     fun setSourceVisible(
         fileName: String,
         visible: Boolean,
+    /** The file's switch. Switching on a file with every folder off also shows its folders, or it would stay empty. */
     ) {
         sourceVisibility.setEnabled(fileName, visible)
-        _uiState.value =
-            _uiState.value.copy(
-                pois = emptyList(),
-                sources =
-                    _uiState.value.sources.map { source ->
-                        if (source.fileName == fileName) source.copy(isEnabled = visible) else source
-                    },
-            )
+        updateSource(fileName, clearPois = true) { source ->
+            val foldersToShow =
+                if (visible && source.hasEveryFolderOff) source.disabledCategoryIds else emptySet()
+            if (foldersToShow.isNotEmpty()) sourceVisibility.setCategoriesEnabled(fileName, foldersToShow, true)
+            source.copy(isEnabled = visible, disabledCategoryIds = source.disabledCategoryIds - foldersToShow)
+        }
         if (poiVisible) currentViewport?.let(::query)
     }
 

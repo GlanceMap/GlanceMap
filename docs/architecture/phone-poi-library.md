@@ -113,7 +113,9 @@ Switching a category on or off, from its row or Show all, clears the POIs
 switched one by one inside it in both directions.
 Likewise, switching a category on while its file is hidden turns the file on
 with every other category off, so only that category appears instead of all
-of its siblings; the file's own switch still covers the whole file. A leaf category's switch
+of its siblings; the file's own switch still covers the whole file. Switching the last
+folder off leaves the file with nothing to show, so its switch reads off and the map no longer reads it
+(`isOnMap`); switching such a file on again shows all of its folders. A leaf category's switch
 shows the category's own on/off, not its partly-shown state, so hiding one POI
 leaves it on and its next tap hides the category rather than undoing the hide.
 A category's POIs (at most 300) are loaded above the Library's lazy list and

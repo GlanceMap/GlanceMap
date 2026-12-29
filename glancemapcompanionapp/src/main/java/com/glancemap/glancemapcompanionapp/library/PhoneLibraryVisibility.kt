@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
+import com.glancemap.glancemapcompanionapp.map.poi.isOnMap
 
 internal data class PhoneLibraryVisibility(
     val checked: Boolean,
@@ -28,9 +29,9 @@ internal fun phoneLibraryVisibility(
         }
         is PhoneLibraryItem.Pois ->
             PhoneLibraryVisibility(
-                checked = item.source.isEnabled,
+                checked = item.source.isOnMap,
                 available = item.source.isReadable,
-                hiddenByLayers = item.source.isEnabled && !poiVisible,
+                hiddenByLayers = item.source.isOnMap && !poiVisible,
             )
         else -> null
     }

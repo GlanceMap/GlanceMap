@@ -4,6 +4,7 @@ import androidx.compose.ui.state.ToggleableState
 import com.glancemap.glancemapcompanionapp.map.poi.OamPoiFixture
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoi
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapPoiSource
+import com.glancemap.glancemapcompanionapp.map.poi.enabledFileNames
 import com.glancemap.glancemapcompanionapp.map.poi.storedId
 import com.glancemap.glancemapcompanionapp.map.poi.withCategoriesVisible
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
@@ -56,6 +57,28 @@ class PhoneLibraryPoiBrowserTest {
         val fileHidden = source.copy(isEnabled = false)
         assertEquals(PhoneLibraryFolderVisibilityCount(0, 412), fileHidden.visibilityCount(null))
         assertEquals(ToggleableState.Off, fileHidden.visibilityState(10))
+    }
+
+    @Test
+    fun aFileWithEveryFolderOffReadsAsOff() {
+        val onlyPasses = source.copy(disabledCategoryIds = setOf(10, 11, 13))
+        assertTrue(onlyPasses.fileSwitch())
+        val allOff = onlyPasses.withCategoriesVisible(setOf(14), false)
+        assertEquals(PhoneLibraryFolderVisibilityCount(0, 412), allOff.visibilityCount(null))
+        assertFalse(allOff.fileSwitch())
+        assertEquals(emptySet<String>(), listOf(allOff).enabledFileNames())
+        // One POI switched on by itself, or one filed under no folder, is still on the map.
+        assertTrue(allOff.copy(shownPois = mapOf(7L to setOf(13))).fileSwitch())
+        assertTrue(allOff.copy(poiCount = 413).fileSwitch())
+        // A folder that is on keeps the file on, also when its POIs were hidden one by one.
+        assertTrue(source.fileSwitch())
+        assertFalse(source.copy(isEnabled = false).fileSwitch())
+        assertTrue(PhoneMapPoiSource("gpx__waypoints.poi", true, poiCount = 3).fileSwitch())
+    }
+
+    private fun PhoneMapPoiSource.fileSwitch(): Boolean {
+        val item = PhoneLibraryItem.Pois(this)
+        return requireNotNull(phoneLibraryVisibility(item, emptyList(), true, true)).checked
     }
 
     @Test

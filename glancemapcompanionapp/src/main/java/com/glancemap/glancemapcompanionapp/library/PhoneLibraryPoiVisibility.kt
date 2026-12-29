@@ -108,7 +108,10 @@ internal fun PhoneMapPoiSource.scopeChange(
     }
 }
 
-/** Applies [scopeChange]: the other categories first, then the file, then the scope. */
+/**
+ * Applies [scopeChange]: the other categories first, then the scope, then the file. The file comes last because
+ * switching on a file with every folder off shows them all.
+ */
 internal fun setPoiScopeVisible(
     source: PhoneMapPoiSource,
     categoryId: Int?,
@@ -118,8 +121,8 @@ internal fun setPoiScopeVisible(
 ) {
     val change = source.scopeChange(categoryId, visible)
     if (change.othersHidden.isNotEmpty()) actions.onPoiCategoriesVisible(source.fileName, change.othersHidden, false)
-    change.fileVisible?.let { mapActions.onPoiSourceVisibilityChanged(source.fileName, it) }
     if (change.categories.isNotEmpty()) {
         actions.onPoiCategoriesVisible(source.fileName, change.categories, change.visible)
     }
+    change.fileVisible?.let { mapActions.onPoiSourceVisibilityChanged(source.fileName, it) }
 }

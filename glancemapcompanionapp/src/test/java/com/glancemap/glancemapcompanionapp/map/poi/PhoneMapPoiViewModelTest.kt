@@ -370,6 +370,41 @@ class PhoneMapPoiViewModelTest {
                 resultCount = 12,
                 durationMillis = 30,
                 sourceCounts = PhoneMapPoiQueryResult(queriedSources = 3, far = true),
+    @Test
+    fun aFileWithEveryFolderOffIsNotReadAndShowsThemAllWhenSwitchedOnAgain() =
+        runTest(dispatcher) {
+            files.fileNames.clear()
+            files.fileNames += "alps.poi"
+            files.categories =
+                listOf(PoiSqliteCategory(1, "Huts", null, 5), PoiSqliteCategory(2, "Water", null, 7))
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            viewModel.onViewportChanged(viewport)
+            advanceUntilIdle()
+
+            viewModel.setCategoriesVisible("alps.poi", setOf(1), false)
+            advanceUntilIdle()
+            val queries = files.queriedFilters.size
+            viewModel.setCategoriesVisible("alps.poi", setOf(2), false)
+            advanceUntilIdle()
+            assertEquals(queries, files.queriedFilters.size)
+
+            // The choices are saved as they are, so the same holds after a restart.
+            assertEquals(emptySet<String>(), visibility.disabledFileNames())
+            assertEquals(mapOf("alps.poi" to setOf(1, 2)), visibility.disabledCategoryIds())
+
+            viewModel.setSourceVisible("alps.poi", true)
+            advanceUntilIdle()
+            assertEquals(emptyMap<String, Set<Int>>(), visibility.disabledCategoryIds())
+            assertEquals(setOf("alps.poi"), files.queriedSources.last())
+
+            // A file with some folders on keeps that choice when it is switched off and on.
+            viewModel.setCategoriesVisible("alps.poi", setOf(1), false)
+            viewModel.setSourceVisible("alps.poi", false)
+            viewModel.setSourceVisible("alps.poi", true)
+            assertEquals(mapOf("alps.poi" to setOf(1)), visibility.disabledCategoryIds())
+        }
+
             )
 
         assertEquals(

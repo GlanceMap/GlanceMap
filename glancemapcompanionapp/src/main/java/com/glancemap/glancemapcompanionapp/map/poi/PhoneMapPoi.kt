@@ -60,7 +60,7 @@ internal data class PhoneMapPoiOneByOne(
 
 internal fun List<PhoneMapPoiSource>.enabledFileNames(): Set<String> =
     asSequence()
-        .filter { source -> source.isReadable && source.isEnabled }
+        .filter { source -> source.isReadable && source.isOnMap }
         .map(PhoneMapPoiSource::fileName)
         .toSet()
 
