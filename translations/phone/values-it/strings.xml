@@ -717,7 +717,7 @@
 
     <string name="library_refresh">Aggiorna la Biblioteca</string>
 
-    <string name="library_route_estimated_time">- %1$s</string>
+    <string name="library_route_estimated_time">~%1$s</string>
 
     <string name="library_route_export_failed">Impossibile esportare questo GPX. Riprova.</string>
 
