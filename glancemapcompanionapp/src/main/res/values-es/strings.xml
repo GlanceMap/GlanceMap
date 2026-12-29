@@ -94,6 +94,7 @@
     <string name="map_tools_poi_icon_size_medium">"Medio"</string>
     <string name="map_tools_poi_icon_size_large">"Grande"</string>
     <string name="map_tools_poi_marker_style">"Estilo de marcadores POI"</string>
+    <string name="map_tools_poi_show_from_far">Mostrar refugios y cimas al alejar el mapa</string>
     <string name="map_tools_poi_marker_style_badge">"Círculo de color"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Icono del tema"</string>
     <string name="map_tools_settings_units">"Unidades"</string>
@@ -772,7 +773,6 @@
     <string name="library_share_route">Compartir</string>
 
     <string name="library_show_on_map">Mostrar %1$s en el mapa</string>
-    <string name="library_poi_show_from_far">Mostrar %1$s desde lejos</string>
 
     <string name="library_sort_ascent">Mayor ascenso primero</string>
 

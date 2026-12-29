@@ -133,7 +133,6 @@
     <string name="library_organization_load_error">Couldn\'t load Library folders. Files still work; folder changes are paused.</string>
     <string name="library_organization_save_error">Couldn\'t save this change. Your files are unchanged.</string>
     <string name="library_show_on_map">Show %1$s on map</string>
-    <string name="library_poi_show_from_far">Show %1$s from far away</string>
     <string name="library_use_map">Use %1$s as the map</string>
     <string name="library_offline_maps">Offline maps</string>
     <string name="library_map_coverage_unknown">coverage unknown</string>
@@ -655,6 +654,7 @@
     <string name="map_tools_poi_icon_size_medium">Medium</string>
     <string name="map_tools_poi_icon_size_large">Big</string>
     <string name="map_tools_poi_marker_style">POI marker style</string>
+    <string name="map_tools_poi_show_from_far">Show huts and peaks when zoomed out</string>
     <string name="map_tools_poi_marker_style_badge">Colored circle</string>
     <string name="map_tools_poi_marker_style_theme_icon">Theme icon</string>
     <string name="map_tools_poi_popup_auto_close">POI popup timeout</string>

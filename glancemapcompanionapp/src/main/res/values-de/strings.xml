@@ -96,6 +96,7 @@
     <string name="map_tools_poi_icon_size_medium">"Mittel"</string>
     <string name="map_tools_poi_icon_size_large">"Groß"</string>
     <string name="map_tools_poi_marker_style">"POI-Markerstil"</string>
+    <string name="map_tools_poi_show_from_far">Hütten und Gipfel auch herausgezoomt anzeigen</string>
     <string name="map_tools_poi_marker_style_badge">"Farbiger Kreis"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Themensymbol"</string>
     <string name="map_tools_settings_units">"Einheiten"</string>
@@ -1112,7 +1113,6 @@
 
     <plurals name="library_selected_count"><item quantity="one">%1$d ausgewählt</item><item quantity="other">%1$d ausgewählt</item></plurals>
     <string name="library_show_on_map">%1$s auf der Karte anzeigen</string>
-    <string name="library_poi_show_from_far">%1$s auch aus der Ferne anzeigen</string>
 
 
 

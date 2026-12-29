@@ -78,9 +78,8 @@ every file. The file's own ids are positive, and a query always uses those:
 `PoiSqliteCategory.fileCategoryIds` holds the ones a shared folder stands for.
 
 Choices saved before this list existed are carried over once per file, when the file is next read
-(`PhoneMapPoiCarriedChoices.kt`). A sub-folder starts on when any folder it replaces was on, and
-shows from far away when any of them did. The hidden file switch and the POIs switched one by one
-are not touched.
+(`PhoneMapPoiCarriedChoices.kt`). A sub-folder starts on when any folder it replaces was on. The
+hidden file switch and the POIs switched one by one are not touched.
 
 ### On the watch
 
@@ -248,17 +247,18 @@ times a second, and starting over on every move used to cancel each query before
 POIs are only stored one by one when switched against their category (on inside a hidden category), so a
 single POI of a shown category that is not far cannot be shown from far away on its own.
 
-Each category row has a "Show from far away" toggle (the terrain icon) that covers the category and its
-sub-categories. A category with no saved choice is far by default when its name, or a parent's, names a
-hut, refuge, shelter or summit (`isDefaultFarPoiCategoryName`): the OpenStreetMap import's "Alpine Huts"
+Which categories show from far away is fixed (`phoneMapPoiFarCategoryIds`): those whose name, or a parent's, names a
+hut, refuge, shelter or summit (`isFarPoiCategoryName`): the OpenStreetMap import's "Alpine Huts"
 and "Peaks", Refuges.info's "cabane non gardée", "refuge gardé" and "sommet", Mapsforge tags such as
 `wilderness_hut` and `peak`, and common translations such as "Rifugio", "Berghütte" or "Gipfel". Gîtes,
 mountain buildings and water points are not. Of the shared folders of OpenAndroMaps files, Alpine huts,
-Wilderness huts, Shelters and Peaks are far by default, by id rather than by name, as "Huts and camping" also holds
-hotels and campsites. The choice is stored both ways, as `file#categoryId` entries in
-`far_categories_on` and `far_categories_off` beside the hidden categories, so it follows renames and deletes
-and Reset to defaults returns to the defaults by name. `PhoneMapPoiSource.farCategoryIds` holds the resolved
-set; `PhoneMapPoiFarCategoryControl` saves a change and has the view model re-apply it and re-query.
+Wilderness huts, Shelters and Peaks are, by id rather than by name, as "Huts and camping" also holds
+hotels and campsites. `PhoneMapPoiSource.farCategoryIds` holds a file's set.
+
+One switch turns this on or off for every file: Settings > POI > Show huts and peaks when zoomed out
+(`PhoneMapPoiSettings.showFromFar`, on by default). `PhoneMapPoiViewModel` follows its saved value
+(`PhoneMapPoiSettingsPreferences.showFromFar`) and re-queries on a change; off, a zoomed-out map shows only POIs
+switched on one by one. The Library's category rows have no control for it.
 
 ## OpenStreetMap import files
 

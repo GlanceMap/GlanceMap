@@ -94,6 +94,7 @@
     <string name="map_tools_poi_icon_size_medium">"Średnia"</string>
     <string name="map_tools_poi_icon_size_large">"Duży"</string>
     <string name="map_tools_poi_marker_style">"Styl znaczników POI"</string>
+    <string name="map_tools_poi_show_from_far">Pokazuj schroniska i szczyty po oddaleniu mapy</string>
     <string name="map_tools_poi_marker_style_badge">"Kolorowy okrąg"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Ikona motywu"</string>
     <string name="map_tools_settings_units">"Jednostki"</string>
@@ -771,7 +772,6 @@
     <string name="library_share_route">Udostępnij</string>
 
     <string name="library_show_on_map">Pokaż %1$s na mapie</string>
-    <string name="library_poi_show_from_far">Pokaż %1$s z daleka</string>
 
     <string name="library_sort_ascent">Od największego podejścia</string>
 

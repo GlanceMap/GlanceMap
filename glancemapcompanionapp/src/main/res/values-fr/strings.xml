@@ -324,6 +324,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_poi_icon_size_medium">"Moyen"</string>
     <string name="map_tools_poi_icon_size_large">"Grand"</string>
     <string name="map_tools_poi_marker_style">"Style des repères POI"</string>
+    <string name="map_tools_poi_show_from_far">Afficher refuges et sommets en dézoomant</string>
     <string name="map_tools_poi_marker_style_badge">"Cercle coloré"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Icône du thème"</string>
     <string name="map_tools_settings_units">"Unités"</string>
@@ -727,7 +728,6 @@ Pourquoi cela serait utile :
     <string name="library_organization_load_error">Impossible de charger les dossiers de la bibliothèque. Les fichiers fonctionnent ; les modifications de dossiers sont suspendues.</string>
     <string name="library_organization_save_error">Impossible d’enregistrer cette modification. Vos fichiers sont inchangés.</string>
     <string name="library_show_on_map">Afficher %1$s sur la carte</string>
-    <string name="library_poi_show_from_far">Afficher %1$s de loin</string>
     <string name="library_use_map">Utiliser %1$s comme carte</string>
     <string name="library_map_coverage_partial">partielle (%1$d/%2$d)</string>
     <string name="library_map_coverage_available">disponible (%1$d/%2$d)</string>

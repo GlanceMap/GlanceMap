@@ -225,7 +225,6 @@ private fun PhoneLibraryPanelScope.libraryActions(
 private fun PhoneLibraryActions.withPoiActions(phoneMapPoiViewModel: PhoneMapPoiViewModel): PhoneLibraryActions =
     copy(
         onPoiCategoriesVisible = phoneMapPoiViewModel::setCategoriesVisible,
-        onPoiCategoriesFar = phoneMapPoiViewModel.farCategories::setCategoriesFar,
         loadCategoryPois = phoneMapPoiViewModel::categoryPois,
         onPoiVisible = phoneMapPoiViewModel::setSinglePoiVisible,
         onRenameUserPoi = { poi, name ->

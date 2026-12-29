@@ -24,6 +24,7 @@ import org.junit.Test
 class PhoneMapPoiViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val visibility = PhoneMapPoiSourceVisibilityPreferences(InMemorySharedPreferences())
+    private val poiSettings = PhoneMapPoiSettingsPreferences(InMemorySharedPreferences())
     private val files = FakePoiFiles(listOf("alps.poi", "jura.poi"))
     private val viewport = PhoneMapViewport(45.0, 46.0, 6.0, 7.0, zoom = 14.0)
 
@@ -260,7 +261,7 @@ class PhoneMapPoiViewModelTest {
         }
 
     @Test
-    fun hutAndSummitCategoriesAreFarByDefaultAndTheSwitchIsSavedAndQueried() =
+    fun hutAndSummitCategoriesAreQueriedFromFarAwayUnlessSwitchedOffInSettings() =
         runTest(dispatcher) {
             files.categories =
                 listOf(
@@ -278,22 +279,30 @@ class PhoneMapPoiViewModelTest {
             )
 
             viewModel.onViewportChanged(viewport.copy(zoom = 8.0))
-            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(2), true)
-            viewModel.farCategories.setCategoriesFar("alps.poi", setOf(3), false)
+            advanceUntilIdle()
+            val farAway = mapOf("alps.poi" to setOf(1, 3), "jura.poi" to setOf(1, 3))
+            assertEquals(farAway, files.queriedFilters.last().farCategoryIds)
+
+            poiSettings.save(PhoneMapPoiSettings(showFromFar = false))
+            advanceUntilIdle()
+            assertEquals(emptyMap<String, Set<Int>>(), files.queriedFilters.last().farCategoryIds)
+
+            poiSettings.save(PhoneMapPoiSettings())
+            advanceUntilIdle()
+            assertEquals(farAway, files.queriedFilters.last().farCategoryIds)
+        }
+
+    @Test
+    fun theFirstQueryAlreadyFollowsASavedSwitch() =
+        runTest(dispatcher) {
+            files.categories = listOf(PoiSqliteCategory(1, "Alpine Huts", null, 4))
+            poiSettings.save(PhoneMapPoiSettings(showFromFar = false))
+            val viewModel = viewModel()
+            viewModel.onViewportChanged(viewport.copy(zoom = 8.0))
             advanceUntilIdle()
 
-            assertEquals(
-                setOf(1, 2),
-                viewModel.uiState.value.sources
-                    .first()
-                    .farCategoryIds,
-            )
-            assertEquals(
-                mapOf("alps.poi" to setOf(1, 2), "jura.poi" to setOf(1, 3)),
-                files.queriedFilters.last().farCategoryIds,
-            )
-            assertEquals(setOf(2), visibility.farCategories.choices().on["alps.poi"])
-            assertEquals(setOf(3), visibility.farCategories.choices().off["alps.poi"])
+            val farCategories = files.queriedFilters.map { it.farCategoryIds }.distinct()
+            assertEquals(listOf(emptyMap<String, Set<Int>>()), farCategories)
         }
 
     @Test
@@ -362,15 +371,6 @@ class PhoneMapPoiViewModelTest {
         }
 
     @Test
-    fun theQueryDiagnosticSaysWhetherItRanAtFarZoom() {
-        val line =
-            phoneMapPoiQueryDiagnosticLine(
-                PhoneMapPoiQueryDiagnosticOutcome.COMPLETED,
-                requestId = 4,
-                resultCount = 12,
-                durationMillis = 30,
-                sourceCounts = PhoneMapPoiQueryResult(queriedSources = 3, far = true),
-    @Test
     fun aFileWithEveryFolderOffIsNotReadAndShowsThemAllWhenSwitchedOnAgain() =
         runTest(dispatcher) {
             files.fileNames.clear()
@@ -405,6 +405,15 @@ class PhoneMapPoiViewModelTest {
             assertEquals(mapOf("alps.poi" to setOf(1)), visibility.disabledCategoryIds())
         }
 
+    @Test
+    fun theQueryDiagnosticSaysWhetherItRanAtFarZoom() {
+        val line =
+            phoneMapPoiQueryDiagnosticLine(
+                PhoneMapPoiQueryDiagnosticOutcome.COMPLETED,
+                requestId = 4,
+                resultCount = 12,
+                durationMillis = 30,
+                sourceCounts = PhoneMapPoiQueryResult(queriedSources = 3, far = true),
             )
 
         assertEquals(
@@ -419,6 +428,7 @@ class PhoneMapPoiViewModelTest {
                 files = files,
                 sourceVisibility = visibility,
                 userPois = PhoneMapUserPoiEdits(rename = { _, _ -> }, delete = {}),
+                showFromFar = poiSettings.showFromFar(),
                 io = dispatcher,
             ),
         )

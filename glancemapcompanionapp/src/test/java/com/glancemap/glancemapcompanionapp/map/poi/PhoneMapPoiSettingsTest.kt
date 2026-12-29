@@ -11,6 +11,7 @@ class PhoneMapPoiSettingsTest {
 
         assertEquals(PhoneMapPoiIconSize.MEDIUM, settings.iconSize)
         assertEquals(PhoneMapPoiMarkerStyle.BADGE, settings.markerStyle)
+        assertTrue(settings.showFromFar)
         assertTrue(settings.linkGpxWaypointPoiFolders)
         assertTrue(settings.popupAutoCloseEnabled)
         assertTrue(settings.poiListTapToCenterEnabled)

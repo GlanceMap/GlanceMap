@@ -2,7 +2,6 @@ package com.glancemap.glancemapcompanionapp.map.poi
 
 import com.glancemap.glancemapcompanionapp.refuges.PoiSqliteCategory
 import com.glancemap.glancemapcompanionapp.refuges.viewportPoiSql
-import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.trailcore.poi.PoiFolder
 import com.glancemap.trailcore.poi.PoiSubfolder
 import org.junit.Assert.assertEquals
@@ -29,7 +28,7 @@ class PhoneMapPoiFarZoomTest {
     }
 
     @Test
-    fun hutRefugeShelterAndSummitCategoriesShowFromFarAwayByDefault() {
+    fun hutRefugeShelterAndSummitCategoriesShowFromFarAway() {
         listOf(
             "Alpine Huts",
             "Peaks",
@@ -45,7 +44,7 @@ class PhoneMapPoiFarZoomTest {
             "Gipfel",
             "Bivouac",
             "Schronisko",
-        ).forEach { assertTrue(it, isDefaultFarPoiCategoryName(it)) }
+        ).forEach { assertTrue(it, isFarPoiCategoryName(it)) }
         listOf(
             "Water",
             "point d'eau",
@@ -56,11 +55,11 @@ class PhoneMapPoiFarZoomTest {
             "Parking",
             "Shutters",
             "Other",
-        ).forEach { assertFalse(it, isDefaultFarPoiCategoryName(it)) }
+        ).forEach { assertFalse(it, isFarPoiCategoryName(it)) }
     }
 
     @Test
-    fun theUsersChoiceWinsOverTheDefaultAndSubCategoriesFollowAFarParent() {
+    fun subCategoriesFollowAFarParent() {
         val categories =
             listOf(
                 PoiSqliteCategory(1, "Alpine Huts", null, 4),
@@ -69,15 +68,14 @@ class PhoneMapPoiFarZoomTest {
                 PoiSqliteCategory(4, "Guarded", 1, 1),
             )
 
-        assertEquals(setOf(1, 3, 4), phoneMapPoiFarCategoryIds(categories, emptySet(), emptySet()))
-        assertEquals(setOf(2, 4), phoneMapPoiFarCategoryIds(categories, setOf(2), setOf(1, 3)))
+        assertEquals(setOf(1, 3, 4), phoneMapPoiFarCategoryIds(categories))
     }
 
     @Test
     fun aParentLoopInAFileDoesNotRecurseForever() {
         val categories = listOf(PoiSqliteCategory(1, "A", 2, 0), PoiSqliteCategory(2, "B", 1, 0))
 
-        assertEquals(emptySet<Int>(), phoneMapPoiFarCategoryIds(categories, emptySet(), emptySet()))
+        assertEquals(emptySet<Int>(), phoneMapPoiFarCategoryIds(categories))
     }
 
     @Test
@@ -131,7 +129,7 @@ class PhoneMapPoiFarZoomTest {
     }
 
     @Test
-    fun ofTheSharedFoldersOnlyHutsSheltersAndPeaksAreFarByDefault() {
+    fun ofTheSharedFoldersOnlyHutsSheltersAndPeaksShowFromFarAway() {
         val categories =
             PoiFolder.entries.map { PoiSqliteCategory(it.id, it.title, null, 0, emptySet()) } +
                 PoiSubfolder.entries.map { PoiSqliteCategory(it.id, it.title, it.folder.id, 1) }
@@ -141,40 +139,6 @@ class PhoneMapPoiFarZoomTest {
                 .toSet()
 
         // "Huts and camping" is named after huts too, but hotels and campsites do not follow it.
-        assertEquals(far, phoneMapPoiFarCategoryIds(categories, emptySet(), emptySet()))
-        val water = PoiSubfolder.DRINKING_WATER.id
-        val peaks = PoiSubfolder.PEAKS.id
-        assertEquals(far + water - peaks, phoneMapPoiFarCategoryIds(categories, setOf(water), setOf(peaks)))
-    }
-
-    @Test
-    fun theFarSwitchIsSavedAndFollowsRenamesDeletesAndReset() {
-        val visibility = PhoneMapPoiSourceVisibilityPreferences(InMemorySharedPreferences())
-        val far = visibility.farCategories
-
-        far.setFar("alps.poi", setOf(2), true)
-        far.setFar("alps.poi", setOf(1), false)
-        far.setFar("jura.poi", setOf(5), true)
-        assertEquals(
-            PhoneMapPoiFarChoices(
-                on = mapOf("alps.poi" to setOf(2), "jura.poi" to setOf(5)),
-                off = mapOf("alps.poi" to setOf(1)),
-            ),
-            far.choices(),
-        )
-
-        far.setFar("alps.poi", setOf(1), true)
-        assertEquals(setOf(1, 2), far.choices().on["alps.poi"])
-        assertNull(far.choices().off["alps.poi"])
-
-        visibility.rename("alps.poi", "alpes.poi")
-        assertEquals(setOf(1, 2), far.choices().on["alpes.poi"])
-        assertNull(far.choices().on["alps.poi"])
-
-        visibility.remove("jura.poi")
-        assertEquals(setOf("alpes.poi"), far.choices().on.keys)
-
-        visibility.resetVisibility(setOf("alpes.poi"))
-        assertEquals(PhoneMapPoiFarChoices(), far.choices())
+        assertEquals(far, phoneMapPoiFarCategoryIds(categories))
     }
 }

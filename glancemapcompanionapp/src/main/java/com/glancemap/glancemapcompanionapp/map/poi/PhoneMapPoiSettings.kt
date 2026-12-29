@@ -1,6 +1,10 @@
 package com.glancemap.glancemapcompanionapp.map.poi
 
 import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 internal enum class PhoneMapPoiIconSize(
     val pixels: Int,
@@ -47,6 +51,8 @@ internal enum class PhoneMapPoiMarkerStyle(
 internal data class PhoneMapPoiSettings(
     val iconSize: PhoneMapPoiIconSize = PhoneMapPoiIconSize.MEDIUM,
     val markerStyle: PhoneMapPoiMarkerStyle = PhoneMapPoiMarkerStyle.BADGE,
+    /** Huts, shelters and peaks also show zoomed out, where the map otherwise shows no POIs. */
+    val showFromFar: Boolean = true,
     val linkGpxWaypointPoiFolders: Boolean = true,
     val poiListTapToCenterEnabled: Boolean = true,
     val popupAutoCloseEnabled: Boolean = true,
@@ -65,10 +71,23 @@ internal data class PhoneMapPoiSettings(
 }
 
 internal class PhoneMapPoiSettingsPreferences(
-    context: Context,
+    private val preferences: SharedPreferences,
 ) {
-    private val preferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
+    )
+
+    /** [PhoneMapPoiSettings.showFromFar] now, then after each change or a reset to defaults, which reports no key. */
+    fun showFromFar(): Flow<Boolean> =
+        callbackFlow {
+            val listener =
+                SharedPreferences.OnSharedPreferenceChangeListener { changed, key ->
+                    if (key == null || key == KEY_SHOW_FROM_FAR) trySend(changed.getBoolean(KEY_SHOW_FROM_FAR, true))
+                }
+            preferences.registerOnSharedPreferenceChangeListener(listener)
+            trySend(preferences.getBoolean(KEY_SHOW_FROM_FAR, true))
+            awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
 
     fun load(): PhoneMapPoiSettings {
         val settings =
@@ -81,6 +100,7 @@ internal class PhoneMapPoiSettingsPreferences(
                     PhoneMapPoiMarkerStyle.fromStorageValue(
                         preferences.getString(KEY_MARKER_STYLE, PhoneMapPoiMarkerStyle.BADGE.storageValue),
                     ),
+                showFromFar = preferences.getBoolean(KEY_SHOW_FROM_FAR, true),
                 linkGpxWaypointPoiFolders = preferences.getBoolean(KEY_LINK_GPX_WAYPOINT_POI_FOLDERS, true),
                 poiListTapToCenterEnabled = preferences.getBoolean(KEY_POI_LIST_TAP_TO_CENTER_ENABLED, true),
                 popupAutoCloseEnabled = preferences.getBoolean(KEY_POPUP_AUTO_CLOSE_ENABLED, true),
@@ -101,6 +121,7 @@ internal class PhoneMapPoiSettingsPreferences(
             .edit()
             .putString(KEY_ICON_SIZE, normalized.iconSize.storageValue)
             .putString(KEY_MARKER_STYLE, normalized.markerStyle.storageValue)
+            .putBoolean(KEY_SHOW_FROM_FAR, normalized.showFromFar)
             .putBoolean(KEY_LINK_GPX_WAYPOINT_POI_FOLDERS, normalized.linkGpxWaypointPoiFolders)
             .putBoolean(KEY_POI_LIST_TAP_TO_CENTER_ENABLED, normalized.poiListTapToCenterEnabled)
             .putBoolean(KEY_POPUP_AUTO_CLOSE_ENABLED, normalized.popupAutoCloseEnabled)
@@ -115,6 +136,7 @@ internal class PhoneMapPoiSettingsPreferences(
         const val PREFERENCES_NAME = "phone_map_poi_settings"
         const val KEY_ICON_SIZE = "icon_size"
         const val KEY_MARKER_STYLE = "marker_style"
+        const val KEY_SHOW_FROM_FAR = "show_from_far"
         const val KEY_LINK_GPX_WAYPOINT_POI_FOLDERS = "link_gpx_waypoint_poi_folders"
         const val KEY_POPUP_AUTO_CLOSE_ENABLED = "popup_auto_close_enabled"
         const val KEY_POPUP_TIMEOUT_SECONDS = "popup_timeout_seconds"

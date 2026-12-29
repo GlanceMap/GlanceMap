@@ -13,7 +13,6 @@ class PhoneMapPoiCarriedChoicesTest {
     private val file = OamPoiFixture.FILE
     private val water = PoiSubfolder.DRINKING_WATER.id
     private val springs = PoiSubfolder.SPRINGS.id
-    private val huts = PoiSubfolder.ALPINE_HUTS.id
 
     private fun hide(vararg categoryIds: Int) = visibility.setCategoriesEnabled(file, categoryIds.toSet(), false)
 
@@ -67,32 +66,13 @@ class PhoneMapPoiCarriedChoicesTest {
     }
 
     @Test
-    fun showFromFarAwayIsCarriedOverOnlyWhereTheUserChose() {
-        val far = visibility.farCategories
-        far.setFar(file, setOf(OamPoiFixture.HIKING_WATER), true)
-        // One of the two old hut folders was switched off; the other still showed from far away.
-        far.setFar(file, setOf(OamPoiFixture.HIKING_HUTS), false)
-
-        carryOver()
-        assertEquals(PhoneMapPoiFarChoices(on = mapOf(file to setOf(water, huts))), far.choices())
-
-        far.setFar(file, setOf(OamPoiFixture.HIKING_HUTS, OamPoiFixture.CAMPING_HUTS), false)
-        far.forget(file, setOf(huts))
-        carryOver()
-        assertEquals(setOf(huts), far.choices().off[file])
-        assertEquals(setOf(water), far.choices().farCategoryIds(source))
-    }
-
-    @Test
     fun otherFilesKeepTheirChoices() {
         val own = PhoneMapPoiSource("alps.poi", true, categories = listOf(PoiSqliteCategory(2, "Water", null, 4)))
         visibility.setCategoriesEnabled("alps.poi", setOf(2), false)
-        visibility.farCategories.setFar("alps.poi", setOf(2), true)
 
         visibility.carryOverToSharedFolders(listOf(own, source))
 
         assertEquals(mapOf("alps.poi" to setOf(2)), visibility.disabledCategoryIds())
-        assertEquals(mapOf("alps.poi" to setOf(2)), visibility.farCategories.choices().on)
     }
 
     @Test
@@ -110,8 +90,6 @@ class PhoneMapPoiCarriedChoicesTest {
     fun aFileImportedAgainKeepsItsSharedFoldersButNotIdsThatMayHaveChanged() {
         visibility.setEnabled(file, false)
         visibility.setCategoriesEnabled(file, setOf(water, 40), false)
-        visibility.farCategories.setFar(file, setOf(springs, 41), true)
-        visibility.farCategories.setFar(file, setOf(huts), false)
         visibility.setPoisEnabled(file, setOf(7L), false)
         visibility.setPoisShown(file, setOf(8L), true)
 
@@ -119,10 +97,6 @@ class PhoneMapPoiCarriedChoicesTest {
 
         assertEquals(emptySet<String>(), visibility.disabledFileNames())
         assertEquals(mapOf(file to setOf(water)), visibility.disabledCategoryIds())
-        assertEquals(
-            PhoneMapPoiFarChoices(on = mapOf(file to setOf(springs)), off = mapOf(file to setOf(huts))),
-            visibility.farCategories.choices(),
-        )
         assertNull(visibility.hiddenPoiIds()[file])
         assertNull(visibility.shownPoiIds()[file])
     }

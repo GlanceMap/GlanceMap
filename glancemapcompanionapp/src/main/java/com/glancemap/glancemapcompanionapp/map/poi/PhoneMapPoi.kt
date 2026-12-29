@@ -48,7 +48,7 @@ internal data class PhoneMapPoiSource(
     val hiddenPois: Map<Long, Set<Int>> = emptyMap(),
     /** POIs shown one by one inside hidden categories, with the categories each is filed under. */
     val shownPois: Map<Long, Set<Int>> = emptyMap(),
-    /** Categories shown from far away (zoom 7 to 10): the saved switches, otherwise the defaults by name. */
+    /** The hut, shelter and peak categories, which also show from far away (zoom 7 to 10). */
     val farCategoryIds: Set<Int> = emptySet(),
 )
 

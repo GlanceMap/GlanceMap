@@ -104,6 +104,11 @@ private fun MapToolsPoiAppearanceSettings(
             },
         onSelect = { style -> onSettingsChanged(settings.copy(markerStyle = style)) },
     )
+    MapToolsMapsToggle(
+        label = stringResource(R.string.map_tools_poi_show_from_far),
+        checked = settings.showFromFar,
+        onCheckedChange = { enabled -> onSettingsChanged(settings.copy(showFromFar = enabled)) },
+    )
     val listTapOptions =
         listOf(
             true to stringResource(R.string.phone_poi_list_tap_show),

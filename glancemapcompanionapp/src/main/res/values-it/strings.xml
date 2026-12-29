@@ -94,6 +94,7 @@
     <string name="map_tools_poi_icon_size_medium">"Medio"</string>
     <string name="map_tools_poi_icon_size_large">"Grande"</string>
     <string name="map_tools_poi_marker_style">"Stile indicatori POI"</string>
+    <string name="map_tools_poi_show_from_far">Mostra rifugi e cime anche a zoom ridotto</string>
     <string name="map_tools_poi_marker_style_badge">"Cerchio colorato"</string>
     <string name="map_tools_poi_marker_style_theme_icon">"Icona tema"</string>
     <string name="map_tools_settings_units">"Unità"</string>
@@ -727,7 +728,6 @@
 
     <plurals name="library_selected_count"><item quantity="one">%1$d selezionato</item><item quantity="other">%1$d selezionati</item><item quantity="many">%1$d selezionati</item></plurals>
     <string name="library_show_on_map">Mostra %1$s sulla mappa</string>
-    <string name="library_poi_show_from_far">Mostra %1$s da lontano</string>
 
     <string name="library_title">"Biblioteca"</string>
 

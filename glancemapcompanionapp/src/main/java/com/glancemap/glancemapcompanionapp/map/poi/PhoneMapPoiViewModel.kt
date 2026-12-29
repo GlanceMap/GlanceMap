@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.resetVisibility
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -103,6 +104,7 @@ internal class PhoneMapPoiViewModel(
 
     private var currentViewport: PhoneMapViewport? = null
     private var poiVisible = true
+    private var showFromFar = true
     private var requestId = 0L
     private var sourceRefreshGeneration = 0L
     private val viewportRefresher =
@@ -111,14 +113,8 @@ internal class PhoneMapPoiViewModel(
             executeQuery(viewport, viewportFilter(), requestId)
         }
 
-    /** The Library's "Show from far away" switch; a change re-applies the saved choices and re-queries. */
-    val farCategories =
-        PhoneMapPoiFarCategoryControl(sourceVisibility.farCategories) {
-            _uiState.value = _uiState.value.copy(sources = _uiState.value.sources.withSavedVisibility())
-            if (poiVisible) currentViewport?.let(::query)
-        }
-
     init {
+        viewModelScope.launch { deps.showFromFar.collect(::setShowFromFar) }
         refreshSources()
     }
 
@@ -146,6 +142,13 @@ internal class PhoneMapPoiViewModel(
         }
     }
 
+    /** POI settings' switch for huts, shelters and peaks on a zoomed-out map. */
+    private fun setShowFromFar(show: Boolean) {
+        if (showFromFar == show) return
+        showFromFar = show
+        if (poiVisible) currentViewport?.let(::query)
+    }
+
     /**
      * Re-reads the POI files after they changed on disk. Given [changedFileName], only that file is re-read and
      * the other markers stay on screen, so a newly created place shows at once; otherwise every file is rescanned.
@@ -167,10 +170,10 @@ internal class PhoneMapPoiViewModel(
         viewModelScope.launch { fileNames.forEach { refreshSourceNow(it) } }
     }
 
+    /** The file's switch. Switching on a file with every folder off also shows its folders, or it would stay empty. */
     fun setSourceVisible(
         fileName: String,
         visible: Boolean,
-    /** The file's switch. Switching on a file with every folder off also shows its folders, or it would stay empty. */
     ) {
         sourceVisibility.setEnabled(fileName, visible)
         updateSource(fileName, clearPois = true) { source ->
@@ -362,14 +365,13 @@ internal class PhoneMapPoiViewModel(
         val disabledCategoryIds = sourceVisibility.disabledCategoryIds()
         val hidden = sourceVisibility.hiddenPoiIds()
         val shown = sourceVisibility.shownPoiIds()
-        val far = sourceVisibility.farCategories.choices()
         return map { source ->
             source.copy(
                 isEnabled = source.fileName !in disabledFileNames,
                 disabledCategoryIds = disabledCategoryIds[source.fileName].orEmpty(),
                 hiddenPois = source.hiddenPois.filterKeys { it in hidden[source.fileName].orEmpty() },
                 shownPois = source.shownPois.filterKeys { it in shown[source.fileName].orEmpty() },
-                farCategoryIds = far.farCategoryIds(source),
+                farCategoryIds = phoneMapPoiFarCategoryIds(source.categories),
             )
         }
     }
@@ -438,6 +440,7 @@ internal class PhoneMapPoiViewModel(
                 ),
             farCategoryIds =
                 sources
+                    .filter { showFromFar }
                     .associate { it.fileName to it.fileCategoryIds(it.farCategoryIds) }
                     .filterValues { it.isNotEmpty() },
         )
@@ -500,6 +503,8 @@ internal class PhoneMapPoiDependencies(
     val files: PhoneMapPoiFiles,
     val sourceVisibility: PhoneMapPoiSourceVisibilityPreferences,
     val userPois: PhoneMapUserPoiEdits,
+    /** [PhoneMapPoiSettings.showFromFar] and its changes. */
+    val showFromFar: Flow<Boolean>,
     val io: CoroutineDispatcher = Dispatchers.IO,
 )
 
@@ -515,5 +520,6 @@ internal fun phoneMapPoiDependencies(application: Application): PhoneMapPoiDepen
         files = PhoneMapPoiRepository(application),
         sourceVisibility = PhoneMapPoiSourceVisibilityPreferences(application),
         userPois = PhoneMapUserPoiEdits(rename = userPoiStore::rename, delete = userPoiStore::delete),
+        showFromFar = PhoneMapPoiSettingsPreferences(application).showFromFar(),
     )
 }

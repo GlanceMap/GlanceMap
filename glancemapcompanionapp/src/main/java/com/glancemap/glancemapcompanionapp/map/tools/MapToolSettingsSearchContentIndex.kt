@@ -153,6 +153,7 @@ internal fun poiSettingsEntries(): List<MapToolSettingsSearchEntry> =
             listOf(
                 searchSetting(R.string.map_tools_poi_icon_size),
                 searchSetting(R.string.map_tools_poi_marker_style),
+                searchSetting(R.string.map_tools_poi_show_from_far),
                 searchSetting(R.string.phone_poi_list_tap_to_center),
                 searchSetting(R.string.map_tools_poi_link_gpx_waypoint_folders),
                 searchSetting(R.string.map_tools_poi_popup_auto_close),
