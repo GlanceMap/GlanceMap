@@ -19,6 +19,9 @@ They are part of every build of the watch app. Nothing online is fetched until a
   the dot never sits on an empty map. Nothing switches while GPS is off. Leaving counts from about 200 m past the
   edge. A file picked by hand stays, even from far away, until the user has been inside it. The area is the file's
   bounding box, which can be larger than what it really covers.
+  With no map chosen, the online map used last is shown where no installed map covers the user, so also when no map is
+  installed. Where an installed map does cover them, the map stays black: they left it unchosen. Nothing switches while
+  the installed maps are being read, or when the area of one of them is unknown.
 - `OnlineMapLayerOwner` puts a Mapsforge `TileDownloadLayer` under the tracks and places. Beyond the deepest zoom a
   server has, tiles are enlarged, as the phone does for its overlays.
 - `MapRenderer` draws no map of its own then, but still adds hill shading and slope over it. Buttons, taps, settings

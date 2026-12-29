@@ -2,6 +2,7 @@ package com.glancemap.glancemapwearos.presentation.features.maps.online
 
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
 import com.glancemap.glancemapwearos.core.maps.OnlineMap
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
 import com.glancemap.glancemapwearos.core.maps.listedOnlineMaps
 import com.glancemap.glancemapwearos.core.maps.offlineMapPathOf
 import com.glancemap.glancemapwearos.core.maps.onlineMapForRow
@@ -21,12 +22,15 @@ private const val EDGE_MARGIN_DEGREES = 0.002
 
 /**
  * Decides which map is drawn. The chosen map stays the user's choice; when the setting is on, another map stands in
- * for a chosen map file while the user is outside it: a map file that covers the user, else an online map.
+ * for a chosen map file while the user is outside it: a map file that covers the user, else an online map. With no map
+ * chosen, an online map is shown where no installed map covers the user; where one does, not choosing it is respected.
  */
 internal class OnlineMapChooser(
     val settings: OnlineMapSettings,
     private val chosenMap: StateFlow<String?>,
     private val areas: () -> Map<String, GeoBounds?>,
+    /** Null while the installed maps are being read. */
+    private val installedAreas: () -> List<GeoBounds?>?,
     private val scope: CoroutineScope,
 ) {
     val hiddenMaps: Flow<Set<String>> get() = settings.hiddenOnlineMaps
@@ -60,18 +64,32 @@ internal class OnlineMapChooser(
     }
 
     fun onUserLocation(location: LatLong) {
-        val path = offlineMapPathOf(chosenMap.value)
+        val chosen = chosenMap.value
+        val path = offlineMapPathOf(chosen)
+        if (path == null && !isOnlineMapSelection(chosen)) {
+            onUserLocationWithoutMap(chosen, location)
+            return
+        }
         val maps = areas()
         outsideOf.value =
             path?.takeIf { outside.isOutside(it, maps[it], location) }?.let {
                 OutsideMap(map = it, otherMap = mapCovering(location, maps - it, current = outsideOf.value?.otherMap))
             }
     }
+
+    private fun onUserLocationWithoutMap(
+        chosen: String?,
+        location: LatLong,
+    ) {
+        val installed = installedAreas() ?: return
+        val margin = if (outsideOf.value == null) EDGE_MARGIN_DEGREES else 0.0
+        outsideOf.value = OutsideMap(map = chosen, otherMap = null).takeIf { noMapCovers(location, installed, margin) }
+    }
 }
 
-/** The chosen map file that the user is outside of, and the other map file that covers them, if any. */
+/** The chosen map file that the user is outside of, if one is chosen, and the other one that covers them, if any. */
 private data class OutsideMap(
-    val map: String,
+    val map: String?,
     val otherMap: String?,
 )
 
@@ -88,6 +106,13 @@ internal fun mapCovering(
     return current?.takeIf { maps[it]?.contains(location, EDGE_MARGIN_DEGREES) == true }
         ?: covering.minByOrNull { (_, area) -> area?.sizeInDegrees() ?: Double.MAX_VALUE }?.key
 }
+
+/** A map with an unknown area counts as covering the user, so that it never causes a switch. */
+internal fun noMapCovers(
+    location: LatLong,
+    installed: List<GeoBounds?>,
+    margin: Double,
+): Boolean = installed.all { it != null && !it.contains(location, margin) }
 
 private fun GeoBounds.sizeInDegrees(): Double = (maxLat - minLat) * (maxLon - minLon)
 

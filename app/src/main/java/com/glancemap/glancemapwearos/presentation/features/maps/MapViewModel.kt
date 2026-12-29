@@ -202,6 +202,7 @@ class MapViewModel(
             settings = settingsRepository.onlineMaps,
             chosenMap = selectedMapPath,
             areas = { mapFiles.value.associate { it.path to it.bounds } },
+            installedAreas = { installedMapBounds.value },
             scope = viewModelScope,
         )
 
