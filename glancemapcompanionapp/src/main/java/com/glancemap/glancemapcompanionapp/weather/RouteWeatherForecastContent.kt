@@ -39,7 +39,7 @@ internal fun RouteWeatherForecastContent(
     val nowLabel = if (isSavedSnapshot) updated.format(PhoneClockFormat.time) else weatherNowLabel(updated, now)
     WeatherTodaySummary(forecast, now, showDaylightLeft = !isSavedSnapshot)
     WeatherWarningsCard(forecast.weatherWarnings(now))
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.route_weather_next_hours), style = MaterialTheme.typography.titleSmall)
         val nowTile =
             WeatherHourTileData(

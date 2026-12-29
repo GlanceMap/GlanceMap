@@ -325,7 +325,7 @@ private fun FindTrailsMessage(
 @Composable
 internal fun TrailButtons(actions: List<Pair<String, () -> Unit>>) {
     // The buttons look 40 dp high and are touched over 48 dp, which already leaves a gap between two rows.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         actions.forEachIndexed { index, (label, onClick) ->
             if (index == 0) {
                 Button(onClick, contentPadding = TrailButtonPadding) { Text(label, textAlign = TextAlign.Center) }

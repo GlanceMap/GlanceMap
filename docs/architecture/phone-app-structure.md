@@ -234,9 +234,10 @@ Paddings and gaps between parts use six sizes:
 | 16 dp | Dialogs, sheets and full pages |
 | 24 dp | Between large sections, and the end of a sheet |
 
-Library, Layers and Activity follow this; other screens still mix in 6, 10 and 14 dp and are changed one screen at a
-time, with pictures before and after. Sizes that keep content clear of map buttons, the size of a drawn part (an icon,
-a track, a tick) and distances inside a graph are not part of this scale.
+Every phone screen follows this. Between the columns or buttons of a narrow row, use 4 dp where 8 dp would cut a text on
+a 360 dp wide phone in one of the app's languages. Sizes that keep content clear of map buttons, the size of a drawn part
+(an icon, a track, a tick, the dots of a grip), an inset that lines a divider up with the text beside it and distances
+inside a graph are not part of this scale.
 
 ## Settings controls
 

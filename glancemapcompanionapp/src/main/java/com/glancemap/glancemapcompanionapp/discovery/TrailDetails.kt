@@ -71,7 +71,7 @@ internal fun TrailDetails(
         TrailDetailsHeader(state, display.isMetric, edits.onBack)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.loading) TrailDetailsLoading()
             state.problem?.let { TrailDetailsProblem(it) }
@@ -276,7 +276,7 @@ private fun TrailButtonLabel(
     label: Int,
 ) {
     Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-    Text(stringResource(label), Modifier.padding(start = 6.dp), maxLines = 1)
+    Text(stringResource(label), Modifier.padding(start = 8.dp), maxLines = 1)
 }
 
-private val ButtonPadding = PaddingValues(horizontal = 14.dp)
+private val ButtonPadding = PaddingValues(horizontal = 12.dp)

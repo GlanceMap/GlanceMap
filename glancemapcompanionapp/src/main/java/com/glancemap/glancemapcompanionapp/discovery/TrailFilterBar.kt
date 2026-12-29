@@ -47,7 +47,7 @@ internal fun TrailFilterBar(
             }
             Row(
                 Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 inputs.filterKinds.forEach { kind ->

@@ -31,7 +31,7 @@ internal fun TrailFacts(
 ) {
     val profile = trail.profile ?: return
     val climb = profile.takeIf { trail.hasReliableClimb }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TrailNumbers(profile, climb, isMetric)
         climb?.let { TrailHeightGraph(it, isMetric) }
         trail.transport.forEach { TrailNotice(it.messageResource) }
@@ -69,7 +69,7 @@ private fun TrailNumbers(
             // A line that is too long breaks between two numbers, never inside one.
             shown.joinToString(" · ") { it.replace(' ', NO_BREAK_SPACE) },
             Modifier
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
                 .testTag("trail-numbers")
                 .semantics { contentDescription = description },
             style = MaterialTheme.typography.labelLarge,

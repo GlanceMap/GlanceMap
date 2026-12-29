@@ -40,7 +40,7 @@ internal fun WeatherTodaySummary(
     Row(
         Modifier.fillMaxWidth().testTag("weather-today"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         WeatherConditionIcon(forecast.current.weatherCode, Modifier.size(32.dp))
         Column(Modifier.weight(1f)) {
@@ -108,14 +108,14 @@ internal fun WeatherWarningsCard(warnings: List<WeatherWarning>) {
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
         Column(
-            Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             warnings.forEach { warning ->
                 val (icon, text) = weatherWarningLine(warning)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(icon, null, Modifier.size(16.dp))
                     Text(text, style = MaterialTheme.typography.bodySmall)

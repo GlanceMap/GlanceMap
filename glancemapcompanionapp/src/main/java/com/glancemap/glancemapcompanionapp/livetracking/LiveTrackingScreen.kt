@@ -87,7 +87,7 @@ private fun LiveTrackingScreenContent(
             LiveTrackingPageLayout(
                 mainScrollState = rememberScrollState(),
                 setupScrollState = rememberScrollState(),
-                contentSpacing = if (compactLayout) 6.dp else 10.dp,
+                contentSpacing = if (compactLayout) 8.dp else 12.dp,
                 isCompactLayout = compactLayout,
                 adaptive = adaptive,
             )
@@ -100,7 +100,7 @@ private fun LiveTrackingScreenContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(if (compactLayout) 6.dp else 12.dp),
+                    .padding(if (compactLayout) 8.dp else 12.dp),
             verticalArrangement = Arrangement.spacedBy(layout.contentSpacing),
         ) {
             when {

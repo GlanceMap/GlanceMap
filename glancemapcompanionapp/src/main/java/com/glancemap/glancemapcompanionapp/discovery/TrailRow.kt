@@ -32,7 +32,7 @@ internal fun TrailRow(
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onOpen)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

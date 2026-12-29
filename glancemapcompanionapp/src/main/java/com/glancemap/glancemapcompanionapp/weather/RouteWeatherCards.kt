@@ -47,12 +47,12 @@ internal fun WeatherDayRow(
             .testTag("weather-day-${day.date}")
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { stateDescription = expansion }
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(weatherDayLabel(date, today), Modifier.width(84.dp), style = MaterialTheme.typography.bodyMedium)
             WeatherNotableRain(day.precipitationProbabilityPercent, Modifier.width(40.dp), TextAlign.End)
-            WeatherConditionIcon(day.weatherCode, Modifier.padding(horizontal = 10.dp).size(22.dp))
+            WeatherConditionIcon(day.weatherCode, Modifier.padding(horizontal = 8.dp).size(22.dp))
             Text(
                 weatherDayNoteText(forecast.dayNote(day)),
                 Modifier.weight(1f),
@@ -68,13 +68,13 @@ internal fun WeatherDayRow(
             )
             Text(
                 weatherTemperature(day.maximumTemperatureCelsius),
-                Modifier.padding(start = 6.dp),
+                Modifier.padding(start = 8.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Icon(
                 if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                 null,
-                Modifier.padding(start = 6.dp).size(20.dp),
+                Modifier.padding(start = 8.dp).size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

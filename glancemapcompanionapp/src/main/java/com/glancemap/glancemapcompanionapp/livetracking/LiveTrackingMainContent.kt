@@ -213,7 +213,7 @@ internal fun ColumnScope.MainTrackingContent(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                     Text(
                         when {
                             isStartingSession -> stringResource(R.string.live_tracking_action_starting)
@@ -233,7 +233,7 @@ internal fun ColumnScope.MainTrackingContent(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                     Text(stringResource(R.string.common_action_stop))
                 }
             }
@@ -442,7 +442,7 @@ internal fun ColumnScope.MainTrackingContent(
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(modifier = Modifier.size(6.dp))
+                Spacer(modifier = Modifier.size(8.dp))
                 Text(
                     stringResource(
                         if (isDeletingTracks) {
@@ -482,7 +482,7 @@ internal fun ColumnScope.MainTrackingContent(
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(modifier = Modifier.size(6.dp))
+        Spacer(modifier = Modifier.size(8.dp))
         Text(
             text =
                 stringResource(
