@@ -1,5 +1,13 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryGpxKind
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
+import com.glancemap.glancemapcompanionapp.library.gpxKind
+import com.glancemap.glancemapcompanionapp.library.routeActivity
+import com.glancemap.glancemapcompanionapp.library.withPresetFolders
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -125,6 +133,53 @@ class PhoneGpxFolderSourceTest {
         assertEquals("New Route", newItem?.displayName)
     }
 
+    @Test
+    fun aGlanceMapRecordingInTheFolderIsARecordingAndCountsAsItsOwnActivity() {
+        val item = PhoneLibraryItem.FolderGpx(folderItem(recordedRide))
+        val organization = PhoneLibraryOrganization().withPresetFolders()
+
+        assertTrue(item.item.isRecording)
+        assertEquals(4_560.0, item.item.activityStatistics?.durationSeconds)
+        assertEquals(PhoneLibraryGpxKind.RECORDING, item.gpxKind())
+        assertEquals(PhoneLibraryActivity.BIKE, organization.entry(item).activity)
+        assertEquals(PhoneActivityProfile.BIKE, item.routeActivity(organization))
+
+        val corrected = organization.classify(item, PhoneLibraryActivity.HIKE)
+        assertEquals(PhoneActivityProfile.HIKE, item.routeActivity(corrected))
+    }
+
+    @Test
+    fun aRecordingInTheFolderKeepsItsPlaceAndColourAndFollowsShowSavedActivity() {
+        val recording = folderItem(recordedRide).copy(enabled = true)
+        val organization = PhoneLibraryOrganization().withPresetFolders()
+
+        // A saved recording would sort into Activity Bike and take that folder's colour.
+        assertNull(organization.entry(PhoneLibraryItem.FolderGpx(recording)).folderId)
+        val overlays = listOf(recording).enabledOverlays(globalVisible = true, organization = organization)
+        assertEquals(listOf<PhoneMapGpxSettings?>(null), overlays.map(PhoneMapGpxOverlay::settings))
+        val hidden = listOf(recording).enabledOverlays(globalVisible = true, showSavedActivities = false)
+        assertEquals(emptyList<PhoneMapGpxOverlay>(), hidden)
+    }
+
+    @Test
+    fun aPlainGpxInTheFolderIsAPlannedRoute() {
+        val item = PhoneLibraryItem.FolderGpx(folderItem(validGpx))
+        val organization = PhoneLibraryOrganization().withPresetFolders()
+
+        assertFalse(item.item.isRecording)
+        assertNull(item.item.activityStatistics)
+        assertEquals(PhoneLibraryGpxKind.ROUTE, item.gpxKind())
+        assertEquals(PhoneLibraryActivity.HIKE, organization.entry(item).activity)
+        assertNull(organization.entry(item).folderId)
+        val shown = listOf(item.item.copy(enabled = true))
+        assertEquals(1, shown.enabledOverlays(globalVisible = true, showSavedActivities = false).size)
+    }
+
+    private fun folderItem(gpx: String): PhoneMapGpxItem {
+        val source = folderFile("content://provider/document/one", "one.gpx")
+        return requireNotNull(phoneGpxFolderTrackItem(source) { ByteArrayInputStream(gpx.toByteArray()) })
+    }
+
     private fun folderFile(
         uri: String,
         name: String,
@@ -146,6 +201,21 @@ class PhoneGpxFolderSourceTest {
             """
             <gpx version="1.1">
               <trk><name>GPX title</name><trkseg>
+                <trkpt lat="46.0" lon="11.0" />
+                <trkpt lat="46.1" lon="11.1" />
+              </trkseg></trk>
+            </gpx>
+            """.trimIndent()
+
+        val recordedRide =
+            """
+            <gpx version="1.1" xmlns:gmap="https://glancemap.app/gpx/extensions/1">
+              <metadata><extensions>
+                <gmap:activityType>recording</gmap:activityType>
+                <gmap:activityProfile>BIKE</gmap:activityProfile>
+                <gmap:durationSeconds>4560</gmap:durationSeconds>
+              </extensions></metadata>
+              <trk><trkseg>
                 <trkpt lat="46.0" lon="11.0" />
                 <trkpt lat="46.1" lon="11.1" />
               </trkseg></trk>

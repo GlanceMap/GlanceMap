@@ -169,8 +169,8 @@ internal fun PhoneLibraryItem.icon(organization: PhoneLibraryOrganization): Imag
         Icons.Filled.Hiking
     } else {
         when (this) {
-            is PhoneLibraryItem.Gpx -> if (route.isRecording) Icons.Filled.Timeline else Icons.Filled.Route
-            is PhoneLibraryItem.FolderGpx -> Icons.Filled.Route
+            is PhoneLibraryItem.Gpx, is PhoneLibraryItem.FolderGpx ->
+                if (gpxKind() == PhoneLibraryGpxKind.RECORDING) Icons.Filled.Timeline else Icons.Filled.Route
             is PhoneLibraryItem.ReceivedGpx -> Icons.Filled.Description
             is PhoneLibraryItem.Pois -> Icons.Filled.Place
             is PhoneLibraryItem.OfflineMap -> Icons.Filled.Map

@@ -94,7 +94,7 @@ internal fun RouteLibraryRoute.routeSortFacts(): PhoneLibraryRouteSortFacts =
 internal fun PhoneLibraryItem.routeSortFacts(): PhoneLibraryRouteSortFacts? =
     when (this) {
         is PhoneLibraryItem.Gpx -> route.routeSortFacts()
-        is PhoneLibraryItem.FolderGpx -> PhoneLibraryRouteSortFacts(item.isRecording)
+        is PhoneLibraryItem.FolderGpx -> item.sortFacts ?: PhoneLibraryRouteSortFacts(item.isRecording)
         else -> null
     }
 

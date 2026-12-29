@@ -30,8 +30,11 @@ read, not saved:
   Hike; the activity is the user's choice, else the recorded `gmap:activityProfile`;
 - a route drawn or generated in the app (`RouteLibraryRoute.createdInApp`) goes to My
   creation;
-- anything else, such as an imported GPX or a file received from the watch that is not
-  in the managed library, stays at the root.
+- anything else, such as an imported GPX, a file received from the watch that is not
+  in the managed library or any file of the chosen GPX folder, stays at the root.
+
+A GPX-folder file with GlanceMap's recording data is still a recording (`phoneGpxFolderTrackLoad`): it shows its
+statistics, answers to the Recorded chip and counts as the activity it was recorded with. Only its place is left alone.
 
 `saveGeneratedRoute` records `createdInApp = true` and discovered trails record
 `false`. Other saves leave it unset, like routes indexed before the field existed,
@@ -102,8 +105,8 @@ backpack's, and luggage starts at zero, so an update changes no figure.
 The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
 Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded
 activity, made in the app), so a route sorted into a preset automatically takes that
-folder's appearance, just as the Library shows it. Tracks without facts, such as
-files from a chosen GPX folder, follow saved placement only.
+folder's appearance, just as the Library shows it. Files from a chosen GPX folder
+follow saved placement only: their facts hold just the recorded activity.
 
 ## Direction arrows
 

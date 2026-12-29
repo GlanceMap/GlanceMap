@@ -10,6 +10,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.diagnostics.PhonePerformanceTelemetry
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganization
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryRouteSortFacts
 import com.glancemap.glancemapcompanionapp.library.routeActivity
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
@@ -463,7 +464,14 @@ internal fun phoneGpxFolderTrackLoad(
             track = PhoneMapGpxTrack(source.id, parsed.points),
             enabled = false,
             isEditable = source.isWritable,
+            isRecording = parsed.activityStatistics != null,
             activityStatistics = parsed.activityStatistics,
+            // Not as a recording here: a file of the user's own folder stays where it is in the Library.
+            sortFacts =
+                PhoneLibraryRouteSortFacts(
+                    isRecording = false,
+                    activityProfile = parsed.activityStatistics?.activityProfile,
+                ),
         )
     }
 
