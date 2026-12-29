@@ -312,4 +312,5 @@
     <string name="weather_map_route_wet">%1$s en tu ruta, %2$s–%3$s</string>
     <string name="weather_map_wet">%1$s prevista, %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, y más después</string>
+    <string name="library_offline_maps_hint">Funciona sin señal</string>
 </resources>

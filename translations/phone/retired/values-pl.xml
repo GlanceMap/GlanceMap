@@ -316,4 +316,5 @@
     <string name="weather_map_route_wet">%1$s na Twojej trasie, %2$s–%3$s</string>
     <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, później znowu</string>
+    <string name="library_offline_maps_hint">Działa bez sygnału</string>
 </resources>

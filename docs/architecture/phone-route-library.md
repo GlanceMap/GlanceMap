@@ -12,6 +12,9 @@ SharedPreferences `phone_library_add_buttons`): all are on until switched off, s
 stays open on a switch, so the button is seen to come and go. The entries stay in the menu either way. With all of a
 tab's switches off there is no bar. Three buttons stand with their icon above the name, to fit a narrow phone. While
 routes are selected, the bar holds only Move to folder.
+Each tab remembers how far its list is scrolled, and so does each place opened in it, such as a folder, a POI file or
+the Maps tab's Offline data (`PhoneLibraryListPositions`): going back finds the list where it was left, and opening a
+place again starts at its top.
 The header keeps the ⋮ button's place before the list publishes its menu, so the tabs do not move when the
 Library opens or comes back from settings.
 

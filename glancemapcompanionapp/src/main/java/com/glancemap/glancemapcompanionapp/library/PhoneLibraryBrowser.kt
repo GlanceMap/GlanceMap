@@ -3,15 +3,15 @@ package com.glancemap.glancemapcompanionapp.library
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.discovery.bavaria.BavariaTrailsOnPhone
@@ -77,6 +78,7 @@ internal val phoneLibraryBrowseSaver =
 internal data class PhoneLibraryBrowserPresentation(
     val browse: PhoneLibraryBrowseState,
     val navigation: PhoneLibraryBrowserActions,
+    val scroll: LazyListState,
     val allItems: List<PhoneLibraryItem> = emptyList(),
     val searchFocus: FocusRequester? = null,
     val selection: PhoneLibrarySelection = PhoneLibrarySelection(),
@@ -121,7 +123,7 @@ internal fun LibraryBrowserList(
 ) {
     val browse = browser.browse
     val navigation = browser.navigation
-    val listState = rememberLazyListState()
+    val listState = browser.scroll
     val poiPoints = rememberLibraryPoiPoints(state.filter, browse, mapState, actions)
     val searchFocus = remember { FocusRequester() }
     var searchWasOpen by rememberSaveable { mutableStateOf(state.searchOpen) }
@@ -160,10 +162,36 @@ internal fun LibraryBrowserList(
     }
 }
 
-/** Bundles show their section picker and back row above the search row. */
+/** Bundles show their back row and section picker above the search row. */
 internal fun librarySearchItemIndex(filter: PhoneLibraryFilter): Int {
     val rowsAboveSearch = if (filter == PhoneLibraryFilter.BUNDLES) 2 else 0
     return rowsAboveSearch
+}
+
+/** Like an open folder's header: back to the Maps tab, the screen's name, and a refresh. */
+@Composable
+private fun LibraryOfflineDataHeader(
+    state: PhoneLibraryListState,
+    actions: PhoneLibraryActions,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(
+            onClick = { actions.onFilterChanged(PhoneLibraryFilter.MAPS) },
+            modifier = Modifier.testTag("library-offline-back"),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_action_back))
+        }
+        Text(
+            stringResource(R.string.library_filter_bundles),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        IconButton(onClick = actions.onRefresh, enabled = !state.isLoading && !state.isImporting) {
+            Icon(Icons.Filled.Refresh, stringResource(R.string.library_refresh))
+        }
+    }
 }
 
 private fun LazyListScope.libraryBrowserHeaderEntries(
@@ -176,20 +204,8 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
     val browse = browser.browse
     val navigation = browser.navigation
     if (state.filter == PhoneLibraryFilter.BUNDLES) {
+        item(key = "back-to-maps") { LibraryOfflineDataHeader(state, actions) }
         item(key = "offline-sections") { LibraryOfflineSections(browse, navigation.onBrowse) }
-    }
-    if (state.filter == PhoneLibraryFilter.BUNDLES) {
-        item(key = "back-to-maps") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { actions.onFilterChanged(PhoneLibraryFilter.MAPS) }) {
-                    Text(stringResource(R.string.map_tool_maps_title))
-                }
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = actions.onRefresh, enabled = !state.isLoading && !state.isImporting) {
-                    Icon(Icons.Filled.Refresh, stringResource(R.string.library_refresh))
-                }
-            }
-        }
     }
     if (state.searchOpen || browse.query.isNotEmpty()) {
         item(key = "search") {

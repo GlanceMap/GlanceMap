@@ -4,10 +4,14 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.*
@@ -47,8 +51,35 @@ class PhoneLibraryOfflineUiTest {
         composeRule.onNodeWithTag("library-list").performScrollToNode(hasTestTag("library-offline-data"))
         composeRule.onNodeWithTag("library-offline-data").performClick()
         composeRule.onNodeWithTag("library-offline-ELEVATION").assertExists()
-        composeRule.onNodeWithText(label(R.string.map_tool_maps_title)).performClick()
+        composeRule.onNodeWithTag("library-offline-back").performClick()
         composeRule.onNodeWithTag("library-offline-ELEVATION").assertDoesNotExist()
+    }
+
+    @Test fun goingBackFindsTheMapsListWhereItWas() {
+        val state = mutableStateOf(libraryTestMapState(composeRule.activity))
+        val filter = mutableStateOf(PhoneLibraryFilter.MAPS)
+        composeRule.setContent {
+            MaterialTheme {
+                // A low panel, so the offline maps start below the edge.
+                Box(Modifier.height(140.dp)) {
+                    LibraryPanelContent(
+                        PhoneLibraryListState(emptyList(), filter.value),
+                        state.value,
+                        libraryTestMapActions(state),
+                        libraryTestActions().copy(onFilterChanged = { filter.value = it }),
+                    )
+                }
+            }
+        }
+        val opener = composeRule.onNodeWithTag("library-offline-data")
+        composeRule.onNodeWithTag("library-list").performScrollToNode(hasTestTag("library-offline-data"))
+        composeRule.onNodeWithTag("library-online-count").assertIsNotDisplayed()
+        val before = opener.getUnclippedBoundsInRoot()
+
+        opener.performClick()
+        composeRule.onNodeWithTag("library-offline-back").assertIsDisplayed().performClick()
+
+        assertEquals(before, opener.getUnclippedBoundsInRoot())
     }
 
     @Test fun sectionsShowStandaloneFilesAndFolderActionsUseTheirOwnSources() {

@@ -298,7 +298,6 @@
     <string name="library_map_details">"Kartendetails"</string>
     <string name="library_online_maps">"Online-Karten"</string>
     <string name="library_online_maps_hint">"Verbindung erforderlich"</string>
-    <string name="library_offline_maps_hint">"Funktioniert ohne Netz"</string>
     <string name="library_offline_areas">"Offline-Gebiete"</string>
     <string name="library_offline_elevation">"Höhe"</string>
     <string name="library_offline_add_files">"Dateien hinzufügen"</string>

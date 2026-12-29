@@ -526,7 +526,6 @@ Pourquoi cela serait utile :
     <string name="library_map_details">"Détails de la carte"</string>
     <string name="library_online_maps">"Cartes en ligne"</string>
     <string name="library_online_maps_hint">"Connexion nécessaire"</string>
-    <string name="library_offline_maps_hint">"Fonctionne sans réseau"</string>
     <string name="library_offline_areas">"Zones hors ligne"</string>
     <string name="library_offline_elevation">"Altitude"</string>
     <string name="library_offline_add_files">"Ajouter des fichiers"</string>

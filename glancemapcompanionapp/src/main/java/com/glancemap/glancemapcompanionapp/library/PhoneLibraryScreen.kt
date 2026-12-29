@@ -134,6 +134,7 @@ internal fun LibraryPanelContent(
             browse.folderId,
         )
     val sort = rememberPhoneLibrarySort(state.filter)
+    val scroll = rememberLibraryListScroll(state.filter, browse)
     val onMapKeys = if (browse.onMapOnly) phoneLibraryOnMapState(state.items, mapState).shownKeys else emptySet()
     val onWatchKeys = rememberLibraryOnWatchKeys(state, actions)
     val chipKeys = PhoneLibraryChipKeys(onMapKeys, onWatchKeys)
@@ -197,6 +198,7 @@ internal fun LibraryPanelContent(
                     selectedKey = item.key
                 }
             },
+            scroll,
             state.items,
             selection = selection,
             sort = sort.sort,

@@ -35,7 +35,7 @@ internal fun LazyListScope.libraryMapSourceEntries(
     if (onlineSources.isNotEmpty()) {
         item(key = "online-maps") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LibraryMapSectionHeader(R.string.library_online_maps, R.string.library_online_maps_hint) {
+                LibraryMapSectionHeader(R.string.library_online_maps, hint = R.string.library_online_maps_hint) {
                     val count = onlineSources.size
                     Text(
                         pluralStringResource(R.plurals.library_online_maps_count, count, count),
@@ -50,7 +50,7 @@ internal fun LazyListScope.libraryMapSourceEntries(
         }
     }
     item(key = "offline-maps") {
-        LibraryMapSectionHeader(R.string.library_offline_maps, R.string.library_offline_maps_hint) {
+        LibraryMapSectionHeader(R.string.library_offline_maps) {
             // Elevation and routing files shared by maps, plus area downloads, are managed on their own screen.
             if (onOpenOfflineData != null) {
                 IconButton(onClick = onOpenOfflineData, modifier = Modifier.testTag("library-offline-data")) {
@@ -67,13 +67,13 @@ internal fun LazyListScope.libraryMapSourceEntries(
 @Composable
 private fun LibraryMapSectionHeader(
     @StringRes title: Int,
-    @StringRes hint: Int,
+    @StringRes hint: Int? = null,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+            hint?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         }
         trailing()
     }

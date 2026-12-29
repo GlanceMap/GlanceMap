@@ -26,7 +26,6 @@
         <item quantity="one">%1$d map</item>
         <item quantity="other">%1$d maps</item>
     </plurals>
-    <string name="library_offline_maps_hint">Works without signal</string>
     <string name="library_route_summary" translatable="false">%1$s · %2$s</string>
     <string name="library_kind_summary">%1$s · %2$s</string>
     <string name="library_route_estimated_time">~%1$s</string>
