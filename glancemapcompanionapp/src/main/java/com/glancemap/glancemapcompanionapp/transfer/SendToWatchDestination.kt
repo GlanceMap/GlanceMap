@@ -179,7 +179,7 @@ private fun SendToWatchSections(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(state.pageScrollState)
-                    .padding(end = 10.dp)
+                    .padding(end = 8.dp)
             } else {
                 Modifier.fillMaxWidth()
             },

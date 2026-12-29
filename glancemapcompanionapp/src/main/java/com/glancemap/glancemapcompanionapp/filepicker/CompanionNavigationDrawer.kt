@@ -115,7 +115,7 @@ private fun CompanionMenuFooter(
     debugCaptureActive: Boolean,
     actions: CompanionMenuActions,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
         CompanionDrawerFooterItem(
             icon = Icons.Filled.BugReport,
             label = stringResource(R.string.menu_footer_debug),

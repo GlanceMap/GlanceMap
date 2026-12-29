@@ -47,7 +47,7 @@ internal fun CompanionWatchMenu(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp)
+                .padding(4.dp)
                 .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 .padding(vertical = 2.dp),
     ) {

@@ -125,7 +125,7 @@ internal fun FilePickerDownloadSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement =
                     Arrangement.spacedBy(
-                        if (isCompactScreen) 6.dp else 8.dp,
+                        if (isCompactScreen) 4.dp else 8.dp,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -634,7 +634,7 @@ internal fun FilePickerHistorySection(
             } else {
                 Modifier.fillMaxWidth()
             },
-        containerPadding = PaddingValues(start = 10.dp, top = 0.dp, end = 10.dp, bottom = 10.dp),
+        containerPadding = PaddingValues(start = 12.dp, top = 0.dp, end = 12.dp, bottom = 12.dp),
         titleContentSpacing = 2.dp,
         headerAction = {
             TextButton(
@@ -679,15 +679,15 @@ internal fun FilePickerHistorySection(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         LazyColumn(
                             state = historyListState,
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .padding(end = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    .padding(end = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(uiState.history, key = { it.id }) { item ->
                                 HistoryRow(item)

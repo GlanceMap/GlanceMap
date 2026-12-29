@@ -73,8 +73,8 @@ internal fun DownloadActionButton(
 internal fun SectionCard(
     title: String,
     modifier: Modifier = Modifier,
-    containerPadding: PaddingValues = PaddingValues(10.dp),
-    titleContentSpacing: Dp = 6.dp,
+    containerPadding: PaddingValues = PaddingValues(12.dp),
+    titleContentSpacing: Dp = 8.dp,
     headerAction: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {

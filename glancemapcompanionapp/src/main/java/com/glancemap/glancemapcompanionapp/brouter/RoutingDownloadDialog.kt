@@ -211,7 +211,7 @@ internal fun RoutingDownloadDialog(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(end = 10.dp)
+                            .padding(end = 8.dp)
                             .verticalScroll(routingScrollState),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -229,8 +229,6 @@ internal fun RoutingDownloadDialog(
                         stringResource(R.string.routing_select_watch_label),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    androidx.compose.foundation.layout
-                        .Spacer(modifier = Modifier.size(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

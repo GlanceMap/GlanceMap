@@ -48,7 +48,7 @@ internal fun PoiImportProgressSection(
             status = currentStatus,
             showBusySpinner = showsPoiImportBusySpinner(poiImportProgress.isRunning, currentStatus),
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         LinearProgressIndicator(
             progress = { progressValue },
             modifier = Modifier.fillMaxWidth(),

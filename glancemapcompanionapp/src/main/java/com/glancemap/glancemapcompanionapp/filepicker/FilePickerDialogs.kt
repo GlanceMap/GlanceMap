@@ -196,7 +196,7 @@ internal fun ManagePhoneFilesDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     stringResource(R.string.transfer_manage_downloads_message),
@@ -467,7 +467,7 @@ internal fun FilePickerQuickGuideDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(end = 10.dp)
+                                .padding(end = 8.dp)
                                 .verticalScroll(bodyScrollState),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {

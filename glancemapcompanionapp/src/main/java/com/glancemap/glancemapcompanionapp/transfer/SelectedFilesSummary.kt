@@ -105,7 +105,7 @@ private fun SelectedFilesList(fileNames: List<String>) {
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(scrollState)
-                    .padding(end = 10.dp),
+                    .padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             fileNames.forEachIndexed { index, fileName ->

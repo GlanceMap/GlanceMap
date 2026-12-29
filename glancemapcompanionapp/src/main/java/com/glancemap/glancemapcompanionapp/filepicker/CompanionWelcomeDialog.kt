@@ -40,14 +40,14 @@ import com.glancemap.glancemapcompanionapp.R
 internal fun CompanionWelcomeDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            modifier = Modifier.padding(20.dp).widthIn(max = 440.dp).testTag("companion-welcome"),
+            modifier = Modifier.padding(16.dp).widthIn(max = 440.dp).testTag("companion-welcome"),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface,
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     CompanionWelcomeHeader()
                     CompanionWelcomeFeatures()
@@ -65,7 +65,7 @@ internal fun CompanionWelcomeDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun CompanionWelcomeFeatures() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CompanionWelcomeRow(Icons.Filled.FolderOpen, R.string.library_title, R.string.phone_welcome_library)
         CompanionWelcomeRow(Icons.Filled.Layers, R.string.map_navigation_layers, R.string.phone_welcome_layers)
         CompanionWelcomeRow(Icons.Filled.Today, R.string.map_navigation_hike, R.string.phone_welcome_activity)

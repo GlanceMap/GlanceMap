@@ -301,14 +301,14 @@ internal fun RefugesImportDialog(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(end = 10.dp)
+                            .padding(end = 8.dp)
                             .verticalScroll(importPoiScrollState),
                 ) {
                     Text(
                         stringResource(R.string.refuges_select_watch_label),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -380,7 +380,7 @@ internal fun RefugesImportDialog(
                         }
                     }
                     if (uiState.selectedWatch != null && !selectedWatchReachable) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             stringResource(
                                 R.string.refuges_watch_disconnected_hint,
@@ -390,25 +390,25 @@ internal fun RefugesImportDialog(
                             color = MaterialTheme.colorScheme.error,
                         )
                     } else if (uiState.availableWatches.isEmpty()) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             stringResource(R.string.refuges_no_watches_hint),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     } else if (uiState.selectedWatch == null) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             stringResource(R.string.refuges_select_watch_hint_for_map),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         stringResource(R.string.refuges_source_label),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier =
                             Modifier
@@ -434,12 +434,12 @@ internal fun RefugesImportDialog(
                         )
                     }
                     if (selectedSource == PoiImportSource.REFUGES) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             stringResource(R.string.refuges_source_description),
                             style = MaterialTheme.typography.bodySmall,
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -455,19 +455,19 @@ internal fun RefugesImportDialog(
                             )
                         }
                     } else {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             stringResource(R.string.refuges_osm_categories_hint),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     if (requiresOsmTypeSelection) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             stringResource(R.string.refuges_osm_categories_label),
                             style = MaterialTheme.typography.labelSmall,
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         OsmPoiCategoryPresetChips(
                             presets = osmCategoryPresets,
                             selectedIds = selectedOsmCategoryIds,
@@ -475,7 +475,7 @@ internal fun RefugesImportDialog(
                                 selectedOsmCategoryIds = presetIds
                             },
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         OsmPoiCategorySelectionGroup(
                             options = osmCategoryOptions,
                             selectedIds = selectedOsmCategoryIds,
@@ -498,12 +498,12 @@ internal fun RefugesImportDialog(
                         }
                     }
                     if (selectedSource == PoiImportSource.REFUGES) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             stringResource(R.string.refuges_point_types_label),
                             style = MaterialTheme.typography.labelSmall,
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         RefugesTypePresetChips(
                             presets = pointTypePresets,
                             selectedIds = selectedTypeIds,
@@ -511,7 +511,7 @@ internal fun RefugesImportDialog(
                                 selectedTypeIds = presetIds
                             },
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         RefugesTypeSelectionGroup(
                             options = pointTypeOptions,
                             selectedIds = selectedTypeIds,
@@ -534,12 +534,12 @@ internal fun RefugesImportDialog(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         stringResource(R.string.refuges_select_area_source_label),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Box(modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = { areaMethodMenuExpanded = true },
@@ -593,12 +593,12 @@ internal fun RefugesImportDialog(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         areaMethodDescription,
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     when (areaMethod) {
                         PoiAreaMethod.WATCH_MAP -> {
@@ -606,7 +606,7 @@ internal fun RefugesImportDialog(
                                 stringResource(R.string.refuges_select_map_on_watch_label),
                                 style = MaterialTheme.typography.labelSmall,
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -656,7 +656,7 @@ internal fun RefugesImportDialog(
                                 }
                             }
                             if (uiState.selectedWatch != null && !selectedWatchReachable) {
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     stringResource(
                                         R.string.refuges_watch_map_disconnected_hint,
@@ -666,27 +666,27 @@ internal fun RefugesImportDialog(
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             } else if (isLoadingWatchInstalledMaps) {
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     stringResource(R.string.refuges_loading_watch_maps),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             } else if (!watchInstalledMapsStatusMessage.isNullOrBlank()) {
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     watchInstalledMapsStatusMessage.orEmpty(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             } else if (uiState.selectedWatch != null && watchInstalledMaps.isEmpty()) {
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     stringResource(R.string.refuges_no_watch_maps_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
                             if (selectedMapCandidate != null) {
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     stringResource(
                                         R.string.refuges_area_bbox,
@@ -702,7 +702,7 @@ internal fun RefugesImportDialog(
                                 stringResource(R.string.refuges_region_preset_label),
                                 style = MaterialTheme.typography.labelSmall,
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -735,7 +735,7 @@ internal fun RefugesImportDialog(
                                     },
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Box(modifier = Modifier.fillMaxWidth()) {
                                 OutlinedButton(
                                     onClick = { regionMenuExpanded = true },
@@ -772,7 +772,7 @@ internal fun RefugesImportDialog(
                                     }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             if (bboxInput.isBlank()) {
                                 Text(
                                     stringResource(R.string.refuges_select_preset_hint),
@@ -802,7 +802,7 @@ internal fun RefugesImportDialog(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             if (bboxInput.isBlank()) {
                                 Text(
                                     stringResource(R.string.refuges_no_map_area_selected),
@@ -821,7 +821,7 @@ internal fun RefugesImportDialog(
                                 stringResource(R.string.refuges_manual_bbox_hint),
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            Spacer(modifier = Modifier.height(10.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
                             OutlinedTextField(
                                 value = bboxInput,
                                 onValueChange = { bboxInput = it },
@@ -831,7 +831,7 @@ internal fun RefugesImportDialog(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = fileNameInput,
                         onValueChange = { fileNameInput = it },

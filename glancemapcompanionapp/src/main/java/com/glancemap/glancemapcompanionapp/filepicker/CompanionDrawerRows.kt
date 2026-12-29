@@ -34,13 +34,13 @@ import androidx.compose.ui.unit.dp
 
 // The menu stays at half the screen (~180dp on a phone), so rows use tighter padding and a
 // smaller switch than NavigationDrawerItem to keep every label on one line.
-private val rowHorizontalPadding = 10.dp
+private val rowHorizontalPadding = 8.dp
 private val rowIconSize = 20.dp
 private val compactSwitchWidth = 38.dp
 private const val COMPACT_SWITCH_SCALE = 0.7f
 
 // Lines sub-items up with the labels of rows that have an icon.
-internal val drawerSubItemIndent = rowIconSize + 10.dp
+internal val drawerSubItemIndent = rowIconSize + 8.dp
 
 internal sealed interface DrawerRowAction {
     data class Navigate(
@@ -94,7 +94,7 @@ internal fun CompanionDrawerRow(
                 .then(interaction)
                 .padding(start = startPadding, end = rowHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (icon != null) {
             Icon(
@@ -165,7 +165,7 @@ internal fun CompanionDrawerSectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 2.dp),
     )
 }
 
@@ -184,7 +184,7 @@ internal fun RowScope.CompanionDrawerFooterItem(
                 .clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = description }
-                .padding(vertical = 6.dp),
+                .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(rowIconSize))
