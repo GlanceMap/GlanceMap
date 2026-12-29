@@ -15,6 +15,8 @@ internal data class WeatherMapTarget(
     val bounds: WeatherMapArea,
     val startEpochSeconds: Long,
     val endEpochSeconds: Long,
+    /** What the map shows around a place, which sizes a new forecast; null around a walk. */
+    val view: WeatherMapSpan? = null,
 )
 
 internal enum class WeatherMapFailure {
@@ -143,9 +145,11 @@ internal class WeatherMapController(
         }
     }
 
+    /** Zoomed out since, the smaller area stays on the map while a larger one loads. */
     private fun WeatherMapForecast.isFreshFor(target: WeatherMapTarget): Boolean =
         nowEpochMillis() - fetchedAtEpochMillis in 0L..WEATHER_MAP_FRESH_MILLIS &&
-            covers(maxOf(target.startEpochSeconds, fetchedAtEpochMillis / MILLIS_PER_SECOND), target.endEpochSeconds)
+            covers(maxOf(target.startEpochSeconds, fetchedAtEpochMillis / MILLIS_PER_SECOND), target.endEpochSeconds) &&
+            target.view?.let(grid.area::isLargeEnoughFor) != false
 
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
@@ -178,7 +182,7 @@ internal fun weatherMapRequest(
     target: WeatherMapTarget,
     nowEpochSeconds: Long,
 ): WeatherMapRequestPlan {
-    val area = weatherMapAreaAround(target.bounds)
+    val area = weatherMapAreaAround(target.bounds, target.view)
     val end = minOf(target.endEpochSeconds, nowEpochSeconds + FORECAST_AHEAD_SECONDS)
     return when {
         area == null -> WeatherMapRequestPlan.Refused(WeatherMapFailure.AREA)

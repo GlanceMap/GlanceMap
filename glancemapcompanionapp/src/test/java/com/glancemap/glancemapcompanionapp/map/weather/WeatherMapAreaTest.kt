@@ -1,5 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.weather
 
+import androidx.compose.ui.unit.IntSize
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,6 +26,40 @@ class WeatherMapAreaTest {
 
         assertEquals(47.0 - 8_000.0 / METERS, area.south, 1e-6)
         assertEquals(47.6 + 8_000.0 / METERS, area.north, 1e-6)
+    }
+
+    @Test
+    fun `around a place the area is what the map shows, from 24 to 100 km a side`() {
+        assertSides(60.0 to 77.0, areaFor(WeatherMapSpan(77_000.0, 60_000.0)))
+        assertSides(24.0 to 24.0, areaFor(WeatherMapSpan(3_000.0, 1_500.0)))
+        assertSides(100.0 to 100.0, areaFor(WeatherMapSpan(900_000.0, 400_000.0)))
+        assertSides(24.0 to 53.0, areaFor(WeatherMapSpan(53_000.0, 20_000.0)))
+        assertSides(24.0 to 24.0, areaFor(view = null))
+        assertTrue(weatherMapGridOver(areaFor(WeatherMapSpan(900_000.0, 900_000.0))).size <= WEATHER_MAP_MAX_POINTS)
+    }
+
+    @Test
+    fun `the ground shown follows the window, its scale and the way the map is turned`() {
+        val window = IntSize(1_000, 2_000)
+        val camera = PhoneMapCameraSnapshot(47.0, 11.0, zoom = 10.0, groundResolutionMetersPerPixel = 30.0)
+
+        assertEquals(WeatherMapSpan(60_000.0, 30_000.0), weatherMapSpan(window, camera))
+        val turned = requireNotNull(weatherMapSpan(window, camera.copy(bearingDegrees = -90f)))
+        assertEquals(30_000.0, turned.northSouthMeters, 1.0)
+        assertEquals(60_000.0, turned.eastWestMeters, 1.0)
+        assertNull(weatherMapSpan(window, camera.copy(groundResolutionMetersPerPixel = null)))
+    }
+
+    @Test
+    fun `an area is large enough until the map is zoomed well out of it`() {
+        val area = areaFor(WeatherMapSpan(60_000.0, 30_000.0))
+
+        assertTrue(area.isLargeEnoughFor(WeatherMapSpan(60_000.0, 30_000.0)))
+        assertTrue("a turned phone", area.isLargeEnoughFor(WeatherMapSpan(30_000.0, 60_000.0)))
+        assertTrue("zoomed in", area.isLargeEnoughFor(WeatherMapSpan(2_000.0, 1_000.0)))
+        assertFalse("zoomed out", area.isLargeEnoughFor(WeatherMapSpan(120_000.0, 60_000.0)))
+        val largest = areaFor(WeatherMapSpan(100_000.0, 100_000.0))
+        assertTrue("never larger", largest.isLargeEnoughFor(WeatherMapSpan(900_000.0, 900_000.0)))
     }
 
     @Test
@@ -62,6 +98,20 @@ class WeatherMapAreaTest {
         assertFalse(area.contains(area.copy(east = 11.3)))
         assertTrue(area.contains(GeoPoint(47.1, 11.1)))
         assertFalse(area.contains(GeoPoint(47.3, 11.1)))
+    }
+
+    private fun areaFor(view: WeatherMapSpan?): WeatherMapArea {
+        val place = requireNotNull(weatherMapBounds(listOf(GeoPoint(47.0, 11.0))))
+        return requireNotNull(weatherMapAreaAround(place, view))
+    }
+
+    /** [kilometers] from west to east and from south to north. */
+    private fun assertSides(
+        kilometers: Pair<Double, Double>,
+        area: WeatherMapArea,
+    ) {
+        assertEquals(kilometers.first, (area.east - area.west) * METERS * cos(Math.toRadians(47.0)) / 1_000, 0.01)
+        assertEquals(kilometers.second, (area.north - area.south) * METERS / 1_000, 0.01)
     }
 
     private fun areaAround(vararg points: GeoPoint): WeatherMapArea {

@@ -139,13 +139,15 @@ internal fun weatherMapWalkTarget(
     return WeatherMapTarget(bounds, start, maxOf(arrivalEpochSeconds, start) + HOUR)
 }
 
-/** The place in the middle of the map, for the hours ahead. */
+/** The place in the middle of the map and the [view] around it, for the hours ahead. */
 internal fun weatherMapPlaceTarget(
     place: GeoPoint,
     nowEpochSeconds: Long,
+    view: WeatherMapSpan?,
 ): WeatherMapTarget =
     WeatherMapTarget(
         bounds = WeatherMapArea(place.latitude, place.longitude, place.latitude, place.longitude),
         startEpochSeconds = nowEpochSeconds,
         endEpochSeconds = nowEpochSeconds + PLACE_SPAN_SECONDS,
+        view = view,
     )

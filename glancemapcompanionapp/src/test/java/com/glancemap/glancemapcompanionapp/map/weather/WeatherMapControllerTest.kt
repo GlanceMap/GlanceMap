@@ -134,6 +134,24 @@ class WeatherMapControllerTest {
     }
 
     @Test
+    fun `zoomed out, the smaller fresh forecast stays while a larger one loads`() {
+        val place = target.copy(view = WeatherMapSpan(5_000.0, 5_000.0))
+        // This forecast is 24 km high, so it stands for one loaded at a closer zoom.
+        store.saved += testForecast(testGrid(rows = 12, columns = 12), fetchedAtEpochMillis = now) { _, _, _ -> DRY }
+        controller.show(place)
+        assertTrue("panning or zooming in asks nothing", requests.isEmpty())
+
+        val pending = CompletableDeferred<WeatherMapForecast>()
+        reply = { pending.await() }
+        controller.show(place.copy(view = WeatherMapSpan(80_000.0, 40_000.0)))
+
+        assertEquals(now, state.forecast?.fetchedAtEpochMillis)
+        assertTrue(state.loading)
+        val asked = requests.single().area
+        assertEquals(80_000.0, (asked.north - asked.south) * 111_320.0, 1.0)
+    }
+
+    @Test
     fun `soon is asked in quarter hours, later or longer by the hour, and too far not at all`() {
         val day = 24 * 3_600L
 
@@ -159,10 +177,7 @@ class WeatherMapControllerTest {
         return (plan as WeatherMapRequestPlan.Ready).request
     }
 
-    private fun dry(fetchedAt: Long): WeatherMapForecast {
-        val condition = WeatherMapCondition.DRY
-        return testForecast(fetchedAtEpochMillis = fetchedAt) { _, _, _ -> condition }
-    }
+    private fun dry(fetchedAt: Long) = testForecast(fetchedAtEpochMillis = fetchedAt) { _, _, _ -> DRY }
 
     private class MemoryStore : WeatherMapForecastStore {
         val saved = mutableListOf<WeatherMapForecast>()
@@ -183,5 +198,9 @@ class WeatherMapControllerTest {
             if (broken) throw IOException("broken")
             saved += forecast
         }
+    }
+
+    private companion object {
+        val DRY = WeatherMapCondition.DRY
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapcompanionapp.hike.PhoneHikePlan
@@ -98,10 +99,14 @@ private fun KeepWeatherMapLayer(
     val zone = remember(hike.ui.plan?.zoneId, hike.ui.weather) { hike.ui.routeZone() }
     val walkState = rememberWalk(hike, enabled, zone)
     val walk = walkState.walk
+    val window = LocalWindowInfo.current
 
     fun target(): WeatherMapTarget {
         val time = System.currentTimeMillis() / MILLIS_PER_SECOND
-        return walk?.target(time) ?: weatherMapPlaceTarget(map.camera().place, time)
+        val camera = map.camera()
+        // The whole window counts: a panel over the map closes again, and the map under it keeps its centre.
+        val view = weatherMapSpan(window.containerSize, camera)
+        return walk?.target(time) ?: weatherMapPlaceTarget(camera.place, time, view)
     }
     ShowRadarOrForecast(map.settings)
     // Turning the layer on or opening another activity asks for its weather; moving the map or waiting never does.

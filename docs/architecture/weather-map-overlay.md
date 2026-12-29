@@ -21,7 +21,9 @@ the map's own slot and the bar in the bar, so sliding, playback and moving the m
 `PhoneMapSettings.weatherOverlayEnabled` is not saved, so every start of the app begins without weather.
 `WeatherMapController` loads only when the user turns the layer on, opens, changes, closes or hides an activity while it
 is on, or presses refresh. Closing or hiding one loads the middle of the map instead. Moving the map or waiting never
-sends a request; off the loaded area the bar says so instead.
+sends a request; off the loaded area the bar says so instead. So without a walk the area takes the map's zoom when the
+layer is turned on or refreshed. Turned on again after zooming well out of the loaded area (`isLargeEnoughFor`), it keeps
+that area on the map while a larger one loads.
 A saved forecast shows first. A new one is requested when that is older than 30 minutes, like the app's other
 forecasts, or does not reach the whole time. A failed request keeps the saved forecast with its age, in the error colour
 once it is over three hours old, about how often the models start afresh.
@@ -29,7 +31,9 @@ once it is over three hours old, about how often the models start afresh.
 ## The forecast
 
 - **Area**: the route's bounds plus 8 km, at least 24 km a side, so weather coming towards it shows. With no planned
-  walk ahead, the same around the middle of the map. Areas over the 180° meridian or near a pole are refused.
+  walk ahead, as much as the map shows around its middle, from 24 to 100 km a side (`weatherMapSpan`); beyond that the
+  points would lie so far apart that showers fall between them. The whole window counts, also what a panel covers, since
+  the panel closes again. Areas over the 180° meridian or near a pole are refused.
 - **Points**: evenly spaced, at most 144 (`WEATHER_MAP_MAX_POINTS`) and at least 2.5 km apart, since the finest
   models step about 2 km. One request to Open-Meteo carries them all, and counts as one call for each point (two with a
   chosen model, which is asked together with Automatic as elsewhere). The free limits are 600 a minute and 10,000 a day.
