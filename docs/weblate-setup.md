@@ -104,10 +104,14 @@ repository is automatically installed into Weblate.
 
 The phone's English UI resources are split across 41 translatable XML files. Keep those files
 in place and use a separate phone group of components; do not point a single
-component at only `values/strings.xml` or it will miss phone strings. The phone
-drafts live in `translations/phone/values-<locale>/<source-filename>.xml`, outside
-Android's shipped resources. This allows incremental, reviewed translation PRs
-without releasing an incomplete mixed-language UI. Retired draft strings are preserved in
+component at only `values/strings.xml` or it will miss phone strings.
+
+The app already ships German, Spanish, French, Italian and Polish from its own
+`glancemapcompanionapp/src/main/res/values-<locale>/` folders. Weblate gets a copy in
+`translations/phone/values-<locale>/<source-filename>.xml`, outside Android's
+shipped resources, so a translation PR or a half-finished new language does not
+change the app until it is reviewed and copied across. Keep the two the same for
+the five shipped languages. Retired strings are preserved in
 `translations/phone/retired/`, outside the active Weblate file mask. The existing GlanceMap
 project has no phone components yet; phone setup has not been activated.
 
@@ -136,21 +140,23 @@ The discovery add-on's file-mask mode matches the English base files, so it can
 discover components even when a locale has no translated file for that component.
 See the [Weblate discovery documentation](https://docs.weblate.org/en/latest/admin/addons.html#component-discovery).
 Before activation, preview every source path, target mask and language mapping;
-check that all five imported drafts keep their values and that an unchanged export
-does not rewrite XML. The 301 watch-derived entries per locale are contextual
-starting suggestions, not automatically approved phone translations. Review
-meaning, placeholders, safety, navigation and destructive actions in context.
+first check that the five copies still match the app's folders, then that all five
+keep their values on import and that an unchanged export does not rewrite XML.
 
-During incremental translation PRs, CI checks every submitted draft's XML,
+During incremental translation PRs, CI checks every submitted file's XML,
 arguments, markup, plural categories and preservation. Incomplete entries are
-reported, not counted as completed translations. Before shipping any locale,
-run `bash scripts/check-watch-translations.sh --phone` for strict completeness,
-obtain linguistic and safety review, check representative phone screens, then
-promote reviewed files into matching Android `values-<locale>` directories.
-Only then add that locale to a phone language picker and platform locale config.
-The strict command currently checks all draft locales together; complete all five
-or isolate and validate a release candidate before promotion. Legal translations
-remain separate and need the same maintainer review as on the watch.
+reported, not counted as completed translations. CI does not compare the copies
+with the app's own texts. Before merging a Weblate PR, review meaning, placeholders,
+safety, navigation and destructive actions in context. For a shipped language, then
+copy the changed files into the matching Android `values-<locale>` directories.
+
+Before shipping a new locale, run `bash scripts/check-watch-translations.sh --phone`
+for strict completeness, obtain linguistic and safety review, check representative
+phone screens, then copy the reviewed files into the app. Only then add that locale
+to `PhoneAppLanguage` and `phone_locales_config.xml`. The strict command checks all
+locales in `translations/phone` together, so it fails while a new one is
+unfinished. Legal translations remain separate and need the same maintainer review
+as on the watch.
 
 ## Existing-language import checklist
 
