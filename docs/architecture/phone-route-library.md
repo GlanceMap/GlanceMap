@@ -85,7 +85,7 @@ Where a choice starts, and what it changes:
 
 | Place | Starts on | Changes |
 | --- | --- | --- |
-| User profile, weights | Record's last choice | only which weights are shown |
+| User profile, weights | Record's last choice | only which weights are shown: body and backpack for a hike; luggage and bike too for a ride |
 | New route, live routing, Navigate to this place | the last new route's choice (`PhoneGpxToolPreferences.lastRouteActivity`) | the route type, the time, and the choice the route is saved with |
 | Route tools on an existing route (Extend, Modify) | that route's own | that new route only |
 | Record card and panel | Record's last choice (`PhoneGeneralSettings.recordingActivity`) | the recording's GPS preset, auto-pause, smoothing and dashboard |
@@ -94,6 +94,10 @@ Where a choice starts, and what it changes:
 The first two fall back to Record's last choice until one was made; it is stored under the old mode's key
 (`activity_profile`), so an update starts where the old mode was. Day files a trip writes start with the choice of the
 route they are cut from (`activitiesOf`), and a trip's own copy of a day keeps that day's (`withActivityOf`).
+
+A ride counts the backpack and the luggage (`luggageWeightKg`, the bags on the bike) together, in calories and in
+remaining time; a hike leaves luggage and bike out. Older versions kept one weight for both, which stays the
+backpack's, and luggage starts at zero, so an update changes no figure.
 
 The map resolves a route's folder with `PhoneLibraryOrganization.folderIdForFile`.
 Route library tracks carry `PhoneLibraryRouteSortFacts` (recording, recorded

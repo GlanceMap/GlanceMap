@@ -35,6 +35,7 @@ internal fun phoneRecordingTrackStatistics(
                 points = points,
                 userWeightKg = settings.userWeightKg,
                 backpackWeightKg = settings.backpackWeightKg,
+                luggageWeightKg = settings.luggageWeightKg,
                 bikeWeightKg = settings.bikeWeightKg,
                 activityProfile = profile.storageValue,
             )

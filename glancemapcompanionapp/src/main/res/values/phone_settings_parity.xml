@@ -144,6 +144,7 @@
     <string name="phone_rec_source_summary">GPS, elevation &amp; sensors</string>
     <string name="phone_rec_advanced_summary">Smoothing, progress vibration</string>
     <string name="map_tools_settings_luggage_weight">Luggage weight</string>
+    <string name="map_tools_settings_luggage_weight_hint">Bags on the bike, added to the backpack</string>
     <string name="phone_settings_advanced_general_summary">Storage, cache and reset</string>
     <string name="phone_settings_portrait_lock">Lock to portrait</string>
     <string name="phone_settings_portrait_lock_summary">Keep the app upright when the phone is turned sideways</string>

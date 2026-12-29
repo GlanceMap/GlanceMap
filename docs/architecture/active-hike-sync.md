@@ -313,8 +313,8 @@ route files.
   its own ends the link.
 - Planned burn per hiker runs the shared recording calorie model (`estimateRecordingCalories`)
   over the day's GPX section, as the route's own Hike | Bike in the Library, timed by the same pacing estimate as
-  the day's walking time and using the phone profile's body, pack and bike weight. The day need adds a 24-hour resting
-  baseline at the model's 1 MET resting rate, or the resting energy per day the hiker set in the
+  the day's walking time and using the phone profile's body and pack weight, plus luggage and bike for a ride.
+  The day need adds a 24-hour resting baseline at the model's 1 MET resting rate, or the resting energy per day the hiker set in the
   phone profile (General settings, under body and pack weight). The day sheet shows that total per
   hiker in the Food header; tapping it shows "hiking + resting". The trip total adds each routed
   hiking day's need and a resting day's need per day off. Both are estimates for food planning.

@@ -62,6 +62,33 @@ class PlannedRouteCaloriesTest {
     }
 
     @Test
+    fun aRideAddsLuggageToTheBackpackAndAHikeLeavesItOut() {
+        val climb = buildTrailRouteProfile(flatRoute(kilometers = 4.0, spacingMeters = 50.0, gradePercent = 5.0))
+
+        fun kcal(
+            backpack: Float,
+            luggage: Float,
+            activity: String,
+        ) = climb
+            .estimatePlannedCalories(
+                startDistanceMeters = 0.0,
+                endDistanceMeters = climb.totalDistanceMeters,
+                userWeightKg = 75f,
+                backpackWeightKg = backpack,
+                activityProfile = activity,
+                luggageWeightKg = luggage,
+            ).grossKcal
+        val bike = RecordingSettings.ACTIVITY_PROFILE_BIKE
+        val hike = RecordingSettings.DEFAULT_ACTIVITY_PROFILE
+
+        assertEquals(kcal(20f, 0f, bike), kcal(8f, 12f, bike), 0.001)
+        assertEquals(kcal(20f, 0f, bike), kcal(0f, 20f, bike), 0.001)
+        assertEquals(kcal(8f, 0f, hike), kcal(8f, 12f, hike), 0.0)
+        // Each keeps its own limit, so a full backpack does not hide the bags on the bike.
+        assertTrue(kcal(40f, 15f, bike) > kcal(40f, 0f, bike))
+    }
+
+    @Test
     fun sectionOfAUniformRouteScalesWithItsShare() {
         val profile = buildTrailRouteProfile(flatRoute(kilometers = 8.0, spacingMeters = 50.0))
 

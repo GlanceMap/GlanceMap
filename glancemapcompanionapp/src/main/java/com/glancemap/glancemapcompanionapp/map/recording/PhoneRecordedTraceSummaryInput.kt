@@ -51,6 +51,7 @@ internal fun buildPhoneRecordedTraceSummary(input: PhoneRecordedTraceSummaryInpu
             points = points,
             userWeightKg = generalSettings.userWeightKg,
             backpackWeightKg = generalSettings.backpackWeightKg,
+            luggageWeightKg = generalSettings.luggageWeightKg,
             bikeWeightKg = generalSettings.bikeWeightKg,
             activityProfile = profile.storageValue,
         )

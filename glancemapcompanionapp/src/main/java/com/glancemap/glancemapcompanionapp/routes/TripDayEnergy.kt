@@ -16,6 +16,7 @@ internal fun RouteLibraryRouteDetails.tripDayEnergy(
             endDistanceMeters = window.endDistanceMeters,
             userWeightKg = general.userWeightKg,
             backpackWeightKg = general.backpackWeightKg,
+            luggageWeightKg = general.luggageWeightKg,
             bikeWeightKg = general.bikeWeightKg,
             activityProfile = activityProfile,
         )

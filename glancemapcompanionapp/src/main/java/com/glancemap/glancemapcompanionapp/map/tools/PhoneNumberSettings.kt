@@ -16,9 +16,11 @@ import com.glancemap.glancemapcompanionapp.map.gpx.MIN_PHONE_GPX_VERTICAL_METERS
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BACKPACK_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_BIKE_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_LUGGAGE_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MAX_PHONE_USER_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BACKPACK_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_BIKE_WEIGHT_KG
+import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_LUGGAGE_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.MIN_PHONE_USER_WEIGHT_KG
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfileSwitch
@@ -109,9 +111,8 @@ internal fun PhoneVerticalRateSettings(
 }
 
 /**
- * User profile's body, carried and bike weights. Hike | Bike only picks which of them are shown and edited: the
- * carried weight is "Backpack" for hiking and "Luggage" for cycling, as on the watch, and the bike weight shows
- * only for cycling.
+ * User profile's body, backpack, luggage and bike weights. Hike | Bike only picks which of them are shown: the ones
+ * that count for that activity. A ride adds the backpack and the bags on the bike, so it shows both.
  */
 @Composable
 internal fun PhoneWeightSettings(
@@ -129,15 +130,19 @@ internal fun PhoneWeightSettings(
         onChange = { shown -> onSettingsChanged(settings.copy(userWeightKg = shown / factor)) },
     )
     PhoneNumberSetting(
-        label =
-            stringResource(
-                if (bike) R.string.map_tools_settings_luggage_weight else R.string.map_tools_settings_backpack_weight,
-            ),
+        label = stringResource(R.string.map_tools_settings_backpack_weight),
         value = settings.backpackWeightKg * factor,
         spec = phoneWeightSpec(MIN_PHONE_BACKPACK_WEIGHT_KG..MAX_PHONE_BACKPACK_WEIGHT_KG, settings.isMetric),
         onChange = { shown -> onSettingsChanged(settings.copy(backpackWeightKg = shown / factor)) },
     )
     if (bike) {
+        val luggage = phoneWeightSpec(MIN_PHONE_LUGGAGE_WEIGHT_KG..MAX_PHONE_LUGGAGE_WEIGHT_KG, settings.isMetric)
+        PhoneNumberSetting(
+            label = stringResource(R.string.map_tools_settings_luggage_weight),
+            value = settings.luggageWeightKg * factor,
+            spec = luggage.copy(hint = stringResource(R.string.map_tools_settings_luggage_weight_hint)),
+            onChange = { shown -> onSettingsChanged(settings.copy(luggageWeightKg = shown / factor)) },
+        )
         PhoneNumberSetting(
             label = stringResource(R.string.map_tools_settings_bike_weight),
             value = settings.bikeWeightKg * factor,

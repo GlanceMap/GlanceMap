@@ -29,6 +29,8 @@ internal data class PhoneGeneralSettings(
     val recordingActivity: PhoneActivityProfile = PhoneActivityProfile.HIKE,
     val userWeightKg: Float = DEFAULT_PHONE_USER_WEIGHT_KG,
     val backpackWeightKg: Float = DEFAULT_PHONE_BACKPACK_WEIGHT_KG,
+    /** Bags on the bike. A ride adds them to the backpack; a hike leaves them out. */
+    val luggageWeightKg: Float = DEFAULT_PHONE_LUGGAGE_WEIGHT_KG,
     val bikeWeightKg: Float = DEFAULT_PHONE_BIKE_WEIGHT_KG,
     val timeFormat: PhoneTimeFormat = PhoneTimeFormat.SYSTEM,
     val weatherModel: WeatherForecastModel = WeatherForecastModel.AUTOMATIC,
@@ -40,6 +42,7 @@ internal data class PhoneGeneralSettings(
             restingKcalPerDay = restingKcalPerDay?.coerceIn(MIN_PHONE_RESTING_KCAL, MAX_PHONE_RESTING_KCAL),
             userWeightKg = userWeightKg.coerceIn(MIN_PHONE_USER_WEIGHT_KG, MAX_PHONE_USER_WEIGHT_KG),
             backpackWeightKg = backpackWeightKg.coerceIn(MIN_PHONE_BACKPACK_WEIGHT_KG, MAX_PHONE_BACKPACK_WEIGHT_KG),
+            luggageWeightKg = luggageWeightKg.coerceIn(MIN_PHONE_LUGGAGE_WEIGHT_KG, MAX_PHONE_LUGGAGE_WEIGHT_KG),
             bikeWeightKg = bikeWeightKg.coerceIn(MIN_PHONE_BIKE_WEIGHT_KG, MAX_PHONE_BIKE_WEIGHT_KG),
         )
 }
@@ -67,6 +70,8 @@ internal class PhoneGeneralSettingsPreferences(
                 ),
             userWeightKg = preferences.getFloat(KEY_USER_WEIGHT_KG, DEFAULT_PHONE_USER_WEIGHT_KG),
             backpackWeightKg = preferences.getFloat(KEY_BACKPACK_WEIGHT_KG, DEFAULT_PHONE_BACKPACK_WEIGHT_KG),
+            // Older versions kept one weight for both, as the backpack's; it still counts once for rides.
+            luggageWeightKg = preferences.getFloat(KEY_LUGGAGE_WEIGHT_KG, DEFAULT_PHONE_LUGGAGE_WEIGHT_KG),
             bikeWeightKg = preferences.getFloat(KEY_BIKE_WEIGHT_KG, DEFAULT_PHONE_BIKE_WEIGHT_KG),
             timeFormat = PhoneTimeFormat.fromStorageValue(preferences.getString(KEY_TIME_FORMAT, null)),
             weatherModel = WeatherForecastModel.fromStorageValue(preferences.getString(KEY_WEATHER_MODEL, null)),
@@ -124,6 +129,7 @@ internal class PhoneGeneralSettingsPreferences(
             .putString(KEY_ACTIVITY_PROFILE, normalized.recordingActivity.storageValue)
             .putFloat(KEY_USER_WEIGHT_KG, normalized.userWeightKg)
             .putFloat(KEY_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg)
+            .putFloat(KEY_LUGGAGE_WEIGHT_KG, normalized.luggageWeightKg)
             .putFloat(KEY_BIKE_WEIGHT_KG, normalized.bikeWeightKg)
             .putString(KEY_TIME_FORMAT, normalized.timeFormat.storageValue)
             .putString(KEY_WEATHER_MODEL, normalized.weatherModel.storageValue)
@@ -139,6 +145,7 @@ internal class PhoneGeneralSettingsPreferences(
         const val KEY_ACTIVITY_PROFILE = "activity_profile"
         const val KEY_USER_WEIGHT_KG = "user_weight_kg"
         const val KEY_BACKPACK_WEIGHT_KG = "backpack_weight_kg"
+        const val KEY_LUGGAGE_WEIGHT_KG = "luggage_weight_kg"
         const val KEY_BIKE_WEIGHT_KG = "bike_weight_kg"
         const val KEY_TIME_FORMAT = "time_format"
         const val KEY_WEATHER_MODEL = "weather_model"
@@ -156,6 +163,9 @@ internal const val MAX_PHONE_USER_WEIGHT_KG = 160f
 internal const val DEFAULT_PHONE_BACKPACK_WEIGHT_KG = 0f
 internal const val MIN_PHONE_BACKPACK_WEIGHT_KG = 0f
 internal const val MAX_PHONE_BACKPACK_WEIGHT_KG = 40f
+internal const val DEFAULT_PHONE_LUGGAGE_WEIGHT_KG = 0f
+internal const val MIN_PHONE_LUGGAGE_WEIGHT_KG = 0f
+internal const val MAX_PHONE_LUGGAGE_WEIGHT_KG = 40f
 internal const val DEFAULT_PHONE_BIKE_WEIGHT_KG = 12f
 internal const val MIN_PHONE_BIKE_WEIGHT_KG = 5f
 internal const val MAX_PHONE_BIKE_WEIGHT_KG = 40f

@@ -39,6 +39,8 @@ data class TrailGuidanceEtaConfig(
     val bikeWeightKg: Double = 12.0,
     val uphillVerticalMetersPerHour: Double = 0.0,
     val downhillVerticalMetersPerHour: Double = 0.0,
+    /** Bags on the bike, added to the backpack for a ride. */
+    val luggageWeightKg: Double = 0.0,
 )
 
 data class TrailGuidanceEtaProjection(
@@ -257,6 +259,7 @@ fun applyBikePhysicsSpeedAdjustment(
         (
             config.userWeightKg.coerceAtLeast(1.0) +
                 config.backpackWeightKg.coerceAtLeast(0.0) +
+                config.luggageWeightKg.coerceAtLeast(0.0) +
                 config.bikeWeightKg.coerceAtLeast(0.0)
         ).coerceAtLeast(1.0)
     val calibratedFlatWheelPower =

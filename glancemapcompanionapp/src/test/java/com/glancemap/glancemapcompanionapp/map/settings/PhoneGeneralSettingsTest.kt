@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.settings
 
+import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,6 +23,7 @@ class PhoneGeneralSettingsTest {
         assertEquals(PhoneActivityProfile.HIKE, defaults.recordingActivity)
         assertEquals(75f, defaults.userWeightKg, 0f)
         assertEquals(0f, defaults.backpackWeightKg, 0f)
+        assertEquals(0f, defaults.luggageWeightKg, 0f)
         assertEquals(12f, defaults.bikeWeightKg, 0f)
 
         val normalized =
@@ -29,11 +31,28 @@ class PhoneGeneralSettingsTest {
                 .copy(
                     userWeightKg = 1f,
                     backpackWeightKg = 100f,
+                    luggageWeightKg = 100f,
                     bikeWeightKg = -1f,
                 ).normalized()
         assertEquals(MIN_PHONE_USER_WEIGHT_KG, normalized.userWeightKg, 0f)
         assertEquals(MAX_PHONE_BACKPACK_WEIGHT_KG, normalized.backpackWeightKg, 0f)
+        assertEquals(MAX_PHONE_LUGGAGE_WEIGHT_KG, normalized.luggageWeightKg, 0f)
         assertEquals(MIN_PHONE_BIKE_WEIGHT_KG, normalized.bikeWeightKg, 0f)
+    }
+
+    @Test
+    fun theOneWeightOfOlderVersionsStaysTheBackpacksSoRidesCountItOnce() {
+        val stored = InMemorySharedPreferences()
+        stored.edit().putFloat("backpack_weight_kg", 8f).apply()
+        val preferences = PhoneGeneralSettingsPreferences(stored) { true }
+
+        val updated = preferences.load()
+        assertEquals(8f, updated.backpackWeightKg, 0f)
+        assertEquals(0f, updated.luggageWeightKg, 0f)
+
+        preferences.save(updated.copy(luggageWeightKg = 12f))
+        assertEquals(8f, preferences.load().backpackWeightKg, 0f)
+        assertEquals(12f, preferences.load().luggageWeightKg, 0f)
     }
 
     @Test

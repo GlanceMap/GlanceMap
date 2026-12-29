@@ -21,6 +21,7 @@ fun TrailRouteProfile.estimatePlannedCalories(
     backpackWeightKg: Float,
     bikeWeightKg: Float = RecordingSettings.DEFAULT_BIKE_WEIGHT_KG,
     activityProfile: String = RecordingSettings.DEFAULT_ACTIVITY_PROFILE,
+    luggageWeightKg: Float = 0f,
 ): RecordingCalorieEstimate =
     estimateRecordingCalories(
         points = plannedRecordingPoints(startDistanceMeters, endDistanceMeters),
@@ -28,6 +29,7 @@ fun TrailRouteProfile.estimatePlannedCalories(
         backpackWeightKg = backpackWeightKg,
         bikeWeightKg = bikeWeightKg,
         activityProfile = activityProfile,
+        luggageWeightKg = luggageWeightKg,
     )
 
 /**

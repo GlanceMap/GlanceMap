@@ -31,6 +31,8 @@ fun estimateRecordingCalories(
     bikeWeightKg: Float = RecordingSettings.DEFAULT_BIKE_WEIGHT_KG,
     activityProfile: String = RecordingSettings.DEFAULT_ACTIVITY_PROFILE,
     terrainFactor: Double = DEFAULT_TERRAIN_FACTOR,
+    /** On the bike: a ride adds it to the backpack, a hike leaves it out as it does the bike. */
+    luggageWeightKg: Float = 0f,
 ): RecordingCalorieEstimate {
     if (points.size < 2) return RecordingCalorieEstimate()
     val bodyWeightKg = RecordingSettings.normalizeUserWeightKg(userWeightKg)
@@ -38,10 +40,11 @@ fun estimateRecordingCalories(
     val equipmentWeightKg = RecordingSettings.normalizeBikeWeightKg(bikeWeightKg)
 
     if (activityProfile == RecordingSettings.ACTIVITY_PROFILE_BIKE) {
+        val rideLoadWeightKg = loadWeightKg + RecordingSettings.normalizeBackpackWeightKg(luggageWeightKg)
         return estimateCyclingCalories(
             points = points,
             bodyWeightKg = bodyWeightKg.toDouble(),
-            loadWeightKg = loadWeightKg.toDouble(),
+            loadWeightKg = rideLoadWeightKg.toDouble(),
             bikeWeightKg = equipmentWeightKg.toDouble(),
         )
     }

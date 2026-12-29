@@ -281,7 +281,13 @@ class PhoneGuidanceTest {
                 uphillVerticalMetersPerHour = 420f,
                 downhillVerticalMetersPerHour = 650f,
             )
-        val general = PhoneGeneralSettings(userWeightKg = 81f, backpackWeightKg = 9f, bikeWeightKg = 14f)
+        val general =
+            PhoneGeneralSettings(
+                userWeightKg = 81f,
+                backpackWeightKg = 9f,
+                luggageWeightKg = 6f,
+                bikeWeightKg = 14f,
+            )
 
         val config = phoneGuidanceEtaConfig(gpxSettings, general, PhoneActivityProfile.BIKE)
 
@@ -293,6 +299,7 @@ class PhoneGuidanceTest {
         assertEquals("BIKE", config.activityProfile)
         assertEquals(81.0, config.userWeightKg, 0.0)
         assertEquals(9.0, config.backpackWeightKg, 0.0)
+        assertEquals(6.0, config.luggageWeightKg, 0.0)
         assertEquals(14.0, config.bikeWeightKg, 0.0)
         assertEquals(420.0, config.uphillVerticalMetersPerHour, 0.0)
         assertEquals(650.0, config.downhillVerticalMetersPerHour, 0.0)

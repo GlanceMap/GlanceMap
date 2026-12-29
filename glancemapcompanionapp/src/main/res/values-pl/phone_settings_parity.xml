@@ -138,6 +138,7 @@
     <string name="phone_rec_source_summary">GPS, wysokość i czujniki</string>
     <string name="phone_rec_advanced_summary">Wygładzanie, wibracje postępu</string>
     <string name="map_tools_settings_luggage_weight">Waga bagażu</string>
+    <string name="map_tools_settings_luggage_weight_hint">Sakwy na rowerze, doliczane do plecaka</string>
     <string name="phone_settings_advanced_general_summary">Pamięć, pamięć podręczna i resetowanie</string>
     <string name="phone_settings_portrait_lock">Zablokuj pionowo</string>
     <string name="phone_settings_portrait_lock_summary">Aplikacja pozostaje pionowo po obróceniu telefonu</string>

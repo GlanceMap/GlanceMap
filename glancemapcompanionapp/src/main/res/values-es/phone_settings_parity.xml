@@ -137,6 +137,7 @@
     <string name="phone_rec_source_summary">GPS, altitud y sensores</string>
     <string name="phone_rec_advanced_summary">Suavizado, vibración de progreso</string>
     <string name="map_tools_settings_luggage_weight">Peso del equipaje</string>
+    <string name="map_tools_settings_luggage_weight_hint">Bolsas en la bici, se suman a la mochila</string>
     <string name="phone_settings_advanced_general_summary">Almacenamiento, caché y restablecimiento</string>
     <string name="phone_settings_portrait_lock">Bloquear en vertical</string>
     <string name="phone_settings_portrait_lock_summary">La app se mantiene en vertical al girar el teléfono</string>

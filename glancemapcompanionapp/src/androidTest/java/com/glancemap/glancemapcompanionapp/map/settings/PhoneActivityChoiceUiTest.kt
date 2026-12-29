@@ -48,15 +48,18 @@ class PhoneActivityChoiceUiTest {
     fun restore() = routes.saveLastRouteActivity(before)
 
     @Test
-    fun theProfileSwitchOnlyPicksWhichWeightsAreShown() {
+    fun theProfileShowsTheWeightsThatCountForEachActivity() {
         var changes = 0
         show { PhoneWeightSettings(PhoneGeneralSettings(), onSettingsChanged = { changes += 1 }) }
         text(R.string.map_tools_settings_backpack_weight).assertIsDisplayed()
+        text(R.string.map_tools_settings_luggage_weight).assertDoesNotExist()
         text(R.string.map_tools_settings_bike_weight).assertDoesNotExist()
 
         composeRule.onNodeWithTag("profile-weights-BIKE").performClick()
 
+        text(R.string.map_tools_settings_backpack_weight).assertIsDisplayed()
         text(R.string.map_tools_settings_luggage_weight).assertIsDisplayed()
+        text(R.string.map_tools_settings_luggage_weight_hint).assertIsDisplayed()
         text(R.string.map_tools_settings_bike_weight).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(0, changes) }
     }

@@ -395,6 +395,7 @@ internal fun phoneGuidanceEtaConfig(
         activityProfile = activityProfile.storageValue,
         userWeightKg = general.userWeightKg.toDouble(),
         backpackWeightKg = general.backpackWeightKg.toDouble(),
+        luggageWeightKg = general.luggageWeightKg.toDouble(),
         bikeWeightKg = general.bikeWeightKg.toDouble(),
         uphillVerticalMetersPerHour = gpx.uphillVerticalMetersPerHour.toDouble(),
         downhillVerticalMetersPerHour = gpx.downhillVerticalMetersPerHour.toDouble(),
