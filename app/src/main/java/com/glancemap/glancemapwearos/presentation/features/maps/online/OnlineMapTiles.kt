@@ -1,7 +1,6 @@
 package com.glancemap.glancemapwearos.presentation.features.maps.online
 
 import android.content.Context
-import com.glancemap.glancemapwearos.BuildConfig
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import org.mapsforge.map.android.view.MapView
@@ -14,16 +13,13 @@ private const val READ_TIMEOUT_SECONDS = 20L
 private const val CALL_TIMEOUT_SECONDS = 45L
 
 /** The one tile store and downloader, shared by the flat map and the 3D view. */
-internal object OnlineMapTrial {
+internal object OnlineMapTiles {
     private var sharedHttp: OnlineTileHttp? = null
 
     fun createLayerOwner(
         context: Context,
         mapView: MapView,
-    ): OnlineMapLayerOwner? {
-        if (!BuildConfig.WATCH_ONLINE_MAP_TRIAL) return null
-        return OnlineMapLayerOwner(mapView, http(context))
-    }
+    ): OnlineMapLayerOwner = OnlineMapLayerOwner(mapView, http(context))
 
     @Synchronized
     fun http(context: Context): OnlineTileHttp {

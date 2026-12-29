@@ -116,17 +116,12 @@ class AppContainer(
     }
 
     private val routePlanner: RoutePlanner by lazy {
-        val offline = BRouterRoutePlanner(applicationContext)
-        if (BuildConfig.WATCH_ONLINE_MAP_TRIAL) {
-            OnlineFallbackRoutePlanner(
-                offline = offline,
-                online = BRouterServerRoutePlanner(applicationContext.resources),
-                isOnlineAllowed = { OnlineData.routing },
-                isOnWatch = { File(routingSegmentsDir(applicationContext), it).isFile },
-            )
-        } else {
-            offline
-        }
+        OnlineFallbackRoutePlanner(
+            offline = BRouterRoutePlanner(applicationContext),
+            online = BRouterServerRoutePlanner(applicationContext.resources),
+            isOnlineAllowed = { OnlineData.routing },
+            isOnWatch = { File(routingSegmentsDir(applicationContext), it).isFile },
+        )
     }
 
     private val gpxViewModelDelegate =

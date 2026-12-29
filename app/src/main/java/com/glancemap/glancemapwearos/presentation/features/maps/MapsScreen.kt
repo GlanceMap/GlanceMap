@@ -70,7 +70,7 @@ import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapRows
-import com.glancemap.glancemapwearos.presentation.features.maps.online.onlineMapTrialItems
+import com.glancemap.glancemapwearos.presentation.features.maps.online.onlineMapItems
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.ThemeViewModel
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolBusySpinner
 import com.glancemap.glancemapwearos.presentation.navigation.WatchRoutes
@@ -802,7 +802,7 @@ fun MapsScreen(
                     anchorType = ScalingLazyListAnchorType.ItemStart,
                     autoCentering = null,
                 ) {
-                    onlineMapTrialItems(
+                    onlineMapItems(
                         rows = OnlineMapRows(selectedMapPath, shownMapPath, hiddenOnlineMaps, lastOnlineMap),
                         expanded = onlineMapsExpanded,
                         onExpandedChange = { onlineMapsExpanded = it },

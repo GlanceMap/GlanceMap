@@ -1,6 +1,5 @@
 package com.glancemap.glancemapwearos.presentation.features.maps.online
 
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
 import com.glancemap.glancemapwearos.core.maps.OnlineMap
 import com.glancemap.glancemapwearos.core.maps.listedOnlineMaps
@@ -36,23 +35,19 @@ internal class OnlineMapChooser(
     private val outside = OutsideMapTracker()
     private val outsideOf = MutableStateFlow<OutsideMap?>(null)
 
-    /** The map to draw. Without the trial it is always the chosen one. */
+    /** The map to draw. */
     val shownMap: StateFlow<String?> =
-        if (BuildConfig.WATCH_ONLINE_MAP_TRIAL) {
-            combine(
-                chosenMap,
-                outsideOf,
-                settings.onlineOutsideMap,
-                settings.hiddenOnlineMaps,
-                settings.lastOnlineMap,
-            ) { chosen, outside, enabled, hidden, last ->
-                val online = onlineMapForRow(listedOnlineMaps(hidden, chosen = null), chosen = null, last)
-                val standIn = outside?.takeIf { enabled && it.map == chosen }
-                if (standIn == null) chosen else standIn.otherMap ?: online?.selection ?: chosen
-            }.stateIn(scope, SharingStarted.WhileSubscribed(5000), chosenMap.value)
-        } else {
-            chosenMap
-        }
+        combine(
+            chosenMap,
+            outsideOf,
+            settings.onlineOutsideMap,
+            settings.hiddenOnlineMaps,
+            settings.lastOnlineMap,
+        ) { chosen, outside, enabled, hidden, last ->
+            val online = onlineMapForRow(listedOnlineMaps(hidden, chosen = null), chosen = null, last)
+            val standIn = outside?.takeIf { enabled && it.map == chosen }
+            if (standIn == null) chosen else standIn.otherMap ?: online?.selection ?: chosen
+        }.stateIn(scope, SharingStarted.WhileSubscribed(5000), chosenMap.value)
 
     fun onMapUsed(map: OnlineMap) {
         scope.launch { settings.setLastOnlineMap(map.id) }

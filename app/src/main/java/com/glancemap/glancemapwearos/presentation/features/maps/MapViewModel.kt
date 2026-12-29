@@ -35,7 +35,7 @@ import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapChooser
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapLayerOwner
-import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTrial
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTiles
 import com.glancemap.glancemapwearos.presentation.features.maps.online.createOnlineElevation
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.bundled.BundledAssetThemeComposer
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateMagneticMotionFallback
@@ -390,7 +390,7 @@ class MapViewModel(
         val holder = MapHolder(mv, renderer)
 
         mapHolder = holder
-        onlineMap = OnlineMapTrial.createLayerOwner(appContext, mv)
+        onlineMap = OnlineMapTiles.createLayerOwner(appContext, mv)
         initialMapLoadIndicatorPending = true
         MapHotPathDiagnostics.recordEvent(
             stage = "map_lifecycle",

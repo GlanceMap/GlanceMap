@@ -60,7 +60,6 @@ import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenStateDiagnos
 import com.glancemap.glancemapwearos.core.service.diagnostics.TelemetryFormatters
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
-import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapDiagnostics
 import com.glancemap.glancemapwearos.presentation.features.navigate.motion.MarkerMotionTelemetry
 import com.glancemap.glancemapwearos.presentation.features.recording.external.ExternalSensorSimulation
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolBusySpinner
@@ -599,20 +598,10 @@ fun DebuggingSettingsScreen(
                                         reuseLatestIfAvailable = !captureWasEnabled,
                                     )
                                 }
-                            val copiedForComputer =
-                                withContext(Dispatchers.IO) {
-                                    OnlineMapDiagnostics.copyExportForComputer(context, diagnosticsFile)
-                                }
                             exportedDiagnosticsCount =
                                 withContext(Dispatchers.IO) {
                                     DiagnosticsExporter.exportedFileCount(context)
                                 }
-                            if (copiedForComputer) {
-                                // Trial build only, so the text is not translated.
-                                diagnosticsExportStatus = "Saved. Connect the watch to the computer to copy it."
-                                exportDialogMode = null
-                                return@launch
-                            }
                             exportDialogMessage =
                                 resources.getString(R.string.settings_sending_diagnostics_to_your_phone)
 

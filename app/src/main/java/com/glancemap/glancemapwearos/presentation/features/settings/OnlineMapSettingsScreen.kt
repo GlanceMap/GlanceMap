@@ -16,7 +16,7 @@ import com.glancemap.glancemapwearos.core.maps.OnlineMap
 
 /**
  * When online maps are used by themselves, and which of them the Maps list offers.
- * Trial builds only, so the texts are not translated.
+ * The texts are not translated yet.
  */
 @Composable
 internal fun OnlineMapSettingsScreen(

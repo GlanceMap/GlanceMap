@@ -1,7 +1,6 @@
 package com.glancemap.glancemapwearos.presentation.features.maps.online
 
 import android.content.Context
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
 import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
 import com.glancemap.glancemapwearos.core.maps.DemSource
@@ -179,15 +178,14 @@ internal class OnlineElevation(
     }
 }
 
-/** Null outside the trial. Also keeps [OnlineData] up to date. */
+/** Also keeps [OnlineData] up to date. */
 internal fun CoroutineScope.createOnlineElevation(
     context: Context,
     settings: SettingsRepository,
     themes: ThemeRepository,
     shownMap: Flow<String?>,
     onAreaAdded: () -> Unit,
-): OnlineElevation? {
-    if (!BuildConfig.WATCH_ONLINE_MAP_TRIAL) return null
+): OnlineElevation {
     val online = settings.onlineMaps
     online.onlineElevation.onEach { OnlineData.elevation = it }.launchIn(this)
     online.onlineRouting.onEach { OnlineData.routing = it }.launchIn(this)

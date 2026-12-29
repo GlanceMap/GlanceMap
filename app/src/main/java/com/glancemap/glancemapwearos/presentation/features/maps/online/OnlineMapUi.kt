@@ -43,7 +43,6 @@ import androidx.wear.compose.foundation.padding
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.core.maps.OnlineMap
 import com.glancemap.glancemapwearos.core.maps.listedOnlineMaps
 import com.glancemap.glancemapwearos.core.maps.onlineMapForRow
@@ -78,9 +77,9 @@ internal class OnlineMapRows(
 
 /**
  * The first row of the Maps list: a switch like any map's, and an arrow that opens the other online maps.
- * Trial builds only, so the texts are not translated.
+ * The texts are not translated yet.
  */
-internal fun ScalingLazyListScope.onlineMapTrialItems(
+internal fun ScalingLazyListScope.onlineMapItems(
     rows: OnlineMapRows,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -88,7 +87,7 @@ internal fun ScalingLazyListScope.onlineMapTrialItems(
     onSwitchOff: () -> Unit,
 ) {
     val rowMap = rows.rowMap
-    if (!BuildConfig.WATCH_ONLINE_MAP_TRIAL || rowMap == null) return
+    if (rowMap == null) return
     item {
         OnlineMapRow(
             map = rowMap,

@@ -4,12 +4,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.SystemClock
-import android.util.Log
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.core.maps.OnlineMap
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
-import java.io.File
-import java.io.IOException
 
 /** One tile request. [error] is null when the tile arrived. Holds no tile numbers: they show where the wearer is. */
 internal data class OnlineTileLoad(
@@ -43,23 +39,6 @@ internal object OnlineMapDiagnostics {
         tiles: Int,
         waitedMs: Long,
     ) = DebugTelemetry.log(TAG) { "event=view_ready map=${map.id} zoom=$zoom tiles=$tiles waitedMs=$waitedMs" }
-
-    /**
-     * The phone app cannot receive files from the trial app, which has another application id. This copy is in the
-     * folder that adb may read. Returns false when nothing was copied.
-     */
-    fun copyExportForComputer(
-        context: Context,
-        export: File,
-    ): Boolean {
-        val folder = if (BuildConfig.WATCH_ONLINE_MAP_TRIAL) context.getExternalFilesDir("diagnostics") else null
-        return try {
-            folder != null && export.copyTo(File(folder, export.name), overwrite = true).exists()
-        } catch (error: IOException) {
-            Log.w(TAG, "Could not copy the diagnostics file", error)
-            false
-        }
-    }
 
     private fun connectionName(context: Context): String {
         val manager = context.getSystemService(ConnectivityManager::class.java)

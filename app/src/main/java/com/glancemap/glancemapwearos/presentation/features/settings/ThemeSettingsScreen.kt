@@ -27,7 +27,6 @@ import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeListItem
 import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds
@@ -266,7 +265,7 @@ fun ThemeSettingsScreen(
         item {
             GeneralSettingsShortcutChip(
                 onClick = onOpenGeneralSettings,
-                applyTopPadding = !BuildConfig.WATCH_ONLINE_MAP_TRIAL,
+                applyTopPadding = false,
             )
         }
 

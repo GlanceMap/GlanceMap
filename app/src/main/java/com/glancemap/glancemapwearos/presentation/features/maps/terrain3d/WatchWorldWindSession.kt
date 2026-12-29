@@ -21,7 +21,7 @@ import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.buildMapRendererThemeOrNull
-import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTrial
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTiles
 import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineTilePixels
 import com.glancemap.glancemapwearos.presentation.features.maps.resolveDemFile
 import earth.worldwind.layer.atmosphere.AtmosphereLayer
@@ -150,7 +150,7 @@ private suspend fun runWatchWorldWindSession(
                         currentSource.externalTheme,
                     ),
                 ) { "Selected theme unavailable" }
-            val onlineTiles = onlineMapOf(mapPath)?.let { OnlineTilePixels(it, OnlineMapTrial.http(context)) }
+            val onlineTiles = onlineMapOf(mapPath)?.let { OnlineTilePixels(it, OnlineMapTiles.http(context)) }
             val tileDiskCache = WorldWindTileDiskCache.shared(context).also { it.trim() }
             imagery =
                 WorldWindMapsforge(

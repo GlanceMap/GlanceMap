@@ -31,20 +31,17 @@ private val NOTE_BOTTOM = 72.dp
 
 /** False while the elevation that the 3D view needs to start is on its way. */
 @Composable
-internal fun isElevationReady(elevation: OnlineElevation?): Boolean {
-    val ready = elevation?.centerReady?.collectAsState() ?: return true
-    return ready.value
-}
+internal fun isElevationReady(elevation: OnlineElevation): Boolean = elevation.centerReady.collectAsState().value
 
 /** Tells [elevation] what the map shows, flat or in 3D, and says on the map when elevation is on its way. */
 @Composable
 internal fun OnlineElevationEffect(
-    elevation: OnlineElevation?,
+    elevation: OnlineElevation,
     shownMap: String?,
     mapView: MapView,
     terrainRuntime: WatchWorldWindRuntime?,
 ) {
-    if (elevation == null || !isOnlineMapSelection(shownMap)) return
+    if (!isOnlineMapSelection(shownMap)) return
     LaunchedEffect(elevation, mapView, terrainRuntime) {
         merge(mapView.centerChanges(), snapshotFlow { terrainRuntime?.session?.center }.filterNotNull())
             .conflate()

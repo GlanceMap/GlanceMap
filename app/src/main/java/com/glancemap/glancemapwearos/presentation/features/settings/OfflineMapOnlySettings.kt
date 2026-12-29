@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
-import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.data.repository.OnlineMapSettings
 import com.glancemap.glancemapwearos.presentation.ui.WearHelpDialog
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.first
 /**
  * For settings that change map files only. Call the result when such a setting is changed: if an online map is on the
  * screen, a pop-up says why nothing changes there. Once per visit of the page, so that it does not get in the way.
- * Trial builds only, so the texts are not translated.
+ * The texts are not translated yet.
  */
 @Composable
 internal fun rememberOfflineMapOnlyNotice(): () -> Unit {
@@ -44,7 +43,7 @@ internal fun rememberOfflineMapOnlyNotice(): () -> Unit {
 internal fun rememberThemeInfo(settings: OnlineMapSettings): ThemeInfoState {
     val state = remember { ThemeInfoState() }
     LaunchedEffect(settings) {
-        if (BuildConfig.WATCH_ONLINE_MAP_TRIAL && !settings.themeInfoShown.first()) {
+        if (!settings.themeInfoShown.first()) {
             state.visible = true
             settings.setThemeInfoShown()
         }
@@ -66,7 +65,6 @@ internal class ThemeInfoState {
     var visible by mutableStateOf(false)
 
     fun button(scope: ScalingLazyListScope) {
-        if (!BuildConfig.WATCH_ONLINE_MAP_TRIAL) return
         scope.item { SettingsInfoButton(contentDescription = "About themes", onClick = { visible = true }) }
     }
 }

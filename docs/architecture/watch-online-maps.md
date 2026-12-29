@@ -1,12 +1,10 @@
-# Watch online map trial
+# Watch online maps
 
-A trial of online maps on the watch: OpenTopoMap, OpenStreetMap, CyclOSM and Esri World Imagery, chosen in the
+Online maps on the watch: OpenTopoMap, OpenStreetMap, CyclOSM and Esri World Imagery, chosen in the
 first row of the Maps list, whose arrow opens the four maps. Addresses and zoom limits match the phone's map list.
 
-Only the `onlineMapTrial` build type contains it (`BuildConfig.WATCH_ONLINE_MAP_TRIAL`). That build has its own
-application id, so it installs next to the normal app and shares none of its maps, tracks or settings:
-
-    ./gradlew :app:assembleOnlineMapTrial
+They are part of every build of the watch app. Nothing online is fetched until an online map is chosen, or until
+"Auto-switch to online" or "Online routing" is switched on.
 
 ## How it works
 
@@ -62,10 +60,9 @@ gives the time each elevation area took and its result (`cancelled` when the map
 `RouteTools event=route` where a route was calculated and how long it took. These lines leave out tile numbers, because they would show where
 the wearer was; other parts of a full capture may still do so.
 
-The phone app cannot receive the export, because the trial has its own application id. The trial therefore saves a
-copy in `Android/data/<application id>/files/diagnostics/`, where adb can read it.
+The export goes to the phone app like any other diagnostics export.
 
-## Before a real feature
+## Before a public release
 
 Settle the Esri licence (see `online-map-providers.md`), add online routing and elevation on the watch to the privacy policy,
 translate the texts, offer the offline map when internet is lost, share the source list and the zoom helpers with the

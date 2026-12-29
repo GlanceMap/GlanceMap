@@ -110,9 +110,6 @@ android {
                 .toString(),
         )
 
-        // Online maps; only the onlineMapTrial build type turns this on.
-        buildConfigField("boolean", "WATCH_ONLINE_MAP_TRIAL", "false")
-
         // 2MB channel buffer (tune if you measured better throughput)
         manifestPlaceholders["channelBufferSize"] = "2097152"
     }
@@ -152,16 +149,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             isDebuggable = false
-        }
-
-        // Installs next to the normal app, for trying online maps on a real watch.
-        create("onlineMapTrial") {
-            initWith(getByName("debug"))
-            matchingFallbacks += listOf("debug")
-            applicationIdSuffix = ".onlinemaptrial"
-            versionNameSuffix = "-online-map-trial"
-            isDebuggable = false
-            buildConfigField("boolean", "WATCH_ONLINE_MAP_TRIAL", "true")
         }
     }
 
