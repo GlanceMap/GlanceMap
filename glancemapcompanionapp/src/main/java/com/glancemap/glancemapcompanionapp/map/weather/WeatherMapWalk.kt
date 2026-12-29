@@ -120,8 +120,8 @@ private const val HOUR = 3_600L
 /** A start this close shows the weather from now on; a later one from an hour before. */
 private const val SOON_SECONDS = 6 * HOUR
 
-/** With no activity planned, the map shows this much of the day ahead. */
-private const val PLACE_SPAN_SECONDS = 12 * HOUR
+/** With no activity planned, the map shows a day ahead: the longest that still comes in quarter hours. */
+private const val PLACE_SPAN_SECONDS = 24 * HOUR
 
 internal fun WeatherMapWalk.target(now: Long): WeatherMapTarget {
     val arrival = arrivalEpochSeconds

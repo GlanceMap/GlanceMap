@@ -157,6 +157,7 @@ class WeatherMapControllerTest {
 
         assertEquals(WEATHER_MAP_QUARTER_SECONDS, planned(start, start + 3_600).stepSeconds)
         assertEquals(WEATHER_MAP_HOUR_SECONDS, planned(start + 3 * day, start + 3 * day + 3_600).stepSeconds)
+        assertEquals(WEATHER_MAP_QUARTER_SECONDS, planned(start, start + day).stepSeconds)
         assertEquals(WEATHER_MAP_HOUR_SECONDS, planned(start, start + 30 * 3_600).stepSeconds)
         assertEquals(start + 9 * day, planned(start + 8 * day, start + 12 * day).endEpochSeconds)
         assertEquals(

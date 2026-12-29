@@ -41,9 +41,10 @@ once it is over three hours old, about how often the models start afresh.
   privacy policy names the maximum, in every language.
   Checked on 29 December 2026 on two rainy half days in the Alps, whole hours: wet or dry differed from a finer grid
   for about 1 % of the places with points every 2.4 km, 4 % every 5 km and 7 % every 10 km.
-- **Time**: from now to an hour after the arrival, or from an hour before a departure more than six hours away; twelve
-  hours with no walk. Quarter hours up to two days ahead and for at most a day, whole hours otherwise. Open-Meteo has real
-  quarter-hour data for Central Europe and North America and interpolates hours elsewhere.
+- **Time**: from now to an hour after the arrival, or from an hour before a departure more than six hours away; a day
+  with no walk, the longest that still comes in quarter hours (10 to 100 kB sent, more with a chosen model). Quarter
+  hours up to two days ahead and for at most a day, whole hours otherwise. Open-Meteo has real quarter-hour data for
+  Central Europe and North America and interpolates hours elsewhere.
 - **Stamps** describe the step before them, as in `todays-hike-weather.md`. A forecast ends at the first step any point
   has no value for, so unknown weather is never drawn as dry.
 - **Kinds**: a storm code wins, then snow (its code, or at least half of the water), else rain. Levels start at 0.2, 2.5

@@ -33,11 +33,11 @@ class WeatherMapWalkTargetTest {
     }
 
     @Test
-    fun `without a walk the middle of the map shows the next twelve hours`() {
+    fun `without a walk the middle of the map shows the next day`() {
         val view = WeatherMapSpan(60_000.0, 30_000.0)
         val target = weatherMapPlaceTarget(GeoPoint(47.0, 11.0), now, view)
 
-        assertEquals(12 * HOUR, target.endEpochSeconds - target.startEpochSeconds)
+        assertEquals(24 * HOUR, target.endEpochSeconds - target.startEpochSeconds)
         assertEquals(WeatherMapArea(47.0, 11.0, 47.0, 11.0), target.bounds)
         assertEquals(view, target.view)
     }
