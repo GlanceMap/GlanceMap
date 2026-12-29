@@ -143,7 +143,7 @@
     <string name="route_weather_forecast_days">Vorhersagetage</string>
     <string name="route_weather_clear_history">Verlauf löschen</string>
     <string name="route_weather_clear_history_title">Wetterverlauf löschen?</string>
-    <string name="route_weather_clear_history_message">Löscht alle gespeicherten Vorhersagen auf diesem Handy. Lade das Wetter neu, bevor du offline gehst.</string>
+    <string name="route_weather_clear_history_message">Löscht alle gespeicherten Vorhersagen auf diesem Telefon. Lade das Wetter neu, bevor du offline gehst.</string>
     <string name="route_weather_clear_history_failed">Der Wetterverlauf konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="route_weather_days">Tage</string>
     <string name="route_weather_next_hours">Nächste Stunden</string>

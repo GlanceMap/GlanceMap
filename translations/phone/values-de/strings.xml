@@ -6796,18 +6796,18 @@
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string-array name="whats_new_2_0_0_phone">
-        <item>GlanceMap 2.0 ist jetzt eine vollwertige Wander-App fürs Handy.</item>
+        <item>GlanceMap 2.0 ist jetzt eine vollwertige Wander-App fürs Telefon.</item>
         <item>Offline-Karten, amtliche Online-Karten und 3D-Gelände.</item>
         <item>Markierte Wanderwege finden oder eigene Routen planen.</item>
         <item>Wetter, Regenradar, Schnee und Blitze auf der Karte.</item>
         <item>Mehrtägige Touren planen, mit allem in einer Bibliothek.</item>
-        <item>Wanderungen und Radtouren auf dem Handy aufzeichnen.</item>
+        <item>Wanderungen und Radtouren auf dem Telefon aufzeichnen.</item>
         <item>Die Uhr live verfolgen und ihre Aktivitäten zurückerhalten.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Deine Aktivitäten kommen in die neue Handy-App, wo du sie auch live verfolgen kannst.</item>
+        <item>Deine Aktivitäten kommen in die neue Telefon-App, wo du sie auch live verfolgen kannst.</item>
         <item>Online-Karten für Orte ohne Kartendatei.</item>
-        <item>POIs in denselben Ordnern wie auf dem Handy.</item>
+        <item>POIs in denselben Ordnern wie auf dem Telefon.</item>
         <item>Der Positionspunkt hält auch im Auto oder Zug mit.</item>
         <item>Ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
         <item>Sicherere Aufzeichnungen und bessere Übersetzungen.</item>

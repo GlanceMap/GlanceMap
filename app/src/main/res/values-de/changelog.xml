@@ -1,9 +1,9 @@
 <resources>
     <string name="changelog_title">Änderungsprotokoll</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Deine Aktivitäten kommen in die neue Handy-App, wo du sie auch live verfolgen kannst.</item>
+        <item>Deine Aktivitäten kommen in die neue Telefon-App, wo du sie auch live verfolgen kannst.</item>
         <item>Online-Karten für Orte ohne Kartendatei.</item>
-        <item>POIs in denselben Ordnern wie auf dem Handy.</item>
+        <item>POIs in denselben Ordnern wie auf dem Telefon.</item>
         <item>Der Positionspunkt hält auch im Auto oder Zug mit.</item>
         <item>Ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
         <item>Sicherere Aufzeichnungen und bessere Übersetzungen.</item>

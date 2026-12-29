@@ -1,7 +1,7 @@
 <resources>
     <string name="changelog_title">Cronologia delle modifiche</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle in diretta.</item>
+        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle dal vivo.</item>
         <item>Mappe online per i luoghi senza file mappa.</item>
         <item>I POI nelle stesse cartelle del telefono.</item>
         <item>Il punto della posizione ti segue anche in auto o in treno.</item>

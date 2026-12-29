@@ -139,7 +139,7 @@
     <string name="map_tools_settings_luggage_weight_hint">Taschen am Rad, zählen zum Rucksack dazu</string>
     <string name="phone_settings_advanced_general_summary">Speicher, Cache und Zurücksetzen</string>
     <string name="phone_settings_portrait_lock">Hochformat sperren</string>
-    <string name="phone_settings_portrait_lock_summary">App bleibt beim Drehen des Handys aufrecht</string>
+    <string name="phone_settings_portrait_lock_summary">App bleibt beim Drehen des Telefons aufrecht</string>
     <string name="phone_guidance_advanced_summary">Routenstart, Abbiegehinweise, Routenabweichung, Bildschirm-aus-Sparmodus</string>
     <string name="phone_gpx_advanced_filter_folder_summary">Filter für Aufstieg und Abstieg</string>
     <string name="phone_route_advanced_hike_summary">Markierte Routen, Pfade und Schwierigkeit</string>

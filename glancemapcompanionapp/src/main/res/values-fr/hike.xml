@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="hike_profile_description">Profil d’altitude et de durée de l’itinéraire. Ajustez-le pour explorer.</string>
-    <string name="hike_checkpoint_near_route">Choisissez un point plus proche de l’itinéraire. Faites d’abord glisser le profil là où l’itinéraire se chevauche.</string>
+    <string name="hike_checkpoint_near_route">Choisissez un point de l’itinéraire.</string>
     <string name="hike_weather_partial">Certaines prévisions manquent. Les autres s’affichent.</string>
     <string name="hike_weather_not_loaded">Chargez la météo de l’itinéraire pour voir les conditions le long du profil.</string>
     <string name="hike_event_rain">Pluie</string>
@@ -65,7 +65,7 @@
     <string name="hike_activity_bike">Vélo</string>
     <string name="hike_pace_kmh">%1$.1f km/h</string>
     <string name="hike_pace_mph">%1$.1f mph</string>
-    <string name="hike_tabs_menu">Ouvrir ou fermer les activités</string>
+    <string name="hike_tabs_menu">Ouvrir une activité</string>
     <string name="hike_open_new_tab">Ouvrir dans un nouvel onglet…</string>
     <string name="hike_close_all_tabs">Fermer tous les onglets</string>
     <string name="hike_no_tabs">Aucune activité ouverte</string>

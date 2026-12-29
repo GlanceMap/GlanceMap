@@ -23,8 +23,8 @@
     <string name="marker_position_bottom">"Abajo"</string>
     <string name="map_position_marker">"Marcador de posición"</string>
     <string name="map_auto_recenter">"Centrado automático"</string>
-    <string name="map_live_elevation">"Altitud en directo"</string>
-    <string name="map_live_distance">"Distancia en directo"</string>
+    <string name="map_live_elevation">"Altitud en vivo"</string>
+    <string name="map_live_distance">"Distancia en vivo"</string>
     <string name="map_hill_shading">"Sombreado del relieve"</string>
     <string name="map_slope_overlay">"Capa de pendientes"</string>
     <string name="map_theme_not_supported">"Este tema no lo admite"</string>
@@ -171,7 +171,7 @@
     <string name="debug_corr_m">"corr. %1$sm"</string>
     <string name="debug_corrage_ms">"antig. corr. %1$dms"</string>
     <string name="debug_correct">"corrección"</string>
-    <string name="debug_degraded_live">"degradado/en directo"</string>
+    <string name="debug_degraded_live">"degradado/en vivo"</string>
     <string name="debug_delay">"demora"</string>
     <string name="debug_diagnostics_export_attached_from_watch">"Se adjuntó la exportación de diagnóstico del reloj."</string>
     <string name="debug_dispose">"liberación"</string>
@@ -1121,7 +1121,7 @@
     <string name="maps_for_shading_slope_and_altitude">"Para sombreado, pendiente y altitud."</string>
     <string name="maps_grey_means_missing_amber_partial_green_ready">"Gris: falta; ámbar: parcial; verde: listo."</string>
     <string name="maps_hill_shading_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_ico">"El sombreado del relieve necesita datos de altitud de este mapa.\nAbre Mapas y toca el icono de altitud para descargarlos.\nCuando estén listos, vuelve a activar Sombreado del relieve."</string>
-    <string name="maps_live_elevation_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_i">"La altitud en directo necesita datos de altitud de este mapa.\nAbre Mapas y toca el icono de altitud para descargarlos.\nCuando estén listos, vuelve a activar Altitud en directo."</string>
+    <string name="maps_live_elevation_needs_dem_data_for_this_map_open_maps_and_tap_the_dem_i">"La altitud en vivo necesita datos de altitud de este mapa.\nAbre Mapas y toca el icono de altitud para descargarlos.\nCuando estén listos, vuelve a activar Altitud en vivo."</string>
     <string name="maps_map_actions">"Acciones del mapa"</string>
     <string name="maps_map_actions_help">"Ayuda de acciones del mapa"</string>
     <string name="maps_map_coverage">"Cobertura del mapa"</string>
@@ -1181,8 +1181,8 @@
     <string name="navigate_latitude">"Latitud"</string>
     <string name="navigate_less">"Menos"</string>
     <string name="navigate_lets_the_watch_sleep_and_removes_it_from_recents">"deja el reloj en reposo y lo quita de Recientes."</string>
-    <string name="navigate_live_distance">"Distancia en directo"</string>
-    <string name="navigate_live_elevation">"Altitud en directo"</string>
+    <string name="navigate_live_distance">"Distancia en vivo"</string>
+    <string name="navigate_live_elevation">"Altitud en vivo"</string>
     <string name="navigate_live_elevation_center">"Altitud en el centro del mapa"</string>
     <string name="navigate_location_permission_required_for_this_screen">Se necesita acceso a la ubicación para mostrar tu posición.</string>
     <string name="navigate_later_gps_off">Más tarde · GPS apagado</string>
@@ -2102,7 +2102,7 @@
     <string name="settings_fullscreen_show_nav_mode">"Mostrar botón de centrado/modo"</string>
     <string name="settings_fullscreen_show_scale">"Mostrar escala"</string>
     <string name="settings_fullscreen_show_time">"Mostrar hora"</string>
-    <string name="settings_fullscreen_show_metrics">"Mostrar métricas en directo"</string>
+    <string name="settings_fullscreen_show_metrics">"Mostrar métricas en vivo"</string>
     <string name="gpx_activity_profile_title">"Perfil de altitud"</string>
     <string name="gpx_activity_profile_loading">"Cargando perfil de altitud…"</string>
     <string name="gpx_activity_profile_error">"No se puede cargar el perfil de altitud"</string>

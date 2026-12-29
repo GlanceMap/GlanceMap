@@ -1,7 +1,7 @@
 <resources>
     <string name="changelog_title">Registro de cambios</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en directo.</item>
+        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en vivo.</item>
         <item>Mapas en línea para lugares sin archivo de mapa.</item>
         <item>Los POI en las mismas carpetas que en el teléfono.</item>
         <item>El punto de posición te sigue también en coche o tren.</item>

@@ -194,10 +194,10 @@
     <string name="live_tracking_recording_title">Registrazione</string>
     <string name="live_tracking_start_with_rec">Avvia con la registrazione</string>
     <string name="live_tracking_start_with_rec_hint">Parte e si ferma con la registrazione. Anche in pausa la posizione resta condivisa.</string>
-    <string name="live_tracking_rec_off">Il tracciamento live non parte con la registrazione</string>
-    <string name="live_tracking_rec_ready">Il tracciamento live parte con la registrazione</string>
-    <string name="live_tracking_rec_live">Il tracciamento live è attivo</string>
-    <string name="live_tracking_rec_start_failed">Impossibile avviare il tracciamento live</string>
+    <string name="live_tracking_rec_off">Il tracciamento dal vivo non parte con la registrazione</string>
+    <string name="live_tracking_rec_ready">Il tracciamento dal vivo parte con la registrazione</string>
+    <string name="live_tracking_rec_live">Il tracciamento dal vivo è attivo</string>
+    <string name="live_tracking_rec_start_failed">Impossibile avviare il tracciamento dal vivo</string>
     <string name="live_tracking_action_select_gpx">"Seleziona percorso"</string>
     <string name="refuges_source_label">"Sorgente"</string>
     <string name="refuges_area_method_map_picker">"Scegli sulla mappa"</string>
@@ -277,8 +277,8 @@
     <string name="phone_guidance_duration_minutes">"%1$d min"</string>
     <string name="phone_guidance_notification_finished">"Percorso completato"</string>
     <string name="phone_guidance_speech_off_route">"Sei fuori percorso."</string>
-    <string name="map_layer_quick_elevation">"Quota live"</string>
-    <string name="map_layer_quick_distance">"Distanza live"</string>
+    <string name="map_layer_quick_elevation">"Quota dal vivo"</string>
+    <string name="map_layer_quick_distance">"Distanza dal vivo"</string>
     <string name="map_layer_quick_night">"Notte"</string>
     <string name="hike_retry">"Riprova"</string>
     <string name="hike_elevation_m">"%1$d m"</string>
@@ -755,7 +755,7 @@
 
     <string name="live_hike_left">Rimanente</string>
 
-    <string name="live_hike_live_hike_sync_is_off">Orologio in diretta disattivato</string>
+    <string name="live_hike_live_hike_sync_is_off">Orologio dal vivo disattivato</string>
 
     <string name="live_hike_load_daily_forecast">Carica le previsioni giornaliere</string>
 
@@ -2117,7 +2117,7 @@
 
     <string name="menu_footer_debug">Debug</string>
 
-    <string name="menu_live_hike">Orologio in diretta</string>
+    <string name="menu_live_hike">Orologio dal vivo</string>
 
     <string name="menu_live_hike_sync">Ricevi dall’orologio</string>
 
@@ -3496,10 +3496,10 @@
         <item>Meteo, radar pioggia, neve e fulmini sulla mappa.</item>
         <item>Pianifica viaggi di più giorni, con tutto in un’unica Biblioteca.</item>
         <item>Registra escursioni e uscite in bici sul telefono.</item>
-        <item>Segui l’orologio in diretta e ricevi le sue attività.</item>
+        <item>Segui l’orologio dal vivo e ricevi le sue attività.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle in diretta.</item>
+        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle dal vivo.</item>
         <item>Mappe online per i luoghi senza file mappa.</item>
         <item>I POI nelle stesse cartelle del telefono.</item>
         <item>Il punto della posizione ti segue anche in auto o in treno.</item>

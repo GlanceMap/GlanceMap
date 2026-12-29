@@ -27,9 +27,9 @@
     <string name="trip_load_route_all_days">Charger un itinéraire pour tous les jours</string>
     <string name="trip_load_route_title">Commencer avec votre itinéraire</string>
     <plurals name="trip_load_route_message">
-        <item quantity="one" tools:ignore="ImpliedQuantity">Chargez le GPX de votre randonnée. Vous pourrez ensuite l’afficher sur la carte.</item>
-        <item quantity="many">Chargez un itinéraire pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
-        <item quantity="other">Chargez un itinéraire pour tout le séjour. Il sera réparti sur vos %1$d jours de randonnée ; vous pourrez ensuite déplacer chaque nuit sur la carte.</item>
+        <item quantity="one" tools:ignore="ImpliedQuantity">Chargez l’itinéraire de votre randonnée. Vous le verrez ensuite sur la carte.</item>
+        <item quantity="many">Un itinéraire, réparti sur vos %1$d jours de randonnée.</item>
+        <item quantity="other">Un itinéraire, réparti sur vos %1$d jours de randonnée.</item>
     </plurals>
     <string name="trip_load_route_replace">Remplace l’itinéraire de chaque jour de randonnée. Les repas, nuits et notes restent.</string>
     <string name="trip_use_route">Utiliser %1$s pour %2$s, réparti sur les jours de randonnée ?</string>
@@ -129,7 +129,7 @@
         <item quantity="many">%1$d jours de randonnée</item>
         <item quantity="other">%1$d jours de randonnée</item>
     </plurals>
-    <string name="trip_list_no_gpx">Aucun itinéraire pour le moment</string>
+    <string name="trip_list_no_gpx">Pas encore d’itinéraire</string>
     <string name="trip_list_done">%1$d sur %2$d terminés</string>
     <string name="trip_share_day_label">Jour %1$d</string>
     <string name="trip_share_night">Nuit : %1$s</string>

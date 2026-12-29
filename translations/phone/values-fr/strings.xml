@@ -164,7 +164,7 @@
     <string name="settings_contact_contributions_title">Contact et contributions</string>
     <string name="settings_legal_document_load_error">Impossible de charger ce document.</string>
     <string name="settings_legal_hike_ride_sight_label">Hike, Ride &amp; Sight</string>
-    <string name="settings_privacy_contact_action">Écrire au contact chargé de la confidentialité</string>
+    <string name="settings_privacy_contact_action">Écrire au contact confidentialité</string>
     <string name="settings_privacy_contact_email_subject">Question sur la confidentialité de GlanceMap</string>
     <string name="settings_privacy_policy_title">Politique de confidentialité</string>
     <string name="transfer_action_cancel_transfer">Annuler le transfert ?</string>
@@ -777,7 +777,7 @@ Pourquoi cela serait utile :
     <string name="library_map_data_shared">Seuls les fichiers manquants sont téléchargés. Les cartes peuvent les partager.</string>
     <string name="library_map_data_no_bounds">Impossible de lire la zone de la carte.</string>
     <string name="library_map_data_busy">Terminez ou annulez d’abord le téléchargement en cours.</string>
-    <string name="library_map_data_download">Télécharger les éléments sélectionnés</string>
+    <string name="library_map_data_download">Télécharger la sélection</string>
     <string name="library_map_data_already_on_phone">Tout est déjà sur ce téléphone.</string>
     <string name="library_map_data_check_updates">Rechercher des mises à jour</string>
     <string name="library_map_data_checking_updates">Interrogation des serveurs : %1$d sur %2$d fichiers</string>
@@ -1046,10 +1046,10 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_elevation_missing">Importez des fichiers .hgt, .hgt.gz ou .hgt.zip pour le relief.</string>
     <string name="map_tools_maps_import_elevation">Importer des fichiers d’altitude</string>
     <string name="map_tools_maps_quick_display_heading">Affichage rapide de la carte</string>
-    <string name="map_tools_maps_marker_position">Position du marqueur de localisation</string>
+    <string name="map_tools_maps_marker_position">Position du marqueur</string>
     <string name="map_tools_maps_marker_position_center">Centré</string>
     <string name="map_tools_maps_marker_position_lower">Plus bas</string>
-    <string name="map_tools_maps_auto_recenter">Recentrer automatiquement après les gestes sur la carte</string>
+    <string name="map_tools_maps_auto_recenter">Recentrage automatique</string>
     <string name="map_tools_maps_auto_recenter_delay">Délai de recentrage automatique : %1$d s</string>
     <string name="map_tools_maps_north_indicator_compass_only">Mode boussole uniquement</string>
     <string name="map_tools_maps_north_indicator_north_up_only">Mode nord en haut uniquement</string>
@@ -1058,13 +1058,13 @@ Pourquoi cela serait utile :
     <string name="map_tools_maps_marker_style_dot_only">Point</string>
     <string name="map_tools_maps_terrain_heading">Relief et affichage de la carte</string>
     <string name="map_tools_maps_live_elevation">Altitude en direct</string>
-    <string name="map_tools_maps_live_distance">Distance en direct depuis le centre de la carte</string>
+    <string name="map_tools_maps_live_distance">Distance en direct</string>
     <string name="map_tools_maps_distance_measurement">Mesure de distance à deux doigts</string>
     <string name="map_tools_maps_online_elevation">Source d’altitude en ligne de secours</string>
     <string name="map_tools_maps_online_elevation_summary">Complète l’altitude manquante avec Mapterhorn, qui reçoit la zone de carte affichée.</string>
     <string name="map_tools_maps_terrain_attribution">Sources et crédits de Mapterhorn</string>
     <string name="map_tools_maps_relief_overlay">Superposition du relief</string>
-    <string name="map_tools_maps_north_reference">Référence du nord de la boussole</string>
+    <string name="map_tools_maps_north_reference">Référence du nord</string>
     <string name="map_tools_maps_dem_source">Source d’altitude</string>
     <string name="map_tools_maps_dem_source_detail">%1$s · %2$s</string>
     <string name="map_tools_maps_compass_heading">Boussole</string>
@@ -1182,7 +1182,7 @@ Pourquoi cela serait utile :
     <string name="map_route_tools_reshape_anchor_missing">Le point d’ancrage de l’itinéraire n’est pas sélectionné.</string>
     <string name="map_route_tools_reshape_bend_missing">Le nouveau virage n’est pas sélectionné.</string>
     <string name="map_route_tools_new_start_missing">Le nouveau départ n’est pas sélectionné.</string>
-    <string name="map_route_tools_new_end_missing">La nouvelle arrivée n’est pas sélectionnée.</string>
+    <string name="map_route_tools_new_end_missing">Nouvelle arrivée non sélectionnée.</string>
     <string name="map_route_tools_point_selected">Point de l’itinéraire sélectionné.</string>
     <string name="map_route_tools_reverse_ready">Itinéraire prêt à être inversé.</string>
     <string name="map_route_tools_reset_points">Choisir à nouveau les points de l’itinéraire</string>
@@ -1218,7 +1218,7 @@ Pourquoi cela serait utile :
     <string name="map_bundle_no_areas">Aucune zone correspondante.</string>
     <string name="map_bundle_phase_downloading_map">Téléchargement de la carte</string>
     <string name="map_bundle_phase_installing_map">Installation de la carte</string>
-    <string name="map_bundle_phase_downloading_poi">Téléchargement de la base de données des POI</string>
+    <string name="map_bundle_phase_downloading_poi">Téléchargement de la base POI</string>
     <string name="map_bundle_phase_installing_poi">Installation de la base de données des POI</string>
     <string name="map_bundle_phase_downloading_routing">Téléchargement des données d’itinéraire</string>
     <string name="map_bundle_phase_downloading_dem">Téléchargement des données d’altitude</string>
@@ -1274,7 +1274,7 @@ Pourquoi cela serait utile :
     <string name="map_checkpoint_distance">Distance</string>
     <string name="map_checkpoint_climb">Montée</string>
     <string name="map_checkpoint_time">Durée</string>
-    <string name="map_checkpoint_eta">Heure d’arrivée estimée</string>
+    <string name="map_checkpoint_eta">Arrivée estimée</string>
     <string name="map_checkpoint_passed">Passée · %1$s derrière vous</string>
     <string name="map_checkpoint_planned_arrival">Arrivée prévue %1$s</string>
     <string name="map_checkpoint_planned_from_start">Prévu à %1$s du départ</string>
@@ -1314,7 +1314,7 @@ Pourquoi cela serait utile :
     <string name="map_content_rename_failed">Impossible de renommer cet élément.</string>
     <string name="map_content_delete_failed">Impossible de supprimer cet élément.</string>
     <string name="map_custom_themes_title">Thèmes personnalisés</string>
-    <string name="map_custom_theme_import">Importer un fichier ZIP de thème</string>
+    <string name="map_custom_theme_import">Importer un thème ZIP</string>
     <string name="map_custom_theme_delete_title">Supprimer le thème personnalisé ?</string>
     <string name="map_custom_theme_delete_message">Tous les thèmes de ce paquet seront supprimés.</string>
     <string name="map_custom_theme_delete_failed">Impossible de supprimer le paquet de thèmes.</string>
@@ -1340,7 +1340,7 @@ Pourquoi cela serait utile :
     <string name="map_tools_gpx_flat_speed">Vitesse sur terrain plat</string>
     <string name="map_tools_gpx_uphill_rate">Vitesse de montée</string>
     <string name="map_tools_gpx_downhill_rate">Vitesse de descente</string>
-    <string name="map_tools_gpx_stamina_adjustment">Ajustement de l’endurance sur les longs itinéraires</string>
+    <string name="map_tools_gpx_stamina_adjustment">Ajustement pour les longs itinéraires</string>
     <string name="map_tools_gpx_track_color">Couleur de l’itinéraire</string>
     <string name="map_tools_gpx_track_width_value">Largeur de l’itinéraire : %1$d dp</string>
     <string name="map_tools_gpx_track_opacity_value">Opacité de l’itinéraire : %1$d%%</string>
@@ -1435,7 +1435,7 @@ Pourquoi cela serait utile :
     <string name="phone_rec_auto_pause">Pause automatique pour %1$s</string>
     <string name="phone_rec_smoothing">Lissage de la trace pour %1$s : %2$s</string>
     <string name="phone_rec_elevation_source">Altitude : %1$s</string>
-    <string name="phone_rec_show_saved_activities">Afficher les activités enregistrées sur la carte</string>
+    <string name="phone_rec_show_saved_activities">Afficher l’activité enregistrée</string>
     <string name="phone_rec_sensor_status">Capteurs : %1$s</string>
     <string name="phone_rec_no_elevation_sensor">Pas de baromètre : utilise les données d’altitude locales ou le GPS.</string>
     <string name="phone_rec_notification_title">Enregistrement GlanceMap</string>

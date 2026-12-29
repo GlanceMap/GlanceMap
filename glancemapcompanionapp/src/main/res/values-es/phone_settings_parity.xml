@@ -127,7 +127,7 @@
     <string name="phone_fullscreen_zoom">Mostrar los botones de zoom</string>
     <string name="phone_fullscreen_north">Mostrar el indicador de norte</string>
     <string name="phone_fullscreen_mode_button">Mostrar el botón de centrar/modo</string>
-    <string name="phone_fullscreen_metrics">Mostrar métricas en directo</string>
+    <string name="phone_fullscreen_metrics">Mostrar métricas en vivo</string>
     <string name="phone_compass_help_title">Ayuda de la brújula</string>
     <string name="phone_compass_help">Recomendado: Google Fused. Prueba: quédate quieto frente a un punto de referencia y cambia entre Norte arriba y Brújula. Si el mapa cambia de dirección, usa los sensores de Android y vuelve a calibrar.</string>
     <string name="phone_folder_internal_storage">Almacenamiento interno</string>

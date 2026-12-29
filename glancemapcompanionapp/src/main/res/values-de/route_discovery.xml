@@ -100,14 +100,14 @@
     </plurals>
     <string name="bavaria_title">Amtliche Wanderwege in Bayern</string>
     <string name="bavaria_offer">Rund 15.000 markierte Wanderungen von Gemeinden, Naturparks und Vereinen, auch offline.</string>
-    <string name="bavaria_size">%1$s zum Herunterladen, etwa %2$s auf dem Handy.</string>
+    <string name="bavaria_size">%1$s zum Herunterladen, etwa %2$s auf dem Telefon.</string>
     <string name="bavaria_metered">Du nutzt mobile Daten.</string>
     <string name="bavaria_waiting">Verbindung wird hergestellt…</string>
     <string name="bavaria_downloading">%1$s von %2$s geladen</string>
     <string name="bavaria_converting">Wege werden vorbereitet…</string>
     <string name="bavaria_on_phone">%1$,d Wege, %2$s, Stand %3$s</string>
     <string name="bavaria_problem_network">Download unterbrochen. Prüfe die Verbindung.</string>
-    <string name="bavaria_problem_space">Nicht genug freier Speicherplatz auf dem Handy.</string>
+    <string name="bavaria_problem_space">Nicht genug freier Speicherplatz auf dem Telefon.</string>
     <string name="bavaria_problem_file">Datei nicht lesbar. Versuche es später erneut.</string>
     <string name="bavaria_check_running">Suche nach einer neueren Datei…</string>
     <string name="bavaria_check_newest">Auf dem neuesten Stand.</string>

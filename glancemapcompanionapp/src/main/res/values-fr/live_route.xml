@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_live_routing">Calcul d’itinéraire en direct</string>
-    <string name="map_live_route_close">Désactiver le calcul d’itinéraire en direct</string>
+    <string name="map_layer_live_routing">Itinéraire en direct</string>
+    <string name="map_live_route_close">Désactiver l’itinéraire en direct</string>
     <string name="map_live_route_title">Itinéraire en direct %1$s</string>
     <string name="map_live_route_aim">Déplacez la carte vers votre destination.</string>
     <string name="map_live_route_waiting_for_gps">Attente GPS</string>

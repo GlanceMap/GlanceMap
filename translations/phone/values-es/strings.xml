@@ -813,7 +813,7 @@
 
     <string name="live_hike_left">Restante</string>
 
-    <string name="live_hike_live_hike_sync_is_off">Reloj en directo desactivado</string>
+    <string name="live_hike_live_hike_sync_is_off">Reloj en vivo desactivado</string>
 
     <string name="live_hike_load_daily_forecast">Cargar la previsión diaria</string>
 
@@ -2179,7 +2179,7 @@
 
     <string name="menu_footer_legal">Legal</string>
 
-    <string name="menu_live_hike">Reloj en directo</string>
+    <string name="menu_live_hike">Reloj en vivo</string>
 
     <string name="menu_live_hike_sync">Recibir del reloj</string>
 
@@ -3570,10 +3570,10 @@
         <item>El tiempo, radar de lluvia, nieve y rayos en el mapa.</item>
         <item>Planifica viajes de varios días, con todo en una sola Biblioteca.</item>
         <item>Graba caminatas y salidas en bici con el teléfono.</item>
-        <item>Sigue el reloj en directo y recibe sus actividades.</item>
+        <item>Sigue el reloj en vivo y recibe sus actividades.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en directo.</item>
+        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en vivo.</item>
         <item>Mapas en línea para lugares sin archivo de mapa.</item>
         <item>Los POI en las mismas carpetas que en el teléfono.</item>
         <item>El punto de posición te sigue también en coche o tren.</item>

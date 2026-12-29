@@ -13,7 +13,7 @@
     <string name="route_weather_collapsed">"Réduit"</string>
     <string name="weather_choose_location">"Choisir sur la carte"</string>
     <string name="weather_selected_location">"Position sélectionnée"</string>
-    <string name="weather_choose_location_hint">"Touchez un point ou recherchez un lieu pour charger sa météo."</string>
+    <string name="weather_choose_location_hint">"Touchez un point ou recherchez un lieu."</string>
     <string name="weather_finding_location">"Recherche de votre position actuelle…"</string>
     <string name="weather_location_unavailable">"Position indisponible. Autorisez l’accès ou choisissez sur la carte."</string>
     <string name="weather_choose_source">"Choisissez un itinéraire, votre position ou un point sur la carte."</string>
