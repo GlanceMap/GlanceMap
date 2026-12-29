@@ -27,7 +27,8 @@ bar. With nothing to reopen, and at the start while no panel is open, a grip sho
   a recording panel that is already open.
 - **POI** opens the POI creation form.
 - **Route** opens a pop-up in the middle of the screen (`MapNewRouteDialog.kt`) with three rows, in the look of the
-  empty Activity panel (`PhoneActionRow`). ×, Back or a touch outside closes it.
+  empty Activity panel (`PhoneActionRow`). ×, Back or a touch outside closes it. On a screen under 800 dp high, the
+  Activity panel uses lower rows (36 dp instead of 48 dp), so that its four rows fit the panel's opening height.
   - **Create a new route** starts the route builder on the map (see `phone-route-builder.md`). It returns to an
     unfinished route if there is one.
   - **Import GPX from storage** opens the phone's file picker. The Activity panel then opens and shows the import and
