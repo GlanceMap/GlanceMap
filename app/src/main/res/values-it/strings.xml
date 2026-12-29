@@ -15,14 +15,6 @@
     <string name="first_run_choose_map">Scegli una mappa</string>
     <string name="first_run_permission_settings">Autorizzazioni</string>
     <string name="watch_whats_new_title">Novità della versione %1$s</string>
-    <string-array name="watch_whats_new_notes">
-        <item>Aggiunti francese, tedesco, spagnolo, italiano e polacco, con selezione della lingua.</item>
-        <item>Aggiunti i controlli della mappa a schermo intero e un collegamento al ricentramento automatico.</item>
-        <item>Aggiunti il terreno 3D sperimentale e un tema escursionistico.</item>
-        <item>Aggiunto il supporto per temi Mapsforge personalizzati inviati dal telefono.</item>
-        <item>Migliorate la continuità della registrazione, la gestione delle interruzioni GPS e il ripristino dei sensori.</item>
-        <item>Migliorati il download e l’estrazione delle mappe offline.</item>
-    </string-array>
     <string name="glancemap_state_on">"Attivo"</string>
     <string name="glancemap_state_off">"Disattivo"</string>
     <string name="action_increase">"Aumenta"</string>

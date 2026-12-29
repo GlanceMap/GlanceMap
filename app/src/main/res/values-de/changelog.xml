@@ -1,10 +1,12 @@
 <resources>
     <string name="changelog_title">Änderungsprotokoll</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Aufgezeichnete Aktivitäten werden mit der Bibliothek des Handys synchronisiert.</item>
-        <item>Live-Ansicht der Aufzeichnung auf dem Handy, mit allen Messwerten.</item>
-        <item>Aufzeichnungs- und Navigationsregeln werden mit der Handy-App geteilt.</item>
-        <item>Übersetzungskorrekturen und Stabilitätsverbesserungen.</item>
+        <item>Deine Aktivitäten kommen in die neue Handy-App, wo du sie auch live verfolgen kannst.</item>
+        <item>Online-Karten für Orte ohne Kartendatei.</item>
+        <item>POIs in denselben Ordnern wie auf dem Handy.</item>
+        <item>Der Positionspunkt hält auch im Auto oder Zug mit.</item>
+        <item>Ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
+        <item>Sicherere Aufzeichnungen und bessere Übersetzungen.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

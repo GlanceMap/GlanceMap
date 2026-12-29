@@ -1,10 +1,12 @@
 <resources>
     <string name="changelog_title">Cronologia delle modifiche</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Le attività registrate si sincronizzano con la Biblioteca del telefono.</item>
-        <item>Vista della registrazione in diretta sul telefono, con tutte le tue metriche.</item>
-        <item>Regole di registrazione e di guida condivise con l’app del telefono.</item>
-        <item>Correzioni delle traduzioni e miglioramenti della stabilità.</item>
+        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle in diretta.</item>
+        <item>Mappe online per i luoghi senza file mappa.</item>
+        <item>I POI nelle stesse cartelle del telefono.</item>
+        <item>Il punto della posizione ti segue anche in auto o in treno.</item>
+        <item>Un avviso quando la bussola va calibrata.</item>
+        <item>Registrazioni più sicure e traduzioni migliori.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

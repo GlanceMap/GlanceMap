@@ -1,10 +1,12 @@
 <resources>
     <string name="changelog_title">Registro de cambios</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
-        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
-        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
-        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en directo.</item>
+        <item>Mapas en línea para lugares sin archivo de mapa.</item>
+        <item>Los POI en las mismas carpetas que en el teléfono.</item>
+        <item>El punto de posición te sigue también en coche o tren.</item>
+        <item>Un aviso cuando hay que calibrar la brújula.</item>
+        <item>Grabaciones más seguras y mejores traducciones.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

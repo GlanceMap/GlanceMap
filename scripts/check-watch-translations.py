@@ -77,9 +77,7 @@ def load(path, text=None):
     result = {}
     for element in root:
         if element.tag not in {"string", "plurals"} and not (
-            element.tag == "string-array" and (
-                element.get("name", "").startswith("changelog_") or element.get("name") == "watch_whats_new_notes"
-            )
+            element.tag == "string-array" and element.get("name", "").startswith("changelog_")
         ):
             continue
         name = element.get("name")

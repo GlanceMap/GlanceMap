@@ -15,14 +15,6 @@
     <string name="first_run_choose_map">Wybierz mapę</string>
     <string name="first_run_permission_settings">Ustawienia uprawnień</string>
     <string name="watch_whats_new_title">Nowości w wersji %1$s</string>
-    <string-array name="watch_whats_new_notes">
-        <item>Dodano języki francuski, niemiecki, hiszpański, włoski i polski wraz z wyborem języka.</item>
-        <item>Dodano pełnoekranowe sterowanie mapą i skrót automatycznego ponownego wyśrodkowania.</item>
-        <item>Dodano eksperymentalny teren 3D i motyw turystyczny.</item>
-        <item>Dodano obsługę własnych motywów Mapsforge wysyłanych z telefonu.</item>
-        <item>Usprawniono ciągłość nagrywania, obsługę przerw GPS i przywracanie czujników.</item>
-        <item>Usprawniono pobieranie i rozpakowywanie map offline.</item>
-    </string-array>
     <string name="glancemap_state_on">"Wł."</string>
     <string name="glancemap_state_off">"Wył."</string>
     <string name="action_increase">"Zwiększ"</string>

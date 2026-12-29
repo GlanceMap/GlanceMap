@@ -38,7 +38,8 @@ internal fun WatchAppRatingPrompt() {
         remember(context) {
             context.getSharedPreferences(RATING_PROMPT_PREFS, Context.MODE_PRIVATE)
         }
-    val releaseNotes = stringArrayResource(R.array.watch_whats_new_notes).filter { it.isNotBlank() }
+    val release = watchReleaseHistory.forVersion(BuildConfig.VERSION_NAME)
+    val releaseNotes = release?.let { stringArrayResource(it.notesRes).filter(String::isNotBlank) }.orEmpty()
     var visible by
         remember(releaseNotes) {
             mutableStateOf(

@@ -193,19 +193,21 @@
     <string name="whats_new_feature_request_body">Hi GlanceMap team,\n\nI’d like to suggest:\n\n\nWhy it would help:\n</string>
 
     <string-array name="whats_new_2_0_0_phone">
-        <item>GlanceMap 2.0 turns the companion into a full hiking app.</item>
-        <item>Map with offline maps, themes, POIs and 3D terrain.</item>
-        <item>Plan routes offline, with an elevation profile and weather along the way.</item>
-        <item>Library for routes, POIs, maps and multi-day trips.</item>
-        <item>Record hikes on the phone, with custom dashboards.</item>
-        <item>Follow the watch live during a hike.</item>
-        <item>Send routes to the watch, and get its activities back.</item>
+        <item>GlanceMap 2.0 is now a full hiking app for your phone.</item>
+        <item>Offline maps, official online maps and 3D terrain.</item>
+        <item>Find marked trails, or plan your own routes.</item>
+        <item>Weather, rain radar, snow and lightning on the map.</item>
+        <item>Plan multi-day trips, and keep everything in one Library.</item>
+        <item>Record hikes and bike rides on your phone.</item>
+        <item>Follow the watch live, and get its activities back.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Recorded activities sync to the phone’s Library.</item>
-        <item>Live recording view on the phone, with all your metrics.</item>
-        <item>Recording and guidance rules shared with the phone app.</item>
-        <item>Translation fixes and stability improvements.</item>
+        <item>Your activities go to the new phone app, where you can also follow them live.</item>
+        <item>Online maps for places without a map file.</item>
+        <item>POIs in the same folders as on the phone.</item>
+        <item>The position dot keeps up in a car or train.</item>
+        <item>A hint when the compass needs calibrating.</item>
+        <item>Safer recordings and better translations.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Added a What’s New screen with release history and feature suggestions.</item>

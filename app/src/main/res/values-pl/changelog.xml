@@ -1,10 +1,12 @@
 <resources>
     <string name="changelog_title">Historia zmian</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Nagrane aktywności synchronizują się z Biblioteką telefonu.</item>
-        <item>Podgląd nagrywania na żywo w telefonie, ze wszystkimi wskaźnikami.</item>
-        <item>Zasady nagrywania i prowadzenia wspólne z aplikacją telefonu.</item>
-        <item>Poprawki tłumaczeń i większa stabilność.</item>
+        <item>Twoje aktywności trafiają do nowej aplikacji na telefon, gdzie możesz je też śledzić na żywo.</item>
+        <item>Mapy online dla miejsc bez pliku mapy.</item>
+        <item>POI w tych samych folderach co w telefonie.</item>
+        <item>Punkt pozycji nadąża także w samochodzie i pociągu.</item>
+        <item>Przypomnienie, gdy kompas wymaga kalibracji.</item>
+        <item>Bezpieczniejsze nagrania i lepsze tłumaczenia.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

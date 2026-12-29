@@ -1,10 +1,12 @@
 <resources>
     <string name="changelog_title">Historique des modifications</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Les activités enregistrées se synchronisent avec la Bibliothèque du téléphone.</item>
-        <item>Vue d’enregistrement en direct sur le téléphone, avec toutes vos mesures.</item>
-        <item>Règles d’enregistrement et de guidage partagées avec l’application du téléphone.</item>
-        <item>Corrections de traduction et améliorations de la stabilité.</item>
+        <item>Vos activités passent dans la nouvelle application du téléphone, où vous pouvez aussi les suivre en direct.</item>
+        <item>Cartes en ligne pour les lieux sans fichier de carte.</item>
+        <item>Les POI dans les mêmes dossiers que sur le téléphone.</item>
+        <item>Le point de position suit aussi en voiture ou en train.</item>
+        <item>Un rappel quand la boussole doit être étalonnée.</item>
+        <item>Enregistrements plus sûrs et meilleures traductions.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

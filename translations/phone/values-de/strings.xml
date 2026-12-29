@@ -6796,19 +6796,21 @@
     <string name="hike_stops_column_distance">Entfernung</string>
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string-array name="whats_new_2_0_0_phone">
-        <item>GlanceMap 2.0 macht die Begleit-App zu einer vollwertigen Wander-App.</item>
-        <item>Karte mit Offline-Karten, Themes, POIs und 3D-Gelände.</item>
-        <item>Routen offline planen, mit Höhenprofil und Wetter entlang der Strecke.</item>
-        <item>Bibliothek für Routen, POIs, Karten und mehrtägige Touren.</item>
-        <item>Wanderungen auf dem Handy aufzeichnen, mit eigenen Dashboards.</item>
-        <item>Die Uhr während einer Wanderung live verfolgen.</item>
-        <item>Routen an die Uhr senden und ihre Aktivitäten zurückerhalten.</item>
+        <item>GlanceMap 2.0 ist jetzt eine vollwertige Wander-App fürs Handy.</item>
+        <item>Offline-Karten, amtliche Online-Karten und 3D-Gelände.</item>
+        <item>Markierte Wanderwege finden oder eigene Routen planen.</item>
+        <item>Wetter, Regenradar, Schnee und Blitze auf der Karte.</item>
+        <item>Mehrtägige Touren planen, mit allem in einer Bibliothek.</item>
+        <item>Wanderungen und Radtouren auf dem Handy aufzeichnen.</item>
+        <item>Die Uhr live verfolgen und ihre Aktivitäten zurückerhalten.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Aufgezeichnete Aktivitäten werden mit der Bibliothek des Handys synchronisiert.</item>
-        <item>Live-Ansicht der Aufzeichnung auf dem Handy, mit allen Messwerten.</item>
-        <item>Aufzeichnungs- und Navigationsregeln werden mit der Handy-App geteilt.</item>
-        <item>Übersetzungskorrekturen und Stabilitätsverbesserungen.</item>
+        <item>Deine Aktivitäten kommen in die neue Handy-App, wo du sie auch live verfolgen kannst.</item>
+        <item>Online-Karten für Orte ohne Kartendatei.</item>
+        <item>POIs in denselben Ordnern wie auf dem Handy.</item>
+        <item>Der Positionspunkt hält auch im Auto oder Zug mit.</item>
+        <item>Ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
+        <item>Sicherere Aufzeichnungen und bessere Übersetzungen.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Neuer Bildschirm „Was ist neu“ mit Versionsverlauf und Funktionsvorschlägen.</item>

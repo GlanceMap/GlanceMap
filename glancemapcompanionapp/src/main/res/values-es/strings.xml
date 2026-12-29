@@ -3564,19 +3564,21 @@
     <string name="hike_stops_column_distance">Distancia</string>
     <string name="hike_stops_column_climb">Desnivel</string>
     <string-array name="whats_new_2_0_0_phone">
-        <item>GlanceMap 2.0 convierte la app complementaria en una app de senderismo completa.</item>
-        <item>Mapa con mapas sin conexión, temas, POI y relieve 3D.</item>
-        <item>Planifica rutas sin conexión, con perfil de altitud y el tiempo a lo largo del recorrido.</item>
-        <item>Biblioteca para rutas, POI, mapas y viajes de varios días.</item>
-        <item>Graba rutas en el teléfono, con paneles personalizados.</item>
-        <item>Sigue el reloj en directo durante una ruta.</item>
-        <item>Envía rutas al reloj y recibe sus actividades.</item>
+        <item>GlanceMap 2.0 es ahora una app de senderismo completa para tu teléfono.</item>
+        <item>Mapas sin conexión, mapas oficiales en línea y relieve 3D.</item>
+        <item>Encuentra senderos señalizados o planifica tus propias rutas.</item>
+        <item>El tiempo, radar de lluvia, nieve y rayos en el mapa.</item>
+        <item>Planifica viajes de varios días, con todo en una sola Biblioteca.</item>
+        <item>Graba caminatas y salidas en bici con el teléfono.</item>
+        <item>Sigue el reloj en directo y recibe sus actividades.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Las actividades grabadas se sincronizan con la Biblioteca del teléfono.</item>
-        <item>Vista de grabación en directo en el teléfono, con todas tus métricas.</item>
-        <item>Reglas de grabación y de guiado compartidas con la app del teléfono.</item>
-        <item>Correcciones de traducción y mejoras de estabilidad.</item>
+        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en directo.</item>
+        <item>Mapas en línea para lugares sin archivo de mapa.</item>
+        <item>Los POI en las mismas carpetas que en el teléfono.</item>
+        <item>El punto de posición te sigue también en coche o tren.</item>
+        <item>Un aviso cuando hay que calibrar la brújula.</item>
+        <item>Grabaciones más seguras y mejores traducciones.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nueva pantalla Lo nuevo con el historial de versiones y sugerencias de funciones.</item>
