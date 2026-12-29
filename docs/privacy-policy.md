@@ -121,7 +121,7 @@ tracking or recording. Weather is requested only after you choose to load,
 select, or refresh it. Current location acquisition stops when you leave the
 weather page or the app goes into the background.
 
-Showing weather on the companion map sends a grid of up to 144 coordinates around
+Showing weather on the companion map sends a grid of up to 256 coordinates around
 your planned activity, or around the middle of the map when none is planned. It
 is requested when you turn the layer on, when you open, change, close or hide an
 activity while it is on, or when you refresh it; never on a timer, and it is off

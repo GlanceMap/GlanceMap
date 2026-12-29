@@ -37,7 +37,8 @@ once it is over three hours old, about how often the models start afresh.
 - **Points**: evenly spaced, at most 256 (`WEATHER_MAP_MAX_POINTS`) and at least 1.5 km apart, since the finest
   models step 1 to 2 km: about 1.6 km apart over 24 km and 6.7 km over 100 km. One request to Open-Meteo carries them
   all, and counts as one call for each point (two with a chosen model, which is asked together with Automatic as
-  elsewhere). The free limits are 600 a minute and 10,000 a day, so more points would fail with a chosen model.
+  elsewhere). The free limits are 600 a minute and 10,000 a day, so more points would fail with a chosen model. The
+  privacy policy names the maximum, in every language.
   Checked on 29 December 2026 on two rainy half days in the Alps, whole hours: wet or dry differed from a finer grid
   for about 1 % of the places with points every 2.4 km, 4 % every 5 km and 7 % every 10 km.
 - **Time**: from now to an hour after the arrival, or from an hour before a departure more than six hours away; twelve
