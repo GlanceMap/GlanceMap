@@ -9,14 +9,17 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.R
 import org.junit.Assert.assertEquals
@@ -24,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.ZoneOffset
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class WeatherMapTimeBarTest {
@@ -33,15 +37,14 @@ class WeatherMapTimeBarTest {
     private val events = mutableListOf<String>()
 
     @Test
-    fun theSentenceThePickedTimeAndTheButtonsWork() {
+    fun thePickedTimeTheUpdateTimeAndTheButtonsWork() {
         show(barState())
         val resources = compose.activity
-        compose.onNodeWithTag("weather-map-outlook").assertIsDisplayed()
         val noon = weatherMapTimeText(NOON, NOON, ZoneOffset.UTC)
         val dry = resources.getString(R.string.weather_map_dry)
-        compose.onNodeWithTag("weather-map-picked").assertTextEquals("$noon · $dry")
+        compose.onNodeWithTag("weather-map-title").assertTextEquals("$noon · $dry")
         val updated = resources.getString(R.string.weather_map_updated, noon)
-        compose.onNodeWithTag("weather-map-updated").assertTextEquals(updated)
+        compose.onNodeWithTag("weather-map-updated").assertContentDescriptionEquals(updated).assertIsDisplayed()
         compose.onNodeWithTag("weather-map-slider").performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
         compose.onNodeWithTag("weather-map-refresh").performClick()
         compose.onNodeWithTag("weather-map-close").performClick()
@@ -51,43 +54,63 @@ class WeatherMapTimeBarTest {
     }
 
     @Test
-    fun whatFallsShowsItsAmountInPlaceOfTheUpdateTimeAndSnowNamesItsColours() {
+    fun whatFallsShowsItsAmount() {
         val rain = WeatherMapCondition(WeatherMapKind.RAIN, 2.4)
-        show(barState().copy(condition = rain), shapes(WeatherMapKind.RAIN, WeatherMapKind.SNOW))
-        val resources = compose.activity
-        compose.onNodeWithText(resources.getString(R.string.weather_condition_rain)).assertIsDisplayed()
-        compose.onNodeWithText(resources.getString(R.string.weather_condition_snow)).assertIsDisplayed()
+        show(barState().copy(condition = rain))
         val amount = requireNotNull(rain.amountText())
         compose.onNodeWithTag("weather-map-amount").assertTextEquals(" · $amount")
         val spoken = SemanticsMatcher("says $amount") { amount in it.config[SemanticsProperties.StateDescription] }
         compose.onNodeWithTag("weather-map-slider").assert(spoken)
-        compose.onNodeWithTag("weather-map-updated").assertDoesNotExist()
     }
 
     @Test
-    fun anOldForecastKeepsItsAgeBesideTheColours() {
-        show(barState(nowEpochSeconds = NOON + 4 * 3_600L), shapes(WeatherMapKind.SNOW))
-        val resources = compose.activity
-        compose.onNodeWithText(resources.getString(R.string.weather_condition_snow)).assertIsDisplayed()
-        compose.onNodeWithTag("weather-map-updated").assertIsDisplayed()
+    fun theBarKeepsItsHeightAndNamesEveryColourWhateverTheWeather() {
+        val dry = barState()
+        val storm = WeatherMapCondition(WeatherMapKind.STORM, 12.0)
+        val states =
+            listOf(
+                dry,
+                dry.copy(condition = storm),
+                dry.copy(condition = null, outsideArea = true),
+                dry.copy(nowEpochSeconds = NOON + 28 * 3_600L),
+                barState(forecast = null, loading = true),
+                barState(forecast = null).copy(failure = WeatherMapFailure.UNAVAILABLE),
+            )
+        val layer = show(dry)
+        val heights =
+            states.map { state ->
+                compose.runOnIdle { layer.bar = state }
+                if (state.forecast != null) {
+                    WeatherMapKind.entries.forEach { kind ->
+                        compose.onNodeWithText(compose.activity.getString(kind.nameRes())).assertIsDisplayed()
+                    }
+                }
+                compose.onNodeWithTag("weather-map-bar").getUnclippedBoundsInRoot().height
+            }
+        assertEquals("$heights", 1, heights.map { it.value.roundToInt() }.distinct().size)
+    }
+
+    @Test
+    fun offTheLoadedAreaTheBarSaysSoBesideTheTime() {
+        show(barState().copy(condition = null, outsideArea = true))
+        val noon = weatherMapTimeText(NOON, NOON, ZoneOffset.UTC)
+        val nothing = compose.activity.getString(R.string.weather_map_outside_area)
+        compose.onNodeWithTag("weather-map-title").assertTextEquals("$noon · $nothing")
     }
 
     @Test
     fun loadingWithoutAForecastShowsOnlyTheSentence() {
         show(barState(forecast = null, loading = true))
-        compose.onNodeWithTag("weather-map-outlook").assertIsDisplayed()
+        compose.onNodeWithTag("weather-map-title").assertIsDisplayed()
         compose.onNodeWithTag("weather-map-slider").assertDoesNotExist()
+        compose.onNodeWithTag("weather-map-updated").assertDoesNotExist()
         compose.onNodeWithTag("weather-map-refresh").assertIsNotEnabled()
     }
 
-    private fun show(
-        state: WeatherMapBarState,
-        shapes: WeatherMapShapes? = null,
-    ) {
+    private fun show(state: WeatherMapBarState): WeatherMapLayer {
         val layer =
             WeatherMapLayer().apply {
                 bar = state
-                this.shapes = shapes
                 actions =
                     WeatherMapBarActions(
                         onTimePicked = { events += "time:$it" },
@@ -98,6 +121,7 @@ class WeatherMapTimeBarTest {
         compose.setContent {
             MaterialTheme { Box(Modifier.fillMaxSize()) { WeatherMapTimeBar(layer, toolbarVisible = true) } }
         }
+        return layer
     }
 }
 
@@ -119,20 +143,11 @@ private fun dryForecast(frames: Int = 5) =
             ),
     )
 
-private fun shapes(vararg kinds: WeatherMapKind) =
-    WeatherMapShapes(
-        key = kinds.joinToString(),
-        shapes = kinds.map { WeatherMapShape(it, WeatherMapLevel.LIGHT, emptyList()) },
-        area = grid.area,
-    )
-
 private fun barState(
     forecast: WeatherMapForecast? = dryForecast(),
     loading: Boolean = false,
     nowEpochSeconds: Long = NOON,
 ) = WeatherMapBarState(
-    onRoute = false,
-    outlook = WeatherMapOutlook.Wet(WeatherMapKind.RAIN, NOON + 1_800L, NOON + 3_600L, false).takeIf { forecast != null },
     epochSeconds = NOON,
     condition = WeatherMapCondition.DRY.takeIf { forecast != null },
     forecast = forecast,

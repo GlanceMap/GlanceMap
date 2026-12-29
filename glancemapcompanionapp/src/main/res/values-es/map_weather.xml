@@ -10,13 +10,7 @@
     <string name="weather_map_rain_heavy">Lluvia fuerte</string>
     <string name="weather_map_snow_light">Nevada débil</string>
     <string name="weather_map_snow_heavy">Nevada fuerte</string>
-    <string name="weather_map_route_dry">Sin lluvia en tu ruta</string>
-    <string name="weather_map_dry_until">Seco hasta las %1$s</string>
-    <string name="weather_map_until">%1$s hasta las %2$s</string>
-    <string name="weather_map_route_wet">%1$s en tu ruta, %2$s–%3$s</string>
-    <string name="weather_map_wet">%1$s prevista, %2$s–%3$s</string>
-    <string name="weather_map_more_later">%1$s, y más después</string>
-    <string name="weather_map_outside_area">Sin previsión aquí. Actualiza para cargarla.</string>
+    <string name="weather_map_outside_area">Sin previsión aquí</string>
     <string name="weather_map_too_far_ahead">Demasiado lejos para una previsión.</string>
     <string name="weather_map_area_unsupported">Sin datos del tiempo en esta zona.</string>
     <string name="weather_map_updated">Actualizado: %1$s</string>

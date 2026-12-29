@@ -11,17 +11,7 @@
     <string name="weather_map_rain_heavy">Heavy rain</string>
     <string name="weather_map_snow_light">Light snow</string>
     <string name="weather_map_snow_heavy">Heavy snow</string>
-    <string name="weather_map_route_dry">Dry on your route</string>
-    <!-- %1$s is a time, such as 14:30 or Fri 14:30. -->
-    <string name="weather_map_dry_until">Dry until %1$s</string>
-    <!-- %1$s is Rain, Snow or Thunderstorm; %2$s is a time. -->
-    <string name="weather_map_until">%1$s until %2$s</string>
-    <!-- %1$s is Rain, Snow or Thunderstorm; %2$s and %3$s are times. -->
-    <string name="weather_map_route_wet">%1$s on your route, %2$s–%3$s</string>
-    <string name="weather_map_wet">%1$s expected, %2$s–%3$s</string>
-    <!-- %1$s is one of the sentences above. -->
-    <string name="weather_map_more_later">%1$s, more later</string>
-    <string name="weather_map_outside_area">No forecast here. Refresh to load it.</string>
+    <string name="weather_map_outside_area">No forecast here</string>
     <string name="weather_map_too_far_ahead">Too far ahead for a forecast.</string>
     <string name="weather_map_area_unsupported">No weather for this area.</string>
     <!-- %1$s is a time. -->

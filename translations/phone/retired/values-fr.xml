@@ -318,4 +318,10 @@
     <string name="map_layer_weather_title">Prévisions météo sur la carte</string>
     <string name="map_tools_settings_activity_profile">Profil d’activité</string>
     <string name="phone_rec_settings_activity">Activité</string>
+    <string name="weather_map_route_dry">Temps sec sur votre itinéraire</string>
+    <string name="weather_map_dry_until">Sec jusqu’à %1$s</string>
+    <string name="weather_map_until">%1$s jusqu’à %2$s</string>
+    <string name="weather_map_route_wet">%1$s sur votre itinéraire, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s : %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, puis à nouveau plus tard</string>
 </resources>

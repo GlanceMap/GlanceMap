@@ -310,4 +310,10 @@
     <string name="map_layer_weather_title">Prognoza pogody na mapie</string>
     <string name="map_tools_settings_activity_profile">Aktywność</string>
     <string name="phone_rec_settings_activity">Aktywność</string>
+    <string name="weather_map_route_dry">Sucho na Twojej trasie</string>
+    <string name="weather_map_dry_until">Sucho do %1$s</string>
+    <string name="weather_map_until">%1$s do %2$s</string>
+    <string name="weather_map_route_wet">%1$s na Twojej trasie, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, później znowu</string>
 </resources>

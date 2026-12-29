@@ -10,13 +10,7 @@
     <string name="weather_map_rain_heavy">Silny deszcz</string>
     <string name="weather_map_snow_light">Słaby śnieg</string>
     <string name="weather_map_snow_heavy">Silny śnieg</string>
-    <string name="weather_map_route_dry">Sucho na Twojej trasie</string>
-    <string name="weather_map_dry_until">Sucho do %1$s</string>
-    <string name="weather_map_until">%1$s do %2$s</string>
-    <string name="weather_map_route_wet">%1$s na Twojej trasie, %2$s–%3$s</string>
-    <string name="weather_map_wet">%1$s: %2$s–%3$s</string>
-    <string name="weather_map_more_later">%1$s, później znowu</string>
-    <string name="weather_map_outside_area">Brak tu prognozy. Odśwież, aby ją wczytać.</string>
+    <string name="weather_map_outside_area">Brak tu prognozy</string>
     <string name="weather_map_too_far_ahead">Zbyt odległy dzień na prognozę.</string>
     <string name="weather_map_area_unsupported">Brak pogody dla tego obszaru.</string>
     <string name="weather_map_updated">Aktualizacja: %1$s</string>

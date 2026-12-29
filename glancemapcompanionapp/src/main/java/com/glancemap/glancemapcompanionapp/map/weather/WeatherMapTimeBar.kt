@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -56,9 +59,6 @@ import kotlin.math.roundToInt
 
 /** What the time bar shows for the weather on the map. */
 internal data class WeatherMapBarState(
-    /** The outlook is for the activity's route; otherwise for the middle of the map. */
-    val onRoute: Boolean,
-    val outlook: WeatherMapOutlook?,
     /** The moment drawn on the map. */
     val epochSeconds: Long,
     /** The weather then, where the hiker plans to be or in the middle of the map. */
@@ -85,11 +85,18 @@ private val barInset = 16.dp
 private val barTonalElevation = 3.dp
 private val barShadowElevation = 4.dp
 private val barButtonSize = 40.dp
+private val barSliderHeight = 28.dp
+private val barTextPadding = 4.dp
+private val barLineHeight = 14.sp
+
+/** Just under the button's circle, inside its 48 dp touch target's column. */
+private val barUpdatedTop = 45.dp
 
 /**
  * The weather in words over a time slider, at the bottom of the map. It stays when the coloured areas fade out up
  * close, so the weather is never only a colour. It looks like the map comparison slider, which it sits above when both
- * are on: a small card with a line above and a line below the slider, between two round buttons.
+ * are on: a small card with a line above and a line below the slider, between two round buttons. The card keeps one
+ * height, whatever the weather and also without a forecast.
  */
 @Composable
 internal fun BoxScope.WeatherMapTimeBar(
@@ -120,13 +127,16 @@ internal fun BoxScope.WeatherMapTimeBar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarRoundButton(
-            icon = Icons.Filled.Refresh,
-            label = stringResource(R.string.weather_map_refresh),
-            tag = "weather-map-refresh",
-            busy = state.loading,
-            onClick = layer.actions.onRefresh,
-        )
+        Box {
+            BarRoundButton(
+                icon = Icons.Filled.Refresh,
+                label = stringResource(R.string.weather_map_refresh),
+                tag = "weather-map-refresh",
+                busy = state.loading,
+                onClick = layer.actions.onRefresh,
+            )
+            state.forecast?.let { BarUpdated(it, state) }
+        }
         BarCard(state, layer, Modifier.weight(1f))
         BarRoundButton(
             icon = Icons.Filled.Close,
@@ -149,28 +159,43 @@ private fun BarCard(
         shadowElevation = barShadowElevation,
         modifier = modifier,
     ) {
-        // Without a forecast only the sentence is left, as high as the buttons beside it.
+        // Without a forecast only a sentence is left, in a card as high as with one.
+        val twoLines = with(LocalDensity.current) { barLineHeight.toDp() } * 2
         Column(
-            Modifier.heightIn(min = barButtonSize).padding(horizontal = barInset, vertical = 4.dp),
+            Modifier
+                .heightIn(min = twoLines + barSliderHeight + barTextPadding * 2)
+                .padding(horizontal = barInset, vertical = barTextPadding),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(
-                weatherMapBarTitle(state),
-                modifier = Modifier.testTag("weather-map-outlook"),
-                style = barTextStyle(),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
+            BarTitle(state)
             state.forecast?.let { forecast ->
                 BarSlider(state, forecast, layer.actions.onTimePicked)
-                BarDetails(state, forecast, layer.shapes)
+                BarLegend()
             }
         }
     }
 }
 
 @Composable
-private fun barTextStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp)
+private fun barTextStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(lineHeight = barLineHeight)
+
+/** The picked time with its weather and how much falls, which is never cut; or why there is no weather. */
+@Composable
+private fun BarTitle(state: WeatherMapBarState) {
+    Row {
+        Text(
+            weatherMapBarTitle(state),
+            modifier = Modifier.weight(1f, fill = false).testTag("weather-map-title"),
+            style = barTextStyle(),
+            maxLines = if (state.forecast == null) 3 else 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        val amount = state.condition?.amountText().takeIf { !state.outsideArea }
+        if (amount != null) {
+            Text(" · $amount", Modifier.testTag("weather-map-amount"), style = barTextStyle(), maxLines = 1)
+        }
+    }
+}
 
 @Composable
 private fun BarSlider(
@@ -188,7 +213,7 @@ private fun BarSlider(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(28.dp)
+                .height(barSliderHeight)
                 .testTag("weather-map-slider")
                 .semantics {
                     contentDescription = description
@@ -197,68 +222,47 @@ private fun BarSlider(
     )
 }
 
-/** The picked time and its weather, with how much falls or, when dry, the forecast's age; then the colours' names. */
+/** Names every colour the map can show, also while it is dry, so the bar keeps its height. */
 @Composable
-private fun BarDetails(
-    state: WeatherMapBarState,
-    forecast: WeatherMapForecast,
-    shapes: WeatherMapShapes?,
-) {
-    val kinds =
-        shapes
-            ?.shapes
-            .orEmpty()
-            .map(WeatherMapShape::kind)
-            .distinct()
-            // Blue alone reads as rain; the other colours need a name.
-            .takeIf { kinds -> kinds.any { it != WeatherMapKind.RAIN } }
-    val updated = weatherMapUpdatedText(forecast, state)
-    val amount = state.condition?.amountText()
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = if (amount == null) Arrangement.SpaceBetween else Arrangement.Start,
-    ) {
-        Text(
-            weatherMapPickedText(state, separator = " · "),
-            modifier = Modifier.weight(1f, fill = false).testTag("weather-map-picked"),
-            style = barTextStyle(),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        // One or the other, so the bar keeps its height while the slider moves. The amount is never cut.
-        if (amount != null) {
-            Text(" · $amount", Modifier.testTag("weather-map-amount"), style = barTextStyle(), maxLines = 1)
-        } else if (!state.isOld) {
-            BarUpdated(updated, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.padding(start = 8.dp))
-        }
+private fun BarLegend() {
+    Row(Modifier.testTag("weather-map-legend"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WeatherMapKind.entries.forEach { BarKind(it) }
     }
-    if (kinds != null) {
-        // On a line of their own, where all three stay whole.
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { kinds.forEach { BarKind(it) } }
-    }
-    // An old forecast says so on a line of its own, whatever colours are on the map.
-    if (state.isOld) BarUpdated(updated, MaterialTheme.colorScheme.error)
 }
 
+/** When the forecast was made, just under the refresh button; in the error colour once it is old. */
 @Composable
-private fun BarUpdated(
-    text: String,
-    color: Color,
-    modifier: Modifier = Modifier,
+private fun BoxScope.BarUpdated(
+    forecast: WeatherMapForecast,
+    state: WeatherMapBarState,
 ) {
-    Text(
-        text,
-        modifier = modifier.testTag("weather-map-updated"),
-        color = color,
-        style = barTextStyle(),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    val time = weatherMapUpdatedText(forecast, state)
+    val description = stringResource(R.string.weather_map_updated, time)
+    Surface(
+        shape = CircleShape,
+        tonalElevation = barTonalElevation,
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = barUpdatedTop)
+                // A weekday before the time may be wider than the button.
+                .wrapContentWidth(unbounded = true)
+                .testTag("weather-map-updated")
+                .clearAndSetSemantics { contentDescription = description },
+    ) {
+        Text(
+            time,
+            modifier = Modifier.padding(horizontal = 4.dp),
+            color = if (state.isOld) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            style = barTextStyle(),
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable
 private fun BarKind(kind: WeatherMapKind) {
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).background(Color(kind.areaColor), CircleShape))
         Text(stringResource(kind.nameRes()), style = barTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

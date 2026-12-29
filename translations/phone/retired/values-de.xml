@@ -302,4 +302,10 @@
     <string name="map_layer_weather_title">Wettervorhersage auf der Karte</string>
     <string name="map_tools_settings_activity_profile">Aktivität</string>
     <string name="phone_rec_settings_activity">Aktivität</string>
+    <string name="weather_map_route_dry">Trocken auf deiner Route</string>
+    <string name="weather_map_dry_until">Trocken bis %1$s</string>
+    <string name="weather_map_until">%1$s bis %2$s</string>
+    <string name="weather_map_route_wet">%1$s auf deiner Route, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s erwartet, %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, später mehr</string>
 </resources>

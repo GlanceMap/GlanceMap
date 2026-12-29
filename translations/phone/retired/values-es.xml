@@ -306,4 +306,10 @@
     <string name="map_layer_weather_title">Previsión del tiempo en el mapa</string>
     <string name="map_tools_settings_activity_profile">Actividad</string>
     <string name="phone_rec_settings_activity">Actividad</string>
+    <string name="weather_map_route_dry">Sin lluvia en tu ruta</string>
+    <string name="weather_map_dry_until">Seco hasta las %1$s</string>
+    <string name="weather_map_until">%1$s hasta las %2$s</string>
+    <string name="weather_map_route_wet">%1$s en tu ruta, %2$s–%3$s</string>
+    <string name="weather_map_wet">%1$s prevista, %2$s–%3$s</string>
+    <string name="weather_map_more_later">%1$s, y más después</string>
 </resources>

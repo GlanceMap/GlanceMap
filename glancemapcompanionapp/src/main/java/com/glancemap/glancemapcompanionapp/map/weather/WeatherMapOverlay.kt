@@ -125,7 +125,7 @@ private fun KeepWeatherMapLayer(
     LaunchedEffect(cursor, playback != null) { if (cursor != null || playback != null) controller.pickTime(null) }
     val time = weatherMapTime(state, playback?.epochSeconds ?: cursor, walk, now)
     val shapes = rememberShapes(state.forecast.takeIf { shown }, time)
-    val bar = if (shown) rememberBarState(state, BarPlace(walk, steps, map.camera, zone), time, now) else null
+    val bar = if (shown) rememberBarState(state, BarPlace(walk, map.camera, zone), time, now) else null
     val latestTarget by rememberUpdatedState(::target)
     val latestPlayback by rememberUpdatedState(playback)
     val actions =
@@ -225,7 +225,6 @@ private fun rememberShapes(
 /** What the time bar speaks about: the walk, or the middle of the map. */
 private class BarPlace(
     val walk: WeatherMapWalk?,
-    val steps: List<WeatherMapStep>,
     val camera: () -> PhoneMapCameraSnapshot,
     val zone: ZoneId,
 )
@@ -238,15 +237,10 @@ private fun rememberBarState(
     now: Long,
 ): WeatherMapBarState {
     val forecast = state.forecast
-    // Panning moves the centre every frame; a new outlook every few hundred metres is enough.
+    // Panning moves the centre every frame; new weather every few hundred metres is enough.
     val center by remember(place.camera) { derivedStateOf { place.camera().place.rounded() } }
-    val stepsHere = remember(forecast, center) { forecast?.stepsAt(center).orEmpty() }
-    val steps = if (place.walk != null) place.steps else stepsHere
-    val outlook = remember(steps, now) { weatherMapOutlook(steps, fromEpochSeconds = now) }
     val here = place.walk?.placeAt(time) ?: center.takeIf { place.walk == null }
     return WeatherMapBarState(
-        onRoute = place.walk != null,
-        outlook = outlook,
         epochSeconds = time,
         condition = here?.let { forecast?.conditionAt(it, time) },
         forecast = forecast,

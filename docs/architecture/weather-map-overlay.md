@@ -74,13 +74,13 @@ forecasts at up to eight places, so they can differ a little from the map.
 
 The bar looks like the map comparison slider, which it sits above when both are on: a small card between two round
 buttons, refresh at its left and close at its right (`WeatherMapTimeBar.kt`; the comparison slider keeps its own code).
-Above the slider is the first weather still ahead on the route ("Rain on your route, 13:40–14:50"), or in the middle of
-the map without a walk. A spell on another day names it once ("Mon 05:00–08:00"), unless it runs into the next. Below
-the slider are the picked time with its weather, and then how much falls (`amountText`) or, when dry, when the forecast
-was made. Rain is in mm an hour, snow in cm of fresh snow an hour by Open-Meteo's rule (10 mm of water make 7 cm), or
-both in inches. With snow or storms on the map the colours' names follow on a line of their own, and so does the age of
-a forecast over three hours old, in the error colour. A docked panel hides none of it. Open-Meteo's credit stands with
-the map's own credits while the layer is on (`weatherMapAttribution`).
+Above the slider are the picked time with its weather and how much falls (`amountText`), where the hiker plans to be
+then, or in the middle of the map without a walk ("21:15 · Light rain · 1.2 mm/h"). Off the loaded area the same line
+says there is no forecast here. Rain is in mm an hour, snow in cm of fresh snow an hour by Open-Meteo's rule (10 mm of
+water make 7 cm), or both in inches. Below the slider are the names of all three colours, also while it is dry. So the
+card has one height whatever the weather, and it keeps that height while a first forecast loads. Just under the refresh
+button is when the forecast was made, in the error colour once it is over three hours old. A docked panel hides none of
+it. Open-Meteo's credit stands with the map's own credits while the layer is on (`weatherMapAttribution`).
 
 Times are the plan's, as on the graph, and do not follow a hiker who is early or late. The slider
 moves the areas and a marker to where the hiker plans to be. Moving the graph's cursor moves the map's weather to that
