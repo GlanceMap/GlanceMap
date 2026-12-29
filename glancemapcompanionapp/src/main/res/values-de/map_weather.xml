@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_quick_weather">Vorhersage</string>
-    <string name="map_layer_weather_title">Wettervorhersage auf der Karte</string>
+    <string name="map_layer_overlay_forecast">Wettervorhersage</string>
+    <string name="map_layer_overlay_forecast_note">Regen, Schnee und Gewitter zur Zeit, die du in der Leiste wählst. Nach dem Verschieben der Karte für den neuen Bereich aktualisieren. Ohne Internet erscheint eine gespeicherte Vorhersage.</string>
     <string name="weather_map_refresh">Neue Vorhersage laden</string>
     <string name="weather_map_close">Wetter ausblenden</string>
     <string name="weather_map_time">Zeit der Vorhersage</string>

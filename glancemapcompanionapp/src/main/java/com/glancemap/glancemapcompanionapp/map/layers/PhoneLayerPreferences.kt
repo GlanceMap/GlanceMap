@@ -33,14 +33,14 @@ internal enum class PhoneLayerShortcut(
     NIGHT(hiddenByDefault = true),
     CONTOURS(hiddenByDefault = true),
     MAGNIFIER(addedInOrderVersion = 4),
-    WEATHER(addedInOrderVersion = 6),
 }
 
 /**
  * Tiles of the Overlays row, all fetched online, by the [id] of their [LayerOverlaySpec]; the order of [entries] is
- * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, then rain radar,
- * lightning, snow cover and heat hotspots. An overlay added later gets a higher [addedInOrderVersion] and
- * [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it. One that is [hiddenByDefault] waits in the tile editor.
+ * the default order: names, 3D buildings, the tile overlays in [PhoneTileOverlay] order, the forecast (a shortcut
+ * until order version 7), then rain radar, lightning, snow cover and heat hotspots. An overlay added later gets a
+ * higher [addedInOrderVersion] and [OVERLAY_ORDER_VERSION] is raised, so saved orders gain it. One that is
+ * [hiddenByDefault] waits in the tile editor.
  */
 internal enum class PhoneLayerOverlay(
     val id: String,
@@ -58,6 +58,7 @@ internal enum class PhoneLayerOverlay(
     PARKS(PhoneTileOverlay.PARKS.id, formerName = "PROTECTED_AREAS_FR", hiddenByDefault = true),
     QUIET_ZONES(PhoneTileOverlay.QUIET_ZONES.id, formerName = "WILDLIFE_ZONES_CH", hiddenByDefault = true),
     SEAMARKS(PhoneTileOverlay.SEAMARKS.id, hiddenByDefault = true),
+    FORECAST("forecast", addedInOrderVersion = 7),
     RADAR("radar"),
     LIGHTNING("lightning", addedInOrderVersion = 4),
     SNOW("snow", addedInOrderVersion = 6),

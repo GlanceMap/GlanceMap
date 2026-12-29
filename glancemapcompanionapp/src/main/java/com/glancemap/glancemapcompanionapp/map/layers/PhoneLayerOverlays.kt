@@ -101,7 +101,8 @@ internal fun LayerOverlays(
     val shownOnline = shownOnlineSources(state.base, state.baseOnlineSource, state.comparison.layer)
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
     val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
-    val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + conditions).associateBy { it.id }
+    val forecast = forecastOverlaySpec(state, onSettings)
+    val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + forecast + conditions).associateBy { it.id }
     val preferences = state.layerPreferences
     val hiding = rememberLayerTileHiding<PhoneLayerOverlay>()
     val saveOrder = { order: List<PhoneLayerOverlay> ->

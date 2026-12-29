@@ -166,7 +166,7 @@ class PhoneLayerPreferencesTest {
 
         assertEquals(listOf("ELEVATION", "DISTANCE", "LIVE_ROUTING", "MEASURE"), liveRow.map { it.name })
         assertEquals(
-            listOf("TERRAIN_3D", "HILLSHADE", "SLOPE", "NIGHT", "CONTOURS", "MAGNIFIER", "WEATHER"),
+            listOf("TERRAIN_3D", "HILLSHADE", "SLOPE", "NIGHT", "CONTOURS", "MAGNIFIER"),
             mapRow.map { it.name },
         )
         val saved = listOf(PhoneLayerShortcut.NIGHT, PhoneLayerShortcut.TERRAIN_3D, PhoneLayerShortcut.ELEVATION)

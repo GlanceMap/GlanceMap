@@ -181,7 +181,6 @@ private fun layerMapFeatureSpecs(
         ) { onTerrainPreview?.invoke() },
         layerHillshadeSpec(state, onSettings),
         layerSlopeSpec(state, rememberValidatedInternet(), onSettings),
-        layerWeatherSpec(state, onSettings),
     )
 }
 

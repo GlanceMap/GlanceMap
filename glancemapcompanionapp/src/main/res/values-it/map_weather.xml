@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="map_layer_quick_weather">Previsioni</string>
-    <string name="map_layer_weather_title">Previsioni meteo sulla mappa</string>
+    <string name="map_layer_overlay_forecast">Previsioni meteo</string>
+    <string name="map_layer_overlay_forecast_note">Pioggia, neve e temporali all’ora scelta sulla barra. Dopo aver spostato la mappa, aggiorna per la nuova zona. Senza internet compare una previsione salvata.</string>
     <string name="weather_map_refresh">Carica nuova previsione</string>
     <string name="weather_map_close">Nascondi meteo</string>
     <string name="weather_map_time">Ora della previsione</string>

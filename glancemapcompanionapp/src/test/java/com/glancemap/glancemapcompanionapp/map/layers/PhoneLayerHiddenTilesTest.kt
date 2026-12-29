@@ -22,6 +22,7 @@ class PhoneLayerHiddenTilesTest {
                 Overlay.NAMES,
                 Overlay.HIKING_ROUTES,
                 Overlay.WINTER_ROUTES,
+                Overlay.FORECAST,
                 Overlay.RADAR,
                 Overlay.LIGHTNING,
                 Overlay.SNOW,

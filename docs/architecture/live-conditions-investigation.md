@@ -22,7 +22,7 @@ radar observations.
 ## Companion live overlays
 
 The Overlays row of the Layers panel has a tile for **Rain radar** (NOAA/NWS in the US, EUMETNET OPERA in Europe), one for
-**Lightning** (EUMETSAT, Europe and Africa), one for **Snow cover** and one for **Heat hotspots** (both NASA GIBS). One of them can be on at a time, and the Forecast shortcut (`weather-map-overlay.md`) turns Rain radar
+**Lightning** (EUMETSAT, Europe and Africa), one for **Snow cover** and one for **Heat hotspots** (both NASA GIBS). One of them can be on at a time, and the Weather forecast overlay (`weather-map-overlay.md`) turns Rain radar
 and Snow cover off, and the other way round: they show now in the colours it uses for a chosen hour. They draw on the 2D base map, online or offline, below the
 app's own layers; a compared map can cover them, and once it hides the whole offline base map the
 requests stop and the line over the map says so. A tile is greyed out, with the reason when tapped, in 3D,

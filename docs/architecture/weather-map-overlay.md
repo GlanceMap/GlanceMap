@@ -1,12 +1,12 @@
 # Weather on the map
 
-The Layers panel's **Forecast** shortcut draws rain, snow and storms over the phone's 2D map, colours the open
+The Layers panel's **Weather forecast** overlay draws rain, snow and storms over the phone's 2D map, colours the open
 activity's route by the weather met on it, and adds a time bar. It answers "will I get wet, where and when?", so it
 draws only what falls: clouds would grey the whole map, and stay on the Weather page.
 
 Code: `map/weather`, drawn by `map/maplibre/MapLibreWeatherOverlay.kt` (online maps) and
 `map/mapsforge/PhoneWeatherOverlayLayer.kt` (offline maps). The 3D view has no weather,
-so the shortcut is greyed there.
+so its tile is greyed there.
 
 It is not the live **Rain radar** of `live-conditions-investigation.md`: that shows what was measured minutes ago and
 needs internet, this shows what is forecast for a chosen hour and also works from a saved forecast. Their colours would

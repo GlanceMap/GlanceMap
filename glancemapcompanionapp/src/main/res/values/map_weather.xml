@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Layers panel shortcut; keep it one short word. -->
-    <string name="map_layer_quick_weather">Forecast</string>
-    <string name="map_layer_weather_title">Weather forecast on the map</string>
+    <!-- Overlay tile in the Layers panel; at most about 16 letters. -->
+    <string name="map_layer_overlay_forecast">Weather forecast</string>
+    <string name="map_layer_overlay_forecast_note">Rain, snow and storms at the time picked on the bar. After moving the map, refresh for the new area. Without internet, a saved forecast shows.</string>
     <string name="weather_map_refresh">Load new forecast</string>
     <string name="weather_map_close">Hide weather</string>
     <string name="weather_map_time">Forecast time</string>

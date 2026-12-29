@@ -17,8 +17,8 @@ visibility, selection, and settings actions.
 From top to bottom (`PhoneLayerPanel.kt`):
 
 1. **Shortcuts** (`PhoneLayerDisplayControls.kt`): a 4-column grid of map display toggles
-   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours,
-   magnifier and forecast). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
+   (live elevation, live distance, live routing and measure, then 3D terrain, hillshade, slope, night, contours
+   and magnifier). Night and contours start hidden (see "Hidden tiles"). Labels shrink to stay whole. **Every shortcut that is not hidden
    always shows**, so tiles keep their place when the map changes: one that cannot be used is greyed, and tapping it
    gives the reason under the grid. The reason goes away after 5 seconds (longer if the phone's accessibility settings
    ask for it) or on a second tap of the same tile; the note of a shortcut that is on stays (`LayerReasonTimeout`).
@@ -46,10 +46,6 @@ From top to bottom (`PhoneLayerPanel.kt`):
    some of its area; it turns the phone-made contour lines and hill shading on or off (see "Contours and hill shading on MBTiles" in
    `phone-offline-map-data.md`), so there it stands in for Hillshade. It is on by default and its tile is
    hidden by default, so the tile shows by itself on maps where contours are drawn, until they are switched off.
-   **Forecast** (`PhoneLayerWeather.kt`) draws forecast rain, snow and storms with a time bar; see
-   `weather-map-overlay.md`. It is a shortcut because a saved forecast also shows without internet. It is off at every
-   start of the app and greyed in 3D, and turning it on turns Rain radar and Snow cover off, and the
-   other way round.
    Tiles keep the former chips' semantics (checkbox role with a selected state).
    **3D terrain** is greyed on a vector MBTiles base, which stays 2D by decision; raster MBTiles open in 3D.
    Tapping the greyed tile shows its reason under the grid, as the Overlays row does
@@ -111,6 +107,10 @@ From top to bottom (`PhoneLayerPanel.kt`):
      (CH)" and take over their saved choice (`formerKeys`) and place in the row (`formerName`).
      Checked on 23 December 2026 and not usable then: the services of Spain (refused), Italy's national list (server
      error), Germany as a whole (error) and the European agency (refused).
+   - **Weather forecast** (`PhoneForecastOverlay.kt`): forecast rain, snow and storms with a time bar; see
+     `weather-map-overlay.md`. A shortcut called Forecast until overlay order version 7, which adds it to saved rows. It
+     is the one overlay that is not greyed without internet, as a saved forecast still shows. It is off at every start
+     of the app, and turning it on turns Rain radar and Snow cover off, and the other way round.
    - **Rain radar**, **Lightning**, **Snow cover** and **Heat hotspots**. Only one of the four can be on. They are drawn over
      online, MBTiles and offline base maps while the phone has internet; Rain radar also needs a view of the
      mainland US or Europe, and Lightning one of Europe or Africa. See [live conditions](live-conditions-investigation.md).
@@ -125,7 +125,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
    the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
    was after **Done**. Without internet or in the 3D view a tile is greyed
-   out and shown as off, and tapping it shows the reason under the row, for as long as a shortcut's. Accessibility services
+   out and shown as off (the forecast only in the 3D view), and tapping it shows the reason under the row, for as long as a shortcut's. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. While an overlay is on, the line under the row
    gives its note: sea marks are not for navigation, and the live overlays say that an empty map
