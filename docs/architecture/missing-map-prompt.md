@@ -17,6 +17,10 @@ The prompt waits while Navigate is inactive, ambient, offline, recording, guidin
 or busy with another workflow/dialog. It does not change GPS requests, map
 selection, recording, or routing. A later eligible location update can show it.
 
+"Auto-switch to online" and a shown online map keep the prompt away, because an online map
+takes the place of the missing one, also when no map is chosen (`watch-online-maps.md`).
+Without a map, the location dot and the compass work on a black background.
+
 Download bundle opens the existing download area picker and seeds nearby bundle
 suggestions from the accepted location; it does not start a download. Ordinary
 menu entry continues to open the download overview. Not now, Back, and opening
