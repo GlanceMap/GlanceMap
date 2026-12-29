@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
-import com.glancemap.glancemapcompanionapp.map.settings.phoneActivitySwitchColors
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 
 @Composable
 internal fun LibraryCreateFolderDialog(
@@ -159,7 +159,7 @@ internal fun LibraryActivitySetting(
                 onClick = { actions.onActivity(item, activity) },
                 enabled = actions.enabled,
                 shape = SegmentedButtonDefaults.itemShape(index, PhoneLibraryActivity.entries.size),
-                colors = phoneActivitySwitchColors(),
+                colors = phoneChoiceColors(),
                 icon = {
                     Icon(
                         activity.icon(),

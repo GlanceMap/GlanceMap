@@ -43,6 +43,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.hike.other
 import com.glancemap.glancemapcompanionapp.hike.phoneActivityIcon
 import com.glancemap.glancemapcompanionapp.hike.phoneActivityLabel
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.overlays.PhoneMapStartPointRow
 import com.glancemap.glancemapcompanionapp.map.popups.PhoneMapPopupAction
@@ -131,6 +132,7 @@ private fun LiveRouteStartSource(startPoint: PhoneMapPickedStartState) {
                 selected = segment.selected,
                 onClick = segment.onClick,
                 shape = SegmentedButtonDefaults.itemShape(index, segments.size),
+                colors = phoneChoiceColors(),
                 contentPadding = PaddingValues(),
                 icon = {},
                 modifier = Modifier.semantics { contentDescription = spoken },

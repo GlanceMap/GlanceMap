@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -220,6 +221,8 @@ private fun ActivityPlaybackButtons(
                     selected = clock.state.lengthSeconds == seconds,
                     onClick = { clock.setLength(seconds) },
                     shape = SegmentedButtonDefaults.itemShape(index, ACTIVITY_PLAYBACK_LENGTHS_SECONDS.size),
+                    colors = phoneChoiceColors(),
+                    icon = {},
                     label = { Text(playbackLength(seconds), maxLines = 1) },
                 )
             }

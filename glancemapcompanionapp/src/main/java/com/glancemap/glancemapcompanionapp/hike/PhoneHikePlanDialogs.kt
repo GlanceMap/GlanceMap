@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -268,12 +269,16 @@ private fun ModeChips(
             selected = !arrive,
             onClick = { onArrive(false) },
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+            colors = phoneChoiceColors(),
+            icon = {},
             modifier = Modifier.testTag("hike-mode-start"),
         ) { Text(stringResource(R.string.hike_mode_start), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         SegmentedButton(
             selected = arrive,
             onClick = { onArrive(true) },
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+            colors = phoneChoiceColors(),
+            icon = {},
             modifier = Modifier.testTag("hike-mode-arrive"),
         ) { Text(stringResource(R.string.hike_mode_arrive), maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }

@@ -64,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.layout.clipSheetContentAboveNavigationBar
 import com.glancemap.glancemapcompanionapp.layout.halfHeightSheetScroll
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemeControls
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneCustomThemes
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneOfflineThemeCatalog
@@ -216,6 +217,7 @@ private fun LayerPickerTabs(
                 selected = tab == option,
                 onClick = { onTab(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, LayerPickerTab.entries.size),
+                colors = phoneChoiceColors(),
                 icon = {
                     Icon(
                         if (offline) Icons.Filled.OfflinePin else Icons.Filled.Cloud,

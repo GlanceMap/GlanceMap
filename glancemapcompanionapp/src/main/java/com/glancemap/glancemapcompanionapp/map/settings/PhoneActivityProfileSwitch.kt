@@ -6,9 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -17,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.layout.phoneChoiceColors
 
 /** Hike | Bike on one row. It only reports a tap on the other one; what the choice means is up to the caller. */
 @Composable
@@ -32,7 +31,7 @@ internal fun PhoneActivityProfileSwitch(
                 selected = option == profile,
                 onClick = { if (option != profile) onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PhoneActivityProfile.entries.size),
-                colors = phoneActivitySwitchColors(),
+                colors = phoneChoiceColors(),
                 icon = {
                     val icon = Icons.AutoMirrored.Filled.run { if (hike) DirectionsWalk else DirectionsBike }
                     Icon(icon, null, Modifier.size(SegmentedButtonDefaults.IconSize))
@@ -43,15 +42,4 @@ internal fun PhoneActivityProfileSwitch(
             }
         }
     }
-}
-
-/** The chosen side of a Hike | Bike in strong green, like the open Library tab, so both sides can keep their icon. */
-@Composable
-internal fun phoneActivitySwitchColors(): SegmentedButtonColors {
-    val colors = MaterialTheme.colorScheme
-    return SegmentedButtonDefaults.colors(
-        activeContainerColor = colors.primary,
-        activeContentColor = colors.onPrimary,
-        activeBorderColor = colors.primary,
-    )
 }
