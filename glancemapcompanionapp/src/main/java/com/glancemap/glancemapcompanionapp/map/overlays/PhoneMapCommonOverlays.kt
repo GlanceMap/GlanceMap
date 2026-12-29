@@ -32,6 +32,7 @@ import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchOverlay
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResult
 import com.glancemap.glancemapcompanionapp.map.search.PhoneMapSearchResultCard
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneFullscreenControl
+import com.glancemap.glancemapcompanionapp.map.weather.weatherMapAttribution
 
 internal data class PhoneMapCommonOverlayState(
     val controls: PhoneMapControlsState,
@@ -73,7 +74,8 @@ internal fun BoxScope.PhoneMapCommonOverlays(
     // Only the top of the controls moves: those at the bottom keep their place.
     Box(Modifier.fillMaxSize().padding(top = topShift)) { MapControls(state.controls, actions.controls) }
     afterControls()
-    PhoneMapCredits(state.attributions) { creditsHeight = it }
+    val weatherCredit = weatherMapAttribution(state.controls.mapSettings.weatherOverlayEnabled, state.terrain)
+    PhoneMapCredits(state.attributions + listOfNotNull(weatherCredit)) { creditsHeight = it }
     PhoneConditionsStatus(
         modifier =
             Modifier

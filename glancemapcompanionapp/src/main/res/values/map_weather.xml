@@ -24,6 +24,6 @@
     <string name="weather_map_outside_area">No forecast loaded here. Refresh to load it.</string>
     <string name="weather_map_too_far_ahead">This day is too far ahead for a forecast.</string>
     <string name="weather_map_area_unsupported">Weather can\'t be shown in this area.</string>
-    <!-- %1$s is a time. Open-Meteo.com is a name. -->
-    <string name="weather_map_updated">Updated %1$s · Open-Meteo.com</string>
+    <!-- %1$s is a time. -->
+    <string name="weather_map_updated">Updated %1$s</string>
 </resources>

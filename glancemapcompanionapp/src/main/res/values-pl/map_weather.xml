@@ -19,5 +19,5 @@
     <string name="weather_map_outside_area">Brak wczytanej prognozy w tym miejscu. Odśwież, aby ją wczytać.</string>
     <string name="weather_map_too_far_ahead">Ten dzień jest zbyt odległy na prognozę.</string>
     <string name="weather_map_area_unsupported">W tym obszarze nie można pokazać pogody.</string>
-    <string name="weather_map_updated">Aktualizacja: %1$s · Open-Meteo.com</string>
+    <string name="weather_map_updated">Aktualizacja: %1$s</string>
 </resources>

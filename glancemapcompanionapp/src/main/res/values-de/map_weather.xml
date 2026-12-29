@@ -19,5 +19,5 @@
     <string name="weather_map_outside_area">Hier ist keine Vorhersage geladen. Zum Laden aktualisieren.</string>
     <string name="weather_map_too_far_ahead">Für diesen Tag gibt es noch keine Vorhersage.</string>
     <string name="weather_map_area_unsupported">In diesem Gebiet kann kein Wetter angezeigt werden.</string>
-    <string name="weather_map_updated">Aktualisiert %1$s · Open-Meteo.com</string>
+    <string name="weather_map_updated">Aktualisiert %1$s</string>
 </resources>

@@ -64,8 +64,16 @@ map's forecast where it reaches, so the route agrees with the areas around it, e
 which are often on the phone when the map's is not. The activity's graph and warnings keep using only the activity's own
 forecasts at up to eight places, so they can differ a little from the map.
 
-The bar shows the first weather still ahead on the route ("Rain on your route, 13:40–14:50"), or in the middle of the
-map without a walk. Times are the plan's, as on the graph, and do not follow a hiker who is early or late. The slider
+The bar looks like the map comparison slider, which it sits above when both are on: a small card between two round
+buttons, refresh at its left and close at its right (`WeatherMapTimeBar.kt`; the comparison slider keeps its own code).
+Above the slider is the first weather still ahead on the route ("Rain on your route, 13:40–14:50"), or in the middle of
+the map without a walk. A spell on another day names it once ("Mon 05:00–08:00"), unless it runs into the next. Below
+the slider are the picked time with its weather, and when the forecast was made; with snow or storms on the map their
+colours' names take that place. A forecast over three hours old says its age on a line of its own, in the error colour.
+A docked panel hides none of it. Open-Meteo's credit stands with the map's own credits while the layer is on
+(`weatherMapAttribution`).
+
+Times are the plan's, as on the graph, and do not follow a hiker who is early or late. The slider
 moves the areas and a marker to where the hiker plans to be. Moving the graph's cursor moves the map's weather to that
 time and takes over from the slider; using the slider ends the graph's inspection, so only one marker shows. While the
 activity's playback is open the weather follows its marker in steps of five planned minutes, and the slider moves the
@@ -75,4 +83,5 @@ playback instead (`WeatherMapPlayback.kt`).
 
 Unit tests under `map/weather` cover the grid, request, parsing, storage, loading rules, outlines (random grids compared
 with the forecast) and route stretches. On a phone, check both map engines, a map comparison, dark names under heavy
-rain, the slider while sliding fast, airplane mode with a saved forecast, and the recording chip above the bar.
+rain, the slider while sliding fast, airplane mode with a saved forecast, the credit line above the scale bar, and the
+recording chip above the bar.
