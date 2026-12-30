@@ -79,7 +79,10 @@ internal fun BoxScope.PhoneRouteBuilderCard(
         style = PhoneMapCardStyle(verticalSpacing = 2, contentPadding = 8, cornerRadius = 16),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RouteBuilderModeMenu(state, actions)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                RouteBuilderModeMenu(state, actions)
+                PhoneRouteActivityMenu(state, actions.onActivity)
+            }
             if (state.draft?.isUpdating == true) {
                 CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(16.dp), strokeWidth = 2.dp)
             }
@@ -99,7 +102,6 @@ internal fun BoxScope.PhoneRouteBuilderCard(
             }
             RouteBuilderIcon(Icons.Filled.Close, R.string.common_action_close, actions.onClose, !state.isRouting)
         }
-        PhoneRouteActivityChoice(state, Modifier.padding(horizontal = 12.dp), actions.onActivity)
         RouteBuilderStatus(state, isMetric, currentLocationAvailable, actions)
     }
 }
@@ -145,7 +147,11 @@ private fun RouteBuilderStatus(
                 phoneRouteStats(summary, isMetric).forEach { PhoneMapPopupStatColumn(it, Modifier.weight(1f)) }
             }
         draft?.isUpdating == true -> RouteBuilderText(stringResource(R.string.map_route_tools_preview_updating))
-        else -> RouteBuilderText(stringResource(state.builderHintResource(currentLocationAvailable)))
+        else -> {
+            val hint = stringResource(state.builderHintResource(currentLocationAvailable))
+            val type = routeTypeResource(state.activity, state.options.preset)?.let { stringResource(it) }
+            RouteBuilderText(listOfNotNull(type, hint).joinToString(" · "))
+        }
     }
     if (state.chainPoints.size >= PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS) {
         RouteBuilderText(stringResource(R.string.route_builder_point_limit, PHONE_ROUTE_TOOLS_MAX_CHAIN_POINTS))

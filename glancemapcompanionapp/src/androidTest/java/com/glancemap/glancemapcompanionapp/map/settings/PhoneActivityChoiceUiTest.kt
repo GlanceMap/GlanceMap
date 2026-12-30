@@ -18,6 +18,7 @@ import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationDialo
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationRequest
 import com.glancemap.glancemapcompanionapp.map.mapsforge.PhoneMapNavigationTarget
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteActivityChoice
+import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteActivityMenu
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteOptions
 import com.glancemap.glancemapcompanionapp.map.routetools.PhoneRouteToolsUiState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneWeightSettings
@@ -88,6 +89,20 @@ class PhoneActivityChoiceUiTest {
         composeRule.onNodeWithTag("route-tools-BIKE").performClick()
 
         composeRule.runOnIdle { assertEquals(listOf(PhoneActivityProfile.BIKE), chosen) }
+    }
+
+    @Test
+    fun theMapCardChoosesHikeOrBikeFromOneIcon() {
+        val chosen = mutableListOf<PhoneActivityProfile>()
+        show { PhoneRouteActivityMenu(PhoneRouteToolsUiState()) { chosen += it } }
+        composeRule.onNodeWithTag("route-builder-BIKE").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("route-builder-activity").performClick()
+        composeRule.onNodeWithTag("route-builder-HIKE").assertIsSelected()
+        composeRule.onNodeWithTag("route-builder-BIKE").performClick()
+
+        composeRule.runOnIdle { assertEquals(listOf(PhoneActivityProfile.BIKE), chosen) }
+        composeRule.onNodeWithTag("route-builder-BIKE").assertDoesNotExist()
     }
 
     @Test

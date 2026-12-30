@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.map.routetools
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
 
@@ -39,10 +41,11 @@ internal fun RowScope.RouteBuilderModeMenu(
         } else {
             modeName
         }
-    Box(Modifier.weight(1f)) {
+    Box(Modifier.weight(1f, fill = false)) {
         TextButton(
             onClick = { expanded = true },
             enabled = !state.isRouting,
+            contentPadding = PaddingValues(start = 12.dp, end = 4.dp),
             modifier = Modifier.testTag("route-builder-mode"),
         ) {
             Text(
