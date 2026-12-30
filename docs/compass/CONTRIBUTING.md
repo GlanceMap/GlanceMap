@@ -42,6 +42,8 @@ Sanity check on watch:
   absolute heading movement must not activate this fallback;
 - a disturbed cold start hides the cone immediately and follows fresh relative turns from the map's
   current orientation; a later usable absolute heading reconnects with the existing visual cap;
+- a slow and a fast 360-degree turn with a compass capture running: compare the `compass_turn` lines with the
+  baseline in `ARCHITECTURE.md`;
 - fast 180/360-degree turns and immediate reversals remain smooth, with dot/cone alignment through
   panning, zoom, lower marker placement, and background image swaps;
 - magnetic motion stops on a sensor gap/steep tilt or after 60 seconds without absolute recovery;

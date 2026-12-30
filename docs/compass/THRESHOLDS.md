@@ -69,6 +69,20 @@ Google heading uncertainty (which often stays weak even when the map follows cor
 | `MAGNETIC_MOTION_RECOVERY_MAX_STEP_DEG` | `4 deg` | Cap visible reconnection steps |
 | `MAGNETIC_CONE_RESTORE_DELTA_DEG` | `5 deg` | Restore the cone only near the recovered heading |
 
+## Turn playback
+
+These values only decide how a turn is drawn. They were chosen by replaying 14 turns recorded on the OPWWE251.
+
+| Constant | Value | Purpose |
+|---|---:|---|
+| `CompassHeadingTrail.MAX_SAMPLES` | `8` | Samples kept for drawing and for the mean sensor delay |
+| `CompassHeadingTrail.MAX_GAP_MS` | `45 ms` | A longer gap between samples starts a new trail |
+| `DELAY_MARGIN_MS` | `20 ms` | Added to the mean sensor delay; 10 ms was less even, 30 ms put the map further behind |
+| `DELAY_APPROACH` | `2 %` per frame | Follow a changed sensor delay without a visible step |
+| `MAX_AHEAD_MS` | `10 ms` | How long a late sample is bridged at the last speed |
+| `MAX_SAMPLE_AGE_MS` | `100 ms` | Older samples end the playback |
+| `TIME_CONSTANT_MS` | `16 ms` | Easing towards the played back heading; step caps stay as they are |
+
 ## Calibration hint
 
 These values decide only when the hint and its result appear. They never affect the heading. The rule gave one hint

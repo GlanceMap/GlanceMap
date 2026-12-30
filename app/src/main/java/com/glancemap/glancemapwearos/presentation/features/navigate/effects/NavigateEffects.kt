@@ -40,9 +40,13 @@ import com.glancemap.glancemapwearos.domain.sensors.isFusedHeadingSampleFresh
 import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderPerfTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateTurnFollower
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateTurnTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.RotationFramePacer
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.recordRotationSample
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.resolveTurnPlaybackDelta
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.mapsforge.core.model.LatLong
@@ -428,6 +432,8 @@ fun NavigationOrientationEffect(
         var activeHeadingTurn = false
         var previousFrameTimeNanos = 0L
         val framePacer = RotationFramePacer()
+        val turnFollower = NavigateTurnFollower()
+        val turnTelemetry = NavigateTurnTelemetry(navMode)
         val headingTurnTracker = createNavigationTurnTracker()
         val relativeTurnTracker = createNavigationTurnTracker()
         var previousRelativeTurnSample: CompassRelativeMotionSample? = null
@@ -522,7 +528,7 @@ fun NavigationOrientationEffect(
 
                         NavMode.PANNING -> null
                     }
-                val headingTarget =
+                val resolvedTarget =
                     magneticMotionFallback.resolve(
                         state = latestRenderState,
                         absoluteTarget = absoluteHeadingTarget,
@@ -530,9 +536,12 @@ fun NavigationOrientationEffect(
                         nowElapsedMs = nowElapsedMs,
                     )
                 latestOnCompassConeSuppressedChanged.value(magneticMotionFallback.coneSuppressed)
-                if (headingTarget == null) {
+                if (resolvedTarget == null) {
                     return@withFrameNanos
                 }
+                val turnSamples = latestRenderState.headingTrail?.samples?.takeIf { activeHeadingTurn }
+                val headingTarget = turnFollower.follow(resolvedTarget, liveTarget, turnSamples, frameTimeNanos)
+                turnTelemetry.onFrame(activeHeadingTurn, frameTimeNanos, current, headingTarget, turnSamples)
                 val relativeSample = headingTarget.relativeMotionSample
                 if (relativeSample == null) {
                     relativeTurnTracker.reset()
@@ -588,13 +597,17 @@ fun NavigationOrientationEffect(
 
                 framePacer.onTurned()
                 val animationDelta =
-                    resolveHeadingAnimationDelta(
-                        diffDeg = diff,
-                        activeTurn = activeRenderTurn,
-                        frameDeltaMs = frameDeltaMs,
-                        responsiveRotation = responsiveRotation,
-                        maxStepDeg = headingTarget.maxVisualStepDeg,
-                    )
+                    if (headingTarget.playsBackTurn) {
+                        resolveTurnPlaybackDelta(diff, frameDeltaMs, headingAnimationMaxStepDeg(responsiveRotation))
+                    } else {
+                        resolveHeadingAnimationDelta(
+                            diffDeg = diff,
+                            activeTurn = activeRenderTurn,
+                            frameDeltaMs = frameDeltaMs,
+                            responsiveRotation = responsiveRotation,
+                            maxStepDeg = headingTarget.maxVisualStepDeg,
+                        )
+                    }
                 val next = normalize360(current + animationDelta)
                 displayedHeading.floatValue = next
                 if (latestCompassInteractive.value && navMode == NavMode.COMPASS_FOLLOW) {
@@ -640,73 +653,6 @@ fun NavigationOrientationEffect(
                 CompassRenderPerfTelemetry.recordRedraw(navMode)
             }
         }
-    }
-}
-
-private object CompassRenderPerfTelemetry {
-    private var windowStartElapsedMs: Long = 0L
-    private var frameCount: Int = 0
-    private var targetUpdateCount: Int = 0
-    private var headingRenderCount: Int = 0
-    private var rotationAppliedCount: Int = 0
-    private var rotationSkippedCount: Int = 0
-    private var rotationThrottledCount: Int = 0
-    private var markerUpdateCount: Int = 0
-    private var redrawCount: Int = 0
-
-    fun recordFrame(navMode: NavMode) = record(navMode) { frameCount += 1 }
-
-    fun recordTargetUpdate(navMode: NavMode) = record(navMode) { targetUpdateCount += 1 }
-
-    fun recordHeadingRender(navMode: NavMode) = record(navMode) { headingRenderCount += 1 }
-
-    fun recordRotationApplied(navMode: NavMode) = record(navMode) { rotationAppliedCount += 1 }
-
-    fun recordRotationSkipped(navMode: NavMode) = record(navMode) { rotationSkippedCount += 1 }
-
-    fun recordRotationThrottled(navMode: NavMode) = record(navMode) { rotationThrottledCount += 1 }
-
-    fun recordMarkerUpdate(navMode: NavMode) = record(navMode) { markerUpdateCount += 1 }
-
-    fun recordRedraw(navMode: NavMode) = record(navMode) { redrawCount += 1 }
-
-    @Synchronized
-    private fun record(
-        navMode: NavMode,
-        mutate: () -> Unit,
-    ) {
-        if (!isCompassTelemetryCaptureActive()) return
-        val now = SystemClock.elapsedRealtime()
-        if (windowStartElapsedMs == 0L) {
-            windowStartElapsedMs = now
-        }
-        mutate()
-        val windowMs = (now - windowStartElapsedMs).coerceAtLeast(0L)
-        if (windowMs < COMPASS_RENDER_PERF_LOG_WINDOW_MS) return
-        val seconds = (windowMs / 1000f).coerceAtLeast(0.001f)
-        DebugTelemetry.log(
-            COMPASS_TELEMETRY_TAG,
-            "compass_render perf windowMs=$windowMs navMode=${navMode.name} " +
-                "frames=$frameCount frameHz=${(frameCount / seconds).formatTelemetry(1)} " +
-                "targetUpdates=$targetUpdateCount headingRenders=$headingRenderCount " +
-                "renderHz=${(headingRenderCount / seconds).formatTelemetry(1)} " +
-                "rotationApplied=$rotationAppliedCount rotationSkipped=$rotationSkippedCount " +
-                "rotationThrottled=$rotationThrottledCount " +
-                "markerUpdates=$markerUpdateCount redraws=$redrawCount",
-        )
-        reset(now)
-    }
-
-    private fun reset(nextWindowStartElapsedMs: Long) {
-        windowStartElapsedMs = nextWindowStartElapsedMs
-        frameCount = 0
-        targetUpdateCount = 0
-        headingRenderCount = 0
-        rotationAppliedCount = 0
-        rotationSkippedCount = 0
-        rotationThrottledCount = 0
-        markerUpdateCount = 0
-        redrawCount = 0
     }
 }
 
@@ -1364,6 +1310,8 @@ internal data class NavigationRotationTarget(
     val maxVisualStepDeg: Float? = null,
     val recordsWakeReleaseStep: Boolean = false,
     val relativeMotionSample: CompassRelativeMotionSample? = null,
+    /** [headingDeg] follows the sensor's times through a turn, see [NavigateTurnFollower]. */
+    val playsBackTurn: Boolean = false,
 ) {
     val relativeMotion: Boolean
         get() = relativeMotionSample != null
@@ -1550,17 +1498,20 @@ internal fun resolveHeadingAnimationDelta(
     val maximumStepDeg =
         minOf(
             maxStepDeg ?: Float.POSITIVE_INFINITY,
-            if (responsiveRotation) {
-                RESPONSIVE_HEADING_ANIMATION_MAX_STEP_DEG
-            } else {
-                HEADING_ANIMATION_MAX_STEP_DEG
-            },
+            headingAnimationMaxStepDeg(responsiveRotation),
         )
     return animatedDelta.coerceIn(
         minimumValue = -maximumStepDeg,
         maximumValue = maximumStepDeg,
     )
 }
+
+private fun headingAnimationMaxStepDeg(responsiveRotation: Boolean): Float =
+    if (responsiveRotation) {
+        RESPONSIVE_HEADING_ANIMATION_MAX_STEP_DEG
+    } else {
+        HEADING_ANIMATION_MAX_STEP_DEG
+    }
 
 internal fun resolveHeadingAnimationFrameDeltaMs(
     frameTimeNanos: Long,
@@ -1635,7 +1586,6 @@ private const val RENDER_ACTIVE_TURN_MAX_SAMPLE_GAP_MS = 300L
 // Stop animating when within this threshold — below the useful visual precision of a watch map.
 private const val HEADING_ANIMATION_DONE_DEG = 0.2f
 private const val GOOGLE_FUSED_CACHED_HEADING_SEED_MAX_AGE_MS = 30_000L
-private const val COMPASS_RENDER_PERF_LOG_WINDOW_MS = 5_000L
 private const val MAP_CENTER_UPDATE_EPSILON_DEG2 = 1e-11
 
 private val initializedOrientationMapViews =
