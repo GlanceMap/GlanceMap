@@ -896,7 +896,7 @@
 
     <string name="live_tracking_action_start_foreground_service">Uruchom z usługą pierwszoplanową</string>
 
-    <string name="live_tracking_action_starting">Uruchamianie</string>
+    <string name="live_tracking_action_starting">Włączanie</string>
 
     <string name="live_tracking_action_update_alerts">Zaktualizuj alerty</string>
 

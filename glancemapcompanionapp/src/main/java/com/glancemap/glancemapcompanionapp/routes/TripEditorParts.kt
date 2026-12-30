@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -199,7 +200,8 @@ internal fun TripSplitChips(
 ) {
     Column {
         Text(label, style = MaterialTheme.typography.labelSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // One line in most languages; a longer one wraps instead of cutting a label.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TripStageSplit.entries.forEach { option ->
                 FilterChip(
                     selected = option == split,

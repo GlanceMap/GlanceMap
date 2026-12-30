@@ -5,10 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cabin
 import androidx.compose.material.icons.filled.Close
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.glancemap.glancemapcompanionapp.R
 import kotlinx.coroutines.delay
 
@@ -291,7 +294,11 @@ private fun TripNightChoice(
                         Text(
                             stringResource(type.shortLabelResource()),
                             style = MaterialTheme.typography.labelSmall,
+                            // Keeps the longest names whole with a larger font.
+                            autoSize =
+                                TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -324,7 +331,8 @@ private fun TripNightPlace(
         modifier = Modifier.fillMaxWidth().testTag("day-sheet-night-name"),
     )
     if (day.accommodation.isBookable()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The three chips are wider than a narrow phone, so the last one goes onto a second line.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(TripBooking.TO_BOOK, TripBooking.BOOKED, TripBooking.NOT_REQUIRED).forEach { booking ->
                 FilterChip(
                     selected = (day.booking ?: TripBooking.NOT_REQUIRED) == booking,

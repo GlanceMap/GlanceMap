@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -202,6 +203,7 @@ internal fun ColumnScope.MainTrackingContent(
                         },
                     enabled = !isStartingSession,
                     modifier = Modifier.weight(1f),
+                    contentPadding = SessionButtonPadding,
                 ) {
                     Icon(
                         imageVector =
@@ -227,6 +229,7 @@ internal fun ColumnScope.MainTrackingContent(
                     onClick = onStop,
                     enabled = sessionState.isTracking,
                     modifier = Modifier.weight(1f),
+                    contentPadding = SessionButtonPadding,
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Stop,
@@ -513,6 +516,9 @@ internal fun ColumnScope.MainTrackingContent(
 
 private const val ARKLUZ_PENDING_WARNING_DELAY_MS = 1_000L
 private const val ARKLUZ_ENDPOINT_TOGGLE_TAPS = 10
+
+/** Leaves the longest label, "Wird gestartet", on one line of a narrow phone. */
+private val SessionButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 @Composable
 private fun TrackLinkRow(
