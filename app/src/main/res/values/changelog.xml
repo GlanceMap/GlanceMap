@@ -1,12 +1,10 @@
 <resources>
     <string name="changelog_title">Changelog</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Your activities go to the new phone app, where you can also follow them live.</item>
-        <item>Online maps for places without a map file.</item>
-        <item>POIs in the same folders as on the phone.</item>
-        <item>The position dot keeps up in a car or train.</item>
-        <item>A hint when the compass needs calibrating.</item>
-        <item>Safer recordings and better translations.</item>
+        <item>Your activities now go to the phone app, where you can follow them live.</item>
+        <item>Online maps where you have no map file.</item>
+        <item>Moving the map no longer closes the app.</item>
+        <item>Safer recordings, and a hint when the compass needs calibrating.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">
