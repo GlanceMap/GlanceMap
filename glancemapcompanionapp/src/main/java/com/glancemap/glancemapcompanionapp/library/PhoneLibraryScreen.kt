@@ -214,7 +214,6 @@ internal fun LibraryPanelContent(
         if (checkpointsOpen && state.filter == PhoneLibraryFilter.POIS) {
             LibraryPoiGrouping(
                 checkpoints = true,
-                Modifier.padding(vertical = 8.dp),
                 section = browse.poiSection,
                 onSection = { browse = browse.copy(poiSection = it) },
             ) { checkpointsOpen = false }

@@ -106,13 +106,12 @@ private fun Modifier.compactFilterLabel(): Modifier =
 @Composable
 internal fun LibraryPoiGrouping(
     checkpoints: Boolean,
-    modifier: Modifier = Modifier,
     section: PhoneLibraryPoiSection? = null,
     onSection: (PhoneLibraryPoiSection?) -> Unit = {},
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier.horizontalScroll(rememberLibraryChipScroll("pois")),
+        Modifier.horizontalScroll(rememberLibraryChipScroll("pois")),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterChip(
