@@ -49,6 +49,23 @@ class PhoneGpxCustomizationTest {
     }
 
     @Test
+    fun theLineOfTheRouteOpenInActivityLooksLikeItsLibraryRoute() {
+        val line = listOf(PhoneMapGpxOverlay("hike/open", "Track", emptyList()))
+        val blue = PhoneGpxCustomizationState(fileStyles = mapOf("gpx/track" to PhoneGpxAppearanceOverride(3)))
+        val folder = PhoneGpxCustomizationState(folderStyles = mapOf("child" to PhoneGpxAppearanceOverride(2)))
+
+        fun shown(styles: PhoneGpxCustomizationState): PhoneMapGpxOverlay {
+            val lines = line.withAppearance(emptyList(), styles, general, organization) { "track" }
+            return lines.single()
+        }
+
+        assertEquals("hike/open", shown(blue).id)
+        assertEquals(3, shown(blue).settings?.trackColorArgb)
+        assertEquals(2, shown(folder).settings?.trackColorArgb)
+        assertNull(shown(PhoneGpxCustomizationState()).settings)
+    }
+
+    @Test
     fun anExplicitFalseAndAValueEqualToTheOldDefaultRemainOverrides() {
         val explicit = PhoneGpxAppearanceOverride(trackWidth = 5f, directionArrowsEnabled = false)
         val styles = PhoneGpxCustomizationState(fileStyles = mapOf("gpx/track" to explicit))

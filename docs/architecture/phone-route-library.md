@@ -79,6 +79,10 @@ folder style replaces the default completely, so resetting its colour to inherit
 shows the general colour and does not bring the default back. Applying a general
 change to all saves the defaults first, so a new general colour also reaches them.
 
+The route open in Activity is drawn as a line of its own (`hike/<id>`) in place of the Library's line. It takes the same
+appearance, the route's own or its folder's, so a change shows at once there too. A route that is not in the Library
+follows the general style.
+
 A recording in progress is not a Library route yet: the map draws it in the watch
 trace's green (`PHONE_RECORDING_TRACK_COLOR_ARGB`), above the other tracks, whatever the
 general colour, colour mode and opacity. Its width and arrows follow the general

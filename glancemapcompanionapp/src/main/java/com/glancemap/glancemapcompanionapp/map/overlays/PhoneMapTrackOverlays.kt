@@ -75,11 +75,24 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
         ) {
             phoneRecordingOverlay(inputs.recording, recordingDisplayName, inputs.settings)
         }
-    val hikeOverlay =
+    val hikeGeometry =
         remember(inputs.hike) {
             inputs.hike?.let { model ->
                 PhoneMapGpxOverlay("hike/${model.route.id}", model.route.title, model.mapSegments)
             }
+        }
+    val hikeTrackId =
+        inputs.hike
+            ?.route
+            ?.trackId
+            ?.removePrefix("gpx/")
+    // Drawn instead of the route's own line, so it has the same look.
+    val hikeOverlay =
+        remember(hikeGeometry, inputs.items, inputs.customization, inputs.settings, inputs.organization) {
+            listOfNotNull(hikeGeometry)
+                .withAppearance(inputs.items, inputs.customization, inputs.settings, inputs.organization) {
+                    hikeTrackId.orEmpty()
+                }.singleOrNull()
         }
     // Trip stages bring their own colours and widths, but direction arrows follow the GPX settings.
     val tripOverlays =
@@ -99,11 +112,6 @@ internal fun rememberPhoneMapTrackOverlays(inputs: PhoneMapTrackOverlayInputs): 
             if (!inputs.showTracks && temporaryOverlays.isNotEmpty()) {
                 temporaryOverlays
             } else {
-                val hikeTrackId =
-                    inputs.hike
-                        ?.route
-                        ?.trackId
-                        ?.removePrefix("gpx/")
                 // The recording comes last, so it is drawn over the route it follows.
                 savedOverlays.filterNot { hikeOverlay != null && it.id == hikeTrackId } +
                     listOfNotNull(hikeOverlay) + temporaryOverlays + tripOverlays +

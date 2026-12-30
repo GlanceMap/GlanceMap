@@ -144,16 +144,19 @@ internal fun List<PhoneMapGpxItem>.enabledOverlays(
             }.withAppearance(this, customization, generalSettings, organization)
     }
 
+/** [itemId] names the Library route a line belongs to, for a line that is drawn under an id of its own. */
 internal fun List<PhoneMapGpxOverlay>.withAppearance(
     items: List<PhoneMapGpxItem>,
     customization: PhoneGpxCustomizationState,
     generalSettings: PhoneMapGpxSettings,
     organization: PhoneLibraryOrganization,
+    itemId: (PhoneMapGpxOverlay) -> String = PhoneMapGpxOverlay::id,
 ): List<PhoneMapGpxOverlay> {
     val itemsById = items.associateBy(PhoneMapGpxItem::id)
     return map { overlay ->
-        val item = itemsById[overlay.id]
-        val key = item?.libraryKey ?: "gpx/${overlay.id}"
+        val id = itemId(overlay)
+        val item = itemsById[id]
+        val key = item?.libraryKey ?: "gpx/$id"
         val settings =
             customization
                 .settingsForFile(key, generalSettings, organization, item?.sortFacts)
