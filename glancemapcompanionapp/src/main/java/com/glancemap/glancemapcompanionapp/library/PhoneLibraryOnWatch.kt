@@ -43,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * The keys of the Library GPX that a paired watch holds. The watch lists the SHA-256 of every GPX file it keeps,
  * and a file the phone sent arrives unchanged, so a Library GPX is on the watch when its checksum is listed.
- * Nothing is hashed until a watch has listed its files, or while another tab than Routes is open.
+ * Nothing is hashed until a watch is known to hold a file, or while another tab than Routes is open.
  */
 @Composable
 internal fun rememberLibraryOnWatchKeys(
@@ -70,7 +70,7 @@ internal fun rememberLibraryOnWatchKeys(
 }
 
 /**
- * Compact "on watch" count; tapping it lists only those routes. Hidden while no watch has listed one. It looks like
+ * Compact "on watch" count; tapping it lists only those routes. Hidden while no watch holds one. It looks like
  * the other filter chips, with even padding around the watch and the count instead of a filter chip's wider end,
  * which left a single digit with an empty right side; it grows with two or three digits.
  */

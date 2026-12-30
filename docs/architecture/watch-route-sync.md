@@ -99,9 +99,15 @@ the watch when its SHA-256 is among the listed recordings and routes
 matched by the checksum in its export id; other GPX are hashed
 (`rememberLibraryOnWatchKeys`), once per file version for the app's lifetime:
 a saved route's id, file and summary, a received file's export id, or a folder
-document's size and modification time. Nothing is hashed until a watch has
-listed its files. The icon follows the last list, so a route deleted on the
-watch loses it the next time the Library lists the watch.
+document's size and modification time. Nothing is hashed until a watch is known
+to hold a file.
+
+What each watch holds is kept between app starts (`WatchHeldGpx`), so the icon
+does not depend on the watch answering now. A list replaces what was known of
+that watch, so a route deleted on it loses the icon the next time the Library
+lists it. A file the watch sends by itself is added when it arrives, and also
+ends the wait before the Library asks again. A watch not heard from for 30 days
+is forgotten.
 
 **Import new activities automatically** (on by default) has two halves. The
 watch sends each recording right after it is saved, through

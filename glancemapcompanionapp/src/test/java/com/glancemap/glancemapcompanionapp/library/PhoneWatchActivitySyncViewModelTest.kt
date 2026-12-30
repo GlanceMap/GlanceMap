@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.testing.InMemorySharedPreferences
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivitySyncClient
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivityWatch
+import com.glancemap.glancemapcompanionapp.transfer.WatchHeldGpx
 import com.glancemap.shared.transfer.WatchActivityEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,6 +30,7 @@ class PhoneWatchActivitySyncViewModelTest {
     /** Clears the models after each test, so none keeps following the app-wide flows. */
     private val viewModels = ViewModelStore()
     private val preferences = InMemorySharedPreferences()
+    private val held = WatchHeldGpx(InMemorySharedPreferences()) { now }
     private val old = entry("aa", recordedAt = 100L)
     private val recent = entry("bb", recordedAt = 300L)
     private var listResult: WatchActivitySyncClient.ListResult =
@@ -145,6 +147,7 @@ class PhoneWatchActivitySyncViewModelTest {
                     true
                 },
                 preferences = WatchActivityImportPreferences(preferences),
+                held = held,
                 currentTimeMillis = { now },
             ),
         )
@@ -191,6 +194,47 @@ class PhoneWatchActivitySyncViewModelTest {
             val rows = watchActivityRows(listOf(old), setOf("aa"), model.uiState.value.requested, emptySet())
             assertEquals(listOf(WatchActivityRowStatus.ADDED), rows.map(WatchActivityRow::status))
             assertEquals(emptySet<String>(), model.uiState.value.failed)
+        }
+
+    @Test
+    fun aRecordingTheWatchSendsByItselfIsKnownToBeOnTheWatchAndEndsTheWait() =
+        runTest(dispatcher) {
+            listResult = WatchActivitySyncClient.ListResult.Failed
+            val model = model()
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(emptySet<String>(), model.uiState.value.watchShas)
+
+            held.received("w1", "CC")
+            advanceUntilIdle()
+            assertEquals(setOf("cc"), model.uiState.value.watchShas)
+
+            // The watch was just heard from, so opening the Library asks it without the no-reply wait.
+            model.refreshOnOpen()
+            advanceUntilIdle()
+            assertEquals(2, autoImportFlags.size)
+            assertEquals(setOf("cc"), model.uiState.value.watchShas)
+        }
+
+    @Test
+    fun whatTheWatchHoldsIsRememberedUntilItListsAgain() =
+        runTest(dispatcher) {
+            model().refresh()
+            advanceUntilIdle()
+            // The app closes and opens again while the watch is away.
+            viewModels.clear()
+            listResult = WatchActivitySyncClient.ListResult.NoWatch
+            val model = model()
+            model.refresh()
+            advanceUntilIdle()
+            assertEquals(setOf("aa", "bb"), model.uiState.value.watchShas)
+
+            // One was deleted on the watch.
+            listResult =
+                WatchActivitySyncClient.ListResult.Success(listOf(WatchActivityWatch("w1", "Watch", listOf(recent))))
+            model.refresh()
+            advanceUntilIdle()
+            assertEquals(setOf("bb"), model.uiState.value.watchShas)
         }
 
     @Test

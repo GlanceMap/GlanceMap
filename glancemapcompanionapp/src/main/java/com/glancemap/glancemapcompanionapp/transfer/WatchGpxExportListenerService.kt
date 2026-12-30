@@ -141,6 +141,7 @@ class WatchGpxExportListenerService : WearableListenerService() {
             importIntoRoutes(tempFile, actualSha256, displayName = request.fileName) {
                 keepForManualImport(tempFile, exportDir, request.fileName, actualSha256)
             }
+            WatchHeldGpx(this).received(channel.nodeId, actualSha256)
         } finally {
             tempFile.delete()
             runCatching { channelClient.close(channel) }

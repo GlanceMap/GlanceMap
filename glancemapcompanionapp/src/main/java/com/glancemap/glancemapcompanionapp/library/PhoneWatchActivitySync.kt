@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivitySyncClient
 import com.glancemap.glancemapcompanionapp.transfer.WatchActivityWatch
 import com.glancemap.glancemapcompanionapp.transfer.WatchGpxExportFailures
+import com.glancemap.glancemapcompanionapp.transfer.WatchHeldGpx
 import com.glancemap.shared.transfer.WatchActivityEntry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,8 @@ internal data class WatchActivitySyncUiState(
     val autoSinceMillis: Long = 0L,
     val sheetOpen: Boolean = false,
     val bannerDismissed: Boolean = false,
+    /** What the watches held when last heard from, from [WatchHeldGpx]. */
+    val heldShas: Set<String> = emptySet(),
 ) {
     val selectedWatch: WatchActivityWatch?
         get() = watches.firstOrNull { it.id == selectedWatchId } ?: watches.firstOrNull()
@@ -79,12 +82,8 @@ internal data class WatchActivitySyncUiState(
                 .distinctBy { it.sha }
                 .size
 
-    /** Every GPX file the listed watches hold, recordings and planned routes alike, by checksum. */
-    val watchShas: Set<String>
-        get() =
-            watches.flatMapTo(HashSet()) { watch ->
-                watch.activities.flatMap(WatchActivityEntry::knownShas) + watch.routeSha256s
-            }
+    /** Every GPX file the watches are known to hold, recordings and planned routes alike, by checksum. */
+    val watchShas: Set<String> get() = watches.flatMapTo(HashSet(heldShas), WatchActivityWatch::heldShas)
 
     /** The same count for one watch, shown on its chip and in the sheet. */
     fun missingCount(watch: WatchActivityWatch?): Int = rowsOf(watch).count(WatchActivityRow::importable)
@@ -110,6 +109,9 @@ internal fun WatchActivitySyncUiState.afterImportTimeout(shas: Set<String>): Wat
 }
 
 private val WatchActivityRow.sha: String get() = entry.sha256.lowercase()
+
+private val WatchActivityWatch.heldShas: Set<String>
+    get() = activities.flatMapTo(HashSet(routeSha256s), WatchActivityEntry::knownShas)
 
 /** Every checksum the phone may know this recording by: renaming it on the watch gives it another one. */
 private fun WatchActivityEntry.knownShas(): List<String> = (listOf(sha256) + earlierSha256s).map(String::lowercase)
@@ -210,6 +212,7 @@ internal class PhoneWatchActivitySyncViewModel(
             WatchActivitySyncUiState(
                 autoImport = preferences.autoImport,
                 autoSinceMillis = preferences.autoSinceMillis,
+                heldShas = deps.held.load(),
             ),
         )
     val uiState: StateFlow<WatchActivitySyncUiState> = state.asStateFlow()
@@ -227,6 +230,13 @@ internal class PhoneWatchActivitySyncViewModel(
     init {
         viewModelScope.launch {
             WatchGpxExportFailures.failures.collect { sha -> state.update { it.afterSaveFailure(sha) } }
+        }
+        viewModelScope.launch {
+            deps.held.changes.collect { shas ->
+                // A watch was heard from, so the next visit may ask it again at once.
+                if (shas != state.value.heldShas) autoListPause = null
+                state.update { it.copy(heldShas = shas) }
+            }
         }
     }
 
@@ -246,6 +256,9 @@ internal class PhoneWatchActivitySyncViewModel(
         state.update { it.copy(status = WatchActivityListStatus.LOADING) }
         viewModelScope.launch {
             val result = deps.list(state.value.autoImport)
+            if (result is WatchActivitySyncClient.ListResult.Success) {
+                result.watches.forEach { deps.held.listed(it.id, it.heldShas) }
+            }
             autoListPause =
                 when (result) {
                     WatchActivitySyncClient.ListResult.NoWatch -> deps.currentTimeMillis() to NO_WATCH_RETRY_MS
@@ -360,6 +373,7 @@ internal class PhoneWatchActivitySyncDependencies(
     /** Asks a watch to send these recordings; false when it could not be asked. */
     val requestSend: suspend (watchId: String, fileNames: List<String>) -> Boolean,
     val preferences: WatchActivityImportPreferences,
+    val held: WatchHeldGpx,
     val currentTimeMillis: () -> Long = System::currentTimeMillis,
 )
 
@@ -369,5 +383,6 @@ internal fun phoneWatchActivitySyncDependencies(application: Application): Phone
         list = { autoImport -> client.list(autoImport = autoImport) },
         requestSend = client::requestSend,
         preferences = WatchActivityImportPreferences(application),
+        held = WatchHeldGpx(application),
     )
 }

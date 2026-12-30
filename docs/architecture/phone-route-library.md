@@ -178,7 +178,7 @@ Trips swapped the list (`rememberLibraryChipScroll`).
 
 The on-watch chip (`LibraryOnWatchChip`) lists the routes whose row shows the watch
 icon (`rememberLibraryOnWatchKeys`, see `watch-route-sync.md`). It is hidden while no
-reachable watch has listed one, and stays while it is selected so it can be turned off.
+watch is known to hold one, and stays while it is selected so it can be turned off.
 
 Trips is a toggle chip like the others (`PhoneLibraryBrowseState.trips`); it
 swaps the file list for the route folder each trip made (see
