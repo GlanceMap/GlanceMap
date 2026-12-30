@@ -2,4 +2,5 @@
 <resources>
     <string name="map_layers_active">Capas activas</string>
 
+    <string name="map_start_finding_position">Buscando tu posición…</string>
 </resources>
