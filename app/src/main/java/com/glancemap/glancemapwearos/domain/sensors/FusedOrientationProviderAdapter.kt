@@ -159,6 +159,8 @@ internal class FusedOrientationProviderAdapter(
 
     @Volatile private var lastFusedHeadingPublishAtElapsedMs = 0L
 
+    private val headingTrail = CompassHeadingTrail()
+
     private val activeTurnPublicationTracker =
         HeadingTurnRateHysteresis(
             enterRateDegPerSec = FUSED_ACTIVE_TURN_ENTER_RATE_DEG_PER_SEC,
@@ -937,34 +939,27 @@ internal class FusedOrientationProviderAdapter(
             headingDeg = renderHeadingDeg,
             atElapsedMs = arrivalElapsedMs,
         )
+        headingTrail.record(
+            sample = CompassHeadingSample(renderHeadingDeg, sampleAtElapsedMs, arrivalElapsedMs),
+            generation = requestGeneration,
+            held = snapshot.heldOutput,
+        )
+        val publication =
+            FusedHeadingPublication(
+                displayHeading = renderHeadingDeg,
+                requestGeneration = requestGeneration,
+                nowElapsedMs = arrivalElapsedMs,
+                mappedAccuracy = mappedAccuracy,
+                headingErrorDeg = headingErrorDeg,
+                conservativeHeadingErrorDeg = conservativeHeadingErrorDeg,
+                sourceMeasurementAtElapsedMs = sampleAtElapsedMs,
+                sourceSampleId = sourceSampleId,
+                heldOutput = snapshot.heldOutput,
+            )
         if (firstUsableForRequest) {
-            forcePublishFusedHeading(
-                FusedHeadingPublication(
-                    displayHeading = renderHeadingDeg,
-                    requestGeneration = requestGeneration,
-                    nowElapsedMs = arrivalElapsedMs,
-                    mappedAccuracy = mappedAccuracy,
-                    headingErrorDeg = headingErrorDeg,
-                    conservativeHeadingErrorDeg = conservativeHeadingErrorDeg,
-                    sourceMeasurementAtElapsedMs = sampleAtElapsedMs,
-                    sourceSampleId = sourceSampleId,
-                    heldOutput = snapshot.heldOutput,
-                ),
-            )
+            forcePublishFusedHeading(publication)
         } else {
-            publishFusedHeadingIfDue(
-                FusedHeadingPublication(
-                    displayHeading = renderHeadingDeg,
-                    requestGeneration = requestGeneration,
-                    nowElapsedMs = arrivalElapsedMs,
-                    mappedAccuracy = mappedAccuracy,
-                    headingErrorDeg = headingErrorDeg,
-                    conservativeHeadingErrorDeg = conservativeHeadingErrorDeg,
-                    sourceMeasurementAtElapsedMs = sampleAtElapsedMs,
-                    sourceSampleId = sourceSampleId,
-                    heldOutput = snapshot.heldOutput,
-                ),
-            )
+            publishFusedHeadingIfDue(publication)
         }
     }
 
@@ -1316,6 +1311,7 @@ internal class FusedOrientationProviderAdapter(
                     latestIntegritySnapshot.unresolvedIndependentDisagreement,
                 relativeHeadingDeg = latestIntegritySnapshot.relativeHeadingDeg,
                 relativeMotionSample = latestRelativeMotionSample,
+                headingTrail = headingTrail,
             )
     }
 

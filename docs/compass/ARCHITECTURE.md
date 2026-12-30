@@ -213,6 +213,28 @@ Fresh relative turns use the same turn detector without changing absolute headin
 The captured 121 ms input plateau and subsequent burst are replayed alongside full turns/reversals.
 These tests do not measure physical watch display timing; hardware validation remains required.
 
+### Drawing a turn evenly
+
+In all 14 fast turns recorded on the OPWWE251 from September to December 2026, Google's heading advanced in alternating
+small and big steps, for example 1.2, 3.4, 1.2, 3.4 degrees, 50 times a second. The display followed that rhythm: a
+typical frame turned 31 percent more or less than the speed around it, the worst tenth 62 percent. Only 0.9 percent of
+the frames came late. More easing would hide it, but doubles how far the map is behind the wrist.
+
+During an active turn the loop therefore reads `CompassHeadingTrail` on each frame: the newest samples with their sensor
+times, also those that publication skips. It reads them live, because a skipped sample that comes with the next state
+makes the worst tenth twice as uneven. `NavigateTurnFollower` lets the loop approach the heading that `TurnPlayback`
+reads from them: the mean of two neighbouring samples, at a steady delay behind the sensor. In a
+replay of the 14 turns a typical frame is 6 percent off and the worst tenth 26 percent, with the same delay as before
+(52 against 51 ms). That is a calculation; the watch still has to confirm it, and no other watch was measured.
+
+- Only a plain live heading is replaced. Wake release, magnetic motion, step caps and held headings keep their target.
+- Without a turn, without fresh samples, or with the SensorManager compass, the loop eases as before.
+- Heading, publication, trust, cone rules and sensor rates do not change. The marker in north-up mode turns the same way.
+
+While a compass capture runs, `NavigateTurnTelemetry` writes one `compass_turn` line for each turn of 45 degrees or more:
+size, duration, peak speed, frames, late frames, `unevenPct` and `unevenWorstTenthPct` as above, the unevenness of the
+sensor's own samples (54 percent in the 14 turns) and its delay. A turn over ten seconds is written in parts.
+
 The rotation loop in `NavigateEffects.kt` runs on every display frame while the map or the marker turns. After 12 still
 frames `RotationFramePacer` lets it wait for the next compass state instead, for at most 50 ms, because the wake and
 magnetic rules also depend on the time. A turn still starts on the first frame after its compass state. A still watch on
@@ -323,6 +345,9 @@ the witness rules are unchanged. During a magnetic hold the map can follow such 
 
 - `CompassViewModel.kt`
   - UI bridge to manager start/stop/settings actions.
+
+- `CompassHeadingTrail.kt`, `NavigateTurnFollower.kt`, `TurnPlayback.kt` and `NavigateTurnTelemetry.kt`
+  - Even drawing of a turn and its measurement; read-only towards the heading.
 
 - `NavigateCompassEffects.kt`
   - Compose lifecycle wiring and low-power mode transitions.
