@@ -18,7 +18,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +45,7 @@ private data class PhoneSnapTrailsCardActions(
     val onSave: () -> Unit,
     val onDownloadFiles: () -> Unit,
     val onContinue: () -> Unit,
+    val onGoOnline: () -> Unit,
     val onDismiss: () -> Unit,
 )
 
@@ -75,6 +79,7 @@ internal fun PhoneSnapTrailsSection(
                 onSave = viewModel::save,
                 onDownloadFiles = onDownloadFiles,
                 onContinue = viewModel::continueAfterDownload,
+                onGoOnline = viewModel::goOnline,
                 onDismiss = viewModel::dismiss,
             ),
         content = content,
@@ -142,13 +147,24 @@ private fun SnapTrailsRouting(
 
 @Composable
 private fun SnapTrailsMissingData(actions: PhoneSnapTrailsCardActions) {
-    Text(stringResource(R.string.snap_trails_missing_data))
+    // Like the new route card: once the download was opened, its button tries again.
+    var downloadOpened by rememberSaveable { mutableStateOf(false) }
+    Text(stringResource(R.string.snap_trails_online_offer))
     SnapTrailsButtons {
         TextButton(onClick = actions.onCancel) { Text(stringResource(R.string.common_action_cancel)) }
-        OutlinedButton(onClick = actions.onDownloadFiles) {
-            Text(stringResource(R.string.route_builder_download_files))
+        if (downloadOpened) {
+            OutlinedButton(onClick = actions.onContinue) { Text(stringResource(R.string.route_builder_retry)) }
+        } else {
+            OutlinedButton(
+                onClick = {
+                    downloadOpened = true
+                    actions.onDownloadFiles()
+                },
+            ) { Text(stringResource(R.string.route_builder_download_files)) }
         }
-        Button(onClick = actions.onContinue) { Text(stringResource(R.string.common_action_continue)) }
+        Button(onClick = actions.onGoOnline, modifier = Modifier.testTag("snap-trails-go-online")) {
+            Text(stringResource(R.string.route_builder_go_online))
+        }
     }
 }
 

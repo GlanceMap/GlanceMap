@@ -34,6 +34,12 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+/** BRouter online answered that it has no route between these points; asking for fewer of them may still work. */
+internal class PhoneBRouterNoRouteException(
+    message: String,
+    cause: Throwable? = null,
+) : IOException(message, cause)
+
 /** Android adapter for local routing packs or the hosted BRouter routing service. */
 internal class PhoneBRouterRoutePlanner(
     context: Context,
@@ -181,7 +187,7 @@ internal class PhoneBRouterRoutePlanner(
                         } else {
                             responseText
                         }
-                    throw IOException(message, error)
+                    throw PhoneBRouterNoRouteException(message, error)
                 }
             BRouterRouteOutput(
                 fileName = "route-$stamp.gpx",
@@ -275,7 +281,11 @@ internal class PhoneBRouterRoutePlanner(
                                                 .replace('\n', ' ')
                                                 .take(MAX_ERROR_MESSAGE_CHARS)
                                         val suffix = if (details.isBlank()) "" else ": $details"
-                                        throw IOException("BRouter returned HTTP ${current.code}$suffix.")
+                                        val message = "BRouter returned HTTP ${current.code}$suffix."
+                                        // Busy or closed to the app is not about these points.
+                                        val aboutPoints = current.code == HTTP_BAD_REQUEST
+                                        if (aboutPoints) throw PhoneBRouterNoRouteException(message)
+                                        throw IOException(message)
                                     }
                                     current.readBoundedRouteBytes()
                                 }
@@ -315,6 +325,7 @@ internal class PhoneBRouterRoutePlanner(
         val profileInstallLock = Any()
         const val ONLINE_BROUTER_HOST = "brouter.de"
         const val ONLINE_BROUTER_PATH = "brouter"
+        const val HTTP_BAD_REQUEST = 400
         const val BUFFER_BYTES = 8 * 1024
         const val MAX_ROUTE_RESPONSE_BYTES = 10 * 1024 * 1024
         const val MAX_ERROR_BODY_BYTES = 4 * 1024
