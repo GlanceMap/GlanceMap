@@ -213,7 +213,7 @@ dependencies {
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
     // JVM counterpart of Android's built-in JSON classes for draft checkpoint regression tests.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // JVM XmlPull parser; android.jar only has stubs, so GPX parsing returned empty tracks in unit tests.
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     implementation(platform(libs.compose.bom))
