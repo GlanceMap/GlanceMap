@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-private const val GPX_MIME_TYPE = "application/gpx+xml"
+internal const val GPX_MIME_TYPE = "application/gpx+xml"
 private const val OPEN_DIRECTORY = "library-route-open"
 private const val MAX_OPEN_NAME_LENGTH = 80
 private val unsafeFileNameCharacters = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
@@ -126,11 +126,14 @@ internal fun LibraryRouteShareItems(
     )
 }
 
-private suspend fun PhoneLibraryRowState.resolveRouteUri(): Uri? =
-    when (val item = item) {
-        is PhoneLibraryItem.Gpx -> routeUri(item.route.id)
+private suspend fun PhoneLibraryRowState.resolveRouteUri(): Uri? = item.resolveRouteUri(routeUri)
+
+/** The file another app or a folder can be given; null when it is gone, or for a received GPX not in Routes yet. */
+internal suspend fun PhoneLibraryItem.resolveRouteUri(routeUri: suspend (String) -> Uri?): Uri? =
+    when (this) {
+        is PhoneLibraryItem.Gpx -> routeUri(route.id)
         is PhoneLibraryItem.FolderGpx ->
-            item.item.id
+            item.id
                 .takeIf { it.startsWith("folder:") }
                 ?.removePrefix("folder:")
                 ?.let(Uri::parse)

@@ -5,4 +5,16 @@
     <string name="library_preset_my_creation">Le mie creazioni</string>
     <string name="library_preset_folder_fixed">Le cartelle predefinite non possono essere rinominate né eliminate.</string>
     <string name="library_add_button_shown">Pulsante «%1$s» sotto la lista</string>
+    <string name="library_selection_move">Sposta</string>
+    <string name="library_selection_more">Altro</string>
+    <string name="library_selection_hike">Imposta su Escursione</string>
+    <string name="library_selection_bike">Imposta su Bici</string>
+    <string name="library_selection_appearance_hint">Le modifiche qui valgono per tutti i percorsi selezionati.</string>
+    <string name="library_selection_delete_message">Non si può annullare.</string>
+    <string name="library_selection_delete_failed">Impossibile eliminare alcuni percorsi.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">Eliminare %1$d percorso?</item>
+        <item quantity="many">Eliminare %1$d percorsi?</item>
+        <item quantity="other">Eliminare %1$d percorsi?</item>
+    </plurals>
 </resources>

@@ -325,7 +325,7 @@ internal fun LazyListScope.libraryEntries(
                     onWatch = item.key in browser.onWatchKeys,
                     routeUri = actions.routeUri,
                     onStartGuidance = actions.onStartGuidance,
-                    onSendGpx = actions.onSendGpx,
+                    onSendGpx = { item -> actions.onSendGpx(listOf(item)) },
                     onOpenGpxInNewHikeTab = actions.onOpenGpxInNewHikeTab,
                     onGpxAppearance = actions.onGpxAppearance,
                     onRenameRoute = actions.onRenameRoute,

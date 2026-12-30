@@ -159,7 +159,7 @@ internal data class PhoneLibraryActions(
     val onOpenMapTools: (MapTool) -> Unit,
     val onOpenSettings: (MapTool) -> Unit,
     val onMapAction: (MapLibraryAction) -> Unit,
-    val onSendGpx: (PhoneLibraryItem) -> Unit,
+    val onSendGpx: (List<PhoneLibraryItem>) -> Unit,
     val onFilterChanged: (PhoneLibraryFilter) -> Unit,
     /** Where the open tab's list menu is drawn: the header row beside search and settings. */
     val headerMenu: PhoneLibraryHeaderMenuSlot? = null,

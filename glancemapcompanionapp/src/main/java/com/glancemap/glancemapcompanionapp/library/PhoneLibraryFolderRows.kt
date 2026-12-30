@@ -318,7 +318,7 @@ private fun LibraryFolderDeleteText(
     }
 }
 
-private suspend fun deleteLibraryItem(
+internal suspend fun deleteLibraryItem(
     item: PhoneLibraryItem,
     mapActions: MapToolsPanelActions,
     actions: PhoneLibraryActions,
