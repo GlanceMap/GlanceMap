@@ -182,7 +182,8 @@ class TraceRecordingDraftStoreTest {
             store.save(state = recoveryState(), lastUiAction = "first")
             store.save(state = recoveryState().copy(distanceMeters = 7_777.0), lastUiAction = "second")
 
-            assertEquals(listOf("current.json"), draftDir.list()?.sorted())
+            assertEquals(listOf("current.json", "points"), draftDir.list()?.sorted())
+            assertEquals(1, File(draftDir, "points").list()?.size)
             val recovered = requireNotNull(store.load())
             assertEquals("second", recovered.lastUiAction)
             assertEquals(7_777.0, recovered.distanceMeters, 0.0)
