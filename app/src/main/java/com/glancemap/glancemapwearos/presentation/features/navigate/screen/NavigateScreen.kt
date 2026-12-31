@@ -7,7 +7,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +50,7 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.effects.Comp
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.rememberNavigateLocationUiState
 import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHostState
 import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigateStayFlowState
@@ -563,10 +563,9 @@ internal fun NavigateScreen(
 
         // All overlays + popups + yellow A/B markers
         // These two change with every frame of a turn: read them in an effect or a small composable, not here.
-        var renderedMapRotationDeg by remember { mutableFloatStateOf(0f) }
-        var renderedCompassHeadingDeg by
+        val renderedAngles =
             remember {
-                mutableFloatStateOf(
+                NavigateRenderedAngles(
                     resolveNavigateInitialRenderedHeadingDeg(
                         renderState = compassViewModel.renderState.value,
                         nowElapsedMs = SystemClock.elapsedRealtime(),
@@ -585,7 +584,7 @@ internal fun NavigateScreen(
             rememberMarkerMotionDebugOverlayLabel(
                 refreshEnabled = markerMotionDebugOverlayRefreshEnabled,
                 renderStateFlow = compassViewModel.renderState,
-                renderedHeadingDeg = { renderedCompassHeadingDeg },
+                renderedHeadingDeg = { renderedAngles.headingDeg },
             )
         val displayedRouteToolCreatePreview =
             visibleRouteToolCreatePreview(
@@ -634,7 +633,7 @@ internal fun NavigateScreen(
             gpsFixFresh = gpsFixFreshForAccuracyCircle,
             gpsFixSpeedMps = locationUiState.lastFixSpeedMps,
             gpsFixBearingDeg = locationUiState.lastFixBearingDeg,
-            renderedHeadingDeg = { renderedCompassHeadingDeg },
+            renderedHeadingDeg = { renderedAngles.headingDeg },
             locationMarker = locationMarker,
             navigationMarkerAnchorMode = effectiveNavigationMarkerAnchorMode,
             inspectionUiState = inspectionUiState,
@@ -643,8 +642,7 @@ internal fun NavigateScreen(
             onDismissInspection = { gpxViewModel.dismissInspection() },
             onStartSelectB = { gpxViewModel.startSelectingB() },
             isMetric = isMetric,
-            onRenderedHeadingChanged = { renderedCompassHeadingDeg = it },
-            onRenderedMapRotationChanged = { renderedMapRotationDeg = it },
+            renderedAngles = renderedAngles,
             onPoiMarkersSnapshotChanged = { markers -> visiblePoiMarkers = markers },
         )
         NavigateCompassWakeTelemetry(
@@ -652,7 +650,7 @@ internal fun NavigateScreen(
             screenState = screenState,
             isOfflineMode = offlineMode,
             renderStateFlow = compassViewModel.renderState,
-            rendered = { CompassRenderedAngles(renderedCompassHeadingDeg, renderedMapRotationDeg) },
+            rendered = { CompassRenderedAngles(renderedAngles.headingDeg, renderedAngles.mapRotationDeg) },
         )
 
         NavigateBackHandler(
@@ -1106,9 +1104,8 @@ internal fun NavigateScreen(
             },
             onPermissionLaunch = { locationPermissionState.launchPermissions() },
             onPermissionLater = { settingsViewModel.setOfflineMode(true) },
-            mapRotationDeg = renderedMapRotationDeg,
+            renderedAngles = renderedAngles,
             navigationMarkerAnchorMode = effectiveNavigationMarkerAnchorMode,
-            compassHeadingDeg = renderedCompassHeadingDeg,
             liveElevationEnabled = liveElevationEnabled,
             liveDistanceEnabled = liveDistanceEnabled && !offlineMode,
             keepAppOpen = stayFlow.keepAppOpen,
@@ -1248,8 +1245,8 @@ internal fun NavigateScreen(
                     {
                         reportCompassIssueNow(
                             renderState = compassViewModel.renderState.value,
-                            renderedHeadingDeg = renderedCompassHeadingDeg,
-                            renderedMapRotationDeg = renderedMapRotationDeg,
+                            renderedHeadingDeg = renderedAngles.headingDeg,
+                            renderedMapRotationDeg = renderedAngles.mapRotationDeg,
                             screenState = screenState,
                         )
                     }

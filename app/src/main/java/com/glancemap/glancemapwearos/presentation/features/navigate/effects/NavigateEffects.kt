@@ -42,6 +42,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderPerfTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateTurnFollower
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateTurnTelemetry
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.RotationFramePacer
@@ -66,7 +67,7 @@ import kotlin.math.exp
  * Works with your RotatableMarker implementation (it compensates map rotation internally).
  */
 @Composable
-fun NavigationOrientationEffect(
+internal fun NavigationOrientationEffect(
     mapViewModel: MapViewModel,
     isCompassMode: Boolean,
     isAutoCentering: Boolean,
@@ -77,16 +78,13 @@ fun NavigationOrientationEffect(
     showRealMarkerInCompassMode: Boolean,
     locationMarker: RotatableMarker?,
     navigationMarkerAnchorMode: String,
-    onRenderedHeadingChanged: (Float) -> Unit,
-    onRenderedMapRotationChanged: (Float) -> Unit,
+    renderedAngles: NavigateRenderedAngles,
     onCompassConeSuppressedChanged: (Boolean) -> Unit,
     requestMapRedraw: () -> Unit,
 ) {
     val mv = mapView ?: return
     val marker = locationMarker
     val latestNavigationMarkerAnchorMode = rememberUpdatedState(navigationMarkerAnchorMode)
-    val latestOnRenderedHeadingChanged = rememberUpdatedState(onRenderedHeadingChanged)
-    val latestOnRenderedMapRotationChanged = rememberUpdatedState(onRenderedMapRotationChanged)
     val latestOnCompassConeSuppressedChanged = rememberUpdatedState(onCompassConeSuppressedChanged)
 
     val navMode =
@@ -125,7 +123,6 @@ fun NavigationOrientationEffect(
     val hasObservedInteractive = remember(mv) { mutableStateOf(false) }
     val latestCompassInteractive = rememberUpdatedState(compassInteractive)
     val lastMapsforgeRotationAppliedAtMs = remember(mv) { mutableLongStateOf(Long.MIN_VALUE) }
-    val lastOuterUiPublishAtMs = remember(mv) { mutableLongStateOf(Long.MIN_VALUE) }
 
     fun publishRenderedState(
         force: Boolean = false,
@@ -134,18 +131,7 @@ fun NavigationOrientationEffect(
         if (navMode == NavMode.COMPASS_FOLLOW && hasInitializedMapOrientation(mv)) {
             magneticMotionFallback.recordDisplayedHeading(normalize360(-mv.mapRotation.degrees))
         }
-        if (
-            !shouldPublishRenderedCompassUiState(
-                nowElapsedMs = nowElapsedMs,
-                lastPublishedAtElapsedMs = lastOuterUiPublishAtMs.longValue,
-                force = force,
-            )
-        ) {
-            return
-        }
-        lastOuterUiPublishAtMs.longValue = nowElapsedMs
-        latestOnRenderedHeadingChanged.value(displayedHeading.floatValue)
-        latestOnRenderedMapRotationChanged.value(displayedMapRot.floatValue)
+        renderedAngles.onFrame(displayedHeading.floatValue, displayedMapRot.floatValue, nowElapsedMs, force)
     }
 
     fun syncDisplayedMapRotationFromMap(): Float {

@@ -54,6 +54,9 @@ frame of a turn. It used to, so the whole screen was composed again for each of 
 - The rotation loop and the cone read the state flow. The cone reads the rendered heading in its own scope, for
   north-up only.
 - `NavigateCompassWakeTelemetry` follows the samples in a coroutine, and only when a capture runs as the map appears.
+- `NavigateRenderedAngles` holds the drawn heading and map rotation. The screen gets them at most every 40 ms. The red
+  north arrow reads `northRotationDeg()` while its layer is drawn, so it turns with the map on every frame and nothing
+  is composed again for it. At 40 ms it moved about 6° at a time in a normal 360, which looked like flickering.
 
 Sensors, publication, smoothing and thresholds are unchanged.
 

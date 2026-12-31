@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -1345,8 +1346,7 @@ internal fun StandardScaleBar(
 internal fun BoxScope.NorthIndicatorOverlay(
     northIndicatorMode: String,
     navMode: NavMode,
-    mapRotationDeg: Float,
-    compassHeadingDeg: Float,
+    northRotationDeg: () -> Float,
     indicatorButtonSize: Dp,
     indicatorIconSize: Dp,
 ) {
@@ -1363,16 +1363,10 @@ internal fun BoxScope.NorthIndicatorOverlay(
         }
     if (!showNorthIndicator) return
 
-    val effectiveMapRotationDeg =
-        if (navMode == NavMode.NORTH_UP_FOLLOW) {
-            -compassHeadingDeg
-        } else {
-            mapRotationDeg
-        }
-    val northAnchor = mapRotationToNorthAnchor(effectiveMapRotationDeg)
+    // The arrow stays at the top of its layer and the layer turns, so a turn composes and lays out nothing.
     CurvedLayout(
-        modifier = Modifier.fillMaxSize(),
-        anchor = northAnchor,
+        modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = northRotationDeg() },
+        anchor = TOP_OF_SCREEN_ANCHOR_DEG,
         anchorType = AnchorType.Center,
     ) {
         curvedComposable {
@@ -1396,10 +1390,7 @@ internal fun BoxScope.NorthIndicatorOverlay(
     }
 }
 
-internal fun mapRotationToNorthAnchor(mapRotationDeg: Float): Float {
-    val rawAnchor = 270f + mapRotationDeg
-    return ((rawAnchor % 360f) + 360f) % 360f
-}
+private const val TOP_OF_SCREEN_ANCHOR_DEG = 270f
 
 internal fun projectLatLongToScreenOffset(
     mapView: MapView,

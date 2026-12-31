@@ -46,6 +46,7 @@ import com.glancemap.glancemapwearos.core.service.diagnostics.CompassHeadingRefe
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.data.repository.MapFocusControl
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.GuidanceMode
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
@@ -89,9 +90,8 @@ internal fun BoxScope.NavigateOverlaysLayer(
     liveElevationIconSize: Dp,
     clockChipWidth: Dp,
     northIndicatorMode: String,
-    mapRotationDeg: Float,
+    renderedAngles: NavigateRenderedAngles,
     navigationMarkerAnchorMode: String,
-    compassHeadingDeg: Float,
     northIndicatorButtonSize: Dp,
     northIndicatorIconSize: Dp,
     showZoomPlusButton: Boolean,
@@ -262,7 +262,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         locationMarker,
         lastKnownLocation,
         mapView,
-        mapRotationDeg,
+        renderedAngles.mapRotationDeg,
         navigationMarkerAnchorMode,
         suppressLiveMetricsForPoi,
         isScreenInteractive,
@@ -290,7 +290,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
                     projectLatLongToScreenOffset(
                         mapView = mapView,
                         latLong = origin,
-                        mapRotationDeg = mapRotationDeg,
+                        mapRotationDeg = renderedAngles.mapRotationDeg,
                         rotationPivot = anchor,
                     )
                 }
@@ -346,8 +346,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         NorthIndicatorOverlay(
             northIndicatorMode = northIndicatorMode,
             navMode = navMode,
-            mapRotationDeg = mapRotationDeg,
-            compassHeadingDeg = compassHeadingDeg,
+            northRotationDeg = { renderedAngles.northRotationDeg(navMode) },
             indicatorButtonSize = northIndicatorButtonSize,
             indicatorIconSize = northIndicatorIconSize,
         )
@@ -551,7 +550,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         routeProgressRingSegments = routeProgressRingSegments,
         screenSize = screenSize,
         isMetric = isMetric,
-        compassHeadingDeg = compassHeadingDeg,
+        compassHeadingDeg = renderedAngles.headingDeg,
         guideBackToRouteActive = guideBackToRouteActive,
         showGuideBackPrompt = showGuideBackPrompt,
         startDecisionPrompt = startDecisionPrompt,
@@ -616,7 +615,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         bikeWeightKg = bikeWeightKg,
         screenSize = screenSize,
         isMetric = isMetric,
-        compassHeadingDeg = compassHeadingDeg,
+        compassHeadingDeg = renderedAngles.headingDeg,
         guideBackToRouteActive = guideBackToRouteActive,
         showGuideBackPrompt = showGuideBackPrompt,
         expandRequestToken = recordingDashboardExpandRequestToken,

@@ -32,6 +32,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
 import com.glancemap.glancemapwearos.presentation.features.maps.TrackLineLayer
 import com.glancemap.glancemapwearos.presentation.features.maps.mutateLayers
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlaySource
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingTraceOverlayEffect
@@ -107,8 +108,7 @@ internal fun MapOverlays(
     onDismissInspection: () -> Unit,
     onStartSelectB: () -> Unit,
     isMetric: Boolean,
-    onRenderedHeadingChanged: (Float) -> Unit,
-    onRenderedMapRotationChanged: (Float) -> Unit,
+    renderedAngles: NavigateRenderedAngles,
     onPoiMarkersSnapshotChanged: (
         List<com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker>,
     ) -> Unit,
@@ -205,8 +205,7 @@ internal fun MapOverlays(
         showRealMarkerInCompassMode = showRealMarkerInCompassMode,
         locationMarker = locationMarker,
         navigationMarkerAnchorMode = navigationMarkerAnchorMode,
-        onRenderedHeadingChanged = onRenderedHeadingChanged,
-        onRenderedMapRotationChanged = onRenderedMapRotationChanged,
+        renderedAngles = renderedAngles,
         onCompassConeSuppressedChanged = { compassConeSuppressed = it },
         requestMapRedraw = requestMapRedraw,
     )

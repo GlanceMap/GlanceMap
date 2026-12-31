@@ -81,6 +81,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchW
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.nextTerrainAnglePreset
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.worldWindApproximateZoom
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.navigate.screen.CenteredNavigateTimeChip
 import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiFocusTargetEffect
@@ -166,9 +167,8 @@ internal fun NavigateContent(
     onMenuClick: () -> Unit,
     onPermissionLaunch: () -> Unit,
     onPermissionLater: () -> Unit,
-    mapRotationDeg: Float,
+    renderedAngles: NavigateRenderedAngles,
     navigationMarkerAnchorMode: String,
-    compassHeadingDeg: Float,
     liveElevationEnabled: Boolean,
     liveDistanceEnabled: Boolean,
     keepAppOpen: Boolean,
@@ -626,7 +626,7 @@ internal fun NavigateContent(
                 appearanceInProgress = mapAppearanceApplyInProgress,
             ),
             screenInteractive = terrainInteractive,
-            bearing = -mapRotationDeg,
+            bearing = -renderedAngles.mapRotationDeg,
         )
     }
     DisposableEffect(terrainRuntime) {
@@ -639,7 +639,7 @@ internal fun NavigateContent(
         worldWindSession.onUserPanStarted = onUserPanStarted
         worldWindSession.view?.takeIf { terrainInteractive }?.let { view ->
             view.pinchEnabled = mapPinchZoomEnabled
-            if (!worldWindLongPressOrbit) view.setBearing(-mapRotationDeg)
+            if (!worldWindLongPressOrbit) view.setBearing(-renderedAngles.mapRotationDeg)
             view.updateOverlay(
                 TerrainGpxOverlay(
                     activeGpxDetails,
@@ -1203,9 +1203,8 @@ internal fun NavigateContent(
                         liveElevationIconSize = liveElevationIconSize,
                         clockChipWidth = with(density) { clockChipWidthPx.toDp() },
                         northIndicatorMode = northIndicatorMode,
-                        mapRotationDeg = mapRotationDeg,
+                        renderedAngles = renderedAngles,
                         navigationMarkerAnchorMode = navigationMarkerAnchorMode,
-                        compassHeadingDeg = compassHeadingDeg,
                         northIndicatorButtonSize = northIndicatorButtonSize,
                         northIndicatorIconSize = northIndicatorIconSize,
                         showZoomPlusButton = showZoomPlusButton,
@@ -1516,7 +1515,7 @@ internal fun NavigateContent(
                     routeToolSession = routeToolSession,
                     activeGpxDetails = activeGpxDetails,
                     mapView = mapView,
-                    mapRotationDeg = mapRotationDeg,
+                    mapRotationDeg = renderedAngles.mapRotationDeg,
                     viewportRevision = routeToolOverlayRevision,
                     screenSize = screenSize,
                     isMetric = isMetric,
