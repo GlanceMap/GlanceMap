@@ -40,6 +40,13 @@ internal data class PhoneLibrarySelection(
         get() = keys != null
 }
 
+/** The ticked routes and what their actions need to know. */
+internal data class PhoneLibrarySelected(
+    val items: List<PhoneLibraryItem>,
+    val selection: PhoneLibrarySelection,
+    val organization: PhoneLibraryOrganization,
+)
+
 internal fun Set<String>?.toggled(key: String): Set<String> {
     val current = this.orEmpty()
     return if (key in current) current - key else current + key
@@ -185,26 +192,22 @@ internal fun setLibraryFolderVisible(
     targets.filter { it.second != visible }.forEach { (item, _) -> setLibraryItemVisible(item, visible, actions) }
 }
 
-/** Move to folder while selecting; otherwise the tab's add buttons. */
+/** The actions for every ticked route while selecting; otherwise the tab's add buttons. */
 @Composable
 internal fun LibraryBottomBar(
+    mapState: MapToolsPanelState,
+    mapActions: MapToolsPanelActions,
     actions: PhoneLibraryActions,
     browser: PhoneLibraryBrowserPresentation,
+    organization: PhoneLibraryOrganization,
 ) {
     val selection = browser.selection
     if (!selection.active) {
         browser.adding?.let { LibraryAddBar(it) }
         return
     }
-    LibrarySlimBar {
-        LibrarySlimBarAction(
-            Icons.AutoMirrored.Filled.DriveFileMove,
-            stringResource(R.string.library_move_to_folder),
-            enabled = selection.keys.orEmpty().isNotEmpty() && actions.organization.enabled,
-            modifier = Modifier.weight(1f).testTag("library-selection-move"),
-            onClick = selection.onMove,
-        )
-    }
+    val items = browser.allItems.filter { it.key in selection.keys.orEmpty() }
+    LibrarySelectionBar(PhoneLibrarySelected(items, selection, organization), mapState, mapActions, actions)
 }
 
 /** Move and Select come first in a route's menu: they organise the Library rather than act on the route. */

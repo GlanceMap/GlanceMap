@@ -2,7 +2,7 @@
     <string name="library_snap_to_trails">"Ajustar a senderos"</string>
     <string name="snap_trails_working">"Ajustando a senderos…"</string>
     <string name="snap_trails_progress">"Ajustando a senderos… %1$d de %2$d"</string>
-    <string name="snap_trails_missing_data">"Faltan los datos de enrutamiento de esta zona. Descárgalos primero."</string>
+    <string name="snap_trails_online_offer">Aquí faltan datos de enrutamiento. Descárgalos o usa el enrutamiento en línea, que envía puntos de tu grabación a BRouter. Desactívalo en los ajustes de Creación de rutas.</string>
     <string name="snap_trails_on_trails">"%1$d%% en senderos"</string>
     <string name="snap_trails_failed">"No se pudo ajustar a senderos. No se guardó nada."</string>
     <string name="snap_trails_save_failed">"No se pudo guardar la ruta ajustada."</string>

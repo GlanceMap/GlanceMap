@@ -2,7 +2,7 @@
     <string name="library_snap_to_trails">"An Wege anpassen"</string>
     <string name="snap_trails_working">"Wird an Wege angepasst…"</string>
     <string name="snap_trails_progress">"Wird an Wege angepasst… %1$d von %2$d"</string>
-    <string name="snap_trails_missing_data">"Für dieses Gebiet fehlen Routingdaten. Lade sie zuerst herunter."</string>
+    <string name="snap_trails_online_offer">Hier fehlen Routingdaten. Lade sie herunter oder nutze Online-Routing, das Punkte deiner Aufzeichnung an BRouter sendet. Ausschalten kannst du es in den Einstellungen zur Routenerstellung.</string>
     <string name="snap_trails_on_trails">"%1$d%% auf Wegen"</string>
     <string name="snap_trails_failed">"Anpassen an Wege nicht möglich. Nichts wurde gespeichert."</string>
     <string name="snap_trails_save_failed">"Angepasste Route konnte nicht gespeichert werden."</string>

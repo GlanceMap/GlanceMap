@@ -157,8 +157,10 @@ any time.
 
 When online routing is on, the companion app sends the points of a route it
 has to calculate to BRouter (`brouter.de`). These can include your current
-position, for example when a route starts where you are. Online routing is off
-until you turn it on. When it is off, routes are calculated on the phone.
+position, for example when a route starts where you are. Snap to trails sends
+points of the recording you chose, about one every 200 meters, when the routing
+data for its area is not on the phone. Online routing is off until you turn it
+on. When it is off, routes are calculated on the phone.
 
 When you turn on the Sea marks overlay in the companion app, the map requests
 sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off

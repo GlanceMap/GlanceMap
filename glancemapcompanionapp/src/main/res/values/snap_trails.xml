@@ -2,7 +2,7 @@
     <string name="library_snap_to_trails">Snap to trails</string>
     <string name="snap_trails_working">Snapping to trails…</string>
     <string name="snap_trails_progress">Snapping to trails… %1$d of %2$d</string>
-    <string name="snap_trails_missing_data">Routing data is missing for this area. Download it first.</string>
+    <string name="snap_trails_online_offer">No routing data here. Download it, or use Online routing, which sends points of your recording to BRouter. Turn it off in Route creation settings.</string>
     <string name="snap_trails_on_trails">%1$d%% on trails</string>
     <string name="snap_trails_failed">Couldn\'t snap to trails. Nothing was saved.</string>
     <string name="snap_trails_save_failed">Couldn\'t save the snapped route.</string>

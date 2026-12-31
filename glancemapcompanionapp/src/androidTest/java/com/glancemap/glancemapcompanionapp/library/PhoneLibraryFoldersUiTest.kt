@@ -23,6 +23,7 @@ class PhoneLibraryFoldersUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
     private val organization = mutableStateOf(PhoneLibraryOrganization())
+    private var sent: List<PhoneLibraryItem> = emptyList()
     private var folderSequence = 0
 
     @Test
@@ -183,6 +184,27 @@ class PhoneLibraryFoldersUiTest {
         composeRule.onNodeWithTag("library-folder-show-all").assertIsDisplayed()
     }
 
+    @Test
+    fun selectedRoutesAreSentTogetherAndBecomeBikeRoutesTogether() {
+        val route = PhoneLibraryItem.Gpx(libraryTestRoute())
+        val other = PhoneLibraryItem.Gpx(libraryTestRoute().copy(id = "other", displayName = "Coast ride"))
+        setContent(listOf(route, other))
+        composeRule.onNodeWithTag("library-gpx-overflow-${route.key}").performClick()
+        composeRule.onNodeWithTag("library-gpx-select").performClick()
+        composeRule.onNodeWithTag("library-item-${other.key}").performClick()
+
+        composeRule.onNodeWithTag("library-selection-more").performClick()
+        composeRule.onNodeWithTag("library-selection-bike").performClick()
+        composeRule.runOnIdle {
+            assertEquals(PhoneLibraryActivity.BIKE, organization.value.entry(route).activity)
+            assertEquals(PhoneLibraryActivity.BIKE, organization.value.entry(other).activity)
+        }
+        // The selection stays for the next action, and ends when the routes go to Send to watch.
+        composeRule.onNodeWithTag("library-selection-send-watch").performClick()
+        composeRule.runOnIdle { assertEquals(setOf(route.key, other.key), sent.map { it.key }.toSet()) }
+        composeRule.onNodeWithTag("library-selection-more").assertDoesNotExist()
+    }
+
     private fun createFolder(name: String) {
         composeRule.onNodeWithTag("library-list-menu").performClick()
         composeRule.onNodeWithTag("library-new-folder").performClick()
@@ -211,6 +233,7 @@ class PhoneLibraryFoldersUiTest {
                         libraryTestMapActions(mapState),
                         libraryTestActions().copy(
                             headerMenu = menu,
+                            onSendGpx = { sent = it },
                             organization =
                                 PhoneLibraryOrganizationActions(
                                     onCreateFolder = { parent, name, category ->

@@ -2,4 +2,5 @@
 <resources>
     <string name="map_layers_active">Aktywne warstwy</string>
 
+    <string name="map_start_finding_position">Szukanie pozycji…</string>
 </resources>

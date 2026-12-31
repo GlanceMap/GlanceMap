@@ -66,7 +66,7 @@ When you open Find trails in the companion app, it asks Waymarked Trails for the
 
 Where that area reaches Bavaria, Find trails offers to download Bavaria's official trails. Only when you agree does the app ask the Bavarian surveying authority (`geodaten.bayern.de`) for that file, which is the same for everybody: it does not receive the area, your tracks or your recorded location. Searching the downloaded trails happens on the phone. The app asks for a newer file only when you tell it to, and you can delete the trails at any time.
 
-When online routing is on, the companion app sends the points of a route it has to calculate to BRouter (`brouter.de`). These can include your current position, for example when a route starts where you are. Online routing is off until you turn it on. When it is off, routes are calculated on the phone.
+When online routing is on, the companion app sends the points of a route it has to calculate to BRouter (`brouter.de`). These can include your current position, for example when a route starts where you are. Snap to trails sends points of the recording you chose, about one every 200 meters, when the routing data for its area is not on the phone. Online routing is off until you turn it on. When it is off, routes are calculated on the phone.
 
 When you turn on the Sea marks overlay in the companion app, the map requests sea mark image tiles for the viewed area from OpenSeaMap. The overlay is off until you turn it on, and stops requesting tiles when you turn it off. When you choose the Open Waters: Seamap map, its style, tiles, fonts and symbols are requested from Open Waters and VersaTiles for the viewed area. Neither service receives your tracks or recorded location.
 

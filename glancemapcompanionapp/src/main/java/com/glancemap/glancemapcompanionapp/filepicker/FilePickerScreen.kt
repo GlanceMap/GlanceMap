@@ -253,7 +253,7 @@ internal fun FilePickerScreen(
                 { send: PhoneMapGpxWatchSend ->
                     when (send) {
                         is PhoneMapGpxWatchSend.Item ->
-                            mapGpxWatchSender.send(send.item) { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH }
+                            mapGpxWatchSender.send(listOf(send.item)) { activeHomeArea = CompanionHomeArea.SEND_TO_WATCH }
                         is PhoneMapGpxWatchSend.TripDay ->
                             send.day.routeId?.let { sendHikeRouteToWatch(PhoneHikeWatchTarget(it, send.day)) }
                     }

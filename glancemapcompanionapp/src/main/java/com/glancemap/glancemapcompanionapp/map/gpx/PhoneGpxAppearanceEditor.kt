@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.gpx
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -59,6 +60,7 @@ internal fun PhoneGpxGeneralAppearanceSettings(
 internal data class PhoneGpxAppearanceEditState(
     val inherited: PhoneMapGpxSettings,
     val override: PhoneGpxAppearanceOverride,
+    @StringRes val hint: Int = R.string.gpx_appearance_inheritance_hint,
 )
 
 @Composable
@@ -75,7 +77,7 @@ internal fun PhoneGpxAppearanceOverrideDialog(
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.gpx_appearance_inheritance_hint))
+                Text(stringResource(state.hint))
                 MapToolsGpxAppearanceSettings(effective) { next -> draft = draft.changedFrom(effective, next) }
                 PhoneGpxAppearanceResetControls(draft) { draft = it }
             }

@@ -148,7 +148,7 @@ internal fun libraryGpxSecondaryActions(
             Icons.Filled.Watch,
             R.string.transfer_title_send_to_watch,
             "library-details-send-watch",
-            closing { actions.onSendGpx(item) },
+            closing { actions.onSendGpx(listOf(item)) },
         ).takeIf { actions.watchKnown && item.canSendToWatch() },
         openInActivity?.let {
             LibraryGpxAction(

@@ -2,6 +2,7 @@ package com.glancemap.glancemapcompanionapp.library
 
 import android.content.Context
 import android.content.res.Resources
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -217,7 +218,7 @@ private fun PhoneLibraryPanelScope.libraryActions(
         onOpenMapTools = mapActions.onOpenTool,
         onOpenSettings = mapActions.onFeatureSettings,
         onMapAction = { action -> runMapLibraryAction(action, mapActions, actions.onDownloadPois) },
-        onSendGpx = { item -> sendLibraryGpx(item) },
+        onSendGpx = { items -> sendLibraryGpx(items) },
         onFilterChanged = { library.filter = it },
     )
 }
@@ -275,9 +276,9 @@ private fun runMapLibraryAction(
 }
 
 /** A saved route goes through the Library's content URI; a folder or received GPX is sent as its own file. */
-private fun PhoneLibraryPanelScope.sendLibraryGpx(item: PhoneLibraryItem) {
+private fun PhoneLibraryPanelScope.sendLibraryGpx(items: List<PhoneLibraryItem>) {
     PhoneLibraryGpxWatchSender(context, coroutineScope, inputs.routeLibraryViewModel, inputs.viewModel)
-        .send(item, actions.onSendToWatch)
+        .send(items, actions.onSendToWatch)
 }
 
 /** Hands a Library GPX to Send to watch: [onSelected] then opens that page. Also used by the map's GPX card. */
@@ -287,30 +288,28 @@ internal class PhoneLibraryGpxWatchSender(
     private val routeLibraryViewModel: RouteLibraryViewModel,
     private val transfer: FileTransferViewModel,
 ) {
+    /** A file that is no longer there is left out and said so; the others still go. */
     fun send(
-        item: PhoneLibraryItem,
+        items: List<PhoneLibraryItem>,
         onSelected: () -> Unit,
     ) {
         scope.launch {
-            val uri =
-                if (item is PhoneLibraryItem.Gpx) {
-                    withContext(Dispatchers.IO) {
-                        runCatching { routeLibraryViewModel.contentUriFor(item.route.id) }.getOrNull()
-                    }
-                } else {
-                    item.watchGpxFile()?.uri()
-                }
-            if (uri == null) {
-                Toast
-                    .makeText(
-                        context,
-                        R.string.library_gpx_unavailable,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            } else {
-                transfer.selectFilesForTransfer(context, listOf(uri))
-                onSelected()
+            val uris = items.mapNotNull { item -> uriOf(item) }
+            if (uris.size < items.size) {
+                Toast.makeText(context, R.string.library_gpx_unavailable, Toast.LENGTH_SHORT).show()
             }
+            if (uris.isEmpty()) return@launch
+            transfer.selectFilesForTransfer(context, uris)
+            onSelected()
         }
     }
+
+    private suspend fun uriOf(item: PhoneLibraryItem): Uri? =
+        if (item is PhoneLibraryItem.Gpx) {
+            withContext(Dispatchers.IO) {
+                runCatching { routeLibraryViewModel.contentUriFor(item.route.id) }.getOrNull()
+            }
+        } else {
+            item.watchGpxFile()?.uri()
+        }
 }

@@ -355,10 +355,7 @@ internal fun CompanionMapScreen(
     }
     val poiSettingsSlot = remember(poiSettingsPreferences) { mutableStateOf(poiSettingsPreferences.load()) }
     val poiSettings by poiSettingsSlot
-    val cameraStateSlot =
-        rememberSaveable(stateSaver = phoneMapCameraStateSaver) {
-            mutableStateOf(PhoneMapCameraState(defaultPhoneMapCamera))
-        }
+    val cameraStateSlot = rememberPhoneMapCameraSlot()
     var cameraState by cameraStateSlot
     val mapCamera = rememberPhoneMapCameraReader(cameraStateSlot)
     val terrainPreviewRequestedSlot = rememberSaveable { mutableStateOf(false) }
@@ -728,30 +725,26 @@ internal fun CompanionMapScreen(
         }
     val startCenterGpxCenter =
         remember(savedGpxGeometry, startBounds) { phoneMapGpxStartCenter(savedGpxGeometry, startBounds?.bounds) }
-    val startupFallbackSlot = rememberSaveable { mutableStateOf(PhoneMapStartupFallback.WAITING) }
-    PhoneMapStartCenterEffects(
-        inputs =
-            PhoneMapStartCenterInputs(
-                location =
-                    PhoneMapStartLocationInputs(
-                        mapActive = mapActive,
-                        location = mapLocation,
-                        hasAcceptedLocation = hasAcceptedMapLocation,
-                        hasPermission = hasLocationPermission,
-                    ),
-                center =
-                    PhoneMapStartCenterContext(
-                        boundsReady = startBoundsReady,
-                        contextKey = startCenterContextKey,
-                        gpxCenter = startCenterGpxCenter,
-                        hasGpx = savedGpxGeometry.isNotEmpty(),
-                        camera = mapCamera,
-                    ),
-            ),
-        uiState = mapUiStateSlot,
-        memoryState = startCenterMemorySlot,
-        fallbackState = startupFallbackSlot,
-    )
+    val startupFallbackSlot = rememberSaveable { mutableStateOf(phoneMapStartupFallbackAt(mapCamera())) }
+    val startCenterInputs =
+        PhoneMapStartCenterInputs(
+            location =
+                PhoneMapStartLocationInputs(
+                    mapActive = mapActive,
+                    location = mapLocation,
+                    hasAcceptedLocation = hasAcceptedMapLocation,
+                    hasPermission = hasLocationPermission,
+                ),
+            center =
+                PhoneMapStartCenterContext(
+                    boundsReady = startBoundsReady,
+                    contextKey = startCenterContextKey,
+                    gpxCenter = startCenterGpxCenter,
+                    hasGpx = savedGpxGeometry.isNotEmpty(),
+                    camera = mapCamera,
+                ),
+        )
+    PhoneMapStartCenterEffects(startCenterInputs, mapUiStateSlot, startCenterMemorySlot, startupFallbackSlot)
 
     LaunchedEffect(offlineMapStore, mapFolderSource) {
         runPhoneMapOfflineStartup(
@@ -2048,6 +2041,7 @@ internal fun CompanionMapScreen(
                             },
                         ),
                 )
+                PhoneMapStartCover(startCenterInputs, mapUiState.mapMode, startupFallbackSlot.value)
                 if (mapSettings.nightModeEnabled) PhoneMapNightDim()
                 PhoneMapCommonOverlays(
                     state = commonOverlayState(mapControlsState.copy(zoomHold = zoomHold), terrain = false),

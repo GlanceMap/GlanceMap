@@ -12,6 +12,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryActivity
 import com.glancemap.glancemapcompanionapp.library.pacing
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxSettings
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.haversineDistanceMeters
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.routing.BRouterRoutePreset
 import com.glancemap.trailcore.routing.BRouterRouteRequest
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 /**
  * The recording to snap: a Library route by [routeId], or a GPX from the chosen folder or received from the watch by
@@ -110,6 +112,13 @@ internal class PhoneSnapTrailsViewModel(
         start(missing.request)
     }
 
+    /** The user agreed to online routing, the same setting as for new routes: it stays on until turned off there. */
+    fun goOnline() {
+        val missing = mutableState.value as? PhoneSnapTrailsUiState.MissingRoutingData ?: return
+        deps.routing.online.enable()
+        start(missing.request)
+    }
+
     /** Stops routing or leaves the preview; nothing is saved. */
     fun cancel() {
         job?.cancel()
@@ -153,13 +162,16 @@ internal class PhoneSnapTrailsViewModel(
             log.pointsIn = recorded.size
             require(recorded.size >= 2)
             val locations = recorded.map { it.location }
-            if (deps.files.routingFilesMissing(locations)) {
+            val online = deps.files.routingFilesMissing(locations)
+            log.online = online
+            if (online && !deps.routing.online.isEnabled()) {
                 mutableState.value = PhoneSnapTrailsUiState.MissingRoutingData(request)
                 deps.log(log.line("missing_data", deps.clock()))
                 return
             }
             val vias = withContext(deps.compute) { phoneSnapViaIndices(locations) }
-            val legs = routeLegs(request, recorded, vias, log)
+            val legs =
+                if (online) routeLegsOnline(request, recorded, vias, log) else routeLegs(request, recorded, vias, log)
             val result = withContext(deps.compute) { phoneSnapResult(legs) }
             log.result = result
             if (result.snappedMeters <= 0.0 || result.points.size < 2) {
@@ -180,10 +192,20 @@ internal class PhoneSnapTrailsViewModel(
         } catch (_: PhoneSnapNotRecordingException) {
             mutableState.value = PhoneSnapTrailsUiState.Failed(R.string.snap_trails_not_recording)
             deps.log(log.line("not_recording", deps.clock()))
+        } catch (error: IOException) {
+            fail(if (log.online) R.string.library_map_data_check_failed else R.string.snap_trails_failed, error, log)
         } catch (error: Exception) {
-            mutableState.value = PhoneSnapTrailsUiState.Failed(R.string.snap_trails_failed)
-            deps.log(log.line("failed error=${error.javaClass.simpleName}", deps.clock()))
+            fail(R.string.snap_trails_failed, error, log)
         }
+    }
+
+    private fun fail(
+        @StringRes message: Int,
+        error: Exception,
+        log: PhoneSnapTrailsLog,
+    ) {
+        mutableState.value = PhoneSnapTrailsUiState.Failed(message)
+        deps.log(log.line("failed error=${error.javaClass.simpleName}", deps.clock()))
     }
 
     /** One BRouter request per leg, in order; a leg BRouter cannot route is kept as recorded. */
@@ -212,6 +234,32 @@ internal class PhoneSnapTrailsViewModel(
             log.routingMillis += deps.clock() - started
             PhoneSnapLeg(recorded = leg, routed = routed)
         }
+    }
+
+    /** The same legs from the hosted server, many in one request. */
+    private suspend fun routeLegsOnline(
+        request: PhoneSnapTrailsRequest,
+        recorded: List<TrailPoint>,
+        vias: List<Int>,
+        log: PhoneSnapTrailsLog,
+    ): List<PhoneSnapLeg> {
+        val options = phoneSnapRouteOptions(deps.routing.options(request.activity), request.activity)
+        val legs = vias.zipWithNext { from, to -> recorded.subList(from, to + 1) }
+        log.legs = legs.size
+        val started = deps.clock()
+        val routed =
+            phoneSnapOnlineLegs(
+                vias = vias.map { recorded[it].location },
+                recordedLegMeters = legs.map { leg -> leg.lengthMeters() },
+                onDone = { done -> mutableState.value = PhoneSnapTrailsUiState.Routing(done, legs.size) },
+            ) { stops ->
+                log.requests++
+                deps.routing.online.route(
+                    options.request(stops.first(), stops.last(), stops.subList(1, stops.lastIndex)),
+                )
+            }
+        log.routingMillis += deps.clock() - started
+        return legs.zip(routed) { leg, line -> PhoneSnapLeg(recorded = leg, routed = line) }
     }
 
     companion object {
@@ -252,7 +300,21 @@ internal class PhoneSnapTrailsRouting(
     val route: suspend (BRouterRouteRequest) -> List<TrailPoint>,
     /** Settings > GPX creation's choices for this activity. */
     val options: (PhoneLibraryActivity) -> PhoneRouteOptions,
+    val online: PhoneSnapTrailsOnline,
 )
+
+/** Online routing, used only where a routing file is missing and only once the user turned it on. */
+internal class PhoneSnapTrailsOnline(
+    val isEnabled: () -> Boolean,
+    val enable: () -> Unit,
+    /** One request through every via-point of the request; throws when the server has no route or cannot be reached. */
+    val route: suspend (BRouterRouteRequest) -> List<TrailPoint>,
+)
+
+private fun List<TrailPoint>.lengthMeters(): Double =
+    zipWithNext { from, to ->
+        haversineDistanceMeters(from.location, to.location)
+    }.sum()
 
 /** The activity's own routing style: a bike recording never routes with a hike style, nor the other way. */
 internal fun phoneSnapRouteOptions(
@@ -272,9 +334,11 @@ internal fun phoneSnapRouteOptions(
 private fun PhoneRouteOptions.request(
     origin: GeoPoint,
     destination: GeoPoint,
+    via: List<GeoPoint> = emptyList(),
 ) = BRouterRouteRequest(
     origin = origin,
     destination = destination,
+    viaPoints = via,
     preset = preset,
     useElevation = useElevation,
     allowFerries = allowFerries,
@@ -298,6 +362,8 @@ private class PhoneSnapTrailsLog(
     var pointsIn = 0
     var legs = 0
     var routingMillis = 0L
+    var online = false
+    var requests = 0
     var result: PhoneSnapResult? = null
 
     fun line(
@@ -305,8 +371,9 @@ private class PhoneSnapTrailsLog(
         now: Long,
     ): String {
         val counts = result?.let(::counts).orEmpty()
+        val asked = if (online) "online_requests=$requests " else ""
         return "event=snap result=$outcome activity=${activity.name.lowercase()} points_in=$pointsIn legs=$legs " +
-            counts + "routing_ms=$routingMillis duration_ms=${now - startedAt}"
+            asked + counts + "routing_ms=$routingMillis duration_ms=${now - startedAt}"
     }
 
     private fun counts(snapped: PhoneSnapResult): String =

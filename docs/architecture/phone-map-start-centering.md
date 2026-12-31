@@ -7,6 +7,14 @@ and `PhoneMapStartCenterEffects.kt` coordinates the startup effects using that s
 `PhoneMapOfflineStartupActions.kt` coordinates offline map discovery and folder synchronization;
 it keeps a source choice made while discovery is running.
 
+## Last place
+
+- `PhoneMapLastPlace.kt` saves the camera's place and zoom, on this phone only, whenever the app is left. The next
+  start opens there, north-up and in follow mode, and moves to the location with the first usable fix. The default
+  place is never saved.
+- A map left farther out than about a 1 km scale takes the usual start scale when that first fix moves it, unless the
+  user has moved it before.
+
 ## Location fixes
 
 - The map starts in follow mode. Follow mode centers the camera on every usable fix.
@@ -23,6 +31,11 @@ it keeps a source choice made while discovery is running.
 - If no fix arrives after 15 seconds, the map may center once on active GPX tracks overlapping the
   selected offline map, or on that map's center. With no selected offline map it uses the active GPX center.
 - A user pan or accepted location cancels this startup fallback. GPX tracks are not fitted to the screen.
+
+- This wait and its fallback only run at a start without a last place, see below. Meanwhile `PhoneMapStartCover.kt`
+  lays a plain screen over the map, so the default place, or an offline map's own start, is not seen first. After 2 seconds it says that the position is being looked for. It goes when the map shows
+  the first position, when the user moves the map, or when the 15 seconds are over, and does not come back in this
+  session. Touches reach the map below. Without location permission, and in GPS-off mode, there is no cover.
 
 ## GPS-off mode
 

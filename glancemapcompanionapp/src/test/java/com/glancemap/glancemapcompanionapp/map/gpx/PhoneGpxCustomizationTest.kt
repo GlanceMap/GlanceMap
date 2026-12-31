@@ -66,6 +66,18 @@ class PhoneGpxCustomizationTest {
     }
 
     @Test
+    fun aChangeForSeveralRoutesKeepsWhatItLeavesOut() {
+        val own = PhoneGpxAppearanceOverride(trackColorArgb = 3, trackWidth = 7f)
+        val styles = PhoneGpxCustomizationState(fileStyles = mapOf("gpx/a" to own, "gpx/other" to own))
+
+        val changed = styles.withFilesChanged(listOf("gpx/a", "gpx/b"), PhoneGpxAppearanceOverride(trackColorArgb = 4))
+
+        assertEquals(PhoneGpxAppearanceOverride(trackColorArgb = 4, trackWidth = 7f), changed.fileStyles["gpx/a"])
+        assertEquals(PhoneGpxAppearanceOverride(trackColorArgb = 4), changed.fileStyles["gpx/b"])
+        assertEquals(own, changed.fileStyles["gpx/other"])
+    }
+
+    @Test
     fun anExplicitFalseAndAValueEqualToTheOldDefaultRemainOverrides() {
         val explicit = PhoneGpxAppearanceOverride(trackWidth = 5f, directionArrowsEnabled = false)
         val styles = PhoneGpxCustomizationState(fileStyles = mapOf("gpx/track" to explicit))

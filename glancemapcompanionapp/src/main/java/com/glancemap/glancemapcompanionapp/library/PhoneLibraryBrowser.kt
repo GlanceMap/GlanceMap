@@ -109,7 +109,9 @@ internal fun LibraryBrowserWithAdd(
 ) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) { LibraryBrowserList(state, mapState, mapActions, actions, browser) }
-        if (state.filter != PhoneLibraryFilter.BUNDLES) LibraryBottomBar(actions, browser)
+        if (state.filter != PhoneLibraryFilter.BUNDLES) {
+            LibraryBottomBar(mapState, mapActions, actions, browser, state.organization)
+        }
     }
 }
 

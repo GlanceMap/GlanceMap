@@ -1,12 +1,10 @@
 <resources>
     <string name="changelog_title">Historia zmian</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Twoje aktywności trafiają do nowej aplikacji na telefon, gdzie możesz je też śledzić na żywo.</item>
-        <item>Mapy online dla miejsc bez pliku mapy.</item>
-        <item>POI w tych samych folderach co w telefonie.</item>
-        <item>Punkt pozycji nadąża także w samochodzie i pociągu.</item>
-        <item>Przypomnienie, gdy kompas wymaga kalibracji.</item>
-        <item>Bezpieczniejsze nagrania i lepsze tłumaczenia.</item>
+        <item>Twoje aktywności trafiają teraz do aplikacji na telefonie, gdzie możesz je śledzić na żywo.</item>
+        <item>Mapy online tam, gdzie nie masz pliku mapy.</item>
+        <item>Przesuwanie mapy nie zamyka już aplikacji.</item>
+        <item>Bezpieczniejsze nagrania i przypomnienie, gdy kompas wymaga kalibracji.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">

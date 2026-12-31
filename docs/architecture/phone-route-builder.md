@@ -95,9 +95,14 @@ this section together.
    after, at the turn's sharpest point, never within 30 m of the previous via or the end), otherwise every 150 to
    250 m, at the sharpest bend over 15° in that window or nearest 200 m. Start and end are always vias. Vias at
    turns and switchback apexes keep each leg inside the corridor walked.
-2. **Routing.** Each leg between two vias is routed on its own with the routing files on the phone
-   (`PhoneBRouterRoutePlanner.createOfflinePreview`), even with Online routing on: one recording asks for hundreds
-   of legs, too many for the hosted server, and no `[PhoneRouting]` line is logged per leg. The style is Settings >
+2. **Routing.** With the routing files of the recording's area on the phone, each leg between two vias is routed on
+   its own (`PhoneBRouterRoutePlanner.createOfflinePreview`), even with Online routing on. Where a file is missing,
+   the card offers to download it or to go online, which turns on the Online routing setting; once that is on, it
+   does not ask again. Online (`PhoneSnapOnlineRouting.kt`) one request carries 40 legs, about 8 km, as via-points,
+   and the answer is cut at them again, because one recording has hundreds of legs, too many requests for the free
+   hosted server. A request without a route is asked in halves until the one leg that cannot be routed is alone.
+   Requests follow each other, at most 30 for one recording; legs left over are kept as recorded. Any other failure,
+   such as no internet, stops with a message. No `[PhoneRouting]` line is logged. The style is Settings >
    Route creation's for the recording's Hike or Bike type as the Library shows it (a bike recording never uses a hike
    style, nor the reverse: it then falls back to trekking bike or balanced hike). Hike is the default.
 3. **Acceptance.** A routed leg is used only if no part of it lies more than 35 m from the recorded leg and no part
@@ -122,5 +127,5 @@ fails, a short message says so and nothing is saved.
 
 The debug capture gets one line per run, without coordinates:
 `[PhoneSnap] event=snap result=ok|missing_data|no_trails|not_recording|cancelled|failed activity=hike|bike`
-followed by `points_in=… legs=… snapped_legs=… kept_far=… kept_long=… not_routed=… points_out=… snapped_pct=…
+followed by `points_in=… legs=… online_requests=… (online only) snapped_legs=… kept_far=… kept_long=… not_routed=… points_out=… snapped_pct=…
 routing_ms=… duration_ms=…`.

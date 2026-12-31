@@ -3565,20 +3565,16 @@
     <string name="hike_stops_column_climb">Desnivel</string>
     <string-array name="whats_new_2_0_0_phone">
         <item>GlanceMap 2.0 es ahora una app de senderismo completa para tu teléfono.</item>
-        <item>Mapas sin conexión, mapas oficiales en línea y relieve 3D.</item>
-        <item>Encuentra senderos señalizados o planifica tus propias rutas.</item>
-        <item>El tiempo, radar de lluvia, nieve y rayos en el mapa.</item>
-        <item>Planifica viajes de varios días, con todo en una sola Biblioteca.</item>
-        <item>Graba caminatas y salidas en bici con el teléfono.</item>
-        <item>Sigue el reloj en vivo y recibe sus actividades.</item>
+        <item>Mapas sin conexión y en línea, relieve 3D y el tiempo en el mapa.</item>
+        <item>Planifica rutas y viajes de varios días, o encuentra senderos señalizados.</item>
+        <item>Graba caminatas y salidas en bici, con guiado por tu ruta.</item>
+        <item>Sigue el reloj en vivo y recibe sus actividades en el teléfono.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Tus actividades pasan a la nueva app del teléfono, donde también puedes seguirlas en vivo.</item>
-        <item>Mapas en línea para lugares sin archivo de mapa.</item>
-        <item>Los POI en las mismas carpetas que en el teléfono.</item>
-        <item>El punto de posición te sigue también en coche o tren.</item>
-        <item>Un aviso cuando hay que calibrar la brújula.</item>
-        <item>Grabaciones más seguras y mejores traducciones.</item>
+        <item>Tus actividades pasan ahora a la app del teléfono, donde puedes seguirlas en vivo.</item>
+        <item>Mapas en línea donde no tienes archivo de mapa.</item>
+        <item>Mover el mapa ya no cierra la app.</item>
+        <item>Grabaciones más seguras y un aviso cuando hay que calibrar la brújula.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Nueva pantalla Lo nuevo con el historial de versiones y sugerencias de funciones.</item>

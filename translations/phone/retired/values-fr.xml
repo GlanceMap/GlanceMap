@@ -325,4 +325,5 @@
     <string name="weather_map_wet">%1$s : %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, puis à nouveau plus tard</string>
     <string name="library_offline_maps_hint">"Fonctionne sans réseau"</string>
+    <string name="snap_trails_missing_data">"Les données d’itinéraire manquent pour cette zone. Téléchargez-les d’abord."</string>
 </resources>

@@ -46,6 +46,16 @@ internal data class PhoneGpxAppearanceOverride(
                 },
         )
 
+    /** [change] wins where it sets something; the rest of this style stays. */
+    fun changedBy(change: PhoneGpxAppearanceOverride): PhoneGpxAppearanceOverride =
+        copy(
+            trackColorArgb = change.trackColorArgb ?: trackColorArgb,
+            colorMode = change.colorMode ?: colorMode,
+            trackWidth = change.trackWidth ?: trackWidth,
+            trackOpacityPercent = change.trackOpacityPercent ?: trackOpacityPercent,
+            directionArrowsEnabled = change.directionArrowsEnabled ?: directionArrowsEnabled,
+        )
+
     fun resetChangedBy(
         before: PhoneMapGpxSettings,
         after: PhoneMapGpxSettings,
@@ -99,6 +109,15 @@ internal data class PhoneGpxCustomizationState(
     ): PhoneMapGpxSettings {
         val inherited = settingsForFolder(organization.folderIdForFile(fileKey, sortFacts), general, organization)
         return fileStyles[fileKey]?.applyTo(inherited) ?: inherited
+    }
+
+    /** The same change for several files; what it leaves out stays as each file had it. */
+    fun withFilesChanged(
+        fileKeys: Collection<String>,
+        change: PhoneGpxAppearanceOverride,
+    ): PhoneGpxCustomizationState {
+        val changed = fileKeys.associateWith { (fileStyles[it] ?: PhoneGpxAppearanceOverride()).changedBy(change) }
+        return copy(fileStyles = fileStyles + changed)
     }
 
     /** Preset defaults are saved first, so a general change applied to all also reaches the preset folders. */

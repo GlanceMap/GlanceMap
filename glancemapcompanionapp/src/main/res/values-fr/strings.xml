@@ -1905,20 +1905,16 @@ Pourquoi cela serait utile :
     <string name="hike_stops_column_climb">Dénivelé</string>
     <string-array name="whats_new_2_0_0_phone">
         <item>GlanceMap 2.0 est maintenant une application de randonnée complète sur votre téléphone.</item>
-        <item>Cartes hors ligne, cartes officielles en ligne et relief 3D.</item>
-        <item>Trouvez des sentiers balisés ou planifiez vos propres itinéraires.</item>
-        <item>Météo, radar de pluie, neige et éclairs sur la carte.</item>
-        <item>Planifiez des séjours de plusieurs jours, avec tout dans une seule Bibliothèque.</item>
-        <item>Enregistrez vos randonnées et sorties à vélo sur le téléphone.</item>
-        <item>Suivez la montre en direct et récupérez ses activités.</item>
+        <item>Cartes hors ligne et en ligne, relief 3D et météo sur la carte.</item>
+        <item>Planifiez des itinéraires et des séjours de plusieurs jours, ou trouvez des sentiers balisés.</item>
+        <item>Enregistrez vos randonnées et sorties à vélo, avec guidage sur votre itinéraire.</item>
+        <item>Suivez la montre en direct et recevez ses activités sur le téléphone.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Vos activités passent dans la nouvelle application du téléphone, où vous pouvez aussi les suivre en direct.</item>
-        <item>Cartes en ligne pour les lieux sans fichier de carte.</item>
-        <item>Les POI dans les mêmes dossiers que sur le téléphone.</item>
-        <item>Le point de position suit aussi en voiture ou en train.</item>
-        <item>Un rappel quand la boussole doit être étalonnée.</item>
-        <item>Enregistrements plus sûrs et meilleures traductions.</item>
+        <item>Vos activités passent maintenant dans l’application du téléphone, où vous pouvez les suivre en direct.</item>
+        <item>Cartes en ligne là où vous n’avez pas de fichier de carte.</item>
+        <item>Déplacer la carte ne ferme plus l’application.</item>
+        <item>Enregistrements plus sûrs et un rappel quand la boussole doit être étalonnée.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Ajout d’un écran Nouveautés avec l’historique des versions et des suggestions de fonctionnalités.</item>

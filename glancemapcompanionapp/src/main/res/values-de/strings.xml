@@ -6797,20 +6797,16 @@
     <string name="hike_stops_column_climb">Aufstieg</string>
     <string-array name="whats_new_2_0_0_phone">
         <item>GlanceMap 2.0 ist jetzt eine vollwertige Wander-App fürs Telefon.</item>
-        <item>Offline-Karten, amtliche Online-Karten und 3D-Gelände.</item>
-        <item>Markierte Wanderwege finden oder eigene Routen planen.</item>
-        <item>Wetter, Regenradar, Schnee und Blitze auf der Karte.</item>
-        <item>Mehrtägige Touren planen, mit allem in einer Bibliothek.</item>
-        <item>Wanderungen und Radtouren auf dem Telefon aufzeichnen.</item>
-        <item>Die Uhr live verfolgen und ihre Aktivitäten zurückerhalten.</item>
+        <item>Offline- und Online-Karten, 3D-Gelände und Wetter auf der Karte.</item>
+        <item>Routen und mehrtägige Touren planen oder markierte Wanderwege finden.</item>
+        <item>Wanderungen und Radtouren aufzeichnen, mit Zielführung entlang der Route.</item>
+        <item>Die Uhr live verfolgen und ihre Aktivitäten auf dem Telefon erhalten.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Deine Aktivitäten kommen in die neue Telefon-App, wo du sie auch live verfolgen kannst.</item>
-        <item>Online-Karten für Orte ohne Kartendatei.</item>
-        <item>POIs in denselben Ordnern wie auf dem Telefon.</item>
-        <item>Der Positionspunkt hält auch im Auto oder Zug mit.</item>
-        <item>Ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
-        <item>Sicherere Aufzeichnungen und bessere Übersetzungen.</item>
+        <item>Deine Aktivitäten kommen jetzt in die Telefon-App, wo du sie live verfolgen kannst.</item>
+        <item>Online-Karten, wo du keine Kartendatei hast.</item>
+        <item>Das Verschieben der Karte schließt die App nicht mehr.</item>
+        <item>Sicherere Aufzeichnungen und ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Neuer Bildschirm „Was ist neu“ mit Versionsverlauf und Funktionsvorschlägen.</item>

@@ -11,6 +11,7 @@ import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryOrganizationStore
 import com.glancemap.glancemapcompanionapp.library.pacing
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneActivityProfile
+import com.glancemap.glancemapcompanionapp.map.settings.PhoneGeneralSettingsPreferences
 import com.glancemap.glancemapcompanionapp.map.storage.PhoneOfflineStorage
 import com.glancemap.glancemapcompanionapp.routes.CompanionGpxRouteParser
 import com.glancemap.glancemapcompanionapp.routes.ParsedCompanionRoute
@@ -25,8 +26,8 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * The 5° routing files the recording's box spans, missing from [routingDirectory]. Snap to trails routes only with
- * files on the phone: one recording asks for hundreds of legs, too many for the hosted server.
+ * The 5° routing files the recording's box spans, missing from [routingDirectory]. With all of them Snap to trails
+ * routes on the phone; otherwise it needs online routing.
  */
 internal fun phoneSnapMissingRoutingFiles(
     points: List<GeoPoint>,
@@ -50,6 +51,7 @@ internal fun phoneSnapTrailsDependencies(application: Application): PhoneSnapTra
     val repository = RouteLibraryRepository(application)
     val storage = PhoneOfflineStorage(application)
     val routeTools = PhoneRouteToolsPreferences(application)
+    val settings = PhoneGeneralSettingsPreferences(application)
     return PhoneSnapTrailsDependencies(
         files =
             PhoneSnapTrailsFiles(
@@ -70,6 +72,12 @@ internal fun phoneSnapTrailsDependencies(application: Application): PhoneSnapTra
                     val bike = activity == PhoneLibraryActivity.BIKE
                     routeTools.loadOptions(if (bike) PhoneActivityProfile.BIKE else PhoneActivityProfile.HIKE)
                 },
+                online =
+                    PhoneSnapTrailsOnline(
+                        isEnabled = settings::isOnlineRoutingEnabled,
+                        enable = { settings.setOnlineRoutingEnabled(true) },
+                        route = { request -> planner.createOnlineRoute(request, SNAP_LEG_TITLE).points },
+                    ),
             ),
         text = application::getString,
         log = { line -> PhoneDebugCapture.log(PHONE_SNAP_TAG, line) },

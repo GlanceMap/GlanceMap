@@ -313,4 +313,5 @@
     <string name="weather_map_wet">%1$s prevista, %2$s–%3$s</string>
     <string name="weather_map_more_later">%1$s, y más después</string>
     <string name="library_offline_maps_hint">Funciona sin señal</string>
+    <string name="snap_trails_missing_data">"Faltan los datos de enrutamiento de esta zona. Descárgalos primero."</string>
 </resources>

@@ -46,6 +46,7 @@ internal fun PhoneMapStartCenterEffects(
     PhoneMapStartupFallbackEffects(inputs.location, uiState, fallbackState)
     PhoneMapStartCenteringEffects(inputs, uiState, memoryState, fallbackState)
     PhoneMapStartViewportMemoryEffect(inputs, uiState, memoryState)
+    PhoneMapFirstPositionZoomEffect(inputs, uiState)
 }
 
 @Composable

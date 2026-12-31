@@ -5,4 +5,15 @@
     <string name="library_preset_my_creation">Meine Erstellung</string>
     <string name="library_preset_folder_fixed">Feste Ordner können nicht umbenannt oder gelöscht werden.</string>
     <string name="library_add_button_shown">Schaltfläche „%1$s“ unter der Liste</string>
+    <string name="library_selection_move">Verschieben</string>
+    <string name="library_selection_more">Mehr</string>
+    <string name="library_selection_hike">Auf Wandern setzen</string>
+    <string name="library_selection_bike">Auf Rad setzen</string>
+    <string name="library_selection_appearance_hint">Was du hier änderst, gilt für alle ausgewählten Routen.</string>
+    <string name="library_selection_delete_message">Das lässt sich nicht rückgängig machen.</string>
+    <string name="library_selection_delete_failed">Einige Routen konnten nicht gelöscht werden.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">%1$d Route löschen?</item>
+        <item quantity="other">%1$d Routen löschen?</item>
+    </plurals>
 </resources>

@@ -11,7 +11,12 @@ in the open folder. Beside each menu entry is a switch for its button in the bar
 SharedPreferences `phone_library_add_buttons`): all are on until switched off, so a new user finds them, and the menu
 stays open on a switch, so the button is seen to come and go. The entries stay in the menu either way. With all of a
 tab's switches off there is no bar. Three buttons stand with their icon above the name, to fit a narrow phone. While
-routes are selected, the bar holds only Move to folder.
+routes are selected, the bar holds the actions for all of them instead (`LibrarySelectionBar`): Show or Hide, Send to
+watch once a watch is known, Move, and More with Set to Hike, Set to Bike, Route appearance, Share, Export GPX and
+Delete. It sits below the list, so it stays in reach while the list is scrolled. Show, Hike, Bike, appearance, Share and
+Export keep the selection, so several can follow each other. A change of appearance sets only what was changed; the rest
+stays as each route had it. Export asks for one folder and gives every file a free name, so it never replaces one. Delete
+asks once with the number of routes, warns about files of the user's own GPX folder, and is off during guidance.
 Each tab remembers how far its list is scrolled, and so does each place opened in it, such as a folder, a POI file or
 the Maps tab's Offline data (`PhoneLibraryListPositions`): going back finds the list where it was left, and opening a
 place again starts at its top.

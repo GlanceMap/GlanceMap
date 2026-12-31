@@ -3565,20 +3565,16 @@
     <string name="hike_stops_column_climb">Przewyższenie</string>
     <string-array name="whats_new_2_0_0_phone">
         <item>GlanceMap 2.0 to teraz pełna aplikacja turystyczna na telefon.</item>
-        <item>Mapy offline, oficjalne mapy online i teren 3D.</item>
-        <item>Znajdź oznakowane szlaki lub zaplanuj własne trasy.</item>
-        <item>Pogoda, radar opadów, śnieg i błyskawice na mapie.</item>
-        <item>Planuj wielodniowe wyprawy i miej wszystko w jednej Bibliotece.</item>
-        <item>Nagrywaj wędrówki i przejażdżki rowerowe na telefonie.</item>
-        <item>Śledź zegarek na żywo i odbieraj jego aktywności.</item>
+        <item>Mapy offline i online, teren 3D i pogoda na mapie.</item>
+        <item>Planuj trasy i wielodniowe wyprawy lub znajdź oznakowane szlaki.</item>
+        <item>Nagrywaj wędrówki i przejażdżki rowerowe z prowadzeniem po trasie.</item>
+        <item>Śledź zegarek na żywo i odbieraj jego aktywności na telefonie.</item>
     </string-array>
     <string-array name="whats_new_2_0_0_watch">
-        <item>Twoje aktywności trafiają do nowej aplikacji na telefon, gdzie możesz je też śledzić na żywo.</item>
-        <item>Mapy online dla miejsc bez pliku mapy.</item>
-        <item>POI w tych samych folderach co w telefonie.</item>
-        <item>Punkt pozycji nadąża także w samochodzie i pociągu.</item>
-        <item>Przypomnienie, gdy kompas wymaga kalibracji.</item>
-        <item>Bezpieczniejsze nagrania i lepsze tłumaczenia.</item>
+        <item>Twoje aktywności trafiają teraz do aplikacji na telefonie, gdzie możesz je śledzić na żywo.</item>
+        <item>Mapy online tam, gdzie nie masz pliku mapy.</item>
+        <item>Przesuwanie mapy nie zamyka już aplikacji.</item>
+        <item>Bezpieczniejsze nagrania i przypomnienie, gdy kompas wymaga kalibracji.</item>
     </string-array>
     <string-array name="whats_new_1_3_0_phone">
         <item>Dodano ekran Co nowego z historią wersji i propozycjami funkcji.</item>

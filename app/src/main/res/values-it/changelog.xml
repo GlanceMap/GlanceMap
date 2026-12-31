@@ -1,12 +1,10 @@
 <resources>
     <string name="changelog_title">Cronologia delle modifiche</string>
     <string-array name="changelog_2_0_0_notes">
-        <item>Le tue attività passano alla nuova app del telefono, dove puoi anche seguirle dal vivo.</item>
-        <item>Mappe online per i luoghi senza file mappa.</item>
-        <item>I POI nelle stesse cartelle del telefono.</item>
-        <item>Il punto della posizione ti segue anche in auto o in treno.</item>
-        <item>Un avviso quando la bussola va calibrata.</item>
-        <item>Registrazioni più sicure e traduzioni migliori.</item>
+        <item>Le tue attività passano ora all’app del telefono, dove puoi seguirle dal vivo.</item>
+        <item>Mappe online dove non hai un file mappa.</item>
+        <item>Spostare la mappa non chiude più l’app.</item>
+        <item>Registrazioni più sicure e un avviso quando la bussola va calibrata.</item>
     </string-array>
 
     <string-array name="changelog_1_3_0_notes">
