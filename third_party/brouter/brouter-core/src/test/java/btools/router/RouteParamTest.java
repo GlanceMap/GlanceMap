@@ -76,7 +76,7 @@ public class RouteParamTest {
     RoutingParamCollector rpc = new RoutingParamCollector();
     Map<String, String> map = rpc.getUrlParams(url);
     System.out.println("out " + map);
-    
+
     Assert.assertEquals("result content ", 3, map.size());
 
     String poistring = map.get("pois");

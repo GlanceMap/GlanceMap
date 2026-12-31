@@ -623,6 +623,8 @@
     <string name="map_route_analyzer_end_mark">E</string>
     <string name="map_route_analyzer_add_point_b">Add point B</string>
     <string name="map_route_analyzer_remove_point_b">Remove point B</string>
+    <string name="map_route_analyzer_add_point_b_label" translatable="false">+ B</string>
+    <string name="map_route_analyzer_remove_point_b_label" translatable="false">✕ B</string>
     <string name="map_route_analyzer_your_position">Your position</string>
     <string name="map_route_analyzer_eta_header">ETA</string>
     <string name="map_tools_gpx_flat_speed">Flat speed</string>
