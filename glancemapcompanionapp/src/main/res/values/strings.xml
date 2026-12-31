@@ -150,10 +150,10 @@
     <string name="library_search">"Search your library"</string>
     <string name="library_clear_search">"Clear search"</string>
     <string name="library_refresh">"Refresh library"</string>
-    <string name="library_import_route">"Import as route"</string>
+    <string name="library_import_route">Import</string>
     <string name="library_empty_title">"No matching items"</string>
     <string name="library_received_summary">"Received GPX · %1$s"</string>
-    <string name="library_received_description">This GPX is on the phone. Add it to your Library as a route.</string>
+    <string name="library_received_description">This GPX is on the phone. Add it to your Library.</string>
     <string name="library_poi_unreadable">POI collection · Unreadable file</string>
     <string name="library_offline_summary">"Offline map · %1$s"</string>
     <string name="library_edit_gpx">Edit route</string>

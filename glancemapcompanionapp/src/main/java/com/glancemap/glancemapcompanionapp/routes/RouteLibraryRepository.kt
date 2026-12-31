@@ -147,13 +147,7 @@ class RouteLibraryRepository(
         uri: Uri,
         isRecording: Boolean,
         sourceExportId: String?,
-    ): RouteLibraryUiState =
-        importRoute(uri, displayNameFor(uri), isRecording, sourceExportId).also { imported ->
-            // A source export is a file received from the watch that was kept for a manual import.
-            if (isRecording && sourceExportId != null) {
-                StoredRecordingUpdates.notifyStored(imported.routes.first().id, fromWatch = true)
-            }
-        }
+    ): RouteLibraryUiState = importRoute(uri, displayNameFor(uri), isRecording, sourceExportId)
 
     /**
      * Adds a GPX opened from another app or picked for a trip; [select] false keeps the selection, so the track
@@ -178,6 +172,7 @@ class RouteLibraryRepository(
             }
         }
 
+    /** [sourceExportId] marks a file received from the watch that was kept for a manual import. */
     private suspend fun importRoute(
         uri: Uri,
         displayName: String,
@@ -185,26 +180,32 @@ class RouteLibraryRepository(
         sourceExportId: String? = null,
         select: Boolean = true,
     ): RouteLibraryUiState =
-        mutex.withLock {
-            routesDirectory.mkdirs()
-            val id = UUID.randomUUID().toString()
-            val storedFileName = "$id.gpx"
-            val destination = File(routesDirectory, storedFileName)
-            val unreadable = appContext.getString(R.string.route_library_could_not_read_the_gpx_route)
-            val parsed =
-                storeRouteGpx(destination, unreadable) { output ->
-                    appContext.contentResolver.openInputStream(uri)?.use { input -> input.copyTo(output) }
-                        ?: error(appContext.getString(R.string.route_library_cannot_read_the_selected_gpx_file))
+        mutex
+            .withLock {
+                routesDirectory.mkdirs()
+                val id = UUID.randomUUID().toString()
+                val storedFileName = "$id.gpx"
+                val destination = File(routesDirectory, storedFileName)
+                val unreadable = appContext.getString(R.string.route_library_could_not_read_the_gpx_route)
+                val parsed =
+                    storeRouteGpx(destination, unreadable) { output ->
+                        appContext.contentResolver.openInputStream(uri)?.use { input -> input.copyTo(output) }
+                            ?: error(appContext.getString(R.string.route_library_cannot_read_the_selected_gpx_file))
+                    }
+                saveParsedRouteLocked(
+                    destination = destination,
+                    parsed = parsed,
+                    displayName = displayName,
+                    isRecording = isRecording || (sourceExportId != null && parsed.isWatchRecording),
+                    sourceExportId = sourceExportId,
+                    select = select,
+                )
+            }.also { imported ->
+                val route = imported.routes.first()
+                if (route.isRecording && sourceExportId != null) {
+                    StoredRecordingUpdates.notifyStored(route.id, fromWatch = true)
                 }
-            saveParsedRouteLocked(
-                destination = destination,
-                parsed = parsed,
-                displayName = displayName,
-                isRecording = isRecording,
-                sourceExportId = sourceExportId,
-                select = select,
-            )
-        }
+            }
 
     /**
      * Watch files carry their checksum, so a re-sent recording or route is never stored twice.
@@ -231,7 +232,7 @@ class RouteLibraryRepository(
                         destination = destination,
                         parsed = parsed,
                         displayName = displayName,
-                        isRecording = parsed.activityStatistics != null,
+                        isRecording = parsed.isWatchRecording,
                         sourceExportId = watchRouteExportId(sha256),
                     )
                 WatchRouteImport.Added(state.routes.first { it.id == destination.nameWithoutExtension })

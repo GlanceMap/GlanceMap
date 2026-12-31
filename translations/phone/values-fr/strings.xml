@@ -739,10 +739,10 @@ Pourquoi cela serait utile :
     <string name="library_title">Bibliothèque</string>
     <string name="library_search">Rechercher dans la bibliothèque</string>
     <string name="library_refresh">Actualiser la bibliothèque</string>
-    <string name="library_import_route">Importer comme itinéraire</string>
+    <string name="library_import_route">Importer</string>
     <string name="library_empty_title">Aucun élément correspondant</string>
     <string name="library_received_summary">GPX reçu · %1$s</string>
-    <string name="library_received_description">Ce GPX est sur le téléphone. Ajoutez-le à votre bibliothèque comme itinéraire.</string>
+    <string name="library_received_description">Ce GPX est sur le téléphone. Ajoutez-le à votre bibliothèque.</string>
     <string name="library_poi_unreadable">Collection de POI · Fichier illisible</string>
     <string name="library_offline_summary">Carte hors ligne · %1$s</string>
     <string name="library_edit_gpx">Modifier l’itinéraire</string>

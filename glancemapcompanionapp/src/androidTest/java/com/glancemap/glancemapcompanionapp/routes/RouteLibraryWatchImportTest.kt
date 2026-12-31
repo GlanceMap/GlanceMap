@@ -1,6 +1,7 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import android.content.Context
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
@@ -41,6 +42,25 @@ class RouteLibraryWatchImportTest {
             }
         }
 
+    @Test
+    fun aKeptWatchRecordingImportedByHandStaysARecording() =
+        runBlocking<Unit> {
+            val repository = RouteLibraryRepository(context)
+            val file = File(context.cacheDir, "Lakes walk.gpx")
+            try {
+                listOf(PLANNED_ROUTE to false, RECORDING to true).forEach { (gpx, isRecording) ->
+                    file.writeText(gpx)
+                    val exportId = "kept-" + System.nanoTime()
+                    val imported = repository.importRoute(Uri.fromFile(file), sourceExportId = exportId).routes.first()
+                    assertEquals(exportId, imported.sourceExportId)
+                    assertEquals(isRecording, imported.isRecording)
+                    repository.deleteRoute(imported.id)
+                }
+            } finally {
+                file.delete()
+            }
+        }
+
     private companion object {
         const val PLANNED_ROUTE =
             """<?xml version="1.0" encoding="UTF-8"?>
@@ -51,5 +71,13 @@ class RouteLibraryWatchImportTest {
     <trkpt lat="45.9100" lon="6.8800"><ele>1300</ele></trkpt>
   </trkseg></trk>
 </gpx>"""
+
+        const val RECORDING_DATA =
+            "<metadata><extensions><gmap:activityType>recording</gmap:activityType></extensions></metadata>"
+
+        val RECORDING =
+            PLANNED_ROUTE
+                .replace("<gpx ", "<gpx xmlns:gmap=\"https://glancemap.app/gpx/extensions/1\" ")
+                .replace("<trk>", "$RECORDING_DATA<trk>")
     }
 }

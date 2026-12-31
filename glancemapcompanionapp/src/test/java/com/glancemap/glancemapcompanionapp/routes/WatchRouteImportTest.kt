@@ -1,7 +1,9 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WatchRouteImportTest {
@@ -24,6 +26,23 @@ class WatchRouteImportTest {
         val route = route("one", watchRouteExportId("abc"))
         assertEquals("added", WatchRouteImport.Added(route).diagnosticLabel)
         assertEquals("already_in_library", WatchRouteImport.AlreadyInLibrary(route).diagnosticLabel)
+    }
+
+    @Test
+    fun onlyAFileWithRecordingDataIsAWatchRecording() {
+        fun parsed(metadata: String) =
+            CompanionGpxRouteParser.parse(
+                (
+                    """<gpx version="1.1" xmlns:gmap="https://glancemap.app/gpx/extensions/1">$metadata""" +
+                        """<trk><trkseg><trkpt lat="45.90" lon="6.87"/><trkpt lat="45.91" lon="6.88"/>""" +
+                        "</trkseg></trk></gpx>"
+                ).byteInputStream(),
+            )
+
+        val recording =
+            "<metadata><extensions><gmap:activityType>recording</gmap:activityType></extensions></metadata>"
+        assertTrue(parsed(recording).isWatchRecording)
+        assertFalse(parsed("").isWatchRecording)
     }
 
     private fun route(

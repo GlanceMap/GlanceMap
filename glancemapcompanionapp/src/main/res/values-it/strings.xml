@@ -632,7 +632,7 @@
     <string name="library_import_from_storage">Importa GPX dalla memoria</string>
 
 
-    <string name="library_import_route">Importa come percorso</string>
+    <string name="library_import_route">Importa</string>
 
     <string name="library_kind_summary">%1$s · %2$s</string>
 
@@ -711,7 +711,7 @@
 
     <string name="library_poi_unreadable">Raccolta di POI · File illeggibile</string>
 
-    <string name="library_received_description">Questo GPX è sul telefono. Aggiungilo alla Biblioteca come percorso.</string>
+    <string name="library_received_description">Questo GPX è sul telefono. Aggiungilo alla Biblioteca.</string>
 
     <string name="library_received_summary">GPX ricevuto · %1$s</string>
 

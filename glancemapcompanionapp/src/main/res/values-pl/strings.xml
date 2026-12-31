@@ -613,7 +613,7 @@
 
     <string name="library_import_map">Importuj mapę</string>
 
-    <string name="library_import_route">Importuj jako trasę</string>
+    <string name="library_import_route">Importuj</string>
 
     <string name="library_kind_summary">%1$s · %2$s</string>
 
@@ -741,7 +741,7 @@
 
     <string name="library_poi_unreadable">Kolekcja POI · Plik nieczytelny</string>
 
-    <string name="library_received_description">Ten GPX jest w telefonie. Dodaj go do biblioteki jako trasę.</string>
+    <string name="library_received_description">Ten GPX jest w telefonie. Dodaj go do biblioteki.</string>
 
     <string name="library_received_summary">Odebrane GPX · %1$s</string>
 

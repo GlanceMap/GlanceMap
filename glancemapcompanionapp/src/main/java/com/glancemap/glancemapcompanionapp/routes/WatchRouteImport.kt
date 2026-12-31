@@ -37,6 +37,10 @@ internal sealed interface WatchRouteImport {
             }
 }
 
+/** What makes a file received from the watch a recording, whether it was imported on its own or by hand. */
+internal val ParsedCompanionRoute.isWatchRecording: Boolean
+    get() = activityStatistics != null
+
 /** The watch sends a checksum with every file, so the same content always maps to one route. */
 internal fun watchRouteExportId(sha256: String): String = WATCH_ROUTE_EXPORT_PREFIX + sha256.lowercase()
 

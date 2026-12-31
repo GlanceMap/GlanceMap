@@ -935,7 +935,7 @@
 
 
 
-    <string name="library_import_route">Als Route importieren</string>
+    <string name="library_import_route">Importieren</string>
 
 
 
@@ -1080,7 +1080,7 @@
 
 
 
-    <string name="library_received_description">Dieses GPX ist auf dem Telefon. Füge es deiner Bibliothek als Route hinzu.</string>
+    <string name="library_received_description">Dieses GPX ist auf dem Telefon. Füge es deiner Bibliothek hinzu.</string>
 
 
 

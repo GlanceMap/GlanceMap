@@ -23,7 +23,8 @@ holds it (see "On the watch" below), not by where it came from.
 After a successful import the received copy is deleted, so the route library
 holds the only copy. Files are no longer copied to Downloads; the notification's
 Save copy action exports one on request. If import fails, the received file is
-kept and appears in the Library for a manual import. Its notification shares the
+kept and appears in the Library for a manual import, which marks a recording by the
+same metadata (`isWatchRecording`), so it stays a recording. Its notification shares the
 kept file through `phoneRouteShareUri`, which copies it to the cache first when it
 sits on an SD card that FileProvider does not cover.
 
