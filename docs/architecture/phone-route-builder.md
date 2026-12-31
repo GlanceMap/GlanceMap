@@ -47,6 +47,19 @@ in for the server's, so the same points can route a little differently offline. 
 `[PhoneRouting] event=route source=offline|online|offline_then_online points=… duration_ms=… result=ok|failed|cancelled`,
 without coordinates or server text.
 
+Hiking routes avoid via ferratas, whatever the style or SAC limit; there is no setting for it. The rule is in
+the bundled `hiking-mountain.brf` (`via_ferrata_scale_limit = -1`, taken from BRouter 1.7.11 without that version's
+changed access rules) and serves both apps. What it covers depends on the data:
+
+- A way mapped as `highway=via_ferrata` is avoided with any routing file.
+- A ferrata mapped as a path that only has `via_ferrata_scale` needs a routing file built with BRouter's tag table
+  11.3. In December 2026 brouter.de still built its files with 11.2. The bundled `lookups.dat` is already 11.3 (BRouter
+  commit `a53f1228`, which puts back an entry order that 1.7.11 had changed) and reads older files as before.
+- BRouter online uses the server's own profile. In December 2026 that one still allowed via ferratas.
+
+If a ferrata is the only way to a point, BRouter ends the route at the nearest place it can reach, as it does for
+any point it cannot reach.
+
 The card's gear opens Route creation in the bottom panel, under the route that stays on the map
 (`openGpxCreationSettings`). The view model listens to both stores, so each change routes the draft again at
 once. Back from that page returns to the map and the unfinished route (`MapToolPanelState.openedOnSection`).
