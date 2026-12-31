@@ -1,13 +1,18 @@
 package com.glancemap.glancemapcompanionapp.routes
 
+import androidx.compose.runtime.mutableStateOf
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
+import com.glancemap.glancemapcompanionapp.saveAndRestore
 import com.glancemap.trailcore.geo.GeoPoint
 import com.glancemap.trailcore.profile.TrailPoint
 import com.glancemap.trailcore.profile.TrailRouteProfile
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -160,6 +165,60 @@ class TripNewRoutesTest {
         }
         checkNewTripRoutes(fits, update(days = 8))
         checkNewTripRoutes(emptyList(), update(days = 1))
+    }
+
+    @Test
+    fun `the chosen GPX come back in the same order with their days once the Library holds them all`() {
+        val stages = listOf(route("a", "Stage 1"), route("b", "Stage 2"), route("c", "Stage 3"))
+        val gpx = TripEditorGpx()
+        gpx.use(stages)
+        gpx.setDays(index = 1, days = 3, total = 3)
+        gpx.move(from = 2, to = 0, total = 5)
+        val before = gpx.newRoutes(5)
+
+        // Twice, as the phone can turn again before the Library has loaded.
+        val waiting = requireNotNull(TripEditorGpx.Saver.saveAndRestore(gpx))
+        val restored = requireNotNull(TripEditorGpx.Saver.saveAndRestore(waiting))
+        restored.restoreFrom(emptyList())
+        assertEquals(emptyList<TripNewRoute>(), restored.newRoutes(5))
+        restored.restoreFrom(stages.take(2).map(PhoneLibraryItem::Gpx))
+        assertEquals(listOf("a", "b"), restored.routes.map { it.id })
+        restored.restoreFrom(stages.map(PhoneLibraryItem::Gpx))
+
+        assertEquals(before, restored.newRoutes(5))
+    }
+
+    @Test
+    fun `a GPX removed after the phone turned does not come back`() {
+        val library = listOf(PhoneLibraryItem.Gpx(route("a", "Stage 1")))
+        val gpx = TripEditorGpx()
+        gpx.use(library.map { it.route })
+        val restored = requireNotNull(TripEditorGpx.Saver.saveAndRestore(gpx))
+
+        restored.restoreFrom(library)
+        restored.clear()
+        restored.restoreFrom(library)
+
+        assertEquals(emptyList<TripNewRoute>(), restored.newRoutes(2))
+    }
+
+    @Test
+    fun `an edited trip waits for its trip to load and never opens as a new one`() {
+        val trip = Trip("trip", "Alps")
+        val editor = TripEditorTarget(mutableStateOf(null))
+        assertFalse(editor.isOpen(listOf(trip)))
+
+        editor.open(trip)
+        assertFalse(editor.isOpen(emptyList()))
+        assertTrue(editor.isOpen(listOf(trip)))
+        assertEquals(trip, editor.trip(listOf(trip)))
+
+        editor.open(null)
+        assertTrue(editor.isOpen(emptyList()))
+        assertNull(editor.trip(listOf(trip)))
+
+        editor.close()
+        assertFalse(editor.isOpen(listOf(trip)))
     }
 
     private fun update(days: Long): TripUpdate {

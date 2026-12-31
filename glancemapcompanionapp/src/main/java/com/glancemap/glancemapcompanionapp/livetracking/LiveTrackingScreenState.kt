@@ -2,13 +2,16 @@ package com.glancemap.glancemapcompanionapp.livetracking
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 internal enum class LiveTrackingPage {
     MAIN,
@@ -169,7 +172,13 @@ internal class LiveTrackingScreenState(
 @Composable
 internal fun rememberLiveTrackingScreenState(): LiveTrackingScreenState {
     val context = LocalContext.current
-    return remember { liveTrackingScreenState(context) }
+    val typedForm: LiveTrackingTypedFormHolder = viewModel()
+    val state = remember { liveTrackingScreenState(context).also { typedForm.take()?.restoreInto(it) } }
+    val activity = LocalActivity.current
+    DisposableEffect(state) {
+        onDispose { if (activity?.isChangingConfigurations == true) typedForm.keep(LiveTrackingTypedForm(state)) }
+    }
+    return state
 }
 
 private fun liveTrackingScreenState(context: Context): LiveTrackingScreenState =

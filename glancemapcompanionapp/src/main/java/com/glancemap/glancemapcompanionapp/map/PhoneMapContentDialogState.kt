@@ -9,8 +9,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +75,14 @@ private fun String.removeKnownExtension(extension: String): String =
         ?.dropLast(extension.length)
         ?: this
 
+/** Finds this file again in the lists after the screen was rebuilt. */
+private fun PhoneMapManagedContent.savedId(): String =
+    when (this) {
+        is PhoneMapManagedContent.OfflineMap -> "map/${map.selectionIdentity}"
+        is PhoneMapManagedContent.Gpx -> "gpx/${item.id}"
+        is PhoneMapManagedContent.Poi -> "poi/${source.fileName}"
+    }
+
 internal class PhoneMapContentDialogState {
     var renameTarget by mutableStateOf<PhoneMapManagedContent?>(null)
     var deleteTarget by mutableStateOf<PhoneMapManagedContent?>(null)
@@ -79,16 +90,62 @@ internal class PhoneMapContentDialogState {
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
 
+    /** The file whose rename was open before the screen was rebuilt, until the lists hold it again. */
+    private var waitingRename: String? = null
+
     fun openRename(target: PhoneMapManagedContent) {
+        waitingRename = null
         renameTarget = target
         name = target.renameValue()
         error = null
+    }
+
+    /** Reopens a rename with the typed name after the phone rotated or folded, once its file is listed. */
+    fun restoreRename(
+        maps: List<PhoneOfflineMap>,
+        gpx: List<PhoneMapGpxItem>,
+        pois: List<PhoneMapPoiSource>,
+    ) {
+        val id = waitingRename ?: return
+        val contents =
+            maps.asSequence().map(PhoneMapManagedContent::OfflineMap) +
+                gpx.asSequence().map { PhoneMapManagedContent.Gpx(it) } +
+                pois.asSequence().map(PhoneMapManagedContent::Poi)
+        renameTarget = contents.firstOrNull { it.savedId() == id } ?: return
+        waitingRename = null
     }
 
     fun openDelete(target: PhoneMapManagedContent) {
         deleteTarget = target
         error = null
     }
+
+    companion object {
+        val Saver =
+            listSaver<PhoneMapContentDialogState, String>(
+                save = { state ->
+                    val id = state.renameTarget?.savedId() ?: state.waitingRename
+                    id?.let { listOf(it, state.name) }.orEmpty()
+                },
+                restore = { (id, typedName) ->
+                    PhoneMapContentDialogState().apply {
+                        waitingRename = id
+                        name = typedName
+                    }
+                },
+            )
+    }
+}
+
+@Composable
+internal fun rememberPhoneMapContentDialogState(
+    maps: List<PhoneOfflineMap>,
+    gpx: List<PhoneMapGpxItem>,
+    pois: List<PhoneMapPoiSource>,
+): PhoneMapContentDialogState {
+    val state = rememberSaveable(saver = PhoneMapContentDialogState.Saver) { PhoneMapContentDialogState() }
+    SideEffect { state.restoreRename(maps, gpx, pois) }
+    return state
 }
 
 @Composable

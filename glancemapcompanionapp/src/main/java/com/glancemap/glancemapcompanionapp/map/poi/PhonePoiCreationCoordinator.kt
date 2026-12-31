@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -20,11 +22,18 @@ internal data class PhonePoiCreationSlots(
     val error: MutableState<Boolean>,
 )
 
+private val poiPointSaver =
+    listSaver<PhoneMapCoordinate?, Double>(
+        save = { point -> point?.let { listOf(it.latitude, it.longitude) }.orEmpty() },
+        restore = { (latitude, longitude) -> PhoneMapCoordinate(latitude, longitude) },
+    )
+
+/** The place and the typed name stay when the phone rotates or folds; a save under way and its error do not. */
 @Composable
 internal fun rememberPhonePoiCreationSlots(active: MutableState<Boolean>): PhonePoiCreationSlots {
-    val point = remember { mutableStateOf<PhoneMapCoordinate?>(null) }
-    val dialogVisible = remember { mutableStateOf(false) }
-    val name = remember { mutableStateOf("") }
+    val point = rememberSaveable(stateSaver = poiPointSaver) { mutableStateOf<PhoneMapCoordinate?>(null) }
+    val dialogVisible = rememberSaveable { mutableStateOf(false) }
+    val name = rememberSaveable { mutableStateOf("") }
     val busy = remember { mutableStateOf(false) }
     val error = remember { mutableStateOf(false) }
     return remember(active) { PhonePoiCreationSlots(point, dialogVisible, active, name, busy, error) }

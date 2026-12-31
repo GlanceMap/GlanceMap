@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -63,27 +62,27 @@ internal fun PhoneOfflineBundleDialog(
     initialIncludeRouting: Boolean = true,
     suggestedAreas: List<OamDownloadArea> = emptyList(),
 ) {
-    var query by remember { mutableStateOf("") }
-    var selectedAreaId by remember(initialAreaId) { mutableStateOf(initialAreaId) }
-    var selectedAreaFolder by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedAreaId by rememberSaveable(initialAreaId) { mutableStateOf(initialAreaId) }
+    var selectedAreaFolder by rememberSaveable { mutableStateOf<String?>(null) }
     val state = uiState.download
     val pausedSelection = uiState.pausedSelection
     val editingPaused = state is PhoneOfflineBundleDownloadState.Paused
     val optionKey = if (editingPaused) pausedSelection?.area?.id else null
-    var includeMap by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeMap ?: true) }
-    var includePoi by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includePoi ?: true) }
-    var includeRouting by remember(optionKey, editingPaused, initialIncludeRouting) {
+    var includeMap by rememberSaveable(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeMap ?: true) }
+    var includePoi by rememberSaveable(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includePoi ?: true) }
+    var includeRouting by rememberSaveable(optionKey, editingPaused, initialIncludeRouting) {
         mutableStateOf(
             pausedSelection?.includeRouting ?: initialIncludeRouting,
         )
     }
-    var includeDem by remember(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeDem ?: true) }
-    var includeRefugesInfo by remember(optionKey, editingPaused) {
+    var includeDem by rememberSaveable(optionKey, editingPaused) { mutableStateOf(pausedSelection?.includeDem ?: true) }
+    var includeRefugesInfo by rememberSaveable(optionKey, editingPaused) {
         mutableStateOf(
             pausedSelection?.includeRefugesInfo ?: false,
         )
     }
-    var demSource by remember(optionKey, editingPaused, initialDemSource) {
+    var demSource by rememberSaveable(optionKey, editingPaused, initialDemSource) {
         mutableStateOf(
             pausedSelection?.demSource ?: initialDemSource,
         )
@@ -94,7 +93,7 @@ internal fun PhoneOfflineBundleDialog(
             paused = pausedSelection?.poiSource,
             saved = uiState.installedBundles.firstOrNull { it.areaId == selectedAreaId }?.poiSource,
         )
-    var showingBundleContent by remember { mutableStateOf(PhoneOfflineBundleContentsRequest.consume()) }
+    var showingBundleContent by rememberSaveable { mutableStateOf(PhoneOfflineBundleContentsRequest.consume()) }
 
     fun savePausedOptions() {
         if (editingPaused && pausedSelection != null) {

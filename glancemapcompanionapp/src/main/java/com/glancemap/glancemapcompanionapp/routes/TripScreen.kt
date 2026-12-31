@@ -123,8 +123,9 @@ internal fun TripPlanScreen(
     var sheetDayId by rememberSaveable(uiState.selectedTripId) { mutableStateOf<String?>(null) }
     val dragState = rememberTripDayDragState()
     val rowSpacingPx = with(LocalDensity.current) { RECAP_ROW_SPACING.roundToPx() }
-    var editTrip by remember { mutableStateOf(false) }
-    var duplicateTrip by remember { mutableStateOf<Trip?>(null) }
+    val editor = rememberTripEditorTarget()
+    val editTrip = editor.isOpen(uiState.trips)
+    var duplicateTripId by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteTrip by remember { mutableStateOf<Trip?>(null) }
     var selectedTrips by remember { mutableStateOf<Set<String>?>(null) }
     var deleteTrips by remember { mutableStateOf<Set<String>?>(null) }
@@ -139,7 +140,7 @@ internal fun TripPlanScreen(
         }
     }
     var doneDayId by rememberSaveable { mutableStateOf<String?>(null) }
-    var tripToEdit by remember { mutableStateOf<Trip?>(null) }
+    val tripToEdit = editor.trip(uiState.trips)
     var routeDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var importDayId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailsDayId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -197,10 +198,7 @@ internal fun TripPlanScreen(
                 if (!listVisible) {
                     TripOverviewWeatherButton(uiState, onLoadAllWeather)
                     TripMenu(
-                        onEdit = {
-                            tripToEdit = trip
-                            editTrip = true
-                        },
+                        onEdit = { editor.open(trip) },
                         onLoadRoute = {
                             if (uiState.planDays.any { it.routeId != null }) {
                                 confirmReplaceRoutes = true
@@ -208,7 +206,7 @@ internal fun TripPlanScreen(
                                 pickTripRoute = true
                             }
                         },
-                        onDuplicate = { duplicateTrip = trip },
+                        onDuplicate = { duplicateTripId = trip?.id },
                         onResetFoodAndNights = { resetTripFoodAndNights(uiState.planDays, onChangeDay) },
                         onDelete = { deleteTrip = trip },
                     )
@@ -240,18 +238,12 @@ internal fun TripPlanScreen(
                             showTrips = false
                         },
                         onOpenOnMap = onOpenOnMap?.let { open -> { item -> open(item, null) } },
-                        onEdit = { item ->
-                            tripToEdit = item
-                            editTrip = true
-                        },
-                        onDuplicate = { item -> duplicateTrip = item },
+                        onEdit = { item -> editor.open(item) },
+                        onDuplicate = { item -> duplicateTripId = item.id },
                         onShare = shareTrips,
                         onDelete = { item -> deleteTrip = item },
                     ),
-                onNew = {
-                    tripToEdit = null
-                    editTrip = true
-                },
+                onNew = { editor.open(null) },
             )
         } else {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RECAP_ROW_SPACING)) {
@@ -418,13 +410,13 @@ internal fun TripPlanScreen(
             },
         )
     }
-    duplicateTrip?.let { original ->
+    uiState.trips.firstOrNull { it.id == duplicateTripId }?.let { original ->
         TripDuplicateTripDialog(
             trip = original,
-            onDismiss = { duplicateTrip = null },
+            onDismiss = { duplicateTripId = null },
             onDuplicate = { copy ->
                 onDuplicateTrip(original.id, copy)
-                duplicateTrip = null
+                duplicateTripId = null
                 sheetDayId = null
             },
         )
@@ -459,16 +451,15 @@ internal fun TripPlanScreen(
         TripEditor(
             trip = tripToEdit,
             existingDays = if (tripToEdit == null) 0 else uiState.planDays.size,
-            onDismiss = { editTrip = false },
+            onDismiss = editor::close,
             onSave = { update, routes ->
-                val editing = tripToEdit
-                if (editing == null && routes.isNotEmpty()) {
+                if (tripToEdit == null && routes.isNotEmpty()) {
                     onCreateTripWithRoute(update, routes)
                 } else {
-                    onSaveTrip(editing?.id, update)
+                    onSaveTrip(tripToEdit?.id, update)
                 }
                 showTrips = false
-                editTrip = false
+                editor.close()
             },
             gpxPick = TripGpxPick(gpxLibrary.choices, onImportGpx).takeIf { tripToEdit == null },
         )

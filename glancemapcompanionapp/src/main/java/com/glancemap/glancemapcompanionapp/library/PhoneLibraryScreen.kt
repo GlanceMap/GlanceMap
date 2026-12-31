@@ -178,8 +178,10 @@ internal fun LibraryPanelContent(
                 selectedKeys = null
             },
         )
+    val rename = rememberPhoneLibraryRouteRename()
     val rowActions =
         addingActions.copy(
+            onRenameItem = rename::open,
             onMoveItem = { item -> moveKeys = listOf(item.key) },
             onSelectItem = { item -> selectedKeys = listOf(item.key) },
         )
@@ -244,6 +246,7 @@ internal fun LibraryPanelContent(
             organization = state.organization,
         )
     }
+    LibraryRouteRenameDialog(rename, state.items, actions.onRenameRoute)
     moveKeys?.let { keys ->
         val moving = state.items.filter { it.key in keys }
         if (moving.isNotEmpty()) LibraryMoveDialog(moving, state.organization, actions.organization) { moveKeys = null }
@@ -328,7 +331,7 @@ internal fun LazyListScope.libraryEntries(
                     onSendGpx = { item -> actions.onSendGpx(listOf(item)) },
                     onOpenGpxInNewHikeTab = actions.onOpenGpxInNewHikeTab,
                     onGpxAppearance = actions.onGpxAppearance,
-                    onRenameRoute = actions.onRenameRoute,
+                    onRename = actions.onRenameItem,
                     onDeleteRoute = actions.onDeleteRoute,
                 ),
                 mapState,
