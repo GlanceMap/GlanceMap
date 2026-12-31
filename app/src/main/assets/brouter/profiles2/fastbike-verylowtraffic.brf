@@ -254,6 +254,7 @@ assign town_penalty
 assign costfactor
   switch and highway= not route=ferry  10000
   switch or highway=proposed highway=abandoned 10000
+  switch or highway=via_ferrata not via_ferrata_scale= 10000 # also ferratas mapped as paths
 
   min 9999
   add max onewaypenalty accesspenalty

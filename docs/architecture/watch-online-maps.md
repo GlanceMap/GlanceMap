@@ -44,7 +44,7 @@ They are part of every build of the watch app. Nothing online is fetched until a
   `OnlineFallbackRoutePlanner` ask BRouter's server. Routing files on the watch come first when they cover the route;
   the server answers when they do not, or when they give no route. This works with any map. A loop takes up to three
   requests, each correcting the search radius with the length of the last answer.
-  Via ferratas are only left out of hikes by the files on the watch, not yet by the server (`phone-route-builder.md`).
+  Via ferratas are only left out by the files on the watch, not yet by the server (`phone-route-builder.md`).
 - 3D drapes the online tiles over the terrain (`OnlineTilePixels`), four downloads at a time.
 - Hill shading works on online maps whatever the theme: `OnlineData.mapShown` lifts the per-theme limit.
 - Themes, map label size, the 3D hiking theme and the zoom-out limit change map files only. Changing one while an
