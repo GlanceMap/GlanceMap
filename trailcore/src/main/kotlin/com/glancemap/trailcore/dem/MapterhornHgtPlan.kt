@@ -25,6 +25,24 @@ enum class HgtResolution(
  */
 const val MAPTERHORN_FINE_ZOOM = 12
 
+private const val MERCATOR_LIMIT = 85.05112878
+
+/** Global pixel x of a longitude, shifted so that pixel centres sit on whole numbers. */
+internal fun mapterhornPixelX(
+    longitude: Double,
+    worldPixels: Int,
+): Double = ((longitude + 180.0) / 360.0 * worldPixels - 0.5).coerceIn(0.0, (worldPixels - 1).toDouble())
+
+/** Global pixel y of a latitude, shifted like [mapterhornPixelX]. */
+internal fun mapterhornPixelY(
+    latitude: Double,
+    worldPixels: Int,
+): Double {
+    val radians = latitude.coerceIn(-MERCATOR_LIMIT, MERCATOR_LIMIT) * PI / 180.0
+    val pixel = (1.0 - ln(tan(PI / 4.0 + radians / 2.0)) / PI) / 2.0 * worldPixels - 0.5
+    return pixel.coerceIn(0.0, (worldPixels - 1).toDouble())
+}
+
 /** A 1° HGT tile such as `N45E006`, named after its south-west corner. */
 data class HgtTileId(
     val southLatitude: Int,
@@ -74,15 +92,14 @@ class MapterhornHgtPlan(
     val columnPixels: DoubleArray =
         DoubleArray(samplesPerSide) { column ->
             val longitude = tile.westLongitude + column.toDouble() / (samplesPerSide - 1)
-            clampPixel((longitude + 180.0) / 360.0 * worldPixels - 0.5)
+            mapterhornPixelX(longitude, worldPixels)
         }
 
     /** Global pixel y of each row, north first. */
     val rowPixels: DoubleArray =
         DoubleArray(samplesPerSide) { row ->
             val latitude = (tile.southLatitude + 1) - row.toDouble() / (samplesPerSide - 1)
-            val radians = latitude.coerceIn(-MERCATOR_LIMIT, MERCATOR_LIMIT) * PI / 180.0
-            clampPixel((1.0 - ln(tan(PI / 4.0 + radians / 2.0)) / PI) / 2.0 * worldPixels - 0.5)
+            mapterhornPixelY(latitude, worldPixels)
         }
 
     val tileXRange: IntRange = tileRange(columnPixels)
@@ -92,8 +109,6 @@ class MapterhornHgtPlan(
     val tiles: List<MapterhornTileId> =
         tileYRange.flatMap { y -> tileXRange.map { x -> MapterhornTileId(zoom, x, y) } }
 
-    private fun clampPixel(value: Double): Double = value.coerceIn(0.0, (worldPixels - 1).toDouble())
-
     private fun tileRange(pixels: DoubleArray): IntRange {
         val first = floor(pixels.min()).toInt()
         val last = minOf(floor(pixels.max()).toInt() + 1, worldPixels - 1)
@@ -101,8 +116,6 @@ class MapterhornHgtPlan(
     }
 
     companion object {
-        private const val MERCATOR_LIMIT = 85.05112878
-
         fun of(
             tileName: String,
             resolution: HgtResolution,

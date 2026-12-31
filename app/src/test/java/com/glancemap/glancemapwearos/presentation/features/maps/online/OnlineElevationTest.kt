@@ -1,25 +1,32 @@
 package com.glancemap.glancemapwearos.presentation.features.maps.online
 
 import com.glancemap.glancemapwearos.core.maps.DemSource
+import com.glancemap.trailcore.dem.HgtResolution
+import com.glancemap.trailcore.dem.MapterhornHgtPlan
+import com.glancemap.trailcore.dem.mapterhornTileAt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.LatLong
 import java.io.FileNotFoundException
 import java.io.IOException
+import kotlin.math.abs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnlineElevationTest {
     private val areas = FakeAreas()
-    private val needed = MutableStateFlow(true)
+    private val need = MutableStateFlow(ElevationNeed.VIEW)
     private val source = MutableStateFlow(DemSource.MAPSFORGE_DEM3)
     private var added = 0
 
@@ -57,14 +64,14 @@ class OnlineElevationTest {
     @Test
     fun fetchesNothingWhileNoFeatureNeedsIt() =
         runTest(UnconfinedTestDispatcher()) {
-            needed.value = false
+            need.value = ElevationNeed.NONE
             val elevation = createElevation()
             elevation.showChamonix()
             advanceTimeBy(5_000)
             assertEquals(emptyList<String>(), areas.fetched)
             assertTrue(elevation.centerReady.value)
 
-            needed.value = true
+            need.value = ElevationNeed.VIEW
             advanceTimeBy(1_500)
             assertEquals(listOf("N45E006"), areas.fetched)
         }
@@ -134,12 +141,78 @@ class OnlineElevationTest {
     @Test
     fun aSessionThatNeedsNoElevationRemovesWhatAnEarlierOneLeft() =
         runTest(UnconfinedTestDispatcher()) {
-            needed.value = false
+            need.value = ElevationNeed.NONE
             createElevation()
             advanceTimeBy(6 * 60_000)
 
             assertEquals(1, areas.dropped)
         }
+
+    @Test
+    fun severalAreasShareOneCountThatNeverGoesBack() =
+        runTest(UnconfinedTestDispatcher()) {
+            areas.tileMs = 100
+            val elevation = createElevation()
+            val shown = mutableListOf<OnlineElevationStatus>()
+            backgroundScope.launch { elevation.status.collect { shown += it } }
+            elevation.onViewChanged(BoundingBox(45.90, 6.95, 45.95, 7.05), LatLong(45.92, 6.99))
+            advanceTimeBy(1_250)
+            // The centre crosses into the other area, which starts the work again with that one.
+            elevation.onViewChanged(BoundingBox(45.90, 6.96, 45.95, 7.06), LatLong(45.92, 7.01))
+            advanceTimeBy(5_000)
+
+            val percents = shown.filterIsInstance<OnlineElevationStatus.Loading>().map { it.percent }
+            assertEquals(percents.sorted(), percents)
+            assertEquals(100, percents.last())
+            // The note does not go away in between.
+            assertEquals(
+                listOf(OnlineElevationStatus.Idle, OnlineElevationStatus.Idle),
+                shown.filter { it == OnlineElevationStatus.Idle },
+            )
+            assertEquals(listOf("N45E006", "N45E007", "N45E006"), areas.fetched)
+        }
+
+    @Test
+    fun liveElevationAloneNeedsOnlyTheAreaAtTheCentre() =
+        runTest(UnconfinedTestDispatcher()) {
+            need.value = ElevationNeed.CENTER
+            createElevation().onViewChanged(BoundingBox(45.90, 6.95, 45.95, 7.05), LatLong(45.92, 6.99))
+            advanceTimeBy(5_000)
+
+            assertEquals(listOf("N45E006"), areas.fetched)
+        }
+
+    @Test
+    fun theHeightAndTheEndOfTheNoteDoNotWaitForTheWholeArea() =
+        runTest(UnconfinedTestDispatcher()) {
+            need.value = ElevationNeed.CENTER
+            areas.tileMs = 1_000
+            val elevation = createElevation()
+            elevation.showChamonix()
+            advanceTimeBy(1_500)
+            assertEquals(OnlineElevationStatus.Loading(0), elevation.status.value)
+            assertNull(elevation.heightWhileLoading(45.92, 6.87))
+
+            areas.height = 1035.0
+            advanceTimeBy(1_000)
+            assertEquals(1035.0, elevation.heightWhileLoading(45.92, 6.87))
+            assertEquals(OnlineElevationStatus.Idle, elevation.status.value)
+            assertEquals(0, added)
+
+            advanceTimeBy(10_000)
+            assertEquals(1, added)
+            assertNull(elevation.heightWhileLoading(45.92, 6.87))
+        }
+
+    @Test
+    fun theTileAtTheCentreIsDownloadedFirst() {
+        val tiles = MapterhornHgtPlan.of("N45E006", HgtResolution.STANDARD)!!.tiles
+        val center = LatLong(45.92, 6.87)
+        val first = nearestTile(tiles, center)
+        assertEquals(mapterhornTileAt(45.92, 6.87, 10), first)
+        val second = nearestTile(tiles - first, center)
+        assertEquals(1, abs(second.x - first.x) + abs(second.y - first.y))
+    }
 
     private fun OnlineElevation.showChamonix() {
         onViewChanged(BoundingBox(45.90, 6.85, 45.95, 6.90), LatLong(45.92, 6.87))
@@ -147,7 +220,7 @@ class OnlineElevationTest {
 
     private fun TestScope.createElevation(): OnlineElevation {
         val onAreaAdded: suspend () -> Unit = { added++ }
-        return OnlineElevation(areas, needed, source, backgroundScope, onAreaAdded)
+        return OnlineElevation(areas, need, source, backgroundScope, onAreaAdded)
     }
 
     private class FakeAreas : ElevationAreas {
@@ -155,6 +228,10 @@ class OnlineElevationTest {
         var nextAreas = emptyList<String>()
         var dropped = 0
         var failure: IOException? = null
+        var height: Double? = null
+
+        /** Time for each quarter of an area; 0 fetches it at once. */
+        var tileMs = 0L
         private val settled = mutableSetOf<String>()
 
         override suspend fun isSettled(
@@ -166,14 +243,26 @@ class OnlineElevationTest {
             area: String,
             source: DemSource,
             nextAreas: List<String>,
+            center: () -> LatLong,
             onProgress: (Int) -> Unit,
         ) {
             fetched += area
             this.nextAreas = nextAreas
+            if (tileMs > 0L) {
+                (1..4).forEach {
+                    delay(tileMs)
+                    onProgress(it * 25)
+                }
+            }
             val error = failure
             if (error == null || error is FileNotFoundException) settled += area
             error?.let { throw it }
         }
+
+        override fun heightWhileFetching(
+            point: LatLong,
+            source: DemSource,
+        ) = height
 
         override suspend fun dropSharedTiles() {
             dropped++

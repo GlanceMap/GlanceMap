@@ -9,6 +9,7 @@ import com.glancemap.trailcore.dem.MAPTERHORN_TILE_SIZE
 import com.glancemap.trailcore.dem.MapterhornHgtPlan
 import com.glancemap.trailcore.dem.MapterhornHgtStaging
 import com.glancemap.trailcore.dem.MapterhornSharedTiles
+import com.glancemap.trailcore.dem.MapterhornTileId
 import com.glancemap.trailcore.dem.terrariumHeights
 import java.io.File
 import java.io.FileNotFoundException
@@ -27,6 +28,8 @@ internal data class MapterhornDemBuildRequest(
     val shared: MapterhornSharedTiles? = null,
     /** Turns a downloaded WebP tile into 512 × 512 heights; replaced in tests. */
     val decode: (File) -> FloatArray? = ::decodeWatchMapterhornHeights,
+    /** Which of the tiles still missing to download next. */
+    val nextTile: (List<MapterhornTileId>) -> MapterhornTileId = { it.first() },
 )
 
 /** True when an elevation area is on the watch, or the server has said that there is no land in it. */
@@ -70,8 +73,11 @@ internal fun buildMapterhornDemFile(
     val pending = staging.pending()
     var done = (plan.tiles.size - pending.size).toLong()
     onProgress(done, plan.tiles.size.toLong())
-    pending.forEach { id ->
+    val missing = pending.toMutableList()
+    while (missing.isNotEmpty()) {
         ensureActive()
+        val id = request.nextTile(missing)
+        missing.remove(id)
         try {
             downloadDemFile(
                 request =

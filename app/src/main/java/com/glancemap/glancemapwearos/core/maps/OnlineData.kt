@@ -10,6 +10,9 @@ internal object OnlineData {
     /** Routes may be calculated by BRouter's server. */
     @Volatile var routing = false
 
+    /** The height in metres at a latitude and longitude whose elevation area is still on its way; null otherwise. */
+    @Volatile var heightWhileLoading: (Double, Double) -> Double? = { _, _ -> null }
+
     /** An online map is on the screen: the chosen one, or one standing in for a map file. */
     val mapShown = MutableStateFlow(false)
 }
