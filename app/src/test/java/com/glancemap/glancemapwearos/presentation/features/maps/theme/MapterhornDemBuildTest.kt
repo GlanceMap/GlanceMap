@@ -73,6 +73,13 @@ class MapterhornDemBuildTest {
     }
 
     @Test
+    fun theRequestChoosesTheOrderOfTheTiles() {
+        buildMapterhornDemFile(request().decoding(1500f).copy(nextTile = { it.last() }), openConnection = ::serve)
+
+        assertEquals(plan.tiles.reversed().map { it.url() }, requested)
+    }
+
+    @Test
     fun seaOnlyAreaIsMarkedMissingLikeAnOld404() {
         val request = request()
 

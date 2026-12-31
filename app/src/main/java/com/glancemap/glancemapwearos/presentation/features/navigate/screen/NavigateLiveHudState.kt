@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.IntSize
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.maps.mapZoomScaleStepsMeters
 import com.glancemap.glancemapwearos.core.maps.nearestMetricScaleStepIndex
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenOffActivityDiagnostics
@@ -165,6 +166,7 @@ internal fun rememberNavigateLiveHudState(
                 val shouldResampleElevation =
                     previousCenter == null ||
                         liveElevationLabel == null ||
+                        lastRecordedElevationAvailability == false ||
                         movedMeters >= LIVE_ELEVATION_RESAMPLE_DISTANCE_METERS
 
                 if (shouldResampleElevation) {
@@ -173,7 +175,7 @@ internal fun rememberNavigateLiveHudState(
                             activeMapHolder.renderer.sampleElevationMeters(
                                 lat = elevationCenter.latitude,
                                 lon = elevationCenter.longitude,
-                            )
+                            ) ?: OnlineData.heightWhileLoading(elevationCenter.latitude, elevationCenter.longitude)
                         }
                     if (
                         liveElevationSampleAvailabilityChanged(

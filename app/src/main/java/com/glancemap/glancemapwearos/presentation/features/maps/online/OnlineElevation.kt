@@ -12,9 +12,13 @@ import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemeRepository
 import com.glancemap.glancemapwearos.presentation.features.maps.demTileId
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.MapterhornDemBuildRequest
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.buildMapterhornDemFile
+import com.glancemap.glancemapwearos.presentation.features.maps.theme.decodeWatchMapterhornHeights
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.isDemAreaSettled
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.sharedMapterhornTiles
 import com.glancemap.trailcore.dem.HgtTileId
+import com.glancemap.trailcore.dem.MapterhornStagedHeights
+import com.glancemap.trailcore.dem.MapterhornTileId
+import com.glancemap.trailcore.dem.mapterhornTileAt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +42,7 @@ import org.mapsforge.core.model.LatLong
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import kotlin.math.abs
 import kotlin.math.floor
 
 private const val MAX_AREAS_IN_VIEW = 4
@@ -70,6 +75,15 @@ internal fun elevationAreasAround(area: String): List<String> {
     return around.map { (row, column) -> demTileId(center.southLatitude + row, center.westLongitude + column) }
 }
 
+/** The missing tile that shows [center], else the one closest to it. */
+internal fun nearestTile(
+    missing: List<MapterhornTileId>,
+    center: LatLong,
+): MapterhornTileId {
+    val wanted = mapterhornTileAt(center.latitude, center.longitude, missing.first().zoom)
+    return missing.minBy { abs(it.x - wanted.x) + abs(it.y - wanted.y) }
+}
+
 /** Where elevation areas are kept; replaced in tests. */
 internal interface ElevationAreas {
     /** True when the area is on the watch, or the server has said that there is no land in it. */
@@ -79,23 +93,43 @@ internal interface ElevationAreas {
     ): Boolean
 
     /**
-     * Fetches one area, and keeps the tiles that [nextAreas] need too until [dropSharedTiles]. Throws
+     * Fetches one area, starting with the tile at [center], and keeps the tiles that [nextAreas] need too until
+     * [dropSharedTiles]. Throws
      * [FileNotFoundException] when it has no land, another [IOException] when it failed.
      */
     suspend fun fetch(
         area: String,
         source: DemSource,
         nextAreas: List<String>,
+        center: () -> LatLong,
         onProgress: (Int) -> Unit,
     )
+
+    /** The height at a point of the area being fetched, once the tile that shows it is there. */
+    fun heightWhileFetching(
+        point: LatLong,
+        source: DemSource,
+    ): Double?
 
     /** Deletes the tiles kept for a next area. */
     suspend fun dropSharedTiles()
 }
 
+/** For which part of the view elevation is needed. */
+internal enum class ElevationNeed {
+    NONE,
+
+    /** Live elevation alone: only the height at the centre is shown. */
+    CENTER,
+
+    /** Hill shading, slope or 3D: the whole view is drawn with it. */
+    VIEW,
+}
+
 internal sealed interface OnlineElevationStatus {
     data object Idle : OnlineElevationStatus
 
+    /** [percent] counts all areas that the view still misses together. */
     data class Loading(
         val percent: Int,
     ) : OnlineElevationStatus
@@ -104,20 +138,26 @@ internal sealed interface OnlineElevationStatus {
 }
 
 /**
- * Fetches the elevation of the areas in view while [needed] is true, one area at a time, and keeps it with the
- * elevation downloaded for map files. Hill shading, slope, live elevation and 3D then read it like any other.
+ * Fetches the elevation of the areas that [need] asks for, one area at a time, and keeps it with the elevation
+ * downloaded for map files. Hill shading, slope, live elevation and 3D then read it like any other.
  *
  * The tiles along the edges of the latest area are kept for [SHARED_TILES_KEPT_MS] after the view is complete, so
  * that moving the map on to a neighbouring area does not download them again.
  */
 internal class OnlineElevation(
     private val areas: ElevationAreas,
-    needed: Flow<Boolean>,
+    need: Flow<ElevationNeed>,
     source: Flow<DemSource>,
     scope: CoroutineScope,
     private val onAreaAdded: suspend () -> Unit,
 ) {
     private val inView = MutableStateFlow<List<String>>(emptyList())
+
+    @Volatile private var center = LatLong(0.0, 0.0)
+
+    /** The source of the area being fetched, null while none is. */
+    @Volatile private var fetching: DemSource? = null
+    private var percent = 0
     private val _status = MutableStateFlow<OnlineElevationStatus>(OnlineElevationStatus.Idle)
     val status: StateFlow<OnlineElevationStatus> = _status.asStateFlow()
 
@@ -127,9 +167,9 @@ internal class OnlineElevation(
 
     init {
         scope.launch {
-            combine(needed, source, inView) { isNeeded, dem, view -> dem to view.takeIf { isNeeded }.orEmpty() }
+            combine(need, source, inView, ::wanted)
                 .distinctUntilChanged()
-                .collectLatest { (dem, view) -> settle(view, dem) }
+                .collectLatest { settle(it) }
         }
     }
 
@@ -137,20 +177,32 @@ internal class OnlineElevation(
         view: BoundingBox,
         center: LatLong,
     ) {
+        this.center = center
         inView.value = elevationAreasInView(view, center)
     }
 
-    private suspend fun settle(
-        view: List<String>,
-        source: DemSource,
-    ) {
-        _status.value = OnlineElevationStatus.Idle
+    /** The height at a point whose area is still being fetched, once the first tile it needs is there. */
+    fun heightWhileLoading(
+        latitude: Double,
+        longitude: Double,
+    ): Double? = fetching?.let { areas.heightWhileFetching(LatLong(latitude, longitude), it) }
+
+    private suspend fun settle(wanted: WantedAreas) {
+        val (view, source) = wanted
+        if (view.all { areas.isSettled(it, source) }) showIdle()
         _centerReady.value = view.isEmpty() || areas.isSettled(view.first(), source)
         while (view.any { !areas.isSettled(it, source) }) {
             delay(VIEW_SETTLE_MS)
-            val complete = view.filterNot { areas.isSettled(it, source) }.all { fetch(it, view, source) }
-            _status.value = if (complete) OnlineElevationStatus.Idle else OnlineElevationStatus.Failed
-            if (!complete) delay(RETRY_MS)
+            val missing = view.filterNot { areas.isSettled(it, source) }
+            val complete =
+                missing.withIndex().all { (index, area) ->
+                    fetch(area, wanted) { showLoading((index * 100 + it) / missing.size, wanted) }
+                }
+            showIdle()
+            if (!complete) {
+                _status.value = OnlineElevationStatus.Failed
+                delay(RETRY_MS)
+            }
         }
         // Also reached when nothing is needed, which removes what an earlier session left.
         delay(SHARED_TILES_KEPT_MS)
@@ -160,22 +212,61 @@ internal class OnlineElevation(
     /** False when the area could not be fetched for now. */
     private suspend fun fetch(
         area: String,
-        view: List<String>,
-        source: DemSource,
+        wanted: WantedAreas,
+        onProgress: (Int) -> Unit,
     ): Boolean {
-        _status.value = OnlineElevationStatus.Loading(percent = 0)
-        val nextAreas = (view + elevationAreasAround(area)).distinct() - area
+        onProgress(0)
+        val nextAreas = (wanted.areas + elevationAreasAround(area)).distinct() - area
+        fetching = wanted.source
         try {
-            areas.fetch(area, source, nextAreas) { _status.value = OnlineElevationStatus.Loading(it) }
+            areas.fetch(area, wanted.source, nextAreas, { center }, onProgress)
         } catch (_: FileNotFoundException) {
             // Only sea here, and marked as such: nothing to draw, and nothing to ask for again.
         } catch (_: IOException) {
             return false
+        } finally {
+            fetching = null
         }
         onAreaAdded()
         _centerReady.value = true
         return true
     }
+
+    /** One count that never goes back, also when the map moves and other areas come into view meanwhile. */
+    private fun showLoading(
+        percentNow: Int,
+        wanted: WantedAreas,
+    ) {
+        percent = maxOf(percent, percentNow)
+        val isEnough = wanted.isCenterEnough && heightWhileLoading(center.latitude, center.longitude) != null
+        _status.value = if (isEnough) OnlineElevationStatus.Idle else OnlineElevationStatus.Loading(percent)
+    }
+
+    private fun showIdle() {
+        percent = 0
+        _status.value = OnlineElevationStatus.Idle
+    }
+}
+
+private data class WantedAreas(
+    val areas: List<String>,
+    val source: DemSource,
+    /** The height at the centre is all that is shown, so the rest of its area can come quietly. */
+    val isCenterEnough: Boolean,
+)
+
+private fun wanted(
+    need: ElevationNeed,
+    source: DemSource,
+    view: List<String>,
+): WantedAreas {
+    val areas =
+        when (need) {
+            ElevationNeed.NONE -> emptyList()
+            ElevationNeed.CENTER -> view.take(1)
+            ElevationNeed.VIEW -> view
+        }
+    return WantedAreas(areas, source, isCenterEnough = need == ElevationNeed.CENTER)
 }
 
 /** Also keeps [OnlineData] up to date. */
@@ -190,17 +281,23 @@ internal fun CoroutineScope.createOnlineElevation(
     online.onlineElevation.onEach { OnlineData.elevation = it }.launchIn(this)
     online.onlineRouting.onEach { OnlineData.routing = it }.launchIn(this)
     shownMap.onEach { OnlineData.mapShown.value = isOnlineMapSelection(it) }.launchIn(this)
-    val isUsed =
+    val used =
         combine(
             themes.getThemeSelection().map { it.hillShadingEnabled || it.reliefOverlayEnabled },
             settings.liveElevation,
             settings.terrain3dEnabled,
-        ) { overlays, liveElevation, terrain3d -> overlays || liveElevation || terrain3d }
+        ) { overlays, liveElevation, terrain3d ->
+            when {
+                overlays || terrain3d -> ElevationNeed.VIEW
+                liveElevation -> ElevationNeed.CENTER
+                else -> ElevationNeed.NONE
+            }
+        }
     return OnlineElevation(
         areas = StoredElevationAreas(context),
-        needed =
-            combine(isUsed, online.onlineElevation, shownMap) { used, enabled, map ->
-                used && enabled && isOnlineMapSelection(map)
+        need =
+            combine(used, online.onlineElevation, shownMap) { need, enabled, map ->
+                if (enabled && isOnlineMapSelection(map)) need else ElevationNeed.NONE
             },
         source = settings.demSource,
         scope = this,
@@ -211,13 +308,25 @@ internal fun CoroutineScope.createOnlineElevation(
             }
             onAreaAdded()
         },
-    )
+    ).also { OnlineData.heightWhileLoading = it::heightWhileLoading }
 }
 
 /** Elevation areas in the same folders, and built the same way, as those downloaded for map files. */
 internal class StoredElevationAreas(
     private val context: Context,
 ) : ElevationAreas {
+    private val stagedHeights = MapterhornStagedHeights(::decodeWatchMapterhornHeights)
+
+    override fun heightWhileFetching(
+        point: LatLong,
+        source: DemSource,
+    ): Double? {
+        val area = demTileId(floor(point.latitude).toInt(), floor(point.longitude).toInt())
+        val target = File(File(source.rootDir(context), source.folderForTile(area)), source.localFileName(area))
+        val zoom = source.resolution.mapterhornZoom
+        return stagedHeights.heightAt(target, zoom, point.latitude, point.longitude)?.toDouble()
+    }
+
     override suspend fun isSettled(
         area: String,
         source: DemSource,
@@ -232,6 +341,7 @@ internal class StoredElevationAreas(
         area: String,
         source: DemSource,
         nextAreas: List<String>,
+        center: () -> LatLong,
         onProgress: (Int) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val job = currentCoroutineContext()
@@ -239,6 +349,8 @@ internal class StoredElevationAreas(
         val root = source.rootDir(context)
         val folder = File(root, source.folderForTile(area)).apply { mkdirs() }
         var result = "failed"
+        var firstTileMs = 0L
+        var downloadedMs = 0L
         try {
             if (folder.usableSpace < MIN_FREE_BYTES) throw IOException("Not enough space for elevation")
             buildMapterhornDemFile(
@@ -250,8 +362,13 @@ internal class StoredElevationAreas(
                         demRoot = root,
                         userAgent = ELEVATION_USER_AGENT,
                         shared = sharedMapterhornTiles(root, SHARED_TILES, nextAreas),
+                        nextTile = { nearestTile(it, center()) },
                     ),
-                onProgress = { done, total -> onProgress((done * 100 / (total ?: 1L).coerceAtLeast(1L)).toInt()) },
+                onProgress = { done, total ->
+                    downloadedMs = System.currentTimeMillis() - startedMs
+                    if (done > 0L && firstTileMs == 0L) firstTileMs = downloadedMs
+                    onProgress((done * 100 / (total ?: 1L).coerceAtLeast(1L)).toInt())
+                },
                 ensureActive = { job.ensureActive() },
             )
             result = "ok"
@@ -263,8 +380,12 @@ internal class StoredElevationAreas(
             result = error.javaClass.simpleName
             throw error
         } finally {
+            stagedHeights.clear()
             val tookMs = System.currentTimeMillis() - startedMs
-            DebugTelemetry.log("OnlineMap") { "event=elevation source=${source.id} result=$result ms=$tookMs" }
+            DebugTelemetry.log("OnlineMap") {
+                "event=elevation source=${source.id} result=$result firstTileMs=$firstTileMs " +
+                    "downloadedMs=$downloadedMs ms=$tookMs"
+            }
         }
     }
 }

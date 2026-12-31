@@ -34,7 +34,10 @@ They are part of every build of the watch app. Nothing online is fetched until a
   latest area are kept for five minutes after the view is complete, in a hidden `.online.tiles` folder, so moving the
   map on to a neighbouring area does not download them again (see `MapterhornSharedTiles` in
   `phone-offline-map-data.md`). That is about 1.7 MB for Standard. If the app closes sooner, they go five minutes
-  after the map is next opened, or with the seven-day clean-up of unfinished downloads. The 3D view starts once the
+  after the map is next opened, or with the seven-day clean-up of unfinished downloads. Live elevation alone needs only the area at the
+  centre, and its height is read from the first downloaded tile (`MapterhornStagedHeights`): each area starts with the
+  tile at the centre, so the height does not wait for the other 14 or so. The note on the map counts all missing areas
+  together, never counts back, and goes once that height is there. The 3D view starts once the
   area at the centre is there, and waits up to ten seconds for the map position to be restored after a start (it is
   briefly at 0,0). With the switch off, any installed data counts and places without data show the map without terrain.
 - "Online routing" (off by default, as in the phone app, because it sends the route's points to brouter.de) lets
@@ -59,7 +62,7 @@ They are part of every build of the watch app. Nothing online is fetched until a
 
 A full diagnostics capture (Settings, Debugging) also holds `OnlineMap` lines: every tile request with its server,
 zoom, connection, time and size, how long each view took to complete, and which map was shown. `event=elevation`
-gives the time each elevation area took and its result (`cancelled` when the map moved on before it was finished), and
+gives the time each elevation area took (`firstTileMs`, `downloadedMs`, and `ms` with the conversion) and its result (`cancelled` when the map moved on before it was finished), and
 `RouteTools event=route` where a route was calculated and how long it took. These lines leave out tile numbers, because they would show where
 the wearer was; other parts of a full capture may still do so.
 

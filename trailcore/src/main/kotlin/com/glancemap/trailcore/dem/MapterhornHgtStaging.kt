@@ -19,7 +19,7 @@ class MapterhornHgtStaging(
 ) {
     val directory: File = stagingDirectoryFor(target)
 
-    fun tileFile(id: MapterhornTileId): File = File(directory, "${id.zoom}-${id.x}-${id.y}.webp")
+    fun tileFile(id: MapterhornTileId): File = tileFileFor(target, id)
 
     fun notFoundFile(id: MapterhornTileId): File = File(directory, "${id.zoom}-${id.x}-${id.y}.404")
 
@@ -87,6 +87,12 @@ class MapterhornHgtStaging(
 
     companion object {
         fun stagingDirectoryFor(target: File): File = File(target.parentFile, ".${target.name}.tiles")
+
+        /** Where the downloaded tile [id] waits while [target] is being built. */
+        fun tileFileFor(
+            target: File,
+            id: MapterhornTileId,
+        ): File = File(stagingDirectoryFor(target), "${id.zoom}-${id.x}-${id.y}.webp")
     }
 }
 
