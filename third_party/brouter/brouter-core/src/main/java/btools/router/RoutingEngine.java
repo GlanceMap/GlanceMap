@@ -171,6 +171,12 @@ public class RoutingEngine extends Thread {
 
     switch (engineMode) {
       case BROUTER_ENGINEMODE_ROUTING:
+        if (waypoints.size() == 1 && waypoints.get(0).wpttype == MatchedWaypoint.WAYPOINT_TYPE_ROUNDTRIP) {
+          engineMode = BROUTER_ENGINEMODE_ROUNDTRIP;
+          routingContext.waypointCatchingRange = 250;
+          doRouting(maxRunningTime);
+          break;
+        }
         if (waypoints.size() < 2) {
           throw new IllegalArgumentException("we need two lat/lon points at least!");
         }
@@ -211,7 +217,6 @@ public class RoutingEngine extends Thread {
           waypoints.get(waypoints.size() - 1).name = "via" + (waypoints.size() - 1) + "_center";
           List<OsmNodeNamed> newpoints = new ArrayList<>();
           for (int i = waypoints.size() - 2; i >= 0; i--) {
-            // System.out.println("back " + waypoints.get(i));
             OsmNodeNamed onn = new OsmNodeNamed(new OsmNode(waypoints.get(i).ilon, waypoints.get(i).ilat));
             onn.name = "via";
             newpoints.add(onn);
@@ -220,6 +225,30 @@ public class RoutingEngine extends Thread {
           waypoints.addAll(newpoints);
         }
       }
+
+      // check for round trip
+      List<OsmNodeNamed> tmppoints = new ArrayList<>();
+      for (OsmNodeNamed onn: waypoints) {
+        if (onn.wpttype == MatchedWaypoint.WAYPOINT_TYPE_ROUNDTRIP) {
+          double searchRadius = (routingContext.roundTripDistance == null ? 1500 :routingContext.roundTripDistance);
+          double direction = (routingContext.roundTripStartDirection == null ? -1 :routingContext.roundTripStartDirection);
+          double directionAdd = (routingContext.roundTripDirectionAdd == null ? ROUNDTRIP_DEFAULT_DIRECTIONADD :routingContext.roundTripDirectionAdd);
+          if (direction == -1) direction = getRandomDirectionFromData(onn, searchRadius);
+          routingContext.useDynamicDistance = true;
+          routingContext.waypointCatchingRange = 250;
+
+          List<OsmNodeNamed> newpoints = new ArrayList<>();
+          onn.name = "from_rt";
+          newpoints.add(onn);
+          buildPointsFromCircle(newpoints, direction, searchRadius, routingContext.roundTripPoints == null ? 5 : routingContext.roundTripPoints);
+          tmppoints.addAll(newpoints);
+        } else {
+          tmppoints.add(onn);
+        }
+      }
+
+      waypoints.clear();
+      waypoints.addAll(tmppoints);
 
       int nsections = waypoints.size() - 1;
       OsmTrack[] refTracks = new OsmTrack[nsections]; // used ways for alternatives
@@ -416,7 +445,12 @@ public class RoutingEngine extends Thread {
         if (minIdx == t.nodes.size() - 1) {
           otherIdx = minIdx - 1;
         } else {
-          otherIdx = minIdx + 1;
+          if (listOne.get(0).crosspoint.calcDistance(t.nodes.get(minIdx+1)) <
+            listOne.get(0).crosspoint.calcDistance(t.nodes.get(minIdx == 0 ? minIdx : minIdx - 1))) {
+            otherIdx = minIdx + 1;
+          } else {
+            otherIdx = (minIdx == 0 ? minIdx : minIdx - 1);
+          }
         }
         int otherdist = t.nodes.get(otherIdx).calcDistance(listOne.get(0).crosspoint);
         int minSElev = t.nodes.get(minIdx).getSElev();
@@ -428,7 +462,7 @@ public class RoutingEngine extends Thread {
 
         OsmNodeNamed n = new OsmNodeNamed(listOne.get(0).crosspoint);
         n.name = wpt1.name;
-        n.selev = minIdx != -1 ? (short) (minSElev + (int) diff) : Short.MIN_VALUE;
+        n.selev = minIdx != -1 ? (short) (minSElev + (int) (diff < 0 ? diff - 0.5 : diff + 0.5)) : Short.MIN_VALUE;
         if (engineMode == BROUTER_ENGINEMODE_GETINFO) {
           n.nodeDescription = (start1 != null && start1.firstlink != null ? start1.firstlink.descriptionBitmap : null);
           t.pois.add(n);
@@ -490,7 +524,7 @@ public class RoutingEngine extends Thread {
 
       routingContext.useDynamicDistance = true;
       double searchRadius = (routingContext.roundTripDistance == null ? 1500 :routingContext.roundTripDistance);
-      double direction = (routingContext.startDirection == null ? -1 :routingContext.startDirection);
+      double direction = (routingContext.roundTripStartDirection == null ? (routingContext.startDirection == null ? -1 : routingContext.startDirection) : routingContext.roundTripStartDirection);
       double directionAdd = (routingContext.roundTripDirectionAdd == null ? ROUNDTRIP_DEFAULT_DIRECTIONADD :routingContext.roundTripDirectionAdd);
       if (direction == -1) direction = getRandomDirectionFromData(waypoints.get(0), searchRadius);
 
@@ -504,6 +538,7 @@ public class RoutingEngine extends Thread {
         onn.name = "rt1";
         waypoints.add(onn);
       } else {
+        waypoints.get(0).name = "from_rt";
         buildPointsFromCircle(waypoints, direction, searchRadius, routingContext.roundTripPoints == null ? 5 : routingContext.roundTripPoints);
       }
 
@@ -657,10 +692,6 @@ public class RoutingEngine extends Thread {
 
     logInfo("round trip execution time = " + (System.currentTimeMillis() - start) / 1000. + " seconds");
 
-    // for (AreaInfo ai: ais) {
-    //  System.out.println("\n" + ai.toString());
-    //}
-
     switch (preferredRandomType) {
       case AreaInfo.RESULT_TYPE_ELEV50:
         Collections.sort(ais, new Comparator<>() {
@@ -732,7 +763,7 @@ public class RoutingEngine extends Thread {
         String lastMsg = "";
         double tmpincline = 0;
         double startincline = 0;
-        double selev = track.nodes.get(startIdx - 2).getSElev();
+        double selev = track.nodes.get(startIdx > 1 ? startIdx - 2 : startIdx - 1).getSElev();
         boolean hasInclineTags = false;
         for (int i = startIdx - 1; i < endIdx + 1; i++) {
           OsmPathElement tmp = track.nodes.get(i);
@@ -903,7 +934,14 @@ public class RoutingEngine extends Thread {
       hasDirectRouting = true;
     }
     for (OsmNodeNamed wp : waypoints) {
-      if (hasInfo()) logInfo("wp=" + wp + (wp.wpttype == MatchedWaypoint.WAYPOINT_TYPE_DIRECT ? " beeline" : (wp.wpttype == MatchedWaypoint.WAYPOINT_TYPE_MEETING ? " via" : "")));
+      String type = "";
+      switch (wp.wpttype) {
+        case MatchedWaypoint.WAYPOINT_TYPE_DIRECT: type = " beeline"; break;
+        case MatchedWaypoint.WAYPOINT_TYPE_MEETING: type = " via"; break;
+        case MatchedWaypoint.WAYPOINT_TYPE_ROUNDTRIP: type = " roundtrip"; break;
+        default: break;
+      }
+      if (hasInfo()) logInfo("wp=" + wp + type);
       if (wp.wpttype == MatchedWaypoint.WAYPOINT_TYPE_DIRECT) hasDirectRouting = true;
     }
 
@@ -940,8 +978,16 @@ public class RoutingEngine extends Thread {
       }
 
       for (MatchedWaypoint mwp : matchedWaypoints) {
-        if (hasInfo() && matchedWaypoints.size() != nUnmatched)
-          logInfo("new wp=" + mwp.waypoint + " " + mwp.crosspoint + (mwp.wpttype == MatchedWaypoint.WAYPOINT_TYPE_DIRECT ? " beeline" : (mwp.wpttype == MatchedWaypoint.WAYPOINT_TYPE_MEETING ? " via" : "")));
+        if (hasInfo() && matchedWaypoints.size() != nUnmatched) {
+          String type = "";
+          switch (mwp.wpttype) {
+            case MatchedWaypoint.WAYPOINT_TYPE_DIRECT: type = " beeline"; break;
+            case MatchedWaypoint.WAYPOINT_TYPE_MEETING: type = " via"; break;
+            case MatchedWaypoint.WAYPOINT_TYPE_ROUNDTRIP: type = " roundtrip"; break;
+            default: break;
+          }
+          logInfo("new wp=" + mwp.waypoint + " " + mwp.crosspoint + type);
+        }
       }
 
       routingContext.checkMatchedWaypointAgainstNogos(matchedWaypoints);
@@ -976,10 +1022,6 @@ public class RoutingEngine extends Thread {
         lastTracks = new OsmTrack[matchedWaypoints.size() - 1];
         hasDirectRouting = true;
       }
-    }
-    for (MatchedWaypoint mwp : matchedWaypoints) {
-      //System.out.println(FormatGpx.getWaypoint(mwp.waypoint.ilon, mwp.waypoint.ilat, mwp.name, null));
-      //System.out.println(FormatGpx.getWaypoint(mwp.crosspoint.ilon, mwp.crosspoint.ilat, mwp.name+"_cp", null));
     }
 
     routingContext.hasDirectRouting = hasDirectRouting;
@@ -1338,7 +1380,7 @@ public class RoutingEngine extends Thread {
         indexback--;
         indexfore++;
       }
-      //System.out.println("snap round result " + indexback + ": " + bBackRoundAbout + " - " + indexfore + "; " + bForeRoundAbout + " pts " + differentLanePoints);
+
       if (bCheckRoundAbout) {
 
         tmpback = tt.nodes.get(--indexback);

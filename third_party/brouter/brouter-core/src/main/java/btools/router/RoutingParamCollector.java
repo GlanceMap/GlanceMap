@@ -38,6 +38,8 @@ public class RoutingParamCollector {
           wplist.get(wplist.size() - 1).wpttype = MatchedWaypoint.WAYPOINT_TYPE_DIRECT;
         } else if (lonLat[2].equals("m")) {
           wplist.get(wplist.size() - 1).wpttype = MatchedWaypoint.WAYPOINT_TYPE_MEETING;
+        } else if (lonLat[2].equals("r")) {
+          wplist.get(wplist.size() - 1).wpttype = MatchedWaypoint.WAYPOINT_TYPE_ROUNDTRIP;
         } else {
           wplist.get(wplist.size() - 1).name = lonLat[2];
           wplist.get(wplist.size() - 1).wpttype = MatchedWaypoint.WAYPOINT_TYPE_MEETING;
@@ -107,8 +109,7 @@ public class RoutingParamCollector {
    */
   public Map<String, String> getUrlParams(String url) throws UnsupportedEncodingException {
     Map<String, String> params = new HashMap<>();
-    String decoded = URLDecoder.decode(url, "UTF-8");
-    StringTokenizer tk = new StringTokenizer(decoded, "?&");
+    StringTokenizer tk = new StringTokenizer(url, "?&");
     while (tk.hasMoreTokens()) {
       String t = tk.nextToken();
       StringTokenizer tk2 = new StringTokenizer(t, "=");
@@ -116,7 +117,7 @@ public class RoutingParamCollector {
         String key = tk2.nextToken();
         if (tk2.hasMoreTokens()) {
           String value = tk2.nextToken();
-          params.put(key, value);
+          params.put(key, URLDecoder.decode(value, "UTF-8"));
         }
       }
     }
@@ -207,6 +208,8 @@ public class RoutingParamCollector {
           rctx.forceUseStartDirection = true;
         } else if (key.equals("direction")) {
           rctx.startDirection = Integer.valueOf(value);
+        } else if (key.equals("roundTripStartDirection")) {
+          rctx.roundTripStartDirection = Integer.valueOf(value);
         } else if (key.equals("roundTripDistance")) {
           rctx.roundTripDistance = Integer.valueOf(value);
         } else if (key.equals("roundTripDirectionAdd")) {

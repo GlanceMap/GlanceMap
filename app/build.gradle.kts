@@ -208,12 +208,12 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("earth.worldwind:worldwind:2.2.1") {
+    implementation("earth.worldwind:worldwind:2.2.3") {
         // Mapsforge provides the same AndroidSVG classes.
         exclude(group = "com.caverock", module = "androidsvg-aar")
     }
     // JVM counterpart of Android's built-in JSON classes for draft checkpoint regression tests.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // JVM XmlPull parser; android.jar only has stubs, so GPX parsing returned empty tracks in unit tests.
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     implementation(platform(libs.compose.bom))

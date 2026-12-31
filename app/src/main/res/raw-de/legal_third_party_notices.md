@@ -19,7 +19,7 @@ Dieses Dokument behandelt Open-Source-Software und -Ressourcen der Uhr-App (`app
 | Checker Framework annotations | `org.checkerframework:checker-qual` | MIT License | https://github.com/typetools/checker-framework |
 | Timber | `com.jakewharton.timber:timber` | Apache License 2.0 | https://github.com/JakeWharton/timber |
 | AndroidSVG | `com.caverock:androidsvg` | Apache License 2.0 | https://github.com/BigBadaboom/androidsvg |
-| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.1`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0; bundled GLU and atmosphere code include the licences below | https://github.com/WorldWindEarth/WorldWindKotlin |
+| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.3`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0; bundled GLU and atmosphere code include the licences below | https://github.com/WorldWindEarth/WorldWindKotlin |
 | Mapsforge | `com.github.mapsforge.mapsforge:*` (`mapsforge-map`, `mapsforge-map-android`, `mapsforge-themes` usw.) | LGPL-3.0-or-later (mit von Mapsforge im Projekt-README erklärter Ausnahme für statisches Linken/abgeleitete Werke) | https://github.com/mapsforge/mapsforge |
 | MapLibre Native Android | `org.maplibre.gl:*` (`android-sdk`, `android-sdk-geojson`, `android-sdk-turf`, `maplibre-android-gestures`) | BSD 2-Clause License | https://github.com/maplibre/maplibre-native |
 | BRouter | Eingebundene Module `:brouter-core`, `:brouter-codec`, `:brouter-expressions`, `:brouter-mapaccess`, `:brouter-util` aus `third_party/brouter/*` | MIT License | https://github.com/abrensch/brouter |
@@ -51,7 +51,7 @@ Diese Datei unterstützt die interne Prüfung transitiver Abhängigkeiten über 
 
 ## WorldWind Kotlin
 
-- Version: 2.2.1, mit worldwind-assets 1.1.0.
+- Version: 2.2.3, mit worldwind-assets 1.1.0.
 - Quelle: https://github.com/WorldWindEarth/WorldWindKotlin
 - Lizenz: Apache-2.0.
 - Die transitiven Laufzeitabhängigkeiten sind in `RUNTIME_DEPENDENCIES_RESOLVED.txt` aufgeführt.

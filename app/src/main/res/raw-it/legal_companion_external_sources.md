@@ -74,7 +74,7 @@ Questo file elenca siti web e API di terzi usati dall'app companion per download
 
 ## 7) Vista terreno 3D opzionale (verificato il 2026-11-01)
 
-- Il rendering avviene sul dispositivo tramite WorldWind Kotlin 2.2.1 (Apache-2.0); vedi le note di terzi. I servizi predefiniti di immagini e altimetria di WorldWind non vengono usati.
+- Il rendering avviene sul dispositivo tramite WorldWind Kotlin 2.2.3 (Apache-2.0); vedi le note di terzi. I servizi predefiniti di immagini e altimetria di WorldWind non vengono usati.
 - Mappe offline: le immagini provengono dalla mappa e dal tema locali selezionati e l'altimetria da file locali. Le mappe offline non usano mai altimetria online.
 - Mappe raster online: le tessere sono richieste direttamente al fornitore selezionato, la cui attribuzione rimane visibile. I fornitori con stili vettoriali non sono supportati in 3D.
 - Se attivata con una mappa online, l'altimetria online usa tessere Terrarium di Mapterhorn da `tiles.mapterhorn.com`.

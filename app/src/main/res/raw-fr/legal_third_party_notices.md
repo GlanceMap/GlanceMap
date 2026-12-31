@@ -19,7 +19,7 @@ Ce document couvre les logiciels et ressources libres utilisés par l’appli mo
 | Checker Framework annotations | `org.checkerframework:checker-qual` | MIT License | https://github.com/typetools/checker-framework |
 | Timber | `com.jakewharton.timber:timber` | Apache License 2.0 | https://github.com/JakeWharton/timber |
 | AndroidSVG | `com.caverock:androidsvg` | Apache License 2.0 | https://github.com/BigBadaboom/androidsvg |
-| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.1`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0 ; le code GLU et le modèle d’atmosphère intégrés comprennent les licences ci-dessous | https://github.com/WorldWindEarth/WorldWindKotlin |
+| WorldWind Kotlin | `earth.worldwind:worldwind:2.2.3`, `earth.worldwind:worldwind-assets:1.1.0` | Apache License 2.0 ; le code GLU et le modèle d’atmosphère intégrés comprennent les licences ci-dessous | https://github.com/WorldWindEarth/WorldWindKotlin |
 | Mapsforge | `com.github.mapsforge.mapsforge:*` (`mapsforge-map`, `mapsforge-map-android`, `mapsforge-themes`, etc.) | LGPL-3.0-or-later (avec dérogation annoncée par Mapsforge pour liaison statique/œuvres dérivées dans le README) | https://github.com/mapsforge/mapsforge |
 | MapLibre Native Android | `org.maplibre.gl:*` (`android-sdk`, `android-sdk-geojson`, `android-sdk-turf`, `maplibre-android-gestures`) | BSD 2-Clause License | https://github.com/maplibre/maplibre-native |
 | BRouter | Modules intégrés `:brouter-core`, `:brouter-codec`, `:brouter-expressions`, `:brouter-mapaccess`, `:brouter-util` de `third_party/brouter/*` | MIT License | https://github.com/abrensch/brouter |
@@ -51,7 +51,7 @@ Ce fichier aide à examiner les dépendances transitives au-delà des familles p
 
 ## WorldWind Kotlin (vue de terrain 3D)
 
-- Version : 2.2.1, avec worldwind-assets 1.1.0.
+- Version : 2.2.3, avec worldwind-assets 1.1.0.
 - Source : https://github.com/WorldWindEarth/WorldWindKotlin
 - Licence : Apache-2.0.
 - Les dépendances transitives à l’exécution figurent dans `RUNTIME_DEPENDENCIES_RESOLVED.txt`.
