@@ -74,7 +74,7 @@ This file lists third-party websites and APIs used by the companion app for down
 
 ## 7) Optional 3D terrain view (reviewed 2026-11-01)
 
-- Rendered on the device by WorldWind Kotlin 2.2.1 (Apache-2.0); see the third-party notices.
+- Rendered on the device by WorldWind Kotlin 2.2.3 (Apache-2.0); see the third-party notices.
   WorldWind's default imagery and elevation services are not used.
 - Offline maps: imagery comes from the selected local map and theme, and elevation from
   local elevation files. Offline maps never use network elevation.

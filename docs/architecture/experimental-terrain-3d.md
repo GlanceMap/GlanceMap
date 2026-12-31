@@ -54,7 +54,7 @@ imagery and DEM caches remain allocated, and uncompressed DEM copies stay mapped
 imagery requests are cancelled while the screen is off. A synchronous tile
 render already executing may finish before cancellation takes effect.
 
-WorldWind 2.2.1 uses offline 256-pixel Mapsforge tiles from the selected map and
+WorldWind 2.2.3 uses offline 256-pixel Mapsforge tiles from the selected map and
 the chosen 3D theme on a single worker, with duplicate in-flight requests coalesced.
 Requests made for a newer view are drawn first; within one view WorldWind's
 request order is kept, so coarse fallback tiles still fill the screen before
@@ -92,7 +92,8 @@ including where Detailed terrain is present, to avoid claiming uniform 1-second
 resolution across fallback boundaries. Coarse elevation grids spanning more than
 four HGT files are omitted. The WorldWind resource-cache capacity is one eighth
 of maximum heap, capped at 32 MiB and floored at 1 MiB; it is a cache capacity,
-not a measured GPU allocation. The earlier 16 MiB cap held about 64 256-pixel
+not a measured GPU allocation. Since WorldWind 2.2.3, images drawn in the current or
+previous frame are never evicted, so a view that needs more goes over it for a while. The earlier 16 MiB cap held about 64 256-pixel
 images, fewer than a tilted horizon view and its fallbacks need, so with saved
 images loading quickly they were evicted and reloaded continuously and the map
 flickered. Diagnostics report `texture_cache_capacity`,

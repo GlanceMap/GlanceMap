@@ -210,10 +210,10 @@ dev.icerock.moko:graphics-android:0.10.2
 dev.icerock.moko:graphics:0.10.2
 dev.icerock.moko:resources-android:0.27.1
 dev.icerock.moko:resources:0.27.1
-earth.worldwind:worldwind-android:2.2.1
+earth.worldwind:worldwind-android:2.2.3
 earth.worldwind:worldwind-assets-android:1.1.0
 earth.worldwind:worldwind-assets:1.1.0
-earth.worldwind:worldwind:2.2.1
+earth.worldwind:worldwind:2.2.3
 io.github.missioncommand:mil-sym-android:2.11.1
 io.github.pdvrieze.xmlutil:core-jvm:1.0.2.1
 io.github.pdvrieze.xmlutil:core:1.0.2.1
