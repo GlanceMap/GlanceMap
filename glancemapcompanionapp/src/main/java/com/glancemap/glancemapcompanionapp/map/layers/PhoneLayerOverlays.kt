@@ -59,7 +59,7 @@ internal data class LayerOverlaySpec(
     /** The saved choice, kept while [block] stops the overlay from being shown. */
     val chosen: Boolean,
     val block: LayerOverlayBlock?,
-    /** What to know about the overlay while it is shown. */
+    /** What to know about the overlay, shown under the tiles for a moment after it is switched on. */
     @param:StringRes val note: Int,
     val onChange: (Boolean) -> Unit,
 ) {
@@ -77,13 +77,14 @@ internal fun layerOverlayBlock(
         else -> null
     }
 
-/** The line under the tiles: why the tapped overlay is unavailable, otherwise the shown overlays' notes. */
-internal fun layerOverlayMessages(
+/** The sentence of the overlay tapped last: why it is unavailable, or its note once it is on. */
+@StringRes
+internal fun layerOverlayMessage(
     specs: List<LayerOverlaySpec>,
     explainedId: String?,
-): List<Int> {
-    val block = specs.firstOrNull { it.id == explainedId }?.block
-    return if (block != null) listOf(block.reason) else specs.filter { it.active }.map { it.note }
+): Int? {
+    val spec = specs.firstOrNull { it.id == explainedId } ?: return null
+    return spec.block?.reason ?: spec.note.takeIf { spec.active }
 }
 
 /** The Overlays row: tap toggles, long-press opens the same edit mode as the shortcuts. */

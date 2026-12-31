@@ -27,7 +27,7 @@ internal fun slopeOverlayBlock(
 
 /**
  * The Slope shortcut switches the existing map setting, so a slope overlay turned on before keeps showing. It is
- * greyed with its reason where slope cannot be drawn, and its note stays under the shortcuts while it is shown.
+ * greyed with its reason where slope cannot be drawn, and its note shows under the shortcuts when it is switched on.
  */
 internal fun layerSlopeSpec(
     state: MapToolsLayerState,

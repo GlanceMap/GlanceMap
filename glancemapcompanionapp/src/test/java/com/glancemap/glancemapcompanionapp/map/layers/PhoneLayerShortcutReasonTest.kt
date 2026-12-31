@@ -21,10 +21,19 @@ class PhoneLayerShortcutReasonTest {
     @Test
     fun aSecondTapClosesTheReasonAndAnotherGreyedTileShowsItsOwn() {
         val contours = PhoneLayerShortcut.CONTOURS
-        assertEquals(contours, layerExplainedAfterTap(null, contours, greyed = true))
-        assertNull(layerExplainedAfterTap(contours, contours, greyed = true))
+        assertEquals(contours, layerExplainedAfterTap(null, contours, greyed = true, turnsOn = true))
+        assertNull(layerExplainedAfterTap(contours, contours, greyed = true, turnsOn = true))
         val other = PhoneLayerShortcut.HILLSHADE
-        assertEquals(other, layerExplainedAfterTap(contours, other, greyed = true))
-        assertNull(layerExplainedAfterTap(contours, other, greyed = false))
+        assertEquals(other, layerExplainedAfterTap(contours, other, greyed = true, turnsOn = true))
+    }
+
+    @Test
+    fun switchingATileOnShowsItsSentenceAndSwitchingItOffShowsNone() {
+        val slope = PhoneLayerShortcut.SLOPE
+        val magnifier = PhoneLayerShortcut.MAGNIFIER
+        assertEquals(slope, layerExplainedAfterTap(magnifier, slope, greyed = false, turnsOn = true))
+        // It was greyed a moment ago and can be used again.
+        assertEquals(slope, layerExplainedAfterTap(slope, slope, greyed = false, turnsOn = true))
+        assertNull(layerExplainedAfterTap(slope, slope, greyed = false, turnsOn = false))
     }
 }

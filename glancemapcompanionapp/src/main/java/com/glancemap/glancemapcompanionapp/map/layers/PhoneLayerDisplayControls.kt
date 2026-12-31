@@ -71,7 +71,7 @@ internal data class LayerShortcutSpec(
     val enabled: Boolean,
     /** Why a greyed shortcut cannot be used, shown under the tiles when it is tapped. */
     @param:StringRes val reason: Int? = null,
-    /** What to know about the shortcut's layer, shown under the tiles while it is on. */
+    /** What to know about the shortcut's layer, shown under the tiles for a moment after it is switched on. */
     @param:StringRes val note: Int? = null,
     val onClick: () -> Unit,
 )
@@ -230,7 +230,7 @@ internal fun LayerShortcuts(
             modifier = modifier,
             onClick = {
                 val greyed = !spec.enabled && spec.reason != null
-                explained = layerExplainedAfterTap(explained, spec.shortcut, greyed)
+                explained = layerExplainedAfterTap(explained, spec.shortcut, greyed, turnsOn = !spec.checked)
                 if (spec.enabled) spec.onClick()
             },
             onLongClick = { edit.onChange(true) },

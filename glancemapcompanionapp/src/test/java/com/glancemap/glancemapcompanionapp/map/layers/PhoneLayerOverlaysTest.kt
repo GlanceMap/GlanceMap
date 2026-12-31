@@ -53,17 +53,19 @@ class PhoneLayerOverlaysTest {
     }
 
     @Test
-    fun messageGivesTheReasonAfterATapAndTheWarningWhileShown() {
+    fun messageIsOnlyThatOfTheOverlayTappedLast() {
         preference.update(PhoneTileOverlay.SEAMARKS, true)
         val shown = seamarks(block = null)
         val blocked = seamarks(LayerOverlayBlock.TERRAIN_3D)
 
-        assertEquals(listOf(R.string.map_layer_overlay_seamarks_note), layerOverlayMessages(listOf(shown), null))
-        assertEquals(emptyList<Int>(), layerOverlayMessages(listOf(blocked), null))
-        val reason = listOf(R.string.map_layer_overlay_unavailable_3d)
-        assertEquals(reason, layerOverlayMessages(listOf(blocked), blocked.id))
+        assertNull(layerOverlayMessage(listOf(shown), null))
+        assertNull(layerOverlayMessage(listOf(blocked), null))
+        assertEquals(R.string.map_layer_overlay_unavailable_3d, layerOverlayMessage(listOf(blocked), blocked.id))
         // Once the overlay can be shown again, the old reason gives way to its note.
-        assertEquals(listOf(shown.note), layerOverlayMessages(listOf(shown), shown.id))
+        assertEquals(R.string.map_layer_overlay_seamarks_note, layerOverlayMessage(listOf(shown), shown.id))
+        val other = shown.copy(id = "other", note = R.string.map_layer_overlay_names_note)
+        assertEquals(other.note, layerOverlayMessage(listOf(shown, other), other.id))
+        assertNull(layerOverlayMessage(listOf(shown, other.copy(chosen = false)), other.id))
     }
 
     @Test

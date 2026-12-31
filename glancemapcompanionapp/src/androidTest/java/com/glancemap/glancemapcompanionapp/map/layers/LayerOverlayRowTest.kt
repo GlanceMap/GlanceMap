@@ -37,9 +37,13 @@ class LayerOverlayRowTest {
         composeRule.setContent { MaterialTheme { LayerOverlayRow(LayerOverlayRowState(listOf(spec()))) } }
         val tile = composeRule.onNodeWithTag("layer-overlay-marks")
         val reason = composeRule.activity.getString(LayerOverlayBlock.NO_INTERNET.reason)
+        val note = composeRule.activity.getString(R.string.map_layer_overlay_seamarks_note)
 
         tile.assertIsEnabled().assertIsNotSelected().performTouchInput { click() }
         tile.assertIsSelected()
+        composeRule.onNodeWithText(note).assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(6_000)
+        composeRule.onNodeWithText(note).assertDoesNotExist()
         composeRule.runOnIdle { block.value = LayerOverlayBlock.NO_INTERNET }
         tile
             .assertIsNotEnabled()

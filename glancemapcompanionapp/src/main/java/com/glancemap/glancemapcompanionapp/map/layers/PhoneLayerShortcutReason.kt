@@ -54,26 +54,30 @@ internal fun hillshadeUnavailableReason(
         else -> null
     }
 
-/** Why the greyed shortcut just tapped is unavailable, otherwise the note of a shortcut that is on. */
+/** The sentence of the shortcut tapped last: why it is unavailable, or its note once it is on. */
 @StringRes
 internal fun layerShortcutMessage(
     visible: List<LayerShortcutSpec>,
     explained: PhoneLayerShortcut?,
 ): Int? {
-    val reason = visible.firstOrNull { it.shortcut == explained && !it.enabled }?.reason
-    return reason ?: visible.firstOrNull { it.checked && it.note != null }?.note
+    val spec = visible.firstOrNull { it.shortcut == explained } ?: return null
+    return if (spec.enabled) spec.note.takeIf { spec.checked } else spec.reason
 }
 
-/** The tile whose reason shows after a tap on [tapped]: a greyed one, unless this tap closes its own reason. */
+/**
+ * The tile whose sentence shows after a tap on [tapped], in place of any other tile's: one that this tap switches on,
+ * or a greyed one, unless this tap closes its own reason. Switching a tile off shows none.
+ */
 internal fun <T> layerExplainedAfterTap(
     explained: T?,
     tapped: T,
     greyed: Boolean,
-): T? = tapped.takeIf { greyed && it != explained }
+    turnsOn: Boolean,
+): T? = tapped.takeIf { if (greyed) it != explained else turnsOn }
 
 /**
- * Takes the reason of the [explained] tile away after a few seconds, since a greyed tile cannot be switched on to
- * clear it. Another tile starts the time again. It lasts longer where the accessibility settings ask for that.
+ * Takes the sentence of the [explained] tile away after a few seconds. Another tile starts the time again. It lasts
+ * longer where the accessibility settings ask for that.
  */
 @Composable
 internal fun LayerReasonTimeout(

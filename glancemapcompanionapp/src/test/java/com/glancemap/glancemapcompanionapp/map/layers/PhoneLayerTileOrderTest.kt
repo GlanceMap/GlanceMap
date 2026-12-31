@@ -255,7 +255,8 @@ class PhoneLayerTileOrderTest {
 
         val shown = layerSlopeSpec(offline.copy(hasElevationData = true), online = false) { changed = it }
         assertTrue(shown.enabled && shown.checked)
-        assertEquals(R.string.map_layer_overlay_slope_note, layerShortcutMessage(listOf(shown), explained = null))
+        assertEquals(R.string.map_layer_overlay_slope_note, layerShortcutMessage(listOf(shown), Shortcut.SLOPE))
+        assertEquals(null, layerShortcutMessage(listOf(shown), explained = null))
         shown.onClick()
         assertEquals(false, changed?.reliefOverlayEnabled)
     }

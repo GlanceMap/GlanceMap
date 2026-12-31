@@ -85,7 +85,8 @@ internal fun LayerOverlayRow(
             spec,
             modifier,
             onClick = {
-                explainedId = layerExplainedAfterTap(explainedId, spec.id, greyed = spec.block != null)
+                val greyed = spec.block != null
+                explainedId = layerExplainedAfterTap(explainedId, spec.id, greyed, turnsOn = !spec.chosen)
                 if (spec.block == null) spec.onChange(!spec.chosen)
             },
             onLongClick = onEdit,
@@ -100,7 +101,7 @@ internal fun LayerOverlayRow(
             row.showsGrid -> LayerTileGrid(row.specs, tile = tile)
             else -> ScrollingOverlayTiles(row.specs, tile)
         }
-        layerOverlayMessages(row.specs, explainedId).forEach { message ->
+        layerOverlayMessage(row.specs, explainedId)?.let { message ->
             Text(
                 stringResource(message),
                 Modifier.testTag("layer-overlay-message").semantics { liveRegion = LiveRegionMode.Polite },
