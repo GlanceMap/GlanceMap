@@ -129,8 +129,8 @@ The long frame comes from a MapLibre bug, found by reading its source on 2026-12
 `ImageManager::addImage` copies the whole list of icon names for every icon it adds, on the render thread, and
 `removeImage` does the same for every icon it removes (13.6.1 did not). The time grows with the square of the number of
 icons, and Seamap's sheet has 5,354. The same copying takes 1 to 2 seconds on a recent Mac, which fits 10 seconds or more on
-that phone; it has not been profiled there. 13.8.1 and MapLibre's main branch still had it on that date. Avoiding it in the
-app would mean leaving chart symbols out or loading each one on demand, so it needs a fix in MapLibre.
+that phone; it has not been profiled there. 13.8.1 and MapLibre's main branch still had it on that date, and 13.9.0 has the
+same code. Avoiding it in the app would mean leaving chart symbols out or loading each one on demand, so it needs a fix in MapLibre.
 
 Online maps normally replace each other's style in the same MapLibre view. Leaving a map that has its own style
 (`styleUrl`) opens a fresh view instead (`rememberPhoneMapLibreShownStyle`). In the same view, MapLibre removes Seamap's
