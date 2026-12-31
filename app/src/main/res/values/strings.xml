@@ -1965,7 +1965,7 @@
     <string name="settings_test_unavailable">"Test unavailable"</string>
     <string name="settings_testing">"Testing %1$s"</string>
     <string name="settings_thanks_to_openandromaps_elevate_openhiking_tiramisu_hike_ride_sight_op">"Thanks to OpenAndroMaps, Elevate, OpenHiking, Tiramisu, Hike, Ride &amp; Sight, OpenStreetMap, Refuges.info, Overpass, Mapsforge and BRouter."</string>
-    <string name="settings_the_first_full_screen_page_keeps_turn_guidance">"The first full-screen page keeps turn guidance."</string>
+    <string name="settings_the_first_full_screen_page_keeps_turn_guidance">"The first full screen page keeps turn guidance."</string>
     <string name="settings_theme_icon">"Theme icon"</string>
     <string name="settings_theme_style">"Theme style"</string>
     <string name="settings_themes_can_misread_terrain_or_paths_verify_with_local_conditions_and_o">"Themes can misread terrain or paths. Verify with local conditions and other sources."</string>
@@ -2060,7 +2060,7 @@
 
     <!-- Full-screen shortcut chips use compact mode labels; accessibility actions give the full description. -->
     <!-- Send to Watch is the unchanged screen title in the companion phone app. -->
-    <string name="settings_fullscreen_mode">"Fullscreen mode"</string>
+    <string name="settings_fullscreen_mode">"Full screen mode"</string>
     <string name="settings_fullscreen_auto_mode">Auto-mode</string>
     <string name="settings_fullscreen_auto_delay">Delay: %1$ss</string>
     <string name="settings_choose_visible_controls">"Choose visible controls"</string>

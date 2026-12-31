@@ -45,7 +45,7 @@
     <string name="trip_day_finish_description">Finish Day %1$d</string>
     <string name="trip_day_finished">Day %1$d done</string>
     <string name="trip_day_finished_description">Day %1$d done. Tap to undo.</string>
-    <string name="trip_tab_profile_description">Trip elevation profile, coloured per day. Tap a day to select it. Drag a night’s dot to move where a day ends.</string>
+    <string name="trip_tab_profile_description">Trip elevation profile, colored per day. Tap a day to select it. Drag a night’s dot to move where a day ends.</string>
     <string name="trip_tab_day_done_short">D%1$d ✓</string>
     <string name="day_done_badge">Done</string>
     <string name="day_done_mark">Mark Day %1$d done</string>

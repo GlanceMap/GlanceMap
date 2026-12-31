@@ -15,7 +15,7 @@
     <string name="map_conditions_line_unavailable">%1$s: unavailable, retrying</string>
     <string name="map_conditions_radar_time">Image from %1$s (local time).</string>
     <string name="map_conditions_radar_source">Rain and snow from the radars of the US National Weather Service (NOAA). Mainland US only.</string>
-    <string name="map_conditions_radar_source_europe">Rain and snow from European weather radars, combined by EUMETNET OPERA (CC BY 4.0), coloured by GlanceMap. Shows the strongest echo at any height, so some may not reach the ground. Grey: no radar, such as most of Italy and Greece.</string>
+    <string name="map_conditions_radar_source_europe">Rain and snow from European weather radars, combined by EUMETNET OPERA (CC BY 4.0), colored by GlanceMap. Shows the strongest echo at any height, so some may not reach the ground. Grey: no radar, such as most of Italy and Greece.</string>
     <string name="map_conditions_radar_warning">The image can be late or incomplete. An empty map doesn’t mean it is dry.</string>
     <string name="map_conditions_hotspots_day">Satellite day: %1$s (UTC, so it may differ from your date).</string>
     <string name="map_conditions_hotspots_source">Heat seen by the NOAA-20 satellite, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS).</string>
@@ -30,7 +30,7 @@
     <string name="map_conditions_snow_note">Dark: snow in the last two clear views. Light: seen once. Grey: not seen for 10 days. It shows no depth and no avalanche danger.</string>
     <string name="map_conditions_snow_line">Snow seen up to %1$s</string>
     <string name="map_conditions_snow_day">Newest satellite day: %1$s (UTC). Each spot shows its last clear views from the 10 days up to then.</string>
-    <string name="map_conditions_snow_source">Snow seen by the NOAA-20 and NOAA-21 satellites, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), combined and coloured by GlanceMap. Points are about 500 m wide.</string>
+    <string name="map_conditions_snow_source">Snow seen by the NOAA-20 and NOAA-21 satellites, with imagery from NASA’s Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), combined and colored by GlanceMap. Points are about 500 m wide.</string>
     <string name="map_conditions_snow_warning">Small patches, snow under trees and fresh snow can be missing. Thin cloud and low winter sun can look like snow, more so further north. Grey: under cloud or too dark. It shows no snow depth, ice or avalanche danger: check the local bulletin.</string>
     <string name="map_conditions_where">Shown on 2D maps while the phone has internet. A comparison map can cover it.</string>
     <string name="map_conditions_turn_off">Turn off</string>

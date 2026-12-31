@@ -32,9 +32,9 @@
     <string name="map_layer_overlay_gps_traces">GPS traces</string>
     <string name="map_layer_overlay_gps_traces_note">Public GPS traces from OpenStreetMap. Not always a path.</string>
     <string name="map_layer_overlay_parks">Parks and reserves</string>
-    <string name="map_layer_overlay_parks_note">Parks and reserves in France, Switzerland, Bavaria and Norway only. No colour doesn’t mean no rules: check locally.</string>
+    <string name="map_layer_overlay_parks_note">Parks and reserves in France, Switzerland, Bavaria and Norway only. No color doesn’t mean no rules: check locally.</string>
     <string name="map_layer_overlay_quiet_zones">Wildlife quiet zones</string>
-    <string name="map_layer_overlay_quiet_zones_note">Switzerland and parts of Tyrol only. Stay out or keep to the trails, often only in winter (Tyrol: recommended 1 December to 15 April). No colour doesn’t mean no rules: check locally.</string>
+    <string name="map_layer_overlay_quiet_zones_note">Switzerland and parts of Tyrol only. Stay out or keep to the trails, often only in winter (Tyrol: recommended 1 December to 15 April). No color doesn’t mean no rules: check locally.</string>
     <string name="map_layer_overlay_unavailable_parks_area">No park data here: only France, Switzerland, Bavaria and Norway. Check local rules.</string>
     <string name="map_layer_overlay_unavailable_quiet_zones_area">No data here: only Switzerland and parts of Tyrol. Check local rules.</string>
     <string name="map_layer_overlay_slope_note">Slopes from 15°, from elevation data. Always judge the terrain yourself.</string>

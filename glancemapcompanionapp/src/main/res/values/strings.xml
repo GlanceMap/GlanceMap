@@ -213,7 +213,7 @@
     </string-array>
     <string-array name="whats_new_1_3_0_watch">
         <item>Added French, German, Spanish, Italian and Polish, with language selection.</item>
-        <item>Added fullscreen map controls and an auto-recenter shortcut.</item>
+        <item>Added full screen map controls and an auto-recenter shortcut.</item>
         <item>Added experimental 3D terrain and a hiking theme.</item>
         <item>Added support for custom Mapsforge themes sent from the phone.</item>
         <item>Improved recording continuity, GPS gap handling and sensor recovery.</item>
