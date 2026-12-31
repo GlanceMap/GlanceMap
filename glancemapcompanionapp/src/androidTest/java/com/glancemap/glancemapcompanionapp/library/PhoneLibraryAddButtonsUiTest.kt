@@ -73,6 +73,25 @@ class PhoneLibraryAddButtonsUiTest {
     }
 
     @Test
+    fun theButtonsAreEquallyHighInEveryTab() {
+        showLibrary()
+
+        fun height(
+            tab: PhoneLibraryFilter,
+            tag: String,
+        ): Int {
+            compose.runOnIdle { filter.value = tab }
+            return compose
+                .onNodeWithTag(tag)
+                .fetchSemanticsNode()
+                .size.height
+        }
+        val routes = height(PhoneLibraryFilter.GPX, "library-add-button")
+        assertEquals("POIs", routes, height(PhoneLibraryFilter.POIS, "library-download-pois-button"))
+        assertEquals("Maps", routes, height(PhoneLibraryFilter.MAPS, "library-download-map-button"))
+    }
+
+    @Test
     fun aSwitchTakesOnlyItsOwnButtonAwayAndLeavesTheMenuOpen() {
         showLibrary()
         compose.onNodeWithTag("library-list-menu").performClick()

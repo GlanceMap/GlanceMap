@@ -178,13 +178,13 @@ internal fun LibraryAddMenuItems(
 internal fun LibraryAddBar(adding: LibraryAddButtons) {
     val shown = adding.entries.filter { it in adding.shown }
     if (shown.isEmpty()) return
-    LibrarySlimBar {
+    LibrarySlimBar(librarySlimBarHeight()) {
         shown.forEachIndexed { index, entry ->
             if (index > 0) LibrarySlimBarDivider()
             val label = stringResource(entry.label)
             val modifier = Modifier.weight(1f).testTag("${entry.tag}-button")
             if (shown.size > 2) {
-                LibrarySlimBarStackedAction(entry.icon, label, adding.enabled(entry), modifier) { adding.onAdd(entry) }
+                LibrarySlimBarCompactAction(entry.icon, label, adding.enabled(entry), modifier) { adding.onAdd(entry) }
             } else {
                 LibrarySlimBarAction(entry.icon, label, adding.enabled(entry), modifier) { adding.onAdd(entry) }
             }
