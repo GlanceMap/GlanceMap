@@ -11,6 +11,8 @@ internal data class PhoneMapSearchResult(
     val label: String,
     val detail: String,
     val point: PhoneMapCoordinate,
+    /** A town, region or mountain rather than a shop, stop or street; only orders the list, so it is not saved. */
+    val isPlace: Boolean = false,
 )
 
 internal data class PhoneMapSearchControlState(

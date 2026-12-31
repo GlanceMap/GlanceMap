@@ -45,7 +45,7 @@ internal class PhonePhotonSearch {
                         .header("Accept-Language", language)
                         .build(),
                 ).readPhoneMapSearchResponse()
-        val results = parsePhonePhotonSearch(response)
+        val results = orderPhoneMapSearchResults(parsePhonePhotonSearch(response), request)
         synchronized(cache) {
             if (cache.size >= 32) cache.remove(cache.keys.first())
             cache[cacheKey] = results
@@ -155,7 +155,13 @@ private fun JsonObject.toSearchResult(): PhoneMapSearchResult {
         label = label.take(200),
         detail = detail.take(300),
         point = point,
+        isPlace = properties.isPhotonPlace(),
     )
+}
+
+private fun JsonObject.isPhotonPlace(): Boolean {
+    val town = searchText("type") in PHOTON_PLACE_TYPES
+    return town || searchText("osm_key") in PHOTON_NATURE_KEYS
 }
 
 private fun JsonObject.searchText(key: String): String =
@@ -166,3 +172,9 @@ private fun JsonObject.searchText(key: String): String =
         .orEmpty()
 
 private const val PHONE_SEARCH_RESPONSE_LIMIT = 256 * 1024
+
+/** Photon's address levels for towns and larger areas; the others are houses, streets and anything else. */
+private val PHOTON_PLACE_TYPES = setOf("country", "state", "county", "city", "district", "locality")
+
+/** Peaks, lakes and passes have no address level of their own. */
+private val PHOTON_NATURE_KEYS = setOf("natural", "mountain_pass")

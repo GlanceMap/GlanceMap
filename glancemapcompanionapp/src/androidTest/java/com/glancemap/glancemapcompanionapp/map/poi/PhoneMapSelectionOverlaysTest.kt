@@ -27,7 +27,7 @@ class PhoneMapSelectionOverlaysTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun weatherUsesThePointerAndSearchOnlyHidesTheWeatherCard() {
+    fun weatherUsesThePointerAndSearchHidesItWithTheWeatherCard() {
         val point = PhoneMapCoordinate(46.0, 7.0)
         var searchOpen by mutableStateOf(false)
         val events = mutableListOf<String>()
@@ -50,8 +50,33 @@ class PhoneMapSelectionOverlaysTest {
             assertEquals(listOf("weather:$point"), events)
             searchOpen = true
         }
-        pointer.assertIsDisplayed()
+        pointer.assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.weather_choose_location)).assertDoesNotExist()
+        compose.runOnIdle { searchOpen = false }
+        pointer.assertIsDisplayed()
+    }
+
+    @Test
+    fun searchHidesThePointerAndThePoiPromptUntilItCloses() {
+        val point = PhoneMapCoordinate(46.0, 7.0)
+        var searchOpen by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.fillMaxSize()) {
+                    PhoneMapSelectionOverlays(
+                        state = PhoneMapSelectionOverlayState(false, false, searchOpen, true, false, true, { point }),
+                        actions = PhoneMapSelectionOverlayActions({}, {}, {}, {}),
+                    )
+                }
+            }
+        }
+        val context = compose.activity
+        val pointer = compose.onNodeWithContentDescription(context.getString(R.string.map_pointer_content_description))
+        pointer.assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.map_poi_use_pointer)).assertDoesNotExist()
+        compose.runOnIdle { searchOpen = false }
+        pointer.assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.map_poi_use_pointer)).assertIsDisplayed()
     }
 
     @Test

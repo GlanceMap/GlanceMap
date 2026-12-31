@@ -52,15 +52,18 @@ internal fun BoxScope.PhoneMapSelectionOverlays(
     state: PhoneMapSelectionOverlayState,
     actions: PhoneMapSelectionOverlayActions,
 ) {
-    PhoneMapPointerOverlay(
-        showPointer =
-            state.detachedFromLocation ||
-                (!state.terrain && (state.weatherSelection || state.routePointSelection)),
-        poiCreationActive = state.poiCreationActive,
-        pointerCoordinate = state.pointer,
-        onSelectPoiAtPointer = actions.onSelectPoi,
-        onCancelPoi = actions.onCancelPoi,
-    )
+    // The search list covers the middle of the map, where the pointer and the POI prompt would show on top of it.
+    if (!state.searchOpen) {
+        PhoneMapPointerOverlay(
+            showPointer =
+                state.detachedFromLocation ||
+                    (!state.terrain && (state.weatherSelection || state.routePointSelection)),
+            poiCreationActive = state.poiCreationActive,
+            pointerCoordinate = state.pointer,
+            onSelectPoiAtPointer = actions.onSelectPoi,
+            onCancelPoi = actions.onCancelPoi,
+        )
+    }
     if (!state.terrain && state.weatherSelection && !state.searchOpen) {
         WeatherMapSelectionCard(
             onUseCenter = { actions.onSelectWeather(state.pointer()) },

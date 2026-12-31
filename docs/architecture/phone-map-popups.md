@@ -279,7 +279,8 @@ When B lies before A along the track, the rows follow the track: S → B, B → 
 The centre pointer (`PhoneMapPointerOverlay.kt`) is a 32 dp fine cross: four thin dark slate arms and a
 small open ring in the app green at the middle, all over a white casing so it stays legible on light and
 dark maps. The open centre leaves the exact point visible. 2D shows it once the map is moved away from
-your location; 3D only while live elevation or live distance is on. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
+your location; 3D only while live elevation or live distance is on. While the search is open, the pointer and the
+Add POI prompt are hidden, because they would show on top of the results; both return when it closes. In 3D it reads the ground drawn under it, so a ridge in front of the camera's target counts.
 
 ## Live metric chips
 

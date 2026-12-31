@@ -49,6 +49,21 @@ No Google SDK or credential configuration was added.
 This does not change routing, route discovery providers, offline maps, recording, GPS
 subscriptions or watch behavior. Address selection uses the existing map result callback.
 
+## Order of the results
+
+The online order is Photon's, biased to the map centre, with one correction (`orderPhoneMapSearchResults`).
+Photon prefers the exact spelling and hardly weighs distance, so "avila" typed without its accent listed villages
+in the Philippines and the United States and a pet shop before the city of Ávila. Results whose whole name is the
+searched text, ignoring accents and case, are therefore sorted among themselves: towns, regions and natural
+features such as peaks before shops, stops and streets, then the nearest to the map centre in steps of 10 km.
+Results with another name keep their place in the list, because sorting everything by distance put the town of
+Chamonix-Mont-Blanc below small namesakes. The correction only reorders the 20 results Photon returned; it cannot
+add a missing one. Weather's place search uses the same order, and without a place to search around it only moves
+towns up.
+
+Downloaded POIs that match are sorted by distance and mixed in one by one, POI first. French postal addresses
+found by IGN's geocoder keep its order.
+
 ## Official sources checked on 2026-10-17
 
 - [IGN geocoding service and public usage limit](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/geocodage/)
