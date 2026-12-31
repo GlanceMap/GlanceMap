@@ -1,11 +1,8 @@
 package com.glancemap.glancemapcompanionapp.hike
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -49,9 +46,11 @@ class PhoneHikeEmptyStateTest {
             ).map { compose.onNodeWithText(context.getString(it)) }
 
         val bounds = buttons.map { it.getUnclippedBoundsInRoot() }
-        val tops = bounds.map { it.top }
-        assertEquals(tops.sorted(), tops)
-        assertEquals("every action has the same width", 1, bounds.map { it.left to it.right }.distinct().size)
+        val (library, create, trip, trails) = bounds
+        assertEquals("first row", library.top, create.top)
+        assertEquals("second row", trip.top, trails.top)
+        assertTrue("two rows", trip.top >= library.bottom)
+        assertTrue("two columns", create.left >= library.right && trails.left >= trip.right)
         buttons.forEach { it.performClick() }
         compose.runOnIdle { assertEquals(listOf("library", "create", "trip", "trails"), chosen) }
     }
@@ -60,15 +59,12 @@ class PhoneHikeEmptyStateTest {
     @Test
     fun allFourFitThePanelsOpeningHeightOnAShortScreen() {
         compose.setContent {
-            val short = Configuration(LocalConfiguration.current).apply { screenHeightDp = 692 }
-            CompositionLocalProvider(LocalConfiguration provides short) {
-                Column(Modifier.width(336.dp)) { PhoneHikeEmptyState(PhoneHikeEmptyActions(), onFindTrails = {}) }
-            }
+            Column(Modifier.width(336.dp)) { PhoneHikeEmptyState(PhoneHikeEmptyActions(), onFindTrails = {}) }
         }
         val list = compose.onNodeWithTag("hike-empty-actions").getUnclippedBoundsInRoot()
-        val rows = compose.onAllNodes(hasClickAction())
-        rows.assertCountEquals(4)
-        assertEquals(8f, rows[0].getUnclippedBoundsInRoot().top.value, 0.5f)
+        val tiles = compose.onAllNodes(hasClickAction())
+        tiles.assertCountEquals(4)
+        assertEquals(8f, tiles[0].getUnclippedBoundsInRoot().top.value, 0.5f)
         assertTrue("bottom ${list.bottom}", list.bottom <= 168.dp)
     }
 }

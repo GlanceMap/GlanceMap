@@ -299,9 +299,10 @@ guidance card, and watch progress is on its own screen.
 another route is guided or being prepared, whose guidance card then shows its own Pause and Stop
 (`PhoneHikePlanHeader.kt`, `phoneHikeStartState`).
 
-With no activity open, the header says so and the panel offers four full-width rows of the same size, in this order: **Open route from Library**
+With no activity open, the header says so and the panel offers four tiles of the same size, two by two, in this order: **Open route from Library**
 (the GPX picker), **Create a new route** (the route builder, as New > Route > Create a new route), **Trip Plan** (its trip list) and
-**Find trails** (its Activity tab) (`PhoneHikeEmptyState.kt`, `PhoneHikeEmptyActions`).
+**Find trails** (its Activity tab) (`PhoneHikeEmptyState.kt`, `PhoneHikeEmptyActions`). A tile is 72 dp high, enough for
+its icon and two lines of text, so that both rows fit the panel's opening height on a short screen (168 dp on a Galaxy S8).
 
 **Plan as a trip** is a small chip at the bottom of a tab showing a whole GPX, after Send to Watch. A folder or received GPX is
 saved to the Library first, without becoming its selected route, because a trip's days point at Library routes; a received copy
