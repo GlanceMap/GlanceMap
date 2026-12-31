@@ -4,6 +4,7 @@ import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_BLUE_ARGB
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_COLOR_PALETTE_ARGB
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_ORANGE_ARGB
 import com.glancemap.glancemapcompanionapp.map.gpx.PHONE_GPX_RED_ARGB
+import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceEditState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxAppearanceOverride
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneGpxCustomizationState
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapGpxItem
@@ -61,11 +62,36 @@ class PhoneLibraryPresetFolderAppearanceTest {
         assertEquals(custom, saved.folderStyle(hike))
         assertEquals(PHONE_GPX_RED_ARGB, saved.colourOf("gpx/walk", recording))
         assertEquals(9f, saved.settingsForFile("gpx/walk", general, organization, recording).trackWidth)
-        // Inheriting the colour again keeps the general one rather than bringing the default back.
+        // A saved style without a colour, as Apply to all leaves it, shows the general one.
         val inherited = PhoneGpxCustomizationState(folderStyles = mapOf(hike to PhoneGpxAppearanceOverride()))
         assertEquals(general.trackColorArgb, inherited.colourOf("gpx/walk", recording))
         // Other presets keep their defaults.
         assertEquals(PHONE_GPX_BLUE_ARGB, saved.colourOf("gpx/ride", ride))
+    }
+
+    @Test
+    fun resetColorBringsAPresetFoldersOwnColourBack() {
+        PhoneLibraryPresetFolder.entries.forEach { preset ->
+            val state = editState(preset.id, isFolder = true)
+            val recoloured = PhoneGpxAppearanceOverride(trackColorArgb = general.trackColorArgb, trackWidth = 9f)
+            val reset = state.withDefaultColor(recoloured)
+
+            assertEquals(recoloured.copy(trackColorArgb = preset.defaultTrackColorArgb), reset)
+            // After Apply to all the folder has no colour of its own; its default can still come back.
+            assertEquals(preset.defaultAppearance, state.withDefaultColor(PhoneGpxAppearanceOverride()))
+            // Nothing to reset on an untouched folder, so no button.
+            assertNull(state.withDefaultColor(preset.defaultAppearance))
+        }
+    }
+
+    @Test
+    fun resetColorOnARouteOrUserFolderFollowsTheFolderAbove() {
+        listOf(editState("gpx/walk", isFolder = false), editState("mine", isFolder = true)).forEach { state ->
+            val reset = state.withDefaultColor(PhoneGpxAppearanceOverride(trackColorArgb = PHONE_GPX_RED_ARGB))
+
+            assertEquals(PhoneGpxAppearanceOverride(), reset)
+            assertNull(state.withDefaultColor(PhoneGpxAppearanceOverride(trackWidth = 9f)))
+        }
     }
 
     @Test
@@ -118,6 +144,18 @@ class PhoneLibraryPresetFolderAppearanceTest {
                 ).single()
 
         assertEquals(PHONE_GPX_BLUE_ARGB, overlay.settings?.trackColorArgb)
+    }
+
+    private fun editState(
+        key: String,
+        isFolder: Boolean,
+    ): PhoneGpxAppearanceEditState {
+        val target = PhoneLibraryGpxAppearanceTarget(key, key, isFolder, parentId = null)
+        return PhoneGpxAppearanceEditState(
+            general,
+            PhoneGpxAppearanceOverride(),
+            defaultColorArgb = target.defaultColorArgb,
+        )
     }
 
     private fun PhoneGpxCustomizationState.colourOf(

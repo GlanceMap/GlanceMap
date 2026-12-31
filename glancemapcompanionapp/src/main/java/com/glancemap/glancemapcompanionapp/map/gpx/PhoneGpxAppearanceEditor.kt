@@ -57,11 +57,19 @@ internal fun PhoneGpxGeneralAppearanceSettings(
     }
 }
 
+/** [defaultColorArgb] is the own colour of a preset folder, or null for anything that follows its parent's colour. */
 internal data class PhoneGpxAppearanceEditState(
     val inherited: PhoneMapGpxSettings,
     val override: PhoneGpxAppearanceOverride,
     @StringRes val hint: Int = R.string.gpx_appearance_inheritance_hint,
-)
+    val defaultColorArgb: Int? = null,
+) {
+    /** [draft] with its default colour back, or null when it already has it and there is nothing to reset. */
+    fun withDefaultColor(draft: PhoneGpxAppearanceOverride): PhoneGpxAppearanceOverride? {
+        val reset = draft.copy(trackColorArgb = defaultColorArgb)
+        return reset.takeIf { it != draft }
+    }
+}
 
 @Composable
 internal fun PhoneGpxAppearanceOverrideDialog(
@@ -79,7 +87,7 @@ internal fun PhoneGpxAppearanceOverrideDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(state.hint))
                 MapToolsGpxAppearanceSettings(effective) { next -> draft = draft.changedFrom(effective, next) }
-                PhoneGpxAppearanceResetControls(draft) { draft = it }
+                PhoneGpxAppearanceResetControls(draft, state.withDefaultColor(draft)) { draft = it }
             }
         },
         confirmButton = {
@@ -94,11 +102,12 @@ internal fun PhoneGpxAppearanceOverrideDialog(
 @Composable
 private fun PhoneGpxAppearanceResetControls(
     draft: PhoneGpxAppearanceOverride,
+    colorReset: PhoneGpxAppearanceOverride?,
     onChanged: (PhoneGpxAppearanceOverride) -> Unit,
 ) {
     val resets =
         listOf(
-            R.string.gpx_inherit_color.takeIf { draft.trackColorArgb != null } to draft.copy(trackColorArgb = null),
+            R.string.gpx_inherit_color.takeIf { colorReset != null } to (colorReset ?: draft),
             R.string.gpx_inherit_mode.takeIf { draft.colorMode != null } to draft.copy(colorMode = null),
             R.string.gpx_inherit_width.takeIf { draft.trackWidth != null } to draft.copy(trackWidth = null),
             R.string.gpx_inherit_opacity.takeIf { draft.trackOpacityPercent != null } to

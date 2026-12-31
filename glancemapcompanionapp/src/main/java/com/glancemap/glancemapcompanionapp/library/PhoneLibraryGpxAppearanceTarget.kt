@@ -13,7 +13,11 @@ internal data class PhoneLibraryGpxAppearanceTarget(
     val title: String,
     val isFolder: Boolean,
     val parentId: String?,
-)
+) {
+    /** The colour Reset color brings back on a preset folder; everything else follows its parent. */
+    val defaultColorArgb: Int?
+        get() = PhoneLibraryPresetFolder.of(key.takeIf { isFolder })?.defaultTrackColorArgb
+}
 
 @Composable
 internal fun LibraryGpxAppearanceDialog(
@@ -32,6 +36,7 @@ internal fun LibraryGpxAppearanceDialog(
             PhoneGpxAppearanceEditState(
                 customization.settingsForFolder(target.parentId, state.settings, organization),
                 current ?: PhoneGpxAppearanceOverride(),
+                defaultColorArgb = target.defaultColorArgb,
             ),
         onSave = { style ->
             val next = overrides + (target.key to style)

@@ -80,9 +80,10 @@ are blocked. Until the user saves an appearance, each draws its routes in its ow
 colour from the track palette (`PHONE_GPX_COLOR_PALETTE_ARGB`): Activity Hike orange,
 Activity Bike blue, My creation red. These defaults are computed, not saved
 (`PhoneGpxCustomizationState.folderStyle`), so existing installs get them too. A saved
-folder style replaces the default completely, so resetting its colour to inherit
-shows the general colour and does not bring the default back. Applying a general
-change to all saves the defaults first, so a new general colour also reaches them.
+folder style replaces the default completely. Reset color in the folder's appearance
+brings its own default colour back; on a route or a user folder it follows the folder
+above, or the general style. Applying a general change to all saves the defaults first,
+so a new general colour also reaches them, until Reset color is used.
 
 The route open in Activity is drawn as a line of its own (`hike/<id>`) in place of the Library's line. It takes the same
 appearance, the route's own or its folder's, so a change shows at once there too. A route that is not in the Library
