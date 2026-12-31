@@ -94,6 +94,7 @@ and one success in each of the three captures that contain the sensor's accuracy
 | `UNCALIBRATED_HOLD_MS` | `3000 ms` | Ignore short glitches after a sensor start |
 | `CALIBRATED_HOLD_MS` | `1000 ms` | Accuracy 2 or 3 must last before success is shown |
 | `HINT_INTERVAL_MS` | `24 h` | At most one hint a day |
+| `MAP_ON_TOP_HOLD_MS` | `2000 ms` | No pop-up may cover the map for this long before the hint opens |
 | `CALIBRATION_MOVE_MS` | `20000 ms` | Countdown for the movement |
 | `SETTINGS_MINIMUM_MOVE_MS` | `6000 ms` | Shortest movement when opened from the settings |
 

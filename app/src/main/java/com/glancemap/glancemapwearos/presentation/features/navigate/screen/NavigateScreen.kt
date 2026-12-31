@@ -1316,7 +1316,11 @@ internal fun NavigateScreen(
             compassViewModel = compassViewModel,
             settingsViewModel = settingsViewModel,
             visibility = compassHintVisibility,
-            canShow = isMapFreeForPrompt && effectiveNavMode == NavMode.COMPASS_FOLLOW && !showMissingMapPrompt,
+            canShow =
+                isMapFreeForPrompt &&
+                    locationPermissionState.hasLocationPermission &&
+                    effectiveNavMode == NavMode.COMPASS_FOLLOW &&
+                    !showMissingMapPrompt,
             isScreenActive = isScreenResumed && screenState.isInteractive,
         )
 
