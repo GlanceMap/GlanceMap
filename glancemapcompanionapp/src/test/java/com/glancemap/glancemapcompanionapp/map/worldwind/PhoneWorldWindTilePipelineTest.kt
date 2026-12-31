@@ -73,6 +73,26 @@ class PhoneWorldWindTilePipelineTest {
     }
 
     @Test
+    fun trimmingReadsEachTileTimeOnceSoAConcurrentReadCannotBreakTheSort() {
+        val reads = mutableMapOf<String, Int>()
+        val cache =
+            PhoneWorldWindDiskTileCache(
+                folder.newFolder(),
+                "1",
+                maximumBytes = 40,
+                // Every reading differs, as when another thread keeps touching the tiles.
+                lastModified = { file ->
+                    reads.merge(file.name, 1, Int::plus)
+                    reads.values.sum() * 7_919L % 101L
+                },
+            )
+        repeat(41) { cache.put(PhoneWorldWindTileKey("map", "theme", 1f, PhoneWorldWindTile(10, it, 0)), ByteArray(1)) }
+        assertEquals(41, reads.size)
+        assertEquals(setOf(1), reads.values.toSet())
+        assertEquals(36L, cache.usedBytes())
+    }
+
+    @Test
     fun concurrentRequestsShareOneRenderAndFailuresAreRetryable() =
         runBlocking {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

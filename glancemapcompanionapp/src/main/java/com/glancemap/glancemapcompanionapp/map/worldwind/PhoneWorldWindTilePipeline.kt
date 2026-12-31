@@ -45,6 +45,7 @@ internal class PhoneWorldWindDiskTileCache(
     private val version: String,
     val maximumBytes: Long = PHONE_WORLDWIND_DISK_CACHE_BYTES,
     private val onEviction: () -> Unit = {},
+    private val lastModified: (File) -> Long = File::lastModified,
 ) {
     private val lock = Any()
     private var used = tileFiles().sumOf(File::length)
@@ -79,7 +80,8 @@ internal class PhoneWorldWindDiskTileCache(
 
     private fun trim() =
         synchronized(lock) {
-            val files = tileFiles().sortedBy(File::lastModified)
+            // Each file's time is read once: another thread reading a tile changes it, which breaks a live sort.
+            val files = tileFiles().map { it to lastModified(it) }.sortedBy { it.second }.map { it.first }
             used = files.sumOf(File::length)
             // Trim below the limit so the next writes do not rescan the directory each time.
             val target = maximumBytes * TRIM_PERCENT / 100
