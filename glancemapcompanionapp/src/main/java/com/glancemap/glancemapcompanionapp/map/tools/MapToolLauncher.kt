@@ -20,7 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -242,8 +241,9 @@ private fun MapToolBarButton(
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    // Fades the green itself: Color.Transparent is a clear black, so the pill would turn grey on the way.
     val pillColor by animateColorAsState(
-        if (selected) colors.primaryContainer else Color.Transparent,
+        if (selected) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0f),
         label = "mapToolBarPill",
     )
     val contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant
