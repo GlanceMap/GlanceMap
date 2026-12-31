@@ -107,7 +107,8 @@ class RouteWeatherScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("Lakeside · 1500 m").assertExists()
+        // The icon before the height reads as its word.
+        compose.onNodeWithText("Lakeside · Elevation\u00A01500 m").assertExists()
         compose.onNodeWithText("Updated", substring = true).assertExists()
         compose.onNodeWithText("Cached", substring = true).assertExists()
         compose.onNodeWithText("Saved forecast, couldn't update.").assertExists()

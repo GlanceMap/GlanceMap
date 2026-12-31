@@ -121,7 +121,8 @@ The page is kept to what matters outdoors, in this order:
 1. One row of Here / Map chips picks the source; neither is selected before a place is chosen.
    Below it the place (a map-picked name, the town or area, or coordinates) with its height: the
    saved point's elevation when it has one, otherwise the terrain height Open-Meteo used
-   (`placeElevationMeters`). One muted line gives the update date and time ("Updated Fri 27 Nov,
+   (`placeElevationMeters`). The app's elevation icon stands before the height, and TalkBack
+   reads it as the word "Elevation". One muted line gives the update date and time ("Updated Fri 27 Nov,
    09:48") and the cached state.
 2. Today at a glance (`WeatherTodaySummary.kt`): temperature now, feels-like and condition;
    today's low and high, sunrise and sunset, and daylight left while the sun is up (not for a

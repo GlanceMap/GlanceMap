@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -37,8 +40,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneClockFormat
 
@@ -159,12 +166,7 @@ private fun WeatherPlaceAndStatus(state: RouteWeatherScreenState) {
     val forecast = state.weather.forecast
     if (forecast == null && state.placeLabel == null) return
     Column(Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp)) {
-        Text(
-            weatherPlace(state, forecast),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        WeatherPlaceLine(state, forecast)
         if (forecast != null) WeatherStatusLine(forecast, state.weather.isCached, state.isSavedSnapshot)
         if (state.weather.isStale) {
             Text(
@@ -176,16 +178,44 @@ private fun WeatherPlaceAndStatus(state: RouteWeatherScreenState) {
     }
 }
 
+/** The height follows the app's elevation icon, so the number explains itself; TalkBack reads the word instead. */
 @Composable
-private fun weatherPlace(
+private fun WeatherPlaceLine(
     state: RouteWeatherScreenState,
     forecast: WeatherForecast?,
-): String {
-    if (forecast == null) return state.placeLabel.orEmpty()
-    val place = weatherPlaceName(state.isSavedSnapshot, forecast)
-    return forecast.placeElevationMeters()?.let {
-        stringResource(R.string.route_weather_location, place, weatherHeight(it))
-    } ?: place
+) {
+    val place = forecast?.let { weatherPlaceName(state.isSavedSnapshot, it) } ?: state.placeLabel.orEmpty()
+    val height = forecast?.placeElevationMeters()?.let { weatherHeight(it) }
+    val placeBeforeHeight = stringResource(R.string.route_weather_location, place, "")
+    val elevationWord = stringResource(R.string.map_popup_stat_elevation)
+    Text(
+        text =
+            buildAnnotatedString {
+                if (height == null) {
+                    append(place)
+                } else {
+                    append(placeBeforeHeight)
+                    appendInlineContent(ELEVATION_ICON_ID, elevationWord)
+                    // No line break between the icon and its number.
+                    append("\u00A0$height")
+                }
+            },
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        inlineContent =
+            mapOf(
+                ELEVATION_ICON_ID to
+                    InlineTextContent(ELEVATION_ICON_SIZE) {
+                        Icon(
+                            Icons.Default.Terrain,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+            ),
+    )
 }
 
 @Composable
@@ -280,3 +310,8 @@ private fun WeatherAttribution(model: String?) {
 
 /** "Fri 27 Nov, " before the clock time, so the update always says which day it was. */
 private const val UPDATED_DATE_PREFIX = "EEE d MMM, "
+
+private const val ELEVATION_ICON_ID = "elevation"
+
+/** A little larger than the text, and growing with it. */
+private val ELEVATION_ICON_SIZE = Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)
