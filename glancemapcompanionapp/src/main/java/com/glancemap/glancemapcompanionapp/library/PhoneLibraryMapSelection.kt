@@ -64,6 +64,20 @@ internal fun LazyListScope.libraryMapSourceEntries(
     }
 }
 
+/** Whether a tab without rows says so itself; two tabs already do that in a section of their own. */
+internal fun libraryShowsEmptyEntry(
+    filter: PhoneLibraryFilter,
+    hasOfflineMaps: Boolean,
+    loading: Boolean,
+): Boolean =
+    when (filter) {
+        // "My creation" is always shown and carries its own empty state.
+        PhoneLibraryFilter.POIS -> false
+        // The offline maps section already says there are none yet; a search or folder without a match has to say so.
+        PhoneLibraryFilter.MAPS -> loading || hasOfflineMaps
+        else -> true
+    }
+
 @Composable
 private fun LibraryMapSectionHeader(
     @StringRes title: Int,

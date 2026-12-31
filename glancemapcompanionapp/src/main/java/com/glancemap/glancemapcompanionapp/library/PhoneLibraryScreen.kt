@@ -282,10 +282,11 @@ internal fun LazyListScope.libraryEntries(
     browser: PhoneLibraryBrowserPresentation,
 ) {
     val selection = browser.selection
-    // The POIs tab always shows "My creation", which carries its own empty state.
-    if (state.items.isEmpty() && state.filter != PhoneLibraryFilter.POIS) {
+    val loading = state.isLoading || (state.filter == PhoneLibraryFilter.GPX && mapState.gpx.isLoading)
+    val hasOfflineMaps = mapState.maps.offlineMaps.isNotEmpty()
+    if (state.items.isEmpty() && libraryShowsEmptyEntry(state.filter, hasOfflineMaps, loading)) {
         item(key = "empty") {
-            if (state.isLoading || (state.filter == PhoneLibraryFilter.GPX && mapState.gpx.isLoading)) {
+            if (loading) {
                 CircularProgressIndicator()
             } else {
                 Text(stringResource(R.string.library_entries_empty), style = MaterialTheme.typography.titleMedium)
