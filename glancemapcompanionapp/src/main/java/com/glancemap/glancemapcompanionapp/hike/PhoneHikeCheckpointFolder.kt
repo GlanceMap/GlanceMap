@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glancemap.glancemapcompanionapp.R
+import com.glancemap.glancemapcompanionapp.library.LIBRARY_ROW_GAP
 import com.glancemap.glancemapcompanionapp.library.PhoneLibraryTripPoiFolders
 import com.glancemap.glancemapcompanionapp.library.libraryRowBorder
 import com.glancemap.glancemapcompanionapp.library.libraryRowColors
@@ -81,8 +82,12 @@ internal fun PhoneHikeCheckpointLibrary(
     val open = folders.firstOrNull { it.routeId == openRouteId }
     BackHandler(enabled = open != null) { openRouteId = null }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // The filter chips above keep 8 dp free below them already.
+        Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(LIBRARY_ROW_GAP),
     ) {
         if (open == null) {
             if (tripFolders.isEmpty && folders.isEmpty()) Text(stringResource(R.string.hike_no_checkpoints))

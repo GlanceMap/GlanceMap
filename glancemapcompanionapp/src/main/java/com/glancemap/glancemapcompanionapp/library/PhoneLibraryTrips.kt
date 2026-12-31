@@ -123,15 +123,16 @@ internal fun LibraryTripRoutes(
     val query = browse.query.trim()
     val folders = trips.libraryFolders(state.organization, PhoneLibraryFilter.GPX, query)
     val rows = phoneLibraryFolderRows(folders, state, state.items, host.actions)
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize()) {
         // The same chip row as the file list, so Trips toggles off like any other filter.
         val onMap = phoneLibraryOnMapState(state.items, host.mapState)
         LibraryGpxGrouping(browse, onBrowse, onMap, onWatchCount, tripsAvailable = true)
         if (state.searchOpen) LibrarySearch(browse.query) { onBrowse(browse.copy(query = it)) }
         LazyColumn(
             Modifier.fillMaxSize().testTag("library-trip-list"),
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // The chips keep 8 dp free below them already.
+            contentPadding = PaddingValues(top = if (state.searchOpen) LIBRARY_ROW_GAP else 0.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(LIBRARY_ROW_GAP),
         ) {
             if (rows.isEmpty()) {
                 val message = if (query.isEmpty()) R.string.library_no_trip_routes else R.string.library_empty_title

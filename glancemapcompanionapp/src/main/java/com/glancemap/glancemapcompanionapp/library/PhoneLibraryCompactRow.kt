@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,6 +25,21 @@ import com.glancemap.glancemapcompanionapp.map.tools.MapToolsPanelState
 
 private val LIBRARY_ROW_BUTTON_SIZE = 48.dp
 private val LIBRARY_ROW_HEIGHT = 52.dp
+
+/** Between two rows of a Library list. The user chose 6 dp here, tighter than the 8 dp of other lists. */
+internal val LIBRARY_ROW_GAP = 6.dp
+
+/**
+ * For a filter chip row in a Library list, and for the item just above one: leaves out the list's own gap below it.
+ * Chips are drawn 32 dp high in a 48 dp touch area, so 8 dp stay free above and below them without it.
+ */
+internal fun Modifier.withoutLibraryRowGapBelow(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, (placeable.height - LIBRARY_ROW_GAP.roundToPx()).coerceAtLeast(0)) {
+            placeable.place(0, 0)
+        }
+    }
 
 /** The content of a Library list row: routes, POI files, categories and POIs, folders and offline maps. */
 internal fun Modifier.libraryRowContent(): Modifier {

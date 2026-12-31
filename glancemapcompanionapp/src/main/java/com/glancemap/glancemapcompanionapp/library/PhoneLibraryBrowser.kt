@@ -139,11 +139,12 @@ internal fun LibraryBrowserList(
         }
         searchWasOpen = state.searchOpen
     }
+    val topGap = if (libraryChipsLead(state, browse, actions)) 0.dp else 2.dp
     LazyColumn(
         Modifier.fillMaxSize().testTag("library-list"),
         state = listState,
-        contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(top = topGap, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(LIBRARY_ROW_GAP),
     ) {
         libraryBrowserHeaderEntries(state, mapState, mapActions, actions, browser.copy(searchFocus = searchFocus))
         if (state.filter == PhoneLibraryFilter.MAPS) {
@@ -163,6 +164,26 @@ internal fun LibraryBrowserList(
         }
     }
 }
+
+private fun librarySearchShown(
+    state: PhoneLibraryListState,
+    browse: PhoneLibraryBrowseState,
+): Boolean = state.searchOpen || browse.query.isNotEmpty()
+
+private fun libraryBannerShown(
+    state: PhoneLibraryListState,
+    actions: PhoneLibraryActions,
+): Boolean = state.filter == PhoneLibraryFilter.GPX && actions.watchSync?.state?.showsBanner == true
+
+private val PhoneLibraryFilter.hasFilterChips: Boolean
+    get() = this == PhoneLibraryFilter.GPX || this == PhoneLibraryFilter.POIS
+
+/** The filter chips are the list's first row, with no search row or watch banner above them. */
+private fun libraryChipsLead(
+    state: PhoneLibraryListState,
+    browse: PhoneLibraryBrowseState,
+    actions: PhoneLibraryActions,
+): Boolean = state.filter.hasFilterChips && !librarySearchShown(state, browse) && !libraryBannerShown(state, actions)
 
 /** Bundles show their back row and section picker above the search row. */
 internal fun librarySearchItemIndex(filter: PhoneLibraryFilter): Int {
@@ -209,10 +230,12 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
         item(key = "back-to-maps") { LibraryOfflineDataHeader(state, actions) }
         item(key = "offline-sections") { LibraryOfflineSections(browse, navigation.onBrowse) }
     }
-    if (state.searchOpen || browse.query.isNotEmpty()) {
+    val bannerShown = libraryBannerShown(state, actions)
+    if (librarySearchShown(state, browse)) {
+        val chipsNext = state.filter.hasFilterChips && !bannerShown
         item(key = "search") {
             val focus = browser.searchFocus?.let { Modifier.focusRequester(it) } ?: Modifier
-            LibrarySearch(browse.query, focus) {
+            LibrarySearch(browse.query, if (chipsNext) Modifier.withoutLibraryRowGapBelow().then(focus) else focus) {
                 navigation.onBrowse(browse.copy(query = it))
             }
         }
@@ -225,17 +248,21 @@ private fun LazyListScope.libraryBrowserHeaderEntries(
             item(key = "bavaria-trails") { BavariaTrailsOnPhone() }
         }
     }
-    actions.watchSync
-        ?.takeIf { state.filter == PhoneLibraryFilter.GPX && it.state.showsBanner }
-        ?.let { sync -> item(key = "watch-banner") { LibraryWatchActivityBanner(sync) } }
+    actions.watchSync?.takeIf { bannerShown }?.let { sync ->
+        item(key = "watch-banner") {
+            Box(Modifier.withoutLibraryRowGapBelow()) { LibraryWatchActivityBanner(sync) }
+        }
+    }
     if (state.filter == PhoneLibraryFilter.GPX) libraryGpxChipEntries(mapState, browser)
     if (state.filter == PhoneLibraryFilter.POIS) {
         item(key = "grouping") {
-            LibraryPoiGrouping(
-                checkpoints = false,
-                section = browse.poiSection,
-                onSection = { navigation.onBrowse(browse.copy(poiSection = it)) },
-            ) { navigation.onCheckpoints() }
+            Box(Modifier.withoutLibraryRowGapBelow()) {
+                LibraryPoiGrouping(
+                    checkpoints = false,
+                    section = browse.poiSection,
+                    onSection = { navigation.onBrowse(browse.copy(poiSection = it)) },
+                ) { navigation.onCheckpoints() }
+            }
         }
     }
 }
@@ -288,9 +315,12 @@ private fun LazyListScope.libraryGpxChipEntries(
     // While a chip filters the list, its row stays at the top so it can be turned off from anywhere.
     if (browse.filtersRoutes(PhoneLibraryFilter.GPX)) {
         stickyHeader(key = "grouping") {
-            Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) { chips() }
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.withoutLibraryRowGapBelow().fillMaxWidth(),
+            ) { chips() }
         }
     } else {
-        item(key = "grouping") { chips() }
+        item(key = "grouping") { Box(Modifier.withoutLibraryRowGapBelow()) { chips() } }
     }
 }

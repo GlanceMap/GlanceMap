@@ -252,6 +252,10 @@ a 360 dp wide phone in one of the app's languages. Sizes that keep content clear
 (an icon, a track, a tick, the dots of a grip), an inset that lines a divider up with the text beside it and distances
 inside a graph are not part of this scale.
 
+The Library lists are the one exception: the user chose 6 dp between their rows (`LIBRARY_ROW_GAP`). Filter chips are
+drawn 32 dp high in a 48 dp touch area, which leaves 8 dp free above and below them. A Library list therefore adds no gap
+of its own around its chip row (`withoutLibraryRowGapBelow`), so 8 dp is what you see.
+
 ## Settings controls
 
 - A number whose exact value matters (speeds, vertical rates, weights, resting energy) uses
