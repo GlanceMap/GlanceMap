@@ -90,6 +90,24 @@ class PhoneMapSearchUiTest {
     }
 
     @Test
+    fun theLoupeStaysWhereItIsWhenTheSearchOpens() {
+        setSearchContent(mutableStateOf(PhoneMapSearchUiState()), mutableStateOf(false), {}, {})
+        val label = composeRule.activity.getString(R.string.map_search_action)
+
+        fun loupe() =
+            composeRule
+                .onNodeWithContentDescription(label, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .boundsInRoot.center
+        val closed = loupe()
+        composeRule.onNodeWithTag("map-search-open").performClick()
+        composeRule.onNodeWithTag("map-search-input").assertIsFocused()
+        val open = loupe()
+        assertEquals("down", closed.y, open.y, 1f)
+        assertEquals("across", closed.x, open.x, 1f)
+    }
+
+    @Test
     fun typingUsesOneInlineFieldAndOnlySubmissionSearches() {
         val state = mutableStateOf(PhoneMapSearchUiState(online = false))
         val expanded = mutableStateOf(false)

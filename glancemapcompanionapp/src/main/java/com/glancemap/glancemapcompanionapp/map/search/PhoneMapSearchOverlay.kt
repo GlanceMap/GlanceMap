@@ -31,7 +31,8 @@ internal fun BoxScope.PhoneMapSearchOverlay(
                 .align(Alignment.TopStart)
                 .statusBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp + topShift),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // The search bar already has 4 dp free below it.
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         PhoneMapSearchControl(
             presentation = presentation,
