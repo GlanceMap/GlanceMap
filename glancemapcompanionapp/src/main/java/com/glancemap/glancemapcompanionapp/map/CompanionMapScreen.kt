@@ -120,8 +120,6 @@ internal fun CompanionMapScreen(
     val coroutineScope = rememberCoroutineScope()
     val hikeUi = hikeController?.state?.collectAsStateWithLifecycle()?.value ?: remember { PhoneHikeUiState() }
     var hikeMapViewport by remember { mutableStateOf(IntSize.Zero) }
-    // The map size and tool panel layout the camera was last kept for.
-    var keptMapViewport by remember { mutableStateOf<Pair<IntSize, PhoneMapPanelLayoutKey?>>(IntSize.Zero to null) }
     val fileServices = rememberPhoneMapFileServices(context)
     val offlineMapStore = fileServices.offlineMaps
     val elevationStore = fileServices.elevation
@@ -1394,23 +1392,7 @@ internal fun CompanionMapScreen(
             onlineComparisonActive = onlineComparisonActive,
             offlineComparisonActive = offlineComparisonActive,
         )
-    val panelLayoutKey = mapUiState.toolPanel.layoutKey()
-    // Opening, resizing or closing a tool panel keeps a free map where it is instead of sliding it.
-    LaunchedEffect(hikeMapViewport) {
-        val (oldSize, oldPanelLayout) = keptMapViewport
-        keptMapViewport = hikeMapViewport to panelLayoutKey
-        val panelResized = oldPanelLayout != null && oldPanelLayout != panelLayoutKey
-        if (!panelResized || mapUiState.mapMode.follow != PhoneMapFollowMode.FREE || terrainPreview != null) {
-            return@LaunchedEffect
-        }
-        phoneMapCenterKeepingVisibleMap(
-            mapCamera(),
-            oldSize.width,
-            oldSize.height,
-            hikeMapViewport.width,
-            hikeMapViewport.height,
-        )?.let { center -> mapUiState = mapUiState.requestPanelViewportCenter(center) }
-    }
+    PhoneMapPanelViewportEffect(hikeMapViewport, mapUiStateSlot, mapCamera, in3d = terrainPreview != null)
     val focusActions =
         PhoneMapFocusActions(
             ui = mapUiStateSlot,

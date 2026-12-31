@@ -72,11 +72,21 @@ map looks exactly as if it had been resized to the visible area:
   drops it. So every camera built from the current one starts from `cameraPositionWithNewestPadding`, never from
   `cameraPosition`, which keeps the old padding until a frame is drawn: in heading-up mode a compass turn right after a
   panel closed used to put the marker back at the open panel's centre. In follow mode `applyPhoneMapMarkerAnchor` moves
-  the camera at once; while browsing the padding waits, so that a running camera animation is not cut short. The zoom
+  the camera at once; while browsing the padding waits until `keepBrowsedMapInPlace` or the next move shows it, so that
+  a running camera animation is not cut short. The zoom
   buttons (tap or hold) and a north-up turn keep the target, so they first call `settleWaitingPadding`: it shows the
   waiting padding with what is already under the new centre as the target. Nothing moves on screen, and the zoom is
   straight around the new centre instead of sliding the old one there.
 - Base and comparison renderers share the same visible area.
+- A map being browsed (free, not following the location) stays where it is on screen while a docked panel under it is
+  opened, dragged or closed. Each renderer does that itself, in the same step as its new view centre:
+  `keepMapInPlace` for Mapsforge and `keepBrowsedMapInPlace` for MapLibre make what is already under the new centre the
+  camera target. It must not be a camera command from the screen: that arrives a frame or two later, so on every step of
+  a drag the map was first shown moved away and then put back, and it shook. `PhoneMapPanelCover.isPanelResizeOf`
+  tells a panel's own height change from a turned, folded or resized window, where the map keeps its centre instead.
+  A running camera command keeps its animation; MapLibre takes the new panel size when it ends.
+- Only a full panel beside the map in a wide window changes a renderer's size. There `PhoneMapPanelViewportEffect` still
+  keeps a browsed map in place with a camera command.
 
 ## Visible-centre camera commands
 
@@ -112,7 +122,7 @@ renderer size at the start and the end.
 
 Real-device validation is required: follow mode with the centre and lower marker anchors, compass
 rotation, pinch and double-tap in follow mode, point selection, GPX fitting, comparison maps and
-panel drags on both offline and online maps, and opening, resizing to full and closing a half-screen panel in a
+panel drags on both offline and online maps, following the location and after panning, and opening, resizing to full and closing a half-screen panel in a
 wide window.
 
 ## Map moves and screen composition

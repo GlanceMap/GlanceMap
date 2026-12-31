@@ -1,7 +1,7 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
 import android.view.View
-import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapPanelCover
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.diagnostics.PhoneMapViewportTelemetry
@@ -147,8 +147,8 @@ internal class PhoneMapLibreViewSession(
     fun mapReady(activeMap: MapLibreMap) {
         if (disposed || mapView.isDestroyed || !callbacks.isRendererCurrent(renderer)) return
         map = activeMap
-        activeMap.phoneMapVisibleBottomInsetPx = visibleBottomInsetPx
-        activeMap.phoneMapVisibleSideInsets = visibleSideInsets
+        activeMap.phoneMapVisibleBottomInsetPx = panelCover.bottomInsetPx
+        activeMap.phoneMapVisibleSideInsets = panelCover.sideInsets
         activeMap.removeOnCameraMoveListener(viewportCameraListener)
         activeMap.addOnCameraMoveListener(viewportCameraListener)
         mapView.removeOnLayoutChangeListener(viewportLayoutListener)
@@ -157,8 +157,7 @@ internal class PhoneMapLibreViewSession(
         applyRequestedStyle()
     }
 
-    private var visibleBottomInsetPx = 0
-    private var visibleSideInsets = PhoneMapSideInsets.NONE
+    private var panelCover = PhoneMapPanelCover()
     private val viewportTelemetry = PhoneMapViewportTelemetry { "maplibre_${renderer.identity.rendererId}" }
     private var lastViewportCamera: List<Any?>? = null
 
@@ -174,29 +173,28 @@ internal class PhoneMapLibreViewSession(
         }
     private val viewportLayoutListener =
         View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-            viewportTelemetry.onRendererSize(view.width, view.height, visibleBottomInsetPx)
+            viewportTelemetry.onRendererSize(view.width, view.height, panelCover.bottomInsetPx)
         }
 
     /**
-     * The docked panel covers [insetPx] of the full-height map, or a half-screen panel [sideInsets] of the
-     * window-wide map (see [PhoneMapVisibleArea]).
+     * The docked panel covers the bottom of the full-height map, or a half-screen panel one side of the
+     * window-wide map (see [PhoneMapVisibleArea]). A map being browsed stays where it is on screen.
      */
-    fun updateVisibleArea(
-        insetPx: Int,
-        sideInsets: PhoneMapSideInsets,
-    ) {
-        val bottomChanged = visibleBottomInsetPx != insetPx
-        if (!bottomChanged && visibleSideInsets == sideInsets) return
-        visibleBottomInsetPx = insetPx
-        visibleSideInsets = sideInsets
+    fun updateVisibleArea(cover: PhoneMapPanelCover) {
+        val previous = panelCover
+        if (cover == previous) return
+        panelCover = cover
         val activeMap = map?.takeUnless { disposed || mapView.isDestroyed } ?: return
-        activeMap.phoneMapVisibleBottomInsetPx = insetPx
-        activeMap.phoneMapVisibleSideInsets = sideInsets
+        activeMap.phoneMapVisibleBottomInsetPx = cover.bottomInsetPx
+        activeMap.phoneMapVisibleSideInsets = cover.sideInsets
         var paddingChanged = false
         viewportTelemetry.ownCameraMove {
             paddingChanged = activeMap.phoneMapLastMarkerAnchor?.let(activeMap::applyPhoneMapMarkerAnchor) == true
+            if (paddingChanged && cover.isPanelResizeOf(previous)) activeMap.keepBrowsedMapInPlace()
         }
-        if (bottomChanged) viewportTelemetry.onInsetApplied(insetPx, paddingChanged)
+        if (cover.bottomInsetPx != previous.bottomInsetPx) {
+            viewportTelemetry.onInsetApplied(cover.bottomInsetPx, paddingChanged)
+        }
     }
 
     fun disposeListeners() {

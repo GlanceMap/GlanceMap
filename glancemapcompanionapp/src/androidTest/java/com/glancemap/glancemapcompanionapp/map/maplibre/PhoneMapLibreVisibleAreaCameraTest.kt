@@ -64,6 +64,33 @@ class PhoneMapLibreVisibleAreaCameraTest {
             map.assertShownAt(shown, centre)
         }
 
+    @Test
+    fun aBrowsedMapStaysInPlaceAtEveryStepOfAPanelDrag() =
+        withMap { map ->
+            map.turn(35.0)
+            val point = PointF(map.width / 3f, map.height / 4f)
+            val shown = map.projection.fromScreenLocation(point)
+
+            // Back and forth, as a small error at each step would add up.
+            repeat(10) {
+                ((0..PANEL_PX step 37) + (PANEL_PX downTo 0 step 53) + 0).forEach { covered ->
+                    map.coverBottom(covered)
+                    map.keepBrowsedMapInPlace()
+                    map.assertShownAt(shown, point)
+                }
+            }
+        }
+
+    @Test
+    fun aRunningSearchMoveIsNotCutShortByAPanel() =
+        withMap { map ->
+            map.animatePhoneMapCommand(7L, CameraUpdateFactory.newLatLng(LatLng(46.01, 7.01)))
+            map.coverBottom(PANEL_PX)
+            map.keepBrowsedMapInPlace()
+
+            assertEquals(7L, map.phoneMapAnimatedCommandId)
+        }
+
     private fun MapLibreMap.assertShownAt(
         place: LatLng,
         expected: PointF,

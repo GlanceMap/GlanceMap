@@ -2,10 +2,27 @@ package com.glancemap.glancemapcompanionapp.map.camera
 
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.fraction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
 
 class PhoneMapVisibleAreaTest {
+    @Test
+    fun onlyADockedPanelsOwnHeightChangeKeepsABrowsedMapInPlace() {
+        val open = PhoneMapPanelCover(bottomInsetPx = 800, windowHeightPx = 2_000)
+
+        assertTrue(open.isPanelResizeOf(PhoneMapPanelCover(windowHeightPx = 2_000)))
+        assertTrue(open.copy(bottomInsetPx = 900).isPanelResizeOf(open))
+        assertFalse(open.isPanelResizeOf(open))
+
+        // The first size, a turned or folded window and a half-screen panel change more than the panel's height.
+        assertFalse(open.isPanelResizeOf(PhoneMapPanelCover()))
+        assertFalse(open.copy(bottomInsetPx = 500, windowHeightPx = 1_200).isPanelResizeOf(open))
+        val beside = PhoneMapPanelCover(sideInsets = PhoneMapSideInsets(rightPx = 900), windowHeightPx = 2_000)
+        assertFalse(beside.isPanelResizeOf(open))
+    }
+
     @Test
     fun panelHeightMatchesTheScaffoldSizingItReplaces() {
         listOf(0f, 0.2f, 0.35f, 0.6f, 1f).forEach { fraction ->

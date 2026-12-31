@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.panelCover
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapFullHeightRenderer
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
 import com.glancemap.glancemapcompanionapp.map.compass.phoneMapCompassPresentation
@@ -244,9 +245,7 @@ private fun rememberPhoneOfflineMapVisibleArea(holder: PhoneOfflineMapsforgeView
     val viewport = LocalPhoneMapVisibleArea.current
     LaunchedEffect(holder, viewport) {
         val activeHolder = holder ?: return@LaunchedEffect
-        snapshotFlow { viewport.bottomInsetPx to viewport.sideInsets }.collect { (insetPx, sideInsets) ->
-            activeHolder.setVisibleArea(insetPx, sideInsets)
-        }
+        snapshotFlow { viewport.panelCover }.collect(activeHolder::setVisibleArea)
     }
     return viewport
 }

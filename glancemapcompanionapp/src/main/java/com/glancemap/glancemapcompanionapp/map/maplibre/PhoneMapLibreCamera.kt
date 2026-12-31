@@ -84,11 +84,23 @@ internal fun MapLibreMap.cameraPositionWithNewestPadding(): CameraPosition =
         .padding(padding.map(Int::toDouble).toDoubleArray())
         .build()
 
-/** The screen point the newest padding makes the map's centre, shown yet or not. */
+/**
+ * The screen point the newest padding makes the map's centre, shown yet or not. It is counted from where the map shows
+ * its target now: MapLibre rounds the view's size up to whole dp, so its centre can be almost a pixel away from the
+ * view's, which would add up to a visible slide over the many steps of a panel drag.
+ */
 @Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
 internal fun MapLibreMap.phoneMapPaddedCenterPx(): PointF {
     val insets = padding
-    return PointF((width + insets[0] - insets[2]) / 2f, (height + insets[1] - insets[3]) / 2f)
+    val camera = cameraPosition
+    val shown = camera.target?.let(projection::toScreenLocation)
+    val shownInsets = camera.padding
+    if (shown == null || shownInsets == null) {
+        return PointF((width + insets[0] - insets[2]) / 2f, (height + insets[1] - insets[3]) / 2f)
+    }
+    val across = (insets[0] - insets[2]) - (shownInsets[0] - shownInsets[2])
+    val down = (insets[1] - insets[3]) - (shownInsets[1] - shownInsets[3])
+    return PointF(shown.x + (across / 2).toFloat(), shown.y + (down / 2).toFloat())
 }
 
 /**

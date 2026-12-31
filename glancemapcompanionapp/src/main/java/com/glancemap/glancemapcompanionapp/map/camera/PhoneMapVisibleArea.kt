@@ -37,6 +37,10 @@ internal class PhoneMapVisibleArea {
     var sideInsets by mutableStateOf(PhoneMapSideInsets.NONE)
         internal set
 
+    /** Height of the window the insets were worked out for; 0 until it is known. */
+    var windowHeightPx by mutableIntStateOf(0)
+        internal set
+
     /** A portrait panel sits below the map, which leaves only a strip of map above it. */
     var panelBelow by mutableStateOf(false)
         internal set
@@ -60,6 +64,26 @@ internal data class PhoneMapSideInsets(
         val NONE = PhoneMapSideInsets()
     }
 }
+
+/** What tool panels cover of a renderer, read from [PhoneMapVisibleArea] as one value. */
+@Immutable
+internal data class PhoneMapPanelCover(
+    val bottomInsetPx: Int = 0,
+    val sideInsets: PhoneMapSideInsets = PhoneMapSideInsets.NONE,
+    val windowHeightPx: Int = 0,
+) {
+    /**
+     * Whether only a docked panel's height changed since [previous]. A turned, folded or resized window changes the
+     * renderer itself, so there the map keeps its centre instead of its place on screen.
+     */
+    fun isPanelResizeOf(previous: PhoneMapPanelCover): Boolean =
+        bottomInsetPx != previous.bottomInsetPx &&
+            windowHeightPx > 0 &&
+            this == previous.copy(bottomInsetPx = bottomInsetPx)
+}
+
+internal val PhoneMapVisibleArea.panelCover: PhoneMapPanelCover
+    get() = PhoneMapPanelCover(bottomInsetPx, sideInsets, windowHeightPx)
 
 internal val LocalPhoneMapVisibleArea = staticCompositionLocalOf { PhoneMapVisibleArea() }
 

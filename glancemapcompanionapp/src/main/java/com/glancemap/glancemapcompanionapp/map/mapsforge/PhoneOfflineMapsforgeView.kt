@@ -7,7 +7,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
-import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
+import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapPanelCover
 import com.glancemap.glancemapcompanionapp.map.camera.forMapMode
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonCameraNeedsSync
 import com.glancemap.glancemapcompanionapp.map.compass.PhoneMapCompassPresentation
@@ -273,6 +273,7 @@ internal class PhoneOfflineMapsforgeView(
     private var hasHadWindowFocus = false
     private var applyingProgrammaticRotation = false
     private var disposed = false
+    private var panelCover = PhoneMapPanelCover()
     private var renderActive = true
 
     init {
@@ -555,27 +556,33 @@ internal class PhoneOfflineMapsforgeView(
     }
 
     /**
-     * The docked panel covers [insetPx] of the full-height map, or a half-screen panel [sideInsets] of the
-     * window-wide map; centring uses only the visible part.
+     * The docked panel covers the bottom of the full-height map, or a half-screen panel one side of the
+     * window-wide map; centring uses only the visible part. A map being browsed stays where it is on screen.
      */
-    fun setVisibleArea(
-        insetPx: Int,
-        sideInsets: PhoneMapSideInsets,
-    ) {
-        val bottomChanged = mapView.visibleBottomInsetPx != insetPx
-        if (!bottomChanged && mapView.visibleSideInsets == sideInsets) return
-        mapView.visibleBottomInsetPx = insetPx
-        mapView.visibleSideInsets = sideInsets
+    fun setVisibleArea(cover: PhoneMapPanelCover) {
+        val previous = panelCover
+        if (cover == previous) return
+        panelCover = cover
+        val previousCentre = mapView.phoneViewCentre()
+        mapView.visibleBottomInsetPx = cover.bottomInsetPx
+        mapView.visibleSideInsets = cover.sideInsets
         if (disposed) return
         val centerMoved =
             latestState?.let { state -> mapView.applyOfflineMapMarkerAnchor(state.mapSettings.markerAnchor) } == true
+        val browsing = latestState?.gestureMapMode?.follow == PhoneMapFollowMode.FREE
         viewportTelemetry.ownCameraMove {
             if (mapView.mapRotation.degrees != 0f) applyMapBearing(currentMapBearing())
-            // Mapsforge stores a new view centre without redrawing; without a resize to redraw the map, it
-            // would only show on the next camera move (the next location fix in follow mode).
-            if (centerMoved) mapView.model.mapViewPosition.notifyObservers()
+            when {
+                // In the same step as the new view centre, so no frame shows the map moved away and back.
+                browsing && cover.isPanelResizeOf(previous) -> mapView.keepMapInPlace(previousCentre)
+                // Mapsforge stores a new view centre without redrawing; without a resize to redraw the map, it
+                // would only show on the next camera move (the next location fix in follow mode).
+                centerMoved -> mapView.model.mapViewPosition.notifyObservers()
+            }
         }
-        if (bottomChanged) viewportTelemetry.onInsetApplied(insetPx, centerMoved)
+        if (cover.bottomInsetPx != previous.bottomInsetPx) {
+            viewportTelemetry.onInsetApplied(cover.bottomInsetPx, centerMoved)
+        }
     }
 
     private fun applyCompassPresentation(requested: PhoneMapCompassPresentation) {

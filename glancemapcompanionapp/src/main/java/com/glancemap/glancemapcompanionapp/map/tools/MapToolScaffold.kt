@@ -183,6 +183,7 @@ internal fun MapToolScaffold(
         mapViewport.bottomInsetPx = rendererBottomInsetPx
         mapViewport.panelBelow = portraitSplit
         mapViewport.sideInsets = halfScreenCover.rendererSides
+        mapViewport.windowHeightPx = availableSize.height
     }
     val gripHint = rememberMapToolGripHint()
     val resizeModifier =

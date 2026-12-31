@@ -3,6 +3,7 @@ package com.glancemap.glancemapcompanionapp.map.maplibre
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapSideInsets
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
+import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.maps.MapLibreMap
 import java.util.WeakHashMap
 
@@ -12,6 +13,7 @@ private val sideInsets = WeakHashMap<MapLibreMap, PhoneMapSideInsets>()
 private val markerAnchors = WeakHashMap<MapLibreMap, PhoneMapMarkerAnchor>()
 private val followingMaps = WeakHashMap<MapLibreMap, Boolean>()
 private val waitingPaddings = WeakHashMap<MapLibreMap, Boolean>()
+private val animatedCommands = WeakHashMap<MapLibreMap, Long>()
 
 /** Bottom part of this full-height map covered by the docked tool panel (see [PhoneMapVisibleArea]). */
 internal var MapLibreMap.phoneMapVisibleBottomInsetPx: Int
@@ -47,3 +49,40 @@ internal var MapLibreMap.phoneMapPaddingWaits: Boolean
     set(value) {
         waitingPaddings[this] = value
     }
+
+/** Id of the camera command whose animation is running on this map, or null. */
+internal var MapLibreMap.phoneMapAnimatedCommandId: Long?
+    get() = animatedCommands[this]
+    set(value) {
+        if (value == null) animatedCommands.remove(this) else animatedCommands[this] = value
+    }
+
+/**
+ * Keeps a browsed map where it is on screen while a panel under it is resized. A followed location is centred again
+ * instead, and a running camera command keeps its animation: [animatePhoneMapCommand] settles the padding after it.
+ */
+internal fun MapLibreMap.keepBrowsedMapInPlace() {
+    if (!phoneMapFollowsLocation && phoneMapAnimatedCommandId == null) settleWaitingPadding()
+}
+
+/** Animates to camera command [id], then takes a panel size that changed while the map was moving. */
+internal fun MapLibreMap.animatePhoneMapCommand(
+    id: Long,
+    update: CameraUpdate,
+) {
+    phoneMapAnimatedCommandId = id
+    animateCamera(
+        update,
+        object : MapLibreMap.CancelableCallback {
+            // A later command cancels this one after it has put its own id here.
+            override fun onCancel() {
+                if (phoneMapAnimatedCommandId == id) phoneMapAnimatedCommandId = null
+            }
+
+            override fun onFinish() {
+                onCancel()
+                keepBrowsedMapInPlace()
+            }
+        },
+    )
+}

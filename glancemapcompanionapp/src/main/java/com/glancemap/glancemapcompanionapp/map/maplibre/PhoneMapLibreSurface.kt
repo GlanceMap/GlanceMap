@@ -30,6 +30,7 @@ import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_LIBRE_DIAGNOSTICS_TAG
 import com.glancemap.glancemapcompanionapp.map.camera.LocalPhoneMapVisibleArea
 import com.glancemap.glancemapcompanionapp.map.camera.PhoneMapVisibleArea
+import com.glancemap.glancemapcompanionapp.map.camera.panelCover
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapFullHeightRenderer
 import com.glancemap.glancemapcompanionapp.map.comparison.PhoneMapLibreSurfaceMode
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapLibreSurfaceUsesTexture
@@ -208,8 +209,8 @@ private fun PhoneMapLibreVisibleAreaEffects(
 ) {
     LaunchedEffect(view, viewport) {
         val activeView = view ?: return@LaunchedEffect
-        snapshotFlow { viewport.bottomInsetPx to viewport.sideInsets }.collect { (insetPx, sideInsets) ->
-            (activeView.tag as? PhoneMapLibreViewSession)?.updateVisibleArea(insetPx, sideInsets)
+        snapshotFlow { viewport.panelCover }.collect { cover ->
+            (activeView.tag as? PhoneMapLibreViewSession)?.updateVisibleArea(cover)
         }
     }
 }

@@ -9,15 +9,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.glancemap.glancemapcompanionapp.map.PHONE_MAP_LIBRE_DIAGNOSTICS_TAG
 import com.glancemap.glancemapcompanionapp.map.comparison.phoneMapComparisonCameraNeedsSync
-import com.glancemap.glancemapcompanionapp.map.controls.PHONE_MAP_DEFAULT_ZOOM
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.phoneMapZoomForScale
 import com.glancemap.glancemapcompanionapp.map.controls.requestedZoom
-import com.glancemap.glancemapcompanionapp.map.defaultPhoneMapCamera
 import com.glancemap.glancemapcompanionapp.map.gestures.PhoneMapZoomHold
 import com.glancemap.glancemapcompanionapp.map.gestures.drive
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.maplibre.MapRuntime
+import com.glancemap.glancemapcompanionapp.map.maplibre.animatePhoneMapCommand
 import com.glancemap.glancemapcompanionapp.map.maplibre.applyPhoneMapMarkerAnchor
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraPosition
 import com.glancemap.glancemapcompanionapp.map.maplibre.cameraPositionWithNewestPadding
@@ -32,7 +31,6 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPositi
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapScreenPoint
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_CLOSEST_SCALE_METERS
-import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_DEFAULT_SCALE_METERS
 import com.glancemap.glancemapcompanionapp.map.settings.PHONE_MAP_FARTHEST_SCALE_METERS
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapMarkerAnchor
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
@@ -281,15 +279,6 @@ internal fun ObserveOnlineUserRotation(
     }
 }
 
-/** True when the camera still sits on the untouched default start position and zoom. */
-private fun isDefaultPhoneMapCameraPosition(
-    target: LatLng,
-    zoom: Double,
-): Boolean =
-    target.latitude == defaultPhoneMapCamera.latitude &&
-        target.longitude == defaultPhoneMapCamera.longitude &&
-        zoom == PHONE_MAP_DEFAULT_ZOOM
-
 @Composable
 internal fun SynchronizeOnlineMapControls(
     runtime: MapRuntime,
@@ -327,16 +316,6 @@ internal fun SynchronizeOnlineMapControls(
             if (minimumZoom != null && maximumZoom != null && minimumZoom <= maximumZoom) {
                 activeMap.setMinZoomPreference(minimumZoom)
                 activeMap.setMaxZoomPreference(maximumZoom)
-                if (isDefaultPhoneMapCameraPosition(target, camera.zoom)) {
-                    zoomForScale(PHONE_MAP_DEFAULT_SCALE_METERS)?.let { defaultZoom ->
-                        currentOnCameraInput()
-                        activeMap.moveCamera(
-                            CameraUpdateFactory.newCameraPosition(
-                                CameraPosition.Builder(camera).zoom(defaultZoom).build(),
-                            ),
-                        )
-                    }
-                }
             }
         }
         val pendingCommand = command ?: return@LaunchedEffect
@@ -353,7 +332,11 @@ internal fun SynchronizeOnlineMapControls(
                     zoom = requestedZoom,
                 ),
             )
-        if (pendingCommand.instant) activeMap.moveCamera(update) else activeMap.animateCamera(update)
+        if (pendingCommand.instant) {
+            activeMap.moveCamera(update)
+        } else {
+            activeMap.animatePhoneMapCommand(pendingCommand.id, update)
+        }
         currentOnCameraCommandHandled(pendingCommand.id)
     }
 }
