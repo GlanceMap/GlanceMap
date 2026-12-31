@@ -6,6 +6,7 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
 import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
+import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapComparisonLayer
 
 /** The names come from the same service as the OpenFreeMap base map. */
@@ -37,6 +38,18 @@ internal fun namesOverlayBlock(
             LayerOverlayBlock.OWN_NAMES
         else -> null
     }
+
+/** In the 3D view the names stand on the relief of the base map; a comparison map is not drawn there. */
+internal fun namesOverlayBlock(
+    state: MapToolsLayerState,
+    online: Boolean,
+): LayerOverlayBlock? {
+    val comparison = state.comparison.layer.takeUnless { state.terrain3dEnabled }
+    return namesOverlayBlock(
+        shownOnlineSources(state.base, state.baseOnlineSource, comparison),
+        tileOverlayBlock(state, online),
+    )
+}
 
 internal fun namesOverlaySpec(
     preferences: PhoneTileOverlayPreferences,

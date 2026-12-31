@@ -111,8 +111,7 @@ internal fun LayerOverlays(
     val online = rememberValidatedInternet()
     val block = layerOverlayBlock(state.terrain3dEnabled, online)
     val conditions = conditionsOverlaySpecs(block)
-    val shownOnline = shownOnlineSources(state.base, state.baseOnlineSource, state.comparison.layer)
-    val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
+    val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(state, online))
     val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
     val forecast = forecastOverlaySpec(state, onSettings)
     val specs =

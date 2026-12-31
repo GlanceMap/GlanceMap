@@ -31,30 +31,39 @@ internal const val PHONE_NAMES_LAYER_PREFIX = "phone-overlay-names-"
 private const val NAMES_SOURCE_ID = "phone-overlay-names"
 
 /** The current tile address changes with every weekly build, so it is always read from this description. */
-private const val NAMES_TILES_URL = "https://tiles.openfreemap.org/planet"
+internal const val PHONE_NAMES_TILES_URL = "https://tiles.openfreemap.org/planet"
 
 /** Peak, pass, place and water names from OpenFreeMap over an online map made of images. */
 @Composable
 internal fun SynchronizePhoneNamesOverlay(runtime: MapRuntime) {
-    val context = LocalContext.current
-    val enabled = rememberPhoneTileOverlayPreferences().namesEnabled
-    val metric = remember(context, enabled) { PhoneGeneralSettingsPreferences(context).load().isMetric }
-    val language = LocalConfiguration.current.locales[0].language
+    val names = rememberShownPhoneNameLayers()
     val density = LocalDensity.current.density
     val currentRuntime by rememberUpdatedState(runtime)
     var drawn by remember(runtime.map) { mutableStateOf(false) }
-    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, enabled, metric, language) {
+    LaunchedEffect(runtime.map, runtime.generation.styleReplayKey, names) {
         runtime.withCurrentLoadedStyle(latestRuntime = { currentRuntime }) { _, _, style ->
             style.removePhoneNames()
             // Only this app's image-map style has this layer and the fonts the names need.
-            drawn = enabled && style.getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null
-            if (drawn) style.addPhoneNames(phoneNameLayers(language, metric), density)
+            drawn = names.isNotEmpty() && style.getLayer(PHONE_MAPLIBRE_ONLINE_RASTER_LAYER_ID) != null
+            if (drawn) style.addPhoneNames(names, density)
         }
     }
     DisposableEffect(drawn) {
         val counted = if (drawn) 1 else 0
         PhoneNamesOverlayState.mapsDrawing += counted
         onDispose { PhoneNamesOverlayState.mapsDrawing -= counted }
+    }
+}
+
+/** The names to draw in the app's language and units, none while the overlay is off. */
+@Composable
+internal fun rememberShownPhoneNameLayers(): List<PhoneNameLayer> {
+    val context = LocalContext.current
+    val enabled = rememberPhoneTileOverlayPreferences().namesEnabled
+    val language = LocalConfiguration.current.locales[0].language
+    return remember(context, enabled, language) {
+        if (!enabled) return@remember emptyList()
+        phoneNameLayers(language, PhoneGeneralSettingsPreferences(context).load().isMetric)
     }
 }
 
@@ -69,7 +78,7 @@ private fun Style.addPhoneNames(
 ) {
     addImage(PHONE_NAMES_PEAK_ICON, phoneNamesIcon(density, peak = true))
     addImage(PHONE_NAMES_PASS_ICON, phoneNamesIcon(density, peak = false))
-    addSource(VectorSource(NAMES_SOURCE_ID, NAMES_TILES_URL))
+    addSource(VectorSource(NAMES_SOURCE_ID, PHONE_NAMES_TILES_URL))
     // Each layer goes under the one before it, so the first keeps the first choice of space.
     names.forEach { name ->
         val above = firstPhoneAnnotationLayerId(layers.map { it.id })
@@ -90,7 +99,7 @@ private fun PhoneNameLayer.toSymbolLayer(): SymbolLayer =
                     Expression.linear(),
                     Expression.zoom(),
                     Expression.stop(minZoom, sizeAtMinZoom),
-                    Expression.stop(minZoom + ZOOMS_TO_FULL_SIZE, sizeAtMinZoom + EXTRA_SIZE),
+                    Expression.stop(fullSizeZoom, fullSize),
                 ),
             ),
             PropertyFactory.textColor(style.color),
@@ -150,5 +159,3 @@ private const val MAX_WIDTH_EMS = 9f
 private const val TEXT_PADDING = 6f
 private const val ICON_TEXT_OFFSET_EMS = 0.5f
 private const val ICON_SIZE_DP = 11
-private const val ZOOMS_TO_FULL_SIZE = 5f
-private const val EXTRA_SIZE = 3f

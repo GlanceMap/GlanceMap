@@ -41,6 +41,7 @@ import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlaySource
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
+import com.glancemap.glancemapcompanionapp.map.maplibre.PhoneNameLayer
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
@@ -400,6 +401,8 @@ internal data class PhoneWorldWindLiveState(
     val playback: ActivityPlaybackController? = null,
     /** The tile overlays to lay over the base map, the lowest first. */
     val tileOverlays: List<PhoneOverlaySource> = emptyList(),
+    /** The Names overlay's layers, none while it is off or the base map has names of its own. */
+    val names: List<PhoneNameLayer> = emptyList(),
 ) {
     val location: GeoPoint? = fix?.let { GeoPoint(it.latitude, it.longitude) }
 }
@@ -612,6 +615,7 @@ internal fun PhoneWorldWindSurface(
     }
     PhoneWorldWindOverlayEffects(window, live)
     PhoneWorldWindTileOverlaysEffect(window, resources?.imagery, live.tileOverlays)
+    PhoneWorldWindNamesEffect(window, live.names)
     PhoneWorldWindMeasureEffects(window, live.measure)
     PhoneWorldWindPlaybackEffect(
         window,

@@ -16,6 +16,7 @@ import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierBubble
 import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierGesture
 import com.glancemap.glancemapcompanionapp.map.magnifier.rememberMapMagnifier
+import com.glancemap.glancemapcompanionapp.map.maplibre.rememberShownPhoneNameLayers
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.poi.PhoneMapViewport
 import com.glancemap.glancemapcompanionapp.map.tools.rememberHeldWhileMapCovered
@@ -93,7 +94,11 @@ private fun PhoneMapTerrainSurfaceContent(
     val live =
         rememberHeldWhileMapCovered(
             covered = !state.visible,
-            state.live.copy(tileOverlays = rememberShownPhoneOverlaySources()),
+            state.live.copy(
+                tileOverlays = rememberShownPhoneOverlaySources(),
+                // Offline maps draw their own names, as in 2D.
+                names = rememberShownPhoneNameLayers().takeIf { state.preview.onlineProvider != null }.orEmpty(),
+            ),
         )
     val magnifier = rememberMapMagnifier(live.mapSettings, live.measure)
     Box(Modifier.fillMaxSize().phoneMapMagnifierBubble(magnifier)) {

@@ -79,6 +79,8 @@ From top to bottom (`PhoneLayerPanel.kt`):
      that do not fit are left out until the map is zoomed in. The layers sit above the tile overlays and under the
      app's tracks and POIs. Vector online maps draw their own names, and offline maps have theirs, so there the
      tile is unavailable and says why. With two maps it needs one online image map, and only that one gets names.
+     In the 3D view the names stand on the relief of the base map, by the same rules; a comparison map does not count
+     there, as 3D does not draw it. See `experimental-phone-worldwind-3d.md`.
      Huts are not included; the app's POIs show those. The choice is saved as `names` in `phone_tile_overlays`.
    - **3D buildings** (`PhoneBuildingsOverlay.kt`): the 45° tilted view, a shortcut before. It is only usable when
      OpenFreeMap is map A or B, because its vector style is the only one that extrudes buildings, and not beside an
@@ -129,7 +131,7 @@ From top to bottom (`PhoneLayerPanel.kt`):
    Long-press an overlay to edit the row exactly like the shortcuts (see "Saved preferences"); while editing,
    the overlays wrap into the shortcuts' 4-column grid so tiles can be dragged, and the row returns to how it
    was after **Done**. Without internet a tile is greyed out and shown as off, except the forecast. In the 3D view the
-   tile overlays stay usable (`tileOverlayBlock`), unless the online map is a vector one, over which 3D cannot open;
+   names and the tile overlays stay usable (`tileOverlayBlock`), unless the online map is a vector one, over which 3D cannot open;
    the other overlays are greyed there. Tapping a greyed tile shows the reason under the row, for as long as a shortcut's. Accessibility services
    get the same disabled state, with the reason as the state description. The saved choice does
    not change, so the overlay returns by itself. Switching an overlay on shows its note under
