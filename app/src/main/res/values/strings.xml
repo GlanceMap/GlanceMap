@@ -422,6 +422,7 @@
     <string name="download_download_complete">"Download complete"</string>
     <string name="download_download_failed">"Download failed"</string>
     <string name="download_download_paused">"Download paused"</string>
+    <string name="download_open_app_to_resume">"Open GlanceMap to resume"</string>
     <string name="download_download_selected_areas">"Download selected areas"</string>
     <string name="download_downloading_offline_bundle">"Downloading offline bundle"</string>
     <string name="download_installing_offline_bundle">"Installing offline bundle"</string>

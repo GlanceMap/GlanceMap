@@ -179,10 +179,18 @@ class OamDownloadForegroundService : Service() {
         // The limit is for the whole service, and Android closes the app if it is not obeyed within seconds.
         // Opening the app during a download sends another start, so this startId may not be the download's own.
         DebugTelemetry.log("OamDownload", "event=foreground_time_limit startId=$startId latestStartId=$latestStartId")
-        if (operationGate.claimActive(OamDownloadOperationEnd.TIMEOUT) != null) {
-            requestOwnedStop(OwnedStopRequest.TIMEOUT, alreadyClaimed = true)
-        }
+        val paused = operationGate.claimActive(OamDownloadOperationEnd.TIMEOUT) != null
+        if (paused) requestOwnedStop(OwnedStopRequest.TIMEOUT, alreadyClaimed = true)
         clearForegroundAndStop(latestStartId)
+        // Android refuses a restart until the app is opened, so the download waits for the user.
+        if (paused) {
+            postTerminalNotification(
+                title = resources.getString(R.string.download_download_paused),
+                detail = resources.getString(R.string.download_open_app_to_resume),
+                category = NotificationCompat.CATEGORY_STATUS,
+                openDownloads = true,
+            )
+        }
     }
 
     private fun startPersistedOperation() {
@@ -702,6 +710,17 @@ class OamDownloadForegroundService : Service() {
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         foregroundActive = false
         releaseLocks()
+        postTerminalNotification(title, detail, category, timeoutAfterMs)
+        stopSelf()
+    }
+
+    private fun postTerminalNotification(
+        title: String,
+        detail: String,
+        category: String,
+        timeoutAfterMs: Long? = null,
+        openDownloads: Boolean = false,
+    ) {
         terminalNotificationPosted = true
         val builder =
             NotificationCompat
@@ -709,14 +728,13 @@ class OamDownloadForegroundService : Service() {
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(title)
                 .setContentText(detail)
-                .setContentIntent(contentIntent())
+                .setContentIntent(contentIntent(openDownloads))
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setCategory(category)
         timeoutAfterMs?.let(builder::setTimeoutAfter)
         runCatching { notificationManager.notify(NOTIFICATION_ID, builder.build()) }
-        stopSelf()
     }
 
     private fun clearForegroundAndStop(startId: Int? = null) {

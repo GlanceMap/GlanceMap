@@ -476,6 +476,7 @@
     <string name="download_download_complete">"Pobieranie zakończone"</string>
     <string name="download_download_failed">"Błąd pobierania"</string>
     <string name="download_download_paused">"Pobieranie wstrzymane"</string>
+    <string name="download_open_app_to_resume">"Otwórz GlanceMap, aby wznowić"</string>
     <string name="download_download_selected_areas">"Pobierz wybrane obszary"</string>
     <string name="download_downloading_offline_bundle">"Pobieranie pakietu offline"</string>
     <string name="download_installing_offline_bundle">"Instalowanie pakietu offline"</string>
