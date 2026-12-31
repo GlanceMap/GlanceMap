@@ -153,4 +153,7 @@ internal data class PhoneMapCameraCommand(
             },
         )
     }
+
+    /** Without a place of its own, such as a zoom button's command, it keeps the centre of the map. */
+    val keepsCentre: Boolean get() = target == null
 }

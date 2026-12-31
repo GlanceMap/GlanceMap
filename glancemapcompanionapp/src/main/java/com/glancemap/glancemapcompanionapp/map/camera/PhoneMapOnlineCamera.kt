@@ -25,6 +25,7 @@ import com.glancemap.glancemapcompanionapp.map.maplibre.cameraSnapshotOrNull
 import com.glancemap.glancemapcompanionapp.map.maplibre.commandTarget
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleBottomInsetPx
 import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapVisibleSideInsets
+import com.glancemap.glancemapcompanionapp.map.maplibre.settleWaitingPadding
 import com.glancemap.glancemapcompanionapp.map.maplibre.toMapLibreCameraUpdate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapLiveMetricsPosition
@@ -301,8 +302,13 @@ internal fun SynchronizeOnlineMapControls(
     val currentOnCameraInput by rememberUpdatedState(onCameraInput)
     LaunchedEffect(runtime.map, runtime.mapView, runtime.generation.renderer, command, mapSettings) {
         val activeMap = runtime.map ?: return@LaunchedEffect
-        val camera = activeMap.cameraPositionWithNewestPadding()
         val requestedTarget = command?.target
+        if (command?.keepsCentre == true) {
+            // A panel may have moved the centre since the last camera move.
+            currentOnCameraInput()
+            activeMap.settleWaitingPadding()
+        }
+        val camera = activeMap.cameraPositionWithNewestPadding()
         val target =
             if (requestedTarget == null) {
                 camera.target ?: return@LaunchedEffect
@@ -362,7 +368,11 @@ internal fun DriveOnlineZoomHold(
     val currentOnCameraInput by rememberUpdatedState(onCameraInput)
     LaunchedEffect(runtime.map, zoomHold) {
         val activeMap = runtime.map ?: return@LaunchedEffect
-        zoomHold?.drive(onStart = { currentOnCameraInput() }) { levels ->
+        val onStart = {
+            currentOnCameraInput()
+            activeMap.settleWaitingPadding()
+        }
+        zoomHold?.drive(onStart = onStart) { levels ->
             val camera = activeMap.cameraPositionWithNewestPadding()
             val zoom = (camera.zoom + levels).coerceIn(activeMap.minZoomLevel, activeMap.maxZoomLevel)
             activeMap.moveCamera(

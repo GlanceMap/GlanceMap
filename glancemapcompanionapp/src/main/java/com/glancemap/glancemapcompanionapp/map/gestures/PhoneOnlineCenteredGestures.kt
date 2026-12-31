@@ -1,9 +1,9 @@
 package com.glancemap.glancemapcompanionapp.map.gestures
 
-import android.graphics.PointF
 import android.view.MotionEvent
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapFollowMode
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
+import com.glancemap.glancemapcompanionapp.map.maplibre.phoneMapPaddedCenterPx
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 
@@ -17,7 +17,6 @@ internal fun phoneMapUsesCenteredFocalPoint(
 ): Boolean = mode.follow == PhoneMapFollowMode.FOLLOW_LOCATION || centeredPinch
 
 // Reads the same map padding that applyPhoneMapMarkerAnchor sets, so the focal point follows it.
-@Suppress("DEPRECATION")
 internal fun MapLibreMap.applyPhoneMapGestureSettings(
     mode: PhoneMapMode,
     centeredPinch: Boolean = false,
@@ -29,13 +28,8 @@ internal fun MapLibreMap.applyPhoneMapGestureSettings(
     // Like the offline map, a pinch stops when the fingers lift. The one-finger fling keeps its momentum.
     uiSettings.isScaleVelocityAnimationEnabled = false
     uiSettings.isRotateVelocityAnimationEnabled = false
-    val insets = padding
     uiSettings.focalPoint =
-        if (phoneMapUsesCenteredFocalPoint(mode, centeredPinch)) {
-            PointF((width + insets[0] - insets[2]) / 2f, (height + insets[1] - insets[3]) / 2f)
-        } else {
-            null
-        }
+        if (phoneMapUsesCenteredFocalPoint(mode, centeredPinch)) phoneMapPaddedCenterPx() else null
 }
 
 /**

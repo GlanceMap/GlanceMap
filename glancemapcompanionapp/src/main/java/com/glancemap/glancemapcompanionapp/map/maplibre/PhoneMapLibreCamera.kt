@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
+import android.graphics.PointF
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapCenterShowingTargetAt
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleCenterYPx
 import com.glancemap.glancemapcompanionapp.map.camera.phoneMapVisibleHeightPx
@@ -82,6 +83,26 @@ internal fun MapLibreMap.cameraPositionWithNewestPadding(): CameraPosition =
         .Builder(cameraPosition)
         .padding(padding.map(Int::toDouble).toDoubleArray())
         .build()
+
+/** The screen point the newest padding makes the map's centre, shown yet or not. */
+@Suppress("DEPRECATION") // Reads the same immediate padding applyPhoneMapMarkerAnchor sets.
+internal fun MapLibreMap.phoneMapPaddedCenterPx(): PointF {
+    val insets = padding
+    return PointF((width + insets[0] - insets[2]) / 2f, (height + insets[1] - insets[3]) / 2f)
+}
+
+/**
+ * Shows a padding that still waits without moving the map: what is under the new centre becomes the camera target.
+ * Otherwise a zoom that keeps the target would slide the old centre there. This is a move of its own because an
+ * animated move would change padding and zoom at different rates, which bends the zoom.
+ */
+internal fun MapLibreMap.settleWaitingPadding() {
+    if (!phoneMapPaddingWaits) return
+    phoneMapPaddingWaits = false
+    val target = projection.fromScreenLocation(phoneMapPaddedCenterPx())
+    val settled = CameraPosition.Builder(cameraPositionWithNewestPadding()).target(target).build()
+    moveCamera(CameraUpdateFactory.newCameraPosition(settled))
+}
 
 /**
  * Centres the map in what the panel and the marker anchor leave visible. While following the location the map moves

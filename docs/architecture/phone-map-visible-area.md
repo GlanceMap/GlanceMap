@@ -72,7 +72,10 @@ map looks exactly as if it had been resized to the visible area:
   drops it. So every camera built from the current one starts from `cameraPositionWithNewestPadding`, never from
   `cameraPosition`, which keeps the old padding until a frame is drawn: in heading-up mode a compass turn right after a
   panel closed used to put the marker back at the open panel's centre. In follow mode `applyPhoneMapMarkerAnchor` moves
-  the camera at once; while browsing the padding waits, so that a running camera animation is not cut short.
+  the camera at once; while browsing the padding waits, so that a running camera animation is not cut short. The zoom
+  buttons (tap or hold) and a north-up turn keep the target, so they first call `settleWaitingPadding`: it shows the
+  waiting padding with what is already under the new centre as the target. Nothing moves on screen, and the zoom is
+  straight around the new centre instead of sliding the old one there.
 - Base and comparison renderers share the same visible area.
 
 ## Visible-centre camera commands

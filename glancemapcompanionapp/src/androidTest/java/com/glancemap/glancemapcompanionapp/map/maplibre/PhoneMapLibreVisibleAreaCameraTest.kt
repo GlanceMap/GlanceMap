@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.maplibre
 
+import android.graphics.PointF
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,30 @@ class PhoneMapLibreVisibleAreaCameraTest {
             map.turn(20.0)
             map.assertLocationCentred(coveredPx = 0)
         }
+
+    @Test
+    fun aZoomAfterAPanelOpenedWhileBrowsingKeepsWhatTheNewCentreShows() =
+        withMap { map ->
+            map.coverBottom(PANEL_PX)
+            val centre = map.phoneMapPaddedCenterPx()
+            val shown = map.projection.fromScreenLocation(centre)
+
+            map.settleWaitingPadding()
+            map.assertShownAt(shown, centre)
+
+            val zoomed = CameraPosition.Builder(map.cameraPositionWithNewestPadding()).zoom(13.0).build()
+            map.moveCamera(CameraUpdateFactory.newCameraPosition(zoomed))
+            map.assertShownAt(shown, centre)
+        }
+
+    private fun MapLibreMap.assertShownAt(
+        place: LatLng,
+        expected: PointF,
+    ) {
+        val point = projection.toScreenLocation(place)
+        assertEquals("across", expected.x, point.x, 2f)
+        assertEquals("down", expected.y, point.y, 2f)
+    }
 
     private fun MapLibreMap.coverBottom(px: Int) {
         phoneMapVisibleBottomInsetPx = px
