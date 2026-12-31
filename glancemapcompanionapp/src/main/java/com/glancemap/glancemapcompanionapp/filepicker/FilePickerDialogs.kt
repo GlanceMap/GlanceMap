@@ -40,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -349,9 +348,11 @@ internal fun FilePickerQuickGuideDialog(
         remember(mode) {
             quickGuidePages(mode)
         }
-    var pageIndex by rememberSaveable { mutableStateOf(0) }
-    var showLiveTrackingPrivacyDialog by rememberSaveable { mutableStateOf(false) }
-    var showLiveTrackingContactDialog by rememberSaveable { mutableStateOf(false) }
+    // Not saved: the guide closes when the screen is recreated, and a saved page would then open in the next guide,
+    // which may have fewer pages.
+    var pageIndex by remember(mode) { mutableStateOf(0) }
+    var showLiveTrackingPrivacyDialog by remember { mutableStateOf(false) }
+    var showLiveTrackingContactDialog by remember { mutableStateOf(false) }
     val page = pages[pageIndex]
     val dialogTitle = stringResource(quickGuideDialogTitleResId(mode))
     val showBodyTitle = pages.size > 1
