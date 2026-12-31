@@ -113,14 +113,24 @@ private fun PointBPill(
             onClick = actions.onRemovePointB,
             modifier = modifier.semantics { contentDescription = description },
             contentPadding = padding,
-        ) { Text(stringResource(R.string.map_route_analyzer_remove_point_b_label), modifier = Modifier.clearAndSetSemantics {}) }
+        ) {
+            Text(
+                text = stringResource(R.string.map_route_analyzer_remove_point_b_label),
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
     } else {
         val description = stringResource(R.string.map_route_analyzer_add_point_b)
         Button(
             onClick = actions.onSelectPointB,
             modifier = modifier.semantics { contentDescription = description },
             contentPadding = padding,
-        ) { Text(stringResource(R.string.map_route_analyzer_add_point_b_label), modifier = Modifier.clearAndSetSemantics {}) }
+        ) {
+            Text(
+                text = stringResource(R.string.map_route_analyzer_add_point_b_label),
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
     }
 }
 
