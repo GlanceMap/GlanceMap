@@ -32,9 +32,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * A plain screen over the map at a start without a last place, such as the very first one, so the map's default place
- * is not seen before the first position. It goes once the map shows that position, the user moves the map, or the wait
- * for a position ends, and never comes back. Touches reach the map below.
+ * A plain screen over the map at a start without a last place, such as the very first one, so the world view the map
+ * starts with is not seen before the first position. It is there from the location question of the very first start on.
+ * It goes once the map shows that position, the user moves the map or refuses location, or the wait for a position
+ * ends, and never comes back. Touches reach the map below.
  */
 @Composable
 internal fun PhoneMapStartCover(
@@ -42,7 +43,7 @@ internal fun PhoneMapStartCover(
     mode: PhoneMapMode,
     fallback: PhoneMapStartupFallback,
 ) {
-    val waiting = phoneMapWaitsForFirstPlace(mode, fallback, inputs.location.hasPermission)
+    val waiting = phoneMapWaitsForFirstPlace(mode, fallback, inputs.location.positionExpected)
     var covered by rememberSaveable { mutableStateOf(waiting) }
     val target = phoneMapFirstPlace(inputs, mode)
     val currentCamera by rememberUpdatedState(inputs.center.camera)
@@ -51,18 +52,22 @@ internal fun PhoneMapStartCover(
         if (target != null) {
             // An offline map that does not reach the position never moves there, so this ends by itself.
             withTimeoutOrNull(PHONE_MAP_START_MOVE_MILLIS) {
-                snapshotFlow { currentCamera().center }.first { phoneMapIsNear(it, target) }
+                snapshotFlow { currentCamera() }
+                    .first { phoneMapIsNear(it.center, target) && it.zoom >= PHONE_MAP_FAR_ZOOM }
             }
         }
         covered = false
     }
-    AnimatedVisibility(visible = covered, enter = EnterTransition.None, exit = fadeOut()) { StartCoverContent() }
+    AnimatedVisibility(visible = covered, enter = EnterTransition.None, exit = fadeOut()) {
+        StartCoverContent(searching = inputs.location.hasPermission)
+    }
 }
 
 @Composable
-private fun StartCoverContent() {
+private fun StartCoverContent(searching: Boolean) {
     var isSlow by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(searching) {
+        if (!searching) return@LaunchedEffect
         delay(PHONE_MAP_START_TEXT_MILLIS)
         isSlow = true
     }
@@ -80,13 +85,13 @@ private fun StartCoverContent() {
     }
 }
 
-/** GPS-off mode and a map without location permission have no position to wait for. */
+/** GPS-off mode and a map whose user refused location have no position to wait for. */
 internal fun phoneMapWaitsForFirstPlace(
     mode: PhoneMapMode,
     fallback: PhoneMapStartupFallback,
-    hasPermission: Boolean,
+    positionExpected: Boolean,
 ): Boolean =
-    hasPermission &&
+    positionExpected &&
         !mode.isOffline &&
         mode.follow == PhoneMapFollowMode.FOLLOW_LOCATION &&
         fallback == PhoneMapStartupFallback.WAITING

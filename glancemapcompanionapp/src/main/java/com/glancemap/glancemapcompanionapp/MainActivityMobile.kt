@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,6 +38,7 @@ import com.glancemap.glancemapcompanionapp.layout.keepPortraitLockApplied
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingOpenIntentContract
 import com.glancemap.glancemapcompanionapp.livetracking.LiveTrackingStopReconciliationWork
 import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
+import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneLocationExpected
 import com.glancemap.glancemapcompanionapp.map.location.hasPhoneMapLocationPermission
 import com.glancemap.glancemapcompanionapp.map.location.phoneMapLocationPermissions
 import com.glancemap.glancemapcompanionapp.map.offline.bundle.PhoneOfflineBundlePopupRequests
@@ -79,7 +82,7 @@ class MainActivityMobile : ComponentActivity() {
         handleLaunchIntent(intent, isRecreated = savedInstanceState != null)
 
         setContent {
-            RequestPhoneMapLocationPermission()
+            val locationExpected = requestPhoneMapLocationPermission()
             HealthConnectAutoSendEffect()
             GlanceMapTheme {
                 Surface(
@@ -111,16 +114,18 @@ class MainActivityMobile : ComponentActivity() {
                     }
 
                     CompanionLayoutProvider(activity = this@MainActivityMobile) {
-                        FilePickerScreen(
-                            viewModel = vm,
-                            routeLibraryViewModel = routeLibraryViewModel,
-                            tripPlanViewModel = tripPlanViewModel,
-                            phoneMapPoiViewModel = phoneMapPoiViewModel,
-                            openSendToWatchToken = openSendToWatchToken,
-                            openLiveTrackingToken = openLiveTrackingToken,
-                            watchGpxSaveToken = pendingWatchGpxSaveToken,
-                            watchGpxSaveFiles = pendingWatchGpxSaveFiles,
-                        )
+                        CompositionLocalProvider(LocalPhoneLocationExpected provides locationExpected) {
+                            FilePickerScreen(
+                                viewModel = vm,
+                                routeLibraryViewModel = routeLibraryViewModel,
+                                tripPlanViewModel = tripPlanViewModel,
+                                phoneMapPoiViewModel = phoneMapPoiViewModel,
+                                openSendToWatchToken = openSendToWatchToken,
+                                openLiveTrackingToken = openLiveTrackingToken,
+                                watchGpxSaveToken = pendingWatchGpxSaveToken,
+                                watchGpxSaveFiles = pendingWatchGpxSaveFiles,
+                            )
+                        }
                     }
                 }
             }
@@ -244,19 +249,22 @@ private fun ComponentActivity.persistIncomingPermissions(uris: List<Uri>) {
     }
 }
 
+/** Asks for location when the app starts without it. Returns false once the user has refused. */
 @Composable
-private fun RequestPhoneMapLocationPermission() {
+private fun requestPhoneMapLocationPermission(): Boolean {
     val context = LocalContext.current
+    var refused by remember { mutableStateOf(false) }
     val locationPermissionLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestMultiplePermissions(),
-            onResult = {},
+            onResult = { answers -> refused = answers.values.none { granted -> granted } },
         )
     LaunchedEffect(Unit) {
         if (!context.hasPhoneMapLocationPermission()) {
             locationPermissionLauncher.launch(phoneMapLocationPermissions)
         }
     }
+    return !refused
 }
 
 /**

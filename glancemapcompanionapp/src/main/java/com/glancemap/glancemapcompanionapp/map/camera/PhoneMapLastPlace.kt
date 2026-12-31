@@ -17,6 +17,7 @@ import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapCameraSnapshot
 import com.glancemap.glancemapcompanionapp.map.phoneMapCameraStateSaver
 import com.glancemap.glancemapcompanionapp.map.tools.PhoneMapUiState
+import kotlin.math.abs
 
 /** The map's camera, opening where the last session left it, north-up. */
 @Composable
@@ -39,14 +40,19 @@ internal fun phoneMapStartupFallbackAt(camera: PhoneMapCameraSnapshot): PhoneMap
         PhoneMapStartupFallback.WAITING
     }
 
-/** False while the camera is still at the default place, where nobody looked at the map. */
-internal fun phoneMapHasPlace(
-    camera: PhoneMapCameraSnapshot,
-): Boolean = !phoneMapIsNear(camera.center, defaultPhoneMapCamera.center)
+/** False while the camera still shows the world it starts with, where nobody looked at the map. */
+internal fun phoneMapHasPlace(camera: PhoneMapCameraSnapshot): Boolean {
+    // A tall window needs more map than the world's height, which moves the world view up or down, never sideways.
+    val showsWorld =
+        camera.zoom < defaultPhoneMapCamera.zoom + 1.0 &&
+            abs(camera.longitude - defaultPhoneMapCamera.longitude) < PHONE_MAP_WORLD_LONGITUDE_TOLERANCE
+    return !showsWorld && !phoneMapIsNear(camera.center, defaultPhoneMapCamera.center)
+}
 
 /**
  * A map left far out, such as a whole region, opens like that too. When it then moves to the first position by
- * itself, it takes the usual start scale, so the streets and paths around the user are visible.
+ * itself, it takes the usual start scale, so the streets and paths around the user are visible. After a start with
+ * the world view that also holds for the first position the user asks for with the centre button.
  */
 @Composable
 internal fun PhoneMapFirstPositionZoomEffect(
@@ -54,13 +60,16 @@ internal fun PhoneMapFirstPositionZoomEffect(
     uiState: MutableState<PhoneMapUiState>,
 ) {
     var handled by rememberSaveable { mutableStateOf(false) }
+    val startedAtPlace = rememberSaveable { phoneMapHasPlace(inputs.center.camera()) }
     val location = inputs.location.location
     val detached = uiState.value.mapMode.isDetachedFromLocation
     LaunchedEffect(location != null, detached) {
-        if (handled || (location == null && !detached)) return@LaunchedEffect
+        val followed = location?.takeUnless { detached }
+        val movedFromPlace = detached && startedAtPlace
+        if (handled || (followed == null && !movedFromPlace)) return@LaunchedEffect
         handled = true
-        if (location != null && !detached && inputs.center.camera().zoom < PHONE_MAP_FAR_ZOOM) {
-            val position = PhoneMapCoordinate(location.latitude, location.longitude)
+        if (followed != null && inputs.center.camera().zoom < PHONE_MAP_FAR_ZOOM) {
+            val position = PhoneMapCoordinate(followed.latitude, followed.longitude)
             uiState.value = uiState.value.requestStartScaleAt(position)
         }
     }
@@ -75,3 +84,5 @@ internal fun PhoneMapUiState.requestStartScaleAt(target: PhoneMapCoordinate): Ph
 
 /** About a 1 km scale; the usual start scale is 250 m, near zoom 14. */
 internal const val PHONE_MAP_FAR_ZOOM = 12.0
+
+private const val PHONE_MAP_WORLD_LONGITUDE_TOLERANCE = 0.05

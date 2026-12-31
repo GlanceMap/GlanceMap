@@ -38,6 +38,15 @@ class PhoneMapLastPlaceTest {
     }
 
     @Test
+    fun theWorldViewIsNoPlaceUntilTheUserMovesIt() {
+        // A tall window moves the untouched world view up or down.
+        assertFalse(phoneMapHasPlace(defaultPhoneMapCamera.copy(latitude = -3.0, zoom = 1.6)))
+
+        assertTrue(phoneMapHasPlace(defaultPhoneMapCamera.copy(latitude = 45.0, longitude = 9.0)))
+        assertTrue(phoneMapHasPlace(defaultPhoneMapCamera.copy(latitude = 51.5, zoom = 11.0)))
+    }
+
+    @Test
     fun theFirstPositionTakesTheStartScaleAndKeepsFollowing() {
         val target = PhoneMapCoordinate(46.0, 7.0)
         val state = PhoneMapUiState().requestStartScaleAt(target)
@@ -48,6 +57,6 @@ class PhoneMapLastPlaceTest {
         assertFalse(command.keepZoom)
         assertNull(command.restoredZoom)
         assertEquals(PhoneMapFollowMode.FOLLOW_LOCATION, state.mapMode.follow)
-        assertTrue(defaultPhoneMapCamera.zoom > PHONE_MAP_FAR_ZOOM)
+        assertTrue(defaultPhoneMapCamera.zoom < PHONE_MAP_FAR_ZOOM)
     }
 }

@@ -57,7 +57,9 @@ class PhoneMapStartCenterEffectsTest {
         val memory = mutableStateOf(PhoneMapStartCenterMemory())
         val fallback = mutableStateOf(PhoneMapStartupFallback.WAITING)
         var location by mutableStateOf<PhoneMapLocation?>(null)
-        val center = PhoneMapStartCenterContext(true, "gpx=route", target, true, { defaultPhoneMapCamera })
+        // A map that already shows a place keeps its zoom, so only the fallback could move it.
+        val shown = defaultPhoneMapCamera.copy(latitude = 45.0, longitude = 6.0, zoom = 14.0)
+        val center = PhoneMapStartCenterContext(true, "gpx=route", target, true, { shown })
         composeRule.setContent {
             PhoneMapStartCenterEffects(
                 inputs = PhoneMapStartCenterInputs(PhoneMapStartLocationInputs(true, location, false, true), center),

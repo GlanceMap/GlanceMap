@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
+import androidx.compose.runtime.compositionLocalOf
 import androidx.core.content.ContextCompat
 import com.glancemap.glancemapcompanionapp.diagnostics.PhoneDebugCapture
 import com.google.android.gms.location.LocationCallback
@@ -108,6 +109,12 @@ internal val phoneMapLocationPermissions =
         android.Manifest.permission.ACCESS_FINE_LOCATION,
         android.Manifest.permission.ACCESS_COARSE_LOCATION,
     )
+
+/**
+ * Whether a position can still come without location permission yet: true from the app's start, where it asks for
+ * location, until the user says no. A yes keeps it true, because the map sees the permission itself.
+ */
+internal val LocalPhoneLocationExpected = compositionLocalOf { false }
 
 internal fun Context.hasPhoneMapLocationPermission(): Boolean =
     phoneMapLocationPermissions.any { permission ->

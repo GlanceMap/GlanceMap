@@ -17,15 +17,15 @@ class PhoneMapStartCoverTest {
 
     @Test
     fun coversOnlyWhileAFirstPositionCanStillCome() {
-        assertTrue(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.WAITING, hasPermission = true))
+        assertTrue(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.WAITING, positionExpected = true))
 
-        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.WAITING, hasPermission = false))
-        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.CANCELLED, hasPermission = true))
-        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.READY, hasPermission = true))
+        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.WAITING, positionExpected = false))
+        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.CANCELLED, positionExpected = true))
+        assertFalse(phoneMapWaitsForFirstPlace(following, PhoneMapStartupFallback.READY, positionExpected = true))
         val moved = PhoneMapMode(follow = PhoneMapFollowMode.FREE)
-        assertFalse(phoneMapWaitsForFirstPlace(moved, PhoneMapStartupFallback.WAITING, hasPermission = true))
+        assertFalse(phoneMapWaitsForFirstPlace(moved, PhoneMapStartupFallback.WAITING, positionExpected = true))
         val gpsOff = following.toggleOfflineMode()
-        assertFalse(phoneMapWaitsForFirstPlace(gpsOff, PhoneMapStartupFallback.WAITING, hasPermission = true))
+        assertFalse(phoneMapWaitsForFirstPlace(gpsOff, PhoneMapStartupFallback.WAITING, positionExpected = true))
     }
 
     @Test

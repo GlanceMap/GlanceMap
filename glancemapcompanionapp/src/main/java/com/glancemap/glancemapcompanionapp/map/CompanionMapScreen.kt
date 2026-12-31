@@ -732,6 +732,7 @@ internal fun CompanionMapScreen(
                     location = mapLocation,
                     hasAcceptedLocation = hasAcceptedMapLocation,
                     hasPermission = hasLocationPermission,
+                    positionExpected = hasLocationPermission || LocalPhoneLocationExpected.current,
                 ),
             center =
                 PhoneMapStartCenterContext(

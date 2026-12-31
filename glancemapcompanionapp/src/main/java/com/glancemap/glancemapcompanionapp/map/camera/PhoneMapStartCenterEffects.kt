@@ -17,6 +17,8 @@ internal data class PhoneMapStartLocationInputs(
     val location: PhoneMapLocation?,
     val hasAcceptedLocation: Boolean,
     val hasPermission: Boolean,
+    /** Without permission: whether the question of the app's start is still open. */
+    val positionExpected: Boolean = hasPermission,
 )
 
 internal data class PhoneMapStartCenterContext(
@@ -44,6 +46,7 @@ internal fun PhoneMapStartCenterEffects(
     fallbackState: MutableState<PhoneMapStartupFallback>,
 ) {
     PhoneMapStartupFallbackEffects(inputs.location, uiState, fallbackState)
+    PhoneMapRefusedLocationEffect(inputs, uiState, fallbackState)
     PhoneMapStartCenteringEffects(inputs, uiState, memoryState, fallbackState)
     PhoneMapStartViewportMemoryEffect(inputs, uiState, memoryState)
     PhoneMapFirstPositionZoomEffect(inputs, uiState)
@@ -83,6 +86,21 @@ private fun PhoneMapStartupFallbackEffects(
             delay(15_000L)
             startupFallback = PhoneMapStartupFallback.READY
         }
+    }
+}
+
+/** Without location there is no position to wait for, so a map that shows no place yet takes its fallback at once. */
+@Composable
+private fun PhoneMapRefusedLocationEffect(
+    inputs: PhoneMapStartCenterInputs,
+    uiState: MutableState<PhoneMapUiState>,
+    fallbackState: MutableState<PhoneMapStartupFallback>,
+) {
+    val refused = inputs.location.mapActive && !inputs.location.positionExpected
+    val following = !uiState.value.mapMode.isDetachedFromLocation
+    LaunchedEffect(refused, following, fallbackState.value) {
+        val waiting = refused && following && fallbackState.value == PhoneMapStartupFallback.WAITING
+        if (waiting && !phoneMapHasPlace(inputs.center.camera())) fallbackState.value = PhoneMapStartupFallback.READY
     }
 }
 
@@ -126,11 +144,22 @@ private fun PhoneMapStartCenteringEffects(
             )
         startCenterMemory = memory
         if (action is PhoneMapStartCenterAction.Center) {
-            mapUiState = mapUiState.requestStartCenter(action.target, action.zoom)
+            mapUiState = mapUiState.startCentred(action, from = inputs.center.camera())
             if (!mapUiState.mapMode.isOffline) startupFallback = PhoneMapStartupFallback.CANCELLED
         }
     }
 }
+
+/** Keeps the zoom, except from the world view a start without any place shows. */
+private fun PhoneMapUiState.startCentred(
+    action: PhoneMapStartCenterAction.Center,
+    from: PhoneMapCameraSnapshot,
+): PhoneMapUiState =
+    if (action.zoom != null || phoneMapHasPlace(from)) {
+        requestStartCenter(action.target, action.zoom)
+    } else {
+        requestStartScaleAt(action.target)
+    }
 
 /** Remembers the offline viewport per start context so returning to it restores the view. */
 @Composable
