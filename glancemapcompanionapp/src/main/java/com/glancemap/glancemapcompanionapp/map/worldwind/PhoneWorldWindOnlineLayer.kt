@@ -21,6 +21,7 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection.HTTP_NOT_FOUND
 
 @Suppress("ReturnCount") // Keeps the existing early exits unchanged.
 internal fun phoneWorldWindOnlineTileUrl(
@@ -33,11 +34,21 @@ internal fun phoneWorldWindOnlineTileUrl(
     provider.bounds?.let { bounds ->
         if (!phoneWorldWindTileBounds(tile).intersects(bounds[1], bounds[0], bounds[3], bounds[2])) return null
     }
-    return provider.rasterTileUrlTemplate
-        .replace("{z}", tile.z.toString())
-        .replace("{x}", tile.x.toString())
-        .replace("{y}", tile.y.toString())
+    val url =
+        provider.rasterTileUrlTemplate
+            .replace("{z}", tile.z.toString())
+            .replace("{x}", tile.x.toString())
+            .replace("{y}", tile.y.toString())
+    return if (ESRI_TILE_HOST in url) url + ESRI_WITHOUT_PLACEHOLDER else url
 }
+
+private const val ESRI_TILE_HOST = "://server.arcgisonline.com/"
+
+/**
+ * Where Esri has no photo this finely, it sends a grey "Map data not yet available" picture. Asked like this it
+ * answers 404 instead, and WorldWind enlarges the coarser photo. The 2D map would show a hole, so it does not ask.
+ */
+private const val ESRI_WITHOUT_PLACEHOLDER = "?blankTile=false"
 
 internal fun phoneWorldWindTileFailureIsTransient(code: Int): Boolean = code >= 500 || code in setOf(408, 425, 429)
 
@@ -149,7 +160,8 @@ internal fun phoneWorldWindDownloadTile(
                 } else {
                     null
                 }
-            if (bitmap == null) {
+            val noPhotoHere = response.code == HTTP_NOT_FOUND && url.endsWith(ESRI_WITHOUT_PLACEHOLDER)
+            if (bitmap == null && !noPhotoHere) {
                 diagnostics.tileFailed(source, if (response.isSuccessful) "decode" else "http_${response.code}")
                 if (recoverable) onTransientFailure()
             }

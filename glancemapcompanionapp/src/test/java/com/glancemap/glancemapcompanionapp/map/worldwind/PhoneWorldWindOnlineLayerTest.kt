@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import com.glancemap.glancemapcompanionapp.map.render.OnlineMapProvider
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
+import com.glancemap.glancemapcompanionapp.map.render.PhoneOnlineMapSource
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -35,6 +37,16 @@ class PhoneWorldWindOnlineLayerTest {
         assertNull(phoneWorldWindOnlineTileUrl(provider, phoneWorldWindTile(0.0, 0.0, 8)))
         assertNull(phoneWorldWindOnlineTileUrl(provider, PhoneWorldWindTile(1, 0, 0)))
         assertNull(phoneWorldWindOnlineTileUrl(provider, PhoneWorldWindTile(8, -1, 0)))
+    }
+
+    @Test
+    fun esriIsAskedToLeaveOutItsPlaceholderPicture() {
+        val esri =
+            requireNotNull(PhoneMapRendererCatalog.providerForOnlineSource(PhoneOnlineMapSource.ESRI_WORLD_IMAGERY))
+        val url = requireNotNull(phoneWorldWindOnlineTileUrl(esri, PhoneWorldWindTile(19, 3, 5)))
+        assertTrue(url.endsWith("/tile/19/5/3?blankTile=false"))
+        // The 2D map would show a hole there, so the address it shares stays as it was.
+        assertFalse(esri.rasterTileUrlTemplate.contains("blankTile"))
     }
 
     @Test

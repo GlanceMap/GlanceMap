@@ -2,9 +2,11 @@ package com.glancemap.glancemapcompanionapp.map.worldwind
 
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
 import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.haversineDistanceMeters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneWorldWindTrackPathsTest {
@@ -40,6 +42,26 @@ class PhoneWorldWindTrackPathsTest {
             pieces.zipWithNext { one, next -> assertEquals(one.last(), next.first()) }
             assertEquals(emptyList<Any>(), pieces.filter { it.size < 2 })
         }
+    }
+
+    @Test
+    fun aLineGetsAPointEveryTenMetersToFollowTheGround() {
+        // About 111 m along a meridian.
+        val route = listOf(GeoPoint(46.0, 11.0), GeoPoint(46.001, 11.0), GeoPoint(46.001, 11.00001))
+        val ground = phoneWorldWindGroundPoints(route)
+
+        assertEquals(14, ground.size)
+        assertEquals(route, ground.filter { it in route })
+        ground.zipWithNext { one, next -> assertTrue(haversineDistanceMeters(one, next) <= 10.0) }
+    }
+
+    @Test
+    fun pointsFarApartOrAcrossTheDateLineStayBounded() {
+        val far = listOf(GeoPoint(46.0, 11.0), GeoPoint(47.0, 11.0))
+        assertEquals(101, phoneWorldWindGroundPoints(far).size)
+        val dateLine = listOf(GeoPoint(-17.0, 179.999), GeoPoint(-17.0, -179.999))
+        assertEquals(dateLine, phoneWorldWindGroundPoints(dateLine))
+        assertEquals(far.take(1), phoneWorldWindGroundPoints(far.take(1)))
     }
 
     private companion object {
