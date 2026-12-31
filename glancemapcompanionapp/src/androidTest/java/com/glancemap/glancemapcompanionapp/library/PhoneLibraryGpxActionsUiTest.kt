@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,16 +39,18 @@ class PhoneLibraryGpxActionsUiTest {
             PhoneLibraryRowState(
                 item = item,
                 enabled = true,
-                onRenameRoute = { routeId, name -> renamedRoute = routeId to name },
                 onDeleteRoute = { routeId -> deletedRoute = routeId },
                 onSendGpx = { sentRoute = it },
             )
 
         composeRule.setContent {
             MaterialTheme {
+                val rename = rememberPhoneLibraryRouteRename()
                 Column {
-                    LibraryItemRow(row, mapState.value, libraryTestMapActions(mapState)) { detailsOpened++ }
+                    val renaming = row.copy(onRename = rename::open)
+                    LibraryItemRow(renaming, mapState.value, libraryTestMapActions(mapState)) { detailsOpened++ }
                 }
+                LibraryRouteRenameDialog(rename, listOf(item)) { routeId, name -> renamedRoute = routeId to name }
             }
         }
 
@@ -151,5 +156,24 @@ class PhoneLibraryGpxActionsUiTest {
         composeRule.onNodeWithTag("library-gpx-share").assertExists()
         composeRule.runOnIdle { watchKnown.value = true }
         composeRule.onNodeWithTag("library-gpx-send-watch").assertExists()
+    }
+
+    @Test
+    fun renameStaysOpenWithTheTypedNameWhileItsRowIsNotOnScreen() {
+        val item = PhoneLibraryItem.Gpx(libraryTestRoute())
+        val restoration = StateRestorationTester(composeRule)
+        lateinit var rename: PhoneLibraryRouteRename
+        restoration.setContent {
+            MaterialTheme {
+                rename = rememberPhoneLibraryRouteRename()
+                LibraryRouteRenameDialog(rename, listOf(item)) { _, _ -> }
+            }
+        }
+        composeRule.runOnIdle { rename.open(item) }
+        composeRule.onNodeWithTag("library-gpx-rename-name").performTextReplacement("Typed name")
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithTag("library-gpx-rename-name").assertTextContains("Typed name")
     }
 }

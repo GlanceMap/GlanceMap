@@ -1,5 +1,6 @@
 package com.glancemap.glancemapcompanionapp.map.offline.bundle
 
+import com.glancemap.glancemapcompanionapp.saveAndRestore
 import com.glancemap.trailcore.oam.OamDownloadArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -233,5 +234,14 @@ class PhoneOfflineBundlePoiSourceTest {
 
     private companion object {
         const val NOW = 1_000_000L
+    }
+
+    @Test
+    fun `the POI choice stays after a rotation, even with every type switched off`() {
+        val none = PhoneOfflineBundlePoiSource(PhoneOfflineBundlePoiSourceKind.OSM)
+        listOf(PhoneOfflineBundlePoiSource.ALL, PhoneOfflineBundlePoiSource.osm(), none).forEach { source ->
+            val state = PhoneOfflineBundlePoiSourceState().apply { chosen = source }
+            assertEquals(source, PhoneOfflineBundlePoiSourceState.Saver.saveAndRestore(state)?.chosen)
+        }
     }
 }

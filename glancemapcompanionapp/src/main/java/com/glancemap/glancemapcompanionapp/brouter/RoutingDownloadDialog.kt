@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,13 +70,13 @@ internal fun RoutingDownloadDialog(
     saveGeneratedFilesOnPhone: (List<GeneratedPhoneFile>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var bboxInput by remember { mutableStateOf("") }
+    var bboxInput by rememberSaveable { mutableStateOf("") }
     var mapMenuExpanded by remember { mutableStateOf(false) }
     var watchMenuExpanded by remember { mutableStateOf(false) }
     var areaMethodMenuExpanded by remember { mutableStateOf(false) }
     var showRoutingTilePicker by remember { mutableStateOf(false) }
-    var areaMethod by remember { mutableStateOf(RoutingAreaMethod.WATCH_MAP) }
-    var selectedWatchMapKey by remember(uiState.selectedWatch?.id) {
+    var areaMethod by rememberSaveable { mutableStateOf(RoutingAreaMethod.WATCH_MAP) }
+    var selectedWatchMapKey by rememberSaveable(uiState.selectedWatch?.id) {
         mutableStateOf(watchInstalledMaps.firstOrNull()?.filePath.orEmpty())
     }
 

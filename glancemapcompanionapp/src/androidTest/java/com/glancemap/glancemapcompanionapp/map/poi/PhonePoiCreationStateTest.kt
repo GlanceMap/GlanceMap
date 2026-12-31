@@ -11,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -24,7 +23,7 @@ class PhonePoiCreationStateTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun activityRecreationRestoresOnlyActiveSelectionAndActionsUseNewSlots() {
+    fun activityRecreationKeepsThePlaceAndTypedNameAndActionsUseNewSlots() {
         lateinit var slots: PhonePoiCreationSlots
         lateinit var coordinator: PhonePoiCreationCoordinator
         val content: @Composable () -> Unit = {
@@ -44,7 +43,7 @@ class PhonePoiCreationStateTest {
             slots.active.value = true
             slots.point.value = point
             slots.dialogVisible.value = true
-            slots.name.value = "Temporary"
+            slots.name.value = "Typed name"
             slots.busy.value = true
             slots.error.value = true
         }
@@ -52,14 +51,15 @@ class PhonePoiCreationStateTest {
         compose.activityRule.scenario.onActivity { activity -> activity.setContent(content = content) }
         compose.runOnIdle {
             assertTrue(slots.active.value)
-            assertNull(slots.point.value)
-            assertFalse(slots.dialogVisible.value)
-            assertEquals("", slots.name.value)
+            assertEquals(point, slots.point.value)
+            assertTrue(slots.dialogVisible.value)
+            assertEquals("Typed name", slots.name.value)
             assertFalse(slots.busy.value)
             assertFalse(slots.error.value)
-            coordinator.selectCoordinates(point)
+            val moved = PhoneMapCoordinate(46.5, 7.5)
+            coordinator.selectCoordinates(moved)
             assertFalse(slots.active.value)
-            assertEquals(point, slots.point.value)
+            assertEquals(moved, slots.point.value)
             assertTrue(slots.dialogVisible.value)
         }
     }

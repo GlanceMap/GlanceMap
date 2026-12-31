@@ -129,7 +129,7 @@ internal data class PhoneLibraryRowState(
     val onSendGpx: (PhoneLibraryItem) -> Unit = {},
     val onOpenGpxInNewHikeTab: ((PhoneLibraryItem) -> Unit)? = null,
     val onGpxAppearance: ((PhoneLibraryItem) -> Unit)? = null,
-    val onRenameRoute: suspend (String, String) -> Unit = { _, _ -> },
+    val onRename: (PhoneLibraryItem) -> Unit = {},
     val onDeleteRoute: suspend (String) -> Unit = {},
 )
 
@@ -168,6 +168,7 @@ internal data class PhoneLibraryActions(
     val organization: PhoneLibraryOrganizationActions = PhoneLibraryOrganizationActions(),
     val onMoveItem: (PhoneLibraryItem) -> Unit = {},
     val onSelectItem: (PhoneLibraryItem) -> Unit = {},
+    val onRenameItem: (PhoneLibraryItem) -> Unit = {},
     val onPoiCategoriesVisible: (String, Set<Int>, Boolean) -> Unit = { _, _, _ -> },
     val loadCategoryPois: suspend (String, Set<Int>) -> List<PhoneMapPoi> = { _, _ -> emptyList() },
     val onPoiVisible: suspend (PhoneMapPoi, Boolean) -> Unit = { _, _ -> },

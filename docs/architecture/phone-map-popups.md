@@ -173,7 +173,8 @@ latitude and longitude chips, labels the field "Name (optional)", and offers **C
 hands over to the prompt card.
 `PhonePoiCreationCoordinator.kt` manages the screen's existing form state, guarded dismissal and
 background save; the map screen retains the saved map-picking flag and owns camera movement and
-the file-import action. The remaining form slots are temporary and reset on recreation.
+the file-import action. The chosen place, the open form and the typed name are also kept on recreation; a save under
+way and its error are not.
 
 ## Panel grip hint
 

@@ -35,7 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -53,6 +57,9 @@ import com.glancemap.glancemapcompanionapp.map.recording.PhoneReorderableColumn
 import com.glancemap.glancemapcompanionapp.weather.WeatherUnits
 import kotlin.math.roundToInt
 
+private val tickedGpxSaver =
+    listSaver<SnapshotStateList<String>, String>(save = { it.toList() }, restore = { it.toMutableStateList() })
+
 /** The New trip popup's Load GPX picker: tick one GPX or several, from the Library or phone storage. */
 @Composable
 internal fun TripGpxMultiPicker(
@@ -61,7 +68,7 @@ internal fun TripGpxMultiPicker(
     onImport: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val ticked = remember { mutableStateListOf<String>() }
+    val ticked = rememberSaveable(saver = tickedGpxSaver) { mutableStateListOf() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.trip_load_route)) },

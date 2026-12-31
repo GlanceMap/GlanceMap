@@ -68,6 +68,19 @@ Decide by how long the state must live:
 | until work finishes even if the page closes (sending, saving, clearing) | the view model, or the host's coroutine scope passed in |
 | for the whole process, shared by unrelated screens | a `Store` object |
 
+Rotating, folding or resizing rebuilds the screen, so whatever the user typed or chose in a pop-up, and
+the flag that opens the pop-up, use `rememberSaveable`:
+
+- Save an id, not the object, and look it up in the current list. Until the list has loaded, keep the pop-up
+  closed rather than open it on the wrong thing (`TripEditorTarget`, `PhoneMapContentDialogState`).
+- Keep a pop-up's state above a lazy list, not in the row that opens it: after a rotation that row may be off
+  screen (`PhoneLibraryRouteRename`).
+- Leave out busy flags and errors: the request behind them stops with the screen.
+- Never save passwords. The live tracking form is held in memory instead (`LiveTrackingTypedFormHolder`), and
+  only while the screen is rebuilt.
+
+Connecting or removing a keyboard does not rebuild the screen (`configChanges` of `MainActivityMobile`).
+
 Effects (`LaunchedEffect`, `DisposableEffect`) move together with the state they read or write, and
 keep the same keys, so they run at the same moments as before.
 

@@ -28,6 +28,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,9 @@ import com.glancemap.glancemapcompanionapp.transfer.isSelectedWatchReachable
 import com.glancemap.glancemapcompanionapp.transfer.selectedWatchDisconnectedStatusMessage
 import com.glancemap.glancemapcompanionapp.ui.theme.success
 import com.glancemap.glancemapcompanionapp.ui.theme.successContainer
+
+/** Saves a set of choices as a list. Unlike `listSaver`, an emptied set stays empty instead of coming back full. */
+private fun <T : Any> choiceSaver(): Saver<Set<T>, ArrayList<T>> = Saver({ ArrayList(it) }, { it.toSet() })
 
 @Composable
 internal fun RefugesImportDialog(
@@ -114,17 +119,17 @@ internal fun RefugesImportDialog(
         remember(allOsmCategoryIds) {
             buildOsmPoiCategoryPresets(allOsmCategoryIds)
         }
-    var bboxInput by remember(lastRefugesRequest?.bbox) {
+    var bboxInput by rememberSaveable(lastRefugesRequest?.bbox) {
         mutableStateOf(lastRefugesRequest?.bbox.orEmpty())
     }
-    var fileNameInput by remember(lastRefugesRequest?.fileName) {
+    var fileNameInput by rememberSaveable(lastRefugesRequest?.fileName) {
         mutableStateOf(lastRefugesRequest?.fileName ?: "osm-mountain.poi")
     }
-    var selectedTypeIds by remember(lastRefugesRequest?.typePointIds) {
+    var selectedTypeIds by rememberSaveable(lastRefugesRequest?.typePointIds, stateSaver = choiceSaver()) {
         mutableStateOf(lastRefugesRequest?.typePointIds ?: allPointTypeIds)
     }
-    var selectedSource by remember { mutableStateOf(PoiImportSource.OSM) }
-    var enrichWithOsm by remember { mutableStateOf(false) }
+    var selectedSource by rememberSaveable { mutableStateOf(PoiImportSource.OSM) }
+    var enrichWithOsm by rememberSaveable { mutableStateOf(false) }
 
     fun selectSource(source: PoiImportSource) {
         if (selectedSource == source) return
@@ -138,13 +143,13 @@ internal fun RefugesImportDialog(
         }
     }
 
-    var selectedOsmCategoryIds by remember {
+    var selectedOsmCategoryIds by rememberSaveable(stateSaver = choiceSaver()) {
         mutableStateOf(defaultOsmPoiCategoryIds())
     }
     var regionMenuExpanded by remember { mutableStateOf(false) }
     val selectRegionHint = stringResource(R.string.refuges_select_region_hint)
     val customRegionLabel = stringResource(R.string.refuges_custom_region)
-    var selectedRegionLabel by remember(lastRefugesRequest?.bbox, refugesRegionPresets, selectRegionHint) {
+    var selectedRegionLabel by rememberSaveable(lastRefugesRequest?.bbox, refugesRegionPresets, selectRegionHint) {
         mutableStateOf(
             refugesRegionPresets
                 .firstOrNull {
@@ -156,9 +161,9 @@ internal fun RefugesImportDialog(
     var watchMenuExpanded by remember { mutableStateOf(false) }
     var areaMethodMenuExpanded by remember { mutableStateOf(false) }
     var showBboxMapPicker by remember { mutableStateOf(false) }
-    var areaMethod by remember { mutableStateOf(initialPoiAreaMethod(forLibrary)) }
-    var lastSuggestedPoiFileName by remember { mutableStateOf("") }
-    var selectedWatchMapKey by remember(uiState.selectedWatch?.id) {
+    var areaMethod by rememberSaveable { mutableStateOf(initialPoiAreaMethod(forLibrary)) }
+    var lastSuggestedPoiFileName by rememberSaveable { mutableStateOf("") }
+    var selectedWatchMapKey by rememberSaveable(uiState.selectedWatch?.id) {
         mutableStateOf("")
     }
 

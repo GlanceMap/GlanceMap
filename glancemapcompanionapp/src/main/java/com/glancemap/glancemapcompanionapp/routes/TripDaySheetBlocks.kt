@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -198,7 +199,7 @@ internal fun TripNightTiles(
     day: TripPlanDay,
     actions: TripDaySheetActions,
 ) {
-    var editing by remember(day.id) { mutableStateOf(false) }
+    var editing by rememberSaveable(day.id) { mutableStateOf(false) }
     val chosen = day.accommodation != TripOvernight.UNPLANNED
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -316,7 +317,7 @@ private fun TripNightPlace(
     day: TripPlanDay,
     actions: TripDaySheetActions,
 ) {
-    var name by remember(day.id) { mutableStateOf(day.overnight.orEmpty()) }
+    var name by rememberSaveable(day.id) { mutableStateOf(day.overnight.orEmpty()) }
     LaunchedEffect(name) {
         if (name.trim() != day.overnight.orEmpty()) {
             delay(NAME_SAVE_DELAY_MILLIS)

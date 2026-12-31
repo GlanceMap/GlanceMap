@@ -1,7 +1,6 @@
 package com.glancemap.glancemapcompanionapp.library
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -15,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +36,6 @@ import kotlinx.coroutines.launch
 
 private enum class GpxRowDialog {
     NONE,
-    RENAME,
     DELETE,
 }
 
@@ -66,7 +63,7 @@ internal fun LibraryGpxOverflowMenu(
         LibrarySendToWatchItem(row, close)
         if (item is PhoneLibraryItem.Gpx || item is PhoneLibraryItem.FolderGpx) {
             HorizontalDivider()
-            LibraryGpxEditItems(row, mapActions, close) { dialog = GpxRowDialog.RENAME }
+            LibraryGpxEditItems(row, mapActions, close)
         }
         if (row.onMoveToFolder != null || row.onSelect != null) HorizontalDivider()
         LibraryRouteOrganizeItems(row, close)
@@ -94,7 +91,6 @@ private fun LibraryGpxEditItems(
     row: PhoneLibraryRowState,
     mapActions: MapToolsPanelActions,
     onClose: () -> Unit,
-    onRenameSaved: () -> Unit,
 ) {
     val item = row.item
     DropdownMenuItem(
@@ -102,7 +98,7 @@ private fun LibraryGpxEditItems(
         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
         onClick = {
             onClose()
-            if (item is PhoneLibraryItem.FolderGpx) mapActions.onRenameGpxItem(item.item) else onRenameSaved()
+            if (item is PhoneLibraryItem.FolderGpx) mapActions.onRenameGpxItem(item.item) else row.onRename(item)
         },
         modifier = Modifier.testTag("library-gpx-rename"),
     )
@@ -197,72 +193,10 @@ private fun LibraryGpxDialogs(
 ) {
     if (item is PhoneLibraryItem.Gpx) {
         when (dialog) {
-            GpxRowDialog.RENAME -> LibraryGpxRenameDialog(item, row, onDismiss)
             GpxRowDialog.DELETE -> LibraryGpxDeleteDialog(item, row, onDismiss)
             GpxRowDialog.NONE -> Unit
         }
     }
-}
-
-@Composable
-private fun LibraryGpxRenameDialog(
-    item: PhoneLibraryItem.Gpx,
-    row: PhoneLibraryRowState,
-    onDismiss: () -> Unit,
-) {
-    var name by remember(item.route.id) { mutableStateOf(item.route.displayName) }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val failureMessage = stringResource(R.string.map_content_rename_failed)
-
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.map_content_rename_title)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = {
-                        name = it
-                        failed = false
-                    },
-                    label = { Text(stringResource(R.string.map_poi_name_hint)) },
-                    singleLine = true,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().testTag("library-gpx-rename-name"),
-                )
-                if (failed) Text(failureMessage)
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !busy && name.isNotBlank(),
-                modifier = Modifier.testTag("library-gpx-rename-confirm"),
-                onClick = {
-                    scope.launch {
-                        busy = true
-                        failed = false
-                        try {
-                            row.onRenameRoute(item.route.id, name.trim())
-                            onDismiss()
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            failed = true
-                        } finally {
-                            busy = false
-                        }
-                    }
-                },
-            ) { Text(stringResource(R.string.common_action_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) {
-                Text(stringResource(R.string.common_action_cancel))
-            }
-        },
-    )
 }
 
 @Composable

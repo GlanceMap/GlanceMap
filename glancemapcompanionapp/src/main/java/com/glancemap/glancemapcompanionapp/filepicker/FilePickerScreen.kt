@@ -976,7 +976,7 @@ internal fun FilePickerScreen(
                                     onRequestMissingPermissions = requestMissingPermissions,
                                     onCancelTransfer = { dialogs.showCancel = true },
                                     onShowRefuges = { dialogs.openPoiDownload(forLibrary = false) },
-                                    onShowRouting = { dialogs.showRouting = true },
+                                    onShowRouting = dialogs::openRoutingDownload,
                                 ),
                         )
                     }

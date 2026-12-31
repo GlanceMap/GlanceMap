@@ -28,6 +28,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,13 +60,30 @@ internal class PhoneOfflineBundlePoiSourceState {
         paused: PhoneOfflineBundlePoiSource?,
         saved: PhoneOfflineBundlePoiSource?,
     ): PhoneOfflineBundlePoiSource = chosen ?: paused ?: saved ?: PhoneOfflineBundlePoiSource.ALL
+
+    companion object {
+        /** The kind, then its categories, so a choice with every type switched off is kept as it is. */
+        val Saver =
+            listSaver<PhoneOfflineBundlePoiSourceState, String>(
+                save = { state -> state.chosen?.let { listOf(it.kind.name) + it.osmCategoryIds }.orEmpty() },
+                restore = { saved ->
+                    PhoneOfflineBundlePoiSourceState().apply {
+                        val kind = PhoneOfflineBundlePoiSourceKind.valueOf(saved.first())
+                        chosen = PhoneOfflineBundlePoiSource(kind, saved.drop(1).toSet())
+                    }
+                },
+            )
+    }
 }
 
 @Composable
 internal fun rememberPhoneOfflineBundlePoiSourceState(
     optionKey: String?,
     editingPaused: Boolean,
-): PhoneOfflineBundlePoiSourceState = remember(optionKey, editingPaused) { PhoneOfflineBundlePoiSourceState() }
+): PhoneOfflineBundlePoiSourceState =
+    rememberSaveable(optionKey, editingPaused, saver = PhoneOfflineBundlePoiSourceState.Saver) {
+        PhoneOfflineBundlePoiSourceState()
+    }
 
 /** The POI card: its switch and, while it is on, where the POI file comes from. */
 @Composable

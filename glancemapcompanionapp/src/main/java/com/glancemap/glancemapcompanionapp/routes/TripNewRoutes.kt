@@ -1,12 +1,17 @@
 package com.glancemap.glancemapcompanionapp.routes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.glancemap.glancemapcompanionapp.hike.phoneHikeTripSuggestedDays
+import com.glancemap.glancemapcompanionapp.library.PhoneLibraryItem
 import java.time.LocalDate
 
 /**
@@ -29,6 +34,9 @@ internal class TripEditorGpx {
         private set
     private var shares by mutableStateOf<List<Int>>(emptyList())
 
+    /** Each GPX and its days from before the screen was rebuilt, until the Library holds them all again. */
+    private var waiting: List<Pair<String, Int>> = emptyList()
+
     val single: RouteLibraryRoute? get() = routes.singleOrNull()
     val several: Boolean get() = routes.size > 1
     val walkingSeconds: Double get() = routes.sumOf { it.summary.estimatedDurationSeconds }
@@ -37,9 +45,22 @@ internal class TripEditorGpx {
     fun use(picked: List<RouteLibraryRoute>) {
         routes = picked.distinctBy { it.id }.sortedWith(compareBy(TRIP_NATURAL_ORDER) { it.displayName })
         shares = List(routes.size) { 1 }
+        waiting = emptyList()
     }
 
     fun clear() = use(emptyList())
+
+    /** Puts back the GPX chosen before the phone rotated or folded, as soon as [library] holds them. */
+    fun restoreFrom(library: List<PhoneLibraryItem>) {
+        if (waiting.isEmpty()) return
+        val saved = library.filterIsInstance<PhoneLibraryItem.Gpx>().associate { it.route.id to it.route }
+        val found = waiting.mapNotNull { (id, days) -> saved[id]?.let { it to days } }
+        if (found.size > routes.size) {
+            routes = found.map { it.first }
+            shares = found.map { it.second }
+        }
+        if (found.size == waiting.size) waiting = emptyList()
+    }
 
     /** The fewest days the trip can have: one per GPX, or [existingDays] when that is more. */
     fun minDays(existingDays: Int): Int = maxOf(existingDays, routes.size, 1)
@@ -62,6 +83,7 @@ internal class TripEditorGpx {
         val next = days(total).toMutableList()
         next[index] = days.coerceAtLeast(1)
         shares = next
+        waiting = emptyList()
         return next.sum()
     }
 
@@ -78,6 +100,7 @@ internal class TripEditorGpx {
         counts.add(to, counts.removeAt(from))
         routes = order
         shares = counts
+        waiting = emptyList()
     }
 
     /** [picked] as the trip's end, moved later when it would leave one of several GPX without a day. */
@@ -98,10 +121,58 @@ internal class TripEditorGpx {
             else -> emptyList()
         }
     }
+
+    companion object {
+        /** Keeps route ids and days only; the routes themselves come back through [restoreFrom]. */
+        val Saver =
+            listSaver<TripEditorGpx, Any>(
+                save = { gpx ->
+                    val chosen = gpx.waiting.ifEmpty { gpx.routes.map { it.id }.zip(gpx.shares) }
+                    chosen.flatMap { (id, days) -> listOf(id, days) }
+                },
+                restore = { saved ->
+                    TripEditorGpx().apply {
+                        waiting = saved.chunked(2) { (id, days) -> id as String to days as Int }
+                    }
+                },
+            )
+    }
+}
+
+/** The New trip popup's GPX, kept when the phone rotates or folds; [library] is where they are found again. */
+@Composable
+internal fun rememberTripEditorGpx(library: List<PhoneLibraryItem>): TripEditorGpx {
+    val gpx = rememberSaveable(saver = TripEditorGpx.Saver) { TripEditorGpx() }
+    SideEffect { gpx.restoreFrom(library) }
+    return gpx
+}
+
+/** Which trip the editor is open for, by id, so it reopens on the same trip when the phone rotates or folds. */
+@Stable
+internal class TripEditorTarget(
+    /** Null while closed, empty for a new trip, otherwise the trip's id. */
+    private val saved: MutableState<String?>,
+) {
+    fun open(trip: Trip?) {
+        saved.value = trip?.id.orEmpty()
+    }
+
+    fun close() {
+        saved.value = null
+    }
+
+    /** The trip being edited, or null for a new one. */
+    fun trip(trips: List<Trip>): Trip? = trips.firstOrNull { it.id == saved.value }
+
+    /** An edit waits until its trip is loaded again, so it never shows as a new trip. */
+    fun isOpen(trips: List<Trip>): Boolean = saved.value == "" || trip(trips) != null
 }
 
 @Composable
-internal fun rememberTripEditorGpx(): TripEditorGpx = remember { TripEditorGpx() }
+internal fun rememberTripEditorTarget(): TripEditorTarget {
+    val saved = rememberSaveable { mutableStateOf<String?>(null) }
+    return remember(saved) { TripEditorTarget(saved) }
+}
 
 /**
  * [shares] grown or shrunk to [total] days, at least one per GPX. An added day goes to the GPX with the most

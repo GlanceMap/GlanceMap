@@ -54,27 +54,27 @@ internal fun TripEditor(
     onSave: (TripUpdate, List<TripNewRoute>) -> Unit,
     gpxPick: TripGpxPick? = null,
 ) {
-    var name by remember { mutableStateOf(trip?.name.orEmpty()) }
-    var start by remember { mutableStateOf(trip?.startDate ?: LocalDate.now().toString()) }
-    var end by remember {
+    var name by rememberSaveable { mutableStateOf(trip?.name.orEmpty()) }
+    var start by rememberSaveable { mutableStateOf(trip?.startDate ?: LocalDate.now().toString()) }
+    var end by rememberSaveable {
         mutableStateOf(
             trip?.endDate
                 ?: LocalDate.parse(start).plusDays((existingDays - 1).coerceAtLeast(0).toLong()).toString(),
         )
     }
-    var people by remember { mutableIntStateOf(trip?.people ?: 1) }
-    var notes by remember { mutableStateOf(trip?.notes.orEmpty()) }
-    var notesOpen by remember { mutableStateOf(notes.isNotBlank()) }
-    var startTime by remember { mutableStateOf(trip?.defaultStartTime ?: TRIP_DEFAULT_START_TIME) }
-    var breakMinutes by remember { mutableIntStateOf(trip.editorBreakMinutes()) }
+    var people by rememberSaveable { mutableIntStateOf(trip?.people ?: 1) }
+    var notes by rememberSaveable { mutableStateOf(trip?.notes.orEmpty()) }
+    var notesOpen by rememberSaveable { mutableStateOf(notes.isNotBlank()) }
+    var startTime by rememberSaveable { mutableStateOf(trip?.defaultStartTime ?: TRIP_DEFAULT_START_TIME) }
+    var breakMinutes by rememberSaveable { mutableIntStateOf(trip.editorBreakMinutes()) }
     var stageSplit by rememberSaveable { mutableStateOf(trip?.stageSplit ?: TripStageSplit.WALKING_TIME) }
-    val gpx = rememberTripEditorGpx()
+    val gpx = rememberTripEditorGpx(gpxPick?.choices.orEmpty())
     val route = gpx.single
-    var pickingRoute by remember { mutableStateOf(false) }
+    var pickingRoute by rememberSaveable { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
-    var pickStartTime by remember { mutableStateOf(false) }
-    var pickBreaks by remember { mutableStateOf(false) }
-    var dateField by remember { mutableStateOf<Int?>(null) }
+    var pickStartTime by rememberSaveable { mutableStateOf(false) }
+    var pickBreaks by rememberSaveable { mutableStateOf(false) }
+    var dateField by rememberSaveable { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
     val days = (ChronoUnit.DAYS.between(LocalDate.parse(start), LocalDate.parse(end)) + 1).toInt()
     val dayRange = gpx.minDays(existingDays)..MAX_TRIP_DAYS
@@ -315,15 +315,15 @@ internal fun TripDayDetailsEditor(
     /** Applied to the saved day, so fields this editor does not show keep their saved values. */
     onSave: ((TripPlanDay) -> TripPlanDayUpdate) -> Unit,
 ) {
-    var name by remember(day.id) { mutableStateOf(day.name.orEmpty()) }
-    var overnight by remember(day.id) { mutableStateOf(day.overnight.orEmpty()) }
-    var notes by remember(day.id) { mutableStateOf(day.notes.orEmpty()) }
-    var range by remember(day.id) { mutableStateOf(false) }
-    var reviewedStop by remember(day.id) { mutableStateOf(false) }
-    var startText by remember(day.id) { mutableStateOf(day.startDistanceMeters.toTypedDistance()) }
-    var endText by remember(day.id) { mutableStateOf(day.endDistanceMeters?.toTypedDistance().orEmpty()) }
-    var customLocation by remember(day.id) { mutableStateOf(day.weatherLocation != null) }
-    var latitude by remember(day.id) {
+    var name by rememberSaveable(day.id) { mutableStateOf(day.name.orEmpty()) }
+    var overnight by rememberSaveable(day.id) { mutableStateOf(day.overnight.orEmpty()) }
+    var notes by rememberSaveable(day.id) { mutableStateOf(day.notes.orEmpty()) }
+    var range by rememberSaveable(day.id) { mutableStateOf(false) }
+    var reviewedStop by rememberSaveable(day.id) { mutableStateOf(false) }
+    var startText by rememberSaveable(day.id) { mutableStateOf(day.startDistanceMeters.toTypedDistance()) }
+    var endText by rememberSaveable(day.id) { mutableStateOf(day.endDistanceMeters?.toTypedDistance().orEmpty()) }
+    var customLocation by rememberSaveable(day.id) { mutableStateOf(day.weatherLocation != null) }
+    var latitude by rememberSaveable(day.id) {
         mutableStateOf(
             day.weatherLocation
                 ?.latitude
@@ -331,7 +331,7 @@ internal fun TripDayDetailsEditor(
                 .orEmpty(),
         )
     }
-    var longitude by remember(day.id) {
+    var longitude by rememberSaveable(day.id) {
         mutableStateOf(
             day.weatherLocation
                 ?.longitude

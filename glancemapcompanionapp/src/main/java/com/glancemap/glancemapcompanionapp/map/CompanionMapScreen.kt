@@ -429,7 +429,7 @@ internal fun CompanionMapScreen(
     var poiCreationBusy by poiCreationBusySlot
     val poiCreationErrorSlot = poiCreationSlots.error
     var poiCreationError by poiCreationErrorSlot
-    val contentDialogs = remember { PhoneMapContentDialogState() }
+    val contentDialogs = rememberPhoneMapContentDialogState(offlineMaps, gpxUiState.items, poiSources)
     val routeAnalysisState = rememberPhoneMapRouteAnalysisState()
     val routeAnalysis by routeAnalysisState.slots.analysis
     val routeAnalysisSelectingPointB by routeAnalysisState.slots.selectingPointB
