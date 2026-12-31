@@ -58,8 +58,9 @@ internal fun PhoneWorldWindFrameStats.recordUnlessStale(
 
 /** Aggregates are inexpensive; detailed events are recorded only during an explicit phone capture. */
 @Suppress("TooManyFunctions") // One small recorder per capture event keeps call sites free of counter details.
-internal class PhoneWorldWindDiagnostics : Closeable {
-    private val started = SystemClock.elapsedRealtime()
+internal class PhoneWorldWindDiagnostics(
+    private val started: Long = SystemClock.elapsedRealtime(),
+) : Closeable {
     val hits = AtomicInteger()
     val misses = AtomicInteger()
     val coalesced = AtomicInteger()

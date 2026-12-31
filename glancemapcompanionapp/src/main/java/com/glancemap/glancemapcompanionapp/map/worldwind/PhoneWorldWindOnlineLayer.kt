@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 import okhttp3.Cache
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -88,7 +89,13 @@ internal class PhoneWorldWindOnlineImagery(
                             activity.track {
                                 val started = System.nanoTime()
                                 withContext(Dispatchers.IO) {
-                                    phoneWorldWindDownloadTile(context, url, diagnostics, onTransientFailure)
+                                    phoneWorldWindDownloadTile(
+                                        PhoneWorldWindHttp.client(context),
+                                        url,
+                                        "online",
+                                        diagnostics,
+                                        onTransientFailure,
+                                    )
                                 }?.also { diagnostics.onlineTileLoaded(z, (System.nanoTime() - started) / 1_000_000L) }
                             }
                         }
@@ -118,9 +125,11 @@ private object PhoneWorldWindHttp {
         }
 }
 
-private fun phoneWorldWindDownloadTile(
-    context: Context,
+/** Downloads one tile through [client]; [source] names it in a capture, where the address must not appear. */
+internal fun phoneWorldWindDownloadTile(
+    client: Call.Factory,
     url: String,
+    source: String,
     diagnostics: PhoneWorldWindDiagnostics,
     onTransientFailure: () -> Unit,
 ): Bitmap? =
@@ -132,7 +141,7 @@ private fun phoneWorldWindDownloadTile(
                 .header("User-Agent", "GlanceMap/${BuildConfig.VERSION_NAME} (Android)")
                 .header("Accept", "image/*")
                 .build()
-        PhoneWorldWindHttp.client(context).newCall(request).execute().use { response ->
+        client.newCall(request).execute().use { response ->
             val recoverable = response.isSuccessful || phoneWorldWindTileFailureIsTransient(response.code)
             val bitmap =
                 if (response.isSuccessful) {
@@ -141,14 +150,14 @@ private fun phoneWorldWindDownloadTile(
                     null
                 }
             if (bitmap == null) {
-                diagnostics.tileFailed("online", if (response.isSuccessful) "decode" else "http_${response.code}")
+                diagnostics.tileFailed(source, if (response.isSuccessful) "decode" else "http_${response.code}")
                 if (recoverable) onTransientFailure()
             }
             bitmap
         }
     }.onFailure { error ->
         // Only the type is reported: exception messages can repeat the keyed tile URL.
-        diagnostics.tileFailed("online", "error_${error::class.simpleName}")
+        diagnostics.tileFailed(source, "error_${error::class.simpleName}")
         if (error is IOException) onTransientFailure()
     }.getOrNull()
 

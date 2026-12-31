@@ -5,16 +5,20 @@ import com.glancemap.glancemapcompanionapp.map.layers.PhoneNamesOverlayState
 import com.glancemap.glancemapcompanionapp.map.layers.phoneNamesOverlayAttributions
 import com.glancemap.glancemapcompanionapp.map.layers.phoneTileOverlayAttributions
 import com.glancemap.glancemapcompanionapp.map.render.OPEN_STREET_MAP_ATTRIBUTION
+import com.glancemap.glancemapcompanionapp.map.worldwind.PhoneWorldWindPreview
 
 @Composable
 internal fun phonePoiSeaCredits(
     pois: List<PhoneMapPoi>,
     poisVisible: Boolean,
-    tileOverlaysAvailable: Boolean,
-): List<String> =
-    phoneTileOverlayAttributions(tileOverlaysAvailable) +
-        phoneNamesOverlayAttributions(tileOverlaysAvailable && PhoneNamesOverlayState.mapsDrawing > 0) +
+    terrain: PhoneWorldWindPreview?,
+): List<String> {
+    // The 3D view cannot open over a vector online map, so nothing is drawn there.
+    val drawn = terrain?.onlineProvider?.styleUrl == null
+    return phoneTileOverlayAttributions(drawn) +
+        phoneNamesOverlayAttributions(drawn && PhoneNamesOverlayState.mapsDrawing > 0) +
         phoneMapPoiAttributions(pois, poisVisible)
+}
 
 internal fun phoneMapPoiAttributions(
     pois: List<PhoneMapPoi>,

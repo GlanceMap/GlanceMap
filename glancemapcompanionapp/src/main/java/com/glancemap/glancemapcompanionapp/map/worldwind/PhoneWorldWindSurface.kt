@@ -39,6 +39,7 @@ import com.glancemap.glancemapcompanionapp.map.compass.normalizePhoneHeadingDegr
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapCameraCommand
 import com.glancemap.glancemapcompanionapp.map.controls.PhoneMapMode
 import com.glancemap.glancemapcompanionapp.map.gpx.PhoneMapRouteSegment
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlaySource
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapLocation
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapCoordinate
 import com.glancemap.glancemapcompanionapp.map.measure.PhoneMapMeasureInput
@@ -397,6 +398,8 @@ internal data class PhoneWorldWindLiveState(
     val selectedPoint: PhoneMapCoordinate? = null,
     val measure: PhoneMapMeasureInput? = null,
     val playback: ActivityPlaybackController? = null,
+    /** The tile overlays to lay over the base map, the lowest first. */
+    val tileOverlays: List<PhoneOverlaySource> = emptyList(),
 ) {
     val location: GeoPoint? = fix?.let { GeoPoint(it.latitude, it.longitude) }
 }
@@ -608,6 +611,7 @@ internal fun PhoneWorldWindSurface(
         }
     }
     PhoneWorldWindOverlayEffects(window, live)
+    PhoneWorldWindTileOverlaysEffect(window, resources?.imagery, live.tileOverlays)
     PhoneWorldWindMeasureEffects(window, live.measure)
     PhoneWorldWindPlaybackEffect(
         window,

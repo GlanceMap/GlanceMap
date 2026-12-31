@@ -296,6 +296,25 @@ class PhoneLayerTileOrderTest {
         assertEquals(false, changed?.tiltedViewEnabled)
     }
 
+    @Test
+    fun tileOverlaysAreShownIn3dWhereverThe3dViewOpens() {
+        listOf(PhoneMapSource.Online, mapsforge, mbtiles, PhoneMapSource.NoMap).forEach { base ->
+            val in3d = layerState(base, hasElevation = true).copy(terrain3dEnabled = true)
+            assertEquals(null, tileOverlayBlock(in3d, online = true))
+            assertEquals(LayerOverlayBlock.NO_INTERNET, tileOverlayBlock(in3d, online = false))
+        }
+        val vector =
+            layerState(PhoneMapSource.Online, hasElevation = true)
+                .copy(baseOnlineSource = PhoneOnlineMapSource.OPEN_FREE_MAP)
+        assertEquals(null, tileOverlayBlock(vector, online = true))
+        assertEquals(
+            LayerOverlayBlock.TERRAIN_3D,
+            tileOverlayBlock(vector.copy(terrain3dEnabled = true), online = true),
+        )
+        // The remembered online map does not matter while an offline map is shown.
+        assertEquals(null, tileOverlayBlock(vector.copy(base = mapsforge, terrain3dEnabled = true), online = true))
+    }
+
     private fun layerState(
         base: PhoneMapSource,
         hasElevation: Boolean,

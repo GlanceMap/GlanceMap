@@ -20,6 +20,8 @@ import com.glancemap.glancemapcompanionapp.R
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsLayer
 import com.glancemap.glancemapcompanionapp.map.conditions.PhoneConditionsState
 import com.glancemap.glancemapcompanionapp.map.conditions.label
+import com.glancemap.glancemapcompanionapp.map.offline.PhoneMapSource
+import com.glancemap.glancemapcompanionapp.map.render.PhoneMapRendererCatalog
 import com.glancemap.glancemapcompanionapp.map.settings.PhoneMapSettings
 import com.glancemap.glancemapcompanionapp.map.tools.MapToolsLayerState
 import com.glancemap.glancemapcompanionapp.weather.rememberValidatedInternet
@@ -77,6 +79,16 @@ internal fun layerOverlayBlock(
         else -> null
     }
 
+/** Tile overlays also lie on the 3D terrain, except over a vector online map, where the 3D view cannot open. */
+internal fun tileOverlayBlock(
+    state: MapToolsLayerState,
+    online: Boolean,
+): LayerOverlayBlock? {
+    val provider = PhoneMapRendererCatalog.providerForOnlineSource(state.baseOnlineSource)
+    val vectorBase = state.base == PhoneMapSource.Online && provider?.styleUrl != null
+    return layerOverlayBlock(terrain3d = state.terrain3dEnabled && vectorBase, online)
+}
+
 /** The sentence of the overlay tapped last: why it is unavailable, or its note once it is on. */
 @StringRes
 internal fun layerOverlayMessage(
@@ -103,7 +115,9 @@ internal fun LayerOverlays(
     val names = namesOverlaySpec(tileOverlays, namesOverlayBlock(shownOnline, block))
     val onMap = listOf(names, buildingsOverlaySpec(state, onSettings))
     val forecast = forecastOverlaySpec(state, onSettings)
-    val specs = (onMap + tileOverlaySpecs(tileOverlays, block) + forecast + conditions).associateBy { it.id }
+    val specs =
+        (onMap + tileOverlaySpecs(tileOverlays, tileOverlayBlock(state, online)) + forecast + conditions)
+            .associateBy { it.id }
     val preferences = state.layerPreferences
     val hiding = rememberLayerTileHiding<PhoneLayerOverlay>()
     val saveOrder = { order: List<PhoneLayerOverlay> ->

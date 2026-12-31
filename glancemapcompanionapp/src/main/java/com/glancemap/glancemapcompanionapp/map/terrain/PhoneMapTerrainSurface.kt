@@ -9,6 +9,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.glancemap.glancemapcompanionapp.map.layers.PhoneOverlayCoverage
+import com.glancemap.glancemapcompanionapp.map.layers.rememberShownPhoneOverlaySources
 import com.glancemap.glancemapcompanionapp.map.location.LocalPhoneMapPickedStart
 import com.glancemap.glancemapcompanionapp.map.location.PhoneMapPickedStartState
 import com.glancemap.glancemapcompanionapp.map.magnifier.phoneMapMagnifierBubble
@@ -88,7 +90,11 @@ private fun PhoneMapTerrainSurfaceContent(
     content: @Composable BoxScope.() -> Unit,
 ) {
     // What moves or changes the view is held as well, so a view nobody sees does no work until it is back.
-    val live = rememberHeldWhileMapCovered(covered = !state.visible, state.live)
+    val live =
+        rememberHeldWhileMapCovered(
+            covered = !state.visible,
+            state.live.copy(tileOverlays = rememberShownPhoneOverlaySources()),
+        )
     val magnifier = rememberMapMagnifier(live.mapSettings, live.measure)
     Box(Modifier.fillMaxSize().phoneMapMagnifierBubble(magnifier)) {
         DisposableEffect(Unit) {
@@ -116,6 +122,10 @@ private fun PhoneMapTerrainSurfaceContent(
     }
 }
 
+/**
+ * Reports the area around the camera once it settles: always to the tile overlays, whose national services depend on
+ * the countries in view, and to the POI reader while POIs are shown.
+ */
 @Composable
 internal fun PhoneMapTerrainViewportEffect(
     camera: () -> PhoneMapCameraSnapshot,
@@ -125,9 +135,9 @@ internal fun PhoneMapTerrainViewportEffect(
     onViewportChanged: (PhoneMapViewport) -> Unit,
 ) {
     LaunchedEffect(camera(), visible) {
-        if (poisVisible()) {
-            delay(TERRAIN_POI_VIEWPORT_DELAY_MS)
-            onViewportChanged(phoneWorldWindPoiViewport(currentCamera()))
-        }
+        delay(TERRAIN_POI_VIEWPORT_DELAY_MS)
+        val viewport = phoneWorldWindPoiViewport(currentCamera())
+        PhoneOverlayCoverage.updateView(viewport)
+        if (poisVisible()) onViewportChanged(viewport)
     }
 }
