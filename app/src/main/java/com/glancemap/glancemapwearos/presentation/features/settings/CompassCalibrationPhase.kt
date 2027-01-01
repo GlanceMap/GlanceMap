@@ -21,7 +21,7 @@ internal fun calibrationSecondsLeft(elapsedMs: Long): Int {
     return ((leftMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
 }
 
-internal const val CALIBRATION_MOVE_MS = 20_000L
+internal const val CALIBRATION_MOVE_MS = 10_000L
 
 /** Opened by hand the sensor is often calibrated already: still give the movement time to refine it. */
 internal const val SETTINGS_MINIMUM_MOVE_MS = 6_000L

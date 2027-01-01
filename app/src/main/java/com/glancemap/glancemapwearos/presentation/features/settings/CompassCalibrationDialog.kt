@@ -54,7 +54,8 @@ import kotlin.math.sin
  * Shows the wrist movement that lets the watch calibrate its magnetic sensor, with a countdown and the result. The app
  * only watches: the watch's own system does the calibration, and the heading is never reset or changed from here.
  *
- * As a hint on the map it closes by itself and offers to stay away for good.
+ * Success turns the whole dialog green until Done is tapped, or for ten seconds. As a hint on the map it also closes by
+ * itself without success, and offers to stay away for good.
  */
 @Composable
 internal fun CompassCalibrationDialog(
@@ -77,6 +78,7 @@ internal fun CompassCalibrationDialog(
     }
     CompassCalibrationPhaseEffect(phase, isHint, onClose)
     if (phase != CompassCalibrationPhase.NOT_YET) KeepScreenOnEffect()
+    val succeeded = phase == CompassCalibrationPhase.CALIBRATED
 
     WearActionDialog(
         visible = true,
@@ -97,6 +99,9 @@ internal fun CompassCalibrationDialog(
                 onClose = onClose,
                 onNeverShowAgain = onNeverShowAgain,
             ),
+        backgroundColor = if (succeeded) SUCCESS_BACKGROUND else Color.Black,
+        // Done is in view at once, also on a small watch.
+        pinPrimaryButton = succeeded,
     ) {
         when (phase) {
             CompassCalibrationPhase.MOVE -> {
@@ -111,7 +116,7 @@ internal fun CompassCalibrationDialog(
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    tint = SUCCESS_COLOR,
+                    tint = Color.White,
                     modifier = Modifier.size(56.dp),
                 )
             CompassCalibrationPhase.NOT_YET ->
@@ -142,10 +147,11 @@ private fun CompassCalibrationPhaseEffect(
         if (phase == CompassCalibrationPhase.MOVE) return@LaunchedEffect
         val succeeded = phase == CompassCalibrationPhase.CALIBRATED
         vibrator?.vibrate(
-            VibrationEffect.createOneShot(
-                if (succeeded) SUCCESS_HAPTIC_MS else NOT_YET_HAPTIC_MS,
-                VibrationEffect.DEFAULT_AMPLITUDE,
-            ),
+            if (succeeded) {
+                VibrationEffect.createWaveform(SUCCESS_HAPTIC_TIMINGS_MS, NO_HAPTIC_REPEAT)
+            } else {
+                VibrationEffect.createOneShot(NOT_YET_HAPTIC_MS, VibrationEffect.DEFAULT_AMPLITUDE)
+            },
         )
         if (succeeded || isHint) {
             delay(if (succeeded) SUCCESS_VISIBLE_MS else NOT_YET_HINT_VISIBLE_MS)
@@ -162,7 +168,9 @@ private fun compassCalibrationButtons(
     onClose: () -> Unit,
     onNeverShowAgain: () -> Unit,
 ): List<WearActionDialogButton> {
-    if (phase == CompassCalibrationPhase.CALIBRATED) return emptyList()
+    if (phase == CompassCalibrationPhase.CALIBRATED) {
+        return listOf(WearActionDialogButton(text = stringResource(R.string.common_done), onClick = onClose))
+    }
     val tryAgain = WearActionDialogButton(text = stringResource(R.string.settings_try_again), onClick = onTryAgain)
     val close =
         WearActionDialogButton(
@@ -220,12 +228,15 @@ private fun DrawScope.figureEightPoint(angle: Float): Offset {
 }
 
 private const val STATE_POLL_MS = 100L
-private const val SUCCESS_VISIBLE_MS = 2_000L
+private const val SUCCESS_VISIBLE_MS = 10_000L
 private const val NOT_YET_HINT_VISIBLE_MS = 10_000L
-private const val SUCCESS_HAPTIC_MS = 90L
 private const val NOT_YET_HAPTIC_MS = 45L
+private const val NO_HAPTIC_REPEAT = -1
 private const val MOVEMENT_PERIOD_MS = 3_500
 private const val WRIST_ROLL_DEG = 25f
 private const val TRACK_POINTS = 48
 private const val FULL_TURN_RAD = (2 * PI).toFloat()
-private val SUCCESS_COLOR = Color(0xFF7DD98A)
+
+/** Two clear pulses: the wrist is still moving when the result comes. */
+private val SUCCESS_HAPTIC_TIMINGS_MS = longArrayOf(0L, 120L, 100L, 120L)
+private val SUCCESS_BACKGROUND = Color(0xFF1B6B36)

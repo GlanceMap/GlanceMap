@@ -321,7 +321,9 @@ the SensorManager compass runs.
   Pop-ups opened outside the map screen, such as What's new or a permission question, are recognised because the map's
   window has lost the focus; the hint waits until the map has been on top for two seconds. It also shows during a
   recording. "Never show again" and the switch in the compass settings turn it off.
-- The dialog shows the movement and a countdown. Success comes only from `CALIBRATED`; without it the dialog says so.
+- The dialog shows the movement and a ten-second countdown. Success comes only from `CALIBRATED`; without it the
+  dialog says so, and a success that arrives later still shows. Success vibrates twice and turns the dialog green until
+  Done is tapped, for ten seconds at most.
 - Recalibrate in the compass settings opens the same dialog. The sensor may be calibrated already, so the movement
   then takes at least six seconds. Heading, seed and integrity state are never reset by either.
 - The SensorManager compass keeps its own `CompassRecalibrationDialog` and alerts.

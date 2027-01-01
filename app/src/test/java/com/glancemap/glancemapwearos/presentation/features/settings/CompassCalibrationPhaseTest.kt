@@ -30,8 +30,8 @@ class CompassCalibrationPhaseTest {
 
     @Test
     fun theCountdownShowsWholeSecondsAndNeverGoesBelowZero() {
-        assertEquals(20, calibrationSecondsLeft(0L))
-        assertEquals(20, calibrationSecondsLeft(1L))
+        assertEquals(10, calibrationSecondsLeft(0L))
+        assertEquals(10, calibrationSecondsLeft(1L))
         assertEquals(1, calibrationSecondsLeft(CALIBRATION_MOVE_MS - 1))
         assertEquals(0, calibrationSecondsLeft(CALIBRATION_MOVE_MS + 5_000))
     }
