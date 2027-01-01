@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Activity Hike</string>
+    <string name="library_preset_activity_bike">Activity Bike</string>
+    <string name="library_preset_my_creation">My creation</string>
+    <string name="library_preset_folder_fixed">Built-in folders cannot be renamed or deleted.</string>
+    <!-- Read aloud for a switch in a menu; %1$s is the button's name, such as "Add route". -->
+    <string name="library_add_button_shown">“%1$s” button below the list</string>
+    <!-- Select mode in the Library: short labels under icons, then its menu and questions. -->
+    <string name="library_selection_move">Move</string>
+    <string name="library_selection_more">More</string>
+    <string name="library_selection_hike">Set to Hike</string>
+    <string name="library_selection_bike">Set to Bike</string>
+    <string name="library_selection_appearance_hint">What you change here applies to all the routes you selected.</string>
+    <string name="library_selection_delete_message">This can\'t be undone.</string>
+    <string name="library_selection_delete_failed">Some routes couldn\'t be deleted.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">Delete %1$d route?</item>
+        <item quantity="other">Delete %1$d routes?</item>
+    </plurals>
+</resources>

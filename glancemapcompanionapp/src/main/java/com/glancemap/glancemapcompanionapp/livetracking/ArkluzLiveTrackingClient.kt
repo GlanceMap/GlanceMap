@@ -9,13 +9,13 @@ import android.os.BatteryManager
 import com.glancemap.glancemapcompanionapp.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -319,18 +319,18 @@ internal class ArkluzLiveTrackingClient(
     suspend fun saveRecordedGpx(
         download: ArkluzRecordedGpxDownload,
         outputUri: Uri,
-    ): ArkluzServerResult =
+    ) {
         withContext(Dispatchers.IO) {
             try {
                 appContext.contentResolver.openOutputStream(outputUri, "wt").use { output ->
                     requireNotNull(output) { "Unable to open destination file" }
                     download.cacheFile.inputStream().use { input -> input.copyTo(output) }
                 }
-                ArkluzServerResult("Recorded GPX downloaded")
             } finally {
                 download.delete()
             }
         }
+    }
 
     suspend fun saveSettings(settings: LiveTrackingSettings): ArkluzServerResult =
         withContext(Dispatchers.IO) {
@@ -412,16 +412,34 @@ internal class ArkluzLiveTrackingClient(
     suspend fun sendLocationUpdate(
         update: ArkluzLocationUpdate,
         canSend: () -> Boolean = { true },
+    ): ArkluzServerResult = sendLocationBatch(listOf(update), canSend)
+
+    /** Sends [updates] in one call; only the JSON API accepts more than one point. */
+    suspend fun sendLocationBatch(
+        updates: List<ArkluzLocationUpdate>,
+        canSend: () -> Boolean = { true },
     ): ArkluzServerResult =
         withContext(Dispatchers.IO) {
             if (!canSend()) throw LiveTrackingSendDeferredException()
+            val last = updates.last()
+            val request =
+                if (usesArkluzJsonBatch(last.trackingUrl)) {
+                    Request
+                        .Builder()
+                        .url(last.trackingUrl.trim())
+                        .post(buildArkluzLocationBatchJson(updates).toRequestBody(JSON_MEDIA_TYPE))
+                        .build()
+                } else {
+                    require(updates.size == 1) { "The legacy Arkluz API accepts one point per request" }
+                    Request
+                        .Builder()
+                        .url(buildArkluzLocationUrl(last))
+                        .get()
+                        .build()
+                }
             execute(
-                Request
-                    .Builder()
-                    .url(buildArkluzLocationUrl(update))
-                    .get()
-                    .build(),
-                diagnosticRequest = update.toDiagnosticRequest(),
+                request,
+                diagnosticRequest = last.toDiagnosticRequest(),
                 responseParser = String::toArkluzTrackingResult,
             )
         }
@@ -709,66 +727,6 @@ private fun todayForArkluz(): String = java.text.SimpleDateFormat("yyyy-MM-dd", 
 
 private const val NANOS_PER_MILLISECOND = 1_000_000L
 
-internal fun buildArkluzLocationUrl(update: ArkluzLocationUpdate): HttpUrl {
-    val urlBuilder =
-        update.trackingUrl
-            .trim()
-            .ifBlank { ArkluzTrackingEndpoint.defaultUrl }
-            .toHttpUrl()
-            .newBuilder()
-            .addQueryParameter("lat", update.latitude.toString())
-            .addQueryParameter("lon", update.longitude.toString())
-            .addQueryParameter("acc", update.accuracyMeters.toString())
-            .addQueryParameter("time", update.epochMilliseconds.toString())
-            .addQueryParameter("battery", update.batteryPercent.toString())
-            .addQueryParameter("gsm_signal", update.gsmSignalPercent.toString())
-            .addQueryParameter("group", update.group)
-            .addQueryParameter("pass", update.participantPassword)
-            .addQueryParameter("user", update.userName)
-
-    update.altitudeMeters?.let { urlBuilder.addQueryParameter("alt", formatArkluzAltitudeMeters(it)) }
-    update.speedMetersPerSecond?.let { urlBuilder.addQueryParameter("speed", it.toString()) }
-    update.notificationEmails.takeIf(String::isNotBlank)?.let { urlBuilder.addQueryParameter("email", it) }
-    update.alertEmails.takeIf(String::isNotBlank)?.let { urlBuilder.addQueryParameter("alert", it) }
-    update.stuckAlarmMinutes.takeIf(String::isNotBlank)?.let { urlBuilder.addQueryParameter("alarm", it) }
-    if (update.start) urlBuilder.addEncodedQueryParameter("start", null)
-    if (update.stop) urlBuilder.addEncodedQueryParameter("stop", null)
-    if (update.pause) urlBuilder.addEncodedQueryParameter("pause", null)
-    if (update.resume) urlBuilder.addEncodedQueryParameter("resume", null)
-    update.dateId?.takeIf(String::isNotBlank)?.let { urlBuilder.addQueryParameter("date_id", it) }
-    return urlBuilder.build()
-}
-
-internal fun formatArkluzAltitudeMeters(
-    altitudeMeters: Double,
-): String = String.format(Locale.US, "%.1f", altitudeMeters)
-
-internal fun buildArkluzSmsSupportUrl(
-    trackingUrl: String,
-    phoneNumber: String,
-    apiKey: String,
-): HttpUrl {
-    val baseUrl =
-        trackingUrl
-            .trim()
-            .ifBlank { ArkluzTrackingEndpoint.defaultUrl }
-            .toHttpUrl()
-    val urlBuilder =
-        baseUrl
-            .newBuilder()
-            .addQueryParameter("q", "sms")
-            .addQueryParameter("sms", phoneNumber)
-    val isTrustedArkluzUrl =
-        baseUrl.isHttps && baseUrl.host.equals(ARKLUZ_API_HOST, ignoreCase = true)
-
-    if (apiKey.isNotBlank() && isTrustedArkluzUrl) {
-        urlBuilder.addQueryParameter("key", apiKey)
-    }
-    return urlBuilder.build()
-}
-
-private const val ARKLUZ_API_HOST = "arkluz.com"
-
 internal class ArkluzHttpException(
     val code: Int,
     message: String,
@@ -830,78 +788,3 @@ private fun arkluzUtcTimestamp(): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US)
         .apply { timeZone = TimeZone.getTimeZone("UTC") }
         .format(Date())
-
-data class ArkluzServerResult(
-    val message: String,
-    val responseValue: String? = null,
-    val groupAvailable: Boolean = false,
-) {
-    val viewerPassword: String?
-        get() = responseValue
-
-    val dateId: String?
-        get() = responseValue
-}
-
-private fun String.toReadableServerMessage(): String =
-    replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("</p>|</div>|</li>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), " ")
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .lineSequence()
-        .map { it.trim() }
-        .filter { it.isNotBlank() }
-        .joinToString(separator = "\n")
-        .replace(Regex("\\s*Go back\\.?\\s*$", RegexOption.IGNORE_CASE), "")
-        .trim()
-
-private fun String.isArkluzError(): Boolean {
-    val normalized = lowercase()
-    val singleLine = normalized.replace(Regex("\\s+"), " ")
-    return normalized.startsWith("error:") ||
-        "incorrect password" in normalized ||
-        "please specify a group and a password" in singleLine
-}
-
-private fun String.toUserFacingServerMessage(): String =
-    if (isBlank() || startsWith("OK", ignoreCase = true)) {
-        "Server accepted request"
-    } else {
-        this
-    }
-
-private fun String.toArkluzServerResult(): ArkluzServerResult {
-    val lines = lines().map { it.trim() }.filter { it.isNotBlank() }
-    val responseValue =
-        lines
-            .drop(1)
-            .firstOrNull()
-            ?.takeIf { lines.firstOrNull()?.equals("OK", ignoreCase = true) == true }
-    return ArkluzServerResult(
-        message = toUserFacingServerMessage(),
-        responseValue = responseValue,
-        groupAvailable = equals("group available", ignoreCase = true),
-    )
-}
-
-// Legacy tracking GET accepts successful HTTP responses after execute checks known server errors.
-// Do not impose a new response-body contract before Arkluz supplies one.
-internal fun String.toArkluzTrackingResult(): ArkluzServerResult = toArkluzServerResult()
-
-internal fun String.toArkluzUploadResult(): ArkluzServerResult {
-    val response = trim()
-    check(response.equals("OK", ignoreCase = true)) {
-        response.ifBlank { "Arkluz did not confirm the upload." }
-    }
-    return ArkluzServerResult(message = "Comment sent")
-}
-
-internal fun String.toArkluzSmsSupport(): ArkluzSmsSupport =
-    when {
-        trim().equals("OK", ignoreCase = true) -> ArkluzSmsSupport.SUPPORTED
-        trim().equals("forbidden", ignoreCase = true) -> ArkluzSmsSupport.UNSUPPORTED
-        else -> throw IOException("Unexpected SMS support response from Arkluz")
-    }

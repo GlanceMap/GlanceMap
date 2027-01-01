@@ -8,16 +8,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.glancemap.glancemapwearos.core.maps.MAP_ZOOM_MIN_LEVEL
 import com.glancemap.glancemapwearos.core.maps.MAP_ZOOM_REPRESENTATIVE_LATITUDE_DEGREES
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
 import com.glancemap.glancemapwearos.core.maps.mapZoomLevelsForScaleSettings
+import com.glancemap.glancemapwearos.core.maps.mapZoomScaleStepsMeters
 import org.mapsforge.core.model.LatLong
 
 internal data class NavigateMapZoomState(
     val default: Int,
     val min: Int,
     val max: Int,
+    val minScaleMeters: Int,
     val updateReference: (center: LatLong, viewportWidthPx: Int) -> Unit,
 )
+
+/** Online maps cover the world, so the zoom-out limit from the settings applies to map files only. */
+internal fun NavigateMapZoomState.forMap(selectedMapPath: String?): NavigateMapZoomState =
+    if (isOnlineMapSelection(selectedMapPath)) {
+        copy(min = MAP_ZOOM_MIN_LEVEL, minScaleMeters = mapZoomScaleStepsMeters.last())
+    } else {
+        this
+    }
 
 @Composable
 internal fun rememberNavigateMapZoomState(
@@ -64,6 +76,7 @@ internal fun rememberNavigateMapZoomState(
         default = mapZoomLevels.default,
         min = mapZoomLevels.min,
         max = mapZoomLevels.max,
+        minScaleMeters = zoomMinScaleMeters,
         updateReference = { center, viewportWidthPx ->
             val nextLatitude = center.latitude.coerceIn(-85.0, 85.0)
             if (shouldUpdateZoomReferenceLatitude(zoomReferenceLatitude, nextLatitude)) {

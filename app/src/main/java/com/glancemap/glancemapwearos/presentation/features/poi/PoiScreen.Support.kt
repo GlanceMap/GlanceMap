@@ -229,10 +229,10 @@ internal fun PoiCategoryRow(
     val indent = (cappedDepth * categoryIndentStep.value).dp
     val isTopLevel = cappedDepth == 0
     val isNested = cappedDepth > 0
-    val isSyntheticGroup = category.id < 0
+    val sharedFolder = poiFolderAppearances[category.id]
     val inferredType = inferPoiTypeFromCategoryName(category.name)
     val syntheticType =
-        if (isSyntheticGroup) {
+        if (category.isAppFolder) {
             inferSyntheticGroupPoiType(category.name)
         } else {
             null
@@ -241,6 +241,7 @@ internal fun PoiCategoryRow(
     val namedCategoryIcon = poiCategoryNameIcon(category.name)
     val categoryIcon =
         when {
+            sharedFolder != null -> sharedFolder.icon
             namedCategoryIcon != null -> namedCategoryIcon
             syntheticType != null -> poiTypeCategoryIcon(iconType)
             category.hasChildren -> if (isExpanded) Icons.Default.FolderOpen else Icons.Default.Folder
@@ -249,6 +250,7 @@ internal fun PoiCategoryRow(
         }
     val categoryTint =
         when {
+            sharedFolder != null -> poiTypeCategoryTint(sharedFolder.tint)
             namedCategoryIcon != null -> poiCategoryNameTint(category.name)
             syntheticType != null -> poiTypeCategoryTint(iconType)
             category.hasChildren -> Color(0xFF8FB2FF)
@@ -363,7 +365,7 @@ internal fun PoiCategoryRow(
                         verticalArrangement = Arrangement.spacedBy(1.dp),
                     ) {
                         Text(
-                            text = poiCategoryNameRes(category.name)?.let { stringResource(it) } ?: category.name,
+                            text = poiCategoryLabelRes(category)?.let { stringResource(it) } ?: category.name,
                             modifier = Modifier.basicMarquee(),
                             maxLines = 1,
                             overflow = TextOverflow.Visible,

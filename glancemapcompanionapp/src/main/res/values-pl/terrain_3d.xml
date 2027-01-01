@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_hiking_theme">Styl turystyczny dla map offline</string>
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Wyróżnia ścieżki, szczyty i wodę w 3D. Wyłączone: Twój motyw mapy.</string>
+
+    <string name="map_tools_maps_settings_3d_summary">Cieniowanie rzeźby terenu i styl map offline</string>
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+    <string name="phone_worldwind_loaded">Wczytano teren 3D</string>
+
+    <string name="phone_worldwind_loading_percent">Wczytywanie terenu 3D, %1$d%%</string>
+
+    <string name="phone_worldwind_online_dem_retrying">Dane wysokości online są wolne. Ponawianie…</string>
+    <string name="phone_worldwind_viewing_angle">Kąt widzenia 3D</string>
+    <string name="map_tools_maps_3d_relief_title">Cieniowanie rzeźby terenu</string>
+    <string name="map_tools_maps_3d_relief_value">%1$d%%</string>
+    <string name="map_tools_maps_3d_relief_off">Wyłączone</string>
+    <string name="map_tools_maps_3d_relief_strong">Mocne</string>
+    <string name="map_tools_maps_3d_relief_summary">Cieniuje teren, aby grzbiety i doliny były wyraźne.</string>
+</resources>

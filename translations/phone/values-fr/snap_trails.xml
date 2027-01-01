@@ -1,0 +1,12 @@
+<resources>
+    <string name="library_snap_to_trails">"Caler sur les sentiers"</string>
+    <string name="snap_trails_working">"Calage sur les sentiers…"</string>
+    <string name="snap_trails_progress">"Calage sur les sentiers… %1$d sur %2$d"</string>
+    <string name="snap_trails_online_offer">Pas de données d’itinéraire ici. Téléchargez-les ou utilisez le calcul en ligne, qui envoie des points de votre enregistrement à BRouter. Désactivez-le dans les réglages Création d’itinéraires.</string>
+    <string name="snap_trails_on_trails">"%1$d%% sur sentiers"</string>
+    <string name="snap_trails_failed">"Impossible de caler sur les sentiers. Rien n’a été enregistré."</string>
+    <string name="snap_trails_save_failed">"Impossible d'enregistrer l'itinéraire calé."</string>
+    <string name="snap_trails_saved">"Enregistré sous %1$s"</string>
+    <string name="snap_trails_route_name">"%1$s (calé)"</string>
+    <string name="snap_trails_not_recording">"Seuls les enregistrements peuvent être calés sur les sentiers, pas les itinéraires planifiés."</string>
+</resources>

@@ -1,19 +1,12 @@
 package com.glancemap.glancemapwearos.presentation.features.navigate
 
-import android.hardware.SensorManager
-import com.glancemap.glancemapwearos.domain.sensors.CompassHeadingProvenance
 import com.glancemap.glancemapwearos.domain.sensors.CompassMagneticQuality
-import com.glancemap.glancemapwearos.domain.sensors.CompassProviderType
-import com.glancemap.glancemapwearos.domain.sensors.CompassRelativeMotionSample
-import com.glancemap.glancemapwearos.domain.sensors.CompassRenderState
 import com.glancemap.glancemapwearos.domain.sensors.CompassTrackingReason
 import com.glancemap.glancemapwearos.domain.sensors.CompassTrackingState
-import com.glancemap.glancemapwearos.domain.sensors.FusedAbsoluteHeadingSample
 import com.glancemap.glancemapwearos.domain.sensors.FusedHeadingIntegrityConfig
-import com.glancemap.glancemapwearos.domain.sensors.FusedHeadingIntegrityEngine
 import com.glancemap.glancemapwearos.domain.sensors.FusedHeadingIntegritySnapshot
-import com.glancemap.glancemapwearos.domain.sensors.HeadingSource
-import com.glancemap.glancemapwearos.domain.sensors.initialCompassRenderState
+import com.glancemap.glancemapwearos.domain.sensors.normalize360Deg
+import com.glancemap.glancemapwearos.domain.sensors.shortestAngleDiffDeg
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -595,128 +588,86 @@ class FusedHeadingWakeIntegrationTest {
         assertFalse(latest.heldOutput)
     }
 
-    private fun NavigateRotationSettleGate.resolveFromIntegrity(
-        snapshot: FusedHeadingIntegritySnapshot,
-        nowElapsedMs: Long,
-    ): NavigationRotationTarget? {
-        val heading = snapshot.renderHeadingDeg ?: return null
-        return resolve(
-            renderState = snapshot.toRenderState(nowElapsedMs),
-            compassHeadingDeg = heading,
-            headingSampleElapsedRealtimeMs = nowElapsedMs,
-            nowElapsedMs = nowElapsedMs,
-        )
+    @Test
+    fun falseFirstHeadingsAfterWakeStillReleaseOnStableTrackingBeforeTheTimeout() {
+        val replay = WakeReplay(relativeSensorAvailable = true)
+        replay.reset(seedHeadingDeg = 100f)
+        val wakeStartedAtMs = replay.nowElapsedMs
+        val gate = NavigateRotationSettleGate()
+        gate.beginWakeSession(wakeStartedAtMs, heldHeadingDeg = 100f)
+        replay.magnetic(42f)
+        replay.advance(60L)
+
+        // Shape seen in watch captures: a constant start value, one swing, then the real heading.
+        listOf(4.3f, 4.3f, 85.1f, 85.1f).forEach { falseHeadingDeg ->
+            replay.magnetic(42f)
+            replay.relative(0f)
+            val snapshot = replay.absolute(falseHeadingDeg, 25f, 180f)
+            assertNull(gate.resolveFromIntegrity(snapshot, replay.nowElapsedMs))
+            replay.advance(20L)
+        }
+
+        var released: FusedHeadingIntegritySnapshot? = null
+        while (released == null && replay.nowElapsedMs - wakeStartedAtMs < WAKE_TIMEOUT_MS) {
+            replay.magnetic(42f)
+            replay.relative(0f)
+            val snapshot = replay.absolute(120f, 25f, 180f)
+            if (gate.resolveFromIntegrity(snapshot, replay.nowElapsedMs) != null) released = snapshot
+            replay.advance(20L)
+        }
+
+        assertEquals(CompassTrackingState.TRACKING, requireNotNull(released).state)
+        assertFalse(requireNotNull(released).heldOutput)
     }
 
-    private fun FusedHeadingIntegritySnapshot.toRenderState(
-        sampleAtElapsedMs: Long,
-    ): CompassRenderState =
-        initialCompassRenderState(providerType = CompassProviderType.GOOGLE_FUSED).copy(
-            headingDeg = requireNotNull(renderHeadingDeg),
-            accuracy = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM,
-            headingSampleElapsedRealtimeMs = sampleAtElapsedMs,
-            headingSampleSequenceId = sampleAtElapsedMs,
-            headingSampleHeldOutput = heldOutput,
-            headingProvenance = CompassHeadingProvenance(CompassProviderType.GOOGLE_FUSED, 1L),
-            headingSource = HeadingSource.FUSED_ORIENTATION,
-            headingRenderable = renderable,
-            headingTrusted = trusted,
-            trackingState = state,
-            trackingReason = reason,
-            magneticQuality = magneticQuality,
-            magneticFieldUt = magneticFieldUt,
-            severeMagneticInterference = severeMagneticInterference,
-            quarantineActive = quarantineActive,
-            headingJumpHeld = headingJumpHeld,
-            unresolvedIndependentDisagreement = unresolvedIndependentDisagreement,
-            relativeHeadingDeg = relativeHeadingDeg,
-            relativeMotionSample =
-                relativeHeadingDeg?.let { heading ->
-                    CompassRelativeMotionSample(
-                        headingDeg = heading,
-                        horizontalProjection = relativeHorizontalProjection ?: 0f,
-                        atElapsedMs = sampleAtElapsedMs,
-                        provenance = CompassHeadingProvenance(CompassProviderType.GOOGLE_FUSED, 1L),
-                    )
-                },
+    @Test
+    fun slowTurnReconnectsNavigationAndRestoresTheConeAfterAHeldJump() {
+        val replay = WakeReplay(relativeSensorAvailable = true)
+        replay.reset(seedHeadingDeg = 100f)
+        replay.warmMagneticField()
+        replay.acquireStableHeading(100f)
+        replay.relative(0f)
+        val healthy = replay.absolute(100f, 25f, 180f)
+        val policy = NavigateMagneticMotionFallback()
+        policy.beginSession(replay.nowElapsedMs)
+        policy.resolve(
+            healthy.toRenderState(replay.nowElapsedMs),
+            NavigationRotationTarget(100f),
+            100f,
+            replay.nowElapsedMs,
         )
 
-    private class WakeReplay(
-        relativeSensorAvailable: Boolean,
-        integrityConfig: FusedHeadingIntegrityConfig = FusedHeadingIntegrityConfig(),
-    ) {
-        private val engine =
-            FusedHeadingIntegrityEngine(
-                relativeSensorAvailable = relativeSensorAvailable,
-                magnetometerAvailable = true,
-                config = integrityConfig,
-            )
-        var nowElapsedMs = 1_000L
-            private set
+        var displayed = 100f
 
-        fun reset(seedHeadingDeg: Float?) {
-            engine.reset(
-                seedHeadingDeg = seedHeadingDeg,
-                atElapsedMs = nowElapsedMs,
-                clearSensorEvidence = true,
-            )
+        fun step(turnedDeg: Float): FusedHeadingIntegritySnapshot {
+            replay.advance(20L)
+            replay.magnetic(42f)
+            replay.relative(turnedDeg)
+            val snapshot = replay.absolute(190f + turnedDeg, 25f, 180f)
+            val absolute = snapshot.takeUnless { it.heldOutput }?.renderHeadingDeg?.let(::NavigationRotationTarget)
+            val target =
+                requireNotNull(
+                    policy.resolve(
+                        snapshot.toRenderState(replay.nowElapsedMs),
+                        absolute,
+                        displayed,
+                        replay.nowElapsedMs,
+                    ),
+                )
+            val deltaDeg = shortestAngleDiffDeg(target.headingDeg, displayed)
+            val capDeg = target.maxVisualStepDeg ?: 360f
+            displayed = normalize360Deg(displayed + deltaDeg.coerceIn(-capDeg, capDeg))
+            return snapshot
         }
 
-        fun advance(durationMs: Long) {
-            nowElapsedMs += durationMs
-        }
+        repeat(50) { assertTrue(step(0f).headingJumpHeld) }
+        assertTrue(policy.coneSuppressed)
 
-        fun warmMagneticField() {
-            magnetic(42f)
-            advance(200L)
-            magnetic(42f)
-        }
+        repeat(180) { index -> step((index + 1) * 0.5f) }
+        repeat(50) { step(90f) }
 
-        fun magnetic(strengthUt: Float) {
-            engine.onMagneticField(strengthUt = strengthUt, atElapsedMs = nowElapsedMs)
-        }
-
-        fun relative(headingDeg: Float) {
-            engine.onRelativeHeading(
-                headingDeg = headingDeg,
-                horizontalProjection = 0.9f,
-                atElapsedMs = nowElapsedMs,
-            )
-        }
-
-        fun witnessUnavailable(horizontalProjection: Float) {
-            engine.onRelativeWitnessUnavailable(horizontalProjection)
-        }
-
-        fun absolute(
-            headingDeg: Float,
-            liveErrorDeg: Float = 8f,
-            conservativeErrorDeg: Float = 30f,
-        ): FusedHeadingIntegritySnapshot =
-            engine.onAbsoluteHeading(
-                FusedAbsoluteHeadingSample(
-                    headingDeg = headingDeg,
-                    liveErrorDeg = liveErrorDeg,
-                    conservativeErrorDeg = conservativeErrorDeg,
-                    atElapsedMs = nowElapsedMs,
-                    sourceSampleId = nowElapsedMs,
-                ),
-            )
-
-        fun acquireStableHeading(headingDeg: Float): FusedHeadingIntegritySnapshot {
-            var latest = absolute(headingDeg)
-            repeat(20) {
-                if (latest.state == CompassTrackingState.TRACKING &&
-                    latest.magneticQuality == CompassMagneticQuality.GOOD
-                ) {
-                    return latest
-                }
-                advance(100L)
-                magnetic(42f)
-                latest = absolute(headingDeg)
-            }
-            return latest
-        }
+        assertFalse(policy.coneSuppressed)
+        assertEquals(280f, displayed, 1f)
     }
 
     private companion object {

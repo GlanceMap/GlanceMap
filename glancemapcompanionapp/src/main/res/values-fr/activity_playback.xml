@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Lancer le survol</string>
+    <string name="activity_playback_play">Lire</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_estimated">Estimé</string>
+    <string name="activity_playback_reopen">Heures estimées. Rouvrez l’activité depuis la bibliothèque pour voir les heures enregistrées.</string>
+    <string name="activity_playback_gap">Aucune position enregistrée alors</string>
+    <string name="activity_playback_loading_3d">Chargement de la 3D…</string>
+    <string name="activity_playback_no_3d">Cette carte n’a pas de 3D : le survol reste en 2D.</string>
+    <string name="activity_playback_outside_map">Cette carte hors ligne ne couvre pas la trace : la 3D serait vide.</string>
+    <string name="activity_playback_use_online_map">Utiliser la carte en ligne</string>
+</resources>

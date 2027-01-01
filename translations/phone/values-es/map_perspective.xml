@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_tilt">Edificios 3D</string>
+
+    <string name="map_layer_overlay_buildings_note">Edificios 3D en las poblaciones al acercar. El mapa se inclina.</string>
+
+</resources>

@@ -2,7 +2,12 @@ package com.glancemap.glancemapwearos.data.repository
 
 import android.content.Context
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.data.repository.internal.readWithTempFallback
+import com.glancemap.glancemapwearos.data.repository.internal.replaceAtomically
+import com.glancemap.glancemapwearos.data.repository.internal.writeBytesDurably
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,35 +28,43 @@ class UserPoiRepository(
         private const val KEY_CREATED_AT = "createdAtEpochMs"
     }
 
+    /** Every change rewrites the whole store, so two at once could drop a place. */
+    private val storeLock = Mutex()
+
     suspend fun readSourceState(): UserPoiSourceState =
         withContext(Dispatchers.IO) {
-            tracePoiMetadata("user_source") { readStore() }
+            tracePoiMetadata("user_source") { storeLock.withLock { readStore() } }
         }
+
+    private suspend fun updateStore(change: (UserPoiSourceState) -> UserPoiSourceState) {
+        storeLock.withLock { writeStore(change(readStore())) }
+    }
 
     suspend fun createPoi(
         lat: Double,
         lon: Double,
-    ): UserPoiRecord {
-        val current = readStore()
-        val nextNumber = (current.points.size + 1).coerceAtLeast(1)
-        val now = System.currentTimeMillis()
-        val record =
-            UserPoiRecord(
-                id = now,
-                name = context.getString(R.string.poi_point, nextNumber),
-                lat = lat,
-                lon = lon,
-                createdAtEpochMs = now,
+    ): UserPoiRecord =
+        storeLock.withLock {
+            val current = readStore()
+            val nextNumber = (current.points.size + 1).coerceAtLeast(1)
+            val now = System.currentTimeMillis()
+            val record =
+                UserPoiRecord(
+                    id = now,
+                    name = context.getString(R.string.poi_point, nextNumber),
+                    lat = lat,
+                    lon = lon,
+                    createdAtEpochMs = now,
+                )
+            writeStore(
+                current.copy(
+                    fileEnabled = true,
+                    categoryEnabled = true,
+                    points = current.points + record,
+                ),
             )
-        writeStore(
-            current.copy(
-                fileEnabled = true,
-                categoryEnabled = true,
-                points = current.points + record,
-            ),
-        )
-        return record
-    }
+            record
+        }
 
     suspend fun renamePoi(
         id: Long,
@@ -59,62 +72,40 @@ class UserPoiRepository(
     ) {
         val normalized = newName.trim()
         require(normalized.isNotBlank()) { context.getString(R.string.poi_name_cannot_be_empty) }
-        val current = readStore()
-        val updated =
-            current.points.map { point ->
-                if (point.id == id) point.copy(name = normalized) else point
-            }
-        require(updated.any { it.id == id }) { context.getString(R.string.poi_poi_not_found) }
-        writeStore(current.copy(points = updated))
+        updateStore { current ->
+            require(current.points.any { it.id == id }) { context.getString(R.string.poi_poi_not_found) }
+            current.copy(points = current.points.map { if (it.id == id) it.copy(name = normalized) else it })
+        }
     }
 
     suspend fun deletePoi(id: Long) {
-        val current = readStore()
-        val updated = current.points.filterNot { it.id == id }
-        writeStore(
+        updateStore { current ->
+            val remaining = current.points.filterNot { it.id == id }
             current.copy(
-                points = updated,
-                fileEnabled = current.fileEnabled && updated.isNotEmpty(),
-                categoryEnabled = current.categoryEnabled && updated.isNotEmpty(),
-            ),
-        )
+                points = remaining,
+                fileEnabled = current.fileEnabled && remaining.isNotEmpty(),
+                categoryEnabled = current.categoryEnabled && remaining.isNotEmpty(),
+            )
+        }
     }
 
-    suspend fun setFileEnabled(enabled: Boolean) {
-        val current = readStore()
-        writeStore(
-            current.copy(
-                fileEnabled = enabled,
-                categoryEnabled = enabled,
-            ),
-        )
-    }
-
-    suspend fun setCategoryEnabled(enabled: Boolean) {
-        val current = readStore()
-        writeStore(
-            current.copy(
-                fileEnabled = enabled,
-                categoryEnabled = enabled,
-            ),
-        )
+    /** The saved places have one category, so their file and their category are switched together. */
+    suspend fun setEnabled(enabled: Boolean) {
+        updateStore { it.copy(fileEnabled = enabled, categoryEnabled = enabled) }
     }
 
     suspend fun clearAll() {
-        writeStore(
+        updateStore {
             UserPoiSourceState(
                 fileEnabled = false,
                 categoryEnabled = false,
                 points = emptyList(),
-            ),
-        )
+            )
+        }
     }
 
     private fun readStore(): UserPoiSourceState {
-        val json =
-            storeFile
-                .takeIf { it.exists() }
-                ?.let { file -> runCatching { JSONObject(file.readText()) }.getOrNull() }
+        val json = readWithTempFallback(storeFile, storeTempFile) { file -> JSONObject(file.readText()) }
 
         val points =
             json
@@ -132,7 +123,7 @@ class UserPoiRepository(
     private fun writeStore(state: UserPoiSourceState) {
         val target = storeFile
         target.parentFile?.mkdirs()
-        val tmp = File(target.parentFile, "${target.name}.tmp")
+        val tmp = storeTempFile
         val json =
             JSONObject().apply {
                 put(KEY_FILE_ENABLED, state.fileEnabled)
@@ -154,11 +145,8 @@ class UserPoiRepository(
                     },
                 )
             }
-        tmp.writeText(json.toString())
-        if (!tmp.renameTo(target)) {
-            tmp.copyTo(target, overwrite = true)
-            tmp.delete()
-        }
+        tmp.writeBytesDurably(json.toString().toByteArray(Charsets.UTF_8))
+        tmp.replaceAtomically(target)
     }
 
     private fun JSONArray.toUserPoiRecords(): List<UserPoiRecord> =
@@ -187,4 +175,7 @@ class UserPoiRepository(
 
     private val storeFile: File
         get() = File(context.getDir("user_poi", Context.MODE_PRIVATE), STORE_FILE_NAME)
+
+    private val storeTempFile: File
+        get() = File(storeFile.parentFile, "$STORE_FILE_NAME.tmp")
 }

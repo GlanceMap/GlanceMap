@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Różnica wys.</string>
+    <string name="map_measure_average_slope">Średnie nachylenie %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Pokaż rysunek</string>
+    <string name="map_measure_hide_drawing">Ukryj rysunek</string>
+    <string name="map_measure_hint_card">Stuknij kartę</string>
+    <string name="map_measure_hint_card_detail">zobacz rysunek nachylenia</string>
+</resources>

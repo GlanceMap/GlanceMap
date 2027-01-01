@@ -22,6 +22,27 @@ watch-length guidance, direct XML contributions and the required localization ch
 - Keep watch background services under `app/.../core/service`.
 - Keep feature UI code under `app/.../presentation/features/<feature>`.
 - Prefer small, focused files over large multipurpose files.
+- For the phone app, follow [docs/architecture/phone-app-structure.md](docs/architecture/phone-app-structure.md)
+  for where code goes and how files, types and functions are named.
+
+## Local Online Map Configuration
+
+The phone companion's Satellite map uses MapTiler and Tracestrack Topo uses
+Tracestrack. Configure either provider locally through
+`~/.gradle/gradle.properties` or its environment variable; never add values to
+the repository's `gradle.properties`:
+
+```properties
+MAPTILER_API_KEY=<your MapTiler key>
+TRACESTRACK_API_KEY=<your Tracestrack key>
+```
+
+Debug builds may omit this setting; Satellite remains visible but disabled.
+Tracestrack Topo is likewise visible but disabled without its key. Release
+artifact tasks currently treat both providers as optional, so they remain
+disabled when no key is configured. These keys are embedded in Android tile
+requests and should therefore be restricted with the providers' quotas and
+application restrictions where available.
 
 ## Branches and PRs
 
@@ -41,8 +62,11 @@ Run before opening a PR:
 Run the full local CI gate before merging release or public-repo changes:
 
 ```bash
-./gradlew ktlintCheck detekt :app:compileDebugKotlin :glancemapcompanionapp:compileDebugKotlin :app:testDebugUnitTest :glancemapcompanionapp:testDebugUnitTest :app:lintDebug :glancemapcompanionapp:lintDebug
+scripts/quality-gate.sh
 ```
+
+The gate compiles the instrumented tests but does not run them. CI's `watch-instrumented` job runs the
+watch test classes listed in [.github/workflows/ci.yml](.github/workflows/ci.yml) on an emulator.
 
 If your change touches transfer behavior, also verify:
 

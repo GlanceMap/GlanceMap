@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Activité Randonnée</string>
+    <string name="library_preset_activity_bike">Activité Vélo</string>
+    <string name="library_preset_my_creation">Ma création</string>
+    <string name="library_preset_folder_fixed">Les dossiers intégrés ne peuvent être ni renommés ni supprimés.</string>
+    <string name="library_add_button_shown">Bouton « %1$s » sous la liste</string>
+    <string name="library_selection_move">Déplacer</string>
+    <string name="library_selection_more">Plus</string>
+    <string name="library_selection_hike">Passer en Randonnée</string>
+    <string name="library_selection_bike">Passer en Vélo</string>
+    <string name="library_selection_appearance_hint">Ce que vous changez ici s’applique à tous les itinéraires sélectionnés.</string>
+    <string name="library_selection_delete_message">Cette action est irréversible.</string>
+    <string name="library_selection_delete_failed">Certains itinéraires n’ont pas pu être supprimés.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">Supprimer %1$d itinéraire ?</item>
+        <item quantity="many">Supprimer %1$d itinéraires ?</item>
+        <item quantity="other">Supprimer %1$d itinéraires ?</item>
+    </plurals>
+</resources>

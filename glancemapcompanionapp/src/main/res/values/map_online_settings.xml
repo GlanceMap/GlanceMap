@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_settings_online_title">Online maps</string>
+    <string name="map_tools_maps_settings_online_summary">Choose which maps are listed. Most country maps start off.</string>
+    <string name="map_tools_maps_group_worldwide">Worldwide</string>
+    <string name="map_tools_maps_reorder_source">Reorder %1$s</string>
+</resources>

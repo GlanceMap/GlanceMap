@@ -191,16 +191,14 @@ Nota d'uso:
 
 ## 10) Dati altimetrici DEM (visualizzazione pendenze/rilievi)
 
-- Compilazione ed esecuzione usano tessere `.hgt.zip` di tipo DEM3 e tessere opzionali `.hgt.gz` da 1 secondo d'arco.
-- Fonte predefinita nell'app/compilazione:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Fonte opzionale da 1 secondo d'arco:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- Riferimenti:
-  - https://download.mapsforge.org/maps/dem/
+- I file altimetrici offline sono creati sul telefono o sull’orologio dalle tessere del terreno Mapterhorn: Standard `.hgt.zip` (3 secondi d’arco, dallo zoom 10) e Dettagliato `.hgt.gz` (1 secondo d’arco, dallo zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Altimetria, ombreggiatura e pendenza online del telefono leggono le stesse tessere.
+- Mapterhorn non ha una licenza propria. Le sue tessere combinano fonti altimetriche aperte, ciascuna con la propria licenza (ad esempio Copernicus GLO-30, swisstopo, IGN, BEV e USGS 3DEP). Attribuzioni di ogni fonte:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- I file altimetrici scaricati in precedenza (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) continuano a funzionare finché non vengono ricreati:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) Risorse icone POI
@@ -235,7 +233,16 @@ Note:
 - L'app supporta file mappa/POI/GPX importati dall'utente.
 - Licenze e diritti di ridistribuzione dei file forniti restano responsabilità dell'utente.
 
-## 14) Lista pratica di conformità
+## 14) Robot Android
+
+- Il menu dell'app del telefono mostra il robot Android accanto a "Wear OS".
+- Il robot Android è riprodotto o modificato da un'opera creata e condivisa da Google e usato secondo le condizioni descritte nella licenza Creative Commons Attribuzione 3.0.
+- Fonti:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android e Wear OS sono marchi di Google LLC.
+
+## 15) Lista pratica di conformità
 
 - Mantenere una schermata legale accessibile dalle impostazioni dell'orologio.
 - Mantenere `CREDITS_AND_THANKS.md` breve e comprensibile.

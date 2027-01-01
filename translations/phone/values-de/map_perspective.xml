@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_tilt">3D-Gebäude</string>
+
+
+
+    <string name="map_layer_overlay_buildings_note">3D-Gebäude in Orten beim Hineinzoomen. Die Karte neigt sich.</string>
+
+
+
+</resources>

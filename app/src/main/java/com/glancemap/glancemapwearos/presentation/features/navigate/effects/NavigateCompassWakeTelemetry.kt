@@ -3,12 +3,11 @@ package com.glancemap.glancemapwearos.presentation.features.navigate.effects
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.isCompassTelemetryCaptureActive
 import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenState
@@ -16,6 +15,8 @@ import com.glancemap.glancemapwearos.domain.sensors.COMPASS_TELEMETRY_TAG
 import com.glancemap.glancemapwearos.domain.sensors.CompassRenderState
 import com.glancemap.glancemapwearos.domain.sensors.HeadingSource
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -23,137 +24,167 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Composable
+@Suppress("FunctionNaming") // Compose naming.
 internal fun NavigateCompassWakeTelemetry(
     isScreenResumed: Boolean,
     screenState: LocationScreenState,
     isOfflineMode: Boolean,
-    renderState: CompassRenderState,
-    renderedHeadingDeg: Float,
-    renderedMapRotationDeg: Float,
+    renderStateFlow: StateFlow<CompassRenderState>,
+    rendered: () -> CompassRenderedAngles,
 ) {
-    var sessionId by remember { mutableLongStateOf(0L) }
-    var startedAtMs by remember { mutableLongStateOf(0L) }
-    var firstSourceLogged by remember { mutableStateOf(false) }
-    var fusedLogged by remember { mutableStateOf(false) }
-    var renderedLogged by remember { mutableStateOf(false) }
-    var firstRenderableLogged by remember { mutableStateOf(false) }
-    var firstTrustedLogged by remember { mutableStateOf(false) }
-    val startupMetrics = remember { CompassStartupMetrics() }
+    val session = remember { CompassWakeSession() }
     val interactive = isScreenResumed && screenState == LocationScreenState.INTERACTIVE && !isOfflineMode
 
     LaunchedEffect(interactive) {
-        val now = SystemClock.elapsedRealtime()
+        val sample = CompassWakeSample(renderStateFlow.value, rendered())
         if (interactive) {
-            sessionId = nextCompassWakeSessionId()
-            startedAtMs = now
-            firstSourceLogged = false
-            fusedLogged = false
-            renderedLogged = false
-            firstRenderableLogged = false
-            firstTrustedLogged = false
-            if (isCompassTelemetryCaptureActive()) {
-                startupMetrics.start(
-                    sessionId = sessionId,
-                    nowElapsedMs = now,
-                    initialState =
-                        CompassStartupInitialState(
-                            headingDeg = renderState.headingDeg,
-                            renderedHeadingDeg = renderedHeadingDeg,
-                            mapRotationDeg = renderedMapRotationDeg,
-                            source = renderState.headingSource,
-                        ),
-                )
-            }
-            logCompassWake(
-                "wake_session stage=start id=$sessionId screenState=${screenState.name} " +
-                    CompassSessionHistory.previousSessionDescription(
-                        nextHeadingDeg = renderState.headingDeg,
-                        nowElapsedMs = now,
+            session.begin(sample, screenState)
+        } else if (session.startedAtMs > 0L) {
+            session.end(sample, screenState, isOfflineMode)
+        }
+    }
+
+    LaunchedEffect(interactive, session.sessionId) {
+        if (!interactive || session.startedAtMs <= 0L) return@LaunchedEffect
+        delay(STARTUP_METRICS_WINDOW_MS)
+        session.startupMetrics.logStartupSummary(SystemClock.elapsedRealtime())
+    }
+
+    LaunchedEffect(interactive, session.sessionId) {
+        // Follows every compass sample, so it runs only for a capture, and without composing anything.
+        if (!interactive || session.startedAtMs <= 0L || !isCompassTelemetryCaptureActive()) return@LaunchedEffect
+        combine(renderStateFlow, snapshotFlow { rendered() }, ::CompassWakeSample).collect(session::onSample)
+    }
+}
+
+/** The heading and the map rotation as drawn, which follow the compass with some smoothing. */
+internal data class CompassRenderedAngles(
+    val headingDeg: Float,
+    val mapRotationDeg: Float,
+)
+
+private class CompassWakeSample(
+    val renderState: CompassRenderState,
+    val rendered: CompassRenderedAngles,
+)
+
+/** One stretch with the map on screen, from waking to leaving, and which of its first events are logged. */
+private class CompassWakeSession {
+    var sessionId by mutableLongStateOf(0L)
+        private set
+    var startedAtMs = 0L
+        private set
+    private var firstSourceLogged = false
+    private var fusedLogged = false
+    private var renderedLogged = false
+    private var firstRenderableLogged = false
+    private var firstTrustedLogged = false
+    val startupMetrics = CompassStartupMetrics()
+
+    fun begin(
+        sample: CompassWakeSample,
+        screenState: LocationScreenState,
+    ) {
+        val now = SystemClock.elapsedRealtime()
+        val renderState = sample.renderState
+        sessionId = nextCompassWakeSessionId()
+        startedAtMs = now
+        firstSourceLogged = false
+        fusedLogged = false
+        renderedLogged = false
+        if (isCompassTelemetryCaptureActive()) {
+            startupMetrics.start(
+                sessionId = sessionId,
+                nowElapsedMs = now,
+                initialState =
+                    CompassStartupInitialState(
+                        headingDeg = renderState.headingDeg,
+                        renderedHeadingDeg = sample.rendered.headingDeg,
+                        mapRotationDeg = sample.rendered.mapRotationDeg,
+                        source = renderState.headingSource,
                     ),
             )
-            val sampleAgeMs = renderState.headingSampleAgeMs(now)
-            if (renderState.headingRenderable && !renderState.headingSampleStale) {
-                firstRenderableLogged = true
-                logCompassWake(
-                    "wake_session stage=first_renderable id=$sessionId latencyMs=0 " +
-                        "state=${renderState.trackingState.telemetryToken} " +
-                        "reason=${renderState.trackingReason.telemetryToken} " +
-                        "cached=true sampleAgeMs=${sampleAgeMs ?: "na"}",
-                )
-            }
-            if (renderState.headingTrusted && !renderState.headingSampleStale) {
-                if (sampleAgeMs != null && sampleAgeMs <= TRUSTED_CACHED_HEADING_MAX_AGE_MS) {
-                    firstTrustedLogged = true
-                    logCompassWake(
-                        "wake_session stage=first_trusted id=$sessionId latencyMs=0 " +
-                            "state=${renderState.trackingState.telemetryToken} " +
-                            "reason=${renderState.trackingReason.telemetryToken} " +
-                            "cached=true sampleAgeMs=$sampleAgeMs",
-                    )
-                }
-            }
-        } else if (startedAtMs > 0L) {
-            startupMetrics.finish(
-                nowElapsedMs = now,
-                finalHeadingDeg = renderState.headingDeg,
-                finalRenderedHeadingDeg = renderedHeadingDeg,
-                finalMapRotationDeg = renderedMapRotationDeg,
-            )
-            logCompassWake(
-                "wake_session stage=end id=$sessionId durationMs=${(now - startedAtMs).coerceAtLeast(0L)} " +
-                    "firstSource=$firstSourceLogged fused=$fusedLogged rendered=$renderedLogged " +
-                    "firstRenderable=$firstRenderableLogged firstTrusted=$firstTrustedLogged " +
-                    "screenState=${screenState.name} offline=$isOfflineMode",
-            )
-            startedAtMs = 0L
         }
+        logCompassWake(
+            "wake_session stage=start id=$sessionId screenState=${screenState.name} " +
+                CompassSessionHistory.previousSessionDescription(
+                    nextHeadingDeg = renderState.headingDeg,
+                    nowElapsedMs = now,
+                ),
+        )
+        logCachedHeading(renderState, now)
     }
 
-    LaunchedEffect(interactive, sessionId) {
-        if (!interactive || startedAtMs <= 0L) return@LaunchedEffect
-        delay(STARTUP_METRICS_WINDOW_MS)
-        startupMetrics.logStartupSummary(SystemClock.elapsedRealtime())
-    }
-
-    SideEffect {
-        if (interactive && startedAtMs > 0L) {
-            startupMetrics.record(
-                nowElapsedMs = SystemClock.elapsedRealtime(),
-                headingDeg = renderState.headingDeg,
-                renderedHeadingDeg = renderedHeadingDeg,
-                mapRotationDeg = renderedMapRotationDeg,
-                source =
-                    if (renderState.headingSampleStale) {
-                        HeadingSource.NONE
-                    } else {
-                        renderState.headingSource
-                    },
-            )
-        }
-    }
-
-    LaunchedEffect(
-        interactive,
-        sessionId,
-        renderState.headingRenderable,
-        renderState.headingTrusted,
-        renderState.trackingState,
-        renderState.trackingReason,
-        renderState.headingSampleElapsedRealtimeMs,
-        renderState.headingSampleStale,
+    /** The heading kept from before this session, when it can still be shown or trusted. */
+    private fun logCachedHeading(
+        renderState: CompassRenderState,
+        now: Long,
     ) {
-        if (!interactive || startedAtMs <= 0L || renderState.headingSampleStale) return@LaunchedEffect
+        val sampleAgeMs = renderState.headingSampleAgeMs(now)
+        val usable = !renderState.headingSampleStale
+        val description =
+            "id=$sessionId latencyMs=0 state=${renderState.trackingState.telemetryToken} " +
+                "reason=${renderState.trackingReason.telemetryToken} cached=true sampleAgeMs=${sampleAgeMs ?: "na"}"
+        firstRenderableLogged = usable && renderState.headingRenderable
+        if (firstRenderableLogged) logCompassWake("wake_session stage=first_renderable $description")
+        val recent = sampleAgeMs != null && sampleAgeMs <= TRUSTED_CACHED_HEADING_MAX_AGE_MS
+        firstTrustedLogged = usable && renderState.headingTrusted && recent
+        if (firstTrustedLogged) logCompassWake("wake_session stage=first_trusted $description")
+    }
+
+    fun end(
+        sample: CompassWakeSample,
+        screenState: LocationScreenState,
+        isOfflineMode: Boolean,
+    ) {
         val now = SystemClock.elapsedRealtime()
+        startupMetrics.finish(
+            nowElapsedMs = now,
+            finalHeadingDeg = sample.renderState.headingDeg,
+            finalRenderedHeadingDeg = sample.rendered.headingDeg,
+            finalMapRotationDeg = sample.rendered.mapRotationDeg,
+        )
+        logCompassWake(
+            "wake_session stage=end id=$sessionId durationMs=${(now - startedAtMs).coerceAtLeast(0L)} " +
+                "firstSource=$firstSourceLogged fused=$fusedLogged rendered=$renderedLogged " +
+                "firstRenderable=$firstRenderableLogged firstTrusted=$firstTrustedLogged " +
+                "screenState=${screenState.name} offline=$isOfflineMode",
+        )
+        startedAtMs = 0L
+    }
+
+    fun onSample(sample: CompassWakeSample) {
+        if (startedAtMs <= 0L) return
+        val renderState = sample.renderState
+        val now = SystemClock.elapsedRealtime()
+        startupMetrics.record(
+            nowElapsedMs = now,
+            headingDeg = renderState.headingDeg,
+            renderedHeadingDeg = sample.rendered.headingDeg,
+            mapRotationDeg = sample.rendered.mapRotationDeg,
+            source = if (renderState.headingSampleStale) HeadingSource.NONE else renderState.headingSource,
+        )
+        if (renderState.headingSampleStale) return
+        logFirstUsable(renderState, now)
+        val measuredInSession = (renderState.headingSampleElapsedRealtimeMs ?: 0L) >= startedAtMs
+        if (measuredInSession && renderState.headingSource != HeadingSource.NONE) {
+            logFirstSource(renderState, now)
+            logRenderAligned(sample, now)
+        }
+    }
+
+    private fun logFirstUsable(
+        renderState: CompassRenderState,
+        now: Long,
+    ) {
         val latencyMs = (now - startedAtMs).coerceAtLeast(0L)
         val sampleAgeMs = renderState.headingSampleAgeMs(now)
+        val description =
+            "id=$sessionId latencyMs=$latencyMs state=${renderState.trackingState.telemetryToken} " +
+                "reason=${renderState.trackingReason.telemetryToken} cached=false sampleAgeMs=${sampleAgeMs ?: "na"}"
         if (!firstRenderableLogged && renderState.headingRenderable) {
             firstRenderableLogged = true
-            logCompassWake(
-                "wake_session stage=first_renderable id=$sessionId latencyMs=$latencyMs " +
-                    "state=${renderState.trackingState.telemetryToken} " +
-                    "reason=${renderState.trackingReason.telemetryToken} " +
-                    "cached=false sampleAgeMs=${sampleAgeMs ?: "na"}",
-            )
+            logCompassWake("wake_session stage=first_renderable $description")
         }
         val trustedSampleCurrent =
             renderState.headingSampleElapsedRealtimeMs?.let { sampleAtMs ->
@@ -161,44 +192,24 @@ internal fun NavigateCompassWakeTelemetry(
             } == true
         if (!firstTrustedLogged && renderState.headingTrusted && trustedSampleCurrent) {
             firstTrustedLogged = true
-            logCompassWake(
-                "wake_session stage=first_trusted id=$sessionId latencyMs=$latencyMs " +
-                    "state=${renderState.trackingState.telemetryToken} " +
-                    "reason=${renderState.trackingReason.telemetryToken} " +
-                    "cached=false sampleAgeMs=${sampleAgeMs ?: "na"}",
-            )
+            logCompassWake("wake_session stage=first_trusted $description")
         }
     }
 
-    LaunchedEffect(
-        interactive,
-        renderState.headingSource,
-        renderState.headingSampleElapsedRealtimeMs,
-        renderState.headingSampleStale,
+    private fun logFirstSource(
+        renderState: CompassRenderState,
+        now: Long,
     ) {
-        if (!interactive || startedAtMs <= 0L) return@LaunchedEffect
-        val sampleAtMs = renderState.headingSampleElapsedRealtimeMs ?: return@LaunchedEffect
-        if (
-            sampleAtMs < startedAtMs ||
-            renderState.headingSource == HeadingSource.NONE ||
-            renderState.headingSampleStale
-        ) {
-            return@LaunchedEffect
-        }
-        val latencyMs = (SystemClock.elapsedRealtime() - startedAtMs).coerceAtLeast(0L)
+        val latencyMs = (now - startedAtMs).coerceAtLeast(0L)
         if (!firstSourceLogged) {
             firstSourceLogged = true
             logCompassWake(
                 "wake_session stage=first_source id=$sessionId latencyMs=$latencyMs " +
                     "source=${renderState.headingSource.telemetryToken} " +
-                    "stale=${renderState.headingSampleStale} " +
-                    "heading=${renderState.headingDeg.format(1)}",
+                    "stale=${renderState.headingSampleStale} heading=${renderState.headingDeg.format(1)}",
             )
         }
-        if (
-            !fusedLogged &&
-            renderState.headingSource == HeadingSource.FUSED_ORIENTATION
-        ) {
+        if (!fusedLogged && renderState.headingSource == HeadingSource.FUSED_ORIENTATION) {
             fusedLogged = true
             logCompassWake(
                 "wake_session stage=fused_ready id=$sessionId latencyMs=$latencyMs " +
@@ -207,33 +218,20 @@ internal fun NavigateCompassWakeTelemetry(
         }
     }
 
-    LaunchedEffect(
-        interactive,
-        renderState.headingDeg,
-        renderState.headingSource,
-        renderState.headingSampleElapsedRealtimeMs,
-        renderState.headingSampleStale,
-        renderedHeadingDeg,
-        renderedMapRotationDeg,
+    private fun logRenderAligned(
+        sample: CompassWakeSample,
+        now: Long,
     ) {
-        if (!interactive || startedAtMs <= 0L || renderedLogged) return@LaunchedEffect
-        val sampleAtMs = renderState.headingSampleElapsedRealtimeMs ?: return@LaunchedEffect
-        if (
-            sampleAtMs < startedAtMs ||
-            renderState.headingSource == HeadingSource.NONE ||
-            renderState.headingSampleStale
-        ) {
-            return@LaunchedEffect
-        }
-        val deltaDeg = shortestHeadingDeltaDeg(renderedHeadingDeg, renderState.headingDeg)
-        if (deltaDeg > COMPASS_WAKE_RENDER_ALIGNMENT_DEG) return@LaunchedEffect
+        if (renderedLogged) return
+        val renderState = sample.renderState
+        val deltaDeg = shortestHeadingDeltaDeg(sample.rendered.headingDeg, renderState.headingDeg)
+        if (deltaDeg > COMPASS_WAKE_RENDER_ALIGNMENT_DEG) return
         renderedLogged = true
         logCompassWake(
-            "wake_session stage=render_aligned id=$sessionId " +
-                "latencyMs=${(SystemClock.elapsedRealtime() - startedAtMs).coerceAtLeast(0L)} " +
+            "wake_session stage=render_aligned id=$sessionId latencyMs=${(now - startedAtMs).coerceAtLeast(0L)} " +
                 "source=${renderState.headingSource.telemetryToken} " +
-                "heading=${renderState.headingDeg.format(1)} rendered=${renderedHeadingDeg.format(1)} " +
-                "mapRotation=${renderedMapRotationDeg.format(1)} deltaDeg=${deltaDeg.format(1)}",
+                "heading=${renderState.headingDeg.format(1)} rendered=${sample.rendered.headingDeg.format(1)} " +
+                "mapRotation=${sample.rendered.mapRotationDeg.format(1)} deltaDeg=${deltaDeg.format(1)}",
         )
     }
 }

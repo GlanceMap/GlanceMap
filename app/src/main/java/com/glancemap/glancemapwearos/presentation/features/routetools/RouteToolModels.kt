@@ -261,6 +261,10 @@ internal data class RouteToolOptions(
     val customHikeParams: HikeRouteProfileParams? = null,
     val showAdvancedOptions: Boolean = false,
     val saveBehavior: RouteSaveBehavior = RouteSaveBehavior.SAVE_AS_NEW,
+    /** Set for the tools panel, from the GPX active at that moment. */
+    val activeGpxIsRecording: Boolean = false,
+    /** Set for the tools panel, from the units setting: whether a loop distance is chosen in kilometres or miles. */
+    val isMetric: Boolean = true,
 ) {
     @get:StringRes val activeSummaryRes: Int
         get() =
@@ -295,6 +299,12 @@ internal data class RouteToolOptions(
 }
 
 internal fun RouteToolOptions.withVisibleLoopDefaults(): RouteToolOptions = copy(loopShapeMode = LoopShapeMode.PREFER_CIRCUIT)
+
+/** An edit holds a line only, so replacing a recorded hike would lose its times, heart rate and pauses for good. */
+internal fun RouteToolSession.keepingRecording(activeGpxIsRecording: Boolean): RouteToolSession {
+    if (!activeGpxIsRecording) return this
+    return copy(options = options.copy(saveBehavior = RouteSaveBehavior.SAVE_AS_NEW))
+}
 
 internal data class RouteToolResolvedEndpoints(
     val origin: LatLong,

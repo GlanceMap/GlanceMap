@@ -74,6 +74,9 @@ Key components:
 - `transfer/session/TransferLockManager.kt`
   - Wake/Wi-Fi lock acquire/release policy.
 
+- `transfer/runtime/TransferWakeLockRenewal.kt`
+  - Starts the 30-minute wake lock time-out again while bytes arrive, so only a transfer that stands still loses it.
+
 ## Runtime Flow
 
 1. Phone sends Data Layer message to watch.
@@ -98,6 +101,29 @@ mismatch fails the transfer, removes the staged file, and leaves any existing de
 Only after the validated write has been promoted does the channel handler claim `DONE` and send the
 terminal acknowledgement. Channel map transfers also reject absent or non-positive size metadata.
 
+## Phone sender
+
+On the phone, `FileTransferService` hands each batch to `BatchTransferRunner`
+(`transfer/service/internal`), which picks the strategy per file and runs the fallbacks and retries.
+It delegates:
+
+| Job | Owner |
+|---|---|
+| reading the picked files and asking the watch which it already has | `BatchTransferPreflight` |
+| pause, resume and cancel flags, the attempt in flight, the cancel/error outcomes | `BatchTransferControl` |
+| the outcome when Android's time limit ends the batch | `BatchTransferTimeLimit` |
+| how often a file may retry HTTP with a fresh endpoint, and which failures qualify | `FreshHttpRetryBudget` |
+
+Android 15 and later stop a `dataSync` foreground service after about six hours in the background. `FileTransferService.onTimeout`
+then ends the batch at once, tells the user and keeps the chosen files selected. Sending
+again skips the files already sent and continues a Wi-Fi transfer from the watch's `.part` file; a Bluetooth one starts
+over.
+
+`HttpTransferServer` (`transfer/strategy`) serves the file to the watch. Each download response
+starts an `HttpDownloadWatchdog`, which ends the request with an `HTTP_STALLED_RETRY:` or
+`HTTP_SLOW_RETRY:` result when nothing is sent for the stall timeout (`computeHttpStallTimeoutMs`) or a
+large file moves too slowly. Its progress and diagnostics texts live in `HttpTransferProgressText.kt`.
+
 ## Standalone DEM and screen-off downloads
 
 Standalone map DEM downloads are owned by `StandaloneDemDownloadForegroundService`
@@ -116,6 +142,8 @@ callbacks; late callbacks from an earlier generation cannot repopulate a restart
 Low-latency Wi-Fi locks are not screen-off protection: Android only activates that mode while the
 screen is on. The standalone DEM path uses its foreground owner, bounded CPU wake lock, and retained
 network requests instead. Bluetooth/cellular internet remains usable when Wi-Fi is unavailable.
+Where a transfer does hold a Wi-Fi lock it uses the high-performance mode (`BACKGROUND_WIFI_LOCK_MODE`),
+which also works with the screen off up to Android 13; from Android 14 the platform treats both the same.
 
 ## OAM network handoff
 
@@ -133,8 +161,10 @@ settles its pipeline and retains partial bytes before the retry reads the actual
 User cancellation takes precedence. Planned handoffs consume no ordinary no-progress retry and
 skip failure backoff; genuine I/O failures retain their bounded retry policy. Available strong
 ETag/Last-Modified validators are sent with If-Range within the transfer. HTTP 206 appends, while
-HTTP 200/416 on a resumed request retains the existing safe full-restart path. A server without a
-validator retains the pre-existing cross-request entity-consistency limitation.
+HTTP 200/416 on a resumed request retains the existing safe full-restart path. A partial file left by
+an earlier run has no validator: it is dropped when the 206 answer's `Last-Modified` is later than the
+partial file's own date. A server that sends neither a validator nor a date retains the pre-existing
+cross-request entity-consistency limitation.
 
 Telemetry separates `http_attempt` (connection identity, attempt, offset, cause), `http_retry`
 (planned Wi-Fi handoff versus I/O failure and budget), and `http_network_selected` (the service
@@ -171,6 +201,10 @@ type. Diagnostics receipt no longer launches a share/email chooser automatically
 preserves the support address, subject and truncation note. Both file types reuse the existing
 generated-file Save copy activity entry point.
 
+Recordings can also leave the watch on the phone's request, or right after they are saved when the
+phone turned automatic import on. `DataLayerWatchActivityRequestHandler` answers the list and send
+requests; see `watch-route-sync.md` for the protocol.
+
 ## Screen-off extraction diagnostics
 
 The connected OnePlus Watch 3 system log confirms Balance Mode forcibly removes GlanceMap's
@@ -202,15 +236,43 @@ still required before treating the restored inline path or this assist as effect
 ## Manual partial-file cleanup
 
 Settings → Clear partial files counts and deletes hidden `.part` files at the existing transfer,
-map/POI/GPX, routing, DEM and theme staging roots, plus completed `.map.zip`/`.poi.zip` archives
+map/POI/GPX, routing, DEM (Standard and Detailed) and theme staging roots, the Mapterhorn tiles staged in hidden
+`.tiles` folders for an unfinished elevation file or kept for its neighbour, plus completed `.map.zip`/`.poi.zip` archives
 directly inside private `oam_downloads`. These archives are retained after interrupted bundle installs;
 clearing them forces the next attempt to download again. Installed files and arbitrary ZIPs outside
-that staging directory are excluded. Automatic seven-day cleanup remains hidden-`.part` only.
+that staging directory are excluded. Automatic seven-day cleanup covers hidden `.part` files and staged tiles only.
 
 Bundle operations, standalone DEM jobs and registered phone transfer jobs protect cleanup until
 their worker jobs, including cancellation cleanup/children, complete. Cleanup skips in-use files
 with a user message. Registration and each deletion share a short lock to prevent a new operation
 starting between the in-use check and unlink; directory traversal happens outside that lock.
+
+## ADB map import folder
+
+Maps can also come from a computer without the phone (GitHub issue #129). Installed maps live in the
+private `app_maps` folder, which `adb push` cannot reach and `run-as` only reaches on debuggable builds.
+Instead, the app owns an import folder in its external files directory:
+
+```bash
+adb push alps.map /sdcard/Android/data/com.glancemap.glancemapwearos/files/map-import/
+```
+
+`MapImportFolder` creates the folder and scans it each time `MainActivity` resumes, so the app must
+have been opened once before the first push. For each `.map` it:
+
+- skips it, keeping the pushed copy, when a map with that name is already installed (existing maps are
+  never replaced; delete the old one in the app first);
+- skips it, keeping the pushed copy, when Mapsforge cannot open it. Mapsforge rejects a file whose
+  header size differs from its length, so a push that is still running or was cut short waits for the
+  next resume;
+- skips it when the maps folder lacks room for the file plus a 64 MB margin;
+- otherwise copies it into `app_maps` through `MapRepositoryImpl.saveMapFileAtomic` with an exact-size
+  check (temporary file, then rename), deletes the pushed copy and requests the usual map sync.
+
+The import needs no storage permission or debuggable build. Verified on Android 14 (OnePlus OPWWE251):
+shell can write into the folder and the app can read, copy and delete the pushed file. `run-as` is
+blocked from that storage on Android 14, so it cannot be used to check this. Android 11 (Wear OS 3)
+is not yet verified.
 
 ## Contributor Rules
 

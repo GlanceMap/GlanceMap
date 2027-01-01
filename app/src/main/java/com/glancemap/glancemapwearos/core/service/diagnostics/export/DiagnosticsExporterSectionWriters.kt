@@ -243,6 +243,9 @@ private fun Appendable.writeGpsRuntimeStats(
     appendLine(
         "${prefix}GpsRequestIntervalsMs=${stats.observedRequestIntervalsMs.joinToString(",").ifBlank { "na" }}",
     )
+    appendLine("${prefix}LocationCallbackCount=${stats.locationCallbackCount}")
+    appendLine("${prefix}LocationFixCount=${stats.locationFixCount}")
+    appendLine("${prefix}LocationMaxBatchSize=${stats.locationMaxBatchSize}")
 }
 
 private fun Appendable.writeProcessCpuSummary(stats: EnergyDiagnostics.ProcessCpuStats?) {

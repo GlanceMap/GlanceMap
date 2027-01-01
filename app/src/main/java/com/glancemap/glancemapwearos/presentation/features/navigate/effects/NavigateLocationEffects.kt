@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -16,7 +15,6 @@ import androidx.compose.runtime.setValue
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOffActivity
 import com.glancemap.glancemapwearos.core.service.diagnostics.RecordingScreenOffDiagnostics
-import com.glancemap.glancemapwearos.core.service.location.config.resolveEffectiveWatchGpsAccuracyMeters
 import com.glancemap.glancemapwearos.core.service.location.model.GpsEnvironmentWarning
 import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenState
 import com.glancemap.glancemapwearos.core.service.location.model.deliveredSourceModeOrNull
@@ -37,7 +35,6 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateView
 import com.glancemap.glancemapwearos.presentation.features.navigate.RetainedLocationAnchor
 import com.glancemap.glancemapwearos.presentation.features.navigate.UI_WAKE_REACQUIRE_TIMEOUT_SOURCE
 import com.glancemap.glancemapwearos.presentation.features.navigate.hasHardLocationEnvironmentRestriction
-import com.glancemap.glancemapwearos.presentation.features.navigate.isGpsFixFreshBeforeIndicatorEscalation
 import com.glancemap.glancemapwearos.presentation.features.navigate.motion.MarkerMotionAnchorOrigin
 import com.glancemap.glancemapwearos.presentation.features.navigate.motion.MarkerMotionController
 import com.glancemap.glancemapwearos.presentation.features.navigate.motion.MarkerMotionGpsFix
@@ -134,8 +131,7 @@ internal fun rememberNavigateLocationUiState(
 
     var locationMarker by remember { mutableStateOf<RotatableMarker?>(null) }
     var lastRenderedMarkerLatLong by remember { mutableStateOf<LatLong?>(null) }
-    val currentGpsSignalSnapshot by locationViewModel.gpsSignalSnapshot.collectAsState()
-    val initialGpsSignalSnapshot = currentGpsSignalSnapshot
+    val initialGpsSignalSnapshot = remember { locationViewModel.gpsSignalSnapshot.value }
     var indicatorFixAtElapsedMs by
         remember { mutableLongStateOf(initialGpsSignalSnapshot.lastFixElapsedRealtimeMs) }
     var indicatorFixAccuracyM by
@@ -179,13 +175,13 @@ internal fun rememberNavigateLocationUiState(
     var lastInteractiveStaleRefreshStateLabel by remember { mutableStateOf<String?>(null) }
     var lastWakeReacquireStartedAtElapsedMs by remember { mutableLongStateOf(Long.MIN_VALUE) }
     var activeWakeSessionId by remember { mutableLongStateOf(0L) }
-    var previousLoggedMarkerTrustState by remember { mutableStateOf<LocationMarkerTrustState?>(null) }
     var nextWakeSessionId by remember { mutableLongStateOf(0L) }
     var wakeAnchorSeeded by
         remember(shouldTrackLocation, screenState) { mutableStateOf(false) }
     var wasInteractiveTrackingActive by remember { mutableStateOf(false) }
 
-    var gpsIndicatorClockMs by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    // Read only inside rememberTimedValue, so a tick alone does not compose the whole screen.
+    val gpsIndicatorClock = remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
 
     LaunchedEffect(shouldTrackLocation, screenState) {
         if (shouldTrackLocation && !screenState.isNonInteractive) return@LaunchedEffect
@@ -463,7 +459,7 @@ internal fun rememberNavigateLocationUiState(
     LaunchedEffect(screenState) {
         if (screenState.isNonInteractive) return@LaunchedEffect
         while (isActive) {
-            gpsIndicatorClockMs = android.os.SystemClock.elapsedRealtime()
+            gpsIndicatorClock.longValue = android.os.SystemClock.elapsedRealtime()
             delay(1000L)
         }
     }
@@ -487,16 +483,18 @@ internal fun rememberNavigateLocationUiState(
 
     val gpsStaleIndicatorThresholdMs = timingProfile.indicatorStaleThresholdMs
     val gpsIndicatorRawState =
-        resolveGpsIndicatorState(
-            isLocationAvailable = indicatorLocationAvailable,
-            unavailableSinceElapsedMs = indicatorUnavailableSinceElapsedMs,
-            lastFixAtElapsedMs = indicatorFixAtElapsedMs,
-            accuracyM = indicatorFixAccuracyM,
-            watchGpsOnlyActive = indicatorWatchGpsOnlyActive,
-            requiresFreshLiveFixAfterSourceChange = indicatorRequiresFreshLiveFixAfterSourceChange,
-            nowElapsedMs = gpsIndicatorClockMs,
-            staleThresholdMs = gpsStaleIndicatorThresholdMs,
-        )
+        rememberTimedValue(gpsIndicatorClock) { nowElapsedMs ->
+            resolveGpsIndicatorState(
+                isLocationAvailable = indicatorLocationAvailable,
+                unavailableSinceElapsedMs = indicatorUnavailableSinceElapsedMs,
+                lastFixAtElapsedMs = indicatorFixAtElapsedMs,
+                accuracyM = indicatorFixAccuracyM,
+                watchGpsOnlyActive = indicatorWatchGpsOnlyActive,
+                requiresFreshLiveFixAfterSourceChange = indicatorRequiresFreshLiveFixAfterSourceChange,
+                nowElapsedMs = nowElapsedMs,
+                staleThresholdMs = gpsStaleIndicatorThresholdMs,
+            )
+        }
     val gpsIndicatorWarningCondition =
         shouldTrackLocation &&
             gpsIndicatorRawState != GpsFixIndicatorState.GOOD &&
@@ -517,11 +515,13 @@ internal fun rememberNavigateLocationUiState(
             }
     }
     val gpsIndicatorEscalatedState =
-        resolveGpsIndicatorEscalationState(
-            rawState = gpsIndicatorRawState,
-            abnormalSinceElapsedMs = gpsIndicatorAbnormalSinceElapsedMs,
-            nowElapsedMs = gpsIndicatorClockMs,
-        )
+        rememberTimedValue(gpsIndicatorClock) { nowElapsedMs ->
+            resolveGpsIndicatorEscalationState(
+                rawState = gpsIndicatorRawState,
+                abnormalSinceElapsedMs = gpsIndicatorAbnormalSinceElapsedMs,
+                nowElapsedMs = nowElapsedMs,
+            )
+        }
     val gpsIndicatorDisplayRawState =
         resolveGpsIndicatorDisplayState(
             rawState = gpsIndicatorEscalatedState,
@@ -545,9 +545,9 @@ internal fun rememberNavigateLocationUiState(
             gpsIndicatorState = gpsIndicatorState,
             watchGpsDegradedWarning = watchGpsDegradedWarning,
         )
-    val markerTrustPolicy =
+    val markerTrustPolicyAt = { nowElapsedMs: Long ->
         LocationMarkerTrustPolicy(
-            nowElapsedRealtimeMs = gpsIndicatorClockMs,
+            nowElapsedRealtimeMs = nowElapsedMs,
             currentSourceEpoch = indicatorSourceEpoch,
             requiresFreshLiveFixAfterSourceChange =
             indicatorRequiresFreshLiveFixAfterSourceChange,
@@ -555,43 +555,21 @@ internal fun rememberNavigateLocationUiState(
             hasHardEnvironmentRestriction =
                 hasHardLocationEnvironmentRestriction(activeEnvironmentWarning),
         )
+    }
     val locationMarkerTrustState =
         if (suppressLocationMarker) {
             LocationMarkerTrustState.NO_POSITION
         } else {
-            resolveLocationMarkerTrustState(
-                retainedLocationAnchor = retainedLocationAnchor,
-                policy = markerTrustPolicy,
-            )
+            rememberTimedValue(gpsIndicatorClock) { nowElapsedMs ->
+                resolveLocationMarkerTrustState(
+                    retainedLocationAnchor = retainedLocationAnchor,
+                    policy = markerTrustPolicyAt(nowElapsedMs),
+                )
+            }
         }
 
-    LaunchedEffect(locationMarkerTrustState) {
-        val previousState = previousLoggedMarkerTrustState
-        previousLoggedMarkerTrustState = locationMarkerTrustState
-        if (
-            previousState == null ||
-            previousState == locationMarkerTrustState ||
-            !DebugTelemetry.isFullDiagnosticsCaptureEnabled()
-        ) {
-            return@LaunchedEffect
-        }
-        val ageMs =
-            retainedLocationAnchor
-                ?.fixElapsedRealtimeMs
-                ?.takeIf { it > 0L }
-                ?.let { (markerTrustPolicy.nowElapsedRealtimeMs - it).coerceAtLeast(0L) }
-        val markerTrustReason =
-            resolveLocationMarkerTrustReason(
-                retainedLocationAnchor = retainedLocationAnchor,
-                policy = markerTrustPolicy,
-                trustState = locationMarkerTrustState,
-            )
-        DebugTelemetry.log(
-            NAV_MARKER_TELEMETRY_TAG,
-            "markerTrust old=${previousState.name} new=${locationMarkerTrustState.name} " +
-                "reason=$markerTrustReason ageMs=${ageMs ?: "unknown"} " +
-                "thresholdMs=${markerTrustPolicy.freshnessMaxAgeMs}",
-        )
+    MarkerTrustTelemetryEffect(locationMarkerTrustState, retainedLocationAnchor) {
+        markerTrustPolicyAt(gpsIndicatorClock.longValue)
     }
 
     LaunchedEffect(
@@ -922,7 +900,7 @@ internal fun rememberNavigateLocationUiState(
                     lastAcceptedLocationFixElapsedMs =
                         fixElapsedMs.takeIf { it > 0L } ?: receivedAtElapsedMs
                     navigateViewModel.onAcceptedLocationUpdate(
-                        latLong = lastRenderedMarkerLatLong ?: displayLatLong,
+                        latLong = lastRenderedMarkerLatLong.takeUnless { motionUpdate.relocated } ?: displayLatLong,
                         fixElapsedRealtimeMs =
                             fixElapsedMs.takeIf { it > 0L } ?: receivedAtElapsedMs,
                         accuracyM = loc.accuracy,
@@ -1260,10 +1238,6 @@ private const val WAKE_REACQUIRE_TIMEOUT_MS = 6_000L
 private const val WAKE_REACQUIRE_COOLDOWN_MS = 6_000L
 private const val POST_WAKE_PREDICTION_GRACE_MS = 700L
 private const val INTERACTIVE_STALE_REFRESH_CHECK_MS = 1_000L
-private const val INTERACTIVE_STALE_REFRESH_MIN_FIX_AGE_MS = 2_500L
-private const val INTERACTIVE_STALE_REFRESH_AFTER_PREDICTION_STALL_MS = 1_250L
-private const val INTERACTIVE_STALE_REFRESH_MIN_MOTION_IDLE_MS = 1_250L
-private const val INTERACTIVE_STALE_REFRESH_COOLDOWN_MS = 12_000L
 private const val WAKE_REACQUIRE_SNAP_MAX_ACCURACY_M = 35f
 private const val WARM_RETURN_ANCHOR_MAX_ACCURACY_M = 50f
 private const val WARM_RETURN_PREDICTION_MAX_ACCURACY_M = 25f
@@ -1273,7 +1247,7 @@ private const val WARM_RETURN_STATIONARY_MAX_AGE_MS = 30_000L
 private const val RETAINED_VISUAL_ANCHOR_MAX_AGE_MS = 5 * 60_000L
 private const val TRACKING_SESSION_FIX_MAX_SKEW_MS = 400L
 private const val CORRECTION_CLAMP_BYPASS_MULTIPLIER = 2L
-private const val NAV_MARKER_TELEMETRY_TAG = "MarkerMotion"
+internal const val NAV_MARKER_TELEMETRY_TAG = "MarkerMotion"
 private const val UI_INTERACTIVE_STALE_REFRESH_SOURCE = "ui_interactive_stale_refresh"
 
 private fun RetainedLocationAnchor.toMarkerMotionSeed(): MarkerMotionSeed =
@@ -1519,146 +1493,6 @@ internal fun computeCorrectionClampBypassGapMs(expectedGpsIntervalMs: Long): Lon
     return timingProfile.correctionStaleGapMs * CORRECTION_CLAMP_BYPASS_MULTIPLIER
 }
 
-internal data class InteractiveStaleRefreshDecision(
-    val shouldRequest: Boolean,
-    val reason: String,
-    val stateLabel: String,
-    val fixAgeMs: Long? = null,
-    val visualAgeMs: Long? = null,
-    val motionIdleMs: Long? = null,
-)
-
-internal data class InteractiveStaleRefreshInput(
-    val shouldTrackLocation: Boolean,
-    val screenState: LocationScreenState,
-    val holdMarkerUntilFreshFix: Boolean,
-    val postWakePredictionHoldActive: Boolean,
-    val activeWakeSessionId: Long,
-    val lastFixAtElapsedMs: Long,
-    val lastFixFreshMaxAgeMs: Long,
-    val lastVisualUpdateAtElapsedMs: Long,
-    val lastMotionAdvanceAtElapsedMs: Long,
-    val lastRefreshRequestAtElapsedMs: Long,
-    val fixLatenessThresholdMs: Long,
-    val nowElapsedMs: Long,
-)
-
-private data class InteractiveStaleRefreshAges(
-    val fixAgeMs: Long,
-    val visualAgeMs: Long,
-    val motionIdleMs: Long,
-)
-
-internal fun resolveInteractiveStaleRefreshDecision(
-    input: InteractiveStaleRefreshInput,
-): InteractiveStaleRefreshDecision {
-    val ages = resolveInteractiveStaleRefreshAges(input)
-    val reason = resolveInteractiveStaleRefreshReason(input = input, ages = ages)
-    return interactiveStaleRefreshDecision(
-        reason = reason,
-        ages = ages,
-    )
-}
-
-private fun resolveInteractiveStaleRefreshAges(
-    input: InteractiveStaleRefreshInput,
-): InteractiveStaleRefreshAges {
-    val fixAgeMs = resolveElapsedAgeMs(anchorElapsedMs = input.lastFixAtElapsedMs, nowElapsedMs = input.nowElapsedMs)
-    val visualAgeMs =
-        resolveElapsedAgeMs(
-            anchorElapsedMs = input.lastVisualUpdateAtElapsedMs,
-            nowElapsedMs = input.nowElapsedMs,
-            fallbackAgeMs = fixAgeMs,
-        )
-    val motionIdleMs =
-        resolveElapsedAgeMs(
-            anchorElapsedMs = input.lastMotionAdvanceAtElapsedMs,
-            nowElapsedMs = input.nowElapsedMs,
-            fallbackAgeMs = visualAgeMs,
-        )
-    return InteractiveStaleRefreshAges(
-        fixAgeMs = fixAgeMs,
-        visualAgeMs = visualAgeMs,
-        motionIdleMs = motionIdleMs,
-    )
-}
-
-private fun resolveInteractiveStaleRefreshReason(
-    input: InteractiveStaleRefreshInput,
-    ages: InteractiveStaleRefreshAges,
-): String {
-    val interactiveTrackingInactive = !input.shouldTrackLocation || input.screenState.isNonInteractive
-    val wakeRecoveryActive =
-        input.holdMarkerUntilFreshFix ||
-            input.postWakePredictionHoldActive ||
-            input.activeWakeSessionId > 0L
-    val noKnownFix = ages.fixAgeMs == Long.MAX_VALUE
-    val fixRecoveryThresholdMs =
-        resolveInteractiveStaleRefreshFixRecoveryThresholdMs(
-            lastFixFreshMaxAgeMs = input.lastFixFreshMaxAgeMs,
-            fixLatenessThresholdMs = input.fixLatenessThresholdMs,
-        )
-    val refreshCooldownActive =
-        input.lastRefreshRequestAtElapsedMs != Long.MIN_VALUE &&
-            (input.nowElapsedMs - input.lastRefreshRequestAtElapsedMs).coerceAtLeast(0L) <
-            INTERACTIVE_STALE_REFRESH_COOLDOWN_MS
-    return when {
-        interactiveTrackingInactive -> "tracking_inactive"
-        wakeRecoveryActive -> "wake_recovery_active"
-        noKnownFix -> "no_fix"
-        ages.fixAgeMs < fixRecoveryThresholdMs -> "prediction_active"
-        ages.motionIdleMs < INTERACTIVE_STALE_REFRESH_MIN_MOTION_IDLE_MS -> "motion_recent"
-        refreshCooldownActive -> "cooldown"
-        else -> "motion_stalled"
-    }
-}
-
-private fun resolveInteractiveStaleRefreshFixRecoveryThresholdMs(
-    lastFixFreshMaxAgeMs: Long,
-    fixLatenessThresholdMs: Long,
-): Long {
-    val effectivePredictionFreshnessMaxAgeMs =
-        when {
-            lastFixFreshMaxAgeMs > 0L && fixLatenessThresholdMs > 0L ->
-                minOf(lastFixFreshMaxAgeMs, fixLatenessThresholdMs)
-            lastFixFreshMaxAgeMs > 0L -> lastFixFreshMaxAgeMs
-            else -> fixLatenessThresholdMs
-        }
-    return maxOf(
-        INTERACTIVE_STALE_REFRESH_MIN_FIX_AGE_MS,
-        effectivePredictionFreshnessMaxAgeMs + INTERACTIVE_STALE_REFRESH_AFTER_PREDICTION_STALL_MS,
-    )
-}
-
-private fun interactiveStaleRefreshDecision(
-    reason: String,
-    ages: InteractiveStaleRefreshAges,
-): InteractiveStaleRefreshDecision =
-    InteractiveStaleRefreshDecision(
-        shouldRequest = reason == "motion_stalled",
-        reason = reason,
-        stateLabel =
-            if (reason == "motion_stalled") {
-                "request:$reason"
-            } else {
-                "blocked:$reason"
-            },
-        fixAgeMs = ages.fixAgeMs.takeUnless { it == Long.MAX_VALUE },
-        visualAgeMs = ages.visualAgeMs.takeUnless { it == Long.MAX_VALUE },
-        motionIdleMs = ages.motionIdleMs.takeUnless { it == Long.MAX_VALUE },
-    )
-
-private fun resolveElapsedAgeMs(
-    anchorElapsedMs: Long,
-    nowElapsedMs: Long,
-    fallbackAgeMs: Long = Long.MAX_VALUE,
-): Long =
-    if (anchorElapsedMs > 0L) {
-        (nowElapsedMs - anchorElapsedMs).coerceAtLeast(0L)
-    } else {
-        fallbackAgeMs
-    }
-
 internal fun resolveWakeAnchorSeedFromFixOrNull(
     latLong: LatLong?,
     fixElapsedMs: Long,
@@ -1701,129 +1535,6 @@ internal fun resolveLocationFixElapsedRealtimeMs(
     return 0L
 }
 
-@Suppress("LongParameterList")
-internal fun resolveGpsIndicatorState(
-    isLocationAvailable: Boolean,
-    unavailableSinceElapsedMs: Long,
-    lastFixAtElapsedMs: Long,
-    accuracyM: Float,
-    watchGpsOnlyActive: Boolean = false,
-    requiresFreshLiveFixAfterSourceChange: Boolean = false,
-    nowElapsedMs: Long,
-    staleThresholdMs: Long,
-): GpsFixIndicatorState {
-    val hasFreshUsableFix =
-        isGpsFixFreshBeforeIndicatorEscalation(
-            lastFixAtElapsedMs = lastFixAtElapsedMs,
-            accuracyM = accuracyM,
-            requiresFreshLiveFixAfterSourceChange = requiresFreshLiveFixAfterSourceChange,
-            nowElapsedMs = nowElapsedMs,
-            staleThresholdMs = staleThresholdMs,
-        )
-
-    return when {
-        hasFreshUsableFix -> {
-            val effectiveAccuracyM = effectiveGpsIndicatorAccuracy(accuracyM, watchGpsOnlyActive)
-            val goodAccuracyThresholdM = gpsIndicatorGoodAccuracyThresholdM(watchGpsOnlyActive)
-            if (effectiveAccuracyM <= goodAccuracyThresholdM) {
-                GpsFixIndicatorState.GOOD
-            } else {
-                GpsFixIndicatorState.POOR
-            }
-        }
-
-        !isLocationAvailable -> {
-            if (unavailableSinceElapsedMs <= 0L) {
-                GpsFixIndicatorState.SEARCHING
-            } else {
-                val outageConfirmWindowMs = computeUnavailableConfirmWindowMs(staleThresholdMs)
-                val unavailableForMs = (nowElapsedMs - unavailableSinceElapsedMs).coerceAtLeast(0L)
-                if (unavailableForMs >= outageConfirmWindowMs) {
-                    GpsFixIndicatorState.UNAVAILABLE
-                } else {
-                    GpsFixIndicatorState.SEARCHING
-                }
-            }
-        }
-
-        else -> GpsFixIndicatorState.SEARCHING
-    }
-}
-
-private fun effectiveGpsIndicatorAccuracy(
-    accuracyM: Float,
-    watchGpsOnlyActive: Boolean,
-): Float =
-    resolveEffectiveWatchGpsAccuracyMeters(
-        rawAccuracyMeters = accuracyM,
-        watchGpsActive = watchGpsOnlyActive,
-    ) ?: accuracyM
-
-private fun gpsIndicatorGoodAccuracyThresholdM(
-    watchGpsOnlyActive: Boolean,
-): Float = if (watchGpsOnlyActive) WATCH_GPS_GOOD_FIX_ACCURACY_THRESHOLD_M else GOOD_FIX_ACCURACY_THRESHOLD_M
-
-internal fun resolveGpsIndicatorDisplayState(
-    rawState: GpsFixIndicatorState,
-): GpsFixIndicatorState = rawState
-
-internal fun shouldHoldMarkerForLiveSourceHandoff(
-    sourceEpoch: Long,
-    requiresFreshLiveFix: Boolean,
-): Boolean = sourceEpoch > 1L && requiresFreshLiveFix
-
-internal fun resolveGpsIndicatorEscalationState(
-    rawState: GpsFixIndicatorState,
-    abnormalSinceElapsedMs: Long,
-    nowElapsedMs: Long,
-): GpsFixIndicatorState {
-    if (
-        rawState == GpsFixIndicatorState.GOOD ||
-        rawState == GpsFixIndicatorState.POOR ||
-        rawState == GpsFixIndicatorState.UNAVAILABLE
-    ) {
-        return rawState
-    }
-    if (abnormalSinceElapsedMs <= 0L) return GpsFixIndicatorState.SEARCHING
-
-    val abnormalDurationMs = (nowElapsedMs - abnormalSinceElapsedMs).coerceAtLeast(0L)
-    return when {
-        abnormalDurationMs < GPS_INDICATOR_CAUTION_AFTER_MS -> GpsFixIndicatorState.SEARCHING
-        abnormalDurationMs < GPS_INDICATOR_LOST_AFTER_MS -> GpsFixIndicatorState.POOR
-        else -> GpsFixIndicatorState.LOST
-    }
-}
-
-internal fun resolveGpsIndicatorStateForEnvironment(
-    rawState: GpsFixIndicatorState,
-    environmentWarning: GpsEnvironmentWarning,
-): GpsFixIndicatorState =
-    when (environmentWarning) {
-        GpsEnvironmentWarning.LOCATION_SETTINGS_UNSATISFIED -> GpsFixIndicatorState.UNAVAILABLE
-        GpsEnvironmentWarning.NONE,
-        GpsEnvironmentWarning.WATCH_GPS_UNAVAILABLE,
-        GpsEnvironmentWarning.AUTO_PHONE_DISCONNECTED_NO_WATCH_GPS,
-        GpsEnvironmentWarning.AUTO_PHONE_DISCONNECTED_USING_WATCH_GPS,
-        -> rawState
-    }
-
-internal fun shouldShowGpsIndicatorUnpinned(
-    gpsIndicatorState: GpsFixIndicatorState,
-    watchGpsDegradedWarning: Boolean,
-): Boolean =
-    gpsIndicatorState == GpsFixIndicatorState.SEARCHING ||
-        gpsIndicatorState == GpsFixIndicatorState.LOST ||
-        gpsIndicatorState == GpsFixIndicatorState.UNAVAILABLE ||
-        watchGpsDegradedWarning
-
-private const val GPS_INDICATOR_CAUTION_AFTER_MS = 12_000L
-private const val GPS_INDICATOR_LOST_AFTER_MS = 30_000L
-
-private fun computeUnavailableConfirmWindowMs(staleThresholdMs: Long): Long {
-    val safeStaleThresholdMs = staleThresholdMs.coerceAtLeast(1_000L)
-    return (safeStaleThresholdMs * 2L).coerceIn(20_000L, 60_000L)
-}
-
 internal fun computeMarkerPredictionFreshnessMaxAgeMs(expectedGpsIntervalMs: Long): Long = resolveLocationTimingProfile(expectedGpsIntervalMs).markerPredictionFreshnessMaxAgeMs
 
 private fun logWakeSessionEvent(
@@ -1863,6 +1574,3 @@ private fun logInteractiveStaleRefresh(
         },
     )
 }
-
-private const val GOOD_FIX_ACCURACY_THRESHOLD_M = 12f
-private const val WATCH_GPS_GOOD_FIX_ACCURACY_THRESHOLD_M = 20f

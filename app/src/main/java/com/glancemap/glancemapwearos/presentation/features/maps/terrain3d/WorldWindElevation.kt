@@ -15,7 +15,6 @@ import earth.worldwind.geom.TileMatrix
 import earth.worldwind.geom.TileMatrixSet
 import earth.worldwind.globe.elevation.ElevationSource
 import earth.worldwind.globe.elevation.ElevationSourceFactory
-import earth.worldwind.globe.elevation.coverage.TiledElevationCoverage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -149,7 +148,7 @@ internal class WorldWindElevation(
             (3.0 / 3600.0).degrees,
         )
     val coverage =
-        object : TiledElevationCoverage(
+        object : WorldWindElevationCoverage(
             matrices,
             object : ElevationSourceFactory {
                 override val contentType = "Local HGT"

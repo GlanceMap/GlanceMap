@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
+import com.glancemap.glancemapwearos.core.maps.offlineMapPathOf
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
 import com.glancemap.glancemapwearos.presentation.features.maps.MapFileState
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
@@ -74,7 +75,7 @@ internal fun OfflineStartCenteringEffect(
             return@LaunchedEffect
         }
 
-        if (selectedMapPath?.isNotBlank() == true && selectedMapArea == null) {
+        if (offlineMapPathOf(selectedMapPath) != null && selectedMapArea == null) {
             return@LaunchedEffect
         }
 

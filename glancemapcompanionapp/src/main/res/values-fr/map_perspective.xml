@@ -1,0 +1,4 @@
+<resources>
+    <string name="map_layer_quick_tilt">"Bâtiments 3D"</string>
+    <string name="map_layer_overlay_buildings_note">Bâtiments 3D dans les localités quand vous zoomez. La carte s’incline.</string>
+</resources>

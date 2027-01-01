@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_picker_change">Karte wechseln</string>
+
+
+
+    <string name="map_layer_picker_map">Karte</string>
+
+
+
+    <string name="map_layer_picker_no_match">Keine passenden Karten.</string>
+
+
+
+    <string name="map_layer_picker_no_offline">Noch keine Offline-Karten. Füge sie über die Bibliothek hinzu.</string>
+
+
+
+    <string name="map_layer_picker_none">Keine Karte</string>
+
+
+
+    <string name="map_layer_picker_search">Alle Karten durchsuchen</string>
+
+
+
+    <string name="map_layer_picker_tab_offline">Offline (%1$d)</string>
+
+
+
+    <string name="map_layer_picker_tab_online">Online (%1$d)</string>
+
+
+
+    <string name="map_layer_picker_search_compare">Vergleichskarten suchen</string>
+    <string name="map_layer_picker_group_offline">Offline</string>
+    <string name="map_layer_picker_group_online">Online</string>
+    <string name="map_layer_no_map">Keine Karte</string>
+    <string name="map_layer_no_map_detail">Nur deine Routen, POIs und Position</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Datum unbekannt · online"</string>
+    <string name="map_layer_overlays_title">Overlays</string>
+    <string name="map_layer_overlay_seamarks">Seezeichen</string>
+    <string name="map_layer_overlay_seamarks_note">Seezeichen von OpenSeaMap. Nicht zur Navigation.</string>
+    <string name="map_layer_overlay_unavailable_offline">Overlays brauchen Internet.</string>
+    <string name="map_layer_overlay_unavailable_3d">In 3D nicht sichtbar.</string>
+    <string name="map_layer_picker_not_for_navigation">Nicht zur Navigation</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Wähle zuerst eine Onlinekarte als Basiskarte.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Nur über dem Festland der USA und Europa.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Nur über Europa und Afrika.</string>
+    <string name="map_layer_overlay_hiking_routes">Wanderrouten</string>
+    <string name="map_layer_overlay_hiking_routes_note">Markierte Wanderrouten von Waymarked Trails.</string>
+    <string name="map_layer_overlay_winter_routes">Winterrouten</string>
+    <string name="map_layer_overlay_winter_routes_note">Skitouren-, Schneeschuh- und Langlaufrouten von Waymarked Trails.</string>
+    <string name="map_layer_overlay_ski_pistes">Skipisten</string>
+    <string name="map_layer_overlay_ski_pistes_note">Skipisten und Lifte von OpenSnowMap.</string>
+    <string name="map_layer_overlay_gps_traces">GPS-Spuren</string>
+    <string name="map_layer_overlay_gps_traces_note">Öffentliche GPS-Spuren aus OpenStreetMap. Nicht immer ein Weg.</string>
+    <string name="map_layer_overlay_parks">Parks und Reservate</string>
+    <string name="map_layer_overlay_parks_note">Parks und Schutzgebiete nur in Frankreich, der Schweiz, Bayern und Norwegen. Keine Farbe heißt nicht keine Regeln: vor Ort prüfen.</string>
+    <string name="map_layer_overlay_quiet_zones">Wildruhezonen</string>
+    <string name="map_layer_overlay_quiet_zones_note">Nur in der Schweiz und in Teilen Tirols. Nicht betreten oder auf den Wegen bleiben, oft nur im Winter (Tirol: empfohlen vom 1. Dezember bis 15. April). Keine Farbe heißt nicht keine Regeln: vor Ort prüfen.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Hier keine Parkdaten: nur Frankreich, Schweiz, Bayern und Norwegen. Örtliche Regeln prüfen.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Hier keine Daten: nur Schweiz und Teile Tirols. Örtliche Regeln prüfen.</string>
+    <string name="map_layer_overlay_slope_note">Hangneigung ab 15°, aus Höhendaten. Das Gelände immer selbst beurteilen.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Benötigt Höhendaten: mit einer Karte herunterladen oder Online-Höhendaten einschalten.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Schummerung</string>
+
+
+
+    <string name="map_layer_overlays_add">Overlays hinzufügen</string>
+
+
+
+    <string name="map_layer_overlays_edit">Overlays bearbeiten</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">Kein 3D auf Vektor-MBTiles-Karten. Wähle eine OAM-, Raster- oder Onlinekarte.</string>
+    <string name="map_layer_night_unavailable">Nur auf Offlinekarten.</string>
+    <string name="map_layer_contours_unavailable">Nur auf MBTiles-Karten. Andere haben eigene oder keine.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Nicht auf dieser Karte. Höhenlinien brauchen eine OpenMapTiles-Vektorkarte.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Hier keine Höhendaten. Öffne in der Bibliothek das Menü der Karte und tippe auf „Höhen- und Routingdaten herunterladen“.</string>
+    <string name="map_layer_hillshade_unavailable">Nicht auf MBTiles-Karten oder ohne Karte. Nutze auf Vektor-MBTiles-Karten „Höhenlinien“.</string>
+    <string name="map_layer_buildings_unavailable">Nur auf OpenFreeMap</string>
+    <string name="map_layer_overlay_names">Namen</string>
+    <string name="map_layer_overlay_names_note">Gipfel mit Höhe, Pässe, Orte und Seen von OpenFreeMap.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Diese Karte hat eigene Namen. Für Satelliten- oder Bildkarten.</string>
+    <string name="map_layer_overlays_more">%1$d weitere</string>
+    <string name="map_layer_overlays_more_on">%1$d an</string>
+    <string name="map_layer_overlays_less">Weniger</string>
+    <string name="map_layer_overlays_hidden_count">%1$d ausgeblendet</string>
+    <string name="map_layer_quick_magnifier">Lupe</string>
+    <string name="map_layer_magnifier_note">Langes Drücken vergrößert die Karte, statt die übliche Aktion auszulösen.</string>
+    <string name="map_layer_tiles_edit">Schnellzugriffe und Overlays bearbeiten</string>
+    <string name="map_layer_tile_hidden">„%1$s“ ausgeblendet. Halte eine beliebige Kachel gedrückt, um sie zurückzuholen.</string>
+    <string name="map_layer_tile_hidden_still_on">„%1$s“ ist an. Die Kachel bleibt, bis du sie ausschaltest.</string>
+    <string name="map_layer_tile_undo">Rückgängig</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d weitere Kachel. Zum Hinzufügen eine Kachel gedrückt halten.</item>
+        <item quantity="other">%1$d weitere Kacheln. Zum Hinzufügen eine Kachel gedrückt halten.</item>
+    </plurals>
+</resources>

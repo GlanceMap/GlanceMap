@@ -5,6 +5,12 @@ package com.glancemap.glancemapcompanionapp.livetracking
 internal const val ACCURACY_BURST_MIN_INTERVAL_MS = 60_000L
 internal const val ACCURACY_BURST_TRIGGER_METERS = 50f
 internal const val ACCURACY_BURST_TARGET_METERS = 25f
+
+// At or beyond this the fix is a coarse provider estimate. It does not prove there is no GNSS signal: the provider
+// may answer a sparse request this way outdoors, where a short burst reaches the target within seconds.
+internal const val HOPELESS_ACCURACY_METERS = 300f
+internal const val POOR_SIGNAL_BACKOFF_STREAK = 3
+internal const val POOR_SIGNAL_BACKOFF_INTERVAL_MS = 5 * 60_000L
 internal const val ACQUISITION_WINDOW_MS = 8_000L
 internal const val BURST_UPDATE_INTERVAL_MS = 3_000L
 internal const val BURST_MAX_UPDATE_AGE_MS = 0L
@@ -197,6 +203,7 @@ internal data class LiveTrackingAccuracyRefinementContext(
     val hasFineLocationPermission: Boolean,
     val sessionActive: Boolean,
     val acquisitionRunning: Boolean,
+    val qualityReason: String? = null,
 )
 
 internal data class LiveTrackingCandidate<T>(
@@ -233,13 +240,61 @@ internal class LiveTrackingScheduledCandidatePool<T> {
 
 internal fun shouldRefineLiveTrackingAccuracy(context: LiveTrackingAccuracyRefinementContext): Boolean =
     context.source == LiveTrackingFixSource.CALLBACK &&
-        context.result == LiveTrackingLocationQualityResult.ACCEPT &&
-        context.intervalMillis >= ACCURACY_BURST_MIN_INTERVAL_MS &&
+        context.hasRefinableResult() &&
         context.accuracyMeters != null &&
-        context.accuracyMeters >= ACCURACY_BURST_TRIGGER_METERS &&
+        context.accuracyMeters >= refinementTriggerMeters(context.intervalMillis) &&
         context.hasFineLocationPermission &&
         context.sessionActive &&
         !context.acquisitionRunning
+
+private fun LiveTrackingAccuracyRefinementContext.hasRefinableResult(): Boolean {
+    val accepted = result == LiveTrackingLocationQualityResult.ACCEPT
+    return accepted || qualityReason == REPEATED_COARSE_POSITION_REASON
+}
+
+/** Short intervals normally correct themselves, so they only refine fixes that could start the backoff. */
+private fun refinementTriggerMeters(intervalMillis: Long): Float {
+    val longInterval = intervalMillis >= ACCURACY_BURST_MIN_INTERVAL_MS
+    return if (longInterval) ACCURACY_BURST_TRIGGER_METERS else HOPELESS_ACCURACY_METERS
+}
+
+/**
+ * Tracks consecutive cycles whose refinement burst also found no signal (e.g. a cave). While backed off
+ * the live-tracking fallback request uses a slower interval; the first usable fix from any source restores it.
+ * It never backs off while recording or guidance covers GPS: that would only delay recovery.
+ */
+internal class LiveTrackingPoorSignalBackoff {
+    private var hopelessStreak = 0
+
+    var active: Boolean = false
+        private set
+
+    /**
+     * Records the best accuracy of a delivery, or of a whole cycle [afterRetry], and returns true when [active]
+     * changed. A hopeless delivery alone changes nothing: only a failed retry counts towards the backoff.
+     */
+    fun record(
+        bestAccuracyMeters: Float?,
+        coveredBySharedSource: Boolean = false,
+        afterRetry: Boolean = false,
+    ): Boolean {
+        val hopeless =
+            !coveredBySharedSource &&
+                bestAccuracyMeters != null &&
+                bestAccuracyMeters >= HOPELESS_ACCURACY_METERS
+        if (hopeless && !afterRetry) return false
+        hopelessStreak = if (hopeless) hopelessStreak + 1 else 0
+        val next = if (hopeless) active || hopelessStreak >= POOR_SIGNAL_BACKOFF_STREAK else false
+        val changed = next != active
+        active = next
+        return changed
+    }
+}
+
+internal fun liveTrackingFallbackIntervalMillis(
+    intervalMillis: Long,
+    backoffActive: Boolean,
+): Long = if (backoffActive) maxOf(intervalMillis, POOR_SIGNAL_BACKOFF_INTERVAL_MS) else intervalMillis
 
 internal fun compareLiveTrackingFixTime(
     first: LiveTrackingLocationFix,
@@ -379,6 +434,7 @@ internal class LiveTrackingAcquisitionCycle<T>(
         private set
     var earlyTargetReached: Boolean = false
         private set
+    private var bestExtraAccuracyMeters: Float? = null
 
     init {
         candidates += initialCandidates
@@ -403,6 +459,9 @@ internal class LiveTrackingAcquisitionCycle<T>(
         candidate: LiveTrackingCandidate<T>?,
     ) {
         if (completed) return
+        if (decision.result != LiveTrackingLocationQualityResult.REJECT) {
+            bestExtraAccuracyMeters = listOfNotNull(bestExtraAccuracyMeters, decision.accuracyMeters).minOrNull()
+        }
         when (decision.result) {
             LiveTrackingLocationQualityResult.ACCEPT -> {
                 extraFixesAccepted += 1
@@ -419,6 +478,15 @@ internal class LiveTrackingAcquisitionCycle<T>(
     }
 
     fun hasReachedTarget(): Boolean = earlyTargetReached
+
+    /** Whether the burst really tried: it evaluated an extra fix or waited its full window. */
+    fun hasRetried(timedOut: Boolean): Boolean {
+        val evaluatedFixes = extraFixesAccepted + extraFixesSuspect + extraFixesRejected
+        return timedOut || evaluatedFixes > 0
+    }
+
+    /** Best accuracy seen in the cycle, including a suspect fix: that also shows the signal is back. */
+    fun bestAccuracyMeters(initial: Float?): Float? = listOfNotNull(initial, bestExtraAccuracyMeters).minOrNull()
 
     fun selectCandidate(): LiveTrackingCandidateSelection<T>? = selectLiveTrackingCandidate(candidates)
 

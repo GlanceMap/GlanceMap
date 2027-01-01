@@ -82,7 +82,8 @@ import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.Tur
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingViewModel
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardSnapshot
-import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatisticsCache
+import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatistics
+import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingDashboardStatisticsInputs
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingFullscreenPageShell
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.RecordingStopPromptCard
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.buildRecordingDashboardSnapshot
@@ -90,6 +91,7 @@ import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.f
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.logRecordingDashboardPageChange
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.normalizedRecordingDashboardSlots
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.recordingMetricPickerOptionsForProfile
+import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.rememberRecordingDashboardStatistics
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.shouldUpdateRecordingDashboardPresentation
 import com.glancemap.glancemapwearos.presentation.features.settings.OptionPickerDialog
 import com.glancemap.glancemapwearos.presentation.ui.WearScreenSize
@@ -165,7 +167,6 @@ internal fun BoxScope.CombinedGuidanceRecordingOverlay(
     var lastHandledExpandRequestToken by remember {
         mutableLongStateOf(expandRequestToken)
     }
-    val dashboardStatisticsCache = remember { RecordingDashboardStatisticsCache() }
 
     LaunchedEffect(suppressed) {
         if (suppressed) {
@@ -252,17 +253,15 @@ internal fun BoxScope.CombinedGuidanceRecordingOverlay(
         }
     }
     val recordedStatistics =
-        if (dashboardPresentationVisible) {
-            dashboardStatisticsCache.getOrBuild(
+        rememberRecordingDashboardStatistics(
+            RecordingDashboardStatisticsInputs(
                 points = recordingState.points,
                 userWeightKg = userWeightKg,
                 backpackWeightKg = backpackWeightKg,
                 bikeWeightKg = bikeWeightKg,
                 activityProfile = sessionProfile,
-            )
-        } else {
-            null
-        }
+            ).takeIf { dashboardPresentationVisible },
+        )
     val snapshot =
         if (dashboardPresentationVisible) {
             buildRecordingDashboardSnapshot(
@@ -272,7 +271,7 @@ internal fun BoxScope.CombinedGuidanceRecordingOverlay(
                 backpackWeightKg = backpackWeightKg,
                 bikeWeightKg = bikeWeightKg,
                 activityProfile = sessionProfile,
-                recordedStatistics = checkNotNull(recordedStatistics),
+                recordedStatistics = recordedStatistics ?: RecordingDashboardStatistics.NOT_READY,
             )
         } else {
             null

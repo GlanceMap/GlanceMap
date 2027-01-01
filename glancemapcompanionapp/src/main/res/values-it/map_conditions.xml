@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_conditions_radar">Radar pioggia</string>
+    <string name="map_conditions_hotspots">Punti di calore</string>
+    <string name="map_conditions_radar_note">USA e gran parte dell’Europa. Grigio: nessun radar. Una mappa vuota non significa che sia asciutto.</string>
+    <string name="map_conditions_hotspots_note">Non è un allarme incendio. Una mappa vuota non significa che sia sicuro.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · USA</string>
+    <string name="map_conditions_radar_line_europe">Radar %1$s · Europa</string>
+    <string name="map_conditions_hotspots_line">Punti di calore %1$s · giorno UTC</string>
+    <string name="map_conditions_line_map">%1$s: serve una mappa 2D</string>
+    <string name="map_conditions_line_offline">%1$s: nessuna connessione</string>
+    <string name="map_conditions_line_covered">%1$s: coperto dalla mappa di confronto</string>
+    <string name="map_conditions_line_coverage">%1$s: solo USA ed Europa</string>
+    <string name="map_conditions_line_loading">%1$s: caricamento</string>
+    <string name="map_conditions_line_unavailable">%1$s: non disponibile, nuovo tentativo</string>
+    <string name="map_conditions_radar_time">Immagine delle %1$s (ora locale).</string>
+    <string name="map_conditions_radar_source">Pioggia e neve dai radar del servizio meteo degli Stati Uniti (NWS, NOAA). Solo Stati Uniti continentali.</string>
+    <string name="map_conditions_radar_source_europe">Pioggia e neve dai radar meteo europei, riunite da EUMETNET OPERA (CC BY 4.0) e colorate da GlanceMap. Mostra l’eco più forte a qualsiasi quota, quindi una parte può non arrivare al suolo. Grigio: nessun radar, come in gran parte dell’Italia e della Grecia.</string>
+    <string name="map_conditions_radar_warning">L’immagine può essere in ritardo o incompleta. Una mappa vuota non significa che sia asciutto.</string>
+    <string name="map_conditions_hotspots_day">Giorno del satellite: %1$s (UTC, può differire dalla tua data).</string>
+    <string name="map_conditions_hotspots_source">Calore rilevato dal satellite NOAA-20, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS).</string>
+    <string name="map_conditions_hotspots_warning">Non è un allarme incendi. I punti di calore possono tardare o mancare, il calore non è sempre un incendio e un incendio può estendersi oltre. Una mappa vuota non significa che sia sicuro.</string>
+    <string name="map_conditions_lightning">Fulmini</string>
+    <string name="map_conditions_lightning_note">Lampi nelle nubi su Europa e Africa, con 10-30 minuti di ritardo. Nessun lampo non significa nessun pericolo.</string>
+    <string name="map_conditions_lightning_line">Fulmini %1$s · satellite, in ritardo</string>
+    <string name="map_conditions_lightning_line_coverage">%1$s: solo Europa e Africa</string>
+    <string name="map_conditions_lightning_source">Lampi visti dal Lightning Imager del satellite Meteosat di EUMETSAT (CC BY 4.0). Ogni immagine copre 5 minuti in celle di circa 2 km: più scuro è il rosso, più lampi ci sono stati. Non mostra dove sono caduti i fulmini.</string>
+    <string name="map_conditions_lightning_warning">Non è un avviso. L’immagine ha di solito 10-20 minuti e alcuni lampi mancano. Nessun lampo non significa nessun pericolo: osserva il cielo e le previsioni ufficiali.</string>
+    <string name="map_conditions_snow">Manto nevoso</string>
+    <string name="map_conditions_snow_note">Scuro: neve nelle ultime due viste libere. Chiaro: vista una volta. Grigio: non visto da 10 giorni. Non mostra lo spessore né il pericolo di valanghe.</string>
+    <string name="map_conditions_snow_line">Neve vista fino al %1$s</string>
+    <string name="map_conditions_snow_day">Ultimo giorno del satellite: %1$s (UTC). Ogni punto mostra le sue ultime viste libere dei 10 giorni precedenti.</string>
+    <string name="map_conditions_snow_source">Neve vista dai satelliti NOAA-20 e NOAA-21, immagini della NASA: Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), unite e colorate da GlanceMap. Ogni punto è largo circa 500 m.</string>
+    <string name="map_conditions_snow_warning">Possono mancare piccole chiazze, neve sotto gli alberi e neve fresca. Nubi sottili e il sole basso d’inverno possono sembrare neve, soprattutto più a nord. Grigio: sotto le nuvole o troppo buio. Non mostra lo spessore della neve, né il ghiaccio né il pericolo di valanghe: consulta il bollettino locale.</string>
+    <string name="map_conditions_where">Sulle mappe 2D, finché il telefono ha internet. Una mappa di confronto può coprirlo.</string>
+    <string name="map_conditions_turn_off">Disattiva</string>
+</resources>

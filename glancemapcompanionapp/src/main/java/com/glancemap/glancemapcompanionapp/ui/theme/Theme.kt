@@ -10,7 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme =
+internal val DarkColorScheme =
     darkColorScheme(
         primary = TrailGreen80,
         onPrimary = CompanionDarkBackground,
@@ -31,9 +31,20 @@ private val DarkColorScheme =
         surfaceVariant = CompanionDarkSurfaceVariant,
         onSurfaceVariant = CompanionDarkOnSurfaceVariant,
         outline = CompanionDarkOutline,
+        surfaceDim = CompanionDarkSurfaceDim,
+        surfaceBright = CompanionDarkSurfaceBright,
+        surfaceContainerLowest = CompanionDarkSurfaceContainerLowest,
+        surfaceContainerLow = CompanionDarkSurfaceContainerLow,
+        surfaceContainer = CompanionDarkSurfaceContainer,
+        surfaceContainerHigh = CompanionDarkSurfaceContainerHigh,
+        surfaceContainerHighest = CompanionDarkSurfaceContainerHighest,
+        outlineVariant = CompanionDarkOutlineVariant,
+        inverseSurface = CompanionDarkInverseSurface,
+        inverseOnSurface = CompanionDarkInverseOnSurface,
+        inversePrimary = TrailGreen40,
     )
 
-private val LightColorScheme =
+internal val LightColorScheme =
     lightColorScheme(
         primary = TrailGreen40,
         onPrimary = CompanionLightSurface,
@@ -53,6 +64,18 @@ private val LightColorScheme =
         onSurface = CompanionLightOnSurface,
         surfaceVariant = CompanionLightSurfaceVariant,
         onSurfaceVariant = CompanionLightOnSurfaceVariant,
+        surfaceDim = CompanionLightSurfaceDim,
+        surfaceBright = CompanionLightSurfaceBright,
+        surfaceContainerLowest = CompanionLightSurfaceContainerLowest,
+        surfaceContainerLow = CompanionLightSurfaceContainerLow,
+        surfaceContainer = CompanionLightSurfaceContainer,
+        surfaceContainerHigh = CompanionLightSurfaceContainerHigh,
+        surfaceContainerHighest = CompanionLightSurfaceContainerHighest,
+        outline = CompanionLightOutline,
+        outlineVariant = CompanionLightOutlineVariant,
+        inverseSurface = CompanionLightInverseSurface,
+        inverseOnSurface = CompanionLightInverseOnSurface,
+        inversePrimary = TrailGreen80,
     )
 
 @Composable

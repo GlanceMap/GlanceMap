@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_overlay_forecast">Prognoza pogody</string>
+    <string name="map_layer_overlay_forecast_note">Deszcz, śnieg i burze o godzinie z paska. Odśwież po przesunięciu mapy. Offline widać zapisaną prognozę.</string>
+    <string name="weather_map_refresh">Wczytaj nową prognozę</string>
+    <string name="weather_map_close">Ukryj pogodę</string>
+    <string name="weather_map_time">Czas prognozy</string>
+    <string name="weather_map_dry">Sucho</string>
+    <string name="weather_map_rain_light">Słaby deszcz</string>
+    <string name="weather_map_rain_heavy">Silny deszcz</string>
+    <string name="weather_map_snow_light">Słaby śnieg</string>
+    <string name="weather_map_snow_heavy">Silny śnieg</string>
+    <string name="weather_map_outside_area">Brak tu prognozy</string>
+    <string name="weather_map_too_far_ahead">Zbyt odległy dzień na prognozę.</string>
+    <string name="weather_map_area_unsupported">Brak pogody dla tego obszaru.</string>
+    <string name="weather_map_updated">Aktualizacja: %1$s</string>
+</resources>

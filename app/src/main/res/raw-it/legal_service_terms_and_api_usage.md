@@ -129,17 +129,14 @@ Nota del progetto:
 ## 7) DEM e fonti del terreno
 
 Usato per:
-- Download DEM3 da:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Download DEM opzionali da 1 secondo d'arco da:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
+- File altimetrici offline, creati sul dispositivo dalle tessere del terreno Mapterhorn:
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Altimetria, ombreggiatura e pendenza online del telefono, dalle stesse tessere.
 
 Riferimenti:
-- https://download.mapsforge.org/maps/dem/
-- https://download.mapsforge.org/maps/dem/ReadMe.md
-- https://www.mapzen.com/blog/terrain-tile-service/
-- https://www.mapzen.com/rights/
+- https://mapterhorn.com/attribution
+- https://download.mapterhorn.com/attribution.json
+- Mapterhorn non richiede una chiave API e non pubblica limiti di richieste; cache e archiviazione offline seguono la licenza di ogni fonte.
 
 ## 8) Fonte icone POI in compilazione
 

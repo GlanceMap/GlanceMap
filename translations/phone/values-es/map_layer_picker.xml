@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_picker_change">Cambiar mapa</string>
+
+    <string name="map_layer_picker_map">Mapa</string>
+
+    <string name="map_layer_picker_no_match">Ningún mapa coincide.</string>
+
+    <string name="map_layer_picker_no_offline">Aún no hay mapas sin conexión. Añádelos desde la Biblioteca.</string>
+
+    <string name="map_layer_picker_none">Sin mapa</string>
+
+    <string name="map_layer_picker_search">Buscar en todos los mapas</string>
+
+    <string name="map_layer_picker_tab_offline">Sin conexión (%1$d)</string>
+
+    <string name="map_layer_picker_tab_online">En línea (%1$d)</string>
+
+    <string name="map_layer_picker_search_compare">Buscar mapas de comparación</string>
+    <string name="map_layer_picker_group_offline">Sin conexión</string>
+    <string name="map_layer_picker_group_online">En línea</string>
+    <string name="map_layer_no_map">Sin mapa</string>
+    <string name="map_layer_no_map_detail">Solo tus rutas, POI y posición</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Fecha desconocida · en línea"</string>
+    <string name="map_layer_overlays_title">Capas superpuestas</string>
+    <string name="map_layer_overlay_seamarks">Balizas</string>
+    <string name="map_layer_overlay_seamarks_note">Balizas marítimas de OpenSeaMap. No usar para navegar.</string>
+    <string name="map_layer_overlay_unavailable_offline">Las capas superpuestas necesitan internet.</string>
+    <string name="map_layer_overlay_unavailable_3d">No se muestra en 3D.</string>
+    <string name="map_layer_picker_not_for_navigation">No usar para navegar</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Elige primero un mapa base en línea.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Solo sobre EE. UU. continental y Europa.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Solo sobre Europa y África.</string>
+    <string name="map_layer_overlay_hiking_routes">Rutas de senderismo</string>
+    <string name="map_layer_overlay_hiking_routes_note">Rutas de senderismo señalizadas de Waymarked Trails.</string>
+    <string name="map_layer_overlay_winter_routes">Rutas de invierno</string>
+    <string name="map_layer_overlay_winter_routes_note">Rutas de esquí de travesía, raquetas y nórdico de Waymarked Trails.</string>
+    <string name="map_layer_overlay_ski_pistes">Pistas de esquí</string>
+    <string name="map_layer_overlay_ski_pistes_note">Pistas y remontes de OpenSnowMap.</string>
+    <string name="map_layer_overlay_gps_traces">Trazas GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Trazas GPS públicas de OpenStreetMap. No siempre un camino.</string>
+    <string name="map_layer_overlay_parks">Parques y reservas</string>
+    <string name="map_layer_overlay_parks_note">Parques y reservas solo en Francia, Suiza, Baviera y Noruega. Sin color no significa sin normas: consulta las locales.</string>
+    <string name="map_layer_overlay_quiet_zones">Zonas de tranquilidad</string>
+    <string name="map_layer_overlay_quiet_zones_note">Solo en Suiza y partes del Tirol. No entres o no salgas de los senderos, a menudo solo en invierno (Tirol: recomendado del 1 de diciembre al 15 de abril). Sin color no significa sin normas: consulta las locales.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Sin datos de parques aquí: solo Francia, Suiza, Baviera y Noruega. Consulta las normas locales.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Sin datos aquí: solo Suiza y partes del Tirol. Consulta las normas locales.</string>
+    <string name="map_layer_overlay_slope_note">Pendientes desde 15°, a partir de datos de elevación. Valora siempre el terreno tú mismo.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Necesita datos de elevación: descárgalos con un mapa o activa la elevación en línea.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Sombreado</string>
+
+
+
+    <string name="map_layer_overlays_add">Añadir capas superpuestas</string>
+
+
+
+    <string name="map_layer_overlays_edit">Editar capas superpuestas</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">Sin 3D en mapas MBTiles vectoriales. Usa un mapa OAM, ráster o en línea.</string>
+    <string name="map_layer_night_unavailable">Solo en mapas sin conexión.</string>
+    <string name="map_layer_contours_unavailable">Solo en mapas MBTiles. Los demás traen las suyas o no tienen.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">No en este mapa. Las curvas de nivel necesitan un mapa vectorial OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Sin datos de altitud aquí. En la Biblioteca, abre el menú del mapa y toca «Descargar datos de altitud y de enrutamiento».</string>
+    <string name="map_layer_hillshade_unavailable">No disponible en mapas MBTiles ni sin mapa. En mapas MBTiles vectoriales, usa «Curvas».</string>
+    <string name="map_layer_buildings_unavailable">Solo en OpenFreeMap</string>
+    <string name="map_layer_overlay_names">Nombres</string>
+    <string name="map_layer_overlay_names_note">Cimas con su altitud, collados, lugares y lagos de OpenFreeMap.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Este mapa tiene sus propios nombres. Úsalo en mapas satélite o de imágenes.</string>
+    <string name="map_layer_overlays_more">%1$d más</string>
+    <string name="map_layer_overlays_more_on">activas: %1$d</string>
+    <string name="map_layer_overlays_less">Menos</string>
+    <string name="map_layer_overlays_hidden_count">Ocultas: %1$d</string>
+    <string name="map_layer_quick_magnifier">Lupa</string>
+    <string name="map_layer_magnifier_note">Mantener pulsado amplía el mapa en lugar de la acción habitual.</string>
+    <string name="map_layer_tiles_edit">Editar atajos y capas superpuestas</string>
+    <string name="map_layer_tile_hidden">Se ha ocultado «%1$s». Mantén pulsado cualquier botón para recuperarlo.</string>
+    <string name="map_layer_tile_hidden_still_on">«%1$s» está activado: su botón se queda hasta que lo desactives.</string>
+    <string name="map_layer_tile_undo">Deshacer</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d botón más. Mantén pulsado cualquiera para añadirlo.</item>
+        <item quantity="many">%1$d botones más. Mantén pulsado cualquiera para añadirlos.</item>
+        <item quantity="other">%1$d botones más. Mantén pulsado cualquiera para añadirlos.</item>
+    </plurals>
+</resources>

@@ -3,9 +3,14 @@ package com.glancemap.glancemapwearos
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import com.glancemap.glancemapwearos.core.maps.MapImportFolder
+import com.glancemap.glancemapwearos.core.maps.OnlineData
 import com.glancemap.glancemapwearos.core.maps.theme.validateExternalRenderTheme
 import com.glancemap.glancemapwearos.core.routing.BRouterRoutePlanner
+import com.glancemap.glancemapwearos.core.routing.BRouterServerRoutePlanner
+import com.glancemap.glancemapwearos.core.routing.OnlineFallbackRoutePlanner
 import com.glancemap.glancemapwearos.core.routing.RoutePlanner
+import com.glancemap.glancemapwearos.core.routing.routingSegmentsDir
 import com.glancemap.glancemapwearos.data.repository.*
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ExternalThemeStore
 import com.glancemap.glancemapwearos.data.repository.maps.theme.ThemeRepository
@@ -22,15 +27,18 @@ import com.glancemap.glancemapwearos.presentation.features.gpx.GpxViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.ThemeViewModel
 import com.glancemap.glancemapwearos.presentation.features.navigate.LocationViewModel
+import com.glancemap.glancemapwearos.presentation.features.navigate.activehike.WatchGuidanceSessionState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingElevationProvider
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingRuntimeDependencies
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingDraftStore
+import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingViewModel
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthRuntime
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.AndroidRecordingExperimentLock
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingWakeLockExperiment
 import com.glancemap.glancemapwearos.presentation.features.settings.SettingsViewModel
+import com.glancemap.shared.transfer.ActiveHikeSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
@@ -66,8 +74,21 @@ class AppContainer(
         GpxExportRepositoryImpl(applicationContext)
     }
 
+    val watchActivityPhoneSync: WatchActivityPhoneSync by lazy {
+        WatchActivityPhoneSync(applicationContext, gpxRepository, gpxExportRepository, coroutineScope)
+    }
+
     val mapRepository: MapRepositoryImpl by lazy {
         MapRepositoryImpl(applicationContext)
+    }
+
+    internal val mapImportFolder: MapImportFolder by lazy {
+        MapImportFolder(
+            context = applicationContext,
+            mapRepository = mapRepository,
+            syncManager = syncManager,
+            scope = coroutineScope,
+        )
     }
 
     val poiRepository: PoiRepository by lazy {
@@ -95,24 +116,31 @@ class AppContainer(
     }
 
     private val routePlanner: RoutePlanner by lazy {
-        BRouterRoutePlanner(applicationContext)
-    }
-
-    val gpxViewModel: GpxViewModel by lazy {
-        GpxViewModel(
-            resources = applicationContext.resources,
-            gpxRepository = gpxRepository,
-            gpxExportRepository = gpxExportRepository,
-            syncManager = syncManager,
-            settingsRepository = settingsRepository,
-            poiRepository = poiRepository,
-            routeServices =
-                GpxRouteServices(
-                    planner = routePlanner,
-                    elevationProvider = RecordingElevationProvider(applicationContext),
-                ),
+        OnlineFallbackRoutePlanner(
+            offline = BRouterRoutePlanner(applicationContext),
+            online = BRouterServerRoutePlanner(applicationContext.resources),
+            isOnlineAllowed = { OnlineData.routing },
+            isOnWatch = { File(routingSegmentsDir(applicationContext), it).isFile },
         )
     }
+
+    private val gpxViewModelDelegate =
+        lazy {
+            GpxViewModel(
+                resources = applicationContext.resources,
+                gpxRepository = gpxRepository,
+                gpxExportRepository = gpxExportRepository,
+                syncManager = syncManager,
+                settingsRepository = settingsRepository,
+                poiRepository = poiRepository,
+                routeServices =
+                    GpxRouteServices(
+                        planner = routePlanner,
+                        elevationProvider = RecordingElevationProvider(applicationContext),
+                    ),
+            )
+        }
+    val gpxViewModel: GpxViewModel by gpxViewModelDelegate
 
     val mapViewModel: MapViewModel by lazy {
         // ✅ FIX: MapViewModel expects context first
@@ -170,25 +198,58 @@ class AppContainer(
         )
     }
 
-    val traceRecordingViewModel: TraceRecordingViewModel by lazy {
-        val viewModel =
-            TraceRecordingViewModel(
-                resources = applicationContext.resources,
-                gpxRepository = gpxRepository,
-                settingsRepository = settingsRepository,
-                syncManager = syncManager,
-                elevationProvider = RecordingElevationProvider(applicationContext),
-                draftStore = TraceRecordingDraftStore(applicationContext),
-                runtimeDependencies =
-                    RecordingRuntimeDependencies(
-                        applicationContext = applicationContext,
-                        requestImmediateLocation = { source ->
-                            locationViewModel.requestImmediateLocation(source = source)
-                        },
-                    ),
+    private val traceRecordingViewModelDelegate =
+        lazy {
+            val viewModel =
+                TraceRecordingViewModel(
+                    resources = applicationContext.resources,
+                    gpxRepository = gpxRepository,
+                    settingsRepository = settingsRepository,
+                    syncManager = syncManager,
+                    elevationProvider = RecordingElevationProvider(applicationContext),
+                    draftStore = TraceRecordingDraftStore(applicationContext),
+                    runtimeDependencies =
+                        RecordingRuntimeDependencies(
+                            applicationContext = applicationContext,
+                            requestImmediateLocation = { source ->
+                                locationViewModel.requestImmediateLocation(source = source)
+                            },
+                            onRecordingSaved = { fileName -> watchActivityPhoneSync.onRecordingSaved(fileName) },
+                        ),
+                )
+            startRecordingLocationBridge(viewModel)
+            viewModel
+        }
+    val traceRecordingViewModel: TraceRecordingViewModel by traceRecordingViewModelDelegate
+
+    /** Latest turn-by-turn progress calculated by the guidance host; null once guidance has ended there. */
+    @Volatile
+    internal var latestGuidanceSnapshot: ActiveHikeSnapshot? = null
+
+    /** When the phone last asked for the active hike, on the elapsed-realtime clock. */
+    @Volatile
+    internal var lastActiveHikeRequestElapsedMillis: Long? = null
+
+    /**
+     * For callers that must not start recording work, such as a phone request that woke the process.
+     * Creating the view model would restore a draft and start its location and sensor bridges.
+     */
+    internal fun startedRecordingState(): TraceRecordingUiState? =
+        traceRecordingViewModelDelegate
+            .takeIf { it.isInitialized() }
+            ?.value
+            ?.uiState
+            ?.value
+
+    internal fun startedGuidanceSession(): WatchGuidanceSessionState? {
+        val viewModel = gpxViewModelDelegate.takeIf { it.isInitialized() }?.value
+        return viewModel?.turnByTurnGuidanceSession?.value?.let { session ->
+            WatchGuidanceSessionState(
+                routeId = session.trackId,
+                routeTitle = session.trackTitle,
+                paused = viewModel.turnByTurnGuidancePaused.value,
             )
-        startRecordingLocationBridge(viewModel)
-        viewModel
+        }
     }
 
     private fun startRecordingLocationBridge(traceRecordingViewModel: TraceRecordingViewModel) {

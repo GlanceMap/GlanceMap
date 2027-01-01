@@ -128,18 +128,15 @@ Note du projet :
 
 ## 7) Sources DEM et de relief
 
-Usages :
-- Téléchargements DEM3 depuis :
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Téléchargements facultatifs de DEM à 1 seconde d’arc depuis :
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
+Utilisé pour :
+- Les fichiers d’altitude hors ligne, créés sur l’appareil à partir des tuiles de relief Mapterhorn :
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- L’altitude, l’ombrage et la pente en ligne du téléphone, à partir des mêmes tuiles.
 
 Références :
-- https://download.mapsforge.org/maps/dem/
-- https://download.mapsforge.org/maps/dem/ReadMe.md
-- https://www.mapzen.com/blog/terrain-tile-service/
-- https://www.mapzen.com/rights/
+- https://mapterhorn.com/attribution
+- https://download.mapterhorn.com/attribution.json
+- Mapterhorn ne demande pas de clé d’API et n’annonce pas de limite de requêtes ; la mise en cache et le stockage hors ligne suivent la licence de chaque source.
 
 ## 8) Source d’icônes POI à la compilation
 

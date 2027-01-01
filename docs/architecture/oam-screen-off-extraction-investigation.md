@@ -259,7 +259,9 @@ Standby exemption are separate queries. The existing capture answers neither.
 ## Current paths and history
 
 - `OamDownloadForegroundService.startPersistedOperation` enters dataSync foreground state and owns
-  the IO coroutine; progress updates call startOrUpdateForeground. `acquireLocks` uses an app-owned
+  the IO coroutine; progress updates call startOrUpdateForeground. If Android refuses the foreground
+  after restarting the service in the background (Android 12 and later), the plan is saved as paused and
+  the "Download paused" notification is shown (`pauseRefusedOperation`). `acquireLocks` uses an app-owned
   non-reference-counted partial lock, tag `GlanceMap:OamDownload`, six-hour timeout. `currentKeepAliveState`
   reads Java isHeld, age and generation. Pause/cancel/timeout cancel the operation; terminal paths
   and onDestroy release locks. No independent extraction-pause state was found.

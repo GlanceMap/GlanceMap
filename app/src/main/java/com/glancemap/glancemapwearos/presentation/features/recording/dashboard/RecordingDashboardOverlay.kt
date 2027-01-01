@@ -84,7 +84,6 @@ internal fun BoxScope.RecordingDashboardOverlay(
     var lastHandledExpandRequestToken by remember {
         mutableLongStateOf(expandRequestToken)
     }
-    val dashboardStatisticsCache = remember { RecordingDashboardStatisticsCache() }
 
     LaunchedEffect(suppressed) {
         if (suppressed) {
@@ -161,17 +160,15 @@ internal fun BoxScope.RecordingDashboardOverlay(
         }
     }
     val recordedStatistics =
-        if (dashboardPresentationVisible) {
-            dashboardStatisticsCache.getOrBuild(
+        rememberRecordingDashboardStatistics(
+            RecordingDashboardStatisticsInputs(
                 points = state.points,
                 userWeightKg = userWeightKg,
                 backpackWeightKg = backpackWeightKg,
                 bikeWeightKg = bikeWeightKg,
                 activityProfile = sessionProfile,
-            )
-        } else {
-            null
-        }
+            ).takeIf { dashboardPresentationVisible },
+        )
     val snapshot =
         if (dashboardPresentationVisible) {
             buildRecordingDashboardSnapshot(
@@ -181,7 +178,7 @@ internal fun BoxScope.RecordingDashboardOverlay(
                 backpackWeightKg = backpackWeightKg,
                 bikeWeightKg = bikeWeightKg,
                 activityProfile = sessionProfile,
-                recordedStatistics = checkNotNull(recordedStatistics),
+                recordedStatistics = recordedStatistics ?: RecordingDashboardStatistics.NOT_READY,
             )
         } else {
             null

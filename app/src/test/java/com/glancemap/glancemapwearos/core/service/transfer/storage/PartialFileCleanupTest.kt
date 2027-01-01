@@ -64,6 +64,21 @@ class PartialFileCleanupTest {
     }
 
     @Test
+    fun `cleanup finds staged elevation tiles and those kept for a neighbouring area`() {
+        val dem = temporary.newFolder("dem1")
+        val staging = File(dem, "N45/.N45E003.hgt.gz.tiles").apply { mkdirs() }
+        val shared = File(dem, ".online.tiles").apply { mkdirs() }
+        val staged = File(staging, "11-1040-728.webp").apply { writeText("tile") }
+        val kept = File(shared, "11-1041-728.webp").apply { writeText("tile") }
+        val missing = File(shared, "11-1041-729.404").apply { createNewFile() }
+        File(dem, "N45/N45E002.hgt.gz").writeText("installed")
+
+        val found = findPartialCleanupFiles(listOf(dem), temporary.newFolder("oam_downloads"), false)
+
+        assertEquals(setOf(staged, kept, missing), found.toSet())
+    }
+
+    @Test
     fun `active operation keeps files until its job completes`() {
         val file = temporary.newFile("area.map.zip")
         val job = Job()

@@ -26,6 +26,7 @@ fun RecordingSettingsScreen(
     val startWithTurnByTurn by viewModel.recordingStartWithTurnByTurn.collectAsState()
     val autoPauseMode by viewModel.recordingAutoPauseMode.collectAsState()
     val autoPauseEnabled = autoPauseMode == SettingsRepository.RECORDING_AUTO_PAUSE_ALWAYS
+    val noFixBackoffEnabled by viewModel.recordingNoFixBackoffEnabled.collectAsState()
     var showInfoDialog by remember { mutableStateOf(false) }
 
     WearSettingsListScreen(listTokens = listTokens, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -61,6 +62,19 @@ fun RecordingSettingsScreen(
                         )
                     } else {
                         stringResource(R.string.settings_keep_rec_running)
+                    },
+            )
+        }
+        item {
+            SettingsToggleChip(
+                checked = noFixBackoffEnabled,
+                onCheckedChanged = viewModel::setRecordingNoFixBackoffEnabled,
+                label = stringResource(R.string.settings_rec_no_gps_saver),
+                secondaryLabel =
+                    if (noFixBackoffEnabled) {
+                        stringResource(R.string.settings_rec_no_gps_saver_on)
+                    } else {
+                        stringResource(R.string.settings_rec_no_gps_saver_off)
                     },
             )
         }

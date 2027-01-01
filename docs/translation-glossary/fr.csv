@@ -1,10 +1,14 @@
 source,target,developer_comments
 Map,Carte,Map; existing resource: download_map; inflect naturally for context
 Route,Itinéraire,Route; existing resource: gpx_route; inflect naturally for context
+Routes,Itinéraires,Routes; existing resource: common_routes; inflect naturally for context
 Routing,Itinéraires,Routing; existing resource: download_routing; inflect naturally for context
+Routing data,Données d’itinéraire,Routing data; existing resource: maps_routing_data; inflect naturally for context
 Navigate,Naviguer,Navigation (Navigate menu); existing resource: navigation_navigate; inflect naturally for context
+Guidance,Guidage,Guidance; existing resource: common_tbt; inflect naturally for context
 Recording,Enregistrement,Recording; existing resource: common_recording; inflect naturally for context
 Elevation,Altitude,Elevation; existing resource: common_elevation; inflect naturally for context
+Elevation data,Données d’altitude,Elevation data; existing resource: maps_elevation_data; inflect naturally for context
 Standard terrain,Relief standard,Terrain (Standard terrain); existing resource: dem_standard_terrain; inflect naturally for context
 Download,Télécharger,Download; existing resource: common_download; inflect naturally for context
 Refresh,Actualiser,Refresh; existing resource: download_refresh; inflect naturally for context
@@ -23,7 +27,7 @@ Cancel,Annuler,Cancel; existing resource: common_cancel; inflect naturally for c
 Close,Fermer,Close; existing resource: common_close; inflect naturally for context
 Save,Enregistrer,Save; existing resource: common_save; inflect naturally for context
 Start,Démarrer,Start; existing resource: common_start; inflect naturally for context
-Track,trace,Track; existing resource: settings_track_color; inflect naturally for context
+Track,trace,Track; existing resource: settings_track_smoothing; inflect naturally for context
 Compass,Boussole,Compass; existing resource: common_compass_not_available_on_this_watch; inflect naturally for context
 Cache,cache,Cache; existing resource: settings_clear_cache; inflect naturally for context
 Transfer,Transfert,Transfer; existing resource: download_transfer_paused_for_more_than_s; inflect naturally for context

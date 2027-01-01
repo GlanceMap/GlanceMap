@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="map_route_tools_preview_empty">BRouter no encontró ninguna ruta.</string>
+
+    <string name="map_route_tools_preview_failed">No se pudo actualizar la vista previa.</string>
+
+    <string name="map_route_tools_preview_updating">Actualizando la vista previa de la ruta…</string>
+
+    <string name="map_route_tools_route_preview">Vista previa de la ruta</string>
+
+
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overlay tile in the Layers panel; at most about 16 letters. -->
+    <string name="map_layer_overlay_forecast">Weather forecast</string>
+    <string name="map_layer_overlay_forecast_note">Rain, snow and storms at the time on the bar. Refresh after moving the map. Offline, the saved forecast shows.</string>
+    <string name="weather_map_refresh">Load new forecast</string>
+    <string name="weather_map_close">Hide weather</string>
+    <string name="weather_map_time">Forecast time</string>
+    <string name="weather_map_dry">Dry</string>
+    <string name="weather_map_rain_light">Light rain</string>
+    <string name="weather_map_rain_heavy">Heavy rain</string>
+    <string name="weather_map_snow_light">Light snow</string>
+    <string name="weather_map_snow_heavy">Heavy snow</string>
+    <string name="weather_map_outside_area">No forecast here</string>
+    <string name="weather_map_too_far_ahead">Too far ahead for a forecast.</string>
+    <string name="weather_map_area_unsupported">No weather for this area.</string>
+    <!-- %1$s is a time. -->
+    <string name="weather_map_updated">Updated %1$s</string>
+</resources>

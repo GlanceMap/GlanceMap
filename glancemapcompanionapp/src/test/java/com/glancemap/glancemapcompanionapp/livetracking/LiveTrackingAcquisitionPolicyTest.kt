@@ -33,6 +33,113 @@ class LiveTrackingAcquisitionPolicyTest {
     }
 
     @Test
+    fun refinesEvenTheCoarsestFixesAtEveryInterval() {
+        // SM-G973U1, 2026-12-16: 400 m and 1000 m fixes reached 4-11 m within seconds once refined.
+        assertTrue(eligible(intervalMillis = 60_000L, accuracyMeters = 360f))
+        assertTrue(eligible(intervalMillis = 60_000L, accuracyMeters = 2_178f))
+        assertTrue(eligible(intervalMillis = 15_000L, accuracyMeters = 300f))
+        assertFalse(eligible(intervalMillis = 15_000L, accuracyMeters = 299f))
+    }
+
+    @Test
+    fun refinesARejectedRepeatedPositionButNoOtherRejectedFix() {
+        val rejected = context(60_000L, 2_178f).copy(result = LiveTrackingLocationQualityResult.REJECT)
+
+        assertTrue(shouldRefineLiveTrackingAccuracy(rejected.copy(qualityReason = REPEATED_COARSE_POSITION_REASON)))
+        assertFalse(shouldRefineLiveTrackingAccuracy(rejected.copy(qualityReason = "stale_fix")))
+    }
+
+    @Test
+    fun backsOffOnlyAfterConsecutiveFailedRetriesAndRestoresOnTheFirstUsableFix() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        assertFalse(backoff.record(900f, afterRetry = true))
+        assertFalse(backoff.record(2_000f, afterRetry = true))
+        assertFalse(backoff.record(40f))
+        assertFalse(backoff.record(900f, afterRetry = true))
+        assertFalse(backoff.record(900f, afterRetry = true))
+        assertTrue(backoff.record(300f, afterRetry = true))
+        assertTrue(backoff.active)
+        assertFalse(backoff.record(1_500f))
+        assertFalse(backoff.record(1_500f, afterRetry = true))
+        assertTrue(backoff.record(80f))
+        assertFalse(backoff.active)
+        assertFalse(backoff.record(null))
+    }
+
+    @Test
+    fun coarseDeliveriesNeverBackOffWhileRetriesSucceed() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        repeat(10) {
+            assertFalse(backoff.record(360f))
+            assertFalse(backoff.record(8f, afterRetry = true))
+        }
+        assertFalse(backoff.active)
+    }
+
+    @Test
+    fun coarseDeliveriesWithoutARetryDoNotCount() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        repeat(10) { assertFalse(backoff.record(2_000f)) }
+        assertFalse(backoff.active)
+    }
+
+    @Test
+    fun aGoodRefinedFixEndsTheBackoff() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+        repeat(3) { backoff.record(400f, afterRetry = true) }
+        assertTrue(backoff.active)
+
+        assertFalse(backoff.record(400f))
+        assertTrue(backoff.record(10.6f, afterRetry = true))
+        assertFalse(backoff.active)
+    }
+
+    @Test
+    fun cycleReportsItsBestAccuracyAndWhetherItRetried() {
+        val cycle = cycleOf(initialAccuracyMeters = 400f)
+        assertFalse(cycle.hasRetried(timedOut = false))
+        assertTrue(cycle.hasRetried(timedOut = true))
+        assertEquals(400f, cycle.bestAccuracyMeters(400f))
+
+        cycle.recordIgnoredFix(duplicate = false)
+        assertFalse(cycle.hasRetried(timedOut = false))
+
+        // A stale fix proves nothing about the current signal; a suspect but accurate one does.
+        cycle.recordDecision(decision(LiveTrackingLocationQualityResult.REJECT, 5f), null)
+        assertTrue(cycle.hasRetried(timedOut = false))
+        assertEquals(400f, cycle.bestAccuracyMeters(400f))
+        cycle.recordDecision(decision(LiveTrackingLocationQualityResult.SUSPECT, 5.8f), null)
+        assertEquals(5.8f, cycle.bestAccuracyMeters(400f))
+    }
+
+    @Test
+    fun neverBacksOffWhileRecordingOrGuidanceCoversGps() {
+        val backoff = LiveTrackingPoorSignalBackoff()
+
+        repeat(5) { assertFalse(backoff.record(900f, coveredBySharedSource = true, afterRetry = true)) }
+        assertFalse(backoff.active)
+
+        // Once the recording stops, a full new streak is needed.
+        assertFalse(backoff.record(900f, afterRetry = true))
+        assertFalse(backoff.record(900f, afterRetry = true))
+        assertTrue(backoff.record(900f, afterRetry = true))
+
+        // A recording started during the backoff ends it without waiting for the slow request.
+        assertTrue(backoff.record(null, coveredBySharedSource = true))
+        assertFalse(backoff.active)
+    }
+
+    @Test
+    fun backoffSlowsOnlyFasterFallbackIntervals() {
+        assertEquals(60_000L, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = false))
+        assertEquals(POOR_SIGNAL_BACKOFF_INTERVAL_MS, liveTrackingFallbackIntervalMillis(60_000L, backoffActive = true))
+        assertEquals(600_000L, liveTrackingFallbackIntervalMillis(600_000L, backoffActive = true))
+    }
+
+    @Test
     fun keepsTheUserSelectedNormalCadence() {
         assertEquals(30_000L, normalLiveTrackingIntervalMs(30))
         assertEquals(60_000L, normalLiveTrackingIntervalMs(60))
@@ -443,6 +550,14 @@ class LiveTrackingAcquisitionPolicyTest {
             hasFineLocationPermission = true,
             sessionActive = true,
             acquisitionRunning = false,
+        )
+
+    private fun cycleOf(initialAccuracyMeters: Float) =
+        LiveTrackingAcquisitionCycle(
+            id = 1L,
+            reason = LiveTrackingAcquisitionReason.ACCURACY_REFINEMENT,
+            intervalMillis = 60_000L,
+            initialCandidate = candidate("initial", 0L, initialAccuracyMeters, fallback = true),
         )
 
     private fun candidate(

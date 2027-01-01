@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Rundflug abspielen</string>
+    <string name="activity_playback_play">Abspielen</string>
+    <string name="activity_playback_pause">Pause</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_estimated">Geschätzt</string>
+    <string name="activity_playback_reopen">Zeiten sind geschätzt. Öffne die Aktivität erneut aus der Bibliothek, um die aufgezeichneten zu sehen.</string>
+    <string name="activity_playback_gap">Hier wurde keine Position aufgezeichnet</string>
+    <string name="activity_playback_loading_3d">3D wird geladen…</string>
+    <string name="activity_playback_no_3d">Diese Karte hat kein 3D, der Rundflug bleibt in 2D.</string>
+    <string name="activity_playback_outside_map">Diese Offline-Karte deckt den Track nicht ab, 3D wäre leer.</string>
+    <string name="activity_playback_use_online_map">Online-Karte verwenden</string>
+</resources>

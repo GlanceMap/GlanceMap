@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Odtwórz przelot</string>
+    <string name="activity_playback_play">Odtwórz</string>
+    <string name="activity_playback_pause">Pauza</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_estimated">Szacunkowo</string>
+    <string name="activity_playback_reopen">Czasy są szacowane. Otwórz ponownie aktywność z biblioteki, aby zobaczyć zapisane.</string>
+    <string name="activity_playback_gap">Brak zapisanej pozycji w tym momencie</string>
+    <string name="activity_playback_loading_3d">Ładowanie 3D…</string>
+    <string name="activity_playback_no_3d">Ta mapa nie ma 3D, więc przelot pozostaje w 2D.</string>
+    <string name="activity_playback_outside_map">Ta mapa offline nie obejmuje trasy, więc widok 3D byłby pusty.</string>
+    <string name="activity_playback_use_online_map">Użyj mapy online</string>
+</resources>

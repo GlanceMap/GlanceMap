@@ -2,13 +2,18 @@ package com.glancemap.glancemapwearos.core.routing
 
 import android.content.Context
 import android.content.res.Resources
-import btools.router.FormatGpx
 import btools.router.OsmNodeNamed
 import btools.router.RoutingContext
 import btools.router.RoutingEngine
 import btools.util.CheapRuler
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.routing.BRouterEngine
+import com.glancemap.trailcore.routing.BRouterFileLayout
+import com.glancemap.trailcore.routing.BRouterHikeProfileParams
+import com.glancemap.trailcore.routing.BRouterRoutePreset
+import com.glancemap.trailcore.routing.BRouterRouteRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,6 +27,7 @@ import kotlin.math.floor
 import kotlin.math.max
 
 private const val ROUTING_TILE_DEGREES = 5
+private const val B_ROUTER_COORDINATE_SCALE = 1_000_000.0
 private const val METERS_PER_LATITUDE_DEGREE = 111_320.0
 private const val METERS_PER_LONGITUDE_DEGREE_FLOOR = 10_000.0
 private const val LOOP_TILE_COVERAGE_MIN_RADIUS_METERS = 500.0
@@ -213,12 +219,45 @@ private fun adjustedSearchRadii(
                 .coerceIn(LOOP_SEARCH_RADIUS_MIN_METERS, LOOP_SEARCH_RADIUS_MAX_METERS)
         }.distinct()
 
+/** The shared engine and BRouter report these in English; the watch shows its own translated text. */
+private val NO_ROUTE_ENGINE_MESSAGES = listOf("not found", "no track found", "no route found")
+
+/**
+ * Stops with a translated message when routing data for [points] is not on the watch. The shared
+ * engine makes the same check, but can only name the missing files in English.
+ */
+internal fun requireRoutingSegments(
+    segmentsDirectory: File,
+    points: List<LatLong>,
+    resources: Resources,
+) {
+    val missingSegments =
+        requiredRoutingSegmentFileNames(points)
+            .filterNot { File(segmentsDirectory, it).isFile }
+    require(missingSegments.isEmpty()) { missingRoutingSegmentsMessage(missingSegments, resources) }
+}
+
+private fun missingRoutingSegmentsMessage(
+    missingSegments: List<String>,
+    resources: Resources,
+): String =
+    when (missingSegments.size) {
+        0 -> resources.getString(R.string.gpx_routing_data_missing)
+        1 -> resources.getString(R.string.gpx_missing_routing_data, missingSegments.first())
+        else ->
+            resources.getString(
+                R.string.gpx_missing_routing_data_2,
+                missingSegments.first(),
+                missingSegments.size - 1,
+            )
+    }
+
 internal fun normalizeRoutingErrorMessage(
     message: String,
     resources: Resources,
 ): String =
     when {
-        message.isBlank() -> {
+        message.isBlank() || message.startsWith("Could not create route", ignoreCase = true) -> {
             resources.getString(R.string.gpx_could_not_create_route)
         }
 
@@ -235,7 +274,8 @@ internal fun normalizeRoutingErrorMessage(
             resources.getString(R.string.gpx_routing_data_is_damaged_open_downloads_check_the_bundle_for_updates_th)
         }
 
-        message.contains("dummy.brf", ignoreCase = true) -> {
+        message.contains("dummy.brf", ignoreCase = true) ||
+            message.contains("routing profiles missing", ignoreCase = true) -> {
             resources.getString(R.string.gpx_routing_profiles_missing_reopen_route_tools_and_try_again)
         }
 
@@ -243,11 +283,7 @@ internal fun normalizeRoutingErrorMessage(
             resources.getString(R.string.gpx_routing_data_missing)
         }
 
-        message.contains("not found", ignoreCase = true) -> {
-            resources.getString(R.string.gpx_no_route_found)
-        }
-
-        message.contains("no track found", ignoreCase = true) -> {
+        NO_ROUTE_ENGINE_MESSAGES.any { message.contains(it, ignoreCase = true) } -> {
             resources.getString(R.string.gpx_no_route_found)
         }
 
@@ -285,9 +321,51 @@ private fun normalizeLookupVersionMismatch(
     }
 }
 
+internal fun RoutePlannerRequest.toSharedRequest(): BRouterRouteRequest =
+    BRouterRouteRequest(
+        origin = origin.toGeoPoint(),
+        destination = destination.toGeoPoint(),
+        viaPoints = viaPoints.map { it.toGeoPoint() },
+        preset = preset.toSharedPreset(),
+        useElevation = useElevation,
+        allowFerries = allowFerries,
+        customHikeParams = customHikeParams?.toSharedParams(),
+    )
+
+private fun LatLong.toGeoPoint(): GeoPoint = GeoPoint(latitude = latitude, longitude = longitude)
+
+private fun RoutePlannerPreset.toSharedPreset(): BRouterRoutePreset = BRouterRoutePreset.valueOf(name)
+
+private fun HikeRouteProfileParams.toSharedParams(): BRouterHikeProfileParams =
+    BRouterHikeProfileParams(
+        hikingRoutesPreference = hikingRoutesPreference,
+        pathPreference = pathPreference,
+        sacScaleLimit = sacScaleLimit,
+        sacScalePreferred = sacScalePreferred,
+        considerForest = considerForest,
+    )
+
+/** Within 18% of the wanted length, or 1 km for short loops. */
+internal fun isLoopCloseEnough(
+    actualDistanceMeters: Int,
+    targetDistanceMeters: Int,
+): Boolean {
+    val toleranceMeters = max(1_000, (targetDistanceMeters * 0.18).toInt())
+    return abs(actualDistanceMeters - targetDistanceMeters) <= toleranceMeters
+}
+
 class BRouterRoutePlanner(
     private val context: Context,
 ) : RoutePlanner {
+    private val sharedBRouterEngine by lazy {
+        BRouterEngine(
+            BRouterFileLayout(
+                segmentsDirectory = routingSegmentsDir(context),
+                profilesDirectory = routingProfilesDir(context),
+            ),
+        )
+    }
+
     override suspend fun createRoute(request: RoutePlannerRequest): RoutePlannerOutput =
         withContext(Dispatchers.IO) {
             try {
@@ -339,7 +417,7 @@ class BRouterRoutePlanner(
                         searchRadiusMeters = searchCoverageRadiusMeters,
                     )
                 require(missingSegments.isEmpty()) {
-                    buildMissingSegmentsMessage(missingSegments)
+                    missingRoutingSegmentsMessage(missingSegments, context.resources)
                 }
 
                 val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
@@ -553,50 +631,17 @@ class BRouterRoutePlanner(
         loopSpec: LoopAttemptSpec? = null,
         timeoutMs: Long = ROUTE_TIMEOUT_MS,
     ): RoutedAttemptResult {
-        val missingSegments =
-            findMissingSegments(
-                listOf(request.origin) + request.viaPoints + request.destination,
-            )
-        require(missingSegments.isEmpty()) {
-            buildMissingSegmentsMessage(missingSegments)
-        }
-
-        val routingContext =
-            RoutingContext().apply {
-                localFunction = routingProfileFileFor(request.preset).absolutePath
-                outputFormat = "gpx"
-                keyValues =
-                    buildProfileParams(
-                        preset = request.preset,
-                        useElevation = request.useElevation,
-                        allowFerries = request.allowFerries,
-                        customHikeParams = request.customHikeParams,
-                    )
-            }
-
-        val engine =
-            RoutingEngine(
-                null,
-                null,
-                routingSegmentsDir(context),
-                buildRouteWaypoints(request),
-                routingContext,
-                RoutingEngine.BROUTER_ENGINEMODE_ROUTING,
-            ).apply {
-                quite = true
-            }
-
-        engine.doRun(timeoutMs)
-
-        val errorMessage = engine.errorMessage
-        require(errorMessage.isNullOrBlank()) {
-            normalizeRoutingErrorMessage(errorMessage, resources = context.resources)
-        }
+        requireRoutingSegments(
+            segmentsDirectory = routingSegmentsDir(context),
+            points = listOf(request.origin) + request.viaPoints + request.destination,
+            resources = context.resources,
+        )
+        val attempt = sharedBRouterEngine.route(request.toSharedRequest(), timeoutMs)
 
         return RoutedAttemptResult(
             spec = loopSpec,
-            routingContext = routingContext,
-            engine = engine,
+            routingContext = attempt.routingContext,
+            engine = attempt.engine,
         )
     }
 
@@ -929,8 +974,8 @@ class BRouterRoutePlanner(
         fun distanceDifferenceFrom(targetDistanceMeters: Int): Int = abs(actualDistanceMeters() - targetDistanceMeters)
 
         fun isCloseEnoughTo(targetDistanceMeters: Int): Boolean {
-            val toleranceMeters = max(1_000, (targetDistanceMeters * 0.18).toInt())
-            return distanceDifferenceFrom(targetDistanceMeters) <= toleranceMeters
+            val actual = actualDistanceMeters()
+            return isLoopCloseEnough(actual, targetDistanceMeters)
         }
     }
 
@@ -1127,17 +1172,6 @@ class BRouterRoutePlanner(
             considerForest = false,
         )
 
-    private fun findMissingSegments(
-        origin: LatLong,
-        destination: LatLong,
-    ): List<String> = findMissingSegments(listOf(origin, destination))
-
-    private fun findMissingSegments(points: List<LatLong>): List<String> {
-        val segmentDir = routingSegmentsDir(context)
-        return requiredRoutingSegmentFileNames(points)
-            .filterNot { File(segmentDir, it).exists() }
-    }
-
     private fun findMissingRoundTripSegments(
         start: LatLong,
         searchRadiusMeters: Int,
@@ -1147,71 +1181,32 @@ class BRouterRoutePlanner(
             .filterNot { File(segmentDir, it).exists() }
     }
 
-    private fun buildMissingSegmentsMessage(missingSegments: List<String>): String =
-        when (missingSegments.size) {
-            0 -> context.getString(R.string.gpx_routing_data_missing)
-            1 -> context.getString(R.string.gpx_missing_routing_data, missingSegments.first())
-            else ->
-                context.getString(
-                    R.string.gpx_missing_routing_data_2,
-                    missingSegments.first(),
-                    missingSegments.size - 1,
-                )
-        }
-
-    private fun buildRouteWaypoints(request: RoutePlannerRequest): List<OsmNodeNamed> {
-        val viaWaypoints =
-            request.viaPoints.mapIndexed { index, point ->
-                point.toWaypoint("via${index + 1}")
-            }
-        return buildList {
-            add(request.origin.toWaypoint("from"))
-            addAll(viaWaypoints)
-            add(request.destination.toWaypoint("to"))
-        }
-    }
-
     private fun buildRoutePlannerOutput(
         routingContext: RoutingContext,
         engine: RoutingEngine,
         title: String,
         fileName: String,
     ): RoutePlannerOutput {
-        val track =
-            requireNotNull(engine.foundTrack) {
-                context.resources.getString(R.string.gpx_no_route_found)
-            }
-        require(track.nodes.isNotEmpty()) {
-            context.resources.getString(R.string.gpx_no_route_found)
-        }
-        val messageSummary = track.message?.takeIf { it.isNotBlank() } ?: title
-        when {
-            track.messageList == null -> track.messageList = mutableListOf(messageSummary)
-            track.messageList.isEmpty() -> track.messageList.add(messageSummary)
-        }
-        val gpx =
-            FormatGpx(routingContext)
-                .format(track)
-                .rewriteTrackName(title)
-                .toByteArray(Charsets.UTF_8)
+        val output =
+            sharedBRouterEngine.output(
+                attempt =
+                    com.glancemap.trailcore.routing.BRouterRoutingAttempt(
+                        routingContext = routingContext,
+                        engine = engine,
+                    ),
+                title = title,
+                fileName = fileName,
+            )
 
         return RoutePlannerOutput(
-            fileName = fileName,
-            title = title,
-            gpxBytes = gpx,
+            fileName = output.fileName,
+            title = output.title,
+            gpxBytes = output.gpxBytes,
             points =
-                track.nodes.map { node ->
+                output.points.map { point ->
                     RouteGeometryPoint(
-                        latLong =
-                            LatLong(
-                                (node.getILat() - B_ROUTER_LATITUDE_OFFSET) / B_ROUTER_COORDINATE_SCALE,
-                                (node.getILon() - B_ROUTER_LONGITUDE_OFFSET) / B_ROUTER_COORDINATE_SCALE,
-                            ),
-                        elevation =
-                            node
-                                .getSElev()
-                                .takeUnless { it == Short.MIN_VALUE }
-                                ?.let { it / B_ROUTER_ELEVATION_SCALE },
+                        latLong = LatLong(point.location.latitude, point.location.longitude),
+                        elevation = point.elevationMeters,
                     )
                 },
         )
@@ -1229,33 +1224,9 @@ class BRouterRoutePlanner(
     private fun Float.toProfileNumber(): String = toString()
 
     private companion object {
-        const val B_ROUTER_COORDINATE_SCALE = 1_000_000.0
-        const val B_ROUTER_LATITUDE_OFFSET = 90_000_000
-        const val B_ROUTER_LONGITUDE_OFFSET = 180_000_000
-        const val B_ROUTER_ELEVATION_SCALE = 4.0
         const val ROUTE_TIMEOUT_MS = 60_000L
         const val LOOP_ROUND_TRIP_TIMEOUT_MS = 15_000L
         const val LOOP_FALLBACK_TIMEOUT_MS = 20_000L
-    }
-}
-
-private fun String.rewriteTrackName(title: String): String {
-    val escapedTitle =
-        title
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-
-    val trackNameRegex =
-        Regex(
-            pattern = "(<trk>\\s*<name>)(.*?)(</name>)",
-            options = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE),
-        )
-
-    return if (trackNameRegex.containsMatchIn(this)) {
-        replaceFirst(trackNameRegex, "$1$escapedTitle$3")
-    } else {
-        replaceFirst("<trk>", "<trk><name>$escapedTitle</name>")
     }
 }
 

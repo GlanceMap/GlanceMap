@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +28,6 @@ import com.glancemap.glancemapwearos.presentation.ui.WearScreenSize
 import kotlinx.coroutines.delay
 
 internal data class NavigateCompassUiState(
-    val renderState: CompassRenderState,
     val accuracy: Int,
     val magneticInterference: Boolean,
     val providerType: CompassProviderType,
@@ -40,6 +40,46 @@ internal data class NavigateCompassUiState(
     val lastCalibrationConfirmedAtMs: Long,
     val onCalibrationSucceeded: () -> Unit,
 )
+
+/**
+ * What the screen shows of the compass. The compass gives a new state for every sample, up to 50 a second, so the
+ * heading and the sample itself are left out: whoever needs them reads the flow instead of composing the screen.
+ */
+internal data class CompassScreenReading(
+    val providerType: CompassProviderType,
+    val accuracy: Int,
+    val magneticInterference: Boolean,
+    val headingProvenance: CompassHeadingProvenance?,
+    val hasQualitySample: Boolean,
+    val quality: CompassMarkerQuality?,
+    val isStale: Boolean,
+    /** Only while the cone shows it. */
+    val headingErrorDeg: Float?,
+)
+
+internal fun CompassRenderState.screenReading(
+    accuracyColorsEnabled: Boolean,
+    selectedProviderType: CompassProviderType,
+): CompassScreenReading {
+    // The sample's age is not shown, so any time will do.
+    val reading = compassQualityReadingFromRenderState(this, nowElapsedMs = headingSampleElapsedRealtimeMs ?: 0L)
+    val showsHeadingError =
+        accuracyColorsEnabled &&
+            selectedProviderType == CompassProviderType.SENSOR_MANAGER &&
+            providerType == CompassProviderType.SENSOR_MANAGER &&
+            reading.hasQualitySample &&
+            !reading.isStale
+    return CompassScreenReading(
+        providerType = providerType,
+        accuracy = accuracy,
+        magneticInterference = magneticInterference,
+        headingProvenance = headingProvenance,
+        hasQualitySample = reading.hasQualitySample,
+        quality = reading.quality,
+        isStale = reading.isStale,
+        headingErrorDeg = reading.headingErrorDeg.takeIf { showsHeadingError },
+    )
+}
 
 internal data class CompassUiConfidenceTraceKey(
     val providerType: CompassProviderType,
@@ -75,15 +115,15 @@ internal fun rememberNavigateCompassUiState(
             SettingsRepository.COMPASS_HEADING_SOURCE_AUTO
         }
 
-    val compassRenderState by compassViewModel.renderState.collectAsState()
+    val compassRenderStates = compassViewModel.renderState.collectAsState()
+    val compassReading by
+        remember(compassRenderStates, compassConeAccuracyColorsEnabled, selectedCompassProviderType) {
+            derivedStateOf {
+                compassRenderStates.value.screenReading(compassConeAccuracyColorsEnabled, selectedCompassProviderType)
+            }
+        }
     val deepTraceState by CompassDeepTraceDiagnostics.state.collectAsState()
-    val compassAccuracy = compassRenderState.accuracy
-    val magneticInterference = compassRenderState.magneticInterference
-    val liveCompassQualityReading =
-        compassQualityReadingFromRenderState(
-            renderState = compassRenderState,
-            nowElapsedMs = SystemClock.elapsedRealtime(),
-        )
+    val compassAccuracy = compassReading.accuracy
     val navigationMarkerStyle =
         remember(navigationMarkerStyleSetting) {
             navigationMarkerStyleFromSetting(navigationMarkerStyleSetting)
@@ -115,14 +155,14 @@ internal fun rememberNavigateCompassUiState(
     }
     var lastCalibrationConfirmedAtMs by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(
-        liveCompassQualityReading.quality,
-        liveCompassQualityReading.hasQualitySample,
-        liveCompassQualityReading.isStale,
+        compassReading.quality,
+        compassReading.hasQualitySample,
+        compassReading.isStale,
         lastCalibrationConfirmedAtMs,
         compassQualityWarmupUntilMs,
     ) {
         val nowElapsedMs = SystemClock.elapsedRealtime()
-        val rawQuality = liveCompassQualityReading.quality ?: CompassMarkerQuality.UNRELIABLE
+        val rawQuality = compassReading.quality ?: CompassMarkerQuality.UNRELIABLE
         val effectiveRawQuality =
             applyCompassStartupWarmupGuard(
                 rawQuality = rawQuality,
@@ -148,7 +188,7 @@ internal fun rememberNavigateCompassUiState(
         val refreshedNowElapsedMs = SystemClock.elapsedRealtime()
         val refreshedReading =
             compassQualityReadingFromRenderState(
-                renderState = compassRenderState,
+                renderState = compassRenderStates.value,
                 nowElapsedMs = refreshedNowElapsedMs,
             )
         val refreshedRawQuality = refreshedReading.quality ?: CompassMarkerQuality.UNRELIABLE
@@ -173,25 +213,26 @@ internal fun rememberNavigateCompassUiState(
         when (navigationMarkerStyle) {
             NavigationMarkerStyle.DOT -> 50
             NavigationMarkerStyle.TRIANGLE -> 50
+            NavigationMarkerStyle.DOT_ONLY -> 50
         }
     val showCompassConeOverlay = navigationMarkerStyle == NavigationMarkerStyle.DOT
     val effectiveCompassConeAccuracyColorsEnabled =
         compassConeAccuracyColorsEnabled &&
             selectedCompassProviderType == CompassProviderType.SENSOR_MANAGER &&
-            compassRenderState.providerType == CompassProviderType.SENSOR_MANAGER
+            compassReading.providerType == CompassProviderType.SENSOR_MANAGER
     val compassConeQuality =
         resolveCompassConeQuality(
             selectedProviderType = selectedCompassProviderType,
-            renderProviderType = compassRenderState.providerType,
+            renderProviderType = compassReading.providerType,
             accuracyColorsEnabled = compassConeAccuracyColorsEnabled,
             displayedSensorQuality = displayedCompassQuality,
         )
     val uiConfidenceTraceKey =
         CompassUiConfidenceTraceKey(
-            providerType = compassRenderState.providerType,
+            providerType = compassReading.providerType,
             coneQuality = compassConeQuality,
             accuracyColorsEnabled = effectiveCompassConeAccuracyColorsEnabled,
-            provenance = compassRenderState.headingProvenance,
+            provenance = compassReading.headingProvenance,
         )
     LaunchedEffect(deepTraceState.active, uiConfidenceTraceKey) {
         if (deepTraceState.active) {
@@ -203,16 +244,6 @@ internal fun rememberNavigateCompassUiState(
             )
         }
     }
-    val compassConeHeadingErrorDeg =
-        if (
-            effectiveCompassConeAccuracyColorsEnabled &&
-            liveCompassQualityReading.hasQualitySample &&
-            !liveCompassQualityReading.isStale
-        ) {
-            liveCompassQualityReading.headingErrorDeg
-        } else {
-            null
-        }
     val compassConeBaseSizePx =
         with(density) {
             when (screenSize) {
@@ -251,16 +282,15 @@ internal fun rememberNavigateCompassUiState(
     }
 
     return NavigateCompassUiState(
-        renderState = compassRenderState,
         accuracy = compassAccuracy,
-        magneticInterference = magneticInterference,
+        magneticInterference = compassReading.magneticInterference,
         providerType = selectedCompassProviderType,
         markerStyle = navigationMarkerStyle,
         markerSizePx = markerSizePx,
         showCompassConeOverlay = showCompassConeOverlay,
         coneBaseSizePx = compassConeBaseSizePx,
         coneQuality = compassConeQuality,
-        coneHeadingErrorDeg = compassConeHeadingErrorDeg,
+        coneHeadingErrorDeg = compassReading.headingErrorDeg,
         lastCalibrationConfirmedAtMs = lastCalibrationConfirmedAtMs,
         onCalibrationSucceeded = {
             lastCalibrationConfirmedAtMs = SystemClock.elapsedRealtime()

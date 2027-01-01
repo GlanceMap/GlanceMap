@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_capture_gps_chip_label">GPS-Chip des Telefons verfolgen</string>
+    <string name="debug_capture_gps_chip_off">Aus. Protokolliert, wie oft der GPS-Chip des Telefons aufwacht, etwa wenn nur die Uhr aufzeichnet.</string>
+    <string name="debug_capture_gps_chip_armed">An. Startet mit der nächsten Aufzeichnung und läuft im Hintergrund.</string>
+    <string name="debug_capture_gps_chip_active">An. Wird jede Minute protokolliert, auch bei ausgeschaltetem Display.</string>
+    <string name="debug_capture_gps_chip_no_permission">Benötigt die Standortberechtigung.</string>
+    <string name="debug_capture_gps_chip_channel">GPS-Chip-Protokoll</string>
+    <string name="debug_capture_gps_chip_notification_title">GPS-Chip-Protokoll läuft</string>
+    <string name="debug_capture_gps_chip_notification_text">Protokolliert das Aufwachen des GPS-Chips. Zum Beenden die App öffnen.</string>
+</resources>

@@ -1,5 +1,4 @@
 @file:Suppress(
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
 )

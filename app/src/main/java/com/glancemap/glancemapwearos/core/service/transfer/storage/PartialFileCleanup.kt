@@ -1,5 +1,6 @@
 package com.glancemap.glancemapwearos.core.service.transfer.storage
 
+import com.glancemap.trailcore.dem.isStagedMapterhornFile
 import kotlinx.coroutines.Job
 import java.io.File
 
@@ -18,7 +19,9 @@ internal fun findPartialCleanupFiles(
                         includeBundleArchives &&
                             file.parentFile == bundleDownloads &&
                             (file.name.endsWith(".map.zip", true) || file.name.endsWith(".poi.zip", true))
-                    file.isFile && (fragment || archive)
+                    // Mapterhorn tiles staged for an elevation file that was never finished, or kept for its neighbour.
+                    val staged = isStagedMapterhornFile(file)
+                    file.isFile && (fragment || archive || staged)
                 }.toList()
         }.distinct()
 

@@ -1,0 +1,15 @@
+<resources>
+    <string name="phone_worldwind_loading_percent">"Chargement du terrain 3D, %1$d%%"</string>
+    <string name="phone_worldwind_loaded">"Terrain 3D chargé"</string>
+    <string name="map_tools_maps_settings_3d_title">"3D - Bêta"</string>
+    <string name="map_tools_maps_3d_hiking_theme">"Style randonnée pour les cartes hors ligne"</string>
+    <string name="map_tools_maps_3d_hiking_theme_summary">"Fait ressortir sentiers, sommets et eau en 3D. Désactivé : votre thème de carte."</string>
+    <string name="map_tools_maps_settings_3d_summary">"Ombrage du relief et style des cartes hors ligne"</string>
+    <string name="phone_worldwind_online_dem_retrying">L’altitude en ligne est lente. Nouvelle tentative…</string>
+    <string name="phone_worldwind_viewing_angle">Angle de vue 3D</string>
+    <string name="map_tools_maps_3d_relief_title">"Ombrage du relief"</string>
+    <string name="map_tools_maps_3d_relief_value">"%1$d %%"</string>
+    <string name="map_tools_maps_3d_relief_off">"Désactivé"</string>
+    <string name="map_tools_maps_3d_relief_strong">"Fort"</string>
+    <string name="map_tools_maps_3d_relief_summary">"Ombre le terrain pour faire ressortir crêtes et vallées."</string>
+</resources>

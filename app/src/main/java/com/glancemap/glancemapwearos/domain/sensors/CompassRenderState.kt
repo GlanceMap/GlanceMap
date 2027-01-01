@@ -40,6 +40,8 @@ data class CompassRenderState(
     val relativeHeadingDeg: Float? = null,
     /** Independent source identity for temporary navigation motion during magnetic holds. */
     val relativeMotionSample: CompassRelativeMotionSample? = null,
+    /** The newest headings with their sensor times, to draw a turn. Live: it moves on between two states. */
+    val headingTrail: CompassHeadingTrail? = null,
 )
 
 data class CompassRelativeMotionSample(

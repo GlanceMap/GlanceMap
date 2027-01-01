@@ -272,7 +272,7 @@ fun MainScreen(
                         onClick = { navController.navigate(WatchRoutes.POI) },
                     )
                     HomeActionButton(
-                        label = stringResource(R.string.common_gpx),
+                        label = stringResource(R.string.common_routes),
                         icon = Icons.Filled.Timeline,
                         width = centerButtonWidth,
                         height = centerButtonHeight,

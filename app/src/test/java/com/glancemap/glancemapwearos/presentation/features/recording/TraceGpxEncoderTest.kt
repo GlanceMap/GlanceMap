@@ -3,6 +3,7 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 import com.glancemap.glancemapwearos.BuildConfig
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.buildRecordingDashboardSnapshot
+import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,6 +41,11 @@ class TraceGpxEncoderTest {
                 endedAtMillis = endedAtMillis,
             ),
         )
+    }
+
+    @Test
+    fun recordingFileNameKeepsTheAccentsOfItsTitle() {
+        assertEquals("Étang-de-l-été.gpx", buildRecordingFileNameFromTitle("Étang de l'été"))
     }
 
     @Test
@@ -148,7 +154,7 @@ class TraceGpxEncoderTest {
     @Test
     fun diagnosticsRawPositionIsWrittenBesideTheSmoothedPointOnlyWhenCaptured() {
         val smoothed = recordedPoint(latitude = 45.0001, longitude = 6.0001, timeMillis = 1_000L)
-        val captured = smoothed.copy(rawLatLong = LatLong(45.00012345, 6.00009876))
+        val captured = smoothed.copy(rawLocation = GeoPoint(45.00012345, 6.00009876))
 
         val withRaw = encodeRecordedTraceAsGpx(title = "Raw", points = listOf(captured)).toString(Charsets.UTF_8)
         val withoutRaw = encodeRecordedTraceAsGpx(title = "No raw", points = listOf(smoothed)).toString(Charsets.UTF_8)

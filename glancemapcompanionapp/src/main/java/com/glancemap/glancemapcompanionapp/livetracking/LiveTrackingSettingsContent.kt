@@ -1,6 +1,5 @@
 @file:Suppress(
     "CyclomaticComplexMethod",
-    "FunctionNaming",
     "LongMethod",
     "LongParameterList",
     "ReturnCount",
@@ -47,6 +46,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -147,6 +147,8 @@ internal fun ColumnScope.SettingsContent(
             )
         }
 
+        LiveTrackingWithRecordingPanel()
+
         TrackingPanel(title = stringResource(R.string.live_tracking_notifications_title)) {
             Text(
                 text =
@@ -208,8 +210,9 @@ internal fun ColumnScope.SettingsContent(
                 style = MaterialTheme.typography.bodySmall,
                 color =
                     if (
-                        message.startsWith("Save failed", ignoreCase = true) ||
-                        message.contains("required", ignoreCase = true)
+                        message != stringResource(R.string.live_tracking_checking_sms_alerts) &&
+                        message != stringResource(R.string.live_tracking_saving_settings) &&
+                        message != stringResource(R.string.live_tracking_settings_saved)
                     ) {
                         MaterialTheme.colorScheme.error
                     } else {
@@ -273,13 +276,14 @@ internal fun PasswordField(
 }
 
 @Composable
-@Suppress("FunctionNaming", "LongMethod")
+@Suppress("LongMethod")
 private fun NoMovementAlertInput(
     minutes: String,
     onMinutesChange: (String) -> Unit,
 ) {
+    val textResources = LocalResources.current
     val isDisabled = minutes == "-1"
-    val validationMessage = validateNoMovementAlertMinutes(minutes)
+    val validationMessage = validateNoMovementAlertMinutes(textResources::getString, minutes)
     var lastEnabledMinutes by remember {
         mutableStateOf(
             minutes.takeUnless { it == "-1" } ?: DEFAULT_NO_MOVEMENT_ALERT_MINUTES,
@@ -287,13 +291,13 @@ private fun NoMovementAlertInput(
     }
 
     LaunchedEffect(minutes) {
-        if (minutes != "-1" && validateNoMovementAlertMinutes(minutes) == null) {
+        if (minutes != "-1" && validateNoMovementAlertMinutes(textResources::getString, minutes) == null) {
             lastEnabledMinutes = minutes
         }
     }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -335,7 +339,7 @@ private fun NoMovementAlertInput(
             OutlinedTextField(
                 value = if (isDisabled) "" else minutes,
                 onValueChange = { value ->
-                    if (validateNoMovementAlertMinutes(value) == null && value != "-1") {
+                    if (validateNoMovementAlertMinutes(textResources::getString, value) == null && value != "-1") {
                         lastEnabledMinutes = value
                     }
                     onMinutesChange(value)
@@ -401,7 +405,7 @@ private fun EmailAddressInput(
     }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(text = label, style = MaterialTheme.typography.labelMedium)
@@ -450,8 +454,8 @@ private fun EmailAddressInput(
         }
         if (addresses.isNotEmpty()) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 addresses.forEach { email ->
@@ -521,7 +525,7 @@ private fun AlertRecipientInput(
     }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
@@ -610,8 +614,8 @@ private fun AlertRecipientInput(
         }
         if (recipients.isNotEmpty()) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 recipients.forEach { recipientValue ->

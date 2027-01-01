@@ -404,8 +404,7 @@ fun PoiScreen(
                                         ),
                                     )
                                     if (isCategoryExpanded) {
-                                        val isSyntheticGroup = category.id < 0 && category.hasChildren
-                                        if (!isSyntheticGroup) {
+                                        if (!category.isAppFolder) {
                                             val poiDepth = category.depth + 1
                                             addCategoryPreviewRows(
                                                 filePath = file.path,
@@ -499,8 +498,7 @@ fun PoiScreen(
             val categoriesById = file.categories.associateBy { it.id }
             expandedByFileSnapshot[file.path].orEmpty().forEach { categoryId ->
                 val category = categoriesById[categoryId] ?: return@forEach
-                val isSyntheticGroup = category.id < 0 && category.hasChildren
-                if (!isSyntheticGroup) {
+                if (!category.isAppFolder) {
                     poiViewModel.loadCategoryPreview(file.path, categoryId)
                 }
             }

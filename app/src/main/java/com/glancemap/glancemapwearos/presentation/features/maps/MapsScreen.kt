@@ -69,6 +69,8 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DemSource
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapRows
+import com.glancemap.glancemapwearos.presentation.features.maps.online.onlineMapItems
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.ThemeViewModel
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolBusySpinner
 import com.glancemap.glancemapwearos.presentation.navigation.WatchRoutes
@@ -136,6 +138,9 @@ fun MapsScreen(
     val routingPackFiles by mapViewModel.routingPackFiles.collectAsState()
     val demTileFiles by mapViewModel.demTileFiles.collectAsState()
     val selectedMapPath by mapViewModel.selectedMapPath.collectAsState()
+    val shownMapPath by mapViewModel.mapChooser.shownMap.collectAsState()
+    val hiddenOnlineMaps by mapViewModel.mapChooser.hiddenMaps.collectAsState(initial = emptySet())
+    val lastOnlineMap by mapViewModel.mapChooser.lastUsed.collectAsState(initial = null)
     val mapTerrainUnavailable by mapViewModel.mapTerrainUnavailable.collectAsState()
     val demDownloadState by themeViewModel.demDownloadUiState.collectAsState()
     val selectedDemSource by themeViewModel.demSource.collectAsState()
@@ -150,6 +155,7 @@ fun MapsScreen(
     val showDeleteDialogState = remember { mutableStateOf(false) }
     val mapToDeleteState = remember { mutableStateOf<MapFileState?>(null) }
     var showHelpDialog by remember { mutableStateOf(false) }
+    var onlineMapsExpanded by remember { mutableStateOf(false) }
     var isDeleteMode by remember { mutableStateOf(false) }
     var isRenameMode by remember { mutableStateOf(false) }
     var visibleDemStatusMessage by remember { mutableStateOf("") }
@@ -256,8 +262,9 @@ fun MapsScreen(
 
     val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
 
-    LaunchedEffect(Unit) {
-        listState.scrollToItem(0)
+    // Also when the online maps close: the row the choice belongs to is the first one.
+    LaunchedEffect(onlineMapsExpanded) {
+        if (!onlineMapsExpanded) listState.scrollToItem(0)
     }
 
     LaunchedEffect(helpPrefs) {
@@ -752,7 +759,7 @@ fun MapsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Landscape,
-                        contentDescription = stringResource(R.string.maps_dem_data),
+                        contentDescription = stringResource(R.string.maps_elevation_data),
                         modifier = Modifier.size(headerActionIconSize),
                     )
                 }
@@ -795,6 +802,16 @@ fun MapsScreen(
                     anchorType = ScalingLazyListAnchorType.ItemStart,
                     autoCentering = null,
                 ) {
+                    onlineMapItems(
+                        rows = OnlineMapRows(selectedMapPath, shownMapPath, hiddenOnlineMaps, lastOnlineMap),
+                        expanded = onlineMapsExpanded,
+                        onExpandedChange = { onlineMapsExpanded = it },
+                        onUse = { map ->
+                            mapViewModel.mapChooser.onMapUsed(map)
+                            mapViewModel.selectMapPath(map.selection)
+                        },
+                        onSwitchOff = { mapViewModel.selectMapPath(null) },
+                    )
                     if (mapFiles.isEmpty()) {
                         item {
                             Text(

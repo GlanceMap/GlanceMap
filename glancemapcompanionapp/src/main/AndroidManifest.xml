@@ -2,6 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_ELEVATION_GAINED" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_SPEED" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_POWER" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -9,6 +19,8 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -16,6 +28,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
+    <!-- Bluetooth heart-rate strap for REC: Nearby devices on Android 12+, legacy Bluetooth before. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -27,6 +50,13 @@
         android:required="false"
         android:version="0x400003"
         tools:replace="android:required" />
+    <!-- The legacy Bluetooth permissions above would otherwise make Google Play require Bluetooth. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
@@ -37,14 +67,21 @@
         android:name="android.hardware.location.network"
         android:required="false" />
 
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
     <application
+        android:name=".PhoneGlanceMapApp"
+        android:localeConfig="@xml/phone_locales_config"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher_companionapp"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_companionapp_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.GlanceMap"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        tools:replace="android:usesCleartextTraffic">
 
         <meta-data
             android:name="com.google.android.gms.wearable.CHANNEL_BUFFER_SIZE"
@@ -52,6 +89,7 @@
 
         <activity
             android:name=".MainActivityMobile"
+            android:configChanges="locale|layoutDirection|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:launchMode="singleTop"
             android:label="@string/app_name"
@@ -259,17 +297,49 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+            <!-- Several GPX files shared together open in one sheet. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/x-gpx+xml" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/x-gpx" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+
         </activity>
 
         <activity
             android:name=".PrivacyPolicyActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/settings_credits_legal_title"
-            android:theme="@style/Theme.GlanceMap" />
+            android:theme="@style/Theme.GlanceMap">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name=".HealthPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".PrivacyPolicyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <service
             android:name=".transfer.service.FileTransferService"
             android:foregroundServiceType="dataSync|connectedDevice"
+            android:exported="false" />
+
+        <service
+            android:name=".map.offline.bundle.PhoneOfflineBundleDownloadService"
+            android:foregroundServiceType="dataSync"
             android:exported="false" />
 
         <service
@@ -278,20 +348,37 @@
             android:exported="false" />
 
         <service
+            android:name=".map.recording.PhoneRecordingService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
+        <service
+            android:name=".diagnostics.PhoneGnssCaptureService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
+        <!-- Both filters name their path, so other watch messages, such as Live Watch updates, do not start the app. -->
+        <service
             android:name=".diagnostics.DiagnosticsEmailListenerService"
-            android:exported="true"
-            tools:ignore="WearableBindListener">
+            android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:path="/glancemap/diagnostics_email_request"
+                    android:scheme="wear" />
             </intent-filter>
         </service>
 
         <service
             android:name=".transfer.WatchGpxExportListenerService"
-            android:exported="true"
-            tools:ignore="WearableBindListener">
+            android:exported="true">
             <intent-filter>
-                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/glancemap/watch_gpx_export"
+                    android:scheme="wear" />
             </intent-filter>
         </service>
 

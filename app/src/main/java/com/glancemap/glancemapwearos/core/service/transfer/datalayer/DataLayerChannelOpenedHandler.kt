@@ -14,6 +14,7 @@ import com.glancemap.glancemapwearos.core.service.transfer.notifications.FGS_DAT
 import com.glancemap.glancemapwearos.core.service.transfer.notifications.NotificationHelper
 import com.glancemap.glancemapwearos.core.service.transfer.notifications.foregroundStartFailureDetail
 import com.glancemap.glancemapwearos.core.service.transfer.runtime.TransferTerminalOutcome
+import com.glancemap.glancemapwearos.core.service.transfer.runtime.TransferWakeLockRenewal
 import com.glancemap.glancemapwearos.core.service.transfer.storage.WatchFileOps
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
@@ -95,6 +96,8 @@ internal class DataLayerChannelOpenedHandler(
             }
 
             val wakeLock = service.acquireWakeLock("GlanceMap::ChannelTransfer", TransferConstants.WAKELOCK_MAX_MS)
+            val wakeLockRenewal =
+                TransferWakeLockRenewal(TransferConstants.WAKELOCK_MAX_MS, acquire = wakeLock::acquire)
             service.releasePrewarmWakeLock("channel_transfer_start:$fileName")
             var transferStarted = false
             var receiverStarted = false
@@ -118,6 +121,7 @@ internal class DataLayerChannelOpenedHandler(
                 val receivedSha =
                     channelReceiver.receiveFromChannel(service, channel, metadata) { bytesCopied ->
                         lastBytesCopied = bytesCopied
+                        wakeLockRenewal.onProgress()
                         // Channel progress is optional; keep minimal to avoid overhead
                         if (bytesCopied > 0L) {
                             notificationHelper.updateForeground(

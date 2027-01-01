@@ -1,0 +1,5 @@
+<resources>
+    <string name="map_search_online_enabled">"Rechercher en ligne"</string>
+    <string name="map_search_online_chip">En ligne</string>
+    <string name="map_search_offline_chip">Hors ligne</string>
+</resources>

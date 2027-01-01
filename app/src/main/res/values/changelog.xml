@@ -1,8 +1,15 @@
 <resources>
     <string name="changelog_title">Changelog</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Your activities now go to the phone app, where you can follow them live.</item>
+        <item>Online maps where you have no map file.</item>
+        <item>Moving the map no longer closes the app.</item>
+        <item>Safer recordings, and a hint when the compass needs calibrating.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Added French, German, Spanish, Italian and Polish, with language selection.</item>
-        <item>Added fullscreen map controls and an auto-recenter shortcut.</item>
+        <item>Added full screen map controls and an auto-recenter shortcut.</item>
         <item>Added experimental 3D terrain and a hiking theme.</item>
         <item>Added support for custom Mapsforge themes sent from the phone.</item>
         <item>Improved recording continuity, GPS gap handling and sensor recovery.</item>

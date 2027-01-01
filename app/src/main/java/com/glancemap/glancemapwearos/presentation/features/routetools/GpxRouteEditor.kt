@@ -16,6 +16,7 @@ internal data class RouteToolSaveResult(
     val estimatedDurationSec: Double?,
     val replacedCurrent: Boolean,
     @StringRes val successMessageRes: Int? = null,
+    val promptForName: Boolean = false,
 ) {
     @get:StringRes val messageRes: Int
         get() =

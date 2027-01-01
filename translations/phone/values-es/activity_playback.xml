@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_playback_open">Reproducir sobrevuelo</string>
+    <string name="activity_playback_play">Reproducir</string>
+    <string name="activity_playback_pause">Pausar</string>
+    <string name="activity_playback_length_seconds">%1$d s</string>
+    <string name="activity_playback_3d">3D</string>
+    <string name="activity_playback_estimated">Estimado</string>
+    <string name="activity_playback_reopen">Tiempos estimados. Vuelve a abrir la actividad desde la biblioteca para ver los grabados.</string>
+    <string name="activity_playback_gap">Sin posición registrada en ese momento</string>
+    <string name="activity_playback_loading_3d">Cargando 3D…</string>
+    <string name="activity_playback_no_3d">Este mapa no tiene 3D: el sobrevuelo sigue en 2D.</string>
+    <string name="activity_playback_outside_map">Este mapa sin conexión no cubre el track: el 3D estaría vacío.</string>
+    <string name="activity_playback_use_online_map">Usar mapa en línea</string>
+</resources>

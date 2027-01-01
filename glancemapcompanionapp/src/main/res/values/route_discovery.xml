@@ -1,0 +1,126 @@
+<resources>
+    <string name="trails_title">Find trails</string>
+    <string name="trails_unnamed">Unnamed trail</string>
+    <string name="trails_numbered">Trail %1$s</string>
+    <string name="trails_loading">Finding trails…</string>
+    <string name="trails_row_away">%1$s away</string>
+    <string name="trails_row_long_distance">Long-distance trail</string>
+    <string name="trails_row_cable_car">Includes a cable car</string>
+    <string name="trails_row_ferry">Includes a ferry</string>
+    <string name="trails_row_train">Includes a train</string>
+    <string name="trails_credit">Trails from Waymarked Trails, © OpenStreetMap contributors</string>
+    <string name="trails_credit_swiss">Trails from SchweizMobil, © Federal Roads Office FEDRO</string>
+    <string name="trails_credit_bavaria">Trails from the Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0</string>
+    <string name="trails_empty_title">No marked trails here</string>
+    <string name="trails_empty_text">Move the map or search elsewhere.</string>
+    <string name="trails_zoom_title">Zoom in to see trails</string>
+    <string name="trails_zoom_text">This area is too large to show its trails.</string>
+    <string name="trails_error_title">Trails can’t be loaded</string>
+    <string name="trails_error_text">Waymarked Trails isn’t responding. Saved trails still work.</string>
+    <string name="trails_offline_title">You’re offline</string>
+    <string name="trails_offline_text">Finding trails needs internet. Saved ones are in your Library.</string>
+    <string name="trails_action_search">Search a place</string>
+    <string name="trails_action_pick">Pick on map</string>
+    <string name="trails_pick_hint">Tap where to look for trails.</string>
+    <string name="trails_action_zoom">Zoom in</string>
+    <string name="trails_action_library">Open Library</string>
+    <string name="trails_action_retry">Try again</string>
+    <string name="trails_action_more">More info</string>
+    <string name="trails_action_less">Less info</string>
+    <string name="trails_action_save">Save to Library</string>
+    <string name="trails_action_show">Show in Library</string>
+    <string name="trails_action_source">View source</string>
+    <string name="trails_detail_loading">Loading trail…</string>
+    <string name="trails_detail_failed">Couldn’t load this trail.</string>
+    <string name="trails_detail_offline">You’re offline. This trail needs internet.</string>
+    <string name="trails_detail_too_long">Too long to open in the app. View it at its source.</string>
+    <string name="trails_fact_length">Length</string>
+    <string name="trails_fact_time">Time</string>
+    <string name="trails_fact_climb">Climb</string>
+    <string name="trails_fact_descent">Descent</string>
+    <string name="trails_fact_type">Type</string>
+    <string name="trails_fact_highest">Highest</string>
+    <string name="trails_fact_difficulty">Hardest part</string>
+    <string name="trails_fact_surface">Surface</string>
+    <string name="trails_fact_marked">Marked with</string>
+    <string name="trails_fact_conditions">Conditions</string>
+    <string name="trails_type_loop">Loop</string>
+    <string name="trails_type_one_way">A to B</string>
+    <string name="trails_conditions_text">Not checked. Check snow, closures and weather first.</string>
+    <string name="trails_estimates">Time, climb and descent are estimates.</string>
+    <string name="trails_gaps">Part of this trail isn’t mapped: its length is incomplete, with no time or climb.</string>
+    <string name="trails_profile">Elevation profile</string>
+    <string name="trails_saved">Saved to your Library</string>
+    <string name="trails_save_failed">Couldn’t save this trail. Try again.</string>
+    <string name="trails_difficulty_hiking">Hiking path</string>
+    <string name="trails_difficulty_hiking_advice">Well-made path, mostly even.</string>
+    <string name="trails_difficulty_mountain">Mountain path</string>
+    <string name="trails_difficulty_mountain_advice">Can be steep. Good footing needed in places.</string>
+    <string name="trails_difficulty_demanding">Demanding mountain path</string>
+    <string name="trails_difficulty_demanding_advice">Exposed places with a risk of falling. You may need your hands.</string>
+    <string name="trails_difficulty_alpine">Alpine route</string>
+    <string name="trails_difficulty_alpine_advice">Steep, exposed ground. Only for experienced alpine hikers.</string>
+    <string name="trails_surface_natural">Natural ground %1$d%%</string>
+    <string name="trails_surface_gravel">Gravel %1$d%%</string>
+    <string name="trails_surface_paved">Paved %1$d%%</string>
+    <string name="trails_surface_unknown">Not recorded %1$d%%</string>
+    <string name="trails_includes_cable_car">Includes a cable car. Distance, climb and time count only the walking.</string>
+    <string name="trails_includes_ferry">Includes a ferry. Distance, climb and time count only the walking.</string>
+    <string name="trails_includes_train">Includes a train. Distance, climb and time count only the walking.</string>
+    <string name="discovery_use_center">Use map centre</string>
+    <string name="trails_row_climb">%1$s climb</string>
+    <string name="trails_count_filtered">%1$d of %2$d trails</string>
+    <string name="trails_filter_shape">Loop or A to B</string>
+    <string name="trails_filter_distance">Distance</string>
+    <string name="trails_filter_difficulty">Difficulty</string>
+    <string name="trails_filter_source">Source</string>
+    <string name="trails_source_failed">No answer from %1$s</string>
+    <string name="trails_filter_up_to">Up to %1$s</string>
+    <string name="trails_filter_checking">Checked %1$d of %2$d</string>
+    <string name="trails_filter_none">No matching trails</string>
+    <string name="trails_filter_unknown">Not enough data to filter</string>
+    <string name="trails_filter_clear">Clear filters</string>
+    <string name="trails_filter_own">Write your own numbers</string>
+    <string name="trails_filter_own_from">From</string>
+    <string name="trails_filter_own_to">To</string>
+    <string name="trails_filter_own_wrong">“To” must be larger than “From”.</string>
+    <string name="trails_tab_filtered">%1$d of %2$d</string>
+    <string name="trails_difficulty_hiking_short">Hiking</string>
+    <string name="trails_difficulty_mountain_short">Mountain</string>
+    <string name="trails_difficulty_demanding_short">Demanding</string>
+    <string name="trails_difficulty_alpine_short">Alpine</string>
+    <plurals name="trails_count">
+        <item quantity="one">%1$d trail</item>
+        <item quantity="other">%1$d trails</item>
+    </plurals>
+    <plurals name="trails_here">
+        <item quantity="one">%1$d trail here</item>
+        <item quantity="other">%1$d trails here</item>
+    </plurals>
+    <string name="trails_filter_with_unit" translatable="false">%1$s %2$s</string>
+    <string name="trails_filter_unit_km" translatable="false">km</string>
+    <string name="trails_filter_unit_mi" translatable="false">mi</string>
+    <string name="trails_filter_unit_hours" translatable="false">h</string>
+    <string name="trails_filter_unit_m" translatable="false">m</string>
+    <string name="trails_filter_unit_ft" translatable="false">ft</string>
+    <string name="trails_filter_between" translatable="false">%1$s–%2$s</string>
+    <string name="trails_filter_from" translatable="false">%1$s+</string>
+    <string name="bavaria_title">Bavaria’s official trails</string>
+    <string name="bavaria_offer">About 15,000 signed walks from towns, nature parks and clubs, also offline.</string>
+    <string name="bavaria_size">%1$s to download, about %2$s on the phone.</string>
+    <string name="bavaria_metered">You’re on mobile data.</string>
+    <string name="bavaria_waiting">Connecting…</string>
+    <string name="bavaria_downloading">Downloaded %1$s of %2$s</string>
+    <string name="bavaria_converting">Preparing the trails…</string>
+    <string name="bavaria_on_phone">%1$,d trails, %2$s, as of %3$s</string>
+    <string name="bavaria_problem_network">Download stopped. Check your connection.</string>
+    <string name="bavaria_problem_space">Not enough free space on the phone.</string>
+    <string name="bavaria_problem_file">Couldn’t read the file. Try again later.</string>
+    <string name="bavaria_check_running">Looking for a newer file…</string>
+    <string name="bavaria_check_newest">Up to date.</string>
+    <string name="bavaria_check_newer">Newer file available.</string>
+    <string name="bavaria_check_failed">Couldn’t check. Try again later.</string>
+    <string name="bavaria_not_now">Not now</string>
+    <string name="bavaria_delete_title">Delete Bavaria’s trails?</string>
+    <string name="bavaria_delete_text">Trails saved to the Library stay. You can download again.</string>
+</resources>

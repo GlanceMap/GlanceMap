@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_worldwind_loading_percent">Loading 3D terrain, %1$d%%</string>
+    <string name="phone_worldwind_loaded">3D terrain loaded</string>
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+    <string name="map_tools_maps_3d_hiking_theme">Hiking style for offline maps</string>
+    <string name="map_tools_maps_3d_hiking_theme_summary">Paths, peaks and water stand out in 3D. Off: your map theme.</string>
+    <string name="map_tools_maps_settings_3d_summary">Relief shading and offline map style</string>
+    <string name="phone_worldwind_online_dem_retrying">Online elevation is slow. Retrying…</string>
+    <string name="phone_worldwind_viewing_angle">3D viewing angle</string>
+    <string name="map_tools_maps_3d_relief_title">Relief shading</string>
+    <string name="map_tools_maps_3d_relief_value">%1$d%%</string>
+    <string name="map_tools_maps_3d_relief_off">Off</string>
+    <string name="map_tools_maps_3d_relief_strong">Strong</string>
+    <string name="map_tools_maps_3d_relief_summary">Shades the terrain so ridges and valleys stand out.</string>
+</resources>

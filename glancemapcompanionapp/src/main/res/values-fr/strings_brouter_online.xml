@@ -1,0 +1,10 @@
+<resources>
+    <string name="phone_route_routing_mode">"Mode de calcul d’itinéraire"</string>
+    <string name="phone_route_online_title">"Calcul d’itinéraire en ligne"</string>
+    <string name="phone_route_online_description">Utilise d’abord les données d’itinéraire de ce téléphone. Là où elles manquent, envoie les points à brouter.de.</string>
+    <string name="phone_route_offline_title">"Calcul d’itinéraire hors ligne"</string>
+    <string name="phone_route_offline_description">"Utilise les données d’itinéraire de ce téléphone, sans Internet."</string>
+    <string name="route_builder_online_offer">Pas de données d’itinéraire ici. Téléchargez-les ou utilisez le calcul en ligne, qui envoie les points de votre itinéraire à BRouter. Désactivez-le dans les réglages Création d’itinéraires.</string>
+    <string name="route_builder_go_online">Passer en ligne</string>
+    <string name="route_builder_download_files">Télécharger</string>
+</resources>

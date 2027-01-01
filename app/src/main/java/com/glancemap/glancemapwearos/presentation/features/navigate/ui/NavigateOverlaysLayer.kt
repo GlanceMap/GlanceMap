@@ -5,14 +5,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
@@ -33,10 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.AnchorType
 import androidx.wear.compose.foundation.ArcPaddingValues
 import androidx.wear.compose.foundation.CurvedLayout
@@ -46,12 +41,12 @@ import androidx.wear.compose.foundation.padding
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.CompassHeadingReferenceDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.data.repository.MapFocusControl
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.GuidanceMode
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
@@ -95,9 +90,8 @@ internal fun BoxScope.NavigateOverlaysLayer(
     liveElevationIconSize: Dp,
     clockChipWidth: Dp,
     northIndicatorMode: String,
-    mapRotationDeg: Float,
+    renderedAngles: NavigateRenderedAngles,
     navigationMarkerAnchorMode: String,
-    compassHeadingDeg: Float,
     northIndicatorButtonSize: Dp,
     northIndicatorIconSize: Dp,
     showZoomPlusButton: Boolean,
@@ -268,7 +262,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         locationMarker,
         lastKnownLocation,
         mapView,
-        mapRotationDeg,
+        renderedAngles.mapRotationDeg,
         navigationMarkerAnchorMode,
         suppressLiveMetricsForPoi,
         isScreenInteractive,
@@ -296,7 +290,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
                     projectLatLongToScreenOffset(
                         mapView = mapView,
                         latLong = origin,
-                        mapRotationDeg = mapRotationDeg,
+                        mapRotationDeg = renderedAngles.mapRotationDeg,
                         rotationPivot = anchor,
                     )
                 }
@@ -352,8 +346,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         NorthIndicatorOverlay(
             northIndicatorMode = northIndicatorMode,
             navMode = navMode,
-            mapRotationDeg = mapRotationDeg,
-            compassHeadingDeg = compassHeadingDeg,
+            northRotationDeg = { renderedAngles.northRotationDeg(navMode) },
             indicatorButtonSize = northIndicatorButtonSize,
             indicatorIconSize = northIndicatorIconSize,
         )
@@ -441,24 +434,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
                         .padding(top = scaleTopPadding),
             ) {
                 cappedFontScale(maxFontScale = 1f) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = indicator.label,
-                            modifier =
-                                Modifier
-                                    .padding(top = 2.dp)
-                                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
-                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
-                            lineHeight = 10.sp,
-                        )
-                        StandardScaleBar(
-                            width = zoomScaleBarWidth * indicator.widthRatio,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
+                    ScaleIndicatorBar(indicator, zoomScaleBarWidth)
                 }
             }
         }
@@ -509,6 +485,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
     if (mapChrome.showToolsControl) {
         RouteShortcutTray(
             expanded = shortcutTrayExpanded,
+            timeShown = clockChipWidth > 0.dp,
             mapFocusMode = mapFocusMode,
             keepAppOpen = keepAppOpen,
             edgePadding = sideButtonEdgePadding,
@@ -573,7 +550,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         routeProgressRingSegments = routeProgressRingSegments,
         screenSize = screenSize,
         isMetric = isMetric,
-        compassHeadingDeg = compassHeadingDeg,
+        compassHeadingDeg = renderedAngles.headingDeg,
         guideBackToRouteActive = guideBackToRouteActive,
         showGuideBackPrompt = showGuideBackPrompt,
         startDecisionPrompt = startDecisionPrompt,
@@ -638,7 +615,7 @@ internal fun BoxScope.NavigateOverlaysLayer(
         bikeWeightKg = bikeWeightKg,
         screenSize = screenSize,
         isMetric = isMetric,
-        compassHeadingDeg = compassHeadingDeg,
+        compassHeadingDeg = renderedAngles.headingDeg,
         guideBackToRouteActive = guideBackToRouteActive,
         showGuideBackPrompt = showGuideBackPrompt,
         expandRequestToken = recordingDashboardExpandRequestToken,

@@ -7,6 +7,13 @@ import com.glancemap.glancemapwearos.R
 @StringRes
 internal fun poiCategoryNameRes(name: String): Int? = POI_CATEGORY_NAME_RES[name]
 
+/** A POI screen row's name, or null for one that is shown as the file has it. */
+@StringRes
+internal fun poiCategoryLabelRes(category: PoiCategoryUiState): Int? {
+    val shared = poiFolderAppearances[category.id] ?: return poiCategoryNameRes(category.name)
+    return shared.label
+}
+
 private val POI_CATEGORY_NAME_RES =
     mapOf(
         "Alpine Huts" to R.string.poi_alpine_huts,

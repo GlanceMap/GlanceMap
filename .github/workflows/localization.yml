@@ -24,18 +24,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -48,8 +48,21 @@ jobs:
           fi
           bash scripts/check-watch-translations.sh "${args[@]}"
 
+      - name: Validate phone translation drafts
+        run: |
+          args=(--phone --allow-incomplete --report-dir build/reports/translations/phone)
+          if [[ -n "$TRANSLATION_BASE_SHA" && ! "$TRANSLATION_BASE_SHA" =~ ^0+$ ]]; then
+            args+=(--preserve-from "$TRANSLATION_BASE_SHA")
+          fi
+          bash scripts/check-watch-translations.sh "${args[@]}"
+
       - name: Test the validator, including future regional and script locales
-        run: python3 -m unittest discover -s scripts/tests -p 'test_watch_translations.py' -v
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*translations.py' -v
+
+      - name: Check direct hard-coded phone UI strings
+        run: |
+          python3 scripts/check-phone-ui-strings.py
+          python3 -m unittest discover -s scripts/tests -p 'test_phone_ui_strings.py' -v
 
       - name: Preserve the existing French editorial checks
         run: python3 scripts/check-watch-french.py --report-dir build/reports/translations/french-editorial
@@ -78,7 +91,7 @@ jobs:
 
       - name: Publish inventory and watch-length audit
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: watch-translation-audit
           path: build/reports/translations/

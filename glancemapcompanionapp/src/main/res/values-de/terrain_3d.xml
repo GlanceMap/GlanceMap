@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_hiking_theme">Wanderstil für Offline-Karten</string>
+
+
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Hebt Wege, Gipfel und Gewässer in 3D hervor. Aus: dein Kartendesign.</string>
+
+
+
+    <string name="map_tools_maps_settings_3d_summary">Reliefschattierung und Stil für Offline-Karten</string>
+
+
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+
+
+    <string name="phone_worldwind_loaded">3D-Gelände geladen</string>
+
+
+
+    <string name="phone_worldwind_loading_percent">3D-Gelände wird geladen, %1$d%%</string>
+
+
+
+    <string name="phone_worldwind_online_dem_retrying">Online-Höhendaten sind langsam. Neuer Versuch…</string>
+    <string name="phone_worldwind_viewing_angle">3D-Blickwinkel</string>
+    <string name="map_tools_maps_3d_relief_title">Reliefschattierung</string>
+    <string name="map_tools_maps_3d_relief_value">%1$d %%</string>
+    <string name="map_tools_maps_3d_relief_off">Aus</string>
+    <string name="map_tools_maps_3d_relief_strong">Stark</string>
+    <string name="map_tools_maps_3d_relief_summary">Schattiert das Gelände, damit Grate und Täler hervortreten.</string>
+</resources>

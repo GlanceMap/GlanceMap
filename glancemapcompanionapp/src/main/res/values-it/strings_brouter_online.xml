@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_route_offline_description">Usa i dati di routing di questo telefono, senza internet.</string>
+
+    <string name="phone_route_offline_title">Routing offline</string>
+
+    <string name="phone_route_online_description">Usa prima i dati di routing di questo telefono. Dove mancano, invia i punti del percorso a brouter.de.</string>
+
+    <string name="phone_route_online_title">Routing online</string>
+
+    <string name="phone_route_routing_mode">Modalità di calcolo del percorso</string>
+
+    <string name="route_builder_online_offer">Qui mancano i dati di routing. Scaricali o usa il routing online, che invia i punti del percorso a BRouter. Disattivalo nelle impostazioni Creazione percorsi.</string>
+    <string name="route_builder_go_online">Vai online</string>
+    <string name="route_builder_download_files">Scarica file</string>
+</resources>

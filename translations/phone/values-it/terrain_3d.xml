@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_hiking_theme">Stile escursionistico per le mappe offline</string>
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Mette in risalto sentieri, cime e acque in 3D. Disattivato: il tuo tema mappa.</string>
+
+    <string name="map_tools_maps_settings_3d_summary">Ombreggiatura del rilievo e stile delle mappe offline</string>
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+    <string name="phone_worldwind_loaded">Terreno 3D caricato</string>
+
+    <string name="phone_worldwind_loading_percent">Caricamento del terreno 3D, %1$d%%</string>
+
+    <string name="phone_worldwind_online_dem_retrying">L’altitudine online è lenta. Nuovo tentativo…</string>
+    <string name="phone_worldwind_viewing_angle">Angolo di visuale 3D</string>
+    <string name="map_tools_maps_3d_relief_title">Ombreggiatura del rilievo</string>
+    <string name="map_tools_maps_3d_relief_value">%1$d%%</string>
+    <string name="map_tools_maps_3d_relief_off">Disattivata</string>
+    <string name="map_tools_maps_3d_relief_strong">Forte</string>
+    <string name="map_tools_maps_3d_relief_summary">Ombreggia il terreno, così creste e valli risaltano.</string>
+</resources>

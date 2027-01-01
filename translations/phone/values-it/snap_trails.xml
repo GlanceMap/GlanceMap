@@ -1,0 +1,12 @@
+<resources>
+    <string name="library_snap_to_trails">"Allinea ai sentieri"</string>
+    <string name="snap_trails_working">"Allineamento ai sentieri…"</string>
+    <string name="snap_trails_progress">"Allineamento ai sentieri… %1$d di %2$d"</string>
+    <string name="snap_trails_online_offer">Qui mancano i dati di routing. Scaricali o usa il routing online, che invia punti della registrazione a BRouter. Disattivalo nelle impostazioni Creazione percorsi.</string>
+    <string name="snap_trails_on_trails">"%1$d%% su sentieri"</string>
+    <string name="snap_trails_failed">"Impossibile allineare ai sentieri. Non è stato salvato nulla."</string>
+    <string name="snap_trails_save_failed">"Impossibile salvare il percorso allineato."</string>
+    <string name="snap_trails_saved">"Salvato come %1$s"</string>
+    <string name="snap_trails_route_name">"%1$s (allineato)"</string>
+    <string name="snap_trails_not_recording">"Solo le registrazioni possono essere allineate ai sentieri, non i percorsi pianificati."</string>
+</resources>

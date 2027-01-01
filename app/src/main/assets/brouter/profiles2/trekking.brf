@@ -284,6 +284,11 @@ assign costfactor
   else if ( highway=proposed|abandoned|construction ) then   10000
 
   #
+  # exclude via ferratas, also those mapped as paths
+  #
+  else if ( or highway=via_ferrata not via_ferrata_scale= ) then 10000
+
+  #
   # all other exclusions below (access, steps, ferries,..)
   # should not be deleted by the decoder, to be available
   # in voice-hint-processing

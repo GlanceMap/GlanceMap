@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_tools_maps_3d_hiking_theme">Estilo de senderismo para mapas sin conexión</string>
+
+    <string name="map_tools_maps_3d_hiking_theme_summary">Resalta caminos, cumbres y agua en 3D. Desactivado: tu tema de mapa.</string>
+
+    <string name="map_tools_maps_settings_3d_summary">Sombreado del relieve y estilo de mapas sin conexión</string>
+
+    <string name="map_tools_maps_settings_3d_title">3D - Beta</string>
+
+    <string name="phone_worldwind_loaded">Terreno 3D cargado</string>
+
+    <string name="phone_worldwind_loading_percent">Cargando terreno 3D, %1$d%%</string>
+
+    <string name="phone_worldwind_online_dem_retrying">La altitud en línea va lenta. Reintentando…</string>
+    <string name="phone_worldwind_viewing_angle">Ángulo de vista 3D</string>
+    <string name="map_tools_maps_3d_relief_title">Sombreado del relieve</string>
+    <string name="map_tools_maps_3d_relief_value">%1$d %%</string>
+    <string name="map_tools_maps_3d_relief_off">Desactivado</string>
+    <string name="map_tools_maps_3d_relief_strong">Fuerte</string>
+    <string name="map_tools_maps_3d_relief_summary">Sombrea el terreno para que crestas y valles destaquen.</string>
+</resources>

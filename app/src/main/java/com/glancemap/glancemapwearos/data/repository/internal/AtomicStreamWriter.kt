@@ -178,9 +178,8 @@ internal object AtomicStreamWriter {
 
             val promotionStartedAtMs = monotonicNowMs()
             val promotion =
-                if (finalFile.exists() && !finalFile.delete()) {
-                    throw IOException("Cannot delete existing file: ${finalFile.absolutePath}")
-                } else if (moveAtomic(partFile, finalFile)) {
+                // Replaces an existing file in one step, so it is never missing in between.
+                if (moveAtomic(partFile, finalFile)) {
                     "atomic_move"
                 } else if (copyAndDel(partFile, finalFile)) {
                     "copy_fallback"

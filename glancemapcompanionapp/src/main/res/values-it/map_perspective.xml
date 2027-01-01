@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_tilt">Edifici 3D</string>
+
+    <string name="map_layer_overlay_buildings_note">Edifici 3D nei centri abitati quando ingrandisci. La mappa si inclina.</string>
+
+</resources>

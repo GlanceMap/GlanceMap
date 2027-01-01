@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Änderungsprotokoll</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Deine Aktivitäten kommen jetzt in die Telefon-App, wo du sie live verfolgen kannst.</item>
+        <item>Online-Karten, wo du keine Kartendatei hast.</item>
+        <item>Das Verschieben der Karte schließt die App nicht mehr.</item>
+        <item>Sicherere Aufzeichnungen und ein Hinweis, wenn der Kompass kalibriert werden muss.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Französisch, Deutsch, Spanisch, Italienisch und Polnisch mit Sprachauswahl hinzugefügt.</item>
         <item>Vollbild-Kartensteuerung und eine Verknüpfung zur automatischen Neuzentrierung hinzugefügt.</item>

@@ -27,6 +27,7 @@ fun MapDisplaySettingsScreen(
     val showTimeInNavigate by viewModel.showTimeInNavigate.collectAsState()
     val navigateTimeFormat by viewModel.navigateTimeFormat.collectAsState()
     val mapZoomButtonsMode by viewModel.mapZoomButtonsMode.collectAsState()
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val mapLabelSize by viewModel.mapLabelSize.collectAsState()
     val gpsAccuracyCircleEnabled by viewModel.gpsAccuracyCircleEnabled.collectAsState()
 
@@ -34,6 +35,7 @@ fun MapDisplaySettingsScreen(
     val markerStyles =
         listOf(
             SettingsRepository.MARKER_STYLE_DOT,
+            SettingsRepository.MARKER_STYLE_DOT_ONLY,
             SettingsRepository.MARKER_STYLE_TRIANGLE,
         )
     val zoomButtonModes =
@@ -122,7 +124,10 @@ fun MapDisplaySettingsScreen(
                 selectedValue = mapLabelSize,
                 options = mapLabelSizeOptions,
                 secondaryLabel = mapLabelSizeLabel(mapLabelSize, resources = resources),
-                onSelect = viewModel::setMapLabelSize,
+                onSelect = {
+                    viewModel.setMapLabelSize(it)
+                    noticeOfflineMapOnly()
+                },
             )
         }
         item {
@@ -164,6 +169,7 @@ private fun markerStyleLabel(
     when (style) {
         SettingsRepository.MARKER_STYLE_DOT -> resources.getString(R.string.settings_dot_cone)
         SettingsRepository.MARKER_STYLE_TRIANGLE -> resources.getString(R.string.settings_arrow)
+        SettingsRepository.MARKER_STYLE_DOT_ONLY -> resources.getString(R.string.settings_dot_only)
         else -> resources.getString(R.string.settings_dot_cone)
     }
 

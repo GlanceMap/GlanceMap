@@ -16,9 +16,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapwearos.core.maps.DEFAULT_TERRAIN_3D_VIEWING_ANGLE
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
+import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
+import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.buildMapRendererThemeOrNull
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTiles
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineTilePixels
 import com.glancemap.glancemapwearos.presentation.features.maps.resolveDemFile
 import earth.worldwind.layer.atmosphere.AtmosphereLayer
 import earth.worldwind.render.RenderContext
@@ -127,12 +131,12 @@ private suspend fun runWatchWorldWindSession(
     try {
         var source = holder.renderer.terrainSource()
         repeat(40) {
-            if (source?.mapFile?.absolutePath == mapPath) return@repeat
+            if (source?.mapFile?.path == mapPath) return@repeat
             delay(250)
             source = holder.renderer.terrainSource()
         }
         val currentSource =
-            checkNotNull(source?.takeIf { it.mapFile.absolutePath == mapPath }) { "Selected map is not ready" }
+            checkNotNull(source?.takeIf { it.mapFile.path == mapPath }) { "Selected map is not ready" }
         var center = holder.mapView.model.mapViewPosition.center
         withContext(Dispatchers.IO) {
             // 3D draws with the selected map theme, which can be the bundled 3D hiking theme.
@@ -146,24 +150,27 @@ private suspend fun runWatchWorldWindSession(
                         currentSource.externalTheme,
                     ),
                 ) { "Selected theme unavailable" }
+            val onlineTiles = onlineMapOf(mapPath)?.let { OnlineTilePixels(it, OnlineMapTiles.http(context)) }
             val tileDiskCache = WorldWindTileDiskCache.shared(context).also { it.trim() }
             imagery =
                 WorldWindMapsforge(
                     currentSource,
                     theme,
-                    tileDiskCache,
+                    tileDiskCache.takeIf { onlineTiles == null },
+                    onlineTiles,
                 )
             val mapBounds = checkNotNull(imagery).bounds
+            val terrain = WorldWindElevation(context.applicationContext, currentSource, mapBounds)
+            elevation = terrain
             center =
-                awaitWorldWindStartCenter(mapBounds) {
+                awaitWorldWindStartCenter(mapBounds, isUsable = startCenterCheck(mapPath, terrain)) {
                     withContext(Dispatchers.Main) { holder.mapView.model.mapViewPosition.center }
                 }
             check(mapBounds.contains(center.latitude, center.longitude)) {
                 "Current location is outside the selected map"
             }
-            elevation = WorldWindElevation(context.applicationContext, currentSource, mapBounds)
             val sample =
-                checkNotNull(elevation.sampleAt(center.latitude, center.longitude)) {
+                checkNotNull(terrain.sampleAt(center.latitude, center.longitude)) {
                     "No local terrain at map center"
                 }
             val actual =
@@ -173,7 +180,7 @@ private suspend fun runWatchWorldWindSession(
             demContext = "dem_actual=${actual?.id ?: "unavailable"} axis=${sample.axisLen}"
             startGround = sample.elevationMeters
             val prewarmStarted = SystemClock.elapsedRealtime()
-            val prewarmed = elevation.prewarm(center.latitude, center.longitude)
+            val prewarmed = terrain.prewarm(center.latitude, center.longitude)
             prewarmContext =
                 "dem_prewarm_tiles=$prewarmed dem_prewarm_ms=${SystemClock.elapsedRealtime() - prewarmStarted}"
         }
@@ -200,8 +207,10 @@ private suspend fun runWatchWorldWindSession(
                 override fun renderGround(rc: RenderContext) = Unit
             },
         )
+        val coverage = checkNotNull(elevation).coverage
         currentWindow.engine.globe.elevationModel
-            .addCoverage(checkNotNull(elevation).coverage)
+            .addCoverage(coverage)
+        currentWindow.engine.tessellator = WorldWindTessellator(coverage)
         currentWindow.initialize(center, angle, bearing, startGround)
         session.center = center
         val imageryProvider = checkNotNull(imagery)
@@ -363,7 +372,14 @@ private suspend fun observeWorldWindRenderProgress(
     val progress = WorldWindRenderProgress()
     var lastProgressLogAt: Long? = null
     try {
+        var demGeneration = DemSignatureStore.generation()
         while (currentCoroutineContext().isActive) {
+            if (demGeneration != DemSignatureStore.generation()) {
+                // New elevation data: the view keeps the heights it has read, also where there were none.
+                demGeneration = DemSignatureStore.generation()
+                elevation.coverage.clear()
+                session.view?.requestRedraw()
+            }
             val now = SystemClock.elapsedRealtime()
             val visible = imagery.visibleTiles.get()
             val pendingElevation = elevation.pendingGrids.get()
@@ -405,8 +421,17 @@ private fun worldWindRenderActivityFields(
         "progress_percent=${percent ?: "unavailable"}" +
         (busyMs?.let { " busy_ms=$it" } ?: "")
 
+/** An online map also covers 0,0, so there only terrain tells that the position has been restored. */
+private fun startCenterCheck(
+    mapPath: String,
+    terrain: WorldWindElevation,
+): (LatLong) -> Boolean {
+    val isOnline = onlineMapOf(mapPath) != null
+    return { !isOnline || terrain.sampleAt(it.latitude, it.longitude) != null }
+}
+
 /**
- * Returns the 2D map center once it lies inside the selected map. On a cold start the map view is
+ * Returns the 2D map center once it lies inside the selected map and [isUsable]. On a cold start the map view is
  * briefly at 0,0 before its position is restored, which would otherwise fail 3D startup. After
  * [attempts] the last center is returned and the caller's map-coverage check reports the failure.
  */
@@ -414,11 +439,12 @@ internal suspend fun awaitWorldWindStartCenter(
     bounds: BoundingBox,
     attempts: Int = 40,
     intervalMs: Long = 250,
+    isUsable: (LatLong) -> Boolean = { true },
     readCenter: suspend () -> LatLong,
 ): LatLong {
     var center = readCenter()
     repeat(attempts) {
-        if (bounds.contains(center.latitude, center.longitude)) return center
+        if (bounds.contains(center.latitude, center.longitude) && isUsable(center)) return center
         delay(intervalMs)
         center = readCenter()
     }

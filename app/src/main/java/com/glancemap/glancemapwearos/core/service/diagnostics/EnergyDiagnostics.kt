@@ -99,6 +99,10 @@ internal object EnergyDiagnostics {
         val requestInactiveSampleCount: Int,
         val observedBackends: List<String>,
         val observedRequestIntervalsMs: List<Long>,
+        /** Callbacks and fixes in the sample windows; fixes above callbacks means batched delivery. */
+        val locationCallbackCount: Long = 0L,
+        val locationFixCount: Long = 0L,
+        val locationMaxBatchSize: Long = 0L,
     )
 
     data class BatteryUseStats(
@@ -934,9 +938,16 @@ internal object EnergyDiagnostics {
         private var requestActiveSampleCount = 0
         private val backends = linkedSetOf<String>()
         private val requestIntervalsMs = linkedSetOf<Long>()
+        private var locationCallbackCount = 0L
+        private var locationFixCount = 0L
+        private var locationMaxBatchSize = 0L
 
         fun add(line: String) {
             sampleCount += 1
+            locationCallbackCount += lastTokenValue(line, "locationCallbackCount=")?.toLongOrNull() ?: 0L
+            locationFixCount += lastTokenValue(line, "locationFixCount=")?.toLongOrNull() ?: 0L
+            locationMaxBatchSize =
+                maxOf(locationMaxBatchSize, lastTokenValue(line, "locationMaxBatchSize=")?.toLongOrNull() ?: 0L)
             if (lastTokenValue(line, "gpsRequestActive=") == "true") {
                 requestActiveSampleCount += 1
             }
@@ -956,6 +967,9 @@ internal object EnergyDiagnostics {
                 requestInactiveSampleCount = sampleCount - requestActiveSampleCount,
                 observedBackends = backends.toList(),
                 observedRequestIntervalsMs = requestIntervalsMs.toList(),
+                locationCallbackCount = locationCallbackCount,
+                locationFixCount = locationFixCount,
+                locationMaxBatchSize = locationMaxBatchSize,
             )
     }
 

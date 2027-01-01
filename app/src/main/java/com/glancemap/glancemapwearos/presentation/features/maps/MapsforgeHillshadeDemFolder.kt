@@ -28,6 +28,11 @@ internal class MapsforgeHillshadeDemFolder(
 
     override fun subs(): Iterable<DemFolder> = emptyList()
 
+    /** Whether the map needs this elevation tile, named like N46E006, and a file is there. */
+    fun hasTile(tileId: String): Boolean =
+        normalizedRequiredTileIds?.contains(tileId) != false &&
+            demRootDirs.any { root -> root.containsHillshadeDemTile(tileId) }
+
     private fun selectedDemFiles(): Sequence<File> {
         val requiredTiles = normalizedRequiredTileIds
         return if (requiredTiles == null) {

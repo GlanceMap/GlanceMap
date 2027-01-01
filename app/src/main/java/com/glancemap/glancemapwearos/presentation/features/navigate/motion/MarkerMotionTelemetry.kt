@@ -545,9 +545,8 @@ internal object MarkerMotionTelemetry {
         nowElapsedMs: Long,
         fixAgeMs: Long,
         accuracyM: Float,
-        jumpMeters: Float,
-        impliedSpeedMps: Float,
-        dtSec: Float,
+        jump: MarkerJump,
+        rawSpeedMps: Float?,
     ) {
         if (!shouldCollect()) return
         val snapshot =
@@ -556,8 +555,8 @@ internal object MarkerMotionTelemetry {
                 reason = "outlier_drop",
                 fixAgeMs = fixAgeMs,
                 accuracyM = accuracyM,
-                speedMps = impliedSpeedMps,
-                correctionDistanceM = jumpMeters,
+                speedMps = jump.impliedSpeedMps,
+                correctionDistanceM = jump.jumpMeters,
                 updatedAtElapsedMs = nowElapsedMs,
             )
         synchronized(lock) {
@@ -569,10 +568,11 @@ internal object MarkerMotionTelemetry {
             TAG,
             buildString {
                 append("drop reason=outlier")
-                append(" jump=${jumpMeters.format(1)}")
-                append(" impliedSpeed=${impliedSpeedMps.format(1)}")
-                append(" dt=${dtSec.format(2)}")
+                append(" jump=${jump.jumpMeters.format(1)}")
+                append(" impliedSpeed=${jump.impliedSpeedMps.format(1)}")
+                append(" dt=${jump.dtSec.format(2)}")
                 append(" acc=${accuracyM.format(1)}")
+                append(" rawSpeed=${rawSpeedMps.formatOrNa(2)}")
             },
         )
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Aktywność Pieszo</string>
+    <string name="library_preset_activity_bike">Aktywność Rower</string>
+    <string name="library_preset_my_creation">Moje stworzenie</string>
+    <string name="library_preset_folder_fixed">Wbudowanych folderów nie można zmieniać nazwy ani usuwać.</string>
+    <string name="library_add_button_shown">Przycisk „%1$s” pod listą</string>
+    <string name="library_selection_move">Przenieś</string>
+    <string name="library_selection_more">Więcej</string>
+    <string name="library_selection_hike">Ustaw Pieszo</string>
+    <string name="library_selection_bike">Ustaw Rower</string>
+    <string name="library_selection_appearance_hint">Zmiany tutaj dotyczą wszystkich wybranych tras.</string>
+    <string name="library_selection_delete_message">Tego nie można cofnąć.</string>
+    <string name="library_selection_delete_failed">Nie udało się usunąć niektórych tras.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">Usunąć %1$d trasę?</item>
+        <item quantity="few">Usunąć %1$d trasy?</item>
+        <item quantity="many">Usunąć %1$d tras?</item>
+        <item quantity="other">Usunąć %1$d trasy?</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layers_active">Livelli attivi</string>
+
+    <string name="map_start_finding_position">Ricerca della posizione…</string>
+</resources>

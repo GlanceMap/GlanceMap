@@ -38,6 +38,7 @@ internal class TransferRunner(
     ) {
         val totalAttemptStartMs = SystemClock.elapsedRealtime()
         val wakeLock = host.acquireWakeLock("GlanceMap::HttpTransfer", TransferConstants.WAKELOCK_MAX_MS)
+        val wakeLockRenewal = TransferWakeLockRenewal(TransferConstants.WAKELOCK_MAX_MS, acquire = wakeLock::acquire)
         val wifiLock = host.acquireWifiLock("GlanceMap::WifiHighPerf")
         host.releasePrewarmWakeLock("http_transfer_start:${metadata.fileName}")
 
@@ -101,7 +102,10 @@ internal class TransferRunner(
                     path = path,
                     resumeOffset = 0L,
                     onTransferState = progressCallbacks::onTransferState,
-                    onProgress = progressCallbacks::onProgress,
+                    onProgress = { bytesCopied ->
+                        wakeLockRenewal.onProgress()
+                        progressCallbacks.onProgress(bytesCopied)
+                    },
                 )
             receiveResult = currentReceiveResult
             TransferDiagnostics.log(

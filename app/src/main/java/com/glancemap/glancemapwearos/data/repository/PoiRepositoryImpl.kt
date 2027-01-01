@@ -20,10 +20,8 @@ class PoiRepositoryImpl(
     private val prefs: SharedPreferences by lazy {
         context.getSharedPreferences("poi_metadata", Context.MODE_PRIVATE)
     }
-    private val mergedCategoryAliasesByPath = mutableMapOf<String, Map<Int, Set<Int>>>()
     private val categoriesCache by lazy { metadataCache("categories", PoiCategoryMetadataCodec) }
     private val coverageCache by lazy { metadataCache("coverage", PoiCoverageMetadataCodec) }
-    private val pointCountCache by lazy { metadataCache("counts", PoiPointCountMetadataCodec) }
 
     private fun <T> metadataCache(
         name: String,
@@ -83,9 +81,6 @@ class PoiRepositoryImpl(
             File(poiDir, ".${file.name}.part").delete()
             invalidateMetadata(path)
             deleteVisibilityState(path)
-            synchronized(mergedCategoryAliasesByPath) {
-                mergedCategoryAliasesByPath.remove(file.absolutePath)
-            }
             deleted
         }
 
@@ -99,9 +94,7 @@ class PoiRepositoryImpl(
         withContext(Dispatchers.IO) {
             val poiFile = File(path)
             val metadata = categoriesCache.getOrLoadTraced(poiFile, "categories") { readPoiCategoryMetadata(poiFile) }
-            synchronized(mergedCategoryAliasesByPath) {
-                mergedCategoryAliasesByPath[poiFile.absolutePath] = metadata.aliases
-            }
+            metadata.logUnknownNames()
             metadata.categories
         }
 
@@ -157,31 +150,13 @@ class PoiRepositoryImpl(
                     .orEmpty()
                     .mapNotNull { it.toIntOrNull() }
                     .toSet()
-            val aliasMap =
-                synchronized(mergedCategoryAliasesByPath) {
-                    mergedCategoryAliasesByPath[File(path).absolutePath]
-                }.orEmpty()
-
-            buildSet {
-                stored.forEach { storedId ->
-                    if (storedId in availableCategoryIds) {
-                        add(storedId)
-                        return@forEach
-                    }
-                    val candidates =
-                        availableCategoryIds.filter { candidate ->
-                            aliasMap[candidate]?.contains(storedId) == true
-                        }
-                    val preferred =
-                        candidates
-                            .filter { it >= 0 }
-                            .minOrNull()
-                            ?: candidates.minOrNull()
-                    if (preferred != null) {
-                        add(preferred)
-                    }
-                }
+            val metadata = categoryMetadata(File(path))
+            val ticked = metadata.tree.withFolderTicks(metadata.listedCategoryIds(stored))
+            if (metadata.usesSharedFolders && stored.any { !isSharedPoiFolderId(it) }) {
+                // The next version of the file may number its own categories differently.
+                setEnabledCategories(path, ticked)
             }
+            ticked intersect availableCategoryIds
         }
 
     override suspend fun setEnabledCategories(
@@ -200,21 +175,12 @@ class PoiRepositoryImpl(
         categoryIds: Set<Int>,
     ): Int =
         withContext(Dispatchers.IO) {
-            val poiFile = File(path)
-            val expandedCategoryIds =
-                expandCategoryIdsWithMergedAliases(
-                    path = poiFile.absolutePath,
-                    categoryIds = categoryIds,
-                )
-            pointCountCache.getOrLoadTraced(poiFile, "point_count", expandedCategoryIds) {
-                readPoiPointCount(poiFile, expandedCategoryIds)
-            }
+            categoryMetadata(File(path)).places.placesIn(categoryIds)
         }
 
     private suspend fun invalidateMetadata(path: String) {
         categoriesCache.invalidate(path)
         coverageCache.invalidate(path)
-        pointCountCache.invalidate(path)
     }
 
     override suspend fun queryPoiPointsByCategories(
@@ -226,11 +192,7 @@ class PoiRepositoryImpl(
             val poiFile = File(path)
             if (!poiFile.exists() || !poiFile.isFile) return@withContext emptyList()
             if (categoryIds.isEmpty()) return@withContext emptyList()
-            val expandedCategoryIds =
-                expandCategoryIdsWithMergedAliases(
-                    path = poiFile.absolutePath,
-                    categoryIds = categoryIds,
-                )
+            val expandedCategoryIds = fileCategoryIds(poiFile, categoryIds)
             if (expandedCategoryIds.isEmpty()) return@withContext emptyList()
 
             val placeholders = expandedCategoryIds.joinToString(separator = ",") { "?" }
@@ -338,14 +300,11 @@ class PoiRepositoryImpl(
             val poiFile = File(path)
             if (!poiFile.exists() || !poiFile.isFile) return@withContext emptyList()
             if (enabledCategoryIds.isEmpty()) return@withContext emptyList()
-            val expandedCategoryIds =
-                expandCategoryIdsWithMergedAliases(
-                    path = poiFile.absolutePath,
-                    categoryIds = enabledCategoryIds,
-                )
+            val expandedCategoryIds = fileCategoryIds(poiFile, enabledCategoryIds)
             if (expandedCategoryIds.isEmpty()) return@withContext emptyList()
 
             val placeholders = expandedCategoryIds.joinToString(separator = ",") { "?" }
+            // Settles which places to show before reading the tags of any other.
             val sql =
                 """
                 SELECT
@@ -362,18 +321,22 @@ class PoiRepositoryImpl(
                         ORDER BY pc.id
                         LIMIT 1
                     ) AS category_name
-                FROM poi_index pi
+                FROM (
+                    SELECT area.id, area.lat, area.lon
+                    FROM poi_index area
+                    WHERE area.lat BETWEEN ? AND ?
+                      AND area.lon BETWEEN ? AND ?
+                      AND EXISTS (
+                            SELECT 1
+                            FROM poi_category_map pcm
+                            WHERE pcm.id = area.id
+                              AND pcm.category IN ($placeholders)
+                      )
+                    ORDER BY area.id
+                    LIMIT ?
+                ) pi
                 JOIN poi_data pd ON pd.id = pi.id
-                WHERE pi.lat BETWEEN ? AND ?
-                  AND pi.lon BETWEEN ? AND ?
-                  AND EXISTS (
-                        SELECT 1
-                        FROM poi_category_map pcm
-                        WHERE pcm.id = pi.id
-                          AND pcm.category IN ($placeholders)
-                  )
                 ORDER BY pi.id
-                LIMIT ?
                 """.trimIndent()
 
             val args =
@@ -441,11 +404,7 @@ class PoiRepositoryImpl(
             val normalizedQuery = query.trim()
             if (normalizedQuery.length < 2) return@withContext emptyList()
 
-            val expandedCategoryIds =
-                expandCategoryIdsWithMergedAliases(
-                    path = poiFile.absolutePath,
-                    categoryIds = enabledCategoryIds,
-                )
+            val expandedCategoryIds = fileCategoryIds(poiFile, enabledCategoryIds)
             if (expandedCategoryIds.isEmpty()) return@withContext emptyList()
 
             val placeholders = expandedCategoryIds.joinToString(separator = ",") { "?" }
@@ -468,7 +427,8 @@ class PoiRepositoryImpl(
                     ) AS category_name
                 FROM poi_index pi
                 JOIN poi_data pd ON pd.id = pi.id
-                WHERE lower(pd.data) LIKE ?
+                WHERE pd.data LIKE ?
+                  AND ($POI_NAME_MATCH_SQL)
                   AND EXISTS (
                         SELECT 1
                         FROM poi_category_map pcm
@@ -482,7 +442,7 @@ class PoiRepositoryImpl(
             val args =
                 buildList {
                     expandedCategoryIds.forEach { add(it.toString()) }
-                    add("%${normalizedQuery.lowercase(Locale.ROOT)}%")
+                    repeat(POI_NAME_MATCH_ARGUMENTS) { add(poiNameLikePattern(normalizedQuery)) }
                     expandedCategoryIds.forEach { add(it.toString()) }
                     add(rawLimit.toString())
                 }.toTypedArray()
@@ -563,10 +523,6 @@ class PoiRepositoryImpl(
                 .remove(fileEnabledKey(path))
                 .remove(enabledCategoriesKey(path))
                 .apply()
-            synchronized(mergedCategoryAliasesByPath) {
-                mergedCategoryAliasesByPath.remove(File(path).absolutePath)
-            }
-            Unit
         }
 
     private fun openPoiDatabase(path: String): SQLiteDatabase = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READONLY)
@@ -575,15 +531,14 @@ class PoiRepositoryImpl(
 
     private fun enabledCategoriesKey(path: String): String = KEY_ENABLED_CATEGORY_PREFIX + File(path).name.lowercase(Locale.ROOT)
 
-    private fun expandCategoryIdsWithMergedAliases(
-        path: String,
-        categoryIds: Set<Int>,
-    ): Set<Int> {
-        if (categoryIds.isEmpty()) return emptySet()
-        val aliasMap =
-            synchronized(mergedCategoryAliasesByPath) {
-                mergedCategoryAliasesByPath[path]
-            }.orEmpty()
-        return expandCategoryIdsWithAliasMap(categoryIds = categoryIds, aliasMap = aliasMap)
+    private suspend fun categoryMetadata(poiFile: File): PoiCategoryMetadata {
+        val load = suspend { readPoiCategoryMetadata(poiFile) }
+        return categoriesCache.getOrLoad(poiFile, load = load)
     }
+
+    /** The file's own categories behind the listed ones, which its tables know nothing about. */
+    private suspend fun fileCategoryIds(
+        poiFile: File,
+        categoryIds: Set<Int>,
+    ): Set<Int> = categoryMetadata(poiFile).fileCategoryIds(categoryIds)
 }

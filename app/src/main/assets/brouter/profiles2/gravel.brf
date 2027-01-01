@@ -252,6 +252,7 @@ assign townpenalty
         switch estimated_town_class=6  2.2 1 1
 
 assign costfactor
+    switch or highway=via_ferrata not via_ferrata_scale= 10000 # also ferratas mapped as paths
     multiply notcycleroutepenalty multiply noriverpenalty
     multiply notcyclewaypenalty multiply maxspeedpenalty
     multiply smoothnesspenalty multiply onewaypenalty

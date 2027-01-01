@@ -191,16 +191,14 @@ Usage note:
 
 ## 10) DEM elevation data (slope/hill rendering)
 
-- Build/runtime flows use DEM3-style `.hgt.zip` tiles and optional 1 arcsecond `.hgt.gz` tiles.
-- Default source in app/build pipeline:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Optional 1 arcsecond source:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- References:
-  - https://download.mapsforge.org/maps/dem/
+- Offline elevation files are built on the phone or the watch from Mapterhorn terrain tiles: Standard `.hgt.zip` (3 arcseconds, from zoom 10) and Detailed `.hgt.gz` (1 arcsecond, from zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- The phone's online elevation, online hillshade and online slope overlay read the same tiles.
+- Mapterhorn has no licence of its own. Its tiles combine open elevation sources, each under its own licence (for example Copernicus GLO-30, swisstopo, IGN, BEV and USGS 3DEP). Credits for every source:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Elevation files downloaded before (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) keep working until they are rebuilt:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) POI icon assets
@@ -235,7 +233,16 @@ Notes:
 - The app supports user-imported map/POI/GPX files.
 - Licensing and redistribution rights for user-provided files remain the user's responsibility.
 
-## 14) Practical compliance checklist
+## 14) Android robot
+
+- The phone app's menu shows the Android robot next to "Wear OS".
+- The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+- Sources:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android and Wear OS are trademarks of Google LLC.
+
+## 15) Practical compliance checklist
 
 - Keep a legal screen reachable from watch settings.
 - Keep `CREDITS_AND_THANKS.md` user-friendly and short.

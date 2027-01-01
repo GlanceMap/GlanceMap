@@ -16,6 +16,7 @@ import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.trailcore.oam.areasForLocation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import com.glancemap.trailcore.oam.OamDownloadCatalog as SharedOamDownloadCatalog
 
 data class DownloadUiState(
     val areas: List<OamDownloadArea> = OamDownloadCatalog.areas,
@@ -164,7 +166,7 @@ class DownloadViewModel(
         latitude: Double,
         longitude: Double,
     ): List<OamDownloadArea> {
-        val suggestedAreas = OamDownloadCatalog.areasForLocation(latitude, longitude)
+        val suggestedAreas = SharedOamDownloadCatalog.areasForLocation(latitude, longitude)
         _uiState.update {
             it.copy(suggestedAreaIds = suggestedAreas.map(OamDownloadArea::id))
         }

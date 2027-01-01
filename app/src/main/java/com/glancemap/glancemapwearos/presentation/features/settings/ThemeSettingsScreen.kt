@@ -114,7 +114,7 @@ internal object ThemeOverlayGrouping {
     }
 }
 
-private data class OverlayGroupUi(
+internal data class OverlayGroupUi(
     val id: String,
     @StringRes val titleRes: Int,
     val overlays: List<ThemeListItem.Overlay>,
@@ -148,6 +148,8 @@ fun ThemeSettingsScreen(
 ) {
     val resources = LocalResources.current
     val listTokens = rememberSettingsListTokens()
+    val themeInfo = rememberThemeInfo(mapViewModel.mapChooser.settings)
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val themeItems by themeViewModel.themeItems.collectAsState()
     val expandedGroups = remember { mutableStateMapOf<String, Boolean>() }
     val selectedStyle =
@@ -259,8 +261,12 @@ fun ThemeSettingsScreen(
     )
 
     WearSettingsListScreen(listTokens = listTokens, horizontalAlignment = Alignment.CenterHorizontally) {
+        themeInfo.button(this)
         item {
-            GeneralSettingsShortcutChip(onClick = onOpenGeneralSettings)
+            GeneralSettingsShortcutChip(
+                onClick = onOpenGeneralSettings,
+                applyTopPadding = false,
+            )
         }
 
         item {
@@ -277,6 +283,7 @@ fun ThemeSettingsScreen(
                 checked = nightModeToggle?.enabled == true,
                 onCheckedChanged = { enabled ->
                     themeViewModel.setGlobalToggle(ThemeUiIds.NIGHT_MODE, enabled)
+                    noticeOfflineMapOnly()
                 },
                 label = stringResource(R.string.settings_night_mode),
                 secondaryLabel =
@@ -321,7 +328,10 @@ fun ThemeSettingsScreen(
                         selectedValue = it,
                         options = themePickerOptions,
                         secondaryLabel = selectedTheme?.name?.ifBlank { selectedTheme.id } ?: "-",
-                        onSelect = themeViewModel::setTheme,
+                        onSelect = {
+                            themeViewModel.setTheme(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
             }
@@ -359,7 +369,10 @@ fun ThemeSettingsScreen(
                         selectedValue = osMapStyleUi.selectedModeValue,
                         options = osMapStyleUi.modeOptions,
                         secondaryLabel = osMapStyleUi.selectedModeLabel,
-                        onSelect = themeViewModel::setMapStyle,
+                        onSelect = {
+                            themeViewModel.setMapStyle(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
                 item {
@@ -378,7 +391,10 @@ fun ThemeSettingsScreen(
                         selectedValue = osMapStyleUi.selectedVariantValue,
                         options = osMapStyleUi.variantOptions,
                         secondaryLabel = osMapStyleUi.selectedVariantLabel,
-                        onSelect = themeViewModel::setMapStyle,
+                        onSelect = {
+                            themeViewModel.setMapStyle(it)
+                            noticeOfflineMapOnly()
+                        },
                     )
                 }
             } else {
@@ -390,7 +406,10 @@ fun ThemeSettingsScreen(
                             selectedValue = it,
                             options = stylePickerOptions,
                             secondaryLabel = selectedStyle?.name?.ifBlank { selectedStyle.id } ?: "-",
-                            onSelect = themeViewModel::setMapStyle,
+                            onSelect = {
+                                themeViewModel.setMapStyle(it)
+                                noticeOfflineMapOnly()
+                            },
                         )
                     }
                 }
@@ -456,6 +475,7 @@ fun ThemeSettingsScreen(
                             onCheckedChanged = { _ ->
                                 if (canToggleOverlays) {
                                     themeViewModel.toggleOverlay(row.overlay.layerId)
+                                    noticeOfflineMapOnly()
                                 }
                             },
                             label = row.overlay.name.ifBlank { row.overlay.layerId },
@@ -496,7 +516,8 @@ private fun buildOverlayRows(
     return rows
 }
 
-private fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<OverlayGroupUi> {
+/** Our groups; inside each, the settings stay in the order the theme's creator gave them. */
+internal fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<OverlayGroupUi> {
     val buckets =
         linkedMapOf(
             "winter" to mutableListOf<ThemeListItem.Overlay>(),
@@ -523,7 +544,7 @@ private fun buildOverlayGroups(overlays: List<ThemeListItem.Overlay>): List<Over
             OverlayGroupUi(
                 id = id,
                 titleRes = titles.getValue(id),
-                overlays = list.sortedBy { it.name.lowercase(Locale.ROOT) },
+                overlays = list,
             )
         }
 }

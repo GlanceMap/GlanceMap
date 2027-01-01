@@ -1,0 +1,78 @@
+<resources>
+    <string name="map_layer_picker_map">"Carte"</string>
+    <string name="map_layer_picker_none">"Aucune carte"</string>
+    <string name="map_layer_picker_change">"Changer de carte"</string>
+    <string name="map_layer_picker_tab_offline">"Hors ligne (%1$d)"</string>
+    <string name="map_layer_picker_tab_online">"En ligne (%1$d)"</string>
+    <string name="map_layer_picker_search">"Rechercher des cartes"</string>
+    <string name="map_layer_picker_no_match">"Aucune carte trouvée."</string>
+    <string name="map_layer_picker_no_offline">"Aucune carte hors ligne pour le moment. Ajoutez-en depuis la bibliothèque."</string>
+    <string name="map_layer_picker_search_compare">Rechercher des cartes à comparer</string>
+    <string name="map_layer_picker_group_offline">Hors ligne</string>
+    <string name="map_layer_picker_group_online">En ligne</string>
+    <string name="map_layer_no_map">Aucune carte</string>
+    <string name="map_layer_no_map_detail">Uniquement vos itinéraires, POI et position</string>
+    <string name="map_layer_picker_imagery_date_unknown">"Date inconnue · en ligne"</string>
+    <string name="map_layer_overlays_title">Superpositions</string>
+    <string name="map_layer_overlay_seamarks">Balisage</string>
+    <string name="map_layer_overlay_seamarks_note">Balisage maritime d’OpenSeaMap. Ne pas utiliser pour naviguer.</string>
+    <string name="map_layer_overlay_unavailable_offline">Les superpositions nécessitent Internet.</string>
+    <string name="map_layer_overlay_unavailable_3d">Pas affiché en 3D.</string>
+    <string name="map_layer_picker_not_for_navigation">Ne pas utiliser pour naviguer</string>
+    <string name="map_layer_overlay_unavailable_offline_base">Choisissez d’abord une carte de base en ligne.</string>
+    <string name="map_layer_overlay_unavailable_radar_area">Seulement sur les États-Unis continentaux et l’Europe.</string>
+    <string name="map_layer_overlay_unavailable_lightning_area">Seulement en Europe et en Afrique.</string>
+    <string name="map_layer_overlay_hiking_routes">Randonnée</string>
+    <string name="map_layer_overlay_hiking_routes_note">Itinéraires de randonnée balisés de Waymarked Trails.</string>
+    <string name="map_layer_overlay_winter_routes">Itinéraires d’hiver</string>
+    <string name="map_layer_overlay_winter_routes_note">Itinéraires de ski de randonnée, raquettes et ski nordique de Waymarked Trails.</string>
+    <string name="map_layer_overlay_ski_pistes">Pistes de ski</string>
+    <string name="map_layer_overlay_ski_pistes_note">Pistes et remontées d’OpenSnowMap.</string>
+    <string name="map_layer_overlay_gps_traces">Traces GPS</string>
+    <string name="map_layer_overlay_gps_traces_note">Traces GPS publiques d’OpenStreetMap. Pas toujours un sentier.</string>
+    <string name="map_layer_overlay_parks">Parcs et réserves</string>
+    <string name="map_layer_overlay_parks_note">Parcs et réserves seulement en France, en Suisse, en Bavière et en Norvège. Pas de couleur ne veut pas dire pas de règles : vérifiez sur place.</string>
+    <string name="map_layer_overlay_quiet_zones">Zones de tranquillité</string>
+    <string name="map_layer_overlay_quiet_zones_note">Seulement en Suisse et dans des parties du Tyrol. N’y entrez pas ou restez sur les sentiers, souvent seulement en hiver (Tyrol : recommandé du 1er décembre au 15 avril). Pas de couleur ne veut pas dire pas de règles : vérifiez sur place.</string>
+    <string name="map_layer_overlay_unavailable_parks_area">Pas de données de parcs ici : seulement France, Suisse, Bavière et Norvège. Vérifiez les règles locales.</string>
+    <string name="map_layer_overlay_unavailable_quiet_zones_area">Pas de données ici : seulement la Suisse et des parties du Tyrol. Vérifiez les règles locales.</string>
+    <string name="map_layer_overlay_slope_note">Pentes dès 15°, d’après les données d’altitude. Jugez toujours le terrain vous-même.</string>
+    <string name="map_layer_overlay_unavailable_no_elevation">Nécessite des données d’altitude : téléchargez-les avec une carte ou activez l’altitude en ligne.</string>
+
+
+
+    <string name="map_layer_quick_hillshade">Ombrage</string>
+
+
+
+    <string name="map_layer_overlays_add">Ajouter des superpositions</string>
+
+
+
+    <string name="map_layer_overlays_edit">Modifier les superpositions</string>
+    <string name="map_layer_terrain_unavailable_vector_mbtiles">Pas de 3D sur les cartes MBTiles vectorielles. Utilisez une carte OAM, raster ou en ligne.</string>
+    <string name="map_layer_night_unavailable">Uniquement sur les cartes hors ligne.</string>
+    <string name="map_layer_contours_unavailable">Seulement sur les cartes MBTiles. Les autres ont les leurs ou n’en ont pas.</string>
+    <string name="map_layer_contours_unavailable_mbtiles">Pas sur cette carte. Les courbes de niveau nécessitent une carte vectorielle OpenMapTiles.</string>
+    <string name="map_layer_contours_unavailable_no_elevation">Pas de données d’altitude ici. Dans la Bibliothèque, ouvrez le menu de la carte et touchez « Télécharger les données d’altitude et d’itinéraire ».</string>
+    <string name="map_layer_hillshade_unavailable">Pas sur les cartes MBTiles ni sans carte. Sur les cartes MBTiles vectorielles, utilisez « Courbes ».</string>
+    <string name="map_layer_buildings_unavailable">Uniquement sur OpenFreeMap</string>
+    <string name="map_layer_overlay_names">Noms</string>
+    <string name="map_layer_overlay_names_note">Sommets avec leur altitude, cols, lieux et lacs d’OpenFreeMap.</string>
+    <string name="map_layer_overlay_unavailable_own_names">Cette carte a ses propres noms. À utiliser sur les cartes satellite ou en images.</string>
+    <string name="map_layer_overlays_more">%1$d de plus</string>
+    <string name="map_layer_overlays_more_on">actives : %1$d</string>
+    <string name="map_layer_overlays_less">Moins</string>
+    <string name="map_layer_overlays_hidden_count">Masquées : %1$d</string>
+    <string name="map_layer_quick_magnifier">Loupe</string>
+    <string name="map_layer_magnifier_note">Un appui long agrandit la carte au lieu de l’action habituelle.</string>
+    <string name="map_layer_tiles_edit">Modifier les raccourcis et superpositions</string>
+    <string name="map_layer_tile_hidden">Bouton « %1$s » masqué. Maintenez n’importe quel bouton pour le retrouver.</string>
+    <string name="map_layer_tile_hidden_still_on">« %1$s » est activé : son bouton reste tant que vous ne le désactivez pas.</string>
+    <string name="map_layer_tile_undo">Annuler</string>
+    <plurals name="map_layer_hidden_tiles_hint">
+        <item quantity="one">%1$d autre bouton. Maintenez n’importe quel bouton pour l’ajouter.</item>
+        <item quantity="many">%1$d autres boutons. Maintenez n’importe quel bouton pour les ajouter.</item>
+        <item quantity="other">%1$d autres boutons. Maintenez n’importe quel bouton pour les ajouter.</item>
+    </plurals>
+</resources>

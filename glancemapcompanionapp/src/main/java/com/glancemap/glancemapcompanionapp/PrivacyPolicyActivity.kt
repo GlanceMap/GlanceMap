@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
+import com.glancemap.glancemapcompanionapp.localization.PhoneAppLanguageSettings
 import com.glancemap.glancemapcompanionapp.ui.theme.GlanceMapTheme
 import com.glancemap.shared.transfer.TransferDataLayerContract
 
@@ -69,8 +70,16 @@ class PrivacyPolicyActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        PhoneAppLanguageSettings.applyLegacy(this)
         super.onCreate(savedInstanceState)
-        val document = intent.toLegalDocumentOrNull()
+        val document =
+            if (intent.action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
+                intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE
+            ) {
+                COMPANION_CREDITS_AND_LEGAL_DOCUMENTS.first()
+            } else {
+                intent.toLegalDocumentOrNull()
+            }
         title = document?.let { getString(it.documentTitleResId) } ?: getString(R.string.settings_credits_legal_title)
 
         setContent {
@@ -119,7 +128,7 @@ private fun CreditsAndLegalScreen(
         ) {
             FilledTonalIconButton(
                 onClick = onBack,
-                colors = companionTonalIconButtonColors(),
+                colors = CompanionTonalIconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -161,7 +170,6 @@ private fun CreditsAndLegalScreen(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 private fun CreditsAndLegalIntro(versionLabel: String) {
     Text(
@@ -198,7 +206,7 @@ private fun LegalDocumentScreen(
         ) {
             FilledTonalIconButton(
                 onClick = onBack,
-                colors = companionTonalIconButtonColors(),
+                colors = CompanionTonalIconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -295,7 +303,7 @@ private fun openPrivacyContactEmail(context: Context) {
 }
 
 @Composable
-private fun companionTonalIconButtonColors() =
+private fun CompanionTonalIconButtonColors() =
     IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

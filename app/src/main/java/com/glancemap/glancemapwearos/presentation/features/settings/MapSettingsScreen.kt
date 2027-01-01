@@ -81,6 +81,7 @@ fun MapSettingsScreen(
                 ?.enabled
                 ?: false
         }
+    val noticeOfflineMapOnly = rememberOfflineMapOnlyNotice()
     val hillShadingChecked = hillShadingEnabled && hillShadingSupported
     val hillShadingSecondaryLabel =
         when {
@@ -285,7 +286,10 @@ fun MapSettingsScreen(
             item {
                 SettingsToggleChip(
                     checked = hiking3dThemeSelected,
-                    onCheckedChanged = themeViewModel::setHiking3dThemeEnabled,
+                    onCheckedChanged = {
+                        themeViewModel.setHiking3dThemeEnabled(it)
+                        noticeOfflineMapOnly()
+                    },
                     label = stringResource(R.string.map_terrain_3d_hiking_theme),
                 )
             }
@@ -316,6 +320,13 @@ fun MapSettingsScreen(
                 label = stringResource(R.string.map_zoom),
                 secondaryLabel = stringResource(R.string.map_open_zoom_settings),
                 onClick = { navController.navigate(WatchRoutes.MAP_ZOOM_SETTINGS) },
+            )
+        }
+        item {
+            SettingsSectionChip(
+                label = "Online maps",
+                secondaryLabel = "Open online map settings",
+                onClick = { navController.navigate(WatchRoutes.ONLINE_MAP_SETTINGS) },
             )
         }
     }

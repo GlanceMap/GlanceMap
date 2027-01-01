@@ -13,16 +13,14 @@ import com.glancemap.glancemapwearos.core.cache.AppDerivedCacheCleaner
 import com.glancemap.glancemapwearos.core.cache.AppDerivedCacheCleanupResult
 import com.glancemap.glancemapwearos.core.maps.Dem3CoverageUtils
 import com.glancemap.glancemapwearos.core.maps.DemCoverageSummary
-import com.glancemap.glancemapwearos.core.maps.DemSignatureStore
 import com.glancemap.glancemapwearos.core.maps.DemSource
 import com.glancemap.glancemapwearos.core.maps.GeoBounds
-import com.glancemap.glancemapwearos.core.maps.geoBoundsOrNull
+import com.glancemap.glancemapwearos.core.maps.OnlineData
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
+import com.glancemap.glancemapwearos.core.maps.offlineMapPathOf
+import com.glancemap.glancemapwearos.core.maps.onlineMapOf
 import com.glancemap.glancemapwearos.core.maps.theme.validateExternalRenderTheme
 import com.glancemap.glancemapwearos.core.routing.RoutingCoverageUtils
-import com.glancemap.glancemapwearos.core.routing.isRoutingSegmentFileName
-import com.glancemap.glancemapwearos.core.routing.routingSegmentBounds
-import com.glancemap.glancemapwearos.core.routing.routingSegmentPartFile
-import com.glancemap.glancemapwearos.core.routing.routingSegmentsDir
 import com.glancemap.glancemapwearos.core.service.diagnostics.MapHotPathDiagnostics
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
 import com.glancemap.glancemapwearos.data.repository.MapRepositoryImpl
@@ -35,6 +33,10 @@ import com.glancemap.glancemapwearos.domain.model.maps.theme.ThemeUiIds
 import com.glancemap.glancemapwearos.domain.model.maps.theme.mapsforge.MapsforgeThemeCatalog
 import com.glancemap.glancemapwearos.presentation.SyncManager
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapChooser
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapLayerOwner
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapTiles
+import com.glancemap.glancemapwearos.presentation.features.maps.online.createOnlineElevation
 import com.glancemap.glancemapwearos.presentation.features.maps.theme.bundled.BundledAssetThemeComposer
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateMagneticMotionFallback
 import com.glancemap.glancemapwearos.presentation.features.navigate.StartupLocationWaitMessage
@@ -59,57 +61,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.android.view.MapView
-import org.mapsforge.map.reader.MapFile
 import java.io.File
-import java.util.Locale
-
-data class MapFileState(
-    val name: String,
-    val path: String,
-    val bounds: GeoBounds? = null,
-    val demCoverageKnown: Boolean = false,
-    val demRequiredTiles: Int = 0,
-    val demAvailableTiles: Int = 0,
-    val demReady: Boolean = false,
-    val demCombinedCoverageKnown: Boolean = false,
-    val demCombinedRequiredTiles: Int = 0,
-    val demCombinedAvailableTiles: Int = 0,
-    val demDetailedAvailableTiles: Int = 0,
-    val demStandardAvailableTiles: Int = 0,
-    val routingCoverageKnown: Boolean = false,
-    val routingRequiredSegments: Int = 0,
-    val routingAvailableSegments: Int = 0,
-    val routingReady: Boolean = false,
-)
-
-data class RoutingPackFileState(
-    val name: String,
-    val path: String,
-    val sizeBytes: Long,
-    val modifiedAtMillis: Long,
-    val bounds: GeoBounds? = null,
-)
-
-data class DemTileFileState(
-    val name: String,
-    val path: String,
-    val sizeBytes: Long,
-    val source: DemSource,
-)
-
-private fun isDemTileFileName(name: String): Boolean {
-    val lower = name.lowercase(Locale.ROOT)
-    return lower.endsWith(".hgt") ||
-        lower.endsWith(".hgt.zip") ||
-        lower.endsWith(".hgt.gz") ||
-        lower.endsWith(".hgt.missing")
-}
-
-private data class OfflineViewportSnapshot(
-    val contextKey: String,
-    val center: LatLong,
-    val zoomLevel: Int,
-)
 
 internal enum class MapAppearanceIndicatorRequest {
     INITIAL_MAP_LOAD,
@@ -195,38 +147,6 @@ internal suspend fun <T> awaitInitialFirstVisibleAfterTimeout(
     return checkNotNull(firstVisible)
 }
 
-internal fun buildOfflineStartCenterContextKey(
-    selectedMapPath: String?,
-    activeGpxDetails: List<GpxTrackDetails>,
-): String {
-    val normalizedMapPath = selectedMapPath?.trim().orEmpty()
-    val gpxIds =
-        activeGpxDetails
-            .asSequence()
-            .map { it.id }
-            .sorted()
-            .joinToString(separator = "|")
-
-    return when {
-        normalizedMapPath.isEmpty() -> "gpx=$gpxIds"
-        gpxIds.isEmpty() -> "map=$normalizedMapPath"
-        else -> "map=$normalizedMapPath;gpx=$gpxIds"
-    }
-}
-
-internal fun shouldForceOfflineStartCenterForContext(
-    contextKey: String,
-    hasActiveGpx: Boolean,
-    appliedContextKey: String?,
-    forcedContextKey: String?,
-    savedViewportContextKey: String?,
-): Boolean =
-    when {
-        savedViewportContextKey == contextKey -> false
-        forcedContextKey == contextKey -> true
-        else -> hasActiveGpx && appliedContextKey != contextKey
-    }
-
 internal fun shouldClearFailedMapSelection(
     failedPath: String,
     selectedPath: String?,
@@ -276,6 +196,25 @@ class MapViewModel(
         settingsRepository.selectedMapPath
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** Which map is drawn: [selectedMapPath], or an online map standing in for it. */
+    internal val mapChooser =
+        OnlineMapChooser(
+            settings = settingsRepository.onlineMaps,
+            chosenMap = selectedMapPath,
+            areas = { mapFiles.value.associate { it.path to it.bounds } },
+            installedAreas = { installedMapBounds.value },
+            scope = viewModelScope,
+        )
+
+    internal val onlineElevation =
+        viewModelScope.createOnlineElevation(
+            context.applicationContext,
+            settingsRepository,
+            themeRepository,
+            mapChooser.shownMap,
+            onAreaAdded = ::refreshMapLayer,
+        )
+
     private val _mapTerrainUnavailable = MutableStateFlow<String?>(null)
     val mapTerrainUnavailable: StateFlow<String?> = _mapTerrainUnavailable.asStateFlow()
     private var mapSelectionJob: Job? = null
@@ -312,6 +251,7 @@ class MapViewModel(
     private var pendingExternalCacheClear: Boolean = false
 
     private var mapHolder: MapHolder? = null
+    private var onlineMap: OnlineMapLayerOwner? = null
 
     // Navigate and its MapView can be recreated during the same compass interference episode.
     internal var navigateMagneticMotionFallback: NavigateMagneticMotionFallback? = null
@@ -319,11 +259,7 @@ class MapViewModel(
     private var latestZoomMin: Int? = null
     private var latestZoomMax: Int? = null
     private var initialMapLoadIndicatorPending: Boolean = true
-    private var offlineStartCenterContextKey: String? = null
-    private var offlineStartCenterApplied: Boolean = false
-    private var offlineViewportSnapshot: OfflineViewportSnapshot? = null
-    private var lastObservedSelectedMapPath: String? = null
-    private var forcedOfflineStartCenterContextKey: String? = null
+    private val offlineStartCenter = OfflineStartCenterTracker()
     private var selectedDemSourceForCoverage: DemSource = DemSource.DEFAULT
     private var mapMetadataLoadJob: Job? = null
     private var mapMetadataLoadGeneration: Long = 0L
@@ -334,15 +270,17 @@ class MapViewModel(
 
         selectedMapPath
             .onEach { newPath ->
-                handleSelectedMapPathChanged(newPath)
-                requestMapLayerUpdate(newPath)
+                offlineStartCenter.onSelectedMapPathChanged(newPath)
             }.launchIn(viewModelScope)
+        mapChooser.shownMap
+            .onEach { newPath -> requestMapLayerUpdate(newPath) }
+            .launchIn(viewModelScope)
 
         settingsRepository.offlineMode
             .distinctUntilChanged()
             .onEach { offlineMode ->
                 if (!offlineMode) {
-                    clearOfflineViewportMemory()
+                    offlineStartCenter.clearViewportMemory()
                 }
             }.launchIn(viewModelScope)
 
@@ -453,6 +391,7 @@ class MapViewModel(
         val holder = MapHolder(mv, renderer)
 
         mapHolder = holder
+        onlineMap = OnlineMapTiles.createLayerOwner(appContext, mv)
         initialMapLoadIndicatorPending = true
         MapHotPathDiagnostics.recordEvent(
             stage = "map_lifecycle",
@@ -463,7 +402,7 @@ class MapViewModel(
         )
 
         setMapRenderer(renderer)
-        requestMapLayerUpdate(selectedMapPath.value)
+        requestMapLayerUpdate(mapChooser.shownMap.value)
 
         return holder
     }
@@ -481,6 +420,8 @@ class MapViewModel(
         rendererWorkJobGeneration = null
         rendererConfigJob?.cancel()
         rendererConfigJob = null
+        onlineMap?.show(null)
+        onlineMap = null
         mapHolder?.renderer?.destroy()
         runCatching { mapHolder?.mapView?.destroyAll() }
         mapHolder = null
@@ -496,94 +437,36 @@ class MapViewModel(
     fun shouldApplyOfflineStartCenter(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
-    ): Boolean {
-        val contextKey = buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails)
-        if (offlineStartCenterContextKey != contextKey) {
-            offlineStartCenterContextKey = contextKey
-            offlineStartCenterApplied = false
-            if (activeGpxDetails.isNotEmpty()) {
-                forcedOfflineStartCenterContextKey = contextKey
-            }
-        }
-        return !offlineStartCenterApplied
-    }
+    ): Boolean = offlineStartCenter.shouldApply(selectedMapPath, activeGpxDetails)
 
     fun markOfflineStartCenterHandled(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
-    ) {
-        offlineStartCenterContextKey =
-            buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails)
-        offlineStartCenterApplied = true
-    }
+    ) = offlineStartCenter.markHandled(selectedMapPath, activeGpxDetails)
 
-    fun resetOfflineStartCenterTracking() {
-        offlineStartCenterContextKey = null
-        offlineStartCenterApplied = false
-    }
-
-    private fun clearOfflineViewportMemory() {
-        offlineViewportSnapshot = null
-        forcedOfflineStartCenterContextKey = null
-        resetOfflineStartCenterTracking()
-    }
+    fun resetOfflineStartCenterTracking() = offlineStartCenter.resetTracking()
 
     fun shouldForceOfflineStartCenter(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
-    ): Boolean {
-        val contextKey = buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails)
-        return shouldForceOfflineStartCenterForContext(
-            contextKey = contextKey,
-            hasActiveGpx = activeGpxDetails.isNotEmpty(),
-            appliedContextKey = offlineStartCenterContextKey,
-            forcedContextKey = forcedOfflineStartCenterContextKey,
-            savedViewportContextKey = offlineViewportSnapshot?.contextKey,
-        )
-    }
+    ): Boolean = offlineStartCenter.shouldForce(selectedMapPath, activeGpxDetails)
 
     fun consumeForcedOfflineStartCenter(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
-    ) {
-        val contextKey = buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails)
-        if (forcedOfflineStartCenterContextKey == contextKey) {
-            forcedOfflineStartCenterContextKey = null
-        }
-    }
+    ) = offlineStartCenter.consumeForced(selectedMapPath, activeGpxDetails)
 
     fun saveOfflineViewport(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
         center: LatLong?,
         zoomLevel: Int,
-    ) {
-        val canSave = offlineStartCenterApplied && center?.hasFiniteCoordinates() == true
-        if (canSave) {
-            offlineViewportSnapshot =
-                OfflineViewportSnapshot(
-                    contextKey = buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails),
-                    center = checkNotNull(center),
-                    zoomLevel = zoomLevel,
-                )
-        }
-    }
+    ) = offlineStartCenter.saveViewport(selectedMapPath, activeGpxDetails, center, zoomLevel)
 
     fun restoreOfflineViewport(
         selectedMapPath: String?,
         activeGpxDetails: List<GpxTrackDetails>,
-    ): Pair<LatLong, Int>? {
-        val snapshot = offlineViewportSnapshot
-        val contextKey = buildOfflineStartCenterContextKey(selectedMapPath, activeGpxDetails)
-        return if (
-            snapshot != null &&
-            snapshot.contextKey == contextKey
-        ) {
-            snapshot.center to snapshot.zoomLevel
-        } else {
-            null
-        }
-    }
+    ): Pair<LatLong, Int>? = offlineStartCenter.restoreViewport(selectedMapPath, activeGpxDetails)
 
     fun getCurrentMapCenter(): LatLong? =
         mapHolder
@@ -591,85 +474,7 @@ class MapViewModel(
             ?.model
             ?.mapViewPosition
             ?.center
-            ?: offlineViewportSnapshot?.center
-
-    private fun LatLong.hasFiniteCoordinates(): Boolean = latitude.isFinite() && longitude.isFinite()
-
-    private fun readMapBounds(file: File): GeoBounds? =
-        runCatching {
-            val map = MapFile(file)
-            val bbox =
-                try {
-                    map.boundingBox()
-                } finally {
-                    runCatching { map.close() }
-                }
-            geoBoundsOrNull(
-                minLat = bbox.minLatitude,
-                maxLat = bbox.maxLatitude,
-                minLon = bbox.minLongitude,
-                maxLon = bbox.maxLongitude,
-            )
-        }.onFailure { error ->
-            Log.w("MapViewModel", "Failed reading map bounds for ${file.absolutePath}", error)
-        }.getOrNull()
-
-    private fun buildMapFileState(
-        file: File,
-        demSource: DemSource,
-    ): MapFileState {
-        // Download status must represent the selected quality only. Runtime consumers use
-        // readFallbackOrder(), but treating Standard as "Detailed ready" here would turn the map
-        // icon green and prevent the user from downloading the selected Detailed terrain.
-        val coverage =
-            Dem3CoverageUtils.coverageForMap(context, file, sources = listOf(demSource))
-        val detailedCoverage =
-            Dem3CoverageUtils.coverageForMap(context, file, sources = listOf(DemSource.MAPZEN_SKADI_1S))
-        val standardCoverage =
-            Dem3CoverageUtils.coverageForMap(context, file, sources = listOf(DemSource.MAPSFORGE_DEM3))
-        val combinedCoverage =
-            Dem3CoverageUtils.coverageForMap(context, file, sources = DemSource.LOAD_PRIORITY)
-        val routingCoverage = RoutingCoverageUtils.coverageForMap(context, file)
-
-        return MapFileState(
-            name = file.name,
-            path = file.absolutePath,
-            bounds = readMapBounds(file),
-            demCoverageKnown = coverage.isCoverageKnown,
-            demRequiredTiles = coverage.requiredTiles,
-            demAvailableTiles = coverage.availableTiles,
-            demReady = coverage.isReady,
-            demCombinedCoverageKnown = combinedCoverage.isCoverageKnown,
-            demCombinedRequiredTiles = combinedCoverage.requiredTiles,
-            demCombinedAvailableTiles = combinedCoverage.availableTiles,
-            demDetailedAvailableTiles = detailedCoverage.availableTiles,
-            demStandardAvailableTiles = standardCoverage.availableTiles,
-            routingCoverageKnown = routingCoverage.isCoverageKnown,
-            routingRequiredSegments = routingCoverage.requiredSegments,
-            routingAvailableSegments = routingCoverage.availableSegments,
-            routingReady = routingCoverage.isReady,
-        )
-    }
-
-    private fun buildLightMapFileState(file: File): MapFileState =
-        MapFileState(
-            name = file.name,
-            path = file.absolutePath,
-        )
-
-    private fun buildInitialMapFileState(
-        file: File,
-        previous: MapFileState?,
-        preserveExistingCoverage: Boolean,
-    ): MapFileState =
-        if (preserveExistingCoverage && previous != null) {
-            previous.copy(
-                name = file.name,
-                path = file.absolutePath,
-            )
-        } else {
-            buildLightMapFileState(file)
-        }
+            ?: offlineStartCenter.savedCenter
 
     private fun applyLatestZoomBounds(reason: String) {
         val zoomMin = latestZoomMin
@@ -753,7 +558,8 @@ class MapViewModel(
                 renderer
                     ?.hillshadeTerrainUnavailableEvent
                     ?.onEach { event ->
-                        _hillshadeTerrainUnavailableEvent.value = event
+                        val onItsWay = OnlineData.elevation && isOnlineMapSelection(mapChooser.shownMap.value)
+                        _hillshadeTerrainUnavailableEvent.value = event.takeUnless { onItsWay }
                         event?.let {
                             TerrainDiagnostics.record(
                                 event = "terrain_unavailable_forwarded",
@@ -844,19 +650,20 @@ class MapViewModel(
             if (files.isEmpty()) _installedMapBounds.value = emptyList()
 
             val currentPath = selectedMapPath.value
-            if (currentPath != null && files.none { it.absolutePath == currentPath }) {
+            val isMissingFile = currentPath != null && files.none { it.absolutePath == currentPath }
+            if (isMissingFile && !isOnlineMapSelection(currentPath)) {
                 settingsRepository.setSelectedMapPath(null)
             }
 
             // Force refresh path/signature checks (handles file replacement with same path).
-            requestMapLayerUpdate(selectedMapPath.value)
+            requestMapLayerUpdate(mapChooser.shownMap.value)
 
             mapMetadataLoadJob =
                 viewModelScope.launch {
                     delay(RICH_MAP_METADATA_DEFER_MS)
                     val states =
                         withContext(Dispatchers.IO) {
-                            files.map { file -> buildMapFileState(file, demSource) }
+                            files.map { file -> buildMapFileState(context, file, demSource) }
                         }
                     if (generation == mapMetadataLoadGeneration) {
                         _mapFiles.value = states
@@ -868,52 +675,14 @@ class MapViewModel(
 
     fun loadRoutingPackFiles() {
         viewModelScope.launch {
-            val states =
-                withContext(Dispatchers.IO) {
-                    routingSegmentsDir(context)
-                        .listFiles()
-                        ?.asSequence()
-                        ?.filter { it.isFile && isRoutingSegmentFileName(it.name) }
-                        ?.sortedBy { it.name.lowercase() }
-                        ?.map { file ->
-                            RoutingPackFileState(
-                                name = file.name,
-                                path = file.absolutePath,
-                                sizeBytes = file.length(),
-                                modifiedAtMillis = file.lastModified(),
-                                bounds = routingSegmentBounds(file.name),
-                            )
-                        }?.toList()
-                        .orEmpty()
-                }
+            val states = withContext(Dispatchers.IO) { listRoutingPackFiles(context) }
             _routingPackFiles.value = states
         }
     }
 
     fun loadDemTileFiles() {
         viewModelScope.launch {
-            val states =
-                withContext(Dispatchers.IO) {
-                    DemSource.entries
-                        .flatMap { source ->
-                            val root = Dem3CoverageUtils.demRootDir(context, source)
-                            root
-                                .walkTopDown()
-                                .maxDepth(3)
-                                .filter { it.isFile && isDemTileFileName(it.name) }
-                                .map { file ->
-                                    DemTileFileState(
-                                        name = file.name,
-                                        path = file.absolutePath,
-                                        sizeBytes = file.length(),
-                                        source = source,
-                                    )
-                                }.toList()
-                        }.sortedWith(
-                            compareBy<DemTileFileState> { it.source.ordinal }
-                                .thenBy { it.name.lowercase() },
-                        )
-                }
+            val states = withContext(Dispatchers.IO) { listDemTileFiles(context) }
             _demTileFiles.value = states
         }
     }
@@ -953,13 +722,7 @@ class MapViewModel(
 
     fun deleteRoutingPackFile(path: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val file = File(path)
-                if (file.exists() && isRoutingSegmentFileName(file.name)) {
-                    file.delete()
-                    routingSegmentPartFile(context, file.name).delete()
-                }
-            }
+            withContext(Dispatchers.IO) { deleteRoutingPackFileOnDisk(context, path) }
             RoutingCoverageUtils.clearCaches()
             loadRoutingPackFiles()
             loadMapFiles(preserveExistingCoverage = false)
@@ -968,15 +731,7 @@ class MapViewModel(
 
     fun deleteAllRoutingPackFiles() {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                routingSegmentsDir(context)
-                    .listFiles()
-                    ?.filter { it.isFile && isRoutingSegmentFileName(it.name) }
-                    ?.forEach { file ->
-                        file.delete()
-                        routingSegmentPartFile(context, file.name).delete()
-                    }
-            }
+            withContext(Dispatchers.IO) { deleteAllRoutingPackFilesOnDisk(context) }
             RoutingCoverageUtils.clearCaches()
             loadRoutingPackFiles()
             loadMapFiles(preserveExistingCoverage = false)
@@ -985,14 +740,7 @@ class MapViewModel(
 
     fun deleteDemTileFile(path: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val file = File(path)
-                if (file.exists() && isDemTileFileName(file.name)) {
-                    file.delete()
-                    File(file.parentFile, ".${file.name}.part").delete()
-                    DemSignatureStore.markDirty(context)
-                }
-            }
+            withContext(Dispatchers.IO) { deleteDemTileFileOnDisk(context, path) }
             Dem3CoverageUtils.clearCaches()
             loadDemTileFiles()
             loadMapFiles(preserveExistingCoverage = false)
@@ -1002,15 +750,7 @@ class MapViewModel(
 
     fun deleteAllDemTileFiles(source: DemSource) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val root = Dem3CoverageUtils.demRootDir(context, source)
-                root
-                    .walkTopDown()
-                    .maxDepth(3)
-                    .filter { it.isFile && (isDemTileFileName(it.name) || it.name.endsWith(".part")) }
-                    .forEach { it.delete() }
-                DemSignatureStore.markDirty(context)
-            }
+            withContext(Dispatchers.IO) { deleteAllDemTileFilesOnDisk(context, source) }
             Dem3CoverageUtils.clearCaches()
             loadDemTileFiles()
             loadMapFiles(preserveExistingCoverage = false)
@@ -1048,6 +788,7 @@ class MapViewModel(
 
     fun selectMapPath(path: String?) {
         mapSelectionJob?.cancel()
+        mapChooser.onMapPicked(path)
         _mapTerrainUnavailable.value = null
         mapSelectionJob =
             viewModelScope.launch {
@@ -1083,7 +824,7 @@ class MapViewModel(
     }
 
     fun refreshMapLayer() {
-        requestMapLayerUpdate(selectedMapPath.value)
+        requestMapLayerUpdate(mapChooser.shownMap.value)
     }
 
     suspend fun clearDerivedCaches(): AppDerivedCacheCleanupResult {
@@ -1291,6 +1032,7 @@ class MapViewModel(
 
     private fun requestMapLayerUpdate(path: String?) {
         pendingMapLayerPath = path?.trim()?.takeIf { it.isNotEmpty() }
+        onlineMap?.show(onlineMapOf(path))
         val previousPath = lastRequestedMapLayerPath
         lastRequestedMapLayerPath = pendingMapLayerPath
         pendingMapChangeIndicator =
@@ -1298,7 +1040,7 @@ class MapViewModel(
             (
                 !initialMapLoadIndicatorPending &&
                     previousPath != null &&
-                    pendingMapLayerPath != null &&
+                    offlineMapPathOf(pendingMapLayerPath) != null &&
                     previousPath != pendingMapLayerPath
             )
         MapHotPathDiagnostics.recordEvent(
@@ -1349,7 +1091,7 @@ class MapViewModel(
                 val showInitialMapLoadIndicator =
                     initialMapLoadIndicatorPending &&
                         !pendingExternalCacheClear &&
-                        !pendingMapLayerPath.isNullOrBlank()
+                        offlineMapPathOf(pendingMapLayerPath) != null
                 if (showInitialMapLoadIndicator) {
                     initialMapLoadIndicatorPending = false
                 }
@@ -1601,7 +1343,7 @@ class MapViewModel(
             renderer.onExternalCachesCleared()
             // Cancellation while waiting for renderer IO must leave this request pending.
             pendingExternalCacheClear = false
-            renderer.updateMapLayer(selectedMapPath.value)
+            renderer.updateMapLayer(mapChooser.shownMap.value)
             applyLatestZoomBounds(reason = "external_cache_clear")
         } else {
             renderer.updateMapLayer(pendingMapLayerPath)
@@ -1748,19 +1490,5 @@ class MapViewModel(
             mapView.width > 0 &&
             mapView.height > 0 &&
             mapView.hasWindowFocus()
-    }
-
-    private fun handleSelectedMapPathChanged(newPath: String?) {
-        val normalizedPath = newPath?.trim()?.takeIf { it.isNotEmpty() }
-        if (lastObservedSelectedMapPath == normalizedPath) return
-
-        val hadMeaningfulMapSelection =
-            lastObservedSelectedMapPath != null || normalizedPath != null
-        lastObservedSelectedMapPath = normalizedPath
-
-        if (hadMeaningfulMapSelection) {
-            resetOfflineStartCenterTracking()
-        }
-        forcedOfflineStartCenterContextKey = normalizedPath?.let { "map=$it" }
     }
 }

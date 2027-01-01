@@ -10,6 +10,9 @@ import java.security.MessageDigest
 import java.util.zip.CRC32
 
 internal interface PoiMetadataCodec<T> {
+    /** Raise it when what is stored, or how it was worked out, changes; older records are then read again. */
+    val version: Int get() = 1
+
     fun read(input: DataInputStream): T
 
     fun write(
@@ -28,8 +31,6 @@ internal class PoiMetadataDiskStore<T>(
     private val maxEntries: Int = 64,
 ) {
     companion object {
-        // Bump when the stored format or category/coverage interpretation changes.
-        private const val SCHEMA_VERSION = 1
         private const val MAX_ENTRY_BYTES = 256L * 1024L
     }
 
@@ -53,7 +54,7 @@ internal class PoiMetadataDiskStore<T>(
             require(ByteBuffer.wrap(bytes, payloadSize, Long.SIZE_BYTES).long == checksum)
             val value =
                 DataInputStream(ByteArrayInputStream(bytes, 0, payloadSize)).use { input ->
-                    require(input.readInt() == SCHEMA_VERSION)
+                    require(input.readInt() == codec.version)
                     require(input.readUTF() == file.absolutePath)
                     require(input.readUTF() == categoryKey(categoryIds))
                     require(input.readLong() == signature.size)
@@ -84,7 +85,7 @@ internal class PoiMetadataDiskStore<T>(
             val pending = File.createTempFile("poi-metadata-", ".tmp", directory)
             temporary = pending
             DataOutputStream(pending.outputStream().buffered()).use { output ->
-                output.writeInt(SCHEMA_VERSION)
+                output.writeInt(codec.version)
                 output.writeUTF(file.absolutePath)
                 output.writeUTF(categoryKey(categoryIds))
                 output.writeLong(signature.size)

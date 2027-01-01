@@ -50,4 +50,18 @@ class WorldWindStartCenterTest {
             assertEquals(LatLong(45.0, 6.0), center)
             assertEquals(6, reads)
         }
+
+    @Test
+    fun `an online map, which also covers 0,0, waits for a place with terrain`() =
+        runBlocking {
+            val world = BoundingBox(-85.0, -180.0, 85.0, 180.0)
+            val centers = ArrayDeque(listOf(LatLong(0.0, 0.0), LatLong(45.92, 6.87)))
+
+            val center =
+                awaitWorldWindStartCenter(world, intervalMs = 1, isUsable = { it.latitude > 40.0 }) {
+                    centers.removeFirst()
+                }
+
+            assertEquals(LatLong(45.92, 6.87), center)
+        }
 }

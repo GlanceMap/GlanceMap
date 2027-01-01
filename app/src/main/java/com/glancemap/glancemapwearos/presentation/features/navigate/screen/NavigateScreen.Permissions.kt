@@ -2,20 +2,28 @@
 package com.glancemap.glancemapwearos.presentation.features.navigate
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.location.config.CHANNEL_ID
 
 /**
  * A composable that remembers the state of location permissions.
@@ -77,64 +85,103 @@ internal fun hasForegroundLocationPermission(context: Context): Boolean {
     return fineGranted || coarseGranted
 }
 
+internal fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+
+/** True when the Stay notification can be shown: permission given, app and channel not blocked. */
+internal fun stayNotificationsAllowed(context: Context): Boolean =
+    hasNotificationPermission(context) &&
+        NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        context
+            .getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(CHANNEL_ID)
+            ?.importance != NotificationManager.IMPORTANCE_NONE
+
 /**
- * A composable that remembers the state of notification permissions.
+ * After repeated refusals Android answers a request with a refusal at once, without showing anything.
+ * It then also stops saying that the app should explain itself, as it does after a first refusal.
+ */
+internal fun notificationRequestNoLongerShown(
+    granted: Boolean,
+    explanationWanted: Boolean,
+): Boolean = !granted && !explanationWanted
+
+/** Whether only the watch settings can allow the Stay notification, because a request would show nothing. */
+internal fun notificationsNeedSettings(
+    permissionGiven: Boolean,
+    requestNoLongerShown: Boolean,
+    explanationWanted: Boolean,
+): Boolean = permissionGiven || (requestNoLongerShown && !explanationWanted)
+
+/**
+ * Remembers whether the Stay notification is allowed, checked again each time the app resumes
+ * because it can be changed in the watch settings.
  */
 @Composable
-fun rememberNotificationPermissionState(
+internal fun rememberNotificationPermissionState(
     context: Context,
     refreshKey: Any? = Unit,
     onPermissionResult: (Boolean) -> Unit = {},
 ): NotificationPermissionState {
-    // Notification permission is only required on API 33+
-    val isPermissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val activity = LocalActivity.current
+    val requestPreferences =
+        remember(context) { context.getSharedPreferences(STAY_PERMISSION_PREFS, Context.MODE_PRIVATE) }
+    var notificationsAllowed by remember(context) { mutableStateOf(stayNotificationsAllowed(context)) }
 
-    var hasNotificationPermission by remember {
-        mutableStateOf(
-            if (isPermissionRequired) {
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            },
-        )
+    fun explanationWanted(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            activity != null &&
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+
+    LifecycleResumeEffect(context, refreshKey) {
+        notificationsAllowed = stayNotificationsAllowed(context)
+        onPauseOrDispose { }
     }
 
-    LaunchedEffect(context, refreshKey) {
-        hasNotificationPermission =
-            !isPermissionRequired ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    fun onResult() {
+        notificationsAllowed = stayNotificationsAllowed(context)
+        onPermissionResult(notificationsAllowed)
     }
 
     val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
-            onResult = { isGranted ->
-                hasNotificationPermission = isGranted
-                onPermissionResult(isGranted)
-            },
-        )
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val noLongerShown = notificationRequestNoLongerShown(granted, explanationWanted())
+            requestPreferences.edit().putBoolean(STAY_REQUEST_NO_LONGER_SHOWN, noLongerShown).apply()
+            onResult()
+        }
+    val settingsLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { onResult() }
 
     return NotificationPermissionState(
-        hasNotificationPermission = hasNotificationPermission,
-        isPermissionRequired = isPermissionRequired,
+        notificationsAllowed = notificationsAllowed,
         launchPermissionRequest = {
-            if (isPermissionRequired) {
+            val needsSettings =
+                notificationsNeedSettings(
+                    permissionGiven = hasNotificationPermission(context),
+                    requestNoLongerShown = requestPreferences.getBoolean(STAY_REQUEST_NO_LONGER_SHOWN, false),
+                    explanationWanted = explanationWanted(),
+                )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !needsSettings) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                settingsLauncher.launch(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", context.packageName, null),
+                    ),
+                )
             }
         },
     )
 }
 
 /**
- * State holder for notification permission.
+ * State holder for the notifications Stay needs.
  */
-data class NotificationPermissionState(
-    val hasNotificationPermission: Boolean,
-    val isPermissionRequired: Boolean,
+internal data class NotificationPermissionState(
+    val notificationsAllowed: Boolean,
     val launchPermissionRequest: () -> Unit,
 )
 
@@ -185,5 +232,7 @@ internal fun rememberRecordingStartWithActivityPermission(
     }
 }
 
+private const val STAY_PERMISSION_PREFS = "stay_permission_prefs"
+private const val STAY_REQUEST_NO_LONGER_SHOWN = "notification_request_no_longer_shown"
 private const val RECORDING_PERMISSION_PREFS = "recording_permission_prefs"
 private const val RECORDING_ACTIVITY_PERMISSION_REQUESTED = "activity_recognition_requested"

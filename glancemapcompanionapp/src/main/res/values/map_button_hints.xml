@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_button_hint_tap">Tap</string>
+    <string name="map_button_hint_hold">Hold</string>
+    <string name="map_button_hint_center_title">Center button</string>
+    <string name="map_button_hint_center_tap">center the map; tap again for north up or heading up</string>
+    <string name="map_button_hint_center_hold">turn on auto-center</string>
+    <string name="map_button_hint_fullscreen_title">Full screen button</string>
+    <string name="map_button_hint_fullscreen_tap">leave full screen</string>
+    <string name="map_button_hint_fullscreen_hold">turn on automatic full screen</string>
+    <string name="map_button_hint_slide">Slide</string>
+    <string name="map_button_hint_magnifier_hold">enlarge the map above your finger</string>
+    <string name="map_button_hint_magnifier_slide">move around; lift to close</string>
+</resources>

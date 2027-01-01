@@ -23,6 +23,7 @@ data class DemCoverageSummary(
 object Dem3CoverageUtils {
     private const val TAG = "Dem3CoverageUtils"
     private const val DEM_SCAN_MAX_DEPTH = 6
+    private val DEM_FILE_ENDINGS = listOf(".hgt", ".hgt.gz", ".hgt.zip")
     private const val DEM_SIGNATURE_NONE = "DEM:NONE"
     private const val MAX_REQUIRED_TILE_CACHE_ENTRIES = 64
     private const val MAX_COVERAGE_CACHE_ENTRIES = 128
@@ -60,6 +61,10 @@ object Dem3CoverageUtils {
         mapFile: File,
         sources: List<DemSource> = DemSource.LOAD_PRIORITY,
     ): DemCoverageSummary {
+        if (isOnlineMapSelection(mapFile.path)) {
+            if (OnlineData.elevation) return DemCoverageSummary(1, 1, isCoverageKnown = true)
+            return installedCoverage(sources.map { demRootDir(context, it) })
+        }
         val mapSignature =
             mapSignatureOf(mapFile)
                 ?: return DemCoverageSummary(0, 0, isCoverageKnown = false)
@@ -108,6 +113,22 @@ object Dem3CoverageUtils {
                 coverageCache.trimTo(MAX_COVERAGE_CACHE_ENTRIES)
             }
         }
+    }
+
+    /** An online map has no area of its own, so any elevation data on the watch counts. */
+    internal fun installedCoverage(demRoots: List<File>): DemCoverageSummary {
+        val installed =
+            demRoots.sumOf { root ->
+                root.walkTopDown().maxDepth(DEM_SCAN_MAX_DEPTH).count { file ->
+                    val isTerrain = DEM_FILE_ENDINGS.any { file.name.endsWith(it, ignoreCase = true) }
+                    isTerrain && file.isFile && file.length() > 0L
+                }
+            }
+        return DemCoverageSummary(
+            requiredTiles = installed.coerceAtLeast(1),
+            availableTiles = installed,
+            isCoverageKnown = true,
+        )
     }
 
     fun isReadyForMap(
@@ -303,7 +324,7 @@ object Dem3CoverageUtils {
         return result
     }
 
-    private fun tileId(
+    internal fun tileId(
         lat: Int,
         lon: Int,
     ): String {

@@ -84,39 +84,6 @@ internal class WatchFileOps(
         isRoutingSegmentFileName(fileName) ||
             MapsforgeThemePackage.isTransferName(fileName)
 
-    suspend fun deleteLocalFile(fileName: String) {
-        runCatching {
-            when {
-                MapsforgeThemePackage.isTransferName(fileName) -> deleteThemeTransfer(fileName)
-                fileName.endsWith(".gpx", ignoreCase = true) -> container.gpxRepository.deleteGpxFile(fileName)
-                fileName.endsWith(".map", ignoreCase = true) -> {
-                    val safeName = sanitizeFileName(fileName)
-                    val mapPath = File(app.getDir("maps", Context.MODE_PRIVATE), safeName).absolutePath
-                    cleanupDemForMapPath(mapPath)
-                    container.mapRepository.deleteMapFile(mapPath)
-                }
-                fileName.endsWith(".poi", ignoreCase = true) -> {
-                    val safeName = sanitizeFileName(fileName)
-                    val poiPath = File(app.getDir("poi", Context.MODE_PRIVATE), safeName).absolutePath
-                    container.poiRepository.deletePoiFile(poiPath)
-                    container.syncManager.requestPoiSync()
-                }
-                isRoutingSegmentFileName(fileName) -> {
-                    val target = routingSegmentTargetFile(app.applicationContext, fileName)
-                    if (target.exists()) target.delete()
-                    routingSegmentPartFile(app.applicationContext, fileName).delete()
-                    container.syncManager.requestMapSync()
-                }
-                isDemFileName(fileName) -> {
-                    val target = demTargetFileForName(fileName)
-                    if (target.exists()) target.delete()
-                    demPartFileForName(fileName).delete()
-                    DemSignatureStore.markDirty(app.applicationContext)
-                }
-            }
-        }
-    }
-
     suspend fun listMapFilesWithBounds(): List<WatchMapWithBounds> {
         return container.mapRepository
             .listMapFiles()
@@ -447,6 +414,7 @@ internal class WatchFileOps(
             safeName.endsWith(".gpx", ignoreCase = true) -> container.syncManager.requestGpxSync()
             safeName.endsWith(".map", ignoreCase = true) -> container.syncManager.requestMapSync()
             safeName.endsWith(".poi", ignoreCase = true) -> container.syncManager.requestPoiSync()
+            isRoutingSegmentFileName(safeName) -> container.syncManager.requestMapSync()
             isDemFileName(safeName) -> {
                 DemSignatureStore.markDirty(app.applicationContext)
                 container.syncManager.requestMapSync()

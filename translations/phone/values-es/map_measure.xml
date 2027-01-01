@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_measure_height_difference">Desnivel</string>
+    <string name="map_measure_average_slope">Pendiente media %1$s, %2$s</string>
+    <string name="map_measure_show_drawing">Mostrar el dibujo</string>
+    <string name="map_measure_hide_drawing">Ocultar el dibujo</string>
+    <string name="map_measure_hint_card">Toque la tarjeta</string>
+    <string name="map_measure_hint_card_detail">ver el dibujo de la pendiente</string>
+</resources>

@@ -29,6 +29,9 @@ internal data class DemDownloadRequest(
     val target: File,
     val demRoot: File,
     val userAgent: String,
+    /** A 404 leaves a `.hgt.missing` marker; off for the Mapterhorn tiles an elevation file is built from. */
+    val markMissing: Boolean = true,
+    val validate: (File) -> Unit = ::validateDemTileFile,
 )
 
 internal fun downloadDemFile(
@@ -52,7 +55,7 @@ internal fun downloadDemFile(
         )
     onConnectionOpened(connection)
     try {
-        val response = prepareDemResponse(connection = connection, context = context, demRoot = request.demRoot)
+        val response = prepareDemResponse(connection = connection, context = context, request = request)
         val startingBytes = if (response.append) context.resumeOffset else 0L
         onProgress(startingBytes, response.expectedTotalBytes)
         copyDemResponse(
@@ -61,7 +64,7 @@ internal fun downloadDemFile(
             response = response,
             onProgress = onProgress,
         )
-        promoteAndValidateDemPart(context)
+        promoteAndValidateDemPart(context, request.validate)
         recordSavedDemTile(context = context, response = response)
     } finally {
         connection.disconnect()
@@ -117,10 +120,10 @@ private fun openDemConnection(
 private fun prepareDemResponse(
     connection: HttpURLConnection,
     context: DemDownloadContext,
-    demRoot: File,
+    request: DemDownloadRequest,
 ): DemDownloadResponse {
     val code = connection.responseCode
-    handleDemHttpError(code = code, context = context, demRoot = demRoot)
+    handleDemHttpError(code = code, context = context, demRoot = request.demRoot.takeIf { request.markMissing })
     val append = context.resumeOffset > 0L && code == HttpURLConnection.HTTP_PARTIAL
     if (context.resumeOffset > 0L && code == HttpURLConnection.HTTP_OK && context.part.exists()) {
         recordDemResumeRestart(context)
@@ -136,7 +139,7 @@ private fun prepareDemResponse(
 private fun handleDemHttpError(
     code: Int,
     context: DemDownloadContext,
-    demRoot: File,
+    demRoot: File?,
 ) {
     if (code in 200..299) return
     when (code) {
@@ -148,7 +151,7 @@ private fun handleDemHttpError(
 
 private fun markDemTileMissing(
     context: DemDownloadContext,
-    demRoot: File,
+    demRoot: File?,
 ) {
     context.part.delete()
     DemDownloadDiagnostics.record(
@@ -157,7 +160,7 @@ private fun markDemTileMissing(
             "source=${context.sourceId} tile=${context.tileName} code=404 action=missing " +
                 "url=${context.url.demDiagValue()}",
     )
-    createMissingDemMarker(target = context.target, demRoot = demRoot)
+    demRoot?.let { createMissingDemMarker(target = context.target, demRoot = it) }
     throw FileNotFoundException("HTTP 404 for ${context.url}")
 }
 

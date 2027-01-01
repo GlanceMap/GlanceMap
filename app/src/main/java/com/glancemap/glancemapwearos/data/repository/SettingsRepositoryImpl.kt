@@ -2,8 +2,6 @@ package com.glancemap.glancemapwearos.data.repository
 
 import android.content.Context
 import androidx.core.content.ContextCompat
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -12,7 +10,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.gpx.GpxElevationFilterDefaults
 import com.glancemap.glancemapwearos.core.maps.DemSource
@@ -24,9 +21,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
+import com.glancemap.trailcore.recording.RecordingSettings as Rec
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
-private const val RECORDING_DASHBOARD_SLOT_SEPARATOR = ","
+internal const val RECORDING_DASHBOARD_SLOT_SEPARATOR = ","
 
 internal val TERRAIN_3D_ENABLED = booleanPreferencesKey("terrain_3d_enabled")
 
@@ -55,19 +52,13 @@ private fun legacyZoomScaleMeters(zoom: Int): Int =
         latitudeDegrees = MAP_ZOOM_REPRESENTATIVE_LATITUDE_DEGREES,
     ).roundToInt()
 
-internal fun sanitizeMapLabelSize(size: String?): String =
-    when (size) {
-        SettingsRepository.MAP_LABEL_SIZE_SMALL,
-        SettingsRepository.MAP_LABEL_SIZE_DEFAULT,
-        SettingsRepository.MAP_LABEL_SIZE_LARGE,
-        SettingsRepository.MAP_LABEL_SIZE_EXTRA_LARGE,
-        -> size
-        else -> SettingsRepository.MAP_LABEL_SIZE_DEFAULT
-    }
-
 class SettingsRepositoryImpl private constructor(
     private val context: Context,
-) : SettingsRepository {
+) : SettingsRepository,
+    MapZoomGestureSettings by MapZoomGestureSettingsStore(context.dataStore) {
+    override val onlineMaps: OnlineMapSettings = OnlineMapSettingsStore(context.dataStore)
+    override val compassHint: CompassHintSettings = CompassHintSettingsStore(context.dataStore)
+
     private val markerStyleCachePrefs by lazy {
         context.getSharedPreferences(CACHE_PREFS_NAME, Context.MODE_PRIVATE)
     }
@@ -87,7 +78,7 @@ class SettingsRepositoryImpl private constructor(
         context.getSharedPreferences(DOWNLOAD_INFO_PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    private object PrefKeys {
+    internal object PrefKeys {
         val GPS_INTERVAL = longPreferencesKey("gps_interval")
         val AMBIENT_GPS_INTERVAL = longPreferencesKey("ambient_gps_interval")
         val WATCH_GPS_ONLY = booleanPreferencesKey("watch_gps_only")
@@ -96,12 +87,11 @@ class SettingsRepositoryImpl private constructor(
         val DIAGNOSTICS_CAPTURE_MODE = stringPreferencesKey("diagnostics_capture_mode")
         val GPS_PASSIVE_LOCATION_EXPERIMENT = booleanPreferencesKey("gps_passive_location_experiment")
         val GPS_DEBUG_TELEMETRY_POPUP_ENABLED = booleanPreferencesKey("gps_debug_telemetry_popup_enabled")
-        val GPS_USAGE_PROFILE = stringPreferencesKey("gps_usage_profile")
-        val RECORDING_SAMPLE_INTERVAL_SECONDS = intPreferencesKey("recording_sample_interval_seconds")
+        val GPS_USAGE_PROFILE = GpsUsagePreferenceKeys.PROFILE
+        val RECORDING_SAMPLE_INTERVAL_SECONDS = GpsUsagePreferenceKeys.RECORDING_SCREEN_ON_SECONDS
         val RECORDING_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("recording_screen_on_fixed_gps_interval_seconds")
-        val RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS =
-            intPreferencesKey("recording_screen_off_sample_interval_seconds")
+        val RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS = GpsUsagePreferenceKeys.RECORDING_SCREEN_OFF_SECONDS
         val RECORDING_SCREEN_OFF_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("recording_screen_off_fixed_gps_interval_seconds")
         val RECORDING_AUTO_PAUSE_MODE = stringPreferencesKey("recording_auto_pause_mode")
@@ -142,7 +132,7 @@ class SettingsRepositoryImpl private constructor(
         val RECORDING_EXTERNAL_HEART_RATE_NAME = stringPreferencesKey("recording_external_heart_rate_name")
         val RECORDING_EXTERNAL_RUN_POD_ADDRESS = stringPreferencesKey("recording_external_run_pod_address")
         val RECORDING_EXTERNAL_RUN_POD_NAME = stringPreferencesKey("recording_external_run_pod_name")
-        val ACTIVITY_PROFILE = stringPreferencesKey("activity_profile")
+        val ACTIVITY_PROFILE = GpsUsagePreferenceKeys.ACTIVITY_PROFILE
         val USER_WEIGHT_KG = floatPreferencesKey("user_weight_kg")
         val BACKPACK_WEIGHT_KG = floatPreferencesKey("backpack_weight_kg")
         val BIKE_WEIGHT_KG = floatPreferencesKey("bike_weight_kg")
@@ -163,16 +153,14 @@ class SettingsRepositoryImpl private constructor(
             intPreferencesKey("turn_by_turn_off_route_alert_threshold_meters")
         val TURN_BY_TURN_OFF_ROUTE_REPEAT_SECONDS =
             intPreferencesKey("turn_by_turn_off_route_repeat_seconds")
-        val TURN_BY_TURN_GPS_IN_AMBIENT_MODE =
-            booleanPreferencesKey("turn_by_turn_gps_in_ambient_mode")
+        val TURN_BY_TURN_GPS_IN_AMBIENT_MODE = GpsUsagePreferenceKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE
         val TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED =
             booleanPreferencesKey("turn_by_turn_screen_off_batching_enabled")
-        val TURN_BY_TURN_GPS_INTERVAL_SECONDS =
-            intPreferencesKey("turn_by_turn_gps_interval_seconds")
+        val RECORDING_NO_FIX_BACKOFF_ENABLED = booleanPreferencesKey("recording_no_fix_backoff_enabled")
+        val TURN_BY_TURN_GPS_INTERVAL_SECONDS = GpsUsagePreferenceKeys.TURN_BY_TURN_SCREEN_ON_SECONDS
         val TURN_BY_TURN_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("turn_by_turn_screen_on_fixed_gps_interval_seconds")
-        val TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS =
-            intPreferencesKey("turn_by_turn_screen_off_gps_interval_seconds")
+        val TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS = GpsUsagePreferenceKeys.TURN_BY_TURN_SCREEN_OFF_SECONDS
         val TURN_BY_TURN_SCREEN_OFF_FIXED_GPS_INTERVAL_SECONDS =
             intPreferencesKey("turn_by_turn_screen_off_fixed_gps_interval_seconds")
         val TURN_BY_TURN_BROUTER_GUIDE_BACK_ENABLED =
@@ -208,9 +196,6 @@ class SettingsRepositoryImpl private constructor(
         val LIVE_DISTANCE = booleanPreferencesKey("live_distance")
         val OFFLINE_MODE = booleanPreferencesKey("offline_mode")
         val DEM_SOURCE = stringPreferencesKey("dem_source")
-        val CROWN_ZOOM_ENABLED = booleanPreferencesKey("crown_zoom_enabled")
-        val MAP_PINCH_ZOOM_ENABLED = booleanPreferencesKey("map_pinch_zoom_enabled")
-        val CROWN_ZOOM_INVERTED = booleanPreferencesKey("crown_zoom_inverted")
         val GPX_TRACK_COLOR = intPreferencesKey("gpx_track_color")
         val GPX_TRACK_COLOR_MODE = stringPreferencesKey("gpx_track_color_mode")
         val GPX_TRACK_WIDTH = floatPreferencesKey("gpx_track_width")
@@ -334,9 +319,7 @@ class SettingsRepositoryImpl private constructor(
 
     override suspend fun setGpsUsageProfile(profile: String) {
         context.dataStore.edit { preferences ->
-            val selectedProfile =
-                profile.takeIf { it in allowedSelectableGpsUsageProfiles }
-                    ?: SettingsRepository.DEFAULT_GPS_USAGE_PROFILE
+            val selectedProfile = Rec.normalizeGpsUsageProfile(profile)
             val activityProfile = sanitizeActivityProfile(preferences[PrefKeys.ACTIVITY_PROFILE])
             if (selectedProfile == SettingsRepository.GPS_USAGE_PROFILE_CUSTOM) {
                 preferences[PrefKeys.GPS_USAGE_PROFILE] = selectedProfile
@@ -351,11 +334,12 @@ class SettingsRepositoryImpl private constructor(
 
     override val recordingSampleIntervalSeconds: Flow<Int> =
         context.dataStore.data.map {
-            it[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS]
-                .takeIf { seconds -> seconds in allowedScreenOnGpsIntervalsSeconds }
-                ?: defaultRecordingSampleIntervalSecondsForProfile(
+            sanitizeScreenOnGpsIntervalSeconds(
+                it[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS],
+                defaultRecordingSampleIntervalSecondsForProfile(
                     sanitizeActivityProfile(it[PrefKeys.ACTIVITY_PROFILE]),
-                )
+                ),
+            )
         }
 
     override val recordingScreenOnFixedGpsIntervalSeconds: Flow<Int> =
@@ -388,11 +372,7 @@ class SettingsRepositoryImpl private constructor(
                     defaultSeconds = defaultRecordingSampleIntervalSecondsForProfile(profile),
                 )
             val sanitized =
-                if (seconds in allowedScreenOnGpsIntervalsSeconds) {
-                    seconds
-                } else {
-                    defaultRecordingSampleIntervalSecondsForProfile(profile)
-                }
+                sanitizeScreenOnGpsIntervalSeconds(seconds, defaultRecordingSampleIntervalSecondsForProfile(profile))
             it[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS] = sanitized
             it[PrefKeys.RECORDING_SCREEN_ON_FIXED_GPS_INTERVAL_SECONDS] =
                 if (sanitized > 0) sanitized else rememberedFixedSeconds
@@ -532,31 +512,23 @@ class SettingsRepositoryImpl private constructor(
 
     override val recordingElevationSource: Flow<String> =
         context.dataStore.data.map {
-            it[PrefKeys.RECORDING_ELEVATION_SOURCE]
-                .takeIf { source -> source in allowedRecordingElevationSources }
-                ?: SettingsRepository.DEFAULT_RECORDING_ELEVATION_SOURCE
+            Rec.normalizeElevationSource(it[PrefKeys.RECORDING_ELEVATION_SOURCE])
         }
 
     override suspend fun setRecordingElevationSource(source: String) {
         context.dataStore.edit {
-            it[PrefKeys.RECORDING_ELEVATION_SOURCE] =
-                source.takeIf { candidate -> candidate in allowedRecordingElevationSources }
-                    ?: SettingsRepository.DEFAULT_RECORDING_ELEVATION_SOURCE
+            it[PrefKeys.RECORDING_ELEVATION_SOURCE] = Rec.normalizeElevationSource(source)
         }
     }
 
     override val recordingHeartRateSource: Flow<String> =
         context.dataStore.data.map {
-            it[PrefKeys.RECORDING_HEART_RATE_SOURCE]
-                .takeIf { source -> source in allowedRecordingHeartRateSources }
-                ?: SettingsRepository.DEFAULT_RECORDING_HEART_RATE_SOURCE
+            Rec.normalizeHeartRateSource(it[PrefKeys.RECORDING_HEART_RATE_SOURCE])
         }
 
     override suspend fun setRecordingHeartRateSource(source: String) {
         context.dataStore.edit {
-            it[PrefKeys.RECORDING_HEART_RATE_SOURCE] =
-                source.takeIf { candidate -> candidate in allowedRecordingHeartRateSources }
-                    ?: SettingsRepository.DEFAULT_RECORDING_HEART_RATE_SOURCE
+            it[PrefKeys.RECORDING_HEART_RATE_SOURCE] = Rec.normalizeHeartRateSource(source)
         }
     }
 
@@ -1005,6 +977,12 @@ class SettingsRepositoryImpl private constructor(
         context.dataStore.edit { it[PrefKeys.TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED] = enabled }
     }
 
+    override val recordingNoFixBackoffEnabled: Flow<Boolean> = context.dataStore.data.map(::noFixBackoffEnabled)
+
+    override suspend fun setRecordingNoFixBackoffEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PrefKeys.RECORDING_NO_FIX_BACKOFF_ENABLED] = enabled }
+    }
+
     override val turnByTurnGpsIntervalSeconds: Flow<Int> =
         context.dataStore.data.map {
             val profile = sanitizeActivityProfile(it[PrefKeys.ACTIVITY_PROFILE])
@@ -1428,9 +1406,7 @@ class SettingsRepositoryImpl private constructor(
     }
 
     override val compassConeAccuracyColorsEnabled: Flow<Boolean> =
-        context.dataStore.data.map {
-            it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] ?: true
-        }
+        context.dataStore.data.map { it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] ?: true }
 
     override suspend fun setCompassConeAccuracyColorsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[PrefKeys.COMPASS_CONE_ACCURACY_COLORS_ENABLED] = enabled }
@@ -1521,27 +1497,6 @@ class SettingsRepositoryImpl private constructor(
 
     override suspend fun setDemSource(source: DemSource) {
         context.dataStore.edit { it[PrefKeys.DEM_SOURCE] = source.id }
-    }
-
-    override val crownZoomEnabled: Flow<Boolean> = context.dataStore.data.map { it[PrefKeys.CROWN_ZOOM_ENABLED] ?: true }
-
-    override suspend fun setCrownZoomEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[PrefKeys.CROWN_ZOOM_ENABLED] = enabled }
-    }
-
-    override val mapPinchZoomEnabled: Flow<Boolean> =
-        context.dataStore.data.map {
-            it[PrefKeys.MAP_PINCH_ZOOM_ENABLED] ?: SettingsRepository.DEFAULT_MAP_PINCH_ZOOM_ENABLED
-        }
-
-    override suspend fun setMapPinchZoomEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[PrefKeys.MAP_PINCH_ZOOM_ENABLED] = enabled }
-    }
-
-    override val crownZoomInverted: Flow<Boolean> = context.dataStore.data.map { it[PrefKeys.CROWN_ZOOM_INVERTED] ?: true }
-
-    override suspend fun setCrownZoomInverted(inverted: Boolean) {
-        context.dataStore.edit { it[PrefKeys.CROWN_ZOOM_INVERTED] = inverted }
     }
 
     override val gpxTrackColor: Flow<Int> = context.dataStore.data.map { it[PrefKeys.GPX_TRACK_COLOR] ?: ContextCompat.getColor(context, R.color.default_gpx_track) }
@@ -2082,229 +2037,6 @@ class SettingsRepositoryImpl private constructor(
     }
 
     companion object {
-        private val allowedTimeFormats =
-            setOf(
-                SettingsRepository.TIME_FORMAT_24_HOUR,
-                SettingsRepository.TIME_FORMAT_12_HOUR,
-            )
-        private const val LEGACY_TIME_FORMAT_SYSTEM = "SYSTEM"
-        private val allowedZoomButtonModes =
-            setOf(
-                SettingsRepository.ZOOM_BUTTONS_BOTH,
-                SettingsRepository.ZOOM_BUTTONS_HIDE_BOTH,
-                SettingsRepository.ZOOM_BUTTONS_HIDE_PLUS,
-            )
-        private val allowedMarkerStyles =
-            setOf(
-                SettingsRepository.MARKER_STYLE_DOT,
-                SettingsRepository.MARKER_STYLE_TRIANGLE,
-            )
-        private val allowedMarkerAnchorModes =
-            setOf(
-                SettingsRepository.NAVIGATION_MARKER_ANCHOR_CENTER,
-                SettingsRepository.NAVIGATION_MARKER_ANCHOR_LOWER,
-            )
-        private val allowedGpxListPages =
-            setOf(
-                SettingsRepository.GPX_LIST_PAGE_TRACKS,
-                SettingsRepository.GPX_LIST_PAGE_HIKE_ACTIVITIES,
-                SettingsRepository.GPX_LIST_PAGE_BIKE_ACTIVITIES,
-            )
-        private val allowedNorthReferenceModes =
-            setOf(
-                SettingsRepository.NORTH_REFERENCE_TRUE,
-                SettingsRepository.NORTH_REFERENCE_MAGNETIC,
-            )
-        private val allowedCompassSettingsModes =
-            setOf(
-                SettingsRepository.COMPASS_SETTINGS_MODE_AUTOMATIC,
-                SettingsRepository.COMPASS_SETTINGS_MODE_ADVANCED,
-            )
-        private val allowedCompassProviderModes =
-            setOf(
-                SettingsRepository.COMPASS_PROVIDER_GOOGLE_FUSED,
-                SettingsRepository.COMPASS_PROVIDER_SENSOR_MANAGER,
-            )
-        private val allowedCompassHeadingSourceModes =
-            setOf(
-                SettingsRepository.COMPASS_HEADING_SOURCE_AUTO,
-                SettingsRepository.COMPASS_HEADING_SOURCE_TYPE_HEADING,
-                SettingsRepository.COMPASS_HEADING_SOURCE_ROTATION_VECTOR,
-                SettingsRepository.COMPASS_HEADING_SOURCE_MAGNETOMETER,
-            )
-        private val allowedTurnByTurnTurnAlertModes =
-            setOf(
-                SettingsRepository.TURN_BY_TURN_TURN_ALERTS_OFF,
-                SettingsRepository.TURN_BY_TURN_TURN_ALERTS_IMPORTANT,
-                SettingsRepository.TURN_BY_TURN_TURN_ALERTS_ALL,
-            )
-        private val allowedTurnByTurnOffRouteThresholdMeters =
-            setOf(20, 40, 60, 80, 100)
-        private val allowedTurnByTurnOffRouteRepeatSeconds =
-            setOf(30, 60, 120)
-        private val allowedTurnByTurnRouteStartBehaviors =
-            setOf(
-                SettingsRepository.TURN_BY_TURN_ROUTE_START_GO_TO_START,
-                SettingsRepository.TURN_BY_TURN_ROUTE_START_NEAREST_POINT,
-                SettingsRepository.TURN_BY_TURN_ROUTE_START_ASK,
-            )
-        private val allowedTurnByTurnReverseSuggestionModes =
-            setOf(
-                SettingsRepository.TURN_BY_TURN_REVERSE_SUGGESTION_ASK,
-                SettingsRepository.TURN_BY_TURN_REVERSE_SUGGESTION_NEVER,
-            )
-        private val allowedActivityProfiles =
-            setOf(
-                SettingsRepository.ACTIVITY_PROFILE_HIKE,
-                SettingsRepository.ACTIVITY_PROFILE_WALK_HIKE,
-                SettingsRepository.ACTIVITY_PROFILE_BIKE,
-            )
-        private val LEGACY_RECORDING_DASHBOARD_ALL_METRICS =
-            listOf(
-                SettingsRepository.RECORDING_METRIC_DISTANCE,
-                SettingsRepository.RECORDING_METRIC_ELEVATION_GAIN,
-                SettingsRepository.RECORDING_METRIC_ELEVATION_LOSS,
-                SettingsRepository.RECORDING_METRIC_DURATION,
-                SettingsRepository.RECORDING_METRIC_CURRENT_ELEVATION,
-                SettingsRepository.RECORDING_METRIC_CURRENT_SPEED,
-                SettingsRepository.RECORDING_METRIC_AVERAGE_SPEED,
-                SettingsRepository.RECORDING_METRIC_CURRENT_PACE,
-            )
-        private val LEGACY_BIKE_RECORDING_DASHBOARD_METRICS =
-            listOf(
-                SettingsRepository.RECORDING_METRIC_DISTANCE,
-                SettingsRepository.RECORDING_METRIC_DURATION,
-                SettingsRepository.RECORDING_METRIC_CURRENT_SPEED,
-                SettingsRepository.RECORDING_METRIC_AVERAGE_SPEED,
-                SettingsRepository.RECORDING_METRIC_HEART_RATE,
-                SettingsRepository.RECORDING_METRIC_CADENCE,
-                SettingsRepository.RECORDING_METRIC_POWER,
-                SettingsRepository.RECORDING_METRIC_CURRENT_ELEVATION,
-            )
-        private val allowedTurnByTurnDashboardMetricIds =
-            setOf(
-                SettingsRepository.TURN_BY_TURN_METRIC_REMAINING_DISTANCE,
-                SettingsRepository.TURN_BY_TURN_METRIC_REMAINING_ASCENT,
-                SettingsRepository.TURN_BY_TURN_METRIC_REMAINING_DESCENT,
-                SettingsRepository.TURN_BY_TURN_METRIC_ETA,
-                SettingsRepository.TURN_BY_TURN_METRIC_REMAINING_TIME,
-                SettingsRepository.TURN_BY_TURN_METRIC_PROGRESS,
-                SettingsRepository.TURN_BY_TURN_METRIC_DISTANCE_COVERED,
-                SettingsRepository.TURN_BY_TURN_METRIC_CURRENT_ALTITUDE,
-            )
-        private val allowedRecordingElevationSources =
-            setOf(
-                SettingsRepository.RECORDING_ELEVATION_SOURCE_GPS,
-                SettingsRepository.RECORDING_ELEVATION_SOURCE_DEM,
-                SettingsRepository.RECORDING_ELEVATION_SOURCE_AUTO,
-                SettingsRepository.RECORDING_SOURCE_DISABLED,
-            )
-        private val allowedRecordingHeartRateSources =
-            setOf(
-                SettingsRepository.RECORDING_HEART_RATE_SOURCE_WATCH,
-                SettingsRepository.RECORDING_HEART_RATE_SOURCE_STRAP,
-                SettingsRepository.RECORDING_SOURCE_DISABLED,
-            )
-        private val allowedRecordingSensorSources =
-            setOf(
-                SettingsRepository.RECORDING_SENSOR_SOURCE_WATCH_GPS,
-                SettingsRepository.RECORDING_SENSOR_SOURCE_POD,
-                SettingsRepository.RECORDING_SOURCE_DISABLED,
-            )
-        private val allowedRecordingStepsSources =
-            setOf(
-                SettingsRepository.RECORDING_SENSOR_SOURCE_WATCH_GPS,
-                SettingsRepository.RECORDING_SOURCE_DISABLED,
-            )
-        private val allowedRecordingAutoPauseModes =
-            setOf(
-                SettingsRepository.RECORDING_AUTO_PAUSE_OFF,
-                SettingsRepository.RECORDING_AUTO_PAUSE_ALWAYS,
-            )
-        private val allowedRecordingTrackSmoothingModes =
-            setOf(
-                SettingsRepository.RECORDING_TRACK_SMOOTHING_OFF,
-                SettingsRepository.RECORDING_TRACK_SMOOTHING_ADAPTIVE,
-                SettingsRepository.RECORDING_TRACK_SMOOTHING_STRONG,
-            )
-        private val allowedRecordingProgressVibrationModes =
-            setOf(
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_OFF,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_500_METERS,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_1_KILOMETER,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_2_KILOMETERS,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_5_KILOMETERS,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_15_MINUTES,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_30_MINUTES,
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_60_MINUTES,
-            )
-        private val allowedPoiIconSizesPx =
-            setOf(
-                SettingsRepository.POI_ICON_SIZE_SMALL_PX,
-                SettingsRepository.POI_ICON_SIZE_MEDIUM_PX,
-                SettingsRepository.POI_ICON_SIZE_LARGE_PX,
-            )
-
-        private fun sanitizePoiIconSizePx(sizePx: Int?): Int =
-            when (sizePx) {
-                18 -> SettingsRepository.POI_ICON_SIZE_SMALL_PX
-                22, 24 -> SettingsRepository.POI_ICON_SIZE_MEDIUM_PX
-                26 -> SettingsRepository.POI_ICON_SIZE_LARGE_PX
-                in allowedPoiIconSizesPx -> sizePx ?: SettingsRepository.POI_ICON_SIZE_DEFAULT_PX
-                else -> SettingsRepository.POI_ICON_SIZE_DEFAULT_PX
-            }
-
-        private val allowedPoiMarkerStyles =
-            setOf(
-                SettingsRepository.POI_MARKER_STYLE_BADGE,
-                SettingsRepository.POI_MARKER_STYLE_THEME_ICON,
-            )
-        private val allowedGpxTrackColorModes =
-            setOf(
-                SettingsRepository.GPX_TRACK_COLOR_MODE_SOLID,
-                SettingsRepository.GPX_TRACK_COLOR_MODE_ELEVATION,
-            )
-        private val allowedGpxToolRouteStyles =
-            setOf(
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BALANCED_HIKE,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_PREFER_TRAILS,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_PREFER_EASIEST,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_CUSTOM_HIKE,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_TOURING,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_ROAD,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_QUIET_ROAD,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_GRAVEL,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_MTB,
-            )
-        private val allowedHikeGpxToolRouteStyles =
-            setOf(
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BALANCED_HIKE,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_PREFER_TRAILS,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_PREFER_EASIEST,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_CUSTOM_HIKE,
-            )
-        private val allowedBikeGpxToolRouteStyles =
-            setOf(
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_TOURING,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_ROAD,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_QUIET_ROAD,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_GRAVEL,
-                SettingsRepository.GPX_TOOL_ROUTE_STYLE_BIKE_MTB,
-            )
-        private val allowedScreenOnGpsIntervalsSeconds =
-            setOf(SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS) + (1..60) + setOf(90, 120)
-        private val allowedScreenOffGpsIntervalsSeconds =
-            allowedScreenOnGpsIntervalsSeconds + SettingsRepository.GPS_INTERVAL_SAME_AS_SCREEN_ON_SECONDS
-        private val allowedTurnByTurnScreenOffGpsIntervalsSeconds =
-            allowedScreenOffGpsIntervalsSeconds + SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS
-        private val allowedSelectableGpsUsageProfiles =
-            setOf(
-                SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE,
-                SettingsRepository.GPS_USAGE_PROFILE_BALANCED,
-                SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY,
-                SettingsRepository.GPS_USAGE_PROFILE_CUSTOM,
-            )
-        private const val LEGACY_ZOOM_BUTTONS_HIDE_MINUS = "HIDE_MINUS"
         private const val CACHE_PREFS_NAME = "settings_runtime_cache"
         private const val CACHE_KEY_NAVIGATION_MARKER_STYLE = "navigation_marker_style"
         private const val MAPS_HELP_PREFS_NAME = "maps_screen_help_prefs"
@@ -2322,559 +2054,7 @@ class SettingsRepositoryImpl private constructor(
                     INSTANCE = it
                 }
             }
-
-        private fun sanitizePoiPopupTimeoutSeconds(seconds: Int): Int =
-            seconds.coerceIn(
-                SettingsRepository.POI_POPUP_TIMEOUT_MIN_SECONDS,
-                SettingsRepository.POI_POPUP_TIMEOUT_MAX_SECONDS,
-            )
-
-        private fun sanitizePoiMarkerStyle(style: String?): String =
-            if (style in allowedPoiMarkerStyles) {
-                style.orEmpty()
-            } else {
-                SettingsRepository.POI_MARKER_STYLE_THEME_ICON
-            }
-
-        private fun sanitizeGpxTrackOpacityPercent(opacityPercent: Int): Int =
-            opacityPercent.coerceIn(
-                SettingsRepository.MIN_GPX_TRACK_OPACITY_PERCENT,
-                SettingsRepository.MAX_GPX_TRACK_OPACITY_PERCENT,
-            )
-
-        private fun defaultGpxTrackOpacityPercentFor(mode: String): Int =
-            when (mode) {
-                SettingsRepository.GPX_TRACK_COLOR_MODE_ELEVATION ->
-                    SettingsRepository.DEFAULT_GPX_ELEVATION_TRACK_OPACITY_PERCENT
-                else -> SettingsRepository.DEFAULT_GPX_SOLID_TRACK_OPACITY_PERCENT
-            }
-
-        private fun sanitizeGpxUphillVerticalMetersPerHour(metersPerHour: Float): Float =
-            metersPerHour.coerceIn(
-                SettingsRepository.MIN_GPX_VERTICAL_METERS_PER_HOUR,
-                SettingsRepository.MAX_GPX_UPHILL_VERTICAL_METERS_PER_HOUR,
-            )
-
-        private fun sanitizeGpxDownhillVerticalMetersPerHour(metersPerHour: Float): Float =
-            metersPerHour.coerceIn(
-                SettingsRepository.MIN_GPX_VERTICAL_METERS_PER_HOUR,
-                SettingsRepository.MAX_GPX_DOWNHILL_VERTICAL_METERS_PER_HOUR,
-            )
-
-        private fun sanitizeGpxToolRouteStyle(style: String?): String =
-            style
-                ?.takeIf { it in allowedGpxToolRouteStyles }
-                ?: SettingsRepository.DEFAULT_GPX_TOOL_ROUTE_STYLE
-
-        private fun sanitizeGpxToolRouteStyleForProfile(
-            profile: String,
-            style: String?,
-        ): String {
-            val normalized = sanitizeGpxToolRouteStyle(style)
-            return if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                normalized
-                    .takeIf { it in allowedBikeGpxToolRouteStyles }
-                    ?: SettingsRepository.DEFAULT_BIKE_GPX_TOOL_ROUTE_STYLE
-            } else {
-                normalized
-                    .takeIf { it in allowedHikeGpxToolRouteStyles }
-                    ?: SettingsRepository.DEFAULT_GPX_TOOL_ROUTE_STYLE
-            }
-        }
-
-        private fun sanitizeGpxToolHikeHikingRoutesPreference(preference: Float?): Float =
-            (preference ?: SettingsRepository.DEFAULT_GPX_TOOL_HIKE_HIKING_ROUTES_PREFERENCE)
-                .coerceIn(
-                    SettingsRepository.MIN_GPX_TOOL_HIKE_HIKING_ROUTES_PREFERENCE,
-                    SettingsRepository.MAX_GPX_TOOL_HIKE_HIKING_ROUTES_PREFERENCE,
-                )
-
-        private fun sanitizeGpxToolHikePathPreference(preference: Float?): Float =
-            (preference ?: SettingsRepository.DEFAULT_GPX_TOOL_HIKE_PATH_PREFERENCE)
-                .coerceIn(
-                    SettingsRepository.MIN_GPX_TOOL_HIKE_PATH_PREFERENCE,
-                    SettingsRepository.MAX_GPX_TOOL_HIKE_PATH_PREFERENCE,
-                )
-
-        private fun sanitizeGpxToolHikeSacScale(
-            scale: Int?,
-            default: Int,
-        ): Int =
-            (scale ?: default)
-                .coerceIn(
-                    SettingsRepository.MIN_GPX_TOOL_HIKE_SAC_SCALE,
-                    SettingsRepository.MAX_GPX_TOOL_HIKE_SAC_SCALE,
-                )
-
-        private fun gpxToolRouteStyleKeyForProfile(profile: String): Preferences.Key<String> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.GPX_TOOL_BIKE_ROUTE_STYLE
-            } else {
-                PrefKeys.GPX_TOOL_HIKE_ROUTE_STYLE
-            }
-
-        private fun sanitizeActivityProfile(profile: String?): String =
-            when (profile?.takeIf { it in allowedActivityProfiles }) {
-                SettingsRepository.ACTIVITY_PROFILE_WALK_HIKE -> SettingsRepository.ACTIVITY_PROFILE_HIKE
-                SettingsRepository.ACTIVITY_PROFILE_BIKE -> SettingsRepository.ACTIVITY_PROFILE_BIKE
-                else -> SettingsRepository.DEFAULT_ACTIVITY_PROFILE
-            }
-
-        private fun recordingDashboardMetricSlotsKeyForProfile(profile: String): Preferences.Key<String> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_BIKE_DASHBOARD_METRIC_SLOTS
-            } else {
-                PrefKeys.RECORDING_DASHBOARD_METRIC_SLOTS
-            }
-
-        private fun defaultGpxFlatSpeedMpsForProfile(profile: String): Float =
-            when (profile) {
-                SettingsRepository.ACTIVITY_PROFILE_BIKE -> SettingsRepository.DEFAULT_BIKE_GPX_FLAT_SPEED_MPS
-                else -> SettingsRepository.DEFAULT_GPX_FLAT_SPEED_MPS
-            }
-
-        private fun defaultRecordingSampleIntervalSecondsForProfile(profile: String): Int =
-            when (profile) {
-                SettingsRepository.ACTIVITY_PROFILE_BIKE ->
-                    SettingsRepository.DEFAULT_BIKE_RECORDING_SAMPLE_INTERVAL_SECONDS
-                else -> SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS
-            }
-
-        private fun defaultRecordingScreenOffSampleIntervalSecondsForProfile(profile: String): Int =
-            when (profile) {
-                SettingsRepository.ACTIVITY_PROFILE_BIKE ->
-                    SettingsRepository.DEFAULT_BIKE_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS
-                else -> SettingsRepository.DEFAULT_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS
-            }
-
-        private fun defaultTurnByTurnGpsIntervalSecondsForProfile(profile: String): Int =
-            when (profile) {
-                SettingsRepository.ACTIVITY_PROFILE_BIKE ->
-                    SettingsRepository.DEFAULT_BIKE_TURN_BY_TURN_GPS_INTERVAL_SECONDS
-                else -> SettingsRepository.DEFAULT_TURN_BY_TURN_GPS_INTERVAL_SECONDS
-            }
-
-        private fun gpsUsageTimingFromPreferences(
-            preferences: Preferences,
-            activityProfile: String,
-        ): GpsUsageTiming =
-            GpsUsageTiming(
-                recordingScreenOnSeconds =
-                    sanitizeScreenOnGpsIntervalSeconds(
-                        preferences[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS],
-                        defaultRecordingSampleIntervalSecondsForProfile(activityProfile),
-                    ),
-                recordingScreenOffSeconds =
-                    sanitizeScreenOffGpsIntervalSeconds(
-                        preferences[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS],
-                        defaultRecordingScreenOffSampleIntervalSecondsForProfile(activityProfile),
-                    ),
-                turnByTurnScreenOnSeconds =
-                    sanitizeScreenOnGpsIntervalSeconds(
-                        preferences[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS],
-                        defaultTurnByTurnGpsIntervalSecondsForProfile(activityProfile),
-                    ),
-                turnByTurnScreenOffSeconds =
-                    sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
-                        preferences[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS],
-                        SettingsRepository.DEFAULT_TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS,
-                    ),
-            )
-
-        private fun MutablePreferences.applyGpsUsageTiming(
-            usageProfile: String,
-            activityProfile: String,
-        ) {
-            val timing = gpsUsageTiming(usageProfile, activityProfile)
-            this[PrefKeys.GPS_USAGE_PROFILE] = usageProfile
-            this[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOnSeconds
-            this[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS] = timing.recordingScreenOffSeconds
-            this[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOnSeconds
-            this[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS] = timing.turnByTurnScreenOffSeconds
-            this[PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE] =
-                timing.turnByTurnScreenOffSeconds != SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
-        }
-
-        private fun sanitizeScreenOnGpsIntervalSeconds(
-            seconds: Int?,
-            defaultSeconds: Int,
-        ): Int =
-            seconds
-                ?.takeIf { it in allowedScreenOnGpsIntervalsSeconds }
-                ?: defaultSeconds
-
-        private fun sanitizeScreenOffGpsIntervalSeconds(
-            seconds: Int?,
-            defaultSeconds: Int,
-        ): Int =
-            seconds
-                ?.takeIf { it in allowedScreenOffGpsIntervalsSeconds }
-                ?: defaultSeconds
-
-        private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(
-            seconds: Int?,
-            defaultSeconds: Int,
-        ): Int =
-            seconds
-                ?.takeIf { it in allowedTurnByTurnScreenOffGpsIntervalsSeconds }
-                ?: defaultSeconds
-
-        private fun sanitizeRecordingAutoPauseMode(mode: String?): String =
-            mode
-                ?.takeIf { it in allowedRecordingAutoPauseModes }
-                ?: SettingsRepository.DEFAULT_RECORDING_AUTO_PAUSE_MODE
-
-        private fun sanitizeRecordingAutoPauseMode(
-            mode: String?,
-            legacyMode: String?,
-            profile: String,
-        ): String =
-            mode
-                ?.let(::sanitizeRecordingAutoPauseMode)
-                ?: legacyRecordingAutoPauseModeForProfile(
-                    legacyMode = legacyMode,
-                    profile = profile,
-                )
-
-        private fun legacyRecordingAutoPauseModeForProfile(
-            legacyMode: String?,
-            profile: String,
-        ): String =
-            when (legacyMode) {
-                SettingsRepository.RECORDING_AUTO_PAUSE_ALWAYS -> SettingsRepository.RECORDING_AUTO_PAUSE_ALWAYS
-                SettingsRepository.RECORDING_AUTO_PAUSE_BIKE_ONLY ->
-                    if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                        SettingsRepository.RECORDING_AUTO_PAUSE_ALWAYS
-                    } else {
-                        SettingsRepository.RECORDING_AUTO_PAUSE_OFF
-                    }
-                else -> SettingsRepository.DEFAULT_RECORDING_AUTO_PAUSE_MODE
-            }
-
-        private fun autoPauseModeKeyFor(profile: String): Preferences.Key<String> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_AUTO_PAUSE_MODE_BIKE
-            } else {
-                PrefKeys.RECORDING_AUTO_PAUSE_MODE_HIKE
-            }
-
-        private fun sanitizeRecordingTrackSmoothingMode(mode: String?): String =
-            mode
-                ?.takeIf { it in allowedRecordingTrackSmoothingModes }
-                ?: SettingsRepository.DEFAULT_RECORDING_TRACK_SMOOTHING_MODE
-
-        private fun recordingTrackSmoothingModeKeyFor(profile: String): Preferences.Key<String> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_TRACK_SMOOTHING_MODE_BIKE
-            } else {
-                PrefKeys.RECORDING_TRACK_SMOOTHING_MODE_HIKE
-            }
-
-        private fun sanitizeRecordingProgressVibrationMode(mode: String?): String =
-            mode
-                ?.takeIf { it in allowedRecordingProgressVibrationModes }
-                ?: SettingsRepository.DEFAULT_RECORDING_PROGRESS_VIBRATION_MODE
-
-        private fun recordingProgressVibrationSettingsFor(
-            preferences: Preferences,
-            profile: String,
-        ): RecordingProgressVibrationSettings {
-            val legacySettings =
-                legacyRecordingProgressVibrationSettings(
-                    preferences[recordingProgressVibrationModeKeyFor(profile)],
-                )
-            return RecordingProgressVibrationSettings(
-                distanceEnabled =
-                    preferences[recordingProgressVibrationDistanceEnabledKeyFor(profile)]
-                        ?: legacySettings.distanceEnabled,
-                distanceMeters =
-                    sanitizeRecordingProgressVibrationDistanceMeters(
-                        preferences[recordingProgressVibrationDistanceMetersKeyFor(profile)]
-                            ?: legacySettings.distanceMeters,
-                    ),
-                timeEnabled =
-                    preferences[recordingProgressVibrationTimeEnabledKeyFor(profile)]
-                        ?: legacySettings.timeEnabled,
-                timeMinutes =
-                    sanitizeRecordingProgressVibrationTimeMinutes(
-                        preferences[recordingProgressVibrationTimeMinutesKeyFor(profile)]
-                            ?: legacySettings.timeMinutes,
-                    ),
-            )
-        }
-
-        private fun MutablePreferences.materializeRecordingProgressVibrationSettings(profile: String) {
-            val settings = recordingProgressVibrationSettingsFor(this, profile)
-            this[recordingProgressVibrationDistanceEnabledKeyFor(profile)] = settings.distanceEnabled
-            this[recordingProgressVibrationDistanceMetersKeyFor(profile)] = settings.distanceMeters
-            this[recordingProgressVibrationTimeEnabledKeyFor(profile)] = settings.timeEnabled
-            this[recordingProgressVibrationTimeMinutesKeyFor(profile)] = settings.timeMinutes
-        }
-
-        private fun legacyRecordingProgressVibrationSettings(mode: String?): RecordingProgressVibrationSettings =
-            when (sanitizeRecordingProgressVibrationMode(mode)) {
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_500_METERS ->
-                    RecordingProgressVibrationSettings(distanceEnabled = true, distanceMeters = 500)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_1_KILOMETER ->
-                    RecordingProgressVibrationSettings(distanceEnabled = true, distanceMeters = 1_000)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_2_KILOMETERS ->
-                    RecordingProgressVibrationSettings(distanceEnabled = true, distanceMeters = 2_000)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_DISTANCE_5_KILOMETERS ->
-                    RecordingProgressVibrationSettings(distanceEnabled = true, distanceMeters = 5_000)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_15_MINUTES ->
-                    RecordingProgressVibrationSettings(timeEnabled = true, timeMinutes = 15)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_30_MINUTES ->
-                    RecordingProgressVibrationSettings(timeEnabled = true, timeMinutes = 30)
-                SettingsRepository.RECORDING_PROGRESS_VIBRATION_TIME_60_MINUTES ->
-                    RecordingProgressVibrationSettings(timeEnabled = true, timeMinutes = 60)
-                else -> RecordingProgressVibrationSettings()
-            }
-
-        private fun sanitizeRecordingProgressVibrationDistanceMeters(distanceMeters: Int?): Int =
-            nearestRecordingProgressVibrationInterval(
-                value = distanceMeters ?: SettingsRepository.DEFAULT_RECORDING_PROGRESS_VIBRATION_DISTANCE_METERS,
-                options = recordingProgressVibrationDistanceMetersOptions,
-            )
-
-        private fun sanitizeRecordingProgressVibrationTimeMinutes(timeMinutes: Int?): Int =
-            nearestRecordingProgressVibrationInterval(
-                value = timeMinutes ?: SettingsRepository.DEFAULT_RECORDING_PROGRESS_VIBRATION_TIME_MINUTES,
-                options = recordingProgressVibrationTimeMinutesOptions,
-            )
-
-        private fun recordingProgressVibrationModeKeyFor(profile: String): Preferences.Key<String> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_MODE_BIKE
-            } else {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_MODE_HIKE
-            }
-
-        private fun recordingProgressVibrationDistanceEnabledKeyFor(profile: String): Preferences.Key<Boolean> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_DISTANCE_ENABLED_BIKE
-            } else {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_DISTANCE_ENABLED_HIKE
-            }
-
-        private fun recordingProgressVibrationDistanceMetersKeyFor(profile: String): Preferences.Key<Int> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_DISTANCE_METERS_BIKE
-            } else {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_DISTANCE_METERS_HIKE
-            }
-
-        private fun recordingProgressVibrationTimeEnabledKeyFor(profile: String): Preferences.Key<Boolean> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_TIME_ENABLED_BIKE
-            } else {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_TIME_ENABLED_HIKE
-            }
-
-        private fun recordingProgressVibrationTimeMinutesKeyFor(profile: String): Preferences.Key<Int> =
-            if (profile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_TIME_MINUTES_BIKE
-            } else {
-                PrefKeys.RECORDING_PROGRESS_VIBRATION_TIME_MINUTES_HIKE
-            }
-
-        private fun sanitizeTurnByTurnScreenOffGpsIntervalSeconds(preferences: Preferences): Int {
-            preferences[PrefKeys.TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS]
-                ?.takeIf { it in allowedTurnByTurnScreenOffGpsIntervalsSeconds }
-                ?.let { return it }
-            preferences[PrefKeys.TURN_BY_TURN_GPS_IN_AMBIENT_MODE]?.let { legacyEnabled ->
-                // The legacy boolean captured only whether GPS continued while the screen was
-                // off, not the cadence. Preserve an explicit modern cadence above, but migrate
-                // the old enabled default to the new adaptive policy.
-                return if (legacyEnabled) {
-                    SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS
-                } else {
-                    SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS
-                }
-            }
-            return SettingsRepository.DEFAULT_TURN_BY_TURN_SCREEN_OFF_GPS_INTERVAL_SECONDS
-        }
-
-        private fun sanitizeRecordingSensorSource(
-            source: String?,
-            defaultSource: String,
-        ): String =
-            source
-                ?.takeIf { it in allowedRecordingSensorSources }
-                ?: defaultSource
-
-        private fun sanitizeDiagnosticsCaptureMode(mode: String?): String =
-            mode
-                ?.takeIf {
-                    it == SettingsRepository.DIAGNOSTICS_CAPTURE_MODE_FULL ||
-                        it == SettingsRepository.DIAGNOSTICS_CAPTURE_MODE_BATTERY
-                } ?: SettingsRepository.DEFAULT_DIAGNOSTICS_CAPTURE_MODE
-
-        private fun sanitizeRecordingStepsSource(source: String?): String =
-            source
-                ?.takeIf { it in allowedRecordingStepsSources }
-                ?: SettingsRepository.DEFAULT_RECORDING_STEPS_SOURCE
-
-        private fun sanitizeRecordingDashboardMetricSlots(
-            raw: String?,
-            profile: String,
-        ): List<String> {
-            val rawSlots =
-                raw
-                    ?.split(RECORDING_DASHBOARD_SLOT_SEPARATOR)
-                    ?.map(String::trim)
-                    .orEmpty()
-            val defaultMetricSlots = defaultRecordingDashboardMetricSlotsForProfile(profile)
-            if (
-                rawSlots == LEGACY_RECORDING_DASHBOARD_ALL_METRICS ||
-                rawSlots == LEGACY_BIKE_RECORDING_DASHBOARD_METRICS
-            ) {
-                return defaultMetricSlots
-            }
-            val parsed =
-                rawSlots.mapIndexed { index, metricId ->
-                    metricId.takeIf { isRecordingDashboardMetricAllowedForProfile(profile, it) }
-                        ?: fallbackRecordingDashboardMetricForSlot(profile, index)
-                }
-            return normalizeRecordingDashboardMetricSlots(
-                metricSlots = parsed,
-                defaultMetricSlots = defaultMetricSlots,
-                newPageMetricSlots = newRecordingDashboardPageMetricSlotsForProfile(profile),
-            )
-        }
-
-        private fun sanitizeTurnByTurnDashboardMetricSlots(raw: String?): List<String> {
-            val parsed =
-                raw
-                    ?.split(RECORDING_DASHBOARD_SLOT_SEPARATOR)
-                    ?.mapNotNull { value ->
-                        value.trim().takeIf { it in allowedTurnByTurnDashboardMetricIds }
-                    }.orEmpty()
-            return normalizeTurnByTurnDashboardMetricSlots(parsed)
-        }
-
-        private fun sanitizeUserWeightKg(weightKg: Float?): Float =
-            weightKg
-                ?.takeIf { it.isFinite() }
-                ?.coerceIn(SettingsRepository.MIN_USER_WEIGHT_KG, SettingsRepository.MAX_USER_WEIGHT_KG)
-                ?: SettingsRepository.DEFAULT_USER_WEIGHT_KG
-
-        private fun sanitizeBackpackWeightKg(weightKg: Float?): Float =
-            weightKg
-                ?.takeIf { it.isFinite() }
-                ?.coerceIn(SettingsRepository.MIN_BACKPACK_WEIGHT_KG, SettingsRepository.MAX_BACKPACK_WEIGHT_KG)
-                ?: SettingsRepository.DEFAULT_BACKPACK_WEIGHT_KG
-
-        private fun sanitizeBikeWeightKg(weightKg: Float?): Float =
-            weightKg
-                ?.takeIf { it.isFinite() }
-                ?.coerceIn(SettingsRepository.MIN_BIKE_WEIGHT_KG, SettingsRepository.MAX_BIKE_WEIGHT_KG)
-                ?: SettingsRepository.DEFAULT_BIKE_WEIGHT_KG
-
-        private fun sanitizeCyclingWheelCircumferenceMeters(meters: Float?): Float =
-            meters
-                ?.takeIf { it.isFinite() }
-                ?.coerceIn(
-                    SettingsRepository.MIN_CYCLING_WHEEL_CIRCUMFERENCE_METERS,
-                    SettingsRepository.MAX_CYCLING_WHEEL_CIRCUMFERENCE_METERS,
-                )
-                ?: SettingsRepository.DEFAULT_CYCLING_WHEEL_CIRCUMFERENCE_METERS
     }
-
-    private fun applyProfileDefaultIfUncustomized(
-        preferences: MutablePreferences,
-        previousProfile: String,
-        nextProfile: String,
-    ) {
-        val nextTurnByTurnDashboard =
-            if (nextProfile == SettingsRepository.ACTIVITY_PROFILE_BIKE) {
-                SettingsRepository.DEFAULT_BIKE_TURN_BY_TURN_DASHBOARD_METRICS
-            } else {
-                SettingsRepository.DEFAULT_TURN_BY_TURN_DASHBOARD_METRICS
-            }
-        val previousFlatSpeed = defaultGpxFlatSpeedMpsForProfile(previousProfile)
-        val nextFlatSpeed = defaultGpxFlatSpeedMpsForProfile(nextProfile)
-        val managedGpsUsageProfile =
-            preferences[PrefKeys.GPS_USAGE_PROFILE]
-                ?.takeIf { it in allowedSelectableGpsUsageProfiles }
-                ?: inferGpsUsageProfile(
-                    activityProfile = previousProfile,
-                    timing = gpsUsageTimingFromPreferences(preferences, previousProfile),
-                )
-        val currentTurnByTurnDashboard =
-            sanitizeTurnByTurnDashboardMetricSlots(preferences[PrefKeys.TURN_BY_TURN_DASHBOARD_METRIC_SLOTS])
-        val currentFlatSpeed =
-            preferences[PrefKeys.GPX_FLAT_SPEED_MPS]
-                ?.takeIf { it.isFinite() }
-                ?.coerceIn(0f, SettingsRepository.MAX_GPX_FLAT_SPEED_MPS)
-
-        if (currentTurnByTurnDashboard.isProfileDefaultTurnByTurnDashboard()) {
-            preferences[PrefKeys.TURN_BY_TURN_DASHBOARD_METRIC_SLOTS] =
-                nextTurnByTurnDashboard.joinToString(RECORDING_DASHBOARD_SLOT_SEPARATOR)
-        }
-        if (currentFlatSpeed == null || currentFlatSpeed.isProfileManagedFlatSpeed(previousFlatSpeed, nextFlatSpeed)) {
-            preferences[PrefKeys.GPX_FLAT_SPEED_MPS] = nextFlatSpeed
-        }
-        if (
-            managedGpsUsageProfile in allowedSelectableGpsUsageProfiles &&
-            managedGpsUsageProfile != SettingsRepository.GPS_USAGE_PROFILE_CUSTOM
-        ) {
-            preferences.applyGpsUsageTiming(
-                usageProfile = managedGpsUsageProfile,
-                activityProfile = nextProfile,
-            )
-        } else {
-            applyCustomGpsDefaultsForProfile(preferences, nextProfile)
-        }
-    }
-
-    private fun applyCustomGpsDefaultsForProfile(
-        preferences: MutablePreferences,
-        nextProfile: String,
-    ) {
-        val currentRecordingSampleInterval = preferences[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS]
-        if (currentRecordingSampleInterval == null ||
-            currentRecordingSampleInterval == SettingsRepository.DEFAULT_RECORDING_SAMPLE_INTERVAL_SECONDS ||
-            currentRecordingSampleInterval == SettingsRepository.DEFAULT_BIKE_RECORDING_SAMPLE_INTERVAL_SECONDS
-        ) {
-            preferences[PrefKeys.RECORDING_SAMPLE_INTERVAL_SECONDS] =
-                defaultRecordingSampleIntervalSecondsForProfile(nextProfile)
-        }
-        val currentRecordingScreenOffInterval = preferences[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS]
-        val profileDefaultRecordingScreenOffIntervals =
-            setOf(
-                SettingsRepository.DEFAULT_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS,
-                SettingsRepository.DEFAULT_BIKE_RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS,
-            )
-        if (currentRecordingScreenOffInterval == null ||
-            currentRecordingScreenOffInterval in profileDefaultRecordingScreenOffIntervals
-        ) {
-            preferences[PrefKeys.RECORDING_SCREEN_OFF_SAMPLE_INTERVAL_SECONDS] =
-                defaultRecordingScreenOffSampleIntervalSecondsForProfile(nextProfile)
-        }
-        val currentTurnByTurnGpsInterval = preferences[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS]
-        if (currentTurnByTurnGpsInterval == null ||
-            currentTurnByTurnGpsInterval == SettingsRepository.DEFAULT_TURN_BY_TURN_GPS_INTERVAL_SECONDS ||
-            currentTurnByTurnGpsInterval == SettingsRepository.DEFAULT_BIKE_TURN_BY_TURN_GPS_INTERVAL_SECONDS
-        ) {
-            preferences[PrefKeys.TURN_BY_TURN_GPS_INTERVAL_SECONDS] =
-                defaultTurnByTurnGpsIntervalSecondsForProfile(nextProfile)
-        }
-    }
-
-    private fun List<String>.isProfileDefaultTurnByTurnDashboard(): Boolean =
-        this == SettingsRepository.DEFAULT_TURN_BY_TURN_DASHBOARD_METRICS ||
-            this == SettingsRepository.DEFAULT_BIKE_TURN_BY_TURN_DASHBOARD_METRICS
-
-    private fun Float.isProfileManagedFlatSpeed(
-        previousFlatSpeed: Float,
-        nextFlatSpeed: Float,
-    ): Boolean =
-        approximatelyEquals(previousFlatSpeed) ||
-            approximatelyEquals(nextFlatSpeed) ||
-            approximatelyEquals(SettingsRepository.DEFAULT_GPX_FLAT_SPEED_MPS) ||
-            approximatelyEquals(SettingsRepository.DEFAULT_BIKE_GPX_FLAT_SPEED_MPS)
-
-    private fun Float.approximatelyEquals(other: Float): Boolean = kotlin.math.abs(this - other) < 0.001f
 
     private fun readCachedNavigationMarkerStyle(): String {
         val cached = markerStyleCachePrefs.getString(CACHE_KEY_NAVIGATION_MARKER_STYLE, null)

@@ -191,16 +191,14 @@ Note d’usage :
 
 ## 10) Données d’altitude DEM (rendu des pentes/du relief)
 
-- La compilation et l’exécution utilisent des tuiles `.hgt.zip` de type DEM3 et, en option, des tuiles `.hgt.gz` à 1 seconde d’arc.
-- Source par défaut dans l’appli/la chaîne de compilation :
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Source facultative à 1 seconde d’arc :
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- Références :
-  - https://download.mapsforge.org/maps/dem/
+- Les fichiers d’altitude hors ligne sont créés sur le téléphone ou la montre à partir des tuiles de relief Mapterhorn : Standard `.hgt.zip` (3 secondes d’arc, depuis le zoom 10) et Détaillé `.hgt.gz` (1 seconde d’arc, depuis le zoom 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- L’altitude, l’ombrage et la pente en ligne du téléphone lisent les mêmes tuiles.
+- Mapterhorn n’a pas de licence propre. Ses tuiles combinent des sources d’altitude ouvertes, chacune sous sa propre licence (par exemple Copernicus GLO-30, swisstopo, IGN, BEV et USGS 3DEP). Crédits de chaque source :
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Les fichiers d’altitude téléchargés auparavant (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) restent utilisables jusqu’à leur recréation :
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) Icônes POI
@@ -235,7 +233,16 @@ Notes :
 - L’appli accepte les fichiers de cartes/POI/GPX importés par l’utilisateur.
 - Leurs licences et droits de redistribution restent de sa responsabilité.
 
-## 14) Liste de contrôle pratique
+## 14) Robot Android
+
+- Le menu de l’appli du téléphone affiche le robot Android à côté de « Wear OS ».
+- Le robot Android est reproduit ou modifié à partir d’une œuvre créée et partagée par Google, et utilisé conformément aux conditions décrites dans la licence Creative Commons Attribution 3.0.
+- Sources :
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android et Wear OS sont des marques de Google LLC.
+
+## 15) Liste de contrôle pratique
 
 - Garder un écran légal accessible depuis les paramètres de la montre.
 - Garder `CREDITS_AND_THANKS.md` court et accessible.

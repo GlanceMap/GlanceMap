@@ -5,11 +5,20 @@ import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.GpxGuidanceSession
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.bearingDegrees
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.buildCumulativeDistances
-import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.projectLocationToRoute
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.firstIndexAtLeast
+import com.glancemap.trailcore.guidance.TrailGuidanceProjection
+import com.glancemap.trailcore.guidance.buildCumulativeDistances
+import com.glancemap.trailcore.guidance.projectLocationToRoute
 import org.mapsforge.core.model.LatLong
 import java.util.Locale
 import kotlin.math.abs
+import com.glancemap.trailcore.guidance.REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS as CORE_REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS
+import com.glancemap.trailcore.guidance.REVERSE_SUGGESTION_MAX_DISTANCE_METERS as CORE_REVERSE_SUGGESTION_MAX_DISTANCE_METERS
+import com.glancemap.trailcore.guidance.START_HERE_MAX_ACCURACY_METERS as CORE_START_HERE_MAX_ACCURACY_METERS
+import com.glancemap.trailcore.guidance.START_HERE_MIN_PROGRESS_METERS as CORE_START_HERE_MIN_PROGRESS_METERS
+import com.glancemap.trailcore.guidance.START_HERE_MIN_REMAINING_METERS as CORE_START_HERE_MIN_REMAINING_METERS
+import com.glancemap.trailcore.guidance.START_HERE_STABLE_SAMPLE_COUNT as CORE_START_HERE_STABLE_SAMPLE_COUNT
 
 internal fun shouldUpdateZoomReferenceLatitude(
     currentLatitude: Double,
@@ -84,55 +93,61 @@ internal fun nearestGuidanceRoutePoint(
     currentLocation: LatLong?,
 ): LatLong? {
     if (session == null || currentLocation == null) return null
-    val points = session.trackPoints.map { it.latLong }
+    val points = session.trailSession.routeLocations
     val projection =
         projectLocationToRoute(
             points = points,
             cumulativeDistancesMeters = session.cumulativeDistancesMeters,
-            location = currentLocation,
+            location = GeoPoint(currentLocation.latitude, currentLocation.longitude),
         ) ?: return null
     RecordingScreenOffDiagnostics.recordTbtProjection(points.lastIndex)
-    return projectedLatLongOnRoute(points = points, projectionSegmentIndex = projection.segmentIndex, t = projection.t)
+    return projectedLatLongOnRoute(points = points, projection = projection)
+}
+
+/** The routed way back to the GPX, measured once when it arrives rather than on every GPS fix. */
+internal class GuideBackRoute(
+    route: List<LatLong>,
+) {
+    val points: List<GeoPoint> = route.map { GeoPoint(it.latitude, it.longitude) }
+    val cumulativeDistancesMeters: List<Double> = buildCumulativeDistances(points)
 }
 
 internal fun buildBrouterGuideBackState(
     baseState: TurnByTurnGuidanceState,
     active: Boolean,
-    route: List<LatLong>,
+    route: GuideBackRoute,
     currentLocation: LatLong?,
 ): TurnByTurnGuidanceState {
-    if (!active || currentLocation == null || route.size < 2) return baseState
-    val cumulative = buildCumulativeDistances(route)
+    val points = route.points
+    val cumulative = route.cumulativeDistancesMeters
     val projection =
-        projectLocationToRoute(
-            points = route,
-            cumulativeDistancesMeters = cumulative,
-            location = currentLocation,
-        ) ?: return baseState
-    RecordingScreenOffDiagnostics.recordTbtProjection(route.lastIndex)
+        currentLocation?.takeIf { active }?.let { location ->
+            projectLocationToRoute(
+                points = points,
+                cumulativeDistancesMeters = cumulative,
+                location = GeoPoint(location.latitude, location.longitude),
+            )
+        }
+    if (currentLocation == null || projection == null) return baseState
+    RecordingScreenOffDiagnostics.recordTbtProjection(points.lastIndex)
     val targetDistance =
         (projection.distanceFromStartMeters + GUIDE_BACK_ROUTE_BEARING_LOOKAHEAD_METERS)
-            .coerceAtMost(cumulative.lastOrNull() ?: projection.distanceFromStartMeters)
-    val targetIndex = cumulative.indexOfFirst { it >= targetDistance }.takeIf { it >= 0 } ?: route.lastIndex
-    val target =
-        route.getOrNull(targetIndex)
-            ?: projectedLatLongOnRoute(route, projection.segmentIndex, projection.t)
-            ?: return baseState
-    val remaining = ((cumulative.lastOrNull() ?: 0.0) - projection.distanceFromStartMeters).coerceAtLeast(0.0)
+            .coerceAtMost(cumulative.last())
+    val targetIndex = cumulative.firstIndexAtLeast(targetDistance).coerceAtMost(points.lastIndex)
+    val target = LatLong(points[targetIndex].latitude, points[targetIndex].longitude)
     return baseState.copy(
-        distanceToRouteMeters = remaining,
+        distanceToRouteMeters = (cumulative.last() - projection.distanceFromStartMeters).coerceAtLeast(0.0),
         bearingToRouteDegrees = bearingDegrees(currentLocation, target).toFloat(),
     )
 }
 
-internal fun projectedLatLongOnRoute(
-    points: List<LatLong>,
-    projectionSegmentIndex: Int,
-    t: Double,
+private fun projectedLatLongOnRoute(
+    points: List<GeoPoint>,
+    projection: TrailGuidanceProjection,
 ): LatLong? {
-    val start = points.getOrNull(projectionSegmentIndex) ?: return null
-    val end = points.getOrNull(projectionSegmentIndex + 1) ?: return start
-    val clampedT = t.coerceIn(0.0, 1.0)
+    val start = points.getOrNull(projection.segmentIndex) ?: return null
+    val end = points.getOrNull(projection.segmentIndex + 1) ?: start
+    val clampedT = projection.t.coerceIn(0.0, 1.0)
     return LatLong(
         start.latitude + (end.latitude - start.latitude) * clampedT,
         start.longitude + (end.longitude - start.longitude) * clampedT,
@@ -160,12 +175,12 @@ internal enum class GuidanceStartDecision {
     REVERSE_ROUTE,
 }
 
-internal const val START_HERE_MIN_PROGRESS_METERS = 50.0
-internal const val START_HERE_MIN_REMAINING_METERS = 50.0
-internal const val START_HERE_STABLE_SAMPLE_COUNT = 2
-internal const val START_HERE_MAX_ACCURACY_METERS = 60f
-internal const val REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS = 50.0
-internal const val REVERSE_SUGGESTION_MAX_DISTANCE_METERS = 300.0
+internal const val START_HERE_MIN_PROGRESS_METERS = CORE_START_HERE_MIN_PROGRESS_METERS
+internal const val START_HERE_MIN_REMAINING_METERS = CORE_START_HERE_MIN_REMAINING_METERS
+internal const val START_HERE_STABLE_SAMPLE_COUNT = CORE_START_HERE_STABLE_SAMPLE_COUNT
+internal const val START_HERE_MAX_ACCURACY_METERS = CORE_START_HERE_MAX_ACCURACY_METERS
+internal const val REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS = CORE_REVERSE_SUGGESTION_DISTANCE_MARGIN_METERS
+internal const val REVERSE_SUGGESTION_MAX_DISTANCE_METERS = CORE_REVERSE_SUGGESTION_MAX_DISTANCE_METERS
 private const val MAX_TELEMETRY_TRACK_NAME_CHARS = 48
 private const val GUIDE_BACK_ROUTE_BEARING_LOOKAHEAD_METERS = 20.0
 private const val MAP_ZOOM_LATITUDE_UPDATE_THRESHOLD_DEGREES = 0.25

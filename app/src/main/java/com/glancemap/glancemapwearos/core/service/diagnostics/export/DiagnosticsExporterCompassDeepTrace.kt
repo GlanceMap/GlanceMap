@@ -23,6 +23,8 @@ internal fun Appendable.writeCompassDeepTraceSection(
     appendLine("droppedAggregateLines=${snapshot.droppedLines}")
     appendLine("decisionEventCount=${snapshot.events.size}")
     appendLine("droppedDecisionEvents=${snapshot.droppedEvents}")
+    appendLine("motionReferenceLineCount=${snapshot.motionReferenceLines.size}")
+    appendLine("droppedMotionReferenceLines=${snapshot.droppedMotionReferenceLines}")
     appendLine("preservedIncident=${snapshot.incident != null}")
     appendLine("lastStopReason=${snapshot.lastStopReason ?: "na"}")
     if (snapshot.lines.isEmpty() && snapshot.events.isEmpty() && snapshot.incident == null) {
@@ -40,6 +42,10 @@ internal fun Appendable.writeCompassDeepTraceSection(
         if (snapshot.lines.isNotEmpty()) {
             appendLine("Compass Deep Trace Aggregates")
             snapshot.lines.forEach(::appendLine)
+        }
+        if (snapshot.motionReferenceLines.isNotEmpty()) {
+            appendLine("Compass Deep Trace Motion Reference")
+            snapshot.motionReferenceLines.forEach(::appendLine)
         }
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_preset_activity_hike">Actividad Senderismo</string>
+    <string name="library_preset_activity_bike">Actividad Bici</string>
+    <string name="library_preset_my_creation">Mi creación</string>
+    <string name="library_preset_folder_fixed">Las carpetas integradas no se pueden renombrar ni eliminar.</string>
+    <string name="library_add_button_shown">Botón «%1$s» debajo de la lista</string>
+    <string name="library_selection_move">Mover</string>
+    <string name="library_selection_more">Más</string>
+    <string name="library_selection_hike">Poner en Senderismo</string>
+    <string name="library_selection_bike">Poner en Bici</string>
+    <string name="library_selection_appearance_hint">Lo que cambies aquí se aplica a todas las rutas seleccionadas.</string>
+    <string name="library_selection_delete_message">No se puede deshacer.</string>
+    <string name="library_selection_delete_failed">No se pudieron eliminar algunas rutas.</string>
+    <plurals name="library_selection_delete_title">
+        <item quantity="one">¿Eliminar %1$d ruta?</item>
+        <item quantity="many">¿Eliminar %1$d rutas?</item>
+        <item quantity="other">¿Eliminar %1$d rutas?</item>
+    </plurals>
+</resources>

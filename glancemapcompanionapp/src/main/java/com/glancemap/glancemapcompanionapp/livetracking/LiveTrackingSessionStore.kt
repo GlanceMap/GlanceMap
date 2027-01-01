@@ -44,17 +44,20 @@ object LiveTrackingSessionStore {
             )
     }
 
-    fun setPaused(serverSyncPending: Boolean = false) {
+    fun setPaused(
+        serverSyncPending: Boolean = false,
+        status: String =
+            if (serverSyncPending) {
+                "Paused on phone. Arkluz has not received the pause yet; a no-movement alert may still be sent."
+            } else {
+                "Paused"
+            },
+    ) {
         _state.value =
             _state.value.copy(
                 isTracking = true,
                 isPaused = true,
-                status =
-                    if (serverSyncPending) {
-                        "Paused on phone. Arkluz has not received the pause yet; a no-movement alert may still be sent."
-                    } else {
-                        "Paused"
-                    },
+                status = status,
                 lastError = null,
             )
     }

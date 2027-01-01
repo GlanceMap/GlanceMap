@@ -23,10 +23,15 @@ internal object TransferConstants {
 
     const val PATH_TRANSFER_STATUS = TransferDataLayerContract.PATH_TRANSFER_STATUS
     const val PATH_CANCEL_TRANSFER = TransferDataLayerContract.PATH_CANCEL_TRANSFER
+    const val PATH_ACTIVE_HIKE_SNAPSHOT = TransferDataLayerContract.PATH_ACTIVE_HIKE_SNAPSHOT
+    const val PATH_LIVE_HIKE_SYNC_SETTINGS = TransferDataLayerContract.PATH_LIVE_HIKE_SYNC_SETTINGS
+    const val PATH_LIST_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES
+    const val PATH_LIST_WATCH_ACTIVITIES_RESULT = TransferDataLayerContract.PATH_LIST_WATCH_ACTIVITIES_RESULT
+    const val PATH_SEND_WATCH_ACTIVITIES = TransferDataLayerContract.PATH_SEND_WATCH_ACTIVITIES
 
     const val SMALL_FILE_MAX_BYTES = 80 * 1024
 
-    const val WAKELOCK_MAX_MS = 30 * 60 * 1000L // 30 min (was 2 h; WiFi worst-case 50 MB ≈ 17 min)
+    const val WAKELOCK_MAX_MS = 30 * 60 * 1000L // 30 min without progress; bytes that arrive start it again
     const val PREWARM_WAKELOCK_MS = 25_000L
     const val SMALL_WAKELOCK_MS = 60_000L
 }

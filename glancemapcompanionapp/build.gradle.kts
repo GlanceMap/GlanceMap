@@ -9,6 +9,7 @@ apply(from = rootProject.file("gradle/android-app-testing.gradle.kts"))
 
 val glanceMapVersionName = providers.gradleProperty("glanceMapVersionName").get()
 val glanceMapPhoneVersionCode = providers.gradleProperty("glanceMapPhoneVersionCode").get().toInt()
+
 val gitSha =
     providers
         .exec {
@@ -34,6 +35,8 @@ val gitDirty =
         .map { it.isNotBlank() }
         .orElse(false)
 val arkluzSmsApiKeyProperty = "ARKLUZ_SMS_API_KEY"
+val mapTilerApiKeyProperty = "MAPTILER_API_KEY"
+val tracestrackApiKeyProperty = "TRACESTRACK_API_KEY"
 val projectGradlePropertiesDefinesArkluzSmsApiKey =
     rootProject.file("gradle.properties").useLines { lines ->
         lines.any { line ->
@@ -43,9 +46,39 @@ val projectGradlePropertiesDefinesArkluzSmsApiKey =
                 trimmedLine.substringBefore('=').trim() == arkluzSmsApiKeyProperty
         }
     }
+val projectGradlePropertiesDefinesMapTilerApiKey =
+    rootProject.file("gradle.properties").useLines { lines ->
+        lines.any { line ->
+            val trimmedLine = line.trimStart()
+            !trimmedLine.startsWith("#") &&
+                '=' in trimmedLine &&
+                trimmedLine.substringBefore('=').trim() == mapTilerApiKeyProperty
+        }
+    }
+val projectGradlePropertiesDefinesTracestrackApiKey =
+    rootProject.file("gradle.properties").useLines { lines ->
+        lines.any { line ->
+            val trimmedLine = line.trimStart()
+            !trimmedLine.startsWith("#") &&
+                '=' in trimmedLine &&
+                trimmedLine.substringBefore('=').trim() == tracestrackApiKeyProperty
+        }
+    }
 if (projectGradlePropertiesDefinesArkluzSmsApiKey) {
     throw GradleException(
         "$arkluzSmsApiKeyProperty must not be defined in the repository gradle.properties. " +
+            "Use ~/.gradle/gradle.properties or an environment variable.",
+    )
+}
+if (projectGradlePropertiesDefinesMapTilerApiKey) {
+    throw GradleException(
+        "$mapTilerApiKeyProperty must not be defined in the repository gradle.properties. " +
+            "Use ~/.gradle/gradle.properties or an environment variable.",
+    )
+}
+if (projectGradlePropertiesDefinesTracestrackApiKey) {
+    throw GradleException(
+        "$tracestrackApiKeyProperty must not be defined in the repository gradle.properties. " +
             "Use ~/.gradle/gradle.properties or an environment variable.",
     )
 }
@@ -53,6 +86,18 @@ val arkluzSmsApiKey =
     providers
         .gradleProperty(arkluzSmsApiKeyProperty)
         .orElse(providers.environmentVariable(arkluzSmsApiKeyProperty))
+        .orNull
+        .orEmpty()
+val mapTilerApiKey =
+    providers
+        .gradleProperty(mapTilerApiKeyProperty)
+        .orElse(providers.environmentVariable(mapTilerApiKeyProperty))
+        .orNull
+        .orEmpty()
+val tracestrackApiKey =
+    providers
+        .gradleProperty(tracestrackApiKeyProperty)
+        .orElse(providers.environmentVariable(tracestrackApiKeyProperty))
         .orNull
         .orEmpty()
 val hasArkluzSmsApiKey = arkluzSmsApiKey.isNotEmpty()
@@ -117,7 +162,10 @@ if (releaseArtifactTaskRequested && !hasReleaseSigning) {
 
 android {
     namespace = "com.glancemap.glancemapcompanionapp"
-    compileSdk = 37
+    // Compose 1.13 (BOM 2026.12) needs API 37.1 to compile against; the apps still run on older versions.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.glancemap.glancemapwearos"
@@ -136,6 +184,14 @@ android {
         buildConfigField("boolean", "GIT_DIRTY", gitDirty.get().toString())
         buildConfigField("String", "ARKLUZ_TRACKING_URL", "\"https://arkluz.com/trk\"")
         buildConfigField("String", "ARKLUZ_SMS_API_KEY", "\"$arkluzSmsApiKey\"")
+        buildConfigField("String", "MAPTILER_API_KEY", "\"$mapTilerApiKey\"")
+        buildConfigField("String", "TRACESTRACK_API_KEY", "\"$tracestrackApiKey\"")
+    }
+
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     signingConfigs {
@@ -183,7 +239,7 @@ android {
     }
     bundle {
         language {
-            enableSplit = true
+            enableSplit = false
         }
         density {
             enableSplit = true
@@ -200,8 +256,16 @@ android {
 
     sourceSets {
         getByName("main") {
+            kotlin.directories.add(rootProject.file("shared-map-motion/src/main/kotlin").absolutePath)
+            kotlin.directories.add(rootProject.file("shared-ble-sensors/src/main/kotlin").absolutePath)
             assets {
                 directories.add(rootProject.file("licenses").absolutePath)
+                directories.add(rootProject.file("shared-theme-assets").absolutePath)
+                // Reuse the watch app's bundled Mapsforge theme families and resources.
+                directories.add(rootProject.file("app/src/main/assets/theme").absolutePath)
+                directories.add(rootProject.file("app/src/main/assets/poi").absolutePath)
+                // Reuse the watch app's BRouter profiles without maintaining a second copy.
+                directories.add(rootProject.file("app/src/main/assets/brouter").absolutePath)
             }
         }
     }
@@ -212,6 +276,7 @@ kotlin {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Compose
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
@@ -224,6 +289,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
 
     // AndroidX & Coroutines
+    implementation(libs.androidx.health.connect)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -232,12 +298,14 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.lifecycle.service)
+    implementation(libs.androidx.work.runtime.ktx)
 
     // Explicit coroutine support
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
 
-    // Ktor Server (for HTTP transfers)
+    // Ktor Server (for HTTP transfers); the BOM also sets the version of the client WorldWind brings in.
+    implementation(platform(libs.ktor.bom))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.partial.content)
@@ -248,6 +316,16 @@ dependencies {
     // Native map picker
     implementation(libs.maplibre.android)
     implementation(libs.okhttp)
+    implementation("earth.worldwind:worldwind:2.2.3") {
+        // Mapsforge already supplies the identical AndroidSVG 1.4 classes.
+        exclude(group = "com.caverock", module = "androidsvg-aar")
+    }
+    implementation(libs.mapsforge.map)
+    implementation(libs.mapsforge.map.android)
+    implementation(libs.mapsforge.themes)
+    implementation(libs.androidsvg)
 
     implementation(project(":transfercontract"))
+    implementation(project(":trailcore"))
+    implementation(project(":brouter-util"))
 }

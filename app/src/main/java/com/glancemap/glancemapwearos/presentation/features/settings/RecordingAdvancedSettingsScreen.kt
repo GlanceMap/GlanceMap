@@ -35,6 +35,7 @@ fun RecordingAdvancedSettingsScreen(
 ) {
     val resources = LocalResources.current
     val trackSmoothingMode by viewModel.recordingTrackSmoothingMode.collectAsState()
+    val isMetric by viewModel.isMetric.collectAsState()
     val progressVibrationSettings by viewModel.recordingProgressVibrationSettings.collectAsState()
 
     WearSettingsListScreen(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -61,7 +62,11 @@ fun RecordingAdvancedSettingsScreen(
                 label = stringResource(R.string.settings_distance_vibration),
                 secondaryLabel =
                     if (progressVibrationSettings.distanceEnabled) {
-                        distanceVibrationIntervalLabel(progressVibrationSettings.distanceMeters, resources = resources)
+                        distanceVibrationIntervalLabel(
+                            progressVibrationSettings.distanceMeters,
+                            isMetric,
+                            resources = resources,
+                        )
                     } else {
                         stringResource(R.string.glancemap_state_off)
                     },
@@ -71,6 +76,7 @@ fun RecordingAdvancedSettingsScreen(
             item {
                 ProgressVibrationDistanceSlider(
                     distanceMeters = progressVibrationSettings.distanceMeters,
+                    isMetric = isMetric,
                     onDistanceMetersChanged = viewModel::setRecordingProgressVibrationDistanceMeters,
                 )
             }
@@ -102,6 +108,7 @@ fun RecordingAdvancedSettingsScreen(
 @Composable
 private fun ProgressVibrationDistanceSlider(
     distanceMeters: Int,
+    isMetric: Boolean,
     onDistanceMetersChanged: (Int) -> Unit,
 ) {
     val resources = LocalResources.current
@@ -116,6 +123,7 @@ private fun ProgressVibrationDistanceSlider(
         valueLabel =
             distanceVibrationIntervalLabel(
                 recordingProgressVibrationDistanceMetersOptions[selectedIndex],
+                isMetric,
                 resources = resources,
             ),
         value = selectedIndex.toFloat(),
@@ -227,9 +235,12 @@ private fun recordingTrackSmoothingLabel(
 
 private fun distanceVibrationIntervalLabel(
     distanceMeters: Int,
+    isMetric: Boolean,
     resources: Resources,
 ): String =
-    if (distanceMeters < 1_000) {
+    if (!isMetric) {
+        resources.getString(R.string.settings_every_mi, distanceMeters / METERS_PER_MILE)
+    } else if (distanceMeters < 1_000) {
         resources.getString(R.string.settings_every_m, distanceMeters)
     } else if (distanceMeters % 1_000 == 0) {
         resources.getString(R.string.settings_every_km, distanceMeters / 1_000)
@@ -243,3 +254,4 @@ private fun timeVibrationIntervalLabel(
 ): String = resources.getString(R.string.settings_every_min, timeMinutes)
 
 private val PROGRESS_VIBRATION_SLIDER_SPACING = 4.dp
+private const val METERS_PER_MILE = 1_609.344

@@ -4,6 +4,7 @@ import android.location.Location
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.MapHotPathDiagnostics
 import com.glancemap.glancemapwearos.core.service.location.model.GpsSignalSnapshot
@@ -57,19 +58,22 @@ internal fun NavigateStartupCenteringEffects(
             pendingPoiFocusTarget = pendingPoiFocusTarget,
             shouldFollowPosition = shouldFollowPosition,
         )
-    navigateStartupMapPreviewEffect(
-        startupInput = startupInput,
-        location = startupLocation,
-        gpsSignal = gpsSignalSnapshot,
-        mapView = mapView,
-        onPreviewApplied = {
-            onStartupMapFallbackEvent(StartupMapFallbackEvent.CANCELLED)
-            mapViewModel.recordStartupMapPreview()
-        },
-    )
+    val startupCameraSeededFromSavedCenter =
+        navigateStartupMapPreviewEffect(
+            startupInput = startupInput,
+            location = startupLocation,
+            gpsSignal = gpsSignalSnapshot,
+            mapView = mapView,
+            onPreviewApplied = {
+                onStartupMapFallbackEvent(StartupMapFallbackEvent.CANCELLED)
+                mapViewModel.recordStartupMapPreview()
+            },
+        )
     navigateStartupMapFallbackTimer(startupInput, onStartupMapFallbackEvent)
+    // Once the camera shows the saved last position, the grace-period fallback must not move it to the
+    // map or track centre; the "waiting for GPS" hint still follows the normal startup states.
     val gpsStartupMapCenteringActive =
-        shouldStartOnlineStartupMapCentering(startupInput)
+        shouldStartOnlineStartupMapCentering(startupInput) && !startupCameraSeededFromSavedCenter
 
     OfflineStartCenteringEffect(
         isOfflineMode = offlineMode,
@@ -121,6 +125,7 @@ private fun navigateStartupMapFallbackTimer(
     }
 }
 
+/** Applies camera-only startup previews; returns whether the camera was seeded from the saved position. */
 @Composable
 private fun navigateStartupMapPreviewEffect(
     startupInput: OnlineStartupMapFallbackInput,
@@ -128,7 +133,26 @@ private fun navigateStartupMapPreviewEffect(
     gpsSignal: GpsSignalSnapshot,
     mapView: MapView,
     onPreviewApplied: () -> Unit,
-) {
+): Boolean {
+    val savedCenterStore = StartupSavedCenterStore.getInstance(LocalContext.current)
+    LaunchedEffect(startupInput, mapView) {
+        val savedCenter =
+            resolveStartupSavedCenterSeed(
+                startupInput = startupInput,
+                savedCenter = savedCenterStore.startupCameraSeedOrNull(),
+            ) ?: return@LaunchedEffect
+        // Camera only: the saved position is not a fix, so it never feeds the marker, anchors or guidance.
+        // A fresh live fix or a real location update recentres the map as usual.
+        mapView.setCenter(savedCenter)
+        savedCenterStore.markStartupCameraSeeded()
+        if (DebugTelemetry.isFullDiagnosticsCaptureEnabled()) {
+            MapHotPathDiagnostics.recordEvent(
+                stage = "navigate.startupMapPreview",
+                status = "saved_center",
+                detail = "zoom=${mapView.model.mapViewPosition.zoomLevel}",
+            )
+        }
+    }
     LaunchedEffect(startupInput, location, gpsSignal, mapView) {
         if (!startupInput.shouldFollowPosition || !shouldWaitForOnlineStartupMapFallback(startupInput)) {
             return@LaunchedEffect
@@ -165,7 +189,17 @@ private fun navigateStartupMapPreviewEffect(
             )
         }
     }
+    return savedCenterStore.startupCameraSeeded
 }
+
+/** The saved last position seeds the camera only while the normal startup flow is still waiting for a fix. */
+internal fun resolveStartupSavedCenterSeed(
+    startupInput: OnlineStartupMapFallbackInput,
+    savedCenter: LatLong?,
+): LatLong? =
+    savedCenter?.takeIf {
+        startupInput.shouldFollowPosition && shouldWaitForOnlineStartupMapFallback(startupInput)
+    }
 
 internal fun resolveOnlineStartupMapPreview(
     startupInput: OnlineStartupMapFallbackInput,

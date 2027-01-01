@@ -1,0 +1,12 @@
+<resources>
+    <string name="library_snap_to_trails">"Dopasuj do szlaków"</string>
+    <string name="snap_trails_working">"Dopasowywanie do szlaków…"</string>
+    <string name="snap_trails_progress">"Dopasowywanie do szlaków… %1$d z %2$d"</string>
+    <string name="snap_trails_online_offer">Brakuje tu danych routingu. Pobierz je lub użyj routingu online, który wysyła punkty nagrania do BRouter. Wyłączysz go w ustawieniach Tworzenie tras.</string>
+    <string name="snap_trails_on_trails">"%1$d%% na szlakach"</string>
+    <string name="snap_trails_failed">"Nie udało się dopasować do szlaków. Nic nie zapisano."</string>
+    <string name="snap_trails_save_failed">"Nie udało się zapisać dopasowanej trasy."</string>
+    <string name="snap_trails_saved">"Zapisano jako %1$s"</string>
+    <string name="snap_trails_route_name">"%1$s (dopasowana)"</string>
+    <string name="snap_trails_not_recording">"Do szlaków można dopasować tylko nagrania, a nie zaplanowane trasy."</string>
+</resources>

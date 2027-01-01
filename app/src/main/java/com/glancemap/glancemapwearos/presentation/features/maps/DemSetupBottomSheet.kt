@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -88,14 +87,8 @@ fun DemSetupBottomSheet(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = stringResource(R.string.maps_dem),
+                        text = stringResource(R.string.common_elevation),
                         style = MaterialTheme.typography.titleSmall,
-                    )
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = stringResource(R.string.maps_dem_means_elevation_data),
-                        tint = Color.White.copy(alpha = 0.82f),
-                        modifier = Modifier.size(14.dp),
                     )
                 }
             }

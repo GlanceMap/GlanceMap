@@ -57,12 +57,15 @@ private fun copyDemBytes(
     return bytesDone
 }
 
-internal fun promoteAndValidateDemPart(context: DemDownloadContext) {
+internal fun promoteAndValidateDemPart(
+    context: DemDownloadContext,
+    validate: (File) -> Unit = ::validateDemTileFile,
+) {
     context.target.delete()
     if (!context.part.renameTo(context.target)) {
         throw IOException("Failed moving temp DEM file to ${context.target.absolutePath}")
     }
-    runCatching { validateDemTileFile(context.target) }
+    runCatching { validate(context.target) }
         .onFailure { error ->
             recordDemValidationFailure(context = context, error = error)
             context.target.delete()

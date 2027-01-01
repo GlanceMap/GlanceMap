@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Historique des modifications</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Vos activités passent maintenant dans l’application du téléphone, où vous pouvez les suivre en direct.</item>
+        <item>Cartes en ligne là où vous n’avez pas de fichier de carte.</item>
+        <item>Déplacer la carte ne ferme plus l’application.</item>
+        <item>Enregistrements plus sûrs et un rappel quand la boussole doit être étalonnée.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Ajout du français, de l’allemand, de l’espagnol, de l’italien et du polonais, avec sélection de la langue.</item>
         <item>Ajout des commandes de carte en plein écran et d’un raccourci de recentrage automatique.</item>

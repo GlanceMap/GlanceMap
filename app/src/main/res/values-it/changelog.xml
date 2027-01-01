@@ -1,5 +1,12 @@
 <resources>
     <string name="changelog_title">Cronologia delle modifiche</string>
+    <string-array name="changelog_2_0_0_notes">
+        <item>Le tue attività passano ora all’app del telefono, dove puoi seguirle dal vivo.</item>
+        <item>Mappe online dove non hai un file mappa.</item>
+        <item>Spostare la mappa non chiude più l’app.</item>
+        <item>Registrazioni più sicure e un avviso quando la bussola va calibrata.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_0_notes">
         <item>Aggiunti francese, tedesco, spagnolo, italiano e polacco, con selezione della lingua.</item>
         <item>Aggiunti i controlli della mappa a schermo intero e un collegamento al ricentramento automatico.</item>

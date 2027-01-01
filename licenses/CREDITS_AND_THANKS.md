@@ -1,6 +1,6 @@
 # Credits and Thanks
 
-Last reviewed: 2026-05-06
+Last reviewed: 2026-12-23
 
 This page is the user-friendly credit summary for the main projects and communities used by GlanceMap.
 
@@ -68,6 +68,18 @@ This page is the user-friendly credit summary for the main projects and communit
 15. Mapbox Maki icons
    - Build-time POI icon source.
    - Project: https://github.com/mapbox/maki
+
+16. Online map and overlay providers
+   - The national and regional mapping agencies that share their maps openly: basemap.at, BKG,
+     Bavaria, ČÚZK, GSI Japan, ICGC, IGN France, IGN Spain, Kartverket, NSW Spatial Services,
+     Piedmont, South Tyrol, swisstopo and USGS.
+   - OpenTopoMap, OpenFreeMap, CyclOSM and OpenStreetMap France, Esri, MapTiler, Tracestrack,
+     Open Waters, VersaTiles, Mapterhorn, Waymarked Trails, OpenSnowMap, OpenSeaMap, FOEN, PatriNat,
+     the Bavarian and Norwegian environment agencies, Land Tirol, NOAA/NWS, EUMETNET OPERA,
+     EUMETSAT and NASA GIBS.
+   - SchweizMobil and the Swiss Federal Roads Office FEDRO, for the hiking routes of Switzerland.
+   - Bayerische Vermessungsverwaltung, for the hiking trails of Bavaria.
+   - Links and licences: `COMPANION_EXTERNAL_SOURCES.md`
 
 ## Additional thanks
 

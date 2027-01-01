@@ -43,39 +43,43 @@ class OamDownloadNotificationController(
     }
 
     fun showPaused(detail: String) {
-        OamDownloadForegroundService.stop(appContext)
-        notify(
-            buildBase(context.resources.getString(R.string.download_download_paused), detail)
-                .setOngoing(false)
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_STATUS),
-        )
+        OamDownloadForegroundService.stop(appContext) {
+            notify(
+                buildBase(context.resources.getString(R.string.download_download_paused), detail)
+                    .setOngoing(false)
+                    .setAutoCancel(true)
+                    .setCategory(NotificationCompat.CATEGORY_STATUS),
+            )
+        }
     }
 
     fun showComplete(detail: String) {
-        OamDownloadForegroundService.stop(appContext)
-        notify(
-            buildBase(context.resources.getString(R.string.download_download_complete), detail)
-                .setOngoing(false)
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setTimeoutAfter(10_000L),
-        )
+        OamDownloadForegroundService.stop(appContext) {
+            notify(
+                buildBase(context.resources.getString(R.string.download_download_complete), detail)
+                    .setOngoing(false)
+                    .setAutoCancel(true)
+                    .setCategory(NotificationCompat.CATEGORY_STATUS)
+                    .setTimeoutAfter(10_000L),
+            )
+        }
     }
 
     fun showError(detail: String) {
-        OamDownloadForegroundService.stop(appContext)
-        notify(
-            buildBase(context.resources.getString(R.string.download_download_failed), detail)
-                .setOngoing(false)
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_ERROR),
-        )
+        OamDownloadForegroundService.stop(appContext) {
+            notify(
+                buildBase(context.resources.getString(R.string.download_download_failed), detail)
+                    .setOngoing(false)
+                    .setAutoCancel(true)
+                    .setCategory(NotificationCompat.CATEGORY_ERROR),
+            )
+        }
     }
 
     fun clear() {
-        OamDownloadForegroundService.stop(appContext)
-        NotificationManagerCompat.from(appContext).cancel(NOTIFICATION_ID)
+        OamDownloadForegroundService.stop(appContext) {
+            NotificationManagerCompat.from(appContext).cancel(NOTIFICATION_ID)
+        }
     }
 
     private fun buildBase(

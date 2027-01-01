@@ -1,6 +1,8 @@
 package com.glancemap.glancemapcompanionapp.refuges
 
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.os.CancellationSignal
 import java.io.File
 import java.util.Locale
 import kotlin.math.max
@@ -11,6 +13,14 @@ data class PoiSqlitePoint(
     val lon: Double,
     val categoryName: String,
     val tags: Map<String, String>,
+    val rawData: String = "",
+)
+
+internal data class PoiSqliteViewport(
+    val minLat: Double,
+    val maxLat: Double,
+    val minLon: Double,
+    val maxLon: Double,
 )
 
 data class PoiSqliteWriteOptions(
@@ -41,7 +51,7 @@ internal object PoiSqliteCodec {
                 point.copy(categoryName = categoryName, tags = sanitizedTags)
             }
         if (sanitizedPoints.isEmpty()) {
-            throw IllegalStateException("No POI points to write.")
+            error("No POI points to write.")
         }
 
         val byCategoryKey = linkedMapOf<String, String>()
@@ -170,65 +180,7 @@ internal object PoiSqliteCodec {
 
     fun read(file: File): List<PoiSqlitePoint> {
         if (!file.exists() || !file.isFile) return emptyList()
-
-        val sql =
-            """
-            SELECT
-                pi.id,
-                pi.lat,
-                pi.lon,
-                pd.data,
-                (
-                    SELECT pc.name
-                    FROM poi_category_map pcm2
-                    JOIN poi_categories pc ON pc.id = pcm2.category
-                    WHERE pcm2.id = pi.id
-                    ORDER BY pc.id
-                    LIMIT 1
-                ) AS category_name
-            FROM poi_index pi
-            JOIN poi_data pd ON pd.id = pi.id
-            ORDER BY pi.id
-            """.trimIndent()
-
-        val points = mutableListOf<PoiSqlitePoint>()
-        val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-        try {
-            db.rawQuery(sql, emptyArray()).use { cursor ->
-                val idIdx = cursor.getColumnIndex("id")
-                val latIdx = cursor.getColumnIndex("lat")
-                val lonIdx = cursor.getColumnIndex("lon")
-                val dataIdx = cursor.getColumnIndex("data")
-                val categoryIdx = cursor.getColumnIndex("category_name")
-                while (cursor.moveToNext()) {
-                    if (idIdx < 0 || latIdx < 0 || lonIdx < 0) continue
-                    val tags =
-                        if (dataIdx >= 0 && !cursor.isNull(dataIdx)) {
-                            parseTagMap(cursor.getString(dataIdx).orEmpty())
-                        } else {
-                            emptyMap()
-                        }
-                    val categoryName =
-                        if (categoryIdx >= 0 && !cursor.isNull(categoryIdx)) {
-                            cursor.getString(categoryIdx).orEmpty().ifBlank { "Other" }
-                        } else {
-                            "Other"
-                        }
-                    points +=
-                        PoiSqlitePoint(
-                            sourceId = cursor.getLong(idIdx),
-                            lat = cursor.getDouble(latIdx),
-                            lon = cursor.getDouble(lonIdx),
-                            categoryName = categoryName,
-                            tags = tags,
-                        )
-                }
-            }
-        } finally {
-            db.close()
-        }
-
-        return points
+        return readPoiSqlitePoints(file = file, sql = ALL_POI_SQL, selectionArgs = emptyArray())
     }
 
     private fun assignStableIds(
@@ -241,7 +193,7 @@ internal object PoiSqliteCodec {
             val categoryKey = point.categoryName.lowercase(Locale.ROOT)
             val categoryId =
                 categoryIds[categoryKey]
-                    ?: throw IllegalStateException("Missing POI category mapping.")
+                    ?: error("Missing POI category mapping.")
 
             var resolvedId = point.sourceId ?: nextId
             if (resolvedId <= 0L) resolvedId = nextId
@@ -304,25 +256,6 @@ internal object PoiSqliteCodec {
             .replace('\u0000', ' ')
             .trim()
 
-    private fun parseTagMap(data: String): Map<String, String> {
-        if (data.isBlank()) return emptyMap()
-        return data
-            .split('\r', '\n')
-            .asSequence()
-            .map { it.trim() }
-            .filter { it.isNotBlank() && '=' in it }
-            .mapNotNull { token ->
-                val idx = token.indexOf('=')
-                if (idx <= 0 || idx >= token.lastIndex) {
-                    null
-                } else {
-                    val key = token.substring(0, idx).trim()
-                    val value = token.substring(idx + 1).trim()
-                    if (key.isBlank() || value.isBlank()) null else key to value
-                }
-            }.toMap()
-    }
-
     private data class AssignedPoiPoint(
         val id: Long,
         val lat: Double,
@@ -337,6 +270,289 @@ internal object PoiSqliteCodec {
         val maxLat: Double,
         val maxLon: Double,
     )
+}
+
+/**
+ * Which categories are hidden, and, when not empty, the only ones a viewport read looks for. A POI that is also
+ * filed under a category that is not hidden still shows.
+ */
+internal data class PoiSqliteCategoryFilter(
+    val excluded: Set<Int> = emptySet(),
+    val required: Set<Int> = emptySet(),
+)
+
+/**
+ * Reads only the POIs of the map viewport, the first [limit] by id. A non-empty
+ * [PoiSqliteCategoryFilter.required] reads only POIs filed under one of them, as the far-zoom map does.
+ */
+internal fun readPoiSqliteViewport(
+    file: File,
+    viewport: PoiSqliteViewport,
+    limit: Int,
+    categories: PoiSqliteCategoryFilter = PoiSqliteCategoryFilter(),
+    cancellation: CancellationSignal? = null,
+): List<PoiSqlitePoint> {
+    if (!file.isReadablePoiFile() || limit <= 0 || !viewport.hasOrderedBounds()) {
+        return emptyList()
+    }
+    val excluded = categories.excluded.sorted()
+    val required = categories.required.sorted()
+    return readPoiSqlitePoints(
+        file = file,
+        sql = viewportPoiSql(excluded.size, required.size),
+        selectionArgs =
+            (
+                listOf(
+                    viewport.minLat.toString(),
+                    viewport.maxLat.toString(),
+                    viewport.minLon.toString(),
+                    viewport.maxLon.toString(),
+                ) + excluded.map(Int::toString) + required.map(Int::toString) + limit.toString()
+            ).toTypedArray(),
+        cancellation = cancellation,
+    )
+}
+
+/** Checks the Mapsforge POI tables used by the phone viewport reader before installation. */
+internal fun isReadablePoiSqliteFile(file: File): Boolean {
+    if (!file.isReadablePoiFile()) return false
+    return runCatching {
+        val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            database
+                .rawQuery(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN " +
+                        "('poi_categories', 'poi_data', 'poi_category_map', 'poi_index')",
+                    null,
+                ).use { cursor ->
+                    val names =
+                        buildSet {
+                            while (cursor.moveToNext()) {
+                                add(cursor.getString(0))
+                            }
+                        }
+                    REQUIRED_POI_TABLES.all(names::contains)
+                }
+        } finally {
+            database.close()
+        }
+    }.getOrDefault(false)
+}
+
+/**
+ * Reads the points [sql] selects. Cancelling [cancellation] interrupts SQLite mid-query with
+ * [android.os.OperationCanceledException], so a superseded viewport read stops instead of running to the end.
+ */
+internal fun readPoiSqlitePoints(
+    file: File,
+    sql: String,
+    selectionArgs: Array<String>,
+    cancellation: CancellationSignal? = null,
+): List<PoiSqlitePoint> {
+    val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+    try {
+        return db.rawQuery(sql, selectionArgs, cancellation).use { cursor ->
+            val indices = PoiSqliteColumnIndices(cursor)
+            buildList {
+                while (cursor.moveToNext()) {
+                    cancellation?.throwIfCanceled()
+                    indices.pointOrNull(cursor)?.let(::add)
+                }
+            }
+        }
+    } finally {
+        db.close()
+    }
+}
+
+/** Streams an imported source once while building the phone's separate, disposable name index. */
+internal fun visitPoiSqlitePoints(
+    file: File,
+    cancellation: CancellationSignal,
+    onPoint: (PoiSqlitePoint) -> Unit,
+) {
+    val database = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+    try {
+        database.rawQuery(ALL_POI_SQL, null, cancellation).use { cursor ->
+            val indices = PoiSqliteColumnIndices(cursor)
+            while (cursor.moveToNext()) {
+                cancellation.throwIfCanceled()
+                indices.pointOrNull(cursor)?.let(onPoint)
+            }
+        }
+    } finally {
+        database.close()
+    }
+}
+
+private data class PoiSqliteColumnIndices(
+    val id: Int,
+    val lat: Int,
+    val lon: Int,
+    val data: Int,
+    val categoryName: Int,
+) {
+    constructor(cursor: Cursor) : this(
+        id = cursor.getColumnIndex("id"),
+        lat = cursor.getColumnIndex("lat"),
+        lon = cursor.getColumnIndex("lon"),
+        data = cursor.getColumnIndex("data"),
+        categoryName = cursor.getColumnIndex("category_name"),
+    )
+
+    fun pointOrNull(cursor: Cursor): PoiSqlitePoint? {
+        if (id < 0 || lat < 0 || lon < 0) return null
+        val rawData =
+            if (data >= 0 && !cursor.isNull(data)) {
+                cursor.getString(data).orEmpty()
+            } else {
+                ""
+            }
+        return PoiSqlitePoint(
+            sourceId = cursor.getLong(id),
+            lat = cursor.getDouble(lat),
+            lon = cursor.getDouble(lon),
+            categoryName = cursor.stringOrDefault(categoryName),
+            tags = parseTagMap(rawData),
+            rawData = rawData,
+        )
+    }
+}
+
+private fun PoiSqliteViewport.hasOrderedBounds(): Boolean = minLat <= maxLat && minLon <= maxLon
+
+private fun File.isReadablePoiFile(): Boolean = exists() && isFile
+
+private val REQUIRED_POI_TABLES =
+    setOf(
+        "poi_categories",
+        "poi_data",
+        "poi_category_map",
+        "poi_index",
+    )
+
+private fun Cursor.stringOrDefault(index: Int): String =
+    if (index >= 0 && !isNull(index)) {
+        getString(index).orEmpty().ifBlank { "Other" }
+    } else {
+        "Other"
+    }
+
+private fun parseTagMap(data: String): Map<String, String> {
+    if (data.isBlank()) return emptyMap()
+    return data
+        .split('\r', '\n')
+        .asSequence()
+        .map { it.trim() }
+        .filter { it.isNotBlank() && '=' in it }
+        .mapNotNull { token ->
+            val index = token.indexOf('=')
+            if (index <= 0 || index >= token.lastIndex) {
+                null
+            } else {
+                val key = token.substring(0, index).trim()
+                val value = token.substring(index + 1).trim()
+                if (key.isBlank() || value.isBlank()) null else key to value
+            }
+        }.toMap()
+}
+
+private val ALL_POI_SQL =
+    """
+    SELECT
+        pi.id,
+        pi.lat,
+        pi.lon,
+        pd.data,
+        (
+            SELECT pc.name
+            FROM poi_category_map pcm2
+            JOIN poi_categories pc ON pc.id = pcm2.category
+            WHERE pcm2.id = pi.id
+            ORDER BY pc.id
+            LIMIT 1
+        ) AS category_name
+    FROM poi_index pi
+    JOIN poi_data pd ON pd.id = pi.id
+    ORDER BY pi.id
+    """.trimIndent()
+
+/**
+ * Reads the first POIs by id; `%s` takes the clause that says which. The inner query settles that without the POIs'
+ * data, so the data of the others is never read.
+ */
+internal val FIRST_POIS_SQL =
+    """
+    SELECT
+        pi.id,
+        pi.lat,
+        pi.lon,
+        pd.data,
+        (
+            SELECT pc.name
+            FROM poi_category_map pcm2
+            JOIN poi_categories pc ON pc.id = pcm2.category
+            WHERE pcm2.id = pi.id
+            ORDER BY pc.id
+            LIMIT 1
+        ) AS category_name
+    FROM (
+        SELECT pi.id, pi.lat, pi.lon
+        FROM poi_index pi
+        %s
+        ORDER BY pi.id
+        LIMIT ?
+    ) pi
+    CROSS JOIN poi_data pd ON pd.id = pi.id
+    ORDER BY pi.id
+    """.trimIndent()
+
+/** Leaves SQLite free to pick an index, for a search that already names its places by id. */
+internal const val POI_IN_BOUNDS_SQL = "WHERE pi.lat BETWEEN ? AND ? AND pi.lon BETWEEN ? AND ?"
+
+/**
+ * Walks the places in id order and stops at the limit. A zoomed-out map shows much of the file, so the first places
+ * that fit come soon, while an index would first collect every place of a wide band and look each one up.
+ */
+private const val POI_WALK_IN_BOUNDS_SQL = "NOT INDEXED $POI_IN_BOUNDS_SQL"
+
+/**
+ * Crosses the latitude and longitude indexes, which hold the ids. With one index alone, SQLite looked up every place
+ * of the band across the whole file, one scattered read each: seconds on an SD card, even with nothing to show.
+ */
+private const val POI_CROSSED_BOUNDS_SQL =
+    "WHERE pi.id IN (SELECT id FROM poi_index WHERE lat BETWEEN ? AND ? " +
+        "INTERSECT SELECT id FROM poi_index WHERE lon BETWEEN ? AND ?)"
+
+/**
+ * Hidden categories are matched in SQL, so they never use up the per-source viewport limit. A POI filed under
+ * several categories shows while at least one of them is not hidden, and one filed under none always shows.
+ * Required categories, which only the far-zoom map has, are matched in SQL too, through the `(id, category)` key.
+ * Both ways of finding the places give the same POIs in the same order; only the number of reads differs.
+ */
+internal fun viewportPoiSql(
+    excludedCategoryCount: Int,
+    requiredCategoryCount: Int = 0,
+): String {
+    val exclusion =
+        if (excludedCategoryCount == 0) {
+            ""
+        } else {
+            val placeholders = List(excludedCategoryCount) { "?" }.joinToString(", ")
+            "AND (EXISTS (SELECT 1 FROM poi_category_map shown " +
+                "WHERE shown.id = pi.id AND shown.category NOT IN ($placeholders)) " +
+                "OR NOT EXISTS (SELECT 1 FROM poi_category_map filed WHERE filed.id = pi.id))"
+        }
+    val requirement =
+        if (requiredCategoryCount == 0) {
+            ""
+        } else {
+            val placeholders = List(requiredCategoryCount) { "?" }.joinToString(", ")
+            "AND EXISTS (SELECT 1 FROM poi_category_map far " +
+                "WHERE far.id = pi.id AND far.category IN ($placeholders))"
+        }
+    val bounds = if (requiredCategoryCount == 0) POI_CROSSED_BOUNDS_SQL else POI_WALK_IN_BOUNDS_SQL
+    return FIRST_POIS_SQL.format(listOf(bounds, exclusion, requirement).filter(String::isNotEmpty).joinToString("\n"))
 }
 
 internal class PoiSqliteStreamingWriter(
@@ -464,7 +680,7 @@ internal class PoiSqliteStreamingWriter(
     fun finish(): PoiSqliteWriteSummary {
         check(!finished) { "POI writer is already finished." }
         if (pointCount == 0) {
-            throw IllegalStateException("No POI points to write.")
+            error("No POI points to write.")
         }
 
         val metadata =

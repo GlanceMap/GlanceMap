@@ -1,27 +1,32 @@
 package com.glancemap.glancemapwearos.presentation.features.recording
 
-import org.mapsforge.core.model.LatLong
+import com.glancemap.trailcore.geo.GeoPoint
 
-/** Immutable views keep drawing on the Mapsforge thread without copying canonical coordinates. */
+/**
+ * Immutable views keep drawing on the Mapsforge thread without copying canonical coordinates. Points before
+ * [changedFrom] are the same as in the geometry of [baseRevision].
+ */
 internal class RecordingTraceGeometry(
     val points: List<RecordedTracePoint>,
     val segmentStarts: List<Int>,
     val revision: Long,
     val startedAtMillis: Long?,
+    private val baseRevision: Long? = null,
+    private val changedFrom: Int = 0,
 ) {
-    val segments: List<List<LatLong>> =
-        object : AbstractList<List<LatLong>>() {
+    val segments: List<List<GeoPoint>> =
+        object : AbstractList<List<GeoPoint>>() {
             override val size: Int = segmentStarts.size
 
-            override fun get(index: Int): List<LatLong> {
+            override fun get(index: Int): List<GeoPoint> {
                 val start = segmentStarts[index]
                 val end = segmentStarts.getOrNull(index + 1) ?: points.size
-                return object : AbstractList<LatLong>() {
+                return object : AbstractList<GeoPoint>() {
                     override val size: Int = end - start
 
-                    override fun get(index: Int): LatLong {
+                    override fun get(index: Int): GeoPoint {
                         checkElementIndex(index)
-                        return points[start + index].latLong
+                        return points[start + index].location
                     }
 
                     private fun checkElementIndex(index: Int) {
@@ -29,6 +34,15 @@ internal class RecordingTraceGeometry(
                     }
                 }
             }
+        }
+
+    /** How many points at the start are the same as in [shown], the geometry the map shows now. */
+    fun unchangedPointsSince(shown: RecordingTraceGeometry?): Int =
+        when {
+            shown == null || shown.startedAtMillis != startedAtMillis -> 0
+            shown.revision == revision -> points.size
+            shown.revision == baseRevision -> changedFrom
+            else -> 0
         }
 }
 
@@ -45,6 +59,8 @@ internal fun prepareRecordingTraceGeometry(
                 segmentStarts = previous.segmentStarts,
                 revision = state.pointsRevision,
                 startedAtMillis = state.startedAtMillis,
+                baseRevision = previous.revision,
+                changedFrom = state.points.size,
             )
         }
     }
@@ -68,6 +84,8 @@ internal fun prepareRecordingTraceGeometry(
         segmentStarts = recordingTraceSegmentStarts(state.points, previous?.segmentStarts, changedFrom),
         revision = state.pointsRevision,
         startedAtMillis = state.startedAtMillis,
+        baseRevision = previous?.revision,
+        changedFrom = changedFrom,
     )
 }
 
@@ -89,7 +107,7 @@ private fun recordingTraceSegmentStarts(
     }
 
 /** Display-only straight connectors between independently recorded segments. */
-internal fun recordingGapConnectors(segments: List<List<LatLong>>): List<List<LatLong>> =
+internal fun <T> recordingGapConnectors(segments: List<List<T>>): List<List<T>> =
     segments.zipWithNext().mapNotNull { (before, after) ->
         val end = before.lastOrNull()
         val start = after.firstOrNull()

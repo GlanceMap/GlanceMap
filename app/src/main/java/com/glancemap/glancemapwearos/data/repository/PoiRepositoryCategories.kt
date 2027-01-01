@@ -4,20 +4,6 @@ import java.util.Locale
 
 private val LEADING_CATEGORY_CODE_REGEX = Regex("^\\d{3}:\\s*")
 
-internal fun expandCategoryIdsWithAliasMap(
-    categoryIds: Set<Int>,
-    aliasMap: Map<Int, Set<Int>>,
-): Set<Int> {
-    if (categoryIds.isEmpty()) return emptySet()
-    if (aliasMap.isEmpty()) return categoryIds
-    return buildSet {
-        categoryIds.forEach { id ->
-            val expanded = aliasMap[id]
-            if (expanded.isNullOrEmpty()) add(id) else addAll(expanded)
-        }
-    }
-}
-
 internal fun keepCategoriesWithPoiData(
     raw: List<RawPoiCategory>,
     usedCategoryIds: Set<Int>,
@@ -102,14 +88,9 @@ internal fun collapseDuplicateRetainedCategories(
     return collapsed to aliasById
 }
 
-internal fun applySyntheticTopLevelGrouping(
-    categories: List<RawPoiCategory>,
-): Pair<List<RawPoiCategory>, Map<Int, Set<Int>>> {
-    if (categories.isEmpty()) return emptyList<RawPoiCategory>() to emptyMap()
-
+/** Puts the top categories under the app's own groups, which hold no places themselves. */
+internal fun applySyntheticTopLevelGrouping(categories: List<RawPoiCategory>): List<RawPoiCategory> {
     val topLevel = categories.filter { it.parent == null }
-    if (topLevel.isEmpty()) return categories to emptyMap()
-
     val groupedTopLevel =
         topLevel.groupBy { category ->
             topGroupForCategoryName(category.name)
@@ -120,9 +101,6 @@ internal fun applySyntheticTopLevelGrouping(
                 val normalizedMemberKeys = members.map { canonicalCategoryKey(it.name) }.toSet()
                 !(normalizedMemberKeys.size == 1 && normalizedMemberKeys.first() == group.label.lowercase(Locale.ROOT))
             }.keys
-    if (groupsToCreate.isEmpty()) return categories to emptyMap()
-
-    val childrenByParent = categories.groupBy { it.parent }
     val groupedTopLevelIds =
         groupedTopLevel
             .filterKeys { it in groupsToCreate }
@@ -149,20 +127,7 @@ internal fun applySyntheticTopLevelGrouping(
             )
         }
 
-    val syntheticAliases =
-        groupsToCreate.associate { group ->
-            val memberIds = groupedTopLevel[group].orEmpty().map { it.id }
-            val subtree =
-                memberIds.flatMapTo(mutableSetOf()) { rootId ->
-                    collectSubtreeIds(
-                        rootId = rootId,
-                        childrenByParent = childrenByParent,
-                    )
-                }
-            group.syntheticId to subtree
-        }
-
-    return (remappedCategories + syntheticGroups) to syntheticAliases
+    return remappedCategories + syntheticGroups
 }
 
 internal fun buildCategorySortWeights(
@@ -184,6 +149,8 @@ internal fun buildCategorySortWeights(
     fun subtreeCountFor(categoryId: Int): Int {
         memo[categoryId]?.let { return it }
         var total = directCountFor(categoryId)
+        // Merging same-named categories can make a category its own ancestor.
+        memo[categoryId] = total
         childrenByParent[categoryId].orEmpty().forEach { child ->
             total += subtreeCountFor(child.id)
         }
@@ -195,22 +162,6 @@ internal fun buildCategorySortWeights(
         subtreeCountFor(category.id)
     }
     return memo
-}
-
-internal fun collectSubtreeIds(
-    rootId: Int,
-    childrenByParent: Map<Int?, List<RawPoiCategory>>,
-): Set<Int> {
-    val result = mutableSetOf<Int>()
-
-    fun walk(currentId: Int) {
-        if (!result.add(currentId)) return
-        childrenByParent[currentId].orEmpty().forEach { child ->
-            walk(child.id)
-        }
-    }
-    walk(rootId)
-    return result
 }
 
 internal fun topGroupForCategoryName(categoryName: String): SyntheticTopGroup {

@@ -442,21 +442,18 @@ internal class LocationCandidateProcessor(
                 pendingGapMs = 0L,
             )
         val pendingAgeMs = (candidateFixAtMs - pendingJumpSeenAtMs).coerceAtLeast(0L)
-        if (pendingAgeMs > PENDING_JUMP_CONFIRM_WINDOW_MS) {
-            return JumpConfirmation(
+        val confirmRadiusM =
+            pendingJumpConfirmRadiusM(
+                pendingAgeMs = pendingAgeMs,
+                pendingAccuracyM = pending.accuracy.takeIf { it.isFinite() } ?: 0f,
+                candidateAccuracyM = candidate.accuracy.takeIf { it.isFinite() } ?: 0f,
+                pendingSpeedMps = if (pending.hasSpeed()) pending.speed.coerceAtLeast(0f) else 0f,
+                candidateSpeedMps = if (candidate.hasSpeed()) candidate.speed.coerceAtLeast(0f) else 0f,
+            ) ?: return JumpConfirmation(
                 confirmed = false,
                 jumpMeters = pending.distanceTo(candidate),
                 confirmRadiusM = 0f,
                 pendingGapMs = pendingAgeMs,
-            )
-        }
-
-        val pendingAccuracyM = pending.accuracy.takeIf { it.isFinite() } ?: 0f
-        val candidateAccuracyM = candidate.accuracy.takeIf { it.isFinite() } ?: 0f
-        val confirmRadiusM =
-            maxOf(
-                PENDING_JUMP_CONFIRM_MIN_RADIUS_M,
-                pendingAccuracyM + candidateAccuracyM + JUMP_ACCURACY_BUFFER_M,
             )
         val jumpMeters = candidate.distanceTo(pending)
         val confirmed = jumpMeters <= confirmRadiusM
@@ -473,14 +470,43 @@ internal class LocationCandidateProcessor(
     }
 
     private companion object {
-        private const val BASE_EXPECTED_SPEED_MPS = 1.5f
         private const val SPEED_ALLOWANCE_MULTIPLIER = 2.5f
         private const val MIN_JUMP_ALLOWANCE_DISTANCE_M = 35f
-        private const val JUMP_ACCURACY_BUFFER_M = 20f
-        private const val PENDING_JUMP_CONFIRM_WINDOW_MS = 15_000L
-        private const val PENDING_JUMP_CONFIRM_MIN_RADIUS_M = 30f
     }
 }
+
+/**
+ * Radius within which a later fix confirms a deferred jump, or null when the deferred fix is too
+ * old to confirm. Up to [PENDING_JUMP_CONFIRM_WINDOW_MS] only the two fixes' accuracy counts (the
+ * original rule). Past it, at sparse screen-off cadence, the distance a moving user covers between
+ * the two fixes is added, so consecutive agreeing fixes 20 s or more apart can still confirm: with
+ * a fixed 15 s window, a Samsung SM-L350 hike at 20 s (2026-11-26) rejected walking fixes for about
+ * 100 s after one wrong reference fix.
+ */
+internal fun pendingJumpConfirmRadiusM(
+    pendingAgeMs: Long,
+    pendingAccuracyM: Float,
+    candidateAccuracyM: Float,
+    pendingSpeedMps: Float,
+    candidateSpeedMps: Float,
+): Float? {
+    val accuracyRadiusM =
+        maxOf(PENDING_JUMP_CONFIRM_MIN_RADIUS_M, pendingAccuracyM + candidateAccuracyM + JUMP_ACCURACY_BUFFER_M)
+    val movementAllowanceM =
+        if (pendingAgeMs <= PENDING_JUMP_CONFIRM_WINDOW_MS) {
+            0f
+        } else {
+            maxOf(pendingSpeedMps, candidateSpeedMps, BASE_EXPECTED_SPEED_MPS) * pendingAgeMs / MS_PER_SECOND
+        }
+    return if (pendingAgeMs > PENDING_JUMP_CONFIRM_MAX_AGE_MS) null else accuracyRadiusM + movementAllowanceM
+}
+
+private const val BASE_EXPECTED_SPEED_MPS = 1.5f
+private const val JUMP_ACCURACY_BUFFER_M = 20f
+private const val PENDING_JUMP_CONFIRM_WINDOW_MS = 15_000L
+private const val PENDING_JUMP_CONFIRM_MAX_AGE_MS = 120_000L
+private const val PENDING_JUMP_CONFIRM_MIN_RADIUS_M = 30f
+private const val MS_PER_SECOND = 1_000f
 
 private data class JumpDiagnostics(
     val jumpMeters: Float,

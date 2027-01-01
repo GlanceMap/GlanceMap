@@ -191,16 +191,14 @@ Informacja o użyciu:
 
 ## 10) Dane wysokości DEM (renderowanie nachylenia/cieniowania)
 
-- Procesy kompilacji i działania używają kafelków typu DEM3 `.hgt.zip` i opcjonalnych kafelków `.hgt.gz` o rozdzielczości 1 sekundy łuku.
-- Domyślne źródło w aplikacji/procesie kompilacji:
-  - `https://download.mapsforge.org/maps/dem/dem3`
-- Opcjonalne źródło o rozdzielczości 1 sekundy łuku:
-  - Mapzen Terrain Tiles / AWS `skadi`
-  - `https://s3.amazonaws.com/elevation-tiles-prod/skadi`
-- Odnośniki:
-  - https://download.mapsforge.org/maps/dem/
+- Pliki wysokości offline są tworzone na telefonie lub zegarku z kafelków terenu Mapterhorn: Standardowe `.hgt.zip` (3 sekundy łuku, z powiększenia 10) i Szczegółowe `.hgt.gz` (1 sekunda łuku, z powiększenia 11).
+  - `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`
+- Wysokość, cieniowanie i nachylenie online na telefonie czytają te same kafelki.
+- Mapterhorn nie ma własnej licencji. Jego kafelki łączą otwarte źródła wysokości, każde na własnej licencji (na przykład Copernicus GLO-30, swisstopo, IGN, BEV i USGS 3DEP). Autorstwo każdego źródła:
+  - https://mapterhorn.com/attribution
+  - https://download.mapterhorn.com/attribution.json
+- Wcześniej pobrane pliki wysokości (Mapsforge DEM3, Mapzen Terrain Tiles / AWS Skadi) działają dalej, dopóki nie zostaną utworzone ponownie:
   - https://download.mapsforge.org/maps/dem/ReadMe.md
-  - https://www.mapzen.com/blog/terrain-tile-service/
   - https://www.mapzen.com/rights/
 
 ## 11) Zasoby ikon POI
@@ -235,7 +233,16 @@ Uwagi:
 - Aplikacja obsługuje importowane przez użytkownika pliki map/POI/GPX.
 - Licencje i prawa do rozpowszechniania plików użytkownika pozostają jego odpowiedzialnością.
 
-## 14) Praktyczna lista kontrolna zgodności
+## 14) Robot Androida
+
+- Menu aplikacji na telefon pokazuje robota Androida obok „Wear OS”.
+- Robot Androida jest odtworzony lub zmodyfikowany na podstawie dzieła stworzonego i udostępnionego przez Google i używany zgodnie z warunkami licencji Creative Commons Uznanie autorstwa 3.0.
+- Źródła:
+  - https://developer.android.com/distribute/marketing-tools/brand-guidelines
+  - https://creativecommons.org/licenses/by/3.0/
+- Android i Wear OS są znakami towarowymi Google LLC.
+
+## 15) Praktyczna lista kontrolna zgodności
 
 - Utrzymuj ekran prawny dostępny z ustawień zegarka.
 - Zachowaj przystępność i zwięzłość `CREDITS_AND_THANKS.md`.

@@ -92,6 +92,7 @@ data class DiagnosticsSettingsSnapshot(
     val turnByTurnGpsInAmbientMode: Boolean = SettingsRepository.DEFAULT_TURN_BY_TURN_GPS_IN_AMBIENT_MODE,
     val turnByTurnScreenOffBatchingEnabled: Boolean =
         SettingsRepository.DEFAULT_TURN_BY_TURN_SCREEN_OFF_BATCHING_ENABLED,
+    val recordingNoFixBackoffEnabled: Boolean = SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED,
     val turnByTurnBrouterGuideBackEnabled: Boolean = false,
     val turnByTurnRouteStartBehavior: String = "na",
     val turnByTurnReverseSuggestionMode: String = "na",
@@ -393,9 +394,6 @@ object DiagnosticsExporter {
         val externalHeartRateServiceFailureCount: Int = 0,
         val externalHeartRateMeasurementMissingCount: Int = 0,
         val externalHeartRateSampleCount: Int = 0,
-        val externalHeartRateLastBpm: Int? = null,
-        val externalHeartRateMinBpm: Int? = null,
-        val externalHeartRateMaxBpm: Int? = null,
         val externalHeartRateLastSampleAgeMs: Long? = null,
         val externalRunPodBridgeStartCount: Int = 0,
         val externalRunPodBridgeStopCount: Int = 0,
@@ -928,9 +926,8 @@ object DiagnosticsExporter {
             )
             writer.appendLine("turnByTurnOffRouteRepeatSeconds=${settings.turnByTurnOffRouteRepeatSeconds}")
             writer.appendLine("turnByTurnGpsInAmbientMode=${settings.turnByTurnGpsInAmbientMode}")
-            writer.appendLine(
-                "turnByTurnScreenOffBatchingEnabled=${settings.turnByTurnScreenOffBatchingEnabled}",
-            )
+            writer.appendLine("turnByTurnScreenOffBatchingEnabled=${settings.turnByTurnScreenOffBatchingEnabled}")
+            writer.appendLine("recordingNoFixBackoffEnabled=${settings.recordingNoFixBackoffEnabled}")
             writer.appendLine("turnByTurnBrouterGuideBackEnabled=${settings.turnByTurnBrouterGuideBackEnabled}")
             writer.appendLine("turnByTurnRouteStartBehavior=${settings.turnByTurnRouteStartBehavior}")
             writer.appendLine("turnByTurnReverseSuggestionMode=${settings.turnByTurnReverseSuggestionMode}")
@@ -1884,9 +1881,6 @@ object DiagnosticsExporter {
                 }",
             )
             writer.appendLine("externalHeartRateSampleCount=${telemetryInsights.externalHeartRateSampleCount}")
-            writer.appendLine("externalHeartRateLastBpm=${telemetryInsights.externalHeartRateLastBpm ?: "na"}")
-            writer.appendLine("externalHeartRateMinBpm=${telemetryInsights.externalHeartRateMinBpm ?: "na"}")
-            writer.appendLine("externalHeartRateMaxBpm=${telemetryInsights.externalHeartRateMaxBpm ?: "na"}")
             writer.appendLine(
                 "externalHeartRateLastSampleAgeMs=${
                     telemetryInsights.externalHeartRateLastSampleAgeMs?.toString() ?: "na"

@@ -2,7 +2,9 @@ package com.glancemap.glancemapwearos.presentation.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.glancemap.glancemapwearos.data.repository.CompassHintSettings
 import com.glancemap.glancemapwearos.data.repository.MapFocusControl
+import com.glancemap.glancemapwearos.data.repository.OnlineMapSettings
 import com.glancemap.glancemapwearos.data.repository.RecordingProgressVibrationSettings
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -527,6 +529,19 @@ class SettingsViewModel(
             settingsRepository.setTurnByTurnScreenOffBatchingEnabled(enabled)
         }
 
+    val recordingNoFixBackoffEnabled: StateFlow<Boolean> =
+        settingsRepository.recordingNoFixBackoffEnabled
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                SettingsRepository.DEFAULT_RECORDING_NO_FIX_BACKOFF_ENABLED,
+            )
+
+    fun setRecordingNoFixBackoffEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            settingsRepository.setRecordingNoFixBackoffEnabled(enabled)
+        }
+
     val turnByTurnGpsIntervalSeconds: StateFlow<Int> =
         settingsRepository.turnByTurnGpsIntervalSeconds
             .stateIn(
@@ -862,6 +877,15 @@ class SettingsViewModel(
     fun setCrownZoomInverted(inverted: Boolean) =
         viewModelScope.launch {
             settingsRepository.setCrownZoomInverted(inverted)
+        }
+
+    val crownZoomHapticsEnabled: StateFlow<Boolean> =
+        settingsRepository.crownZoomHapticsEnabled
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    fun setCrownZoomHapticsEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            settingsRepository.setCrownZoomHapticsEnabled(enabled)
         }
 
     val gpxTrackColor: StateFlow<Int> =
@@ -1305,6 +1329,25 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.setBackButtonExitsNavigation(enabled)
         }
+
+    internal val compassHint: CompassHintSettings get() = settingsRepository.compassHint
+
+    fun setCompassCalibrationHintEnabled(enabled: Boolean) = viewModelScope.launch { compassHint.setEnabled(enabled) }
+
+    fun onCompassCalibrationHintShown(atMs: Long) = viewModelScope.launch { compassHint.setShown(atMs) }
+
+    internal val onlineMaps: OnlineMapSettings get() = settingsRepository.onlineMaps
+
+    fun setOnlineOutsideMap(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineOutsideMap(enabled) }
+
+    fun setOnlineElevation(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineElevation(enabled) }
+
+    fun setOnlineRouting(enabled: Boolean) = viewModelScope.launch { onlineMaps.setOnlineRouting(enabled) }
+
+    fun setOnlineMapListed(
+        mapId: String,
+        listed: Boolean,
+    ) = viewModelScope.launch { onlineMaps.setOnlineMapListed(mapId, listed) }
 
     val mapFocusVisibleControls: StateFlow<Set<MapFocusControl>> =
         settingsRepository.mapFocusVisibleControls

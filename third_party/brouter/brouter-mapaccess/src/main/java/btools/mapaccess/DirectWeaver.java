@@ -136,7 +136,6 @@ public final class DirectWeaver extends ByteDataWriter {
               writeVarLengthSigned(dlat);
               writeVarLengthSigned(elediff);
             }
-
             if (matcher != null)
               matcher.transferNode(ilontarget - dlon_remaining, ilattarget - dlat_remaining);
           }

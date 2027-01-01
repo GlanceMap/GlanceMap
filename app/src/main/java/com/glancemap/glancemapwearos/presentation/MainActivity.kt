@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,6 +39,7 @@ import com.glancemap.glancemapwearos.GlanceMapWearApp
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.localization.AppLanguageSettings
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.diagnostics.GpsChipSleepTest
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenStateDiagnostics
 import com.glancemap.glancemapwearos.core.service.location.model.isNonInteractive
 import com.glancemap.glancemapwearos.core.service.location.model.resolveLocationScreenState
@@ -58,10 +60,13 @@ import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchW
 import com.glancemap.glancemapwearos.presentation.features.navigate.AmbientScreen
 import com.glancemap.glancemapwearos.presentation.features.navigate.NavigateScreen
 import com.glancemap.glancemapwearos.presentation.features.navigate.UI_RECORDING_START_REACQUIRE_SOURCE
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHost
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHostState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiScreen
 import com.glancemap.glancemapwearos.presentation.features.recording.RecordingLocationStartWarning
 import com.glancemap.glancemapwearos.presentation.features.recording.health.RecordingHealthMetric
 import com.glancemap.glancemapwearos.presentation.features.recording.isPausedForAutoResumeMonitoring
+import com.glancemap.glancemapwearos.presentation.features.recording.rememberRecordingRunState
 import com.glancemap.glancemapwearos.presentation.features.recording.sensors.RecordingSensorBridge
 import com.glancemap.glancemapwearos.presentation.features.settings.CompassSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.DebuggingSettingsScreen
@@ -75,6 +80,7 @@ import com.glancemap.glancemapwearos.presentation.features.settings.MapDisplaySe
 import com.glancemap.glancemapwearos.presentation.features.settings.MapFocusSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.MapSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.MapZoomSettingsScreen
+import com.glancemap.glancemapwearos.presentation.features.settings.OnlineMapSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.PoiSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.RecordingAdvancedSettingsScreen
 import com.glancemap.glancemapwearos.presentation.features.settings.RecordingBikeSensorSettingsScreen
@@ -167,7 +173,8 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(initial = true)
             val navigateTimeFormat by appContainer.settingsViewModel.navigateTimeFormat.collectAsState()
             val isMetric by appContainer.settingsViewModel.isMetric.collectAsState()
-            val traceRecordingState by appContainer.traceRecordingViewModel.recordingPresentationState.collectAsState()
+            val traceRecordingState =
+                rememberRecordingRunState(appContainer.traceRecordingViewModel.recordingPresentationState)
             val healthOwnedKinds by appContainer.recordingHealthRuntime.activeKinds.collectAsState()
             val recordingStartWarning by appContainer.traceRecordingViewModel.startWarning.collectAsState()
             val recordingLocationStartWarning by
@@ -178,6 +185,8 @@ class MainActivity : ComponentActivity() {
                 appContainer.traceRecordingViewModel.recordingStartLocationPending.collectAsState()
             val turnByTurnGuidanceSession by appContainer.gpxViewModel.turnByTurnGuidanceSession.collectAsState()
             val turnByTurnGuidancePaused by appContainer.gpxViewModel.turnByTurnGuidancePaused.collectAsState()
+            val gpsSessionActive = traceRecordingState.active || turnByTurnGuidanceSession != null
+            LaunchedEffect(gpsSessionActive) { GpsChipSleepTest.setGpsSessionActive(gpsSessionActive) }
             val gpxElevationProfileUiState by appContainer.gpxViewModel.elevationProfileUiState.collectAsState()
             val gpsInAmbientMode by appContainer.settingsViewModel.gpsInAmbientMode.collectAsState(initial = false)
             val offlineMode by appContainer.settingsViewModel.offlineMode.collectAsState(initial = false)
@@ -432,6 +441,13 @@ class MainActivity : ComponentActivity() {
                 // Hosted above the routes and the ambient screen so the 3D session survives leaving the map.
                 val terrainRuntime = remember { WatchWorldWindRuntime() }
                 RunWatchWorldWind(terrainRuntime)
+                val guidanceHost = remember { NavigateGuidanceHostState() }
+                NavigateGuidanceHost(
+                    host = guidanceHost,
+                    container = appContainer,
+                    screenState = activityLocationScreenState,
+                    isDeviceInteractive = isDeviceInteractive,
+                )
 
                 if (isAmbient) {
                     AmbientScreen(
@@ -511,6 +527,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 terrainRuntime = terrainRuntime,
+                                guidanceHost = guidanceHost,
                             )
                         }
 
@@ -1091,13 +1108,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MapZoomSettingsScreen(
                                     viewModel = appContainer.settingsViewModel,
-                                    onOpenGeneralSettings = {
-                                        navController.navigate(WatchRoutes.SETTINGS) {
-                                            popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
                                 )
                             }
                         }
@@ -1109,13 +1120,19 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MapDisplaySettingsScreen(
                                     viewModel = appContainer.settingsViewModel,
-                                    onOpenGeneralSettings = {
-                                        navController.navigate(WatchRoutes.SETTINGS) {
-                                            popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
+                                )
+                            }
+                        }
+
+                        composable(WatchRoutes.ONLINE_MAP_SETTINGS) {
+                            DismissableScreen(
+                                onDismiss = { navController.popBackStack() },
+                                onSwipeLeftNavigate = navigateViaSwipeLeft,
+                            ) {
+                                OnlineMapSettingsScreen(
+                                    viewModel = appContainer.settingsViewModel,
+                                    onOpenGeneralSettings = navController::openGeneralSettings,
                                 )
                             }
                         }
@@ -1356,6 +1373,8 @@ class MainActivity : ComponentActivity() {
         ambientState.onResume()
         ScreenStateDiagnostics.updateAppForeground(isForeground = true)
         logScreenTelemetry(event = "activity_resume")
+        // Picks up maps copied with `adb push` into the import folder (issue #129).
+        (application as GlanceMapWearApp).container.mapImportFolder.importPendingInBackground()
     }
 
     override fun onPause() {
@@ -1470,3 +1489,11 @@ class MainActivity : ComponentActivity() {
 
 private const val COMPASS_HARDWARE_NOTICE_PREFS = "compass_hardware_notice"
 private const val COMPASS_HARDWARE_NOTICE_ACKNOWLEDGED = "acknowledged"
+
+private fun NavHostController.openGeneralSettings() {
+    navigate(WatchRoutes.SETTINGS) {
+        popUpTo(WatchRoutes.SETTINGS) { inclusive = false }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

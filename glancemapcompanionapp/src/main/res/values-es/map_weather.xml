@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_overlay_forecast">Tiempo previsto</string>
+    <string name="map_layer_overlay_forecast_note">Lluvia, nieve y tormentas a la hora de la barra. Actualiza tras mover el mapa. Sin conexión se muestra la previsión guardada.</string>
+    <string name="weather_map_refresh">Cargar nueva previsión</string>
+    <string name="weather_map_close">Ocultar el tiempo</string>
+    <string name="weather_map_time">Hora de la previsión</string>
+    <string name="weather_map_dry">Seco</string>
+    <string name="weather_map_rain_light">Lluvia débil</string>
+    <string name="weather_map_rain_heavy">Lluvia fuerte</string>
+    <string name="weather_map_snow_light">Nevada débil</string>
+    <string name="weather_map_snow_heavy">Nevada fuerte</string>
+    <string name="weather_map_outside_area">Sin previsión aquí</string>
+    <string name="weather_map_too_far_ahead">Demasiado lejos para una previsión.</string>
+    <string name="weather_map_area_unsupported">Sin datos del tiempo en esta zona.</string>
+    <string name="weather_map_updated">Actualizado: %1$s</string>
+</resources>

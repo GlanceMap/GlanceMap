@@ -7,7 +7,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +21,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.core.maps.isOnlineMapSelection
 import com.glancemap.glancemapwearos.core.service.diagnostics.BenchmarkTrace
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.TerrainDiagnostics
@@ -42,11 +42,18 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapRenderer
 import com.glancemap.glancemapwearos.presentation.features.maps.MapViewModel
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineElevationEffect
+import com.glancemap.glancemapwearos.presentation.features.maps.online.OnlineMapCredit
+import com.glancemap.glancemapwearos.presentation.features.maps.online.isElevationReady
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.CompassRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCalibrationEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassEffects
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateCompassWakeTelemetry
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.effects.rememberNavigateLocationUiState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigateGuidanceHostState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigateStayFlowState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiViewModel
@@ -73,7 +80,7 @@ import org.mapsforge.map.android.graphics.AndroidBitmap
 
 @Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
 @Composable
-fun NavigateScreen(
+internal fun NavigateScreen(
     mapViewModel: MapViewModel,
     gpxViewModel: GpxViewModel,
     poiViewModel: PoiViewModel,
@@ -97,6 +104,7 @@ fun NavigateScreen(
     onOpenGpxToolsSettings: () -> Unit = {},
     onOpenMapBundles: (LatLong) -> Unit = {},
     terrainRuntime: WatchWorldWindRuntime? = null,
+    guidanceHost: NavigateGuidanceHostState = remember { NavigateGuidanceHostState() },
     compassViewModel: CompassViewModel = viewModel(),
     navigateViewModel: NavigateViewModel = viewModel(),
 ) {
@@ -116,7 +124,6 @@ fun NavigateScreen(
     }
     val lifecycleState = rememberNavigateScreenLifecycleState(isDeviceInteractive = isDeviceInteractive)
     val isScreenResumed = lifecycleState.isScreenResumed
-    val lastScreenResumeElapsedMs = lifecycleState.lastScreenResumeElapsedMs
     val menuClickWakeElapsedMs = lifecycleState.menuClickWakeElapsedMs
     val startRecordingWithActivityPermission =
         rememberRecordingStartWithActivityPermission(
@@ -132,58 +139,14 @@ fun NavigateScreen(
     val showCalibrationDialog = uiState.showCalibrationDialog
     val currentZoomLevel = uiState.currentZoomLevel
 
-    // ---- Persisted Keep App Open ----
-    val keepAppOpen by settingsViewModel.keepAppOpen.collectAsState()
-    val keepAppOpenTipShown by settingsViewModel.keepAppOpenTipShown.collectAsState()
-    var pendingKeepAppOpen by rememberSaveable { mutableStateOf(false) }
-    var stayJustExplained by rememberSaveable { mutableStateOf(false) }
-    var showKeepAppOpenInfoDialog by rememberSaveable { mutableStateOf(false) }
-    var showNotificationPermissionDialog by rememberSaveable { mutableStateOf(false) }
-
-    // ---- PERMISSIONS ----
-    val notificationPermissionState =
-        rememberNotificationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            stayJustExplained = false
-            if (granted && pendingKeepAppOpen) {
-                settingsViewModel.setKeepAppOpen(true)
-                pendingKeepAppOpen = false
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-            }
-        }
-
-    fun requestStayNotificationPermission() {
-        when (stayNotificationAction(stayJustExplained)) {
-            StayNotificationAction.REQUEST_PERMISSION -> {
-                stayJustExplained = false
-                notificationPermissionState.launchPermissionRequest()
-            }
-            StayNotificationAction.SHOW_EXPLANATION -> showNotificationPermissionDialog = true
-        }
-    }
-
-    val locationPermissionState =
-        rememberLocationPermissionState(context, refreshKey = firstRunSetupActive) { granted ->
-            if (granted && pendingKeepAppOpen) {
-                if (
-                    notificationPermissionState.isPermissionRequired &&
-                    !notificationPermissionState.hasNotificationPermission
-                ) {
-                    requestStayNotificationPermission()
-                } else {
-                    settingsViewModel.setKeepAppOpen(true)
-                    pendingKeepAppOpen = false
-                    stayJustExplained = false
-                }
-            } else if (!granted) {
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            }
-        }
-    val notificationPermissionPromptState =
-        notificationPermissionState.copy(
-            launchPermissionRequest = ::requestStayNotificationPermission,
+    // ---- Stay (keep app open) flow and the permissions it requests ----
+    val stayFlow =
+        rememberNavigateStayFlowState(
+            context = context,
+            settingsViewModel = settingsViewModel,
+            firstRunSetupActive = firstRunSetupActive,
         )
+    val locationPermissionState = stayFlow.locationPermissionState
 
     val hillshadeTerrainUnavailableEvent by mapViewModel.hillshadeTerrainUnavailableEvent.collectAsState()
     LaunchedEffect(hillshadeTerrainUnavailableEvent?.correlationId) {
@@ -207,19 +170,16 @@ fun NavigateScreen(
     with<NavigateSettingsState, Unit>(navigateSettings) {
         // ---- VMS ----
         val selectedMapPath by mapViewModel.selectedMapPath.collectAsState()
+        val shownMapPath by mapViewModel.mapChooser.shownMap.collectAsState()
+        val onlineOutsideMap by settingsViewModel.onlineMaps.onlineOutsideMap.collectAsState(false)
         val terrain3dEnabled by settingsViewModel.terrain3dEnabled.collectAsState()
+        val elevationReady = isElevationReady(mapViewModel.onlineElevation)
         val installedMapBounds by mapViewModel.installedMapBounds.collectAsState()
         val missingMapPromptDisabled by mapViewModel.missingMapPromptDisabled.collectAsState()
         val missingMapPromptDismissed by mapViewModel.missingMapPromptDismissed.collectAsState()
         val activeGpxDetails by gpxViewModel.activeGpxDetails.collectAsState()
         val turnByTurnGuidanceSession by gpxViewModel.turnByTurnGuidanceSession.collectAsState()
         val turnByTurnGuidancePaused by gpxViewModel.turnByTurnGuidancePaused.collectAsState()
-        val activeTurnByTurnGuidanceSession =
-            if (turnByTurnGuidancePaused) {
-                null
-            } else {
-                turnByTurnGuidanceSession
-            }
         val effectiveNavigationMarkerAnchorMode =
             if (turnByTurnGuidanceSession != null) {
                 SettingsRepository.NAVIGATION_MARKER_ANCHOR_LOWER
@@ -265,7 +225,7 @@ fun NavigateScreen(
                 zoomDefaultScaleMeters = zoomDefaultScaleMeters,
                 zoomMinScaleMeters = zoomMinScaleMeters,
                 zoomMaxScaleMeters = zoomMaxScaleMeters,
-            )
+            ).forMap(shownMapPath)
         val zoomDefault = mapZoomState.default
         val zoomMin = mapZoomState.min
         val zoomMax = mapZoomState.max
@@ -371,7 +331,6 @@ fun NavigateScreen(
                 density = density,
                 screenSize = screenSize,
             )
-        val compassRenderState = compassUiState.renderState
         val compassAccuracy = compassUiState.accuracy
         val magneticInterference = compassUiState.magneticInterference
         val selectedCompassProviderType = compassUiState.providerType
@@ -397,7 +356,7 @@ fun NavigateScreen(
             mapViewModel.setMapRenderer(mapHolder.renderer)
         }
 
-        LaunchedEffect(mapHolder, selectedMapPath) {
+        LaunchedEffect(mapHolder, shownMapPath) {
             val mapView = mapHolder.mapView
             val center = mapView.model.mapViewPosition.center
             mapZoomState.updateReference(center, mapView.width)
@@ -474,12 +433,12 @@ fun NavigateScreen(
                 context = context,
                 settingsViewModel = settingsViewModel,
                 locationPermissionState = locationPermissionState,
-                notificationPermissionState = notificationPermissionPromptState,
-                keepAppOpen = keepAppOpen,
-                keepAppOpenTipShown = keepAppOpenTipShown,
+                notificationPermissionState = stayFlow.notificationPermissionPromptState,
+                keepAppOpen = stayFlow.keepAppOpen,
+                keepAppOpenTipShown = stayFlow.keepAppOpenTipShown,
                 offlineMode = offlineMode,
-                setPendingKeepAppOpen = { pendingKeepAppOpen = it },
-                setShowKeepAppOpenInfoDialog = { showKeepAppOpenInfoDialog = it },
+                setPendingKeepAppOpen = stayFlow::setPendingKeepAppOpen,
+                setShowKeepAppOpenInfoDialog = stayFlow::setShowKeepAppOpenInfoDialog,
                 setShortcutTrayExpanded = { shortcutTrayExpanded = it },
                 isShortcutTrayExpanded = shortcutTrayExpanded,
             )
@@ -603,12 +562,12 @@ fun NavigateScreen(
         }
 
         // All overlays + popups + yellow A/B markers
-        var renderedMapRotationDeg by remember { mutableFloatStateOf(0f) }
-        var renderedCompassHeadingDeg by
+        // These two change with every frame of a turn: read them in an effect or a small composable, not here.
+        val renderedAngles =
             remember {
-                mutableFloatStateOf(
+                NavigateRenderedAngles(
                     resolveNavigateInitialRenderedHeadingDeg(
-                        renderState = compassRenderState,
+                        renderState = compassViewModel.renderState.value,
                         nowElapsedMs = SystemClock.elapsedRealtime(),
                     ),
                 )
@@ -624,8 +583,8 @@ fun NavigateScreen(
         val markerMotionDebugOverlayLabel =
             rememberMarkerMotionDebugOverlayLabel(
                 refreshEnabled = markerMotionDebugOverlayRefreshEnabled,
-                renderState = compassRenderState,
-                renderedHeadingDeg = renderedCompassHeadingDeg,
+                renderStateFlow = compassViewModel.renderState,
+                renderedHeadingDeg = { renderedAngles.headingDeg },
             )
         val displayedRouteToolCreatePreview =
             visibleRouteToolCreatePreview(
@@ -674,7 +633,7 @@ fun NavigateScreen(
             gpsFixFresh = gpsFixFreshForAccuracyCircle,
             gpsFixSpeedMps = locationUiState.lastFixSpeedMps,
             gpsFixBearingDeg = locationUiState.lastFixBearingDeg,
-            renderedHeadingDeg = renderedCompassHeadingDeg,
+            renderedHeadingDeg = { renderedAngles.headingDeg },
             locationMarker = locationMarker,
             navigationMarkerAnchorMode = effectiveNavigationMarkerAnchorMode,
             inspectionUiState = inspectionUiState,
@@ -683,17 +642,15 @@ fun NavigateScreen(
             onDismissInspection = { gpxViewModel.dismissInspection() },
             onStartSelectB = { gpxViewModel.startSelectingB() },
             isMetric = isMetric,
-            onRenderedHeadingChanged = { renderedCompassHeadingDeg = it },
-            onRenderedMapRotationChanged = { renderedMapRotationDeg = it },
+            renderedAngles = renderedAngles,
             onPoiMarkersSnapshotChanged = { markers -> visiblePoiMarkers = markers },
         )
         NavigateCompassWakeTelemetry(
             isScreenResumed = isScreenResumed,
             screenState = screenState,
             isOfflineMode = offlineMode,
-            renderState = compassRenderState,
-            renderedHeadingDeg = renderedCompassHeadingDeg,
-            renderedMapRotationDeg = renderedMapRotationDeg,
+            renderStateFlow = compassViewModel.renderState,
+            rendered = { CompassRenderedAngles(renderedAngles.headingDeg, renderedAngles.mapRotationDeg) },
         )
 
         NavigateBackHandler(
@@ -798,65 +755,9 @@ fun NavigateScreen(
                 activeGpxDetails = activeGpxDetails,
             )
         val recenterTarget = startupCentering.recenterTarget
-        val guidanceRuntime =
-            rememberNavigateGuidanceRuntime(
-                context = context,
-                gpxViewModel = gpxViewModel,
-                activeSession = activeTurnByTurnGuidanceSession,
-                session = turnByTurnGuidanceSession,
-                paused = turnByTurnGuidancePaused,
-                rawCurrentLocation = rawCurrentLocation,
-                recenterTarget = recenterTarget,
-                offlineMode = offlineMode,
-                routeStartBehavior = turnByTurnRouteStartBehavior,
-                reverseSuggestionMode = turnByTurnReverseSuggestionMode,
-                offRouteThresholdMeters = turnByTurnOffRouteThresholdMeters,
-                hapticsEnabled = turnByTurnHapticsEnabled,
-                voiceGuidanceEnabled = turnByTurnVoiceGuidanceEnabled,
-                turnAlertsMode = turnByTurnTurnAlertsMode,
-                offRouteAlertsEnabled = turnByTurnOffRouteAlertsEnabled,
-                offRouteRepeatSeconds = turnByTurnOffRouteRepeatSeconds,
-                guidanceGpsInAmbient = turnByTurnGpsInAmbient,
-                brouterGuideBackEnabled = true,
-                lastScreenResumeElapsedMs = lastScreenResumeElapsedMs,
-                isMetric = isMetric,
-                activityProfile = activityProfile,
-                userWeightKg = userWeightKg,
-                backpackWeightKg = backpackWeightKg,
-                bikeWeightKg = bikeWeightKg,
-                recordingActive = traceRecordingState.active,
-                recordingSampleIntervalSeconds = recordingSampleIntervalSeconds,
-                gpxFlatSpeedMps = gpxFlatSpeedMps,
-                gpxAdvancedEtaEnabled = gpxAdvancedEtaEnabled,
-                gpxStaminaAdjustmentEnabled = gpxStaminaAdjustmentEnabled,
-                gpxUphillVerticalMetersPerHour = gpxUphillVerticalMetersPerHour,
-                gpxDownhillVerticalMetersPerHour = gpxDownhillVerticalMetersPerHour,
-            )
-        val adaptiveTurnByTurnScreenOffIntervalMs =
-            if (
-                turnByTurnScreenOffGpsIntervalSeconds ==
-                SettingsRepository.GPS_INTERVAL_ADAPTIVE_SCREEN_OFF_SECONDS &&
-                screenState.isNonInteractive &&
-                activeTurnByTurnGuidanceSession != null
-            ) {
-                resolveAdaptiveTurnByTurnScreenOffIntervalMs(
-                    state = guidanceRuntime.state,
-                    currentSpeedMps = rawCurrentLocation?.speed,
-                    activityProfile = activityProfile,
-                )
-            } else {
-                null
-            }
-        LaunchedEffect(adaptiveTurnByTurnScreenOffIntervalMs) {
-            locationViewModel.setTurnByTurnScreenOffIntervalOverride(
-                intervalMs = adaptiveTurnByTurnScreenOffIntervalMs,
-            )
-        }
-        DisposableEffect(locationViewModel) {
-            onDispose {
-                locationViewModel.setTurnByTurnScreenOffIntervalOverride(intervalMs = null)
-            }
-        }
+        SideEffect { guidanceHost.mapFallbackLocation = recenterTarget.takeIf { rawCurrentLocation == null } }
+        DisposableEffect(guidanceHost) { onDispose { guidanceHost.mapFallbackLocation = null } }
+        val guidanceRuntime = guidanceHost.runtime
 
         LaunchedEffect(
             effectiveNavigationMarkerAnchorMode,
@@ -931,32 +832,15 @@ fun NavigateScreen(
             )
 
         NavigateScreenDialogsHost(
-            showKeepAppOpenInfoDialog = showKeepAppOpenInfoDialog,
+            showKeepAppOpenInfoDialog = stayFlow.showKeepAppOpenInfoDialog,
             helpDialogMaxHeight = adaptive.helpDialogMaxHeight,
             onContinueKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                if (pendingKeepAppOpen) {
-                    stayJustExplained = true
-                    screenActions.continueKeepAppOpenEnableFlow()
-                    if (!pendingKeepAppOpen) stayJustExplained = false
-                } else {
-                    settingsViewModel.setKeepAppOpen(false)
-                }
+                stayFlow.onContinueKeepAppOpen(screenActions.continueKeepAppOpenEnableFlow)
             },
-            onDismissKeepAppOpen = {
-                showKeepAppOpenInfoDialog = false
-                pendingKeepAppOpen = false
-                stayJustExplained = false
-            },
-            showNotificationPermissionDialog = showNotificationPermissionDialog,
-            onContinueNotificationPermission = {
-                showNotificationPermissionDialog = false
-                notificationPermissionState.launchPermissionRequest()
-            },
-            onDismissNotificationPermission = {
-                showNotificationPermissionDialog = false
-                pendingKeepAppOpen = false
-            },
+            onDismissKeepAppOpen = stayFlow::onDismissKeepAppOpen,
+            showNotificationPermissionDialog = stayFlow.showNotificationPermissionDialog,
+            onContinueNotificationPermission = stayFlow::onContinueNotificationPermission,
+            onDismissNotificationPermission = stayFlow::onDismissNotificationPermission,
             showPoiCreationChoiceDialog = showPoiCreationChoiceDialog,
             showPoiCoordinateEntryDialog = showPoiCoordinateEntryDialog,
             onDismissPoiCreationChoiceDialog = { showPoiCreationChoiceDialog = false },
@@ -1031,7 +915,11 @@ fun NavigateScreen(
             activeGpxDetailsCount = activeGpxDetails.size,
             coordinateSeed = mapView.model.mapViewPosition.center,
             poiSearchState = offlinePoiSearchUiState,
-            routeToolOptions = routeToolOptions,
+            routeToolOptions =
+                routeToolOptions.copy(
+                    activeGpxIsRecording = activeGpxDetails.singleOrNull()?.isActivity == true,
+                    isMetric = isMetric,
+                ),
             routeToolPreflightMessage = routeToolPreflightMessage,
             onRouteToolOptionsChange = {
                 routeToolPreflightMessage = null
@@ -1111,8 +999,8 @@ fun NavigateScreen(
                 isScreenResumed &&
                     screenState.isInteractive &&
                     !showCalibrationDialog &&
-                    !showKeepAppOpenInfoDialog &&
-                    !showNotificationPermissionDialog &&
+                    !stayFlow.showKeepAppOpenInfoDialog &&
+                    !stayFlow.showNotificationPermissionDialog &&
                     !shortcutTrayExpanded &&
                     !showRouteToolsPanel &&
                     routeToolSession == null &&
@@ -1131,8 +1019,8 @@ fun NavigateScreen(
             suppressPermissionPrompt = firstRunSetupActive || !isNavigateDestination,
             focusRequester = focusRequester,
             mapHolder = mapHolder,
-            terrain3dEnabled = terrain3dEnabled,
-            terrainMapPath = selectedMapPath,
+            terrain3dEnabled = terrain3dEnabled && elevationReady,
+            terrainMapPath = shownMapPath,
             terrainInteractive = isScreenResumed && screenState.isInteractive,
             onMapViewReadyForRendering = { mapViewModel.onMapViewReadyForRendering() },
             onNavigateTimeSuppressedChange = onNavigateTimeSuppressedChange,
@@ -1147,11 +1035,12 @@ fun NavigateScreen(
             slopeOverlayProgressPercent = slopeOverlayState.progressPercent,
             zoomMin = zoomMin,
             zoomMax = zoomMax,
-            zoomMinScaleMeters = zoomMinScaleMeters,
+            zoomMinScaleMeters = mapZoomState.minScaleMeters,
             zoomMaxScaleMeters = zoomMaxScaleMeters,
             crownZoomEnabled = crownZoomEnabled,
             mapPinchZoomEnabled = mapPinchZoomEnabled,
             crownZoomInverted = crownZoomInverted,
+            crownZoomHapticsEnabled = crownZoomHapticsEnabled,
             mapZoomButtonsMode = mapZoomButtonsMode,
             northIndicatorMode = northIndicatorMode,
             currentZoomLevel = currentZoomLevel,
@@ -1215,12 +1104,11 @@ fun NavigateScreen(
             },
             onPermissionLaunch = { locationPermissionState.launchPermissions() },
             onPermissionLater = { settingsViewModel.setOfflineMode(true) },
-            mapRotationDeg = renderedMapRotationDeg,
+            renderedAngles = renderedAngles,
             navigationMarkerAnchorMode = effectiveNavigationMarkerAnchorMode,
-            compassHeadingDeg = renderedCompassHeadingDeg,
             liveElevationEnabled = liveElevationEnabled,
             liveDistanceEnabled = liveDistanceEnabled && !offlineMode,
-            keepAppOpen = keepAppOpen,
+            keepAppOpen = stayFlow.keepAppOpen,
             onKeepAppOpenToggle = screenActions.toggleKeepAppOpen,
             backButtonExitsNavigation = backButtonExitsNavigation,
             traceRecordingViewModel = traceRecordingViewModel,
@@ -1356,9 +1244,9 @@ fun NavigateScreen(
                 if (gpsDebugTelemetry && gpsDebugTelemetryPopupEnabled && !offlineMode) {
                     {
                         reportCompassIssueNow(
-                            renderState = compassRenderState,
-                            renderedHeadingDeg = renderedCompassHeadingDeg,
-                            renderedMapRotationDeg = renderedMapRotationDeg,
+                            renderState = compassViewModel.renderState.value,
+                            renderedHeadingDeg = renderedAngles.headingDeg,
+                            renderedMapRotationDeg = renderedAngles.mapRotationDeg,
                             screenState = screenState,
                         )
                     }
@@ -1369,18 +1257,16 @@ fun NavigateScreen(
 
         val missingMapPromptLocation =
             uiState.lastKnownLocation.takeIf { gpsSignalSnapshot.lastFixFresh && gpsFixFreshForAccuracyCircle }
-        val canShowMissingMapPrompt =
+        val isMapFreeForPrompt =
             !firstRunSetupActive &&
                 isScreenResumed &&
                 screenState.isInteractive &&
                 !offlineMode &&
-                !traceRecordingState.active &&
-                !traceRecordingState.saving &&
                 turnByTurnGuidanceSession == null &&
                 !showCalibrationDialog &&
                 hillshadeTerrainUnavailableEvent == null &&
-                !showKeepAppOpenInfoDialog &&
-                !showNotificationPermissionDialog &&
+                !stayFlow.showKeepAppOpenInfoDialog &&
+                !stayFlow.showNotificationPermissionDialog &&
                 !shortcutTrayExpanded &&
                 !showRouteToolsPanel &&
                 routeToolSession == null &&
@@ -1394,15 +1280,29 @@ fun NavigateScreen(
                 !showPoiCoordinateEntryDialog &&
                 !showCreatedPoiRenameDialog &&
                 !createdPoiCreateInProgress
-        MissingMapPrompt(
-            visible =
+        val compassHintVisibility = remember { mutableStateOf(false) }
+        val showMissingMapPrompt =
+            !isOnlineMapSelection(shownMapPath) &&
                 shouldShowMissingMapPrompt(
                     location = missingMapPromptLocation,
                     installedBounds = installedMapBounds,
-                    disabled = missingMapPromptDisabled,
+                    disabled = missingMapPromptDisabled || onlineOutsideMap,
                     dismissed = missingMapPromptDismissed,
-                    canShow = canShowMissingMapPrompt,
-                ),
+                    canShow =
+                        isMapFreeForPrompt &&
+                            !traceRecordingState.active &&
+                            !traceRecordingState.saving &&
+                            !compassHintVisibility.value,
+                )
+        LaunchedEffect(recenterTarget, installedMapBounds) {
+            recenterTarget?.let(mapViewModel.mapChooser::onUserLocation)
+        }
+        // The location prompt takes the place of the map, so the map's notes must not cover its buttons.
+        val visibleMapPath = shownMapPath.takeIf { locationPermissionState.hasLocationPermission || offlineMode }
+        OnlineMapCredit(visibleMapPath)
+        OnlineElevationEffect(mapViewModel.onlineElevation, visibleMapPath, mapView, terrainRuntime)
+        MissingMapPrompt(
+            visible = showMissingMapPrompt,
             onDownload = {
                 missingMapPromptLocation?.let { location ->
                     mapViewModel.dismissMissingMapPrompt()
@@ -1411,6 +1311,17 @@ fun NavigateScreen(
             },
             onDismiss = { mapViewModel.dismissMissingMapPrompt() },
             onNeverShowAgain = { mapViewModel.dismissMissingMapPrompt(neverShowAgain = true) },
+        )
+        NavigateCompassCalibrationHint(
+            compassViewModel = compassViewModel,
+            settingsViewModel = settingsViewModel,
+            visibility = compassHintVisibility,
+            canShow =
+                isMapFreeForPrompt &&
+                    locationPermissionState.hasLocationPermission &&
+                    effectiveNavMode == NavMode.COMPASS_FOLLOW &&
+                    !showMissingMapPrompt,
+            isScreenActive = isScreenResumed && screenState.isInteractive,
         )
 
         LaunchedEffect(isScreenResumed) {

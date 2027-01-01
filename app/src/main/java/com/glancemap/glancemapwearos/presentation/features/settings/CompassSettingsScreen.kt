@@ -4,6 +4,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +51,7 @@ fun CompassSettingsScreen(
     val listTokens = rememberSettingsListTokens()
     val adaptive = rememberWearAdaptiveSpec()
     var showCalibrationDialog by remember { mutableStateOf(false) }
+    var showGoogleCalibrationDialog by remember { mutableStateOf(false) }
     var showCompatibilityDialog by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
     var showAdvancedSection by remember { mutableStateOf(false) }
@@ -201,9 +203,11 @@ fun CompassSettingsScreen(
         }
     }
 
-    LaunchedEffect(isCompatibilityRunning, isScreenResumed, showCalibrationDialog) {
+    LaunchedEffect(isCompatibilityRunning, isScreenResumed, showCalibrationDialog, showGoogleCalibrationDialog) {
         if (isScreenResumed || showCalibrationDialog) {
-            compassViewModel.start(lowPower = !isCompatibilityRunning && !showCalibrationDialog)
+            compassViewModel.start(
+                lowPower = !isCompatibilityRunning && !showCalibrationDialog && !showGoogleCalibrationDialog,
+            )
         } else {
             compassViewModel.stop()
         }
@@ -338,6 +342,14 @@ fun CompassSettingsScreen(
         ) { _ ->
             showCalibrationDialog = false
         }
+    }
+
+    if (showGoogleCalibrationDialog) {
+        CompassCalibrationDialog(
+            calibration = compassViewModel.magneticCalibration,
+            isHint = false,
+            onClose = { showGoogleCalibrationDialog = false },
+        )
     }
 
     WearSettingsListScreen(listTokens = listTokens) {
@@ -515,6 +527,16 @@ fun CompassSettingsScreen(
                 }
             }
         }
+        if (!showSensorControls && activeProviderType == CompassProviderType.GOOGLE_FUSED) {
+            item {
+                SettingsSectionChip(
+                    label = stringResource(R.string.settings_recalibrate_compass),
+                    onClick = { showGoogleCalibrationDialog = true },
+                    iconImageVector = Icons.Filled.Refresh,
+                )
+            }
+            item { CompassCalibrationHintToggle(viewModel) }
+        }
         item {
             Text(stringResource(R.string.common_help), style = MaterialTheme.typography.titleMedium)
         }
@@ -641,5 +663,17 @@ fun CompassSettingsScreen(
                     R.string.settings_recommended_setup_google_fused_quick_test_stand_still_face_a_clear_lan,
                 ),
             ),
+    )
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun CompassCalibrationHintToggle(viewModel: SettingsViewModel) {
+    val hint by viewModel.compassHint.preferences.collectAsState(initial = null)
+    SettingsToggleChip(
+        checked = hint?.enabled ?: true,
+        onCheckedChanged = { viewModel.setCompassCalibrationHintEnabled(it) },
+        label = stringResource(R.string.settings_calibration_hint),
+        secondaryLabel = stringResource(R.string.settings_calibration_hint_detail),
     )
 }

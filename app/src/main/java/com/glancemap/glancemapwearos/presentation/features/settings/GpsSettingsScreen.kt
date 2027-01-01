@@ -46,6 +46,7 @@ import com.glancemap.glancemapwearos.data.repository.SettingsRepository
 import com.glancemap.glancemapwearos.data.repository.nextGpsTimingMode
 import com.glancemap.glancemapwearos.presentation.ui.WearHelpDialog
 import com.glancemap.glancemapwearos.presentation.ui.rememberWearAdaptiveSpec
+import com.glancemap.trailcore.recording.RecordingSettings
 import kotlin.math.abs
 
 @Composable
@@ -821,7 +822,7 @@ private const val GPS_PICKER_DRAG_DISMISS_PX = 55f
 private const val GPS_STEPPER_ROTARY_STEP_PX = 48f
 private const val GPS_STEPPER_LONG_PRESS_SECONDS = 5
 
-private val GPS_TIMING_SECONDS_OPTIONS = (1..60).toList() + listOf(90, 120)
+private val GPS_TIMING_SECONDS_OPTIONS = RecordingSettings.recordingGpsFixedIntervalSecondsOptions
 
 private val SCREEN_ON_GPS_TIMING_MODES =
     listOf(SettingsRepository.RECORDING_SAMPLE_INTERVAL_DISABLED_SECONDS)
@@ -841,7 +842,6 @@ private val TBT_SCREEN_OFF_GPS_TIMING_MODES =
 
 private val GPS_USAGE_PROFILE_OPTIONS =
     listOf(
-        SettingsRepository.GPS_USAGE_PROFILE_BALANCED,
         SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE,
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY,
         SettingsRepository.GPS_USAGE_PROFILE_CUSTOM,
@@ -853,10 +853,6 @@ private fun gpsUsageProfileLabel(
     resources: Resources,
 ): String =
     when (profile) {
-        SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE ->
-            resources.getString(
-                R.string.settings_best_trace_more_battery,
-            )
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY ->
             resources.getString(
                 R.string.settings_long_battery_less_detail,
@@ -866,7 +862,7 @@ private fun gpsUsageProfileLabel(
                 R.string.settings_custom_keep_timings,
                 gpsActivityLabel(activityProfile, resources = resources),
             )
-        else -> resources.getString(R.string.settings_balanced_recommended)
+        else -> resources.getString(R.string.settings_best_trace_recommended)
     }
 
 private fun gpsUsageProfileName(
@@ -875,14 +871,13 @@ private fun gpsUsageProfileName(
     resources: Resources,
 ): String =
     when (profile) {
-        SettingsRepository.GPS_USAGE_PROFILE_BEST_TRACE -> resources.getString(R.string.settings_best_trace)
         SettingsRepository.GPS_USAGE_PROFILE_LONG_BATTERY -> resources.getString(R.string.settings_long_battery)
         SettingsRepository.GPS_USAGE_PROFILE_CUSTOM ->
             resources.getString(
                 R.string.settings_custom,
                 gpsActivityLabel(activityProfile, resources = resources),
             )
-        else -> resources.getString(R.string.settings_balanced)
+        else -> resources.getString(R.string.settings_best_trace)
     }
 
 private fun gpsActivityLabel(

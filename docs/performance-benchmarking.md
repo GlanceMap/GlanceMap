@@ -57,6 +57,36 @@ Run only the phone companion idle baseline:
   -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#filePickerIdleBaseline
 ```
 
+For phone map return and gesture measurements, configure the phone in English, dismiss onboarding
+and permissions, select the map screen, and choose the same map, viewport, zoom, GPX overlays,
+network and device conditions for each run. Run once with the offline map and again with the online
+map; retain the same long GPX overlay for each comparison. These benchmarks do not install map or
+GPX fixtures, clear tile caches, or prove that all tiles or overlays are visible. Record the cache
+state and use the phone debug capture to compare viewport completion separately.
+On a tester's phone, without a cable, the debug capture's frame, screen-open, online-request and
+action lines (`docs/architecture/phone-debug-capture.md`, Smoothness and action timing) show where the app
+stutters; its Battery only mode compares recording settings' drain. They are field evidence, not a
+substitute for matched benchmark runs.
+
+```sh
+./gradlew :companionmacrobenchmark:connectedBenchmarkAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#mapBackgroundReturn
+./gradlew :companionmacrobenchmark:connectedBenchmarkAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.glancemap.glancemapcompanionapp.macrobenchmark.PhoneCompanionBenchmarks#mapColdReturn
+```
+
+The first measures returning from Home to the retained process and includes two pans; the second
+uses cold startup and includes the same pans. Frame timing does not measure when tiles finish
+loading. Benchmark startup may kill the process between iterations, but does not clear app data or
+the disk cache, so a cold process is not necessarily a cold tile cache.
+
+For recording statistics, profile a long active recording with the recording statistics panel open
+using a CPU trace. Compare the time in `phoneRecordingTrackStatistics` at matched point counts and
+settings; repeat with the panel closed to separate recording work from display work. Elevation and
+calorie filters depend on the whole recording, so any incremental replacement needs parity tests
+covering missing elevation, segment boundaries, tail revisions, missed revisions and restoration.
+Do not infer battery impact from CPU timing alone.
+
 Run only the navigation recomposition/memory baseline:
 
 ```sh
@@ -97,6 +127,13 @@ companionmacrobenchmark/build/outputs/connected_android_test_additional_output/
 ```
 
 Save the baseline artifacts before making optimization changes, then run the same benchmark command again after each coherent batch.
+
+For phone recording checkpoint and guidance changes, use the same phone, GPS cadence, route,
+screen state, battery level and capture mode for matched long sessions. Check recording recovery
+after interruption, pause/resume and GPX export, plus guidance recovery after turns and off-route
+transitions. Compare checkpoint I/O and memory separately from battery and temperature; unit tests
+do not establish device runtime or battery improvements. Shared recording snapshot changes also
+require the corresponding watch recording and recovery checks.
 
 ## Map Zoom and Configuration Regression Checks
 
@@ -155,8 +192,16 @@ One history layer draws those views on the Mapsforge drawing thread, replacing f
 coordinate copying and Polyline synchronization on Main. The existing two-point hold, live tail,
 manual pause bridges, segment boundaries, paints and projection are preserved. Display revision
 metadata is neither persisted nor exported. Canonical point capture, smoothing, distance, cadence,
-GPS source handling and GPX output are unchanged. Drawing still projects the displayed history;
-this does not claim constant-time rendering for an arbitrarily long track.
+GPS source handling and GPX output are unchanged.
+
+GPX and recording lines on both Mapsforge maps draw from `TrackLineShape` (`trailcore/map`), not from the
+Mapsforge `Polyline`, which draws a complete line for every frame. It keeps the Mercator positions, cut into
+blocks of 64 steps with their bounds, so a frame only visits the stretches in view, skips points that share a
+pixel, and a live recording replaces only its changed tail. The stretches go into one path, so a translucent
+line has no darker joints; dashed lines are drawn whole, because their dashes start at the line's start. The
+remaining `Polyline`s are set through `setPoints`, never through `latLongs`, which leaves them without bounds.
+On the online map a live recording is split at a multiple of 256 points: only its short tail is sent for a new
+position (`splitLiveRecording`), and the other GPX lines are not sent again. No device timing exists yet.
 
 Navigation collects a presentation flow that ignores retained-anchor coordinate-only updates.
 The full state still retains every rendered position for wake handling. New fix timestamps,

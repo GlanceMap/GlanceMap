@@ -130,7 +130,7 @@ fun RecordingExternalSensorsScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             permissionRefresh += 1
             if (ExternalSensorScanner.hasRequiredPermissions(context)) {
-                scanner.startScan()
+                scanner.startScanWithLinkedFirst(linkedHeartRateAddress, linkedRunPodAddress)
             }
         }
 
@@ -175,7 +175,9 @@ fun RecordingExternalSensorsScreen(
                 onRequestPermissions = {
                     permissionLauncher.launch(ExternalSensorScanner.requiredPermissions().toTypedArray())
                 },
-                onStartScan = scanner::startScan,
+                onStartScan = {
+                    scanner.startScanWithLinkedFirst(linkedHeartRateAddress, linkedRunPodAddress)
+                },
                 onStopScan = scanner::stopScan,
             )
         }
@@ -261,7 +263,7 @@ fun RecordingExternalSensorsScreen(
             }
         } else {
             devices.forEach { device ->
-                item {
+                item(key = device.address) {
                     val heartRateSelected =
                         linkedHeartRateAddress.normalizedBluetoothAddressOrNull() ==
                             device.address.normalizedBluetoothAddressOrNull() ||

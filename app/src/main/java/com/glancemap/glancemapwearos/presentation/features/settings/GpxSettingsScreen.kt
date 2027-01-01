@@ -280,6 +280,7 @@ fun GpxSettingsScreen(
                     valueText =
                         GpxElevationFilterUi.formatSmoothingDistance(
                             gpxElevationSmoothingDistanceMeters,
+                            isMetric = isMetric,
                             resources = resources,
                         ),
                     canDecrease =
@@ -308,6 +309,7 @@ fun GpxSettingsScreen(
                     valueText =
                         GpxElevationFilterUi.formatThreshold(
                             gpxElevationNeutralDiffThresholdMeters,
+                            isMetric = isMetric,
                             resources = resources,
                         ),
                     canDecrease =
@@ -336,6 +338,7 @@ fun GpxSettingsScreen(
                     valueText =
                         GpxElevationFilterUi.formatThreshold(
                             gpxElevationTrendActivationThresholdMeters,
+                            isMetric = isMetric,
                             resources = resources,
                         ),
                     canDecrease =

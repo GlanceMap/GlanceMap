@@ -1,11 +1,79 @@
 package com.glancemap.glancemapwearos.core.routing
 
+import com.glancemap.glancemapwearos.R
+import com.glancemap.glancemapwearos.testing.TestIdResources
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.routing.BRouterEngine
+import com.glancemap.trailcore.routing.BRouterFileLayout
+import com.glancemap.trailcore.routing.BRouterRouteRequest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.mapsforge.core.model.LatLong
 
 class BRouterRoutePlannerHelpersTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val resources = TestIdResources()
+
+    @Test
+    fun missingRoutingDataForARouteIsReportedInTheWatchLanguage() {
+        val origin = LatLong(42.50, 4.90)
+        val destination = LatLong(42.50, 5.10)
+
+        assertEquals(
+            "string:${R.string.gpx_missing_routing_data_2}",
+            missingSegmentsMessage(origin, destination),
+        )
+
+        folder.newFile("E0_N40.rd5")
+        assertEquals(
+            "string:${R.string.gpx_missing_routing_data}",
+            missingSegmentsMessage(origin, destination),
+        )
+
+        folder.newFile("E5_N40.rd5")
+        requireRoutingSegments(folder.root, listOf(origin, destination), resources)
+    }
+
+    @Test
+    fun englishMessagesOfTheSharedEngineAreTranslated() {
+        folder.newFile("E0_N40.rd5")
+        val engine =
+            BRouterEngine(
+                BRouterFileLayout(
+                    segmentsDirectory = folder.root,
+                    profilesDirectory = folder.newFolder("profiles"),
+                ),
+            )
+        val withoutProfile =
+            assertThrows(IllegalArgumentException::class.java) {
+                engine.route(BRouterRouteRequest(origin = GeoPoint(42.50, 1.52), destination = GeoPoint(42.57, 1.73)))
+            }
+
+        assertEquals(
+            "string:${R.string.gpx_routing_profiles_missing_reopen_route_tools_and_try_again}",
+            normalizeRoutingErrorMessage(withoutProfile.message.orEmpty(), resources),
+        )
+        assertEquals(
+            "string:${R.string.gpx_no_route_found}",
+            normalizeRoutingErrorMessage("No route found.", resources),
+        )
+        assertEquals(
+            "string:${R.string.gpx_could_not_create_route}",
+            normalizeRoutingErrorMessage("Could not create route.", resources),
+        )
+    }
+
+    private fun missingSegmentsMessage(vararg points: LatLong): String? =
+        assertThrows(IllegalArgumentException::class.java) {
+            requireRoutingSegments(folder.root, points.toList(), resources)
+        }.message
+
     @Test
     fun andorraAreaMapsToSingleExpectedTile() {
         val tiles =

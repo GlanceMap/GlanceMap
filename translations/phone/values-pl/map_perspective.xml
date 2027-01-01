@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_layer_quick_tilt">Budynki 3D</string>
+
+    <string name="map_layer_overlay_buildings_note">Budynki 3D w miejscowościach po przybliżeniu. Mapa się pochyla.</string>
+
+</resources>

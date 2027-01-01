@@ -418,6 +418,7 @@ class MapFocusModeUiTest {
                         if (chrome.showToolsControl) {
                             RouteShortcutTray(
                                 expanded = expanded,
+                                timeShown = false,
                                 mapFocusMode = focus.mapFocusMode,
                                 keepAppOpen = false,
                                 edgePadding = 2.dp,

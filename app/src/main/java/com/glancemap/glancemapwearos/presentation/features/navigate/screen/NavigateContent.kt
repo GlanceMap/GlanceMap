@@ -12,20 +12,14 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
@@ -55,24 +49,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.maps.DEFAULT_TERRAIN_3D_VIEWING_ANGLE
 import com.glancemap.glancemapwearos.core.maps.MAP_ZOOM_MAX_LEVEL
 import com.glancemap.glancemapwearos.core.maps.MAP_ZOOM_MIN_LEVEL
 import com.glancemap.glancemapwearos.core.service.diagnostics.BenchmarkTrace
 import com.glancemap.glancemapwearos.core.service.diagnostics.CompassHeadingReferenceDiagnostics
-import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
 import com.glancemap.glancemapwearos.core.service.diagnostics.ScreenOffActivityDiagnostics
 import com.glancemap.glancemapwearos.core.service.location.model.GpsEnvironmentWarning
 import com.glancemap.glancemapwearos.core.service.location.model.LocationScreenState
@@ -84,6 +72,7 @@ import com.glancemap.glancemapwearos.presentation.features.maps.MapHolder
 import com.glancemap.glancemapwearos.presentation.features.maps.MapLayerMutationCoordinator
 import com.glancemap.glancemapwearos.presentation.features.maps.MapZoomChangeAttribution
 import com.glancemap.glancemapwearos.presentation.features.maps.RotatableMarker
+import com.glancemap.glancemapwearos.presentation.features.maps.online.PermanentMapCredit
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.RunWatchWorldWind
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.TERRAIN_LOG_TAG
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.TerrainGpxOverlay
@@ -92,7 +81,12 @@ import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchW
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.WatchWorldWindRuntime
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.nextTerrainAnglePreset
 import com.glancemap.glancemapwearos.presentation.features.maps.terrain3d.worldWindApproximateZoom
+import com.glancemap.glancemapwearos.presentation.features.navigate.effects.NavigateRenderedAngles
 import com.glancemap.glancemapwearos.presentation.features.navigate.guidance.TurnByTurnGuidanceState
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.CenteredNavigateTimeChip
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiFocusTargetEffect
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.NavigatePoiTapPopupTimeoutEffect
+import com.glancemap.glancemapwearos.presentation.features.navigate.screen.rememberNavigatePoiTapPopupState
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiNavigateTarget
 import com.glancemap.glancemapwearos.presentation.features.poi.PoiOverlayMarker
 import com.glancemap.glancemapwearos.presentation.features.recording.TraceRecordingUiState
@@ -101,15 +95,11 @@ import com.glancemap.glancemapwearos.presentation.features.recording.dashboard.L
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteShortcutTray
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolCreatePreview
 import com.glancemap.glancemapwearos.presentation.features.routetools.RouteToolSession
-import com.glancemap.glancemapwearos.presentation.ui.cappedFontScale
 import com.glancemap.glancemapwearos.presentation.ui.rememberWearAdaptiveSpec
 import com.glancemap.glancemapwearos.presentation.ui.rememberWearScreenSize
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.map.model.common.Observer
-import kotlin.math.floor
-import kotlin.math.log2
 
 @Suppress(
     "CyclomaticComplexMethod",
@@ -153,6 +143,7 @@ internal fun NavigateContent(
     crownZoomEnabled: Boolean,
     mapPinchZoomEnabled: Boolean,
     crownZoomInverted: Boolean,
+    crownZoomHapticsEnabled: Boolean,
     mapZoomButtonsMode: String,
     northIndicatorMode: String,
     currentZoomLevel: Int,
@@ -176,9 +167,8 @@ internal fun NavigateContent(
     onMenuClick: () -> Unit,
     onPermissionLaunch: () -> Unit,
     onPermissionLater: () -> Unit,
-    mapRotationDeg: Float,
+    renderedAngles: NavigateRenderedAngles,
     navigationMarkerAnchorMode: String,
-    compassHeadingDeg: Float,
     liveElevationEnabled: Boolean,
     liveDistanceEnabled: Boolean,
     keepAppOpen: Boolean,
@@ -354,39 +344,23 @@ internal fun NavigateContent(
     val latestLastKnownLocation = rememberUpdatedState(lastKnownLocation)
     val latestNavigationMarkerAnchorMode = rememberUpdatedState(navigationMarkerAnchorMode)
     val latestMapPinchZoomEnabled = rememberUpdatedState(mapPinchZoomEnabled)
-    var rotaryScrollAccumulator by remember(mapView, crownZoomEnabled, crownZoomInverted) {
-        mutableStateOf(0f)
-    }
+    val crownRotarySteps = remember(mapView, crownZoomEnabled, crownZoomInverted) { CrownRotarySteps() }
     val crownZoomCoalescer =
         remember(mapView, crownZoomEnabled, crownZoomInverted, zoomMin, zoomMax) {
             CrownZoomCoalescer()
         }
-    var poiTapMarker by remember { mutableStateOf<PoiOverlayMarker?>(null) }
-    var poiTapPopup by remember { mutableStateOf<PoiTapPopupContent?>(null) }
-    var poiTapPopupExpanded by remember { mutableStateOf(false) }
-    var poiTapPopupScrollInProgress by remember { mutableStateOf(false) }
+    val poiTapPopupState = rememberNavigatePoiTapPopupState()
     var routeToolOverlayRevision by remember { mutableIntStateOf(0) }
     var pendingDoubleTapPanningCheck by remember { mutableStateOf(false) }
     val panTelemetry = remember(mapView) { NavigatePanTelemetry() }
-    val latestPoiTapPopupScrollInProgress = rememberUpdatedState(poiTapPopupScrollInProgress)
 
-    LaunchedEffect(poiFocusTarget) {
-        val target = poiFocusTarget ?: return@LaunchedEffect
-        val marker =
-            PoiOverlayMarker(
-                key = "focus:${target.lat},${target.lon}:${target.label.orEmpty()}",
-                lat = target.lat,
-                lon = target.lon,
-                label = target.label,
-                type = target.type,
-                details = target.details,
-            )
-        poiTapMarker = marker
-        poiTapPopup = buildPoiTapPopupContent(marker, isMetric = isMetric, resources = resources)
-        poiTapPopupExpanded = false
-        poiTapPopupScrollInProgress = false
-        onPoiFocusTargetConsumed()
-    }
+    NavigatePoiFocusTargetEffect(
+        state = poiTapPopupState,
+        poiFocusTarget = poiFocusTarget,
+        isMetric = isMetric,
+        resources = resources,
+        onPoiFocusTargetConsumed = onPoiFocusTargetConsumed,
+    )
 
     LaunchedEffect(reshapePreviewInspectMode, reshapePreviewPoints, mapView, zoomMin, zoomMax) {
         val currentMapView = mapView ?: return@LaunchedEffect
@@ -425,7 +399,7 @@ internal fun NavigateContent(
                     true
                 }
             } ?: false
-        if (zoomApplied) triggerHaptic()
+        if (zoomApplied && shouldVibrateForZoom(inputSource, crownZoomHapticsEnabled)) triggerHaptic()
         return zoomApplied
     }
 
@@ -503,7 +477,7 @@ internal fun NavigateContent(
             crownZoomCoalescer.markFrameScheduled()
             currentMapView.postOnAnimation {
                 crownZoomCoalescer.consumeFrameTarget()?.let { targetZoom ->
-                    applyMapZoomTarget(targetZoom, inputSource = "rotary_crown")
+                    applyMapZoomTarget(targetZoom, inputSource = CROWN_ZOOM_INPUT_SOURCE)
                 }
             }
         }
@@ -587,10 +561,10 @@ internal fun NavigateContent(
                             ) ?: return false
 
                         triggerHaptic()
-                        poiTapMarker = tappedPoi
-                        poiTapPopup = buildPoiTapPopupContent(tappedPoi, isMetric = isMetric, resources = resources)
-                        poiTapPopupExpanded = false
-                        poiTapPopupScrollInProgress = false
+                        poiTapPopupState.show(
+                            tappedPoi,
+                            buildPoiTapPopupContent(tappedPoi, isMetric = isMetric, resources = resources),
+                        )
                         return true
                     }
 
@@ -652,7 +626,7 @@ internal fun NavigateContent(
                 appearanceInProgress = mapAppearanceApplyInProgress,
             ),
             screenInteractive = terrainInteractive,
-            bearing = -mapRotationDeg,
+            bearing = -renderedAngles.mapRotationDeg,
         )
     }
     DisposableEffect(terrainRuntime) {
@@ -665,7 +639,7 @@ internal fun NavigateContent(
         worldWindSession.onUserPanStarted = onUserPanStarted
         worldWindSession.view?.takeIf { terrainInteractive }?.let { view ->
             view.pinchEnabled = mapPinchZoomEnabled
-            if (!worldWindLongPressOrbit) view.setBearing(-mapRotationDeg)
+            if (!worldWindLongPressOrbit) view.setBearing(-renderedAngles.mapRotationDeg)
             view.updateOverlay(
                 TerrainGpxOverlay(
                     activeGpxDetails,
@@ -680,7 +654,7 @@ internal fun NavigateContent(
     }
     val terrainVisible = terrainEligible && worldWindSession.view != null && !worldWindSession.failed
     LaunchedEffect(terrainVisible) {
-        rotaryScrollAccumulator = 0f
+        crownRotarySteps.reset()
         if (!terrainVisible) {
             worldWindSession.presetAngle = DEFAULT_TERRAIN_3D_VIEWING_ANGLE
         }
@@ -793,8 +767,7 @@ internal fun NavigateContent(
         !fullScreenPopupExpanded &&
             adaptive.fontScale > 1f &&
             ((showScaleBar && mapChrome.shows(MapFocusControl.SCALE)) || routeToolModeActive)
-    val shouldSuppressNavigateTime =
-        shortcutTrayExpanded || !mapChrome.shows(MapFocusControl.TIME) || suppressNavigateTimeForLayout
+    val shouldSuppressNavigateTime = !mapChrome.shows(MapFocusControl.TIME) || suppressNavigateTimeForLayout
     MapFocusModeEffects(mapFocusState)
     val overlayOwnsRotary = expandedOverlayState.overlayOwnsRotary
 
@@ -808,28 +781,13 @@ internal fun NavigateContent(
         }
     }
 
-    LaunchedEffect(poiTapPopup, poiTapPopupExpanded, poiPopupTimeoutSeconds, poiPopupManualCloseOnly) {
-        if (poiTapPopup == null || poiPopupManualCloseOnly) return@LaunchedEffect
-        var remainingMs = poiPopupTimeoutSeconds.coerceAtLeast(1) * 1_000L
-        while (remainingMs > 0L) {
-            val tickMs = minOf(100L, remainingMs)
-            delay(tickMs)
-            if (!latestPoiTapPopupScrollInProgress.value) {
-                remainingMs -= tickMs
-            }
-        }
-        poiTapMarker = null
-        poiTapPopup = null
-        poiTapPopupExpanded = false
-        poiTapPopupScrollInProgress = false
-    }
+    NavigatePoiTapPopupTimeoutEffect(
+        state = poiTapPopupState,
+        poiPopupTimeoutSeconds = poiPopupTimeoutSeconds,
+        poiPopupManualCloseOnly = poiPopupManualCloseOnly,
+    )
 
-    val poiTapMessage =
-        when {
-            poiTapPopup == null -> null
-            poiTapPopupExpanded -> poiTapPopup?.expandedText ?: poiTapPopup?.compactText
-            else -> poiTapPopup?.compactText
-        }
+    val poiTapMessage = poiTapPopupState.message
     val expandedMapSurfaceHeightPx =
         navigationMarkerMapSurfaceHeightPx(
             visibleHeightPx = visibleMapSizePx.height,
@@ -866,51 +824,21 @@ internal fun NavigateContent(
                     val delta = event.verticalScrollPixels
                     if (!delta.isFinite() || delta == 0f) return@onPreRotaryScrollEvent false
 
-                    if (
-                        rotaryScrollAccumulator != 0f &&
-                        (rotaryScrollAccumulator > 0f) != (delta > 0f)
-                    ) {
-                        rotaryScrollAccumulator = 0f
-                    }
-
-                    rotaryScrollAccumulator += delta
-
-                    // Keep the threshold low enough that a single crown detent feels immediate.
-                    val thresholdPx = 24f
-                    val positiveStep = if (crownZoomInverted) +1 else -1
-                    val negativeStep = -positiveStep
                     var consumed = false
-
-                    while (rotaryScrollAccumulator >= thresholdPx) {
+                    for (step in crownRotarySteps.consume(delta, inverted = crownZoomInverted)) {
                         val zoomed =
                             if (terrainVisible) {
-                                worldWindSession.view?.zoomByStep(positiveStep) == true
+                                worldWindSession.view?.zoomByStep(step) == true
                             } else {
-                                enqueueCrownZoomStep(step = positiveStep)
+                                enqueueCrownZoomStep(step = step)
                             }
                         consumed = zoomed || consumed
-                        rotaryScrollAccumulator -= thresholdPx
-                    }
-                    while (rotaryScrollAccumulator <= -thresholdPx) {
-                        val zoomed =
-                            if (terrainVisible) {
-                                worldWindSession.view?.zoomByStep(negativeStep) == true
-                            } else {
-                                enqueueCrownZoomStep(step = negativeStep)
-                            }
-                        consumed = zoomed || consumed
-                        rotaryScrollAccumulator += thresholdPx
                     }
 
                     if (consumed) {
                         true
                     } else {
-                        val pendingStep =
-                            when {
-                                rotaryScrollAccumulator > 0f -> positiveStep
-                                rotaryScrollAccumulator < 0f -> negativeStep
-                                else -> 0
-                            }
+                        val pendingStep = crownRotarySteps.pendingStep(inverted = crownZoomInverted)
                         pendingStep != 0 && (terrainVisible || canApplyMapZoomStep(step = pendingStep))
                     }
                 }.focusRequester(focusRequester)
@@ -1241,6 +1169,14 @@ internal fun NavigateContent(
                 )
             }
 
+            PermanentMapCredit(
+                shownMap = terrainMapPath,
+                aboveGuidanceProgress =
+                    !terrainVisible &&
+                        turnByTurnMapProgressEnabled &&
+                        (turnByTurnGuidanceState.active || turnByTurnGuidancePaused),
+            )
+
             if (!terrainVisible) {
                 CompositionLocalProvider(LocalFullscreenPopupTimeFormat provides navigateTimeFormat) {
                     NavigateOverlaysLayer(
@@ -1267,9 +1203,8 @@ internal fun NavigateContent(
                         liveElevationIconSize = liveElevationIconSize,
                         clockChipWidth = with(density) { clockChipWidthPx.toDp() },
                         northIndicatorMode = northIndicatorMode,
-                        mapRotationDeg = mapRotationDeg,
+                        renderedAngles = renderedAngles,
                         navigationMarkerAnchorMode = navigationMarkerAnchorMode,
-                        compassHeadingDeg = compassHeadingDeg,
                         northIndicatorButtonSize = northIndicatorButtonSize,
                         northIndicatorIconSize = northIndicatorIconSize,
                         showZoomPlusButton = showZoomPlusButton,
@@ -1282,30 +1217,18 @@ internal fun NavigateContent(
                         showScaleBar = showScaleBar,
                         zoomScaleBarWidth = zoomScaleBarWidth,
                         poiTapMessage = poiTapMessage,
-                        poiTapCanExpand = poiTapPopup?.canExpand == true,
-                        poiTapCanCreateGpx = poiTapMarker != null,
-                        poiTapExpanded = poiTapPopupExpanded,
-                        onPoiTapExpandToggle = {
-                            poiTapPopupExpanded = !poiTapPopupExpanded
-                        },
+                        poiTapCanExpand = poiTapPopupState.canExpand,
+                        poiTapCanCreateGpx = poiTapPopupState.canCreateGpx,
+                        poiTapExpanded = poiTapPopupState.expanded,
+                        onPoiTapExpandToggle = poiTapPopupState::toggleExpanded,
                         onPoiTapCreateGpx = {
-                            poiTapMarker?.let { marker ->
+                            poiTapPopupState.marker?.let { marker ->
                                 onPoiTapCreateGpx(marker)
-                                poiTapMarker = null
-                                poiTapPopup = null
-                                poiTapPopupExpanded = false
-                                poiTapPopupScrollInProgress = false
+                                poiTapPopupState.dismiss()
                             }
                         },
-                        onPoiTapDismiss = {
-                            poiTapMarker = null
-                            poiTapPopup = null
-                            poiTapPopupExpanded = false
-                            poiTapPopupScrollInProgress = false
-                        },
-                        onPoiTapScrollInProgressChanged = { isScrolling ->
-                            poiTapPopupScrollInProgress = isScrolling
-                        },
+                        onPoiTapDismiss = poiTapPopupState::dismiss,
+                        onPoiTapScrollInProgressChanged = poiTapPopupState::onScrollInProgressChanged,
                         onMenuClick = onMenuClick,
                         sideButtonEdgePadding = sideButtonEdgePadding,
                         sideButtonSize = sideButtonSize,
@@ -1438,6 +1361,7 @@ internal fun NavigateContent(
                 if (mapChrome.showToolsControl) {
                     RouteShortcutTray(
                         expanded = shortcutTrayExpanded,
+                        timeShown = clockChipWidthPx > 0,
                         mapFocusMode = mapFocusState.mapFocusMode,
                         keepAppOpen = keepAppOpen,
                         edgePadding = sideButtonEdgePadding,
@@ -1490,27 +1414,8 @@ internal fun NavigateContent(
                             resources = resources,
                         )
                     indicator?.let {
-                        Column(
-                            modifier = Modifier.align(Alignment.TopCenter).padding(top = zoomLabelTopPadding),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = it.label,
-                                modifier =
-                                    Modifier
-                                        .padding(top = 2.dp)
-                                        .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
-                                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 10.sp,
-                                lineHeight = 10.sp,
-                            )
-                            StandardScaleBar(
-                                width = zoomScaleBarWidth * it.widthRatio,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-                        }
+                        val position = Modifier.align(Alignment.TopCenter).padding(top = zoomLabelTopPadding)
+                        ScaleIndicatorBar(it, zoomScaleBarWidth, position)
                     }
                 }
             }
@@ -1549,17 +1454,17 @@ internal fun NavigateContent(
                 )
             }
 
-            // The tray owns the top-center slot; its REC shortcut keeps recording actions available.
+            // The open tray leaves room for the time only; its REC shortcut keeps recording actions available.
             CenteredNavigateTimeChip(
                 visible =
                     !fullScreenPopupExpanded &&
-                        !shortcutTrayExpanded &&
                         !suppressNavigateTimeForLayout &&
-                        (
-                            (mapChrome.shows(MapFocusControl.TIME) && showNavigateTime) ||
-                                traceRecordingState.active ||
-                                traceRecordingState.saving
+                        shouldShowNavigateTimeChip(
+                            showTime = showNavigateTime && mapChrome.shows(MapFocusControl.TIME),
+                            recordingActive = traceRecordingState.active || traceRecordingState.saving,
+                            toolsOpen = shortcutTrayExpanded,
                         ),
+                toolsOpen = shortcutTrayExpanded,
                 showTime = showNavigateTime && mapChrome.shows(MapFocusControl.TIME),
                 isScreenInteractive = screenState.isInteractive,
                 timeFormat = navigateTimeFormat,
@@ -1610,7 +1515,7 @@ internal fun NavigateContent(
                     routeToolSession = routeToolSession,
                     activeGpxDetails = activeGpxDetails,
                     mapView = mapView,
-                    mapRotationDeg = mapRotationDeg,
+                    mapRotationDeg = renderedAngles.mapRotationDeg,
                     viewportRevision = routeToolOverlayRevision,
                     screenSize = screenSize,
                     isMetric = isMetric,
@@ -1662,203 +1567,4 @@ internal fun NavigateContent(
     }
 }
 
-internal fun shouldStartMapPan(
-    start: ScreenAnchor?,
-    current: ScreenAnchor,
-    touchSlopPx: Int,
-): Boolean {
-    if (start == null) return false
-    val deltaX = current.x - start.x
-    val deltaY = current.y - start.y
-    return deltaX * deltaX + deltaY * deltaY > touchSlopPx.toDouble() * touchSlopPx
-}
-
-internal fun shouldSuppressMultiTouchMapGesture(
-    pinchZoomEnabled: Boolean,
-    isMultiTouchGesture: Boolean,
-): Boolean = isMultiTouchGesture && !pinchZoomEnabled
-
-internal fun pinchZoomOutStep(scaleFactor: Float): Int =
-    if (scaleFactor.isFinite() && scaleFactor < 1f) {
-        floor(log2(scaleFactor.toDouble()))
-            .toInt()
-            .coerceAtMost(-1)
-    } else {
-        0
-    }
-
-internal fun shouldOpenMapLongPressActions(
-    actionsEnabled: Boolean,
-    gpxInspectionHandled: Boolean,
-    selectingGpxPointB: Boolean,
-): Boolean = actionsEnabled && !gpxInspectionHandled && !selectingGpxPointB
-
-// Stateless Compose renderer: its direct UI inputs preserve the visible clock, status, and gestures.
-@Suppress("CyclomaticComplexMethod", "FunctionNaming", "LongMethod", "LongParameterList")
-@Composable
-private fun CenteredNavigateTimeChip(
-    visible: Boolean,
-    showTime: Boolean,
-    isScreenInteractive: Boolean,
-    timeFormat: String,
-    recordingActive: Boolean,
-    recordingPaused: Boolean,
-    recordingSaving: Boolean,
-    guidanceActive: Boolean,
-    guidanceSessionActive: Boolean,
-    onTap: () -> Unit,
-    onLongPress: () -> Unit,
-    onWidthChanged: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (!visible) return
-    DisposableEffect(Unit) {
-        onDispose { onWidthChanged(0) }
-    }
-    val context = LocalContext.current
-    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val clockUpdatesActive =
-        shouldRunNavigateTimeChipClock(
-            visible = visible,
-            isScreenInteractive = isScreenInteractive,
-            showTime = showTime,
-        )
-    LaunchedEffect(clockUpdatesActive) {
-        if (!clockUpdatesActive) return@LaunchedEffect
-        nowMillis = System.currentTimeMillis()
-        while (isActive) {
-            delay(1_000L)
-            nowMillis = System.currentTimeMillis()
-        }
-    }
-    val label =
-        when {
-            showTime -> formatNavigateClockTime(nowMillis, timeFormat)
-            recordingSaving -> "SAVE"
-            recordingPaused -> "PAUSE"
-            recordingActive -> stringResource(R.string.common_rec)
-            else -> ""
-        }
-    val accentColor =
-        when {
-            recordingSaving || recordingPaused -> Color(0xFFFFB74D)
-            recordingActive -> Color(0xFFFF1744)
-            guidanceActive -> MaterialTheme.colorScheme.primary
-            else -> Color.White.copy(alpha = 0.82f)
-        }
-    val baseModifier =
-        modifier
-            .padding(top = 4.dp)
-            .width(128.dp)
-            .height(48.dp)
-    val tapEnabled =
-        shouldEnableNavigateTimeChipTap(
-            recordingActive = recordingActive,
-            guidanceSessionActive = guidanceSessionActive,
-        )
-    Box(
-        modifier =
-            if (tapEnabled) {
-                baseModifier.pointerInput(onTap, onLongPress, recordingActive) {
-                    detectTapGestures(
-                        onPress = {
-                            DebugTelemetry.log(
-                                "TraceRecording",
-                                "event=time_chip_touch_down x=${it.x.toInt()} y=${it.y.toInt()}",
-                            )
-                            tryAwaitRelease()
-                        },
-                        onTap = {
-                            DebugTelemetry.log("TraceRecording", "event=time_chip_touch_up action=tap")
-                            onTap()
-                        },
-                        onLongPress =
-                            if (recordingActive) {
-                                {
-                                    DebugTelemetry.log(
-                                        "TraceRecording",
-                                        "event=time_chip_touch_up action=long_press",
-                                    )
-                                    onLongPress()
-                                }
-                            } else {
-                                null
-                            },
-                    )
-                }
-            } else {
-                baseModifier
-            },
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        if (label.isBlank()) {
-            Box(
-                modifier =
-                    Modifier
-                        .padding(top = 12.dp)
-                        .onSizeChanged { onWidthChanged(it.width) }
-                        .size(4.dp)
-                        .background(accentColor, CircleShape),
-            )
-        } else {
-            Box(
-                modifier =
-                    Modifier
-                        .height(20.dp)
-                        .onSizeChanged { onWidthChanged(it.width) }
-                        .background(Color.Black.copy(alpha = 0.74f), RoundedCornerShape(percent = 50))
-                        .border(1.dp, accentColor.copy(alpha = 0.96f), RoundedCornerShape(percent = 50))
-                        .padding(start = if (recordingActive) 7.dp else 9.dp, end = 9.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                cappedFontScale(maxFontScale = 1f) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (recordingActive) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(4.dp)
-                                        .background(accentColor, CircleShape),
-                            )
-                        }
-                        Text(
-                            text = label,
-                            modifier = Modifier.padding(start = if (recordingActive) 5.dp else 0.dp),
-                            style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 15.sp,
-                                ),
-                            color = Color.White,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-internal fun shouldRunNavigateTimeChipClock(
-    visible: Boolean,
-    isScreenInteractive: Boolean,
-    showTime: Boolean,
-): Boolean = visible && isScreenInteractive && showTime
-
-internal fun shouldEnableNavigateTimeChipTap(
-    recordingActive: Boolean,
-    guidanceSessionActive: Boolean,
-): Boolean = recordingActive || guidanceSessionActive
-
-internal fun shouldEnterPanningAfterDoubleTap(
-    center: LatLong?,
-    marker: LatLong?,
-    thresholdMeters: Double = DOUBLE_TAP_PANNING_DISTANCE_THRESHOLD_METERS,
-): Boolean {
-    if (center == null || marker == null) return false
-    return navigateHaversineMeters(center, marker) > thresholdMeters
-}
-
-internal fun shouldRefreshRouteToolOverlayForViewport(routeToolSessionActive: Boolean): Boolean = routeToolSessionActive
-
-private const val DOUBLE_TAP_PANNING_DISTANCE_THRESHOLD_METERS = 4.0
 private const val DOUBLE_TAP_PANNING_CHECK_DELAY_MS = 120L

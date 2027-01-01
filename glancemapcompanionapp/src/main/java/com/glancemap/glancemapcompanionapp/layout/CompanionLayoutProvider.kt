@@ -27,7 +27,7 @@ internal val LocalCompanionLayoutContext =
     staticCompositionLocalOf { CompanionLayoutContext.Default }
 
 @Composable
-internal fun companionLayoutProvider(
+internal fun CompanionLayoutProvider(
     activity: Activity,
     content: @Composable () -> Unit,
 ) {

@@ -1,0 +1,322 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="trip_create_route">"Route erstellen"</string>
+    <string name="trip_latitude">"Breitengrad"</string>
+    <string name="trip_longitude">"Längengrad"</string>
+    <string name="trip_actions_for">Aktionen für %1$s</string>
+
+
+
+    <string name="trip_add_hike">+ Wandertag</string>
+
+
+
+    <string name="trip_add_rest">+ Ruhetag</string>
+
+
+
+    <string name="trip_bivouac">Biwak</string>
+
+
+
+    <string name="trip_booked">Gebucht</string>
+
+
+
+
+
+
+    <string name="trip_booking_not_required">Keine Buchung erforderlich</string>
+
+
+
+    <string name="trip_breakfast">Frühstück</string>
+
+
+
+    <string name="trip_campsite">Camping</string>
+
+
+
+    <string name="trip_choose_route">Route wählen</string>
+
+
+
+
+
+
+    <string name="trip_coordinates_invalid">Breitengrad −90 bis 90, Längengrad −180 bis 180.</string>
+
+
+
+    <string name="trip_custom_weather_location">Anderen Ort für das Wetter verwenden</string>
+
+
+
+    <string name="trip_daily_start">Täglicher Start</string>
+    <string name="trip_days">Tage</string>
+    <string name="trip_fewer_days">Einen Tag weniger</string>
+    <string name="trip_more_days">Einen Tag mehr</string>
+    <string name="trip_fewer_hikers">Ein Wanderer weniger</string>
+    <string name="trip_more_hikers">Ein Wanderer mehr</string>
+    <string name="trip_breaks_per_day">Pausen pro Tag</string>
+    <string name="trip_load_gpx_hint">Optional · später hinzufügen oder zeichnen</string>
+    <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s Gehzeit</string>
+    <string name="trip_remove_gpx">Diese Route entfernen</string>
+    <string name="trip_walking_per_day">≈ %1$s Gehzeit pro Tag</string>
+    <string name="trip_split_equally_by">Gleichmäßig aufteilen nach</string>
+    <string name="trip_split_time">Zeit</string>
+    <string name="trip_split_climb">Aufstieg</string>
+    <plurals name="trip_use_gpx_count">
+        <item quantity="one">%1$d Route verwenden</item>
+        <item quantity="other">%1$d Routen verwenden</item>
+    </plurals>
+    <plurals name="trip_gpx_files">
+        <item quantity="one">%1$d Route in Reihenfolge der Tour</item>
+        <item quantity="other">%1$d Routen in Reihenfolge der Tour</item>
+    </plurals>
+    <string name="trip_gpx_day_column">Tag</string>
+    <string name="trip_gpx_column_hint">Route · halten zum Verschieben</string>
+    <string name="trip_remove_all_gpx">Diese Routen entfernen</string>
+    <string name="trip_gpx_day">Tag %1$d</string>
+    <string name="trip_gpx_days">Tage %1$d–%2$d</string>
+    <string name="trip_split_gpx_over_days_by">Route über ihre Tage aufteilen nach</string>
+    <string name="trip_add_notes">Notizen hinzufügen</string>
+    <string name="trip_create">Erstellen</string>
+
+
+
+
+
+
+
+
+    <string name="trip_dates_invalid">Ende am oder nach dem Start, innerhalb eines Jahres.</string>
+
+
+
+    <string name="trip_dates_preserve_days">Kürzer als dein Plan. Entferne zuerst überzählige Tage.</string>
+
+
+
+
+
+
+    <string name="trip_day_off">Ruhetag</string>
+
+
+
+    <string name="trip_delete_many_message">Löscht ihre Tage, Mahlzeiten, Nächte und Notizen endgültig. Die Routen bleiben in deiner Bibliothek.</string>
+
+
+
+    <plurals name="trip_delete_many_title">
+        <item quantity="one">%1$d Tour löschen?</item>
+        <item quantity="other">%1$d Touren löschen?</item></plurals>
+
+
+
+    <string name="trip_dinner">Abendessen</string>
+
+
+
+    <string name="trip_edit">Tour bearbeiten</string>
+
+
+
+    <string name="trip_edit_details">Details bearbeiten</string>
+
+
+
+    <string name="trip_empty">Plane Daten, Wandertage und Ruhetage. Routen kannst du später hinzufügen.</string>
+
+
+
+    <string name="trip_empty_title">Plane eine mehrtägige Tour</string>
+
+
+
+    <string name="trip_end_date">Enddatum</string>
+
+
+
+    <string name="trip_existing_plan">Meine erste Tour</string>
+
+
+
+
+
+
+    <string name="trip_forecast_later">Vorhersage erst kurz vor dem Start verfügbar</string>
+
+
+
+    <string name="trip_gpx_segment">Teil dieser Route verwenden</string>
+
+
+
+    <string name="trip_hiking_day">Wandertag</string>
+
+
+
+    <string name="trip_import_gpx">GPX importieren</string>
+
+
+
+
+
+    <string name="trip_library_routes">Aus deiner Bibliothek</string>
+
+
+
+    <string name="trip_list">Touren</string>
+
+
+
+    <plurals name="trip_list_days"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tage</item></plurals>
+    <string name="trip_list_done">%1$d von %2$d erledigt</string>
+
+
+
+    <plurals name="trip_list_hiking"><item quantity="one">%1$d Wandertag</item><item quantity="other">%1$d Wandertage</item></plurals>
+    <string name="trip_list_no_gpx">Noch keine Route</string>
+
+
+
+    <string name="trip_load_route">Route laden</string>
+
+
+
+    <string name="trip_load_route_all_days">Route für alle Tage laden</string>
+
+
+
+    <plurals name="trip_load_route_message"><item quantity="one">Lade die Route deiner Wanderung. Danach siehst du sie auf der Karte.</item><item quantity="other">Eine Route, aufgeteilt auf deine %1$d Wandertage.</item></plurals>
+    <string name="trip_load_route_replace">Ersetzt die Route aller Wandertage. Mahlzeiten, Nächte und Notizen bleiben.</string>
+
+
+
+    <string name="trip_load_route_title">Beginne mit deiner Route</string>
+
+
+
+    <string name="trip_location_needed">Ort für das Wetter wählen</string>
+
+
+
+    <string name="trip_lunch">Mittagessen</string>
+
+
+
+    <plurals name="trip_routes_missing">
+        <item quantity="one">%1$d Route fehlt</item>
+        <item quantity="other">%1$d Routen fehlen</item>
+    </plurals>
+
+
+
+
+
+
+
+
+
+    <string name="trip_name">Name der Tour</string>
+
+
+
+    <string name="trip_name_required">Gib dieser Tour einen Namen.</string>
+
+
+
+    <string name="trip_new">Neue Tour</string>
+
+
+
+
+
+    <string name="trip_no_stay">Keine Übernachtung</string>
+
+
+
+    <string name="trip_open_on_map">Auf der Karte öffnen</string>
+
+
+
+    <string name="trip_other_stay">Andere Unterkunft</string>
+
+
+
+
+
+
+
+
+    <string name="trip_pack">Mitnehmen</string>
+
+
+
+    <string name="trip_people">Wanderer</string>
+
+
+
+    <string name="trip_people_count">Wanderer: %1$d</string>
+
+
+
+
+
+
+    <string name="trip_place_name">Name des Ortes oder der Hütte</string>
+
+
+
+    <string name="trip_provided">Inbegriffen / kaufen</string>
+
+
+
+    <string name="trip_refuge">Hütte</string>
+    <string name="trip_remove_day_message">Diesen Tag und seine Planung entfernen? Spätere Tage rücken um ein Datum vor. Die Route bleibt.</string>
+    <string name="trip_rest_weather_location">Wetter für das letzte Ziel oder einen Ort deiner Wahl.</string>
+    <string name="trip_route_missing">Route auswählen oder ersetzen</string>
+    <string name="trip_route_to_choose">Diese Etappe planen</string>
+    <string name="trip_route_waiting">Öffne oder erstelle eine Tour für diese Route.</string>
+    <string name="trip_saved_forecast">Gespeicherte Vorhersage</string>
+    <string name="trip_segment_invalid">Wähle Start und Ende innerhalb dieser Route.</string>
+    <string name="trip_select">Auswählen</string>
+    <plurals name="trip_selected_count"><item quantity="one">%1$d ausgewählt</item><item quantity="other">%1$d ausgewählt</item></plurals>
+    <string name="trip_selection_close">Auswahl beenden</string>
+    <string name="trip_share">Plan teilen</string>
+    <string name="trip_share_day_label">Tag %1$d</string>
+    <string name="trip_share_failed">Plan konnte nicht geteilt werden.</string>
+    <string name="trip_share_files_attached">Ein GPX pro Wandertag ist angehängt.</string>
+    <string name="trip_share_night">Übernachtung: %1$s</string>
+    <string name="trip_skip">Nicht erforderlich</string>
+    <string name="trip_start_date">Startdatum</string>
+    <string name="trip_to_book">Zu buchen</string>
+    <string name="trip_unplanned">Nicht geplant</string>
+    <string name="trip_use_route">%1$s für %2$s verwenden, aufgeteilt auf die Wandertage?</string>
+    <string name="trip_use_route_replace">%1$s für %2$s verwenden? Das ersetzt die Route aller Wandertage.</string>
+    <string name="trip_weather_date_needed">Daten für die Wettervorhersage hinzufügen</string>
+    <string name="trip_weather_stay">Übernachtungsort</string>
+    <string name="trip_create_gpx">Route erstellen</string>
+    <string name="trip_stage_split">Route aufteilen nach</string>
+    <string name="trip_stage_split_walking_time">Geschätzte Gehzeit</string>
+    <string name="trip_stage_split_distance">Entfernung</string>
+    <string name="trip_stage_split_elevation_gain">Aufstieg</string>
+    <string name="trip_stage_split_walking_time_description">Ähnliche Gehzeit pro Wandertag</string>
+    <string name="trip_stage_split_distance_description">Ähnliche Entfernung pro Wandertag</string>
+    <string name="trip_stage_split_elevation_gain_description">Ähnlicher Aufstieg pro Wandertag</string>
+    <string name="trip_stage_split_selected">Route aufteilen nach %1$s</string>
+    <string name="trip_stage_split_hint">Zum Anwenden auf der Tourkarte „Verbleibende Tage neu aufteilen“ nutzen.</string>
+    <plurals name="trip_day_count"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tage</item></plurals>
+    <plurals name="trip_hiker_count"><item quantity="one">%1$d Wanderer</item><item quantity="other">%1$d Wanderer</item></plurals>
+    <string name="trip_library_day">Tag %1$d</string>
+    <string name="trip_library_day_named">Tag %1$d – %2$s</string>
+    <string name="trip_library_night">Nacht %1$d</string>
+    <string name="trip_library_nights_category">Nächte</string>
+    <string name="trip_library_delete_route_folder">Auch den Routenordner „%1$s“ löschen (%2$d GPX)</string>
+    <string name="trip_library_delete_route_folders">Auch ihre Routenordner löschen (%1$d GPX)</string>
+    <string name="trip_library_delete_poi_folder">Auch den POI-Ordner „%1$s“ löschen</string>
+    <string name="trip_library_delete_poi_folders">Auch ihre POI-Ordner löschen</string>
+</resources>

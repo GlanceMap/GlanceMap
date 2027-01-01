@@ -2,6 +2,9 @@ package com.glancemap.glancemapwearos.presentation.features.recording
 
 import android.content.Context
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.glancemapwearos.data.repository.internal.readWithTempFallback
+import com.glancemap.glancemapwearos.data.repository.internal.replaceAtomically
+import com.glancemap.glancemapwearos.data.repository.internal.writeDurably
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -15,30 +18,38 @@ data class TraceRecordingDraftPersistStats(
     val pointCount: Int,
 )
 
+/**
+ * Keeps the recording for recovery. Points are stored in blocks that are written once, because a long hike
+ * would otherwise rewrite megabytes every minute; `current.json` holds the counters and names the blocks, and
+ * replacing it in one step commits the save.
+ */
 class TraceRecordingDraftStore(
     context: Context,
 ) {
     private val draftDir: File = context.getDir("recording_drafts", Context.MODE_PRIVATE)
     private val metadataFile = File(draftDir, "current.json")
     private val metadataTempFile = File(draftDir, "current.json.tmp")
+    private val pointBlocks = RecordingDraftPointBlocks(File(draftDir, "points"))
     private val legacyGpxFile = File(draftDir, "current.gpx")
     private val legacyGpxTempFile = File(draftDir, "current.gpx.tmp")
 
     suspend fun load(): TraceRecordingDraft? =
         withContext(Dispatchers.IO) {
-            runCatching(::readDraft).getOrNull().also { draft ->
+            readWithTempFallback(metadataFile, metadataTempFile, ::readDraft).also { draft ->
                 if (draft != null) deleteLegacyGpxArtifacts()
             }
         }
 
-    private fun readDraft(): TraceRecordingDraft? =
-        metadataFile
-            .takeIf(File::exists)
-            ?.readText()
+    private fun readDraft(file: File): TraceRecordingDraft? =
+        file
+            .readText()
             ?.let(::JSONObject)
             ?.let { json ->
                 with(TraceRecordingDraftJson) {
-                    json.toTraceRecordingDraft()
+                    val names = json.optJSONArray(POINT_BLOCKS_KEY) ?: return@with json.toTraceRecordingDraft()
+                    val points =
+                        pointBlocks.read(List(names.length(), names::getString)) { it.toRecordedTracePoints() }
+                    json.toTraceRecordingDraft().copy(points = points)
                 }
             }
 
@@ -49,7 +60,7 @@ class TraceRecordingDraftStore(
         if (!draftDir.exists()) {
             draftDir.mkdirs()
         }
-        val json =
+        val header =
             JSONObject()
                 .put("active", state.active)
                 .put("paused", state.paused)
@@ -74,20 +85,15 @@ class TraceRecordingDraftStore(
                     state.heartRateStatistics?.let { JSONObject(encodeRecordingHeartRateStatistics(it)) }
                         ?: JSONObject.NULL,
                 ).put("lastUiAction", lastUiAction ?: JSONObject.NULL)
-                .put(
-                    "points",
-                    JSONArray().also { array ->
-                        state.points.forEach { point ->
-                            array.put(point.toJson())
-                        }
-                    },
-                )
-        val jsonBytes = json.toString().toByteArray(Charsets.UTF_8)
-        metadataTempFile.writeBytes(jsonBytes)
-        metadataTempFile.renameAtomicallyTo(metadataFile)
+        val blocks = pointBlocks.write(state.points, RecordedTracePoint::toJson)
+        header.put(POINT_BLOCKS_KEY, JSONArray(blocks.names))
+        metadataTempFile.writeDurably { output -> output.write(header.toString().toByteArray(Charsets.UTF_8)) }
+        val jsonBytesWritten = metadataTempFile.length().toInt() + blocks.bytesWritten
+        metadataTempFile.replaceAtomically(metadataFile)
+        pointBlocks.commit(state.points, blocks.names)
         deleteLegacyGpxArtifacts()
         TraceRecordingDraftPersistStats(
-            jsonBytesWritten = jsonBytes.size,
+            jsonBytesWritten = jsonBytesWritten,
             gpxBytesWritten = 0,
             pointCount = state.points.size,
         )
@@ -97,6 +103,7 @@ class TraceRecordingDraftStore(
         withContext(Dispatchers.IO) {
             metadataFile.delete()
             metadataTempFile.delete()
+            pointBlocks.clear()
             deleteLegacyGpxArtifacts()
         }
 
@@ -107,6 +114,8 @@ class TraceRecordingDraftStore(
         legacyGpxTempFile.delete()
     }
 }
+
+private const val POINT_BLOCKS_KEY = "pointBlocks"
 
 private object TraceRecordingDraftJson {
     fun JSONObject.toTraceRecordingDraft(): TraceRecordingDraft =
@@ -134,7 +143,7 @@ private object TraceRecordingDraftJson {
             heartRateStatistics = decodeRecordingHeartRateStatistics(optJSONObject("heartRateStatistics")?.toString()),
         )
 
-    private fun JSONArray.toRecordedTracePoints(): List<RecordedTracePoint> =
+    fun JSONArray.toRecordedTracePoints(): List<RecordedTracePoint> =
         buildList {
             for (index in 0 until length()) {
                 optJSONObject(index)?.toRecordedTracePoint()?.let(::add)
@@ -212,33 +221,34 @@ data class TraceRecordingDraft(
     val heartRateStatistics: RecordingHeartRateStatisticsState? = null,
 )
 
+/** Absent values are left out: a missing key and a null read back the same, and a draft repeats them per point. */
 private fun RecordedTracePoint.toJson(): JSONObject =
     JSONObject()
         .put("lat", latLong.latitude)
         .put("lon", latLong.longitude)
-        .put("elevationMeters", elevationMeters ?: JSONObject.NULL)
+        .putOpt("elevationMeters", elevationMeters)
         .put("timeMillis", timeMillis)
-        .put("accuracyMeters", accuracyMeters ?: JSONObject.NULL)
-        .put("speedMps", speedMps ?: JSONObject.NULL)
-        .put("effectiveAccuracyMeters", effectiveAccuracyMeters ?: JSONObject.NULL)
+        .putOpt("accuracyMeters", accuracyMeters)
+        .putOpt("speedMps", speedMps)
+        .putOpt("effectiveAccuracyMeters", effectiveAccuracyMeters)
         .put("accuracyInterpretation", accuracyInterpretation)
-        .put("elevationSource", elevationSource ?: JSONObject.NULL)
-        .put("heartRateBpm", heartRateBpm ?: JSONObject.NULL)
-        .put("stepCount", stepCount ?: JSONObject.NULL)
-        .put("cadenceSpm", cadenceSpm ?: JSONObject.NULL)
-        .put("powerWatts", powerWatts ?: JSONObject.NULL)
-        .put("barometricPressureHpa", barometricPressureHpa ?: JSONObject.NULL)
+        .putOpt("elevationSource", elevationSource)
+        .putOpt("heartRateBpm", heartRateBpm)
+        .putOpt("stepCount", stepCount)
+        .putOpt("cadenceSpm", cadenceSpm)
+        .putOpt("powerWatts", powerWatts)
+        .putOpt("barometricPressureHpa", barometricPressureHpa)
         .put("startsNewSegment", startsNewSegment)
-        .put("segmentStartReason", segmentStartReason ?: JSONObject.NULL)
-        .put("gapDistanceMeters", gapDistanceMeters ?: JSONObject.NULL)
+        .putOpt("segmentStartReason", segmentStartReason)
+        .putOpt("gapDistanceMeters", gapDistanceMeters)
         .putRawLatLong(rawLatLong)
         .put("trajectoryFinalized", trajectoryFinalized)
-        .put("locationQuality", locationQuality?.toJson() ?: JSONObject.NULL)
+        .putOpt("locationQuality", locationQuality?.toJson())
 
-/** Diagnostics-only raw position; absent values stay explicit nulls like other optional fields. */
+/** Diagnostics-only raw position; absent values are left out like other optional fields. */
 private fun JSONObject.putRawLatLong(rawLatLong: LatLong?): JSONObject =
-    put("rawLatitude", rawLatLong?.latitude ?: JSONObject.NULL)
-        .put("rawLongitude", rawLatLong?.longitude ?: JSONObject.NULL)
+    putOpt("rawLatitude", rawLatLong?.latitude)
+        .putOpt("rawLongitude", rawLatLong?.longitude)
 
 private fun JSONObject.optionalDouble(key: String): Double? =
     if (isNull(key)) {
@@ -276,13 +286,3 @@ private fun JSONObject.optionalString(key: String): String? =
     } else {
         optString(key).takeIf { it.isNotBlank() }
     }
-
-private fun File.renameAtomicallyTo(target: File) {
-    if (target.exists()) {
-        target.delete()
-    }
-    if (!renameTo(target)) {
-        copyTo(target, overwrite = true)
-        delete()
-    }
-}

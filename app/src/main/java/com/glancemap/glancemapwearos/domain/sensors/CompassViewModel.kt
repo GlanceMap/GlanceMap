@@ -13,6 +13,7 @@ class CompassViewModel(
     private val compassManager = CompassManager.getInstance(application)
 
     val renderState = compassManager.renderState
+    val magneticCalibration = compassManager.magneticCalibration
 
     val heading =
         renderState

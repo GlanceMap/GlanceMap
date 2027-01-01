@@ -129,6 +129,9 @@ class ThemeViewModel(
 ) : ViewModel() {
     companion object {
         private const val DEM_USER_AGENT = "GlanceMap-DEM/1.0"
+
+        /** Names the folder of the tiles that the areas of one map share. */
+        private const val DEM_SHARED_TILES = "map"
         private const val TAG = "ThemeViewModel"
         private const val DEM_TILE_MAX_ATTEMPTS = 3
         private const val DEM_TILE_RETRY_BASE_DELAY_MS = 1_500L
@@ -756,7 +759,7 @@ class ThemeViewModel(
                     target = localFile,
                     source = source,
                     processed = processed,
-                    total = tileIds.size,
+                    tileIds = tileIds,
                 )
 
             processedTiles = processed
@@ -931,8 +934,10 @@ class ThemeViewModel(
         target: File,
         source: DemSource,
         processed: Int,
-        total: Int,
+        tileIds: List<String>,
     ): DemTileDownloadOutcome {
+        val total = tileIds.size
+        val demRoot = getDemOutputRoot(source)
         var lastError: Throwable? = null
 
         repeat(DEM_TILE_MAX_ATTEMPTS) { attemptIndex ->
@@ -961,20 +966,23 @@ class ThemeViewModel(
 
             val success =
                 runCatching {
-                    downloadDemFile(
+                    val job = coroutineContext
+                    buildMapterhornDemFile(
                         request =
-                            DemDownloadRequest(
-                                sourceId = source.id,
-                                url = url,
+                            MapterhornDemBuildRequest(
+                                tileId = target.name.substringBefore('.'),
+                                source = source,
                                 target = target,
-                                demRoot = getDemOutputRoot(source),
+                                demRoot = demRoot,
                                 userAgent = DEM_USER_AGENT,
+                                shared = sharedMapterhornTiles(demRoot, DEM_SHARED_TILES, tileIds.drop(processed)),
                             ),
                         onConnectionOpened = { connection ->
                             activeDemConnection = connection
                         },
                         onProgress = ::publishCurrentDemTileProgress,
                         openConnection = { url -> network.openConnection(url) as HttpURLConnection },
+                        ensureActive = { job.ensureActive() },
                     )
                     true
                 }.getOrElse { error ->

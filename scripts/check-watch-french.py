@@ -13,7 +13,7 @@ TOOLS = "{http://schemas.android.com/tools}"
 TICK = chr(96)
 TITLE_PLURALS = {"download_bundle_status_installed", "download_bundle_status_refreshed"}
 UNITS = set("km mi m mm h s min ft mph kg lb MB GB KB B MiB dp hPa dBm mAh GPS GPX POI BLE REC DEM W D v A N E S bpm".casefold().split())
-SHARED_FRENCH = set("zoom cadence distance pause source standard destination gravel ok point latitude longitude menu notifications place places camping parking services altitude auto mode normal pack packs page sources style version".split())
+SHARED_FRENCH = set("zoom cadence distance pause source standard destination gravel ok point latitude longitude menu notifications place places camping parking services altitude auto mode normal pack packs page sources style version restaurants attractions pharmacies".split())
 ENGLISH_LEFTOVER = re.compile(r"\b(?:the|with|without|from|failed|waiting|download|settings|screen|watch|please|then|unavailable|recording)\b", re.I)
 
 

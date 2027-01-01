@@ -1,6 +1,6 @@
 # Stan zgodności
 
-Ostatni przegląd: 2026-05-07
+Ostatni przegląd: 2026-12-23
 
 Legenda stanów:
 - `DONE`: wdrożone i zweryfikowane.
@@ -124,6 +124,15 @@ Legenda stanów:
      - Zachowaj informacje o autorstwie i obowiązki share-alike w dokumentacji projektu.
      - Przeprowadź ponowny przegląd przed zmianą modelu na komercyjny.
 
+16. Warunki usług map online i nakładek
+   - Stan: `PENDING`
+   - Dowód:
+     - Każda mapa online i nakładka jest wymieniona w `licenses/COMPANION_EXTERNAL_SOURCES.md`, a informacja o jej źródle jest widoczna na mapie.
+   - Uwagi:
+     - Esri World Imagery: potwierdzić, że warunki pozwalają na użycie w tej aplikacji, albo usunąć tę mapę.
+     - Waymarked Trails (Znajdź szlaki) i OpenSeaMap: zapytać operatorów o korzystanie z ich serwerów w aplikacji.
+     - Tracestrack i Open-Meteo: ich bezpłatne plany są przeznaczone do użytku niekomercyjnego. Przeprowadź ponowny przegląd przed zmianą modelu na komercyjny.
+
 ## Warunki upublicznienia repozytorium i wydania
 
 Przed upublicznieniem repozytorium lub wydaniem aplikacji rozwiąż wszystkie pozycje `BLOCKER`.
@@ -136,4 +145,5 @@ Bieżący wynik oceny:
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, bez pozostałych odnotowanych przeszkód w rozpowszechnianiu obecnego zestawu motywów.
 - Zgoda OpenAndroMaps/Elevate oraz dowody w źródłowym readme/licencji nie stanowią już przeszkód na podstawie potwierdzenia właściciela projektu i zapisanego zapasowego readme.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary i OS Map nie stanowią już przeszkód na podstawie zapisanych potwierdzeń, gdzie mają zastosowanie, oraz obecnego niekomercyjnego modelu dystrybucji tam, gdzie jest istotny.
-- Pozostałe zadania przed upublicznieniem to sprawy operacyjne w `docs/PUBLIC_REPO_CHECKLIST.md`, takie jak metadane GitHub, włączenie Pages i zgłaszanie problemów bezpieczeństwa.
+- Warunki usług map online i nakładek (punkt 16) są nadal otwarte. Dotyczą usług online, a nie dołączonych zasobów.
+- Inne pozostałe zadania przed upublicznieniem to sprawy operacyjne w `docs/PUBLIC_REPO_CHECKLIST.md`, takie jak metadane GitHub, włączenie Pages i zgłaszanie problemów bezpieczeństwa.

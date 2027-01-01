@@ -1,6 +1,7 @@
 package com.glancemap.glancemapwearos.presentation.features.recording
 
 import com.glancemap.glancemapwearos.data.repository.SettingsRepository
+import com.glancemap.trailcore.geo.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -70,6 +71,17 @@ class RecordingTraceGeometryTest {
     }
 
     @Test
+    fun repeatedDrawingReadsReuseCanonicalCoordinatesForLargeHistory() {
+        val points = List(20_000, ::point)
+        val state = TraceRecordingUiState(points = points, startedAtMillis = 1_000L, pointsRevision = 1)
+        val segment = prepareRecordingTraceGeometry(state, null).segments.single()
+
+        repeat(3) {
+            points.indices.forEach { index -> assertSame(points[index].location, segment[index]) }
+        }
+    }
+
+    @Test
     fun missedUpdatesAndNewSessionsRebuildChangedEarlierBoundaries() {
         val points = List(12, ::point)
         val initial = TraceRecordingUiState(points = points, startedAtMillis = 1_000L, pointsRevision = 2)
@@ -89,11 +101,33 @@ class RecordingTraceGeometryTest {
         val initial = TraceRecordingUiState(points = points.toList(), startedAtMillis = 1_000L, pointsRevision = 1)
         val before = prepareRecordingTraceGeometry(initial, null)
         assertEquals(listOf(0), before.segmentStarts)
-        points[5] = points[5].copy(latLong = LatLong(46.0, 6.0))
+        points[5] = points[5].copy(location = GeoPoint(46.0, 6.0))
         val revised = initial.copy(points = points.toList(), pointsRevision = 2, pointsChangedFromIndex = 5)
         val after = prepareRecordingTraceGeometry(revised, before)
         assertCanonicalGeometry(revised, after)
         assertEquals(listOf(0, 6), after.segmentStarts)
+    }
+
+    @Test
+    fun onlyTheGeometryShownBeforeKeepsItsPoints() {
+        val initial = TraceRecordingUiState(points = List(12, ::point), startedAtMillis = 1_000L, pointsRevision = 1)
+        val first = prepareRecordingTraceGeometry(initial, null)
+        val second =
+            prepareRecordingTraceGeometry(
+                initial.copy(points = List(13, ::point), pointsRevision = 2, pointsChangedFromIndex = 10),
+                first,
+            )
+        val third =
+            prepareRecordingTraceGeometry(
+                initial.copy(points = List(14, ::point), pointsRevision = 3, pointsChangedFromIndex = 11),
+                second,
+            )
+
+        assertEquals(10, second.unchangedPointsSince(first))
+        assertEquals(14, third.unchangedPointsSince(third))
+        // The second one never reached the map, so the first tells nothing about the third.
+        assertEquals(0, third.unchangedPointsSince(first))
+        assertEquals(0, third.unchangedPointsSince(null))
     }
 
     @Test
@@ -129,7 +163,7 @@ class RecordingTraceGeometryTest {
         state: TraceRecordingUiState,
         geometry: RecordingTraceGeometry,
     ) {
-        val expected = recordedTraceSegments(state.points).map { segment -> segment.map { it.latLong } }
+        val expected = recordedTraceSegments(state.points).map { segment -> segment.map { it.location } }
         assertEquals(expected, geometry.segments)
         listOf(false, true).forEach { following ->
             val expectedRender = recordingTraceRenderState(expected, following)

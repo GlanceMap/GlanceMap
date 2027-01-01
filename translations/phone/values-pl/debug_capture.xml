@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_capture_gps_chip_label">Śledź układ GPS telefonu</string>
+    <string name="debug_capture_gps_chip_off">Wyłączone. Zapisuje, jak często budzi się układ GPS telefonu, na przykład gdy nagrywa tylko zegarek.</string>
+    <string name="debug_capture_gps_chip_armed">Włączone. Zaczyna się od następnego przechwytywania i działa w tle.</string>
+    <string name="debug_capture_gps_chip_active">Włączone. Zapisywane co minutę, także przy wyłączonym ekranie.</string>
+    <string name="debug_capture_gps_chip_no_permission">Wymaga uprawnienia do lokalizacji.</string>
+    <string name="debug_capture_gps_chip_channel">Przechwytywanie układu GPS</string>
+    <string name="debug_capture_gps_chip_notification_title">Trwa przechwytywanie układu GPS</string>
+    <string name="debug_capture_gps_chip_notification_text">Zapisuje wybudzenia układu GPS. Otwórz aplikację, aby zatrzymać.</string>
+</resources>

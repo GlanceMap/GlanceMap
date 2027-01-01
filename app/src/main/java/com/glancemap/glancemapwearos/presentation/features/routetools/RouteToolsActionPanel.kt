@@ -57,7 +57,7 @@ internal fun RouteToolsActionPanel(
         val canStart = !session.options.requiresSingleActiveGpx || canModifyActiveGpx
         if (!canStart) return@startSelection
         onOptionsChange(session.options)
-        onStartSelection(session)
+        onStartSelection(session.keepingRecording(options.activeGpxIsRecording))
     }
     val openCoordinateEditor: (RouteToolOptions) -> Unit = openCoordinateEditor@{ updatedOptions ->
         val seededOptions = updatedOptions.seedCoordinateEndpoints(coordinateSeed)
@@ -137,17 +137,13 @@ internal fun RouteToolsActionPanel(
             )
             LoopTargetEditor(
                 targetMode = options.loopTargetMode,
-                distanceKm = options.loopDistanceKm,
+                distanceLabel = options.loopDistanceLabel(resources),
                 durationMinutes = options.loopDurationMinutes,
                 onDecrease = {
                     onOptionsChange(
                         when (options.loopTargetMode) {
                             LoopTargetMode.DISTANCE -> {
-                                options.copy(
-                                    loopDistanceKm =
-                                        (options.loopDistanceKm - 1)
-                                            .coerceAtLeast(2),
-                                )
+                                options.withLoopDistanceInUnit(options.loopDistanceInUnit() - 1)
                             }
 
                             LoopTargetMode.TIME -> {
@@ -164,11 +160,7 @@ internal fun RouteToolsActionPanel(
                     onOptionsChange(
                         when (options.loopTargetMode) {
                             LoopTargetMode.DISTANCE -> {
-                                options.copy(
-                                    loopDistanceKm =
-                                        (options.loopDistanceKm + 1)
-                                            .coerceAtMost(60),
-                                )
+                                options.withLoopDistanceInUnit(options.loopDistanceInUnit() + 1)
                             }
 
                             LoopTargetMode.TIME -> {
@@ -225,7 +217,7 @@ internal fun RouteToolsActionPanel(
 
         if (options.toolKind == RouteToolKind.MODIFY) {
             RouteSaveBehaviorSelector(
-                selected = options.saveBehavior,
+                selected = options.saveBehavior.takeUnless { options.activeGpxIsRecording },
                 onSelected = { behavior ->
                     onOptionsChange(options.copy(saveBehavior = behavior))
                 },

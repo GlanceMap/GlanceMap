@@ -10,6 +10,10 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 internal const val MAX_LIVE_TRACKING_FIX_AGE_MILLIS = 2 * 60 * 1000L
+internal const val REPEATED_COARSE_POSITION_REASON = "repeated_coarse_position"
+
+// Well below Arkluz's 10 min minimum no-movement alert, so a user resting without signal still reports.
+internal const val REPEATED_COARSE_POSITION_HOLD_MILLIS = 3 * 60 * 1000L
 
 internal data class LiveTrackingLocationFix(
     val latitude: Double,
@@ -134,6 +138,15 @@ internal class LiveTrackingLocationQualityGate {
         }
 
         val metrics = movementMetrics(previous, fix)
+        if (metrics.repeatsCoarsePosition(fix.accuracyMeters)) {
+            return decision(
+                result = LiveTrackingLocationQualityResult.REJECT,
+                reason = REPEATED_COARSE_POSITION_REASON,
+                accuracyMeters = fix.accuracyMeters,
+                ageMillis = ageMillis,
+                metrics = metrics,
+            )
+        }
         val hadPendingFix = pendingFix != null
         pendingFix?.let { pending ->
             if (isNear(previous, fix, RECOVERY_RADIUS_METERS)) {
@@ -147,6 +160,16 @@ internal class LiveTrackingLocationQualityGate {
                 )
             }
             if (isNear(pending.fix, fix, CONFIRMATION_RADIUS_METERS)) {
+                if (!metrics.canConfirmJump) {
+                    return decision(
+                        result = LiveTrackingLocationQualityResult.SUSPECT,
+                        reason = "uninformative_suspect_confirmation",
+                        accuracyMeters = fix.accuracyMeters,
+                        ageMillis = ageMillis,
+                        metrics = metrics,
+                        suspectResolution = LiveTrackingSuspectResolution.WAITING,
+                    )
+                }
                 val candidateConfirmations = pending.confirmations + if (allowPendingAreaConfirmation) 1 else 0
                 val movementConfirmed = allowPendingAreaConfirmation && confirmsMovement(pending.fix, fix)
                 if (movementConfirmed || candidateConfirmations >= MIN_PENDING_AREA_CONFIRMATIONS) {
@@ -284,6 +307,9 @@ internal class LiveTrackingLocationQualityGate {
             effectiveJumpThresholdMeters = MIN_SUSPICIOUS_JUMP_METERS,
             poorAccuracy = current.accuracyMeters?.toDouble()?.let { it >= POOR_ACCURACY_METERS } ?: false,
             speedEvidence = speedEvidence,
+            // A fix whose error radius covers the whole jump cannot tell where the user is, so it must not
+            // confirm the jump. Cell/Wi-Fi fixes near a cliff otherwise confirm each other within one cycle.
+            canConfirmJump = current.accuracyMeters?.let { it < distance } ?: true,
         )
     }
 
@@ -332,7 +358,16 @@ internal class LiveTrackingLocationQualityGate {
         val effectiveJumpThresholdMeters: Double,
         val poorAccuracy: Boolean,
         val speedEvidence: LiveTrackingSpeedEvidence,
-    )
+        val canConfirmJump: Boolean,
+    ) {
+        /** The provider can return the previous position again with a new time and a coarse accuracy. */
+        fun repeatsCoarsePosition(accuracyMeters: Float?): Boolean =
+            accuracyMeters != null &&
+                accuracyMeters >= HOPELESS_ACCURACY_METERS &&
+                distanceMeters < REPEATED_POSITION_METERS &&
+                timeDeltaMillis != null &&
+                timeDeltaMillis < REPEATED_COARSE_POSITION_HOLD_MILLIS
+    }
 
     private data class PendingFix(
         val fix: LiveTrackingLocationFix,
@@ -344,6 +379,7 @@ internal class LiveTrackingLocationQualityGate {
         // Accuracy never raises this floor; large jumps need timestamp/speed evidence.
         const val MIN_SUSPICIOUS_JUMP_METERS = 400.0
         const val MIN_SUSPICIOUS_SPEED_METERS_PER_SECOND = 8.0
+        const val REPEATED_POSITION_METERS = 1.0
         const val MIN_SPEED_DIFFERENCE_METERS_PER_SECOND = 5.0
         const val SPEED_TOLERANCE = 0.5
 

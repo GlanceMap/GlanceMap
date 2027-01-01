@@ -21,7 +21,7 @@ class PoiPersistentMetadataCacheTest {
     private fun countCache(
         directory: File,
         capacity: Int = 64,
-    ) = PoiFileMetadataCache(diskStore = PoiMetadataDiskStore(directory, PoiPointCountMetadataCodec, capacity))
+    ) = PoiFileMetadataCache(diskStore = PoiMetadataDiskStore(directory, WholeNumberCodec, capacity))
 
     @Test
     fun `new cache instances restore exact unique counts and separate selections`() =

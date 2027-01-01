@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_conditions_radar">Radar de pluie</string>
+    <string name="map_conditions_hotspots">Points chauds</string>
+    <string name="map_conditions_radar_note">États-Unis et grande partie de l’Europe. Gris : pas de radar. Une carte vide ne veut pas dire qu’il fait sec.</string>
+    <string name="map_conditions_hotspots_note">Ce n’est pas une alerte incendie. Une carte vide ne veut pas dire que la zone est sûre.</string>
+    <string name="map_conditions_radar_line">Radar %1$s · États-Unis</string>
+    <string name="map_conditions_radar_line_europe">Radar %1$s · Europe</string>
+    <string name="map_conditions_hotspots_line">Points chauds %1$s · jour UTC</string>
+    <string name="map_conditions_line_map">%1$s : carte 2D nécessaire</string>
+    <string name="map_conditions_line_offline">%1$s : pas d’internet</string>
+    <string name="map_conditions_line_covered">%1$s : masqué par la carte comparée</string>
+    <string name="map_conditions_line_coverage">%1$s : États-Unis et Europe seulement</string>
+    <string name="map_conditions_line_loading">%1$s : chargement</string>
+    <string name="map_conditions_line_unavailable">%1$s : indisponible, nouvel essai</string>
+    <string name="map_conditions_radar_time">Image de %1$s (heure locale).</string>
+    <string name="map_conditions_radar_source">Pluie et neige des radars du service météo américain (NWS, NOAA). États-Unis continentaux seulement.</string>
+    <string name="map_conditions_radar_source_europe">Pluie et neige des radars météo européens, réunies par EUMETNET OPERA (CC BY 4.0) et colorées par GlanceMap. Montre l’écho le plus fort à toute hauteur : une partie peut ne pas atteindre le sol. Gris : pas de radar, comme dans la majeure partie de l’Italie et de la Grèce.</string>
+    <string name="map_conditions_radar_warning">L’image peut être en retard ou incomplète. Une carte vide ne veut pas dire qu’il fait sec.</string>
+    <string name="map_conditions_hotspots_day">Jour du satellite : %1$s (UTC, peut différer de votre date).</string>
+    <string name="map_conditions_hotspots_source">Chaleur vue par le satellite NOAA-20, images fournies par la NASA : Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS).</string>
+    <string name="map_conditions_hotspots_warning">Pas une alerte incendie. Des points chauds peuvent arriver en retard ou manquer, la chaleur n’est pas toujours un feu, et un feu peut s’étendre plus loin. Une carte vide ne veut pas dire que la zone est sûre.</string>
+    <string name="map_conditions_lightning">Éclairs</string>
+    <string name="map_conditions_lightning_note">Éclairs dans les nuages en Europe et en Afrique, avec 10 à 30 minutes de retard. Aucun éclair ne veut pas dire aucun danger.</string>
+    <string name="map_conditions_lightning_line">Éclairs %1$s · satellite, en différé</string>
+    <string name="map_conditions_lightning_line_coverage">%1$s : Europe et Afrique seulement</string>
+    <string name="map_conditions_lightning_source">Éclairs vus par le Lightning Imager du satellite Meteosat d’EUMETSAT (CC BY 4.0). Chaque image couvre 5 minutes, par cases d’environ 2 km : plus le rouge est foncé, plus il y a d’éclairs. Elle ne montre pas où la foudre est tombée.</string>
+    <string name="map_conditions_lightning_warning">Pas une alerte. L’image a en général 10 à 20 minutes et des éclairs manquent. Aucun éclair ne veut pas dire aucun danger : surveillez le ciel et les prévisions officielles.</string>
+    <string name="map_conditions_snow">Enneigement</string>
+    <string name="map_conditions_snow_note">Foncé : neige lors des deux dernières vues dégagées. Clair : vue une seule fois. Gris : rien vu depuis 10 jours. N’indique ni l’épaisseur ni le risque d’avalanche.</string>
+    <string name="map_conditions_snow_line">Neige vue jusqu’au %1$s</string>
+    <string name="map_conditions_snow_day">Dernier jour du satellite : %1$s (UTC). Chaque point montre ses dernières vues dégagées sur les 10 jours précédents.</string>
+    <string name="map_conditions_snow_source">Neige vue par les satellites NOAA-20 et NOAA-21, images fournies par la NASA : Global Imagery Browse Services (GIBS), Earth Science Data and Information System (ESDIS), combinées et colorées par GlanceMap. Chaque point fait environ 500 m de large.</string>
+    <string name="map_conditions_snow_warning">Les petites plaques, la neige sous les arbres et la neige fraîche peuvent manquer. Des nuages fins et le soleil bas de l’hiver peuvent ressembler à de la neige, surtout plus au nord. Gris : sous les nuages ou trop sombre. N’indique ni l’épaisseur de la neige, ni la glace, ni le risque d’avalanche : consultez le bulletin local.</string>
+    <string name="map_conditions_where">Sur les cartes 2D, tant que le téléphone a internet. Une carte comparée peut le recouvrir.</string>
+    <string name="map_conditions_turn_off">Désactiver</string>
+</resources>

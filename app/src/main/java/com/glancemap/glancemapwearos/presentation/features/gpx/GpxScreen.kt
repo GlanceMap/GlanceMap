@@ -113,7 +113,7 @@ private enum class GpxListMode(
 ) {
     TRACKS(
         storedPage = SettingsRepository.GPX_LIST_PAGE_TRACKS,
-        headerTitleRes = R.string.common_gpx,
+        headerTitleRes = R.string.common_routes,
         icon = Icons.Default.Route,
         toggleContentDescriptionRes = R.string.gpx_show_hike_activities,
         emptyStateMessageRes = R.string.gpx_send_gpx_files_from_the_companion_phone_app,

@@ -1,0 +1,200 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="trip_create_route">"Crea percorso"</string>
+    <string name="trip_latitude">"Latitudine"</string>
+    <string name="trip_longitude">"Longitudine"</string>
+    <string name="trip_actions_for">Azioni per %1$s</string>
+
+    <string name="trip_add_hike">+ Giorno di cammino</string>
+
+    <string name="trip_add_rest">+ Giorno di riposo</string>
+
+    <string name="trip_bivouac">Bivacco</string>
+
+    <string name="trip_booked">Prenotato</string>
+
+
+    <string name="trip_booking_not_required">Prenotazione non necessaria</string>
+
+    <string name="trip_breakfast">Colazione</string>
+
+    <string name="trip_campsite">Campeggio</string>
+
+    <string name="trip_choose_route">Scegli percorso</string>
+
+
+    <string name="trip_coordinates_invalid">Latitudine da −90 a 90, longitudine da −180 a 180.</string>
+
+    <string name="trip_custom_weather_location">Usa un altro luogo per il meteo</string>
+
+    <string name="trip_daily_start">Partenza ogni giorno</string>
+    <string name="trip_days">Giorni</string>
+    <string name="trip_fewer_days">Un giorno in meno</string>
+    <string name="trip_more_days">Un giorno in più</string>
+    <string name="trip_fewer_hikers">Un escursionista in meno</string>
+    <string name="trip_more_hikers">Un escursionista in più</string>
+    <string name="trip_breaks_per_day">Pause al giorno</string>
+    <string name="trip_load_gpx_hint">Facoltativo · aggiungi o disegna più tardi</string>
+    <string name="trip_gpx_stats">%1$s · ↑%2$s · ≈ %3$s di cammino</string>
+    <string name="trip_remove_gpx">Rimuovi questo percorso</string>
+    <string name="trip_walking_per_day">≈ %1$s di cammino al giorno</string>
+    <string name="trip_split_equally_by">Dividi equamente per</string>
+    <string name="trip_split_time">Tempo</string>
+    <string name="trip_split_climb">Dislivello</string>
+    <plurals name="trip_use_gpx_count">
+        <item quantity="one">Usa %1$d percorso</item>
+        <item quantity="many">Usa %1$d percorsi</item>
+        <item quantity="other">Usa %1$d percorsi</item>
+    </plurals>
+    <plurals name="trip_gpx_files">
+        <item quantity="one">%1$d percorso in ordine di viaggio</item>
+        <item quantity="many">%1$d percorsi in ordine di viaggio</item>
+        <item quantity="other">%1$d percorsi in ordine di viaggio</item>
+    </plurals>
+    <string name="trip_gpx_day_column">Giorno</string>
+    <string name="trip_gpx_column_hint">Percorso · tieni premuto per spostare</string>
+    <string name="trip_remove_all_gpx">Rimuovi questi percorsi</string>
+    <string name="trip_gpx_day">Giorno %1$d</string>
+    <string name="trip_gpx_days">Giorni %1$d–%2$d</string>
+    <string name="trip_split_gpx_over_days_by">Dividi un percorso sui suoi giorni per</string>
+    <string name="trip_add_notes">Aggiungi note</string>
+    <string name="trip_create">Crea</string>
+
+
+    <string name="trip_dates_invalid">Fine uguale o successiva all’inizio, entro un anno.</string>
+
+    <string name="trip_dates_preserve_days">Più breve del tuo piano. Rimuovi prima i giorni in più.</string>
+
+
+    <string name="trip_day_off">Giorno di riposo</string>
+
+    <string name="trip_delete_many_message">Elimina per sempre i loro giorni, pasti, notti e note. I percorsi restano nella tua Biblioteca.</string>
+
+    <plurals name="trip_delete_many_title">
+        <item quantity="one">Eliminare %1$d viaggio?</item>
+        <item quantity="other">Eliminare %1$d viaggi?</item>
+        <item quantity="many">Eliminare %1$d viaggi?</item></plurals>
+
+    <string name="trip_dinner">Cena</string>
+
+    <string name="trip_edit">Modifica viaggio</string>
+
+    <string name="trip_edit_details">Modifica dettagli</string>
+
+    <string name="trip_empty">Pianifica date, giorni di cammino e di riposo. Aggiungi i percorsi più tardi.</string>
+
+    <string name="trip_empty_title">Pianifica un viaggio di più giorni</string>
+
+    <string name="trip_end_date">Data di fine</string>
+
+    <string name="trip_existing_plan">Il mio primo viaggio</string>
+
+
+    <string name="trip_forecast_later">Previsioni disponibili più a ridosso della partenza</string>
+
+    <string name="trip_gpx_segment">Usa parte di questo percorso</string>
+
+    <string name="trip_hiking_day">Giorno di cammino</string>
+
+    <string name="trip_import_gpx">Importa GPX</string>
+
+    <string name="trip_library_routes">Dalla tua Biblioteca</string>
+
+    <string name="trip_list">Viaggi</string>
+
+    <plurals name="trip_list_days"><item quantity="one">%1$d giorno</item><item quantity="other">%1$d giorni</item><item quantity="many">%1$d giorni</item></plurals>
+    <string name="trip_list_done">%1$d di %2$d completati</string>
+
+    <plurals name="trip_list_hiking"><item quantity="one">%1$d giorno di cammino</item><item quantity="other">%1$d giorni di cammino</item><item quantity="many">%1$d giorni di cammino</item></plurals>
+    <string name="trip_list_no_gpx">Ancora nessun percorso</string>
+
+    <string name="trip_load_route">Carica percorso</string>
+
+    <string name="trip_load_route_all_days">Carica percorso per tutti i giorni</string>
+
+    <plurals name="trip_load_route_message"><item quantity="one">Carica il percorso della tua escursione. Poi potrai vederlo sulla mappa.</item><item quantity="other">Un percorso, suddiviso sui tuoi %1$d giorni di cammino.</item><item quantity="many">Un percorso, suddiviso sui tuoi %1$d giorni di cammino.</item></plurals>
+    <string name="trip_load_route_replace">Sostituisce il percorso di tutti i giorni di cammino. Pasti, notti e note restano.</string>
+
+    <string name="trip_load_route_title">Inizia con il tuo percorso</string>
+
+    <string name="trip_location_needed">Scegli un luogo per il meteo</string>
+
+    <string name="trip_lunch">Pranzo</string>
+
+    <plurals name="trip_routes_missing">
+        <item quantity="one">Manca %1$d percorso</item>
+        <item quantity="many">Mancano %1$d percorsi</item>
+        <item quantity="other">Mancano %1$d percorsi</item>
+    </plurals>
+
+
+
+    <string name="trip_name">Nome del viaggio</string>
+
+    <string name="trip_name_required">Dai un nome a questo viaggio.</string>
+
+    <string name="trip_new">Nuovo viaggio</string>
+
+    <string name="trip_no_stay">Nessun pernottamento</string>
+
+    <string name="trip_open_on_map">Apri sulla mappa</string>
+
+    <string name="trip_other_stay">Altro alloggio</string>
+
+
+    <string name="trip_pack">Da portare</string>
+
+    <string name="trip_people">Escursionisti</string>
+
+    <string name="trip_people_count">Escursionisti: %1$d</string>
+
+
+    <string name="trip_place_name">Nome del luogo o del rifugio</string>
+
+    <string name="trip_provided">Incluso / da comprare</string>
+
+    <string name="trip_refuge">Rifugio</string>
+    <string name="trip_remove_day_message">Rimuovere questo giorno e il suo piano? I giorni successivi si anticipano di una data. Il percorso resta.</string>
+    <string name="trip_rest_weather_location">Meteo dell’ultimo arrivo o di un luogo a tua scelta.</string>
+    <string name="trip_route_missing">Scegli o sostituisci il percorso</string>
+    <string name="trip_route_to_choose">Pianifica questa tappa</string>
+    <string name="trip_route_waiting">Apri o crea un viaggio per questo percorso.</string>
+    <string name="trip_saved_forecast">Previsioni salvate</string>
+    <string name="trip_segment_invalid">Scegli un inizio e una fine all’interno di questo percorso.</string>
+    <string name="trip_select">Seleziona</string>
+    <plurals name="trip_selected_count"><item quantity="one">%1$d selezionato</item><item quantity="other">%1$d selezionati</item><item quantity="many">%1$d selezionati</item></plurals>
+    <string name="trip_selection_close">Termina selezione</string>
+    <string name="trip_share">Condividi il piano</string>
+    <string name="trip_share_day_label">Giorno %1$d</string>
+    <string name="trip_share_failed">Impossibile condividere questo piano.</string>
+    <string name="trip_share_files_attached">Un GPX allegato per ogni giorno di cammino.</string>
+    <string name="trip_share_night">Pernottamento: %1$s</string>
+    <string name="trip_skip">Non necessario</string>
+    <string name="trip_start_date">Data di inizio</string>
+    <string name="trip_to_book">Da prenotare</string>
+    <string name="trip_unplanned">Non pianificato</string>
+    <string name="trip_use_route">Usare %1$s per %2$s, suddiviso tra i giorni di cammino?</string>
+    <string name="trip_use_route_replace">Usare %1$s per %2$s? Sostituisce il percorso di tutti i giorni di cammino.</string>
+    <string name="trip_weather_date_needed">Aggiungi le date per il meteo</string>
+    <string name="trip_weather_stay">Località di pernottamento</string>
+    <string name="trip_create_gpx">Crea percorso</string>
+    <string name="trip_stage_split">Dividi percorso per</string>
+    <string name="trip_stage_split_walking_time">Tempo di cammino stimato</string>
+    <string name="trip_stage_split_distance">Distanza</string>
+    <string name="trip_stage_split_elevation_gain">Dislivello positivo</string>
+    <string name="trip_stage_split_walking_time_description">Ore di cammino simili per giorno di escursione</string>
+    <string name="trip_stage_split_distance_description">Distanza simile per giorno di escursione</string>
+    <string name="trip_stage_split_elevation_gain_description">Dislivello positivo simile per giorno di escursione</string>
+    <string name="trip_stage_split_selected">Dividi percorso per %1$s</string>
+    <string name="trip_stage_split_hint">Per applicarlo, usa Riequilibra i giorni rimanenti sulla mappa del viaggio.</string>
+    <plurals name="trip_day_count"><item quantity="one">%1$d giorno</item><item quantity="many">%1$d giorni</item><item quantity="other">%1$d giorni</item></plurals>
+    <plurals name="trip_hiker_count"><item quantity="one">%1$d escursionista</item><item quantity="many">%1$d escursionisti</item><item quantity="other">%1$d escursionisti</item></plurals>
+    <string name="trip_library_day">Giorno %1$d</string>
+    <string name="trip_library_day_named">Giorno %1$d – %2$s</string>
+    <string name="trip_library_night">Notte %1$d</string>
+    <string name="trip_library_nights_category">Notti</string>
+    <string name="trip_library_delete_route_folder">Elimina anche la cartella dei percorsi «%1$s» (%2$d GPX)</string>
+    <string name="trip_library_delete_route_folders">Elimina anche le loro cartelle dei percorsi (%1$d GPX)</string>
+    <string name="trip_library_delete_poi_folder">Elimina anche la cartella dei POI «%1$s»</string>
+    <string name="trip_library_delete_poi_folders">Elimina anche le loro cartelle dei POI</string>
+</resources>

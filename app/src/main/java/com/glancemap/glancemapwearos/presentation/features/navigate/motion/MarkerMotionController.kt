@@ -46,6 +46,8 @@ internal data class MarkerMotionUpdate(
     val fixAccepted: Boolean,
     val resolvedSpeedMps: Float = 0f,
     val resolvedBearingDeg: Float? = null,
+    /** The marker restarted at [displayedLatLong], away from where it was last drawn. */
+    val relocated: Boolean = false,
 )
 
 internal data class MarkerVisualMotionStatus(
@@ -105,6 +107,7 @@ internal class MarkerMotionController(
     ) {
         state.lastAcceptedFix = null
         state.lastAcceptedFixWasTrusted = false
+        state.jumpGate.clear()
         state.displayedLatLong = null
         state.visualTrajectory.reset(nowElapsedMs).recordTelemetryInterruption()
         state.predictionRequiresFreshFix = true
@@ -152,6 +155,7 @@ internal class MarkerMotionController(
             )
         state.lastAcceptedFix = motionFix
         state.lastAcceptedFixWasTrusted = seed.isAcceptedFix
+        state.jumpGate.clear()
         state.displayedLatLong = seed.latLong
         state.visualTrajectory.seed(motionFix.toVisualAnchor(seed.latLong)).recordTelemetryInterruption()
         state.predictionRequiresFreshFix = !allowPredictionUntilFreshFix
@@ -228,11 +232,13 @@ internal class MarkerMotionController(
         val previousAcceptedFix = state.lastAcceptedFix
         val displayedLatLong = fixProcessor.onGpsFix(fix)
         val acceptedFix = state.lastAcceptedFix
+        val fixAccepted = acceptedFix !== previousAcceptedFix
         return MarkerMotionUpdate(
             displayedLatLong = displayedLatLong,
-            fixAccepted = acceptedFix !== previousAcceptedFix,
+            fixAccepted = fixAccepted,
             resolvedSpeedMps = acceptedFix?.speedMps ?: 0f,
             resolvedBearingDeg = acceptedFix?.bearingDeg,
+            relocated = fixAccepted && state.lastAcceptedFixWasRelocation,
         )
     }
 
@@ -368,7 +374,7 @@ private class MarkerMotionGpsFixProcessor(
     fun onGpsFix(fix: MarkerMotionGpsFix): LatLong {
         val context = buildGpsFixContext(fix)
         rejectGpsFix(context)?.let { return it }
-        return acceptGpsFix(context)
+        return acceptUnlessOutlier(context)
     }
 
     private fun buildGpsFixContext(fix: MarkerMotionGpsFix): GpsFixContext {
@@ -397,7 +403,6 @@ private class MarkerMotionGpsFixProcessor(
             else ->
                 rejectNonForwardGpsFix(context)
                     ?: rejectDuplicateGpsFix(context)
-                    ?: rejectOutlierGpsFix(context)
         }
 
     private fun rejectNonForwardGpsFix(context: GpsFixContext): LatLong? {
@@ -450,32 +455,61 @@ private class MarkerMotionGpsFixProcessor(
         }
     }
 
-    private fun rejectOutlierGpsFix(context: GpsFixContext): LatLong? {
+    private fun acceptUnlessOutlier(context: GpsFixContext): LatLong {
         val previousFix = context.previousFix
-        if (previousFix != null && isSourceModeTransition(context)) {
-            return null
-        }
-        val outlierDecision =
-            previousFix?.detectOutlier(
-                candidate = context.fix.latLong,
-                candidateAccuracyM = context.accuracyM,
-                candidateFixElapsedMs = context.timing.reliableFixElapsedMs,
-            )
-        return if (previousFix != null && outlierDecision != null) {
-            state.clampedCorrectionStreak = 0
-            MarkerMotionTelemetry.recordOutlierDropped(
-                nowElapsedMs = context.fix.nowElapsedMs,
-                fixAgeMs = context.timing.fixAgeMs,
-                accuracyM = context.accuracyM,
-                jumpMeters = outlierDecision.jumpMeters,
-                impliedSpeedMps = outlierDecision.impliedSpeedMps,
-                dtSec = outlierDecision.dtSec,
-            )
-            context.currentDisplayed ?: previousFix.latLong
-        } else {
-            null
+        if (previousFix == null || isSourceModeTransition(context)) return acceptGpsFix(context)
+        return when (val verdict = state.jumpGate.judge(previousFix, reportedMotionFix(context))) {
+            MarkerJumpVerdict.Plausible -> acceptGpsFix(context)
+            is MarkerJumpVerdict.Rejected -> dropOutlierGpsFix(context, previousFix, verdict.jump)
+            // Start again at the new place, as for a first fix: no slide or clamp from the old one.
+            is MarkerJumpVerdict.Relocated ->
+                acceptGpsFix(
+                    context.copy(
+                        currentDisplayed = null,
+                        previousFix = verdict.confirmedBy,
+                        previousVisualBearingDeg = null,
+                        isRelocation = true,
+                    ),
+                )
         }
     }
+
+    private fun dropOutlierGpsFix(
+        context: GpsFixContext,
+        previousFix: MotionFix,
+        jump: MarkerJump,
+    ): LatLong {
+        state.clampedCorrectionStreak = 0
+        MarkerMotionTelemetry.recordOutlierDropped(
+            nowElapsedMs = context.fix.nowElapsedMs,
+            fixAgeMs = context.timing.fixAgeMs,
+            accuracyM = context.accuracyM,
+            jump = jump,
+            rawSpeedMps = context.fix.reading.speedMps,
+        )
+        return context.currentDisplayed ?: previousFix.latLong
+    }
+
+    /** The fix with the speed it reports itself, not one derived from the previous position. */
+    private fun reportedMotionFix(context: GpsFixContext): MotionFix =
+        MotionFix(
+            latLong = context.fix.latLong,
+            fixElapsedMs = context.timing.reliableFixElapsedMs,
+            accuracyM = context.accuracyM,
+            speedMps =
+                resolveMotionSpeedMps(
+                    rawSpeedMps = context.fix.reading.speedMps,
+                    derivedSpeedMps = null,
+                    accuracyM = context.accuracyM,
+                    speedAccuracyMps = context.fix.reading.speedAccuracyMps,
+                    sourceMode = context.fix.sourceMode,
+                ),
+            bearingDeg =
+                context.fix.reading.bearingDeg
+                    ?.takeIf { it.isFinite() }
+                    ?.let(::normalize360),
+            sourceMode = context.fix.sourceMode,
+        )
 
     private fun recordBlockedGpsFix(
         context: GpsFixContext,
@@ -507,6 +541,8 @@ private class MarkerMotionGpsFixProcessor(
                 sourceMode = context.fix.sourceMode,
             )
         state.lastAcceptedFixWasTrusted = true
+        state.lastAcceptedFixWasRelocation = context.isRelocation
+        state.jumpGate.clear()
         state.predictionRequiresFreshFix = false
         return applyAcceptedGpsFix(context, motion)
     }
@@ -626,7 +662,7 @@ private class MarkerMotionGpsFixProcessor(
             event =
                 FixAcceptedTelemetry(
                     mode = MarkerMotionMode.FIXED,
-                    reason = "initial_fix",
+                    reason = if (context.isRelocation) "relocation" else "initial_fix",
                     correctionDistanceM = null,
                     blendDurationMs = null,
                 ),
@@ -1015,38 +1051,6 @@ private class MarkerMotionGpsFixProcessor(
         )
     }
 
-    private fun MotionFix.detectOutlier(
-        candidate: LatLong,
-        candidateAccuracyM: Float,
-        candidateFixElapsedMs: Long,
-    ): OutlierDecision? {
-        val dtMs = (candidateFixElapsedMs - fixElapsedMs).coerceAtLeast(0L)
-        if (dtMs < OUTLIER_MIN_WINDOW_MS) return null
-        val dtSec = dtMs / 1000f
-
-        val jumpMeters = MarkerMotionGeometry.distanceMeters(latLong, candidate)
-        val impliedSpeedMps = jumpMeters / dtSec
-        val allowedJumpMeters =
-            max(
-                MIN_OUTLIER_JUMP_M,
-                accuracyM + candidateAccuracyM + OUTLIER_JUMP_MARGIN_M,
-            )
-        val allowedSpeedMps =
-            max(
-                MAX_OUTLIER_SPEED_MPS,
-                speedMps * OUTLIER_SPEED_MULTIPLIER + OUTLIER_SPEED_MARGIN_M,
-            )
-        return if (jumpMeters > allowedJumpMeters && impliedSpeedMps > allowedSpeedMps) {
-            OutlierDecision(
-                jumpMeters = jumpMeters,
-                impliedSpeedMps = impliedSpeedMps,
-                dtSec = dtSec,
-            )
-        } else {
-            null
-        }
-    }
-
     private fun shouldFreezeStationaryJitter(
         correctionDistanceM: Float,
         accuracyM: Float,
@@ -1272,6 +1276,8 @@ private class MarkerMotionGpsFixProcessor(
 private class MarkerMotionState {
     var lastAcceptedFix: MotionFix? = null
     var lastAcceptedFixWasTrusted: Boolean = false
+    var lastAcceptedFixWasRelocation: Boolean = false
+    val jumpGate = MarkerJumpGate()
     var displayedLatLong: LatLong? = null
     val visualTrajectory = MarkerVisualTrajectory()
     var predictionRequiresFreshFix: Boolean = true
@@ -1286,15 +1292,6 @@ private data class MarkerMotionGpsFixProcessorSettings(
     var isBikeActivityProfile: Boolean = false,
 )
 
-private data class MotionFix(
-    val latLong: LatLong,
-    val fixElapsedMs: Long,
-    val accuracyM: Float,
-    val speedMps: Float,
-    val bearingDeg: Float?,
-    val sourceMode: LocationSourceMode,
-)
-
 private data class GpsFixTiming(
     val reliableFixElapsedMs: Long,
     val fixAgeMs: Long,
@@ -1307,6 +1304,7 @@ private data class GpsFixContext(
     val currentDisplayed: LatLong?,
     val previousFix: MotionFix?,
     val previousVisualBearingDeg: Float?,
+    val isRelocation: Boolean = false,
 )
 
 private data class ResolvedMotion(
@@ -1345,12 +1343,6 @@ private data class MotionBearingInput(
     val fallbackBearingDeg: Float?,
     val resolvedSpeedMps: Float,
     val confirmedStop: Boolean,
-)
-
-private data class OutlierDecision(
-    val jumpMeters: Float,
-    val impliedSpeedMps: Float,
-    val dtSec: Float,
 )
 
 private data class CorrectionTargetDecision(
@@ -1489,12 +1481,6 @@ private const val DERIVED_BIKE_SPEED_MAX_ACCURACY_M = 25f
 private const val DERIVED_BIKE_SPEED_MIN_MPS = 0.5f
 private const val DERIVED_BIKE_SPEED_MAX_MPS = 20f
 private const val DERIVED_BIKE_SPEED_CAP_MPS = 15f
-private const val OUTLIER_MIN_WINDOW_MS = 1_000L
-private const val MIN_OUTLIER_JUMP_M = 24f
-private const val OUTLIER_JUMP_MARGIN_M = 10f
-private const val MAX_OUTLIER_SPEED_MPS = 14f
-private const val OUTLIER_SPEED_MULTIPLIER = 2.5f
-private const val OUTLIER_SPEED_MARGIN_M = 5f
 private const val STATIONARY_JITTER_MAX_SPEED_MPS = 0.35f
 private const val STATIONARY_JITTER_MIN_RADIUS_M = 3f
 private const val STATIONARY_JITTER_MAX_RADIUS_M = 10f

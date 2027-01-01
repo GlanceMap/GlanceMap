@@ -27,6 +27,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.presentation.ui.WearInfoDialog
+import com.glancemap.glancemapwearos.presentation.watchReleaseHistory
 import androidx.wear.compose.material.Text as WearText
 
 @Composable
@@ -75,7 +76,8 @@ fun LicensesScreen(onOpenGeneralSettings: () -> Unit) {
         item {
             LegalDocumentChip(
                 label = stringResource(R.string.changelog_title),
-                secondaryLabel = stringResource(R.string.watch_whats_new_title, "1.3.0"),
+                secondaryLabel =
+                    stringResource(R.string.watch_whats_new_title, watchReleaseHistory.first().versionName),
                 onClick = { showChangelog = true },
             )
         }
@@ -136,19 +138,7 @@ private fun LegalDocumentChip(
 @Composable
 @Suppress("FunctionNaming")
 private fun ChangelogDialog(onDismiss: () -> Unit) {
-    val releases =
-        listOf(
-            "1.3.0" to stringArrayResource(R.array.changelog_1_3_0_notes),
-            "1.2.3" to stringArrayResource(R.array.changelog_1_2_3_notes),
-            "1.2.2" to stringArrayResource(R.array.changelog_1_2_2_notes),
-            "1.2.1" to stringArrayResource(R.array.changelog_1_2_1_notes),
-            "1.2.0" to stringArrayResource(R.array.changelog_1_2_0_notes),
-            "1.1.3" to stringArrayResource(R.array.changelog_1_1_3_notes),
-            "1.1.2" to stringArrayResource(R.array.changelog_1_1_2_notes),
-            "1.1.0" to stringArrayResource(R.array.changelog_1_1_0_notes),
-            "1.0.5" to stringArrayResource(R.array.changelog_1_0_5_notes),
-            "1.0.4" to stringArrayResource(R.array.changelog_1_0_4_notes),
-        )
+    val releases = watchReleaseHistory.map { it.versionName to stringArrayResource(it.notesRes) }
     WearInfoDialog(
         visible = true,
         title = stringResource(R.string.changelog_title),

@@ -1,0 +1,4 @@
+<resources>
+    <string name="map_layers_active">"Calques actifs"</string>
+    <string name="map_start_finding_position">Recherche de votre position…</string>
+</resources>

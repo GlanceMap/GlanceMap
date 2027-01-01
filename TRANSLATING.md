@@ -1,19 +1,20 @@
 # Help translate GlanceMap
 
-GlanceMap runs on very small watch displays. **When two translations are equally
-accurate and natural, prefer the shorter wording.** Preserve meaning first,
-then natural language, clarity, and compactness. Avoid cryptic abbreviations.
+GlanceMap runs on phones and very small watch displays. For watch translations,
+**when two translations are equally accurate and natural, prefer the shorter
+wording.** On both devices, preserve meaning first, then natural language and
+clarity. Avoid cryptic abbreviations.
 
 GitHub is the authoritative source. Community changes go through translation
 checks, a GitHub pull request, and maintainer review before merging.
 
 ## Translate with Weblate — preferred
 
-**Weblate project link: `WEBLATE_PROJECT_URL` — not configured yet.** This is an
-explicit setup placeholder, not a working translation URL. Until it is replaced,
-use the wording-reporting options or a direct GitHub contribution below.
+Use the [GlanceMap project on Hosted Weblate](https://hosted.weblate.org/projects/glancemap/).
+The Wear OS component and glossary are available there. Phone components are
+still being prepared in the repository and are not yet connected.
 
-Once the project opens:
+To contribute:
 
 1. Open GlanceMap on Weblate and choose your language.
 2. Translate or review a string. Read its context, comments, and glossary terms.
@@ -41,11 +42,19 @@ Maintainers can locate the string and apply/review a correction.
 
 ## Direct GitHub contribution
 
-Experienced contributors may edit `app/src/main/res/values-<locale>/strings.xml`
-and open a focused PR. Weblate remains preferred because it supplies shared
-context, review discussion, and translation checks.
+Experienced contributors may edit the files directly and open a focused PR.
+Weblate remains preferred because it supplies shared context, review discussion,
+and translation checks.
 
-- Use `app/src/main/res/values/strings.xml` as the English source of truth.
+- Watch: edit `app/src/main/res/values-<locale>/strings.xml`.
+- Phone: make the same change in the app's file under
+  `glancemapcompanionapp/src/main/res/values-<locale>/` and in its copy under
+  `translations/phone/values-<locale>/`. See [Phone translations](#phone-translations).
+
+Rules for both:
+
+- Use `app/src/main/res/values/strings.xml` for watch English. Phone English is
+  in the corresponding file under `glancemapcompanionapp/src/main/res/values/`.
 - Leave `translatable="false"` names and technical values in the base file.
 - Preserve positional argument types, indexes and precision, such as `%1$s`,
   `%2$d`, `%1$.1f`, and `%%`. Arguments may be reordered, not dropped or added.
@@ -83,6 +92,38 @@ The canonical validator discovers locales, including Android regional and script
 qualifiers. It ignores display-only directories such as `values-round`,
 `values-night`, and `values-v31`. Configuration-specific language overrides are
 checked as overrides, rather than as separate languages.
+
+## Phone translations
+
+The phone app is available in English, German, Spanish, French, Italian, and
+Polish. It uses all translatable resources across
+`glancemapcompanionapp/src/main/res/values/*.xml` as its English source.
+
+Each translation is kept in two places:
+
+- `glancemapcompanionapp/src/main/res/values-<locale>/` is what the app shows.
+- `translations/phone/values-<locale>/` is the copy prepared for Weblate. A change
+  made only here does not reach the app until it is copied across.
+
+Keep both the same: when you edit files directly, change both in the same PR. The
+checks below read translations only from the Weblate copy and do not compare its
+wording with the app's. When an English name is removed, move its translations to
+`translations/phone/retired/`.
+
+The phone uses the same format, markup and ICU/CLDR checks as the watch. Run:
+
+```sh
+bash scripts/check-watch-translations.sh --phone --report-dir build/reports/translations/phone
+python3 -m unittest discover -s scripts/tests -p 'test_phone_translations.py'
+```
+
+This strict check fails if any phone resource lacks a translation. While a new
+language is still being translated, add `--allow-incomplete`, as localization CI
+does: missing texts are then reported instead of failing. Add a language to the
+app's folders, to `PhoneAppLanguage` and to `phone_locales_config.xml` only after
+its translation is complete and reviewed, as on the watch. Navigation, recording,
+safety and destructive-action wording needs particular care. Checks do not prove
+linguistic correctness or screen fit.
 
 ## Coverage and English fallback
 

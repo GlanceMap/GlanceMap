@@ -1,6 +1,6 @@
 # État de conformité
 
-Dernière révision : 2026-05-07
+Dernière révision : 2026-12-23
 
 Légende :
 - `DONE` : réalisé et vérifié.
@@ -124,6 +124,15 @@ Légende :
      - Conserver les obligations d’attribution et de partage à l’identique dans la documentation.
      - Réexaminer avant tout passage à un modèle commercial.
 
+16. Conditions des services de cartes en ligne et de superpositions
+   - État : `PENDING`
+   - Preuve :
+     - Chaque carte en ligne et chaque superposition figure dans `licenses/COMPANION_EXTERNAL_SOURCES.md`, et sa mention est affichée sur la carte.
+   - Notes :
+     - Esri World Imagery : confirmer que ses conditions autorisent l’utilisation dans cette appli, ou la retirer.
+     - Waymarked Trails (Trouver des sentiers) et OpenSeaMap : interroger les exploitants sur l’utilisation de leurs serveurs dans une appli.
+     - Tracestrack et Open-Meteo : leurs offres gratuites sont réservées à un usage non commercial. Réexaminer avant tout passage à un modèle commercial.
+
 ## Conditions de publication du dépôt et de l’appli
 
 Pour un dépôt ou une appli publics, résoudre tous les points `BLOCKER`.
@@ -133,4 +142,5 @@ Résultat actuel :
 - `READY FROM A BUNDLED-ASSET LICENSING STANDPOINT`, sans blocage de redistribution encore consigné pour l’ensemble actuel de thèmes.
 - L’autorisation OpenAndroMaps/Elevate et les preuves de licence/readme des sources ne sont plus bloquantes, sur la base de la confirmation du responsable et du readme source de secours versionné.
 - OpenHiking, French Kiss, Tiramisu, Hike, Ride & Sight, Voluntary et OS Map ne sont plus bloquants, sur la base des confirmations consignées lorsqu’elles s’appliquent et du modèle non commercial actuel lorsqu’il est pertinent.
-- Les tâches restantes avant publication sont opérationnelles, dans `docs/PUBLIC_REPO_CHECKLIST.md`, notamment les métadonnées GitHub, l’activation de Pages et le signalement de sécurité.
+- Les conditions des services de cartes en ligne et de superpositions (point 16) restent à régler. Elles concernent des services en ligne, pas des ressources intégrées.
+- Les autres tâches restantes avant publication sont opérationnelles, dans `docs/PUBLIC_REPO_CHECKLIST.md`, notamment les métadonnées GitHub, l’activation de Pages et le signalement de sécurité.

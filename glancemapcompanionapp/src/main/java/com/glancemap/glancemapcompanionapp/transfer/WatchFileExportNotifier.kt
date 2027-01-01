@@ -108,7 +108,7 @@ internal class WatchFileExportNotifier(
             NotificationCompat
                 .Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher_companionapp_foreground)
-                .setContentTitle("$fileLabel ready")
+                .setContentTitle(context.getString(R.string.watch_file_export_ready, fileLabel))
                 .setContentText(description.contentText)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(description.expandedText))
                 .setAutoCancel(true)

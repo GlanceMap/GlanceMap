@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_button_hint_tap">Tocca</string>
+    <string name="map_button_hint_hold">Tieni premuto</string>
+    <string name="map_button_hint_center_title">Pulsante di centratura</string>
+    <string name="map_button_hint_center_tap">centra la mappa; tocca di nuovo per nord o direzione in alto</string>
+    <string name="map_button_hint_center_hold">attiva la centratura automatica</string>
+    <string name="map_button_hint_fullscreen_title">Pulsante schermo intero</string>
+    <string name="map_button_hint_fullscreen_tap">esci dallo schermo intero</string>
+    <string name="map_button_hint_fullscreen_hold">attiva lo schermo intero automatico</string>
+    <string name="map_button_hint_slide">Scorri</string>
+    <string name="map_button_hint_magnifier_hold">ingrandisci la mappa sopra il dito</string>
+    <string name="map_button_hint_magnifier_slide">esplora; solleva il dito per chiudere</string>
+</resources>

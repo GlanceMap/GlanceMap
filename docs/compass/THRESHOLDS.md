@@ -45,6 +45,9 @@ Source constants file:
 | `SENSOR_HEADING_SAMPLE_STALE_MS` | `1500 ms` | Mark SensorManager output stale when its source measurement is too old | Prevents silent fallback output from driving map rotation | Negligible polling cost |
 | `SENSOR_HEADING_FRESHNESS_POLL_MS` | `250 ms` | Poll active fallback freshness between sensor callbacks | Bounds stale-state detection latency without waiting for another event | Small fixed coroutine wakeup while active |
 | `COMPASS_DEEP_TRACE_DECISION_EVENT_CAPACITY` | `2048 events` | Bound ordered provider/integrity/render diagnostics retained per trace session | Preserves recent causal evidence without unbounded memory growth | Memory use is capped and trace is opt-in |
+| `MOTION_REFERENCE_LINE_CAPACITY` | `300 lines` | Bound the gyroscope comparison kept per trace session, about 5 minutes of active compass | None, diagnostics only | Memory use is capped and trace is opt-in |
+| `sustainedTurnMinimumDeg` | `20 deg` | Coherent turn, of both provider and relative witness, that corroborates a held jump when single steps are below 1 deg | Releases a held jump on a slow turn; small arm movement does not | Neutral |
+| `sustainedTurnToleranceDeg` | `12 deg` | Maximum difference between both turns before the measurement restarts | Prevents a frozen or drifting provider from corroborating itself | Neutral |
 | `MAG_FIELD_MIN_VALID_UT` | `15 uT` | Lower bound for plausible magnetic field | Detects abnormal environment | Neutral |
 | `MAG_FIELD_MAX_VALID_UT` | `85 uT` | Upper bound for plausible magnetic field | Detects interference/saturation | Neutral |
 | `MAG_FIELD_SPIKE_THRESHOLD_UT` | `18 uT` | Spike detector for sudden interference | Captures abrupt disturbances | Neutral |
@@ -65,6 +68,36 @@ Google heading uncertainty (which often stays weak even when the map follows cor
 | `MAGNETIC_MOTION_MAX_DURATION_MS` | `60000 ms` | Stop relative drift without absolute recovery; expiry does not hide the cone or renew on wake |
 | `MAGNETIC_MOTION_RECOVERY_MAX_STEP_DEG` | `4 deg` | Cap visible reconnection steps |
 | `MAGNETIC_CONE_RESTORE_DELTA_DEG` | `5 deg` | Restore the cone only near the recovered heading |
+
+## Turn playback
+
+These values only decide how a turn is drawn. They were chosen by replaying 14 turns recorded on the OPWWE251.
+
+| Constant | Value | Purpose |
+|---|---:|---|
+| `CompassHeadingTrail.MAX_SAMPLES` | `8` | Samples kept for drawing and for the mean sensor delay |
+| `CompassHeadingTrail.MAX_GAP_MS` | `45 ms` | A longer gap between samples starts a new trail |
+| `DELAY_MARGIN_MS` | `20 ms` | Added to the mean sensor delay; 10 ms was less even, 30 ms put the map further behind |
+| `DELAY_APPROACH` | `2 %` per frame | Follow a changed sensor delay without a visible step |
+| `MAX_AHEAD_MS` | `10 ms` | How long a late sample is bridged at the last speed |
+| `MAX_SAMPLE_AGE_MS` | `100 ms` | Older samples end the playback |
+| `TIME_CONSTANT_MS` | `16 ms` | Easing towards the played back heading; step caps stay as they are |
+
+## Calibration hint
+
+These values decide only when the hint and its result appear. They never affect the heading. The rule gave one hint
+and one success in each of the three captures that contain the sensor's accuracy.
+
+| Constant | Value | Purpose |
+|---|---:|---|
+| `MAX_EARTH_FIELD_UT` | `120 uT` | With accuracy 0, a stronger field means uncalibrated; same value as `magneticHardMaximumUt` |
+| `UNCALIBRATED_HOLD_MS` | `3000 ms` | Ignore short glitches after a sensor start |
+| `CALIBRATED_HOLD_MS` | `1000 ms` | Accuracy 2 or 3 must last before success is shown |
+| `HINT_INTERVAL_MS` | `24 h` | At most one hint a day |
+| `MAP_ON_TOP_HOLD_MS` | `2000 ms` | No pop-up may cover the map for this long before the hint opens |
+| `CALIBRATION_MOVE_MS` | `10000 ms` | Countdown for the movement; a later success still counts while the dialog is open |
+| `SUCCESS_VISIBLE_MS` | `10000 ms` | The green result closes by itself after this long without a tap on Done |
+| `SETTINGS_MINIMUM_MOVE_MS` | `6000 ms` | Shortest movement when opened from the settings |
 
 ## Change Template
 

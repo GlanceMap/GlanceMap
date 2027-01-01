@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_feature_type_house">Numero civico</string>
+    <string name="map_popup_stat_road_number">N. strada</string>
+    <string name="map_popup_stat_house_number">N. civico</string>
+</resources>

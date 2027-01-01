@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import com.glancemap.glancemapwearos.GlanceMapWearApp
 import com.glancemap.glancemapwearos.R
 import com.glancemap.glancemapwearos.core.service.diagnostics.DebugTelemetry
+import com.glancemap.glancemapwearos.core.service.transfer.runtime.BACKGROUND_WIFI_LOCK_MODE
 import com.glancemap.glancemapwearos.core.service.transfer.runtime.DownloadNetworkLease
 import com.glancemap.glancemapwearos.presentation.ACTION_OPEN_OAM_EXTRACTION
 import com.glancemap.glancemapwearos.presentation.MainActivity
@@ -82,7 +83,7 @@ class OamDownloadForegroundService : Service() {
     private val operationGate = OamDownloadOperationGate()
     private var operationJob: Job? = null
     private var stopRequest: OwnedStopRequest? = null
-    private var foregroundStartId: Int? = null
+    private var latestStartId = 0
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var wakeLockAcquiredAtElapsedMs: Long? = null
@@ -102,29 +103,16 @@ class OamDownloadForegroundService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        latestStartId = startId
         when (intent?.action) {
-            ACTION_RUN_PERSISTED -> startPersistedOperation(startId)
+            ACTION_RUN_PERSISTED -> startPersistedOperation()
             ACTION_PAUSE -> requestOwnedStop(OwnedStopRequest.PAUSE)
             ACTION_CANCEL -> requestOwnedStop(OwnedStopRequest.CANCEL)
-            ACTION_PROGRESS -> {
-                val title =
-                    intent.getStringExtra(EXTRA_TITLE)
-                        ?: resources.getString(R.string.download_downloading_offline_bundle)
-                val detail = intent.getStringExtra(EXTRA_DETAIL) ?: resources.getString(R.string.download_preparing)
-                val bytesDone = intent.getLongExtra(EXTRA_BYTES_DONE, 0L)
-                val totalBytes = intent.getLongExtra(EXTRA_TOTAL_BYTES, -1L).takeIf { it > 0L }
-                val isExtracting = intent.getBooleanExtra(EXTRA_IS_EXTRACTING, false)
-                if (foregroundActive) {
-                    updateForegroundNotification(title, detail, bytesDone, totalBytes, isExtracting)
-                } else {
-                    startOrUpdateForeground(title, detail, bytesDone, totalBytes, isExtracting)
-                }
-                foregroundStartId = startId
-            }
+            ACTION_PROGRESS -> showRefreshProgress(intent, startId)
             ACTION_STOP -> stopSelf()
             null -> {
                 if (serviceClient.loadPlan()?.status == OamPersistedDownloadStatus.RUNNING) {
-                    startPersistedOperation(startId)
+                    startPersistedOperation()
                 } else {
                     stopSelf()
                 }
@@ -138,6 +126,34 @@ class OamDownloadForegroundService : Service() {
         }
     }
 
+    private fun showRefreshProgress(
+        intent: Intent,
+        startId: Int,
+    ) {
+        val title =
+            intent.getStringExtra(EXTRA_TITLE)
+                ?: resources.getString(R.string.download_downloading_offline_bundle)
+        val detail = intent.getStringExtra(EXTRA_DETAIL) ?: resources.getString(R.string.download_preparing)
+        val bytesDone = intent.getLongExtra(EXTRA_BYTES_DONE, 0L)
+        val totalBytes = intent.getLongExtra(EXTRA_TOTAL_BYTES, -1L).takeIf { it > 0L }
+        val isExtracting = intent.getBooleanExtra(EXTRA_IS_EXTRACTING, false)
+        try {
+            if (foregroundActive) {
+                updateForegroundNotification(title, detail, bytesDone, totalBytes, isExtracting)
+            } else {
+                startOrUpdateForeground(title, detail, bytesDone, totalBytes, isExtracting)
+            }
+        } catch (refused: RuntimeException) {
+            // The refresh itself runs outside this service and goes on without its notification.
+            DebugTelemetry.log("OamDownload", "event=refresh_foreground_refused error=${refused.javaClass.simpleName}")
+            clearForegroundAndStop(startId)
+        }
+        startGate.startHandled()?.let { afterStop ->
+            clearForegroundAndStop(startId)
+            afterStop()
+        }
+    }
+
     override fun onDestroy() {
         serviceScope.cancel()
         clearExtractionState()
@@ -147,6 +163,7 @@ class OamDownloadForegroundService : Service() {
         foregroundActive = false
         releaseLocks()
         downloadNetwork.close()
+        startGate.serviceDestroyed()?.invoke()
         super.onDestroy()
     }
 
@@ -159,41 +176,78 @@ class OamDownloadForegroundService : Service() {
     ) {
         super.onTimeout(startId, fgsType)
         if (fgsType and ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC == 0) return
-        if (operationGate.matchesStartId(startId)) {
-            if (operationGate.claimTimeout(startId) != null) {
-                requestOwnedStop(OwnedStopRequest.TIMEOUT, alreadyClaimed = true)
-            }
-            clearForegroundAndStop(startId)
-        } else if (!operationGate.hasActiveSession() && foregroundStartId == startId) {
-            clearForegroundAndStop(startId)
+        // The limit is for the whole service, and Android closes the app if it is not obeyed within seconds.
+        // Opening the app during a download sends another start, so this startId may not be the download's own.
+        DebugTelemetry.log("OamDownload", "event=foreground_time_limit startId=$startId latestStartId=$latestStartId")
+        val paused = operationGate.claimActive(OamDownloadOperationEnd.TIMEOUT) != null
+        if (paused) requestOwnedStop(OwnedStopRequest.TIMEOUT, alreadyClaimed = true)
+        clearForegroundAndStop(latestStartId)
+        // Android refuses a restart until the app is opened, so the download waits for the user.
+        if (paused) {
+            postTerminalNotification(
+                title = resources.getString(R.string.download_download_paused),
+                detail = resources.getString(R.string.download_open_app_to_resume),
+                category = NotificationCompat.CATEGORY_STATUS,
+                openDownloads = true,
+            )
         }
     }
 
-    private fun startPersistedOperation(startId: Int) {
+    private fun startPersistedOperation() {
         if (operationJob?.isActive == true) return
         val initialPlan = serviceClient.loadPlan()
         if (initialPlan == null || initialPlan.status != OamPersistedDownloadStatus.RUNNING) {
             stopSelf()
             return
         }
-        val session = operationGate.begin(startId)
+        val session = operationGate.begin()
         stopRequest = null
-        foregroundStartId = startId
-        startOrUpdateForeground(
-            title = resources.getString(R.string.download_downloading_offline_bundle),
-            detail =
-                resources.getQuantityString(
-                    R.plurals.download_preparing_area_s,
-                    initialPlan.areaIds.size,
-                    initialPlan.areaIds.size,
-                ),
-            bytesDone = 0L,
-            totalBytes = null,
-        )
-        operationJob =
-            serviceScope.launch {
-                runPersistedOperation(initialPlan, session)
-            }
+        if (enterForeground(initialPlan, session)) {
+            operationJob =
+                serviceScope.launch {
+                    runPersistedOperation(initialPlan, session)
+                }
+        }
+    }
+
+    /** False when Android refused the foreground; the download is then paused. */
+    private fun enterForeground(
+        plan: OamPersistedDownloadPlan,
+        session: OamDownloadOperationSession,
+    ): Boolean =
+        try {
+            startOrUpdateForeground(
+                title = resources.getString(R.string.download_downloading_offline_bundle),
+                detail =
+                    resources.getQuantityString(
+                        R.plurals.download_preparing_area_s,
+                        plan.areaIds.size,
+                        plan.areaIds.size,
+                    ),
+                bytesDone = 0L,
+                totalBytes = null,
+            )
+            true
+        } catch (refused: RuntimeException) {
+            pauseRefusedOperation(plan, session, refused)
+            false
+        }
+
+    /**
+     * Android 12 and later can refuse the foreground when they restart the service in the background. The download
+     * then waits as paused, with its notification, instead of closing the app and meeting the same refusal again.
+     */
+    private fun pauseRefusedOperation(
+        plan: OamPersistedDownloadPlan,
+        session: OamDownloadOperationSession,
+        refused: RuntimeException,
+    ) {
+        DebugTelemetry.log("OamDownload", "event=foreground_refused error=${refused.javaClass.simpleName}")
+        if (operationGate.claim(session, OamDownloadOperationEnd.PAUSE) != null) {
+            stopRequest = OwnedStopRequest.PAUSE
+            handleOwnedCancellation(plan, session)
+        }
+        operationGate.finish(session)
     }
 
     private suspend fun runPersistedOperation(
@@ -541,7 +595,7 @@ class OamDownloadForegroundService : Service() {
             val wifiManager = applicationContext.getSystemService(WifiManager::class.java)
             wifiLock =
                 wifiManager
-                    ?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, WIFI_LOCK_TAG)
+                    ?.createWifiLock(BACKGROUND_WIFI_LOCK_MODE, WIFI_LOCK_TAG)
                     ?.apply {
                         setReferenceCounted(false)
                         runCatching { acquire() }
@@ -656,7 +710,17 @@ class OamDownloadForegroundService : Service() {
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         foregroundActive = false
         releaseLocks()
-        foregroundStartId = null
+        postTerminalNotification(title, detail, category, timeoutAfterMs)
+        stopSelf()
+    }
+
+    private fun postTerminalNotification(
+        title: String,
+        detail: String,
+        category: String,
+        timeoutAfterMs: Long? = null,
+        openDownloads: Boolean = false,
+    ) {
         terminalNotificationPosted = true
         val builder =
             NotificationCompat
@@ -664,21 +728,19 @@ class OamDownloadForegroundService : Service() {
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(title)
                 .setContentText(detail)
-                .setContentIntent(contentIntent())
+                .setContentIntent(contentIntent(openDownloads))
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setCategory(category)
         timeoutAfterMs?.let(builder::setTimeoutAfter)
         runCatching { notificationManager.notify(NOTIFICATION_ID, builder.build()) }
-        stopSelf()
     }
 
     private fun clearForegroundAndStop(startId: Int? = null) {
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         foregroundActive = false
         releaseLocks()
-        if (startId == null || foregroundStartId == startId) foregroundStartId = null
         runCatching { notificationManager.cancel(NOTIFICATION_ID) }
         if (startId == null) stopSelf() else stopSelf(startId)
     }
@@ -728,6 +790,8 @@ class OamDownloadForegroundService : Service() {
         private const val DOWNLOAD_NETWORK_WAIT_TIMEOUT_MS = 8_000L
         private const val WAKE_LOCK_TIMEOUT_MS = 6L * 60L * 60L * 1000L
 
+        private val startGate = OamForegroundStartGate()
+
         fun startPersistedDownload(context: Context) {
             val intent = Intent(context, OamDownloadForegroundService::class.java).setAction(ACTION_RUN_PERSISTED)
             ContextCompat.startForegroundService(context, intent)
@@ -756,13 +820,25 @@ class OamDownloadForegroundService : Service() {
                     putExtra(EXTRA_TOTAL_BYTES, progress.totalBytes ?: -1L)
                     putExtra(EXTRA_IS_EXTRACTING, progress.isExtracting)
                 }
-            ContextCompat.startForegroundService(context, intent)
+            startGate.startRequested()
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (refused: RuntimeException) {
+                startGate.startNotSent()
+                throw refused
+            }
         }
 
-        fun stop(context: Context) {
+        /** Runs [afterStop] once the service is stopped, so its last notification is not removed with the service. */
+        fun stop(
+            context: Context,
+            afterStop: () -> Unit,
+        ) {
+            if (!startGate.mayStopNow(afterStop)) return
             val intent = Intent(context, OamDownloadForegroundService::class.java).setAction(ACTION_STOP)
             runCatching { context.startService(intent) }
             context.stopService(Intent(context, OamDownloadForegroundService::class.java))
+            afterStop()
         }
     }
 }
@@ -789,7 +865,6 @@ private fun OwnedStopRequest.toOperationEnd(): OamDownloadOperationEnd =
     }
 
 internal data class OamDownloadOperationSession(
-    val startId: Int,
     val generation: Long,
 )
 
@@ -808,17 +883,11 @@ internal class OamDownloadOperationGate {
     private var terminalEnd: OamDownloadOperationEnd? = null
 
     @Synchronized
-    fun begin(startId: Int): OamDownloadOperationSession =
-        OamDownloadOperationSession(startId = startId, generation = ++nextGeneration).also {
+    fun begin(): OamDownloadOperationSession =
+        OamDownloadOperationSession(generation = ++nextGeneration).also {
             activeSession = it
             terminalEnd = null
         }
-
-    @Synchronized
-    fun claimTimeout(startId: Int): OamDownloadOperationSession? {
-        val session = activeSession?.takeIf { it.startId == startId } ?: return null
-        return claim(session, OamDownloadOperationEnd.TIMEOUT)
-    }
 
     @Synchronized
     fun claimActive(end: OamDownloadOperationEnd): OamDownloadOperationSession? = activeSession?.let { claim(it, end) }
@@ -835,12 +904,6 @@ internal class OamDownloadOperationGate {
 
     @Synchronized
     fun owns(session: OamDownloadOperationSession): Boolean = activeSession == session
-
-    @Synchronized
-    fun matchesStartId(startId: Int): Boolean = activeSession?.startId == startId
-
-    @Synchronized
-    fun hasActiveSession(): Boolean = activeSession != null
 
     @Synchronized
     fun terminalEndFor(session: OamDownloadOperationSession): OamDownloadOperationEnd? =

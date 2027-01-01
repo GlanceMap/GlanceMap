@@ -4,6 +4,8 @@ package com.glancemap.glancemapwearos.presentation.features.navigate
 
 import com.glancemap.glancemapwearos.presentation.features.gpx.GpxTrackDetails
 import com.glancemap.glancemapwearos.presentation.features.gpx.TrackPoint
+import com.glancemap.trailcore.geo.GeoPoint
+import com.glancemap.trailcore.geo.firstIndexAtLeast
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.util.MercatorProjection
 import kotlin.math.atan2
@@ -139,6 +141,11 @@ internal fun List<TrackPoint>.latLongSegments(): List<List<LatLong>> =
     splitTrackSegments()
         .filter { it.size >= 2 }
         .map { segment -> segment.map(TrackPoint::latLong) }
+
+internal fun List<TrackPoint>.geoPointSegments(): List<List<GeoPoint>> =
+    splitTrackSegments()
+        .filter { it.size >= 2 }
+        .map { segment -> segment.map { GeoPoint(it.latLong.latitude, it.latLong.longitude) } }
 
 internal fun buildGpxDirectionArrows(
     points: List<TrackPoint>,
@@ -295,7 +302,7 @@ private fun pointAtDistance(
 
     val segmentIndex =
         cumulativeDistances
-            .indexOfFirst { it >= distance }
+            .firstIndexAtLeast(distance)
             .let { index -> max(1, index) - 1 }
     val segmentStartDistance = cumulativeDistances[segmentIndex]
     val segmentEndDistance = cumulativeDistances[segmentIndex + 1]

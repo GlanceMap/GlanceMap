@@ -318,7 +318,7 @@ private fun recordingElevationSourceLabel(
 ): String =
     when (source) {
         SettingsRepository.RECORDING_SOURCE_DISABLED -> resources.getString(R.string.glancemap_state_off)
-        SettingsRepository.RECORDING_ELEVATION_SOURCE_DEM -> resources.getString(R.string.maps_dem)
+        SettingsRepository.RECORDING_ELEVATION_SOURCE_DEM -> resources.getString(R.string.maps_elevation_data)
         SettingsRepository.RECORDING_ELEVATION_SOURCE_AUTO -> resources.getString(R.string.settings_smart)
         else -> resources.getString(R.string.common_gps)
     }
